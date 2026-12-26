@@ -23,7 +23,6 @@
 package org.jquantlib.testsuite.math.interpolations;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.interpolations.AkimaCubicInterpolation;

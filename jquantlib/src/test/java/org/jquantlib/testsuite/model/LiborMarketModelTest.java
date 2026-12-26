@@ -286,8 +286,7 @@ public class LiborMarketModelTest {
         // Mirror of C++ BOOST_AUTO_TEST_CASE(testCalibration)
         // (test-suite/libormarketmodel.cpp:228-328).
         final int size = 14;
-        // C++ uses tolerance 8e-3 against sqrt(sum_i diff_i^2). Java keeps
-        // this tier (LOOSE per CLAUDE.md: do not loosen below 1e-2).
+        // The C++ comparison uses the Euclidean norm of the errors.
         final double tolerance = 8e-3;
 
         final double[] capVols = {

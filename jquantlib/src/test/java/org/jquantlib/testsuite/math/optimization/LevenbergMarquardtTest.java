@@ -20,8 +20,7 @@ import static org.junit.Assert.assertTrue;
  * problems (linear fit, quadratic fit, Rosenbrock) but exercises the
  * {@code minimize(Problem, EndCriteria)} public API rather than the
  * underlying {@link org.jquantlib.math.optimization.Minpack#lmdif} —
- * MinpackTest covers the latter. Tolerances here are loose because the
- * point is contract-correctness, not numeric parity.
+ * MinpackTest covers the latter.
  */
 public class LevenbergMarquardtTest {
 

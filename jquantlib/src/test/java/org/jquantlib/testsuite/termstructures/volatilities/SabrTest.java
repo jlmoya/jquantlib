@@ -127,8 +127,7 @@ public class SabrTest {
 
     /**
      * Floc'h-Kennedy at the ATM should be close to the Hagan
-     * lognormal value (both pricing the same model). Loose tolerance
-     * because the expansions are approximations of one another.
+     * lognormal value at the same strike.
      */
     @Test
     public void testFlochKennedyAtmCloseToHagan() {

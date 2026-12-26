@@ -263,7 +263,7 @@ public class SwaptionVolatilityMatrixTest {
     @Test
     public void testB_flatExtrapolation() {
         final SwaptionVolatilityMatrix svm = buildB();
-        // Past last point — clamps to last value (LOOSE: bilinear corner pickup).
+        // Past last point — clamps to last value.
         final double tFar = svm.optionTimes()[3] + 5.0;
         final double sFar = svm.swapLengths()[3] + 5.0;
         assertCloseRel(expectedDouble("B_vol_extrap_far"),

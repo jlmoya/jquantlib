@@ -8,7 +8,6 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -40,7 +39,7 @@ import org.junit.Test;
  *   <li>NPV evaluates without exception under
  *       {@link DiscountingSwapEngine} + a flat-forward curve.</li>
  *   <li>fairRate of an at-the-money OIS roughly matches the flat
- *       forward rate (loose tolerance — tier-stratified LOOSE 1e-3).</li>
+ *       forward rate.</li>
  * </ul>
  *
  * @author JQuantLib migration team

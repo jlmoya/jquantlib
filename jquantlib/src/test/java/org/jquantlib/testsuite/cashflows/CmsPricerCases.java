@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.cashflows;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.function.BiFunction;

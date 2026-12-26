@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.math.distributions;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -76,7 +75,7 @@ public class StudentDistributionTest {
     public void cumulativeAtTailsApproachesUnitMassAndZero() {
         final CumulativeStudentDistribution f = new CumulativeStudentDistribution(5);
         // F(-inf) -> 0, F(+inf) -> 1; at +/-100 (very deep tail) we should
-        // be effectively at 0 / 1. Allow LOOSE tolerance for any iteration noise.
+        // be effectively at 0 / 1.
         assertTrue("F(-100) too high: " + f.op(-100.0), f.op(-100.0) < 1.0e-6);
         assertTrue("F(+100) too low: "  + f.op(100.0), f.op(100.0)  > 1.0 - 1.0e-6);
     }

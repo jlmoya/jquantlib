@@ -5,7 +5,6 @@
 package org.jquantlib.testsuite.math.copulas;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.copulas.HuslerReissCopula;

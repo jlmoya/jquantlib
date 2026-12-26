@@ -59,15 +59,6 @@ import org.junit.Test;
  * loop runs, and the fitted parameters are asserted alongside the smile so a
  * disagreement is attributable to the optimiser rather than the model.</li>
  * </ul>
- * <p>
- * Tolerance tiers: the {@code _fixed} cases use the tight tier (1e-12 relative,
- * 1e-14 absolute) — no iteration is involved, both sides evaluate the same
- * closed form over the same doubles. The {@code _calibrated} case uses the
- * loose tier (1e-8 relative) because its values come out of a
- * Levenberg-Marquardt solve whose stopping test is met at slightly different
- * iterates once any operation differs in the last ulp; 1e-8 is still four
- * orders tighter than the fit's own rms residual (~1e-3), so a real
- * disagreement in the calibration cannot hide under it.
  *
  * @author Jose Moya
  */

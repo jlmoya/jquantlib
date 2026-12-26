@@ -7,7 +7,6 @@
 package org.jquantlib.testsuite.pricingengines.lookback;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;

@@ -72,17 +72,6 @@ public class SparseMatrixTest {
         }
     }
 
-    private static void assertArraysLoose(final Array expected, final Array actual,
-                                          final String tag) {
-        assertEquals(tag + ": size mismatch", expected.size(), actual.size());
-        for (int i = 0; i < expected.size(); i++) {
-            final double e = expected.get(i);
-            final double a = actual.get(i);
-            assertTrue(tag + " [" + i + "]: expected=" + e + " actual=" + a,
-                    Tolerance.loose(a, e));
-        }
-    }
-
     // -----------------------------------------------------------------------
     // Direct unit tests (no reference file dependency)
 

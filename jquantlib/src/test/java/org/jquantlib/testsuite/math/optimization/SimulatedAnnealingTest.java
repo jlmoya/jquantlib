@@ -16,7 +16,6 @@
 package org.jquantlib.testsuite.math.optimization;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
-import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.CostFunction;
