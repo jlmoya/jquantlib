@@ -157,6 +157,8 @@ def main():
     args = parser.parse_args()
     if args.runs <= 0:
         parser.error("--runs must be positive")
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
 
     problems = []
     names = [p.stem for p in (HARNESS / "cpp/probes").rglob("*_probe.cpp")]

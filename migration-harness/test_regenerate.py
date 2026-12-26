@@ -105,6 +105,16 @@ class CommandLineTest(unittest.TestCase):
                 self.assertIn("--runs must be positive", error.getvalue())
                 discover.assert_not_called()
 
+    def test_rejects_nonpositive_jobs_before_discovery(self):
+        for option in ("--jobs=0", "--jobs=-2"):
+            with self.subTest(option=option), patch.object(sys, "argv", ["regenerate.py", option]), \
+                    patch.object(Path, "rglob") as discover, redirect_stderr(StringIO()) as error:
+                with self.assertRaises(SystemExit) as exit_code:
+                    main()
+                self.assertEqual(exit_code.exception.code, 2)
+                self.assertIn("--jobs must be positive", error.getvalue())
+                discover.assert_not_called()
+
     def run_cli(self, options, before, after):
         def write(args, *, cwd, **kwargs):
             target = cwd / "references" / "case.json"
