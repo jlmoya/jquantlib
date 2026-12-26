@@ -79,13 +79,21 @@ public class BatesModelTest {
      */
     @Test
     public void testAnalyticVsBlack() {
-        // C++ uses Date::todaysDate(); here we pin to make the test
-        // reproducible across runs / suites that twiddle the eval date.
         final Date settlementDate = new Date(22, Month.April, 2026);
-        new Settings().setEvaluationDate(settlementDate);
+        final Date exerciseDate = settlementDate.add(new Period(6, TimeUnit.Months));
+        assertEquals(new Date(22, Month.October, 2026), exerciseDate);
+        checkAnalyticVsBlack(settlementDate, exerciseDate);
+    }
 
+    @Test
+    public void testAnalyticVsBlack180Days() {
+        final Date settlementDate = new Date(22, Month.April, 2026);
+        checkAnalyticVsBlack(settlementDate, settlementDate.add(180));
+    }
+
+    private static void checkAnalyticVsBlack(final Date settlementDate, final Date exerciseDate) {
+        new Settings().setEvaluationDate(settlementDate.clone());
         final DayCounter dayCounter = new ActualActual(ActualActual.Convention.ISDA);
-        final Date exerciseDate = settlementDate.add(180);  // ~6 months
 
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 30.0);
         final EuropeanExercise exercise = new EuropeanExercise(exerciseDate);
@@ -117,28 +125,26 @@ public class BatesModelTest {
                 new Handle<YieldTermStructure>(qCurve),
                 spot, v0, kappa, theta, sigma, rho, lambda, nu, delta);
 
-        runEngine("BatesEngine", expected,
+        runEngine(exercise, "BatesEngine", expected,
                   new BatesEngine(new BatesModel(process), 64));
 
-        runEngine("BatesDetJumpEngine", expected,
+        runEngine(exercise, "BatesDetJumpEngine", expected,
                   new BatesDetJumpEngine(
                           new BatesDetJumpModel(process, 1.0, 1.0e-4), 64));
 
-        runEngine("BatesDoubleExpEngine", expected,
+        runEngine(exercise, "BatesDoubleExpEngine", expected,
                   new BatesDoubleExpEngine(
                           new BatesDoubleExpModel(process, 1.0e-4, 1.0e-4, 1.0e-4, 0.5), 64));
 
-        runEngine("BatesDoubleExpDetJumpEngine", expected,
+        runEngine(exercise, "BatesDoubleExpDetJumpEngine", expected,
                   new BatesDoubleExpDetJumpEngine(
                           new BatesDoubleExpDetJumpModel(process,
                                   1.0e-4, 1.0e-4, 1.0e-4, 0.5, 1.0, 1.0e-4), 64));
     }
 
-    private static void runEngine(final String label, final double expected,
+    private static void runEngine(final EuropeanExercise exercise, final String label, final double expected,
                                   final PricingEngine engine) {
         final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 30.0);
-        final Date exerciseDate = new Date(22, Month.April, 2026).add(180);
-        final EuropeanExercise exercise = new EuropeanExercise(exerciseDate);
         final EuropeanOption option = new EuropeanOption(payoff, exercise);
         option.setPricingEngine(engine);
 
