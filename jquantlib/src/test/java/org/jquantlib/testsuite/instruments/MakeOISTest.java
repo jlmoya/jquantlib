@@ -13,6 +13,8 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
@@ -63,6 +65,8 @@ import org.junit.runners.Parameterized.Parameters;
 public class MakeOISTest {
 
     private static final ReferenceReader REFERENCE = ReferenceReader.load("instruments/make_ois");
+    private static final Pattern SETTLEMENT =
+            Pattern.compile("withSettlementDays (\\d), forward start -?\\d(, withSettlementCalendar)?");
 
     private final String name;
     private Date savedDate;
@@ -184,13 +188,32 @@ public class MakeOISTest {
             case "withLookbackDays" -> m.withLookbackDays(2);
             case "withLockoutDays" -> m.withLookbackDays(2).withLockoutDays(2);
             case "withObservationShift" -> m.withLookbackDays(2).withObservationShift();
+            case "withFixedRate" -> m.withFixedRate(0.025);
+            case "withForwardStart" -> m.withForwardStart(new Period(121, TimeUnit.Days));
+            case "withForwardStart, backward" ->
+                m.withFixedRate(0.03).withForwardStart(new Period(-33, TimeUnit.Days));
+            case "withSettlementCalendar" -> m.withSettlementDays(3).withSettlementCalendar(new UnitedKingdom());
+            case "withRoundingPrecision" -> m.withRoundingPrecision(4);
+            case "withRoundingPrecision 0" -> m.withRoundingPrecision(0);
+            case "withRoundingPrecision 16" -> m.withRoundingPrecision(16);
+            case "withRoundingPrecision 17" -> m.withRoundingPrecision(17);
+            case "withRoundingPrecision negative" -> m.withRoundingPrecision(-1);
+            case "withRoundingPrecision taken back" -> m.withRoundingPrecision(4).withRoundingPrecision(null);
             case "coupon today" -> couponToday(m);
             case "coupon today, withDiscountingTermStructure" ->
                 couponToday(m).withDiscountingTermStructure(discount);
             case "coupon today, withPricingEngine" ->
                 couponToday(m).withPricingEngine(new DiscountingSwapEngine(discount));
-            default -> throw new AssertionError("unexpected method " + method);
+            default -> settlement(m, method);
         };
+    }
+
+    /** "withSettlementDays 1, forward start 9, withSettlementCalendar": the constructor has the forward start. */
+    private static MakeOIS settlement(final MakeOIS m, final String method) {
+        final Matcher parts = SETTLEMENT.matcher(method);
+        assertTrue("unexpected method " + method, parts.matches());
+        m.withSettlementDays(Integer.parseInt(parts.group(1)));
+        return parts.group(2) == null ? m : m.withSettlementCalendar(new UnitedKingdom());
     }
 
     private static MakeOIS couponToday(final MakeOIS m) {
@@ -262,7 +285,8 @@ public class MakeOISTest {
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         if (cpp.has("error")) {
-            assertThrows(cpp.getString("error"), LibraryException.class, () -> build(in));
+            assertEquals(cpp.getString("error"),
+                    assertThrows(LibraryException.class, () -> build(in)).getMessage());
             return;
         }
         final OvernightIndexedSwap swap = build(in);
