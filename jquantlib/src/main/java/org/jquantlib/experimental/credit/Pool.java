@@ -47,7 +47,22 @@ public class Pool {
     private final Map< String, Double > time = new HashMap<>();
     private final List< String > names = new ArrayList<>();
     // QuantLib v1.44.1 pool.hpp:55 and pool.cpp:77-82 iterate keys in name order.
-    private final Map< String, DefaultProbKey > defaultKeys = new TreeMap<>();
+    private final Map< String, DefaultProbKey > defaultKeys = new TreeMap<>(Pool::compareUtf8Names);
+
+    // UTF-8 byte order is code point order. Comparing UTF-16 units would put
+    // supplementary characters before U+E000 through U+FFFF.
+    private static int compareUtf8Names(final String left, final String right) {
+        final int end = Math.min(left.length(), right.length());
+        for ( int i = 0; i < end; ) {
+            final int a = left.codePointAt(i);
+            final int b = right.codePointAt(i);
+            if ( a != b ) {
+                return Integer.compare(a, b);
+            }
+            i += Character.charCount(a);
+        }
+        return Integer.compare(left.length(), right.length());
+    }
 
     public Pool() {
         clear();

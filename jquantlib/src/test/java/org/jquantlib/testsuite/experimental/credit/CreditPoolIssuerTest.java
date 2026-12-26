@@ -380,6 +380,22 @@ public class CreditPoolIssuerTest {
     }
 
     @Test
+    public void poolDefaultKeysFollowUtf8NameOrder() {
+        final Pool pool = new Pool();
+        final Currency eur = new Europe.EURCurrency();
+        final DefaultProbKey supplementary = new NorthAmericaCorpDefaultKey(eur, Seniority.SnrFor);
+        final DefaultProbKey bmp = new NorthAmericaCorpDefaultKey(eur, Seniority.SubLT2);
+        final DefaultProbKey prefix = new NorthAmericaCorpDefaultKey(eur, Seniority.SecDom);
+        pool.add("Acme\uD800\uDC00", new Issuer(), supplementary);
+        pool.add("Acme\uE000", new Issuer(), bmp);
+        pool.add("Acme", new Issuer(), prefix);
+
+        assertEquals(List.of("Acme\uD800\uDC00", "Acme\uE000", "Acme"), pool.names());
+        // U+E000 starts with EE in UTF-8 and U+10000 starts with F0.
+        assertEquals(List.of(prefix, bmp, supplementary), pool.defaultKeys());
+    }
+
+    @Test
     public void recoveryRateQuoteIsdaConvMapHasFiveSeniorities() {
         // Sanity: the map covers the 5 ISDA seniorities (SecDom..PrefT1).
         final Map<Seniority, Double> m = RecoveryRateQuote.makeIsdaConvMap();
