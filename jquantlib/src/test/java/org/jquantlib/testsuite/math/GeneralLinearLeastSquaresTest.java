@@ -79,9 +79,21 @@ public class GeneralLinearLeastSquaresTest {
         assertEquals(3.0, c.get(1), 1e-12);
         assertEquals(2, lse.dim());
         assertEquals(n, lse.size());
-        // residuals are zero
+        // QuantLib's SVD rounds the fitted line. Check the analytical bound
+        // and require the exact C++ residual at each point, including its sign.
+        final ReferenceReader.Case ref = ReferenceReader.load(MULTI_GROUP).getCase("linear_1d");
+        final JSONObject expected = (JSONObject) ref.expectedRaw();
+        final JSONArray coefficients = expected.getJSONArray("coefficients");
+        final JSONArray residuals = expected.getJSONArray("residuals");
+        assertEquals(2, coefficients.length());
+        assertEquals(n, residuals.length());
+        for (int j = 0; j < 2; ++j) {
+            assertEquals(coefficients.getDouble(j), c.get(j), 0.0);
+        }
         for (int i = 0; i < n; ++i) {
-            assertTight(0.0, lse.residuals().get(i), 1e-12);
+            final double residual = lse.residuals().get(i);
+            assertEquals(0.0, residual, 1e-12);
+            assertEquals("residual at x = " + i, residuals.getDouble(i), residual, 0.0);
         }
     }
 
@@ -106,7 +118,7 @@ public class GeneralLinearLeastSquaresTest {
     //
     // -------------------------------------------------------------------
     // Multi-variate (Array-state) regression tests.
-    // Cross-validated bit-exactly against C++ v1.42.1
+    // Cross-validated against QuantLib
     // GeneralLinearLeastSquares<vector<Array>, vector<Real>,
     //                            vector<function<Real(Array)>>> via probe
     // migration-harness/references/math/general_linear_least_squares_multi.json.

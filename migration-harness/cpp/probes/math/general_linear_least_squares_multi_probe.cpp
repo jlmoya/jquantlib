@@ -1,9 +1,5 @@
 // migration-harness/cpp/probes/math/general_linear_least_squares_multi_probe.cpp
-// Phase MC-extras — emit C++ v1.42.1 GeneralLinearLeastSquares reference values
-// for the multi-variate (Array-state) instantiation, so the Java port's
-// new multi-variate constructor can be cross-validated bit-exactly against
-// SVD-based pseudo-inverse output.
-//
+// Emit the SVD coefficients and residuals for scalar and array inputs.
 // This drives the multi-asset Longstaff-Schwartz path of
 // LongstaffSchwartzPathPricer<MultiPath> (American basket / max-of-N options).
 
@@ -20,6 +16,24 @@ using namespace QuantLib;
 using namespace jqml_harness;
 
 namespace {
+
+// An exact line still has small nonzero residuals after the SVD solve.
+void emitLinear1D(ReferenceWriter& out) {
+    std::vector<Real> x, y;
+    for (Size i = 0; i < 10; ++i) {
+        x.push_back(i);
+        y.push_back(2.0 + 3.0 * i);
+    }
+    const std::vector<std::function<Real(Real)>> basis = {
+        [](Real) { return 1.0; }, [](Real z) { return z; }
+    };
+    const GeneralLinearLeastSquares fit(x, y, basis);
+    json coefficients = json::array(), residuals = json::array();
+    for (Real c : fit.coefficients()) coefficients.push_back(c);
+    for (Real r : fit.residuals()) residuals.push_back(r);
+    out.addCase("linear_1d", {{"x", x}, {"y", y}},
+                {{"coefficients", coefficients}, {"residuals", residuals}});
+}
 
 // Linear-affine 2-D regression: y = c0 + c1*x0 + c2*x1 (3 basis functions).
 // Use 8 deterministic samples; recover coefficients exactly (no noise).
@@ -192,6 +206,7 @@ int main() {
     ReferenceWriter out("math/general_linear_least_squares_multi", QL_VERSION,
                         "general_linear_least_squares_multi_probe");
 
+    emitLinear1D(out);
     emitLinear2D(out);
     emitQuadratic2D(out);
     emitMultiPathBasisFit(out);

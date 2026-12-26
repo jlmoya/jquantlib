@@ -158,3 +158,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   range check. The Linux build uses 64 bits and rejects all three. For the first two the addition overflows
   a signed integer. Python matches the observed native builds, including the error text. Java uses the 32-bit
   reference for `Date.add(int)` on both platforms. Ordinary dates agree in the 233-input probe.
+- The hybrid Heston–Hull–White process copies the forward time at construction. Setting the time on
+  the rate process afterwards leaves the original value in the hybrid. The wrong-payoff probes now set
+  expiry first. In the separate process probe the hybrid retains its initial 12 years when the rate
+  process changes to five years. Both implementations agree.
