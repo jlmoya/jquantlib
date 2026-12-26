@@ -122,7 +122,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
         times.set(0, 0.0);
         for ( int j = 1; j <= blackVolCurve.length; j++ ) {
             times.set(j, timeFromReference(this.dates[j - 1]));
-            QL.require(times.get(j) > times.get(j - 1), "times must be sorted unique");
+            QL.require(times.get(j) > times.get(j - 1), "dates must be sorted unique!");
             final double value = times.get(j) * blackVolCurve[j - 1] * blackVolCurve[j - 1];
             variances.set(j, value);
             QL.require(variances.get(j) >= variances.get(j - 1) || !forceMonotoneVariance,

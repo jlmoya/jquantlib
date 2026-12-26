@@ -93,7 +93,7 @@ public class SmileSectionUtils {
         // Validate moneyness grid
         if ( moneynessGrid != null && moneynessGrid.length > 0 ) {
             if ( !(section.volatilityType() == VolatilityType.Normal || moneynessGrid[0] >= 0.0) ) {
-                throw new LibraryException("moneyness grid should only contain non-negative values ("
+                throw new LibraryException("moneyness grid should only contain non negative values ("
                         + number(moneynessGrid[0]) + ")");
             }
             for ( int i = 0; i < moneynessGrid.length - 1; i++ ) {

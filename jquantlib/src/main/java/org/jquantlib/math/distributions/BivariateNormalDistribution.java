@@ -42,11 +42,13 @@
 
 package org.jquantlib.math.distributions;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.TabulatedGaussLegendre;
 import org.jquantlib.math.transcendental.JQuantMath;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Cumulative bivariate normal distibution function (West 2004).
@@ -95,7 +97,12 @@ public class BivariateNormalDistribution implements Ops.BinaryDoubleOp {
      * @param rho correlation
      */
     public BivariateNormalDistribution(final double rho) {
-        QL.require(rho >= -1.0 && rho <= 1.0, "rho must be >= -1.0 and <= 1.0");
+        if ( !(rho >= -1.0) ) {
+            throw new LibraryException("rho must be >= -1.0 (" + number(rho) + " not allowed)");
+        }
+        if ( !(rho <= 1.0) ) {
+            throw new LibraryException("rho must be <= 1.0 (" + number(rho) + " not allowed)");
+        }
         correlation = rho;
     }
 

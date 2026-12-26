@@ -33,29 +33,15 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.time.Date;
 
-import static org.jquantlib.util.DataFormatters.number;
 import static org.jquantlib.util.DataFormatters.rate;
 
 /**
- * SABR smile section — Java port of C++ QuantLib v1.42.1
- * {@code ql/termstructures/volatility/sabrsmilesection.{hpp,cpp}}.
- *
- * <p>Wraps a SABR (alpha, beta, nu, rho) parameter set and exposes it as
- * a {@link SmileSection}. Mirrors C++ behavior:
- * <ul>
- *   <li>{@code minStrike() == -shift_}</li>
- *   <li>{@code maxStrike() == Double.MAX_VALUE} (QL_MAX_REAL)</li>
- *   <li>{@code atmLevel() == forward_}</li>
- *   <li>volatility/variance use {@code unsafeShiftedSabrVolatility},
- *       with strike clamped at {@code max(0.00001 - shift, strike)}.</li>
- * </ul>
- *
- * <p>Two constructor variants mirror C++ — one taking time-to-expiry and
- * day counter (no exercise date); one taking expiry date + reference date
- * + day counter.
+ * A smile section with a SABR volatility, {@code ql/termstructures/volatility/sabrsmilesection.{hpp,cpp}} of C++
+ * v1.44.1. The parameters are alpha, beta, nu and rho; strikes below 0.00001 less the shift count as that.
  *
  * @author JQuantLib migration contributors
  */
@@ -66,130 +52,71 @@ public class SabrSmileSection extends SmileSection {
     private final double nu_;
     private final double rho_;
     private final double forward_;
-    /** Stored shift (parent class also has it; kept here for clarity). */
     private final double shift_;
-    private final Approximation approximation_;
     private final Sabr sabr_ = new Sabr();
-    /**
-     * Time-to-expiry constructor — mirrors C++ first ctor (sabrsmilesection.cpp lines 27-36).
-     *
-     * @param timeToExpiry   T (positive)
-     * @param forward        forward rate
-     * @param sabrParameters length-4 array {alpha, beta, nu, rho}
-     * @param shift          displacement (default 0)
-     * @param volatilityType ShiftedLognormal or Normal (default ShiftedLognormal)
-     */
-    public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
-            final double shift, final VolatilityType volatilityType) {
-        this(timeToExpiry, forward, sabrParameters, shift, volatilityType, Approximation.Hagan);
+
+    public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters) {
+        this(timeToExpiry, forward, sabrParameters, 0.0);
     }
 
-    /**
-     * Full time-to-expiry constructor accepting an {@link Approximation} — mirrors C++
-     * {@code SabrSmileSection(timeToExpiry, ..., approximation)}.
-     */
     public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
-            final double shift, final VolatilityType volatilityType, final Approximation approximation) {
-        super(timeToExpiry, null /* DayCounter() default */, volatilityType, shift);
+            final double shift) {
+        this(timeToExpiry, forward, sabrParameters, shift, VolatilityType.ShiftedLognormal);
+    }
+
+    public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
+            final double shift, final VolatilityType volatilityType) {
+        super(timeToExpiry, null, volatilityType, shift);
         this.forward_ = forward;
         this.shift_ = shift;
-        this.approximation_ = approximation == null ? Approximation.Hagan : approximation;
-        QL.require(sabrParameters != null && sabrParameters.length == 4,
-                "sabrParameters must be length 4 (alpha, beta, nu, rho)");
+        QL.require(sabrParameters.length >= 4, "alpha, beta, nu and rho needed");
         this.alpha_ = sabrParameters[0];
         this.beta_ = sabrParameters[1];
         this.nu_ = sabrParameters[2];
         this.rho_ = sabrParameters[3];
-
-        if ( !(forward + shift > 0.0) ) {
-            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward)
-                    + " with shift " + rate(shift) + " not allowed");
-        }
-        sabr_.validateSabrParameters(alpha_, beta_, nu_, rho_);
-        if ( this.approximation_ == Approximation.FlochKennedy ) {
-            // Floc'h-Kennedy uses log(F/k) and pow(k, beta); the C++ formula
-            // is undefined for non-positive forward / strike (no shift handling).
-            if ( !(shift == 0.0) ) {
-                throw new LibraryException(
-                        "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift="
-                        + number(shift));
-            }
-            QL.require(volatilityType != VolatilityType.Normal,
-                    "FlochKennedy approximation only supports lognormal volatility");
-        }
+        validate();
     }
 
-    /**
-     * Convenience overload: shift=0, ShiftedLognormal.
-     */
-    public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters) {
-        this(timeToExpiry, forward, sabrParameters, 0.0, VolatilityType.ShiftedLognormal);
+    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters) {
+        this(d, forward, sabrParameters, new Date());
     }
 
-    /**
-     * Convenience overload: shift=0, ShiftedLognormal, explicit approximation.
-     */
-    public SabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
-            final Approximation approximation) {
-        this(timeToExpiry, forward, sabrParameters, 0.0, VolatilityType.ShiftedLognormal, approximation);
+    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final Date referenceDate) {
+        this(d, forward, sabrParameters, referenceDate, new Actual365Fixed());
     }
 
-    /**
-     * Date-based constructor — mirrors C++ second ctor (sabrsmilesection.cpp lines 38-48).
-     *
-     * @param d              expiry date
-     * @param forward        forward rate
-     * @param sabrParameters length-4 array {alpha, beta, nu, rho}
-     * @param referenceDate  reference date (null/empty → uses Settings.evaluationDate)
-     * @param dc             day counter (Actual/365 if null)
-     * @param shift          displacement
-     * @param volatilityType ShiftedLognormal or Normal
-     */
-    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters, final Date referenceDate,
-            final DayCounter dc, final double shift, final VolatilityType volatilityType) {
-        this(d, forward, sabrParameters, referenceDate, dc, shift, volatilityType, Approximation.Hagan);
+    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final Date referenceDate, final DayCounter dc) {
+        this(d, forward, sabrParameters, referenceDate, dc, 0.0);
     }
 
-    /**
-     * Full date-based constructor accepting an {@link Approximation} — mirrors C++
-     * {@code SabrSmileSection(d, ..., approximation)}.
-     */
-    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters, final Date referenceDate,
-            final DayCounter dc, final double shift, final VolatilityType volatilityType,
-            final Approximation approximation) {
+    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final Date referenceDate, final DayCounter dc, final double shift) {
+        this(d, forward, sabrParameters, referenceDate, dc, shift, VolatilityType.ShiftedLognormal);
+    }
+
+    /** @param referenceDate if it is null or empty, the section moves with the evaluation date */
+    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final Date referenceDate, final DayCounter dc, final double shift, final VolatilityType volatilityType) {
         super(d, dc == null ? new Actual365Fixed() : dc, referenceDate == null ? new Date() : referenceDate,
                 volatilityType, shift);
         this.forward_ = forward;
         this.shift_ = shift;
-        this.approximation_ = approximation == null ? Approximation.Hagan : approximation;
-        QL.require(sabrParameters != null && sabrParameters.length == 4,
-                "sabrParameters must be length 4 (alpha, beta, nu, rho)");
+        QL.require(sabrParameters.length >= 4, "alpha, beta, nu and rho needed");
         this.alpha_ = sabrParameters[0];
         this.beta_ = sabrParameters[1];
         this.nu_ = sabrParameters[2];
         this.rho_ = sabrParameters[3];
-
-        if ( !(forward + shift > 0.0) ) {
-            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward)
-                    + " with shift " + rate(shift) + " not allowed");
-        }
-        sabr_.validateSabrParameters(alpha_, beta_, nu_, rho_);
-        if ( this.approximation_ == Approximation.FlochKennedy ) {
-            if ( !(shift == 0.0) ) {
-                throw new LibraryException(
-                        "FlochKennedy approximation does not support shifted SABR (shift must be 0): shift="
-                        + number(shift));
-            }
-            QL.require(volatilityType != VolatilityType.Normal,
-                    "FlochKennedy approximation only supports lognormal volatility");
-        }
+        validate();
     }
 
-    /**
-     * Convenience overload: dc=Actual/365, shift=0, ShiftedLognormal.
-     */
-    public SabrSmileSection(final Date d, final double forward, final double[] sabrParameters) {
-        this(d, forward, sabrParameters, new Date(), new Actual365Fixed(), 0.0, VolatilityType.ShiftedLognormal);
+    private void validate() {
+        if ( !(forward_ + shift_ > 0.0) ) {
+            throw new LibraryException("at the money forward rate + shift must be positive: " + rate(forward_)
+                    + " with shift " + rate(shift_) + " not allowed");
+        }
+        sabr_.validateSabrParameters(alpha_, beta_, nu_, rho_);
     }
 
     @Override
@@ -223,49 +150,15 @@ public class SabrSmileSection extends SmileSection {
         return rho_;
     }
 
-    /** Returns the SABR approximation in use (Hagan or FlochKennedy). */
-    public Approximation approximation() {
-        return approximation_;
+    @Override
+    protected double volatilityImpl(final double strike) {
+        return sabr_.unsafeShiftedSabrVolatility(CppMath.max(0.00001 - shift(), strike), forward_, exerciseTime(),
+                alpha_, beta_, nu_, rho_, shift_, volatilityType());
     }
 
     @Override
-    protected double volatilityImpl(final double strikeIn) {
-        // Mirror C++: strike = max(0.00001 - shift, strike)
-        final double strike = Math.max(0.00001 - shift(), strikeIn);
-        if ( approximation_ == Approximation.FlochKennedy ) {
-            // FlochKennedy is unshifted lognormal — guarded by ctor.
-            return sabr_.sabrFlochKennedyVolatility(strike, forward_, exerciseTime(), alpha_, beta_, nu_, rho_);
-        }
-        return sabr_.unsafeShiftedSabrVolatility(strike, forward_, exerciseTime(), alpha_, beta_, nu_, rho_, shift_,
-                volatilityType());
-    }
-
-    @Override
-    protected double varianceImpl(final double strikeIn) {
-        final double strike = Math.max(0.00001 - shift(), strikeIn);
-        final double vol;
-        if ( approximation_ == Approximation.FlochKennedy ) {
-            vol = sabr_.sabrFlochKennedyVolatility(strike, forward_, exerciseTime(), alpha_, beta_, nu_, rho_);
-        } else {
-            vol = sabr_.unsafeShiftedSabrVolatility(strike, forward_, exerciseTime(), alpha_, beta_, nu_, rho_, shift_,
-                    volatilityType());
-        }
+    protected double varianceImpl(final double strike) {
+        final double vol = volatilityImpl(strike);
         return vol * vol * exerciseTime();
-    }
-
-    /**
-     * SABR volatility approximation to use when evaluating {@link #volatilityImpl(double)} and
-     * {@link #varianceImpl(double)}.
-     *
-     * <p>Mirrors the {@code SabrSmileSection::Approximation} enum that C++
-     * QuantLib v1.42.1+ uses to switch between the classical Hagan (2002) closed-form and the Floc'h-Kennedy expansion
-     * (sabr.{hpp,cpp} {@code sabrFlochKennedyVolatility}). Floc'h-Kennedy is preferred at short expiries / near-ATM
-     * strikes where the Hagan formula develops a small kink.
-     */
-    public enum Approximation {
-        /** Hagan-Kumar-Lesniewski-Woodward 2002 closed-form (default). */
-        Hagan,
-        /** Floc'h-Kennedy explicit expansion (closed-form, short-expiry safe). */
-        FlochKennedy
     }
 }
