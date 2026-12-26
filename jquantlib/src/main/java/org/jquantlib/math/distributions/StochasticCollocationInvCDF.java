@@ -121,8 +121,7 @@ public class StochasticCollocationInvCDF implements Ops.DoubleOp {
      * Evaluate the collocation interpolant at a standard-normal x-coordinate.
      *
      * <p>Mirrors C++ {@code Real value(Real x) const}:
-     * {@code interpl_(x * sigma_, true)} — the trailing {@code true} requests extrapolation, which the Java
-     * {@link LagrangeInterpolation} already performs unconditionally via the barycentric formula.
+     * {@code interpl_(x * sigma_, true)} — the trailing {@code true} requests extrapolation.
      */
     public double value(final double x) {
         return interpl_.op(x * sigma_, true);

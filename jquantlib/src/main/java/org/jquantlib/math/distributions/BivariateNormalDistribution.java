@@ -116,9 +116,9 @@ public class BivariateNormalDistribution implements Ops.BinaryDoubleOp {
         final TabulatedGaussLegendre gaussLegendreQuad = new TabulatedGaussLegendre(20);
 
         if ( Math.abs(correlation) < 0.3 ) {
-            gaussLegendreQuad.setOrder(6);
+            gaussLegendreQuad.order(6);
         } else if ( Math.abs(correlation) < 0.75 ) {
-            gaussLegendreQuad.setOrder(12);
+            gaussLegendreQuad.order(12);
         }
 
         final double h = -x;

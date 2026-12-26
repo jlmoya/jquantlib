@@ -144,6 +144,16 @@ public class FlatExtrapolator implements Interpolation {
     }
 
     @Override
+    public double[] xValues() /* @ReadOnly */ {
+        return decoratedInterp.xValues();
+    }
+
+    @Override
+    public double[] yValues() /* @ReadOnly */ {
+        return decoratedInterp.yValues();
+    }
+
+    @Override
     public boolean isInRange(final /*@Real*/ double x) /* @ReadOnly */ {
         return decoratedInterp.isInRange(x);
     }

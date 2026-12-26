@@ -83,6 +83,10 @@ public class Simplex extends OptimizationMethod {
         lambda_ = lambda;
     }
 
+    public double lambda() {
+        return lambda_;
+    }
+
     // Computes the size of the simplex
     public double computeSimplexSize(final List< Array > vertices) {
         final Array center = new Array(vertices.get(0).size());

@@ -76,6 +76,12 @@ public interface Interpolation extends Extrapolator, Ops.DoubleOp {
 
     double xMax() /*@ReadOnly*/;
 
+    /** A copy of the abscissas, interpolation.hpp:144-149. */
+    double[] xValues() /*@ReadOnly*/;
+
+    /** A copy of the ordinates as they are now, interpolation.hpp:144-149. */
+    double[] yValues() /*@ReadOnly*/;
+
     boolean isInRange(final double x) /*@ReadOnly*/;
 
     void update();

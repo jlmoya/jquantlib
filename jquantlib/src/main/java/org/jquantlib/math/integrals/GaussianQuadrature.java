@@ -19,6 +19,7 @@ package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition.EigenVectorCalculation;
 import org.jquantlib.math.matrixutilities.TqrEigenDecomposition.ShiftStrategy;
@@ -103,6 +104,16 @@ public class GaussianQuadrature {
     /** Number of quadrature points. */
     public int order() {
         return x_.length;
+    }
+
+    /** A copy of all weights. */
+    public Array weights() {
+        return new Array(w_);
+    }
+
+    /** A copy of all abscissas. */
+    public Array x() {
+        return new Array(x_);
     }
 
     /** Read-only access to the abscissa table. */

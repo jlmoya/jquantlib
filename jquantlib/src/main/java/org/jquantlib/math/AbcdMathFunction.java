@@ -42,15 +42,8 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Abcd functional form: {@code f(t) = (a + b*t) * exp(-c*t) + d}.
  * <p>
- * Mirrors C++ {@code AbcdMathFunction} in {@code ql/math/abcdmathfunction.hpp} (v1.42.1).
- * <p>
- * This is a math-root utility distinct from {@code AbcdFunction} in
- * {@code org.jquantlib.termstructures.volatility}, which is a thin wrapper used by volatility
- * term structures. {@code AbcdMathFunction} exposes the complete coefficient API
- * ({@link #coefficients()}, {@link #derivativeCoefficients()},
- * {@link #definiteIntegralCoefficients(double, double)},
- * {@link #definiteDerivativeCoefficients(double, double)}) required by
- * {@code AbcdInterpolation} and other math-level callers.
+ * Mirrors C++ {@code AbcdMathFunction} in {@code ql/math/abcdmathfunction.{hpp,cpp}} (v1.44.1).
+ * {@link org.jquantlib.termstructures.volatility.AbcdFunction} adds the variances and covariances of a rate.
  *
  * @author JQuantLib migration contributors
  */
@@ -187,10 +180,10 @@ public class AbcdMathFunction {
         return zeroFirstDerivative > 0.0 ? zeroFirstDerivative : 0.0;
     }
 
-    /** Maximum value of the function. */
+    /** Maximum value of the function; C++ takes {@code d} when {@code b} is zero or {@code a} is not positive. */
     public double maximumValue() {
-        if (b_ == 0.0 && a_ >= 0.0) {
-            return a_ + d_;
+        if (b_ == 0.0 || a_ <= 0.0) {
+            return d_;
         }
         return op(maximumLocation());
     }

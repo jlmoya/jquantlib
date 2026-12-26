@@ -22,6 +22,8 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.math.matrixutilities.Matrix;
+
 /**
  * This class performs a flat extrapolation backed by an existing {@link Interpolation2D}.
  * <p>
@@ -68,6 +70,21 @@ public class FlatExtrapolator2D extends AbstractInterpolation2D {
         @Override
         public double yMax() /* @ReadOnly */ {
             return decoratedInterp_.yMax();
+        }
+
+        @Override
+        public double[] xValues() /* @ReadOnly */ {
+            return decoratedInterp_.xValues();
+        }
+
+        @Override
+        public double[] yValues() /* @ReadOnly */ {
+            return decoratedInterp_.yValues();
+        }
+
+        @Override
+        public Matrix zData() /* @ReadOnly */ {
+            return decoratedInterp_.zData();
         }
 
         @Override

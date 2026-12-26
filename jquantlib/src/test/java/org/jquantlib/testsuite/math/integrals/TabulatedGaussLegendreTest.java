@@ -56,7 +56,7 @@ public class TabulatedGaussLegendreTest {
 	    final int order[] = { 6, 7, 12, 20 };
 	    final TabulatedGaussLegendre quad = new TabulatedGaussLegendre();
 	    for (final int element : order) {
-	        quad.setOrder(element);
+	        quad.order(element);
 	        final double realised = quad.evaluate(f);
 	        if (Math.abs(realised-expected) > tolerance)
             fail(" integrating " + tag + "\n"

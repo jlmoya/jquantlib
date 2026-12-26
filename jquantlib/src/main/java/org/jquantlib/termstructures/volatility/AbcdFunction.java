@@ -30,124 +30,51 @@ package org.jquantlib.termstructures.volatility;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.AbcdMathFunction;
 import org.jquantlib.math.transcendental.JQuantMath;
 
+import static org.jquantlib.math.Closeness.isClose;
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * Abcd functional form for instantaneous volatility (Rebonato's form).
+ * Abcd functional form for instantaneous volatility (Rebonato's form): {@code f(T-t) = (a + b(T-t)) exp(-c(T-t)) + d}.
  *
- * <p>Java port of {@code ql/termstructures/volatility/abcd.{hpp,cpp}}
- * (QuantLib v1.42.1). Combines {@code AbcdFunction} and the part of its {@code AbcdMathFunction} base class used by
- * Phase 3j calibration.
- *
- * <p>Form: {@code f(t) = (a + b*t) * exp(-c*t) + d}
- *
- * <p>Phase 3j L0.2 — Track B forward-declared port. Track A may extend or
- * supplement this class; the present surface is sufficient for
- * {@link org.jquantlib.model.marketmodels.models.PiecewiseConstantAbcdVariance} and the calibration framework.
+ * <p>Java port of {@code ql/termstructures/volatility/abcd.{hpp,cpp}} (QuantLib v1.44.1).
  */
-public class AbcdFunction {
+public class AbcdFunction extends AbcdMathFunction {
 
-    private final double a_, b_, c_, d_;
-    // derivative coefficients
-    @SuppressWarnings( "unused" )
-    private final double da_, db_;
-    // primitive coefficients
-    private final double pa_, pb_, K_;
-
-    public AbcdFunction(final double a, final double b, final double c, final double d) {
-        validate(a, b, c, d);
-        this.a_ = a;
-        this.b_ = b;
-        this.c_ = c;
-        this.d_ = d;
-
-        this.da_ = b - c * a;
-        this.db_ = -c * b;
-
-        this.pa_ = -(a / c + b / (c * c));
-        this.pb_ = -b / c;
-        // primitive at t=0: pa_ * exp(0) + 0 + K_ = 0 → K_ = -pa_
-        this.K_ = -pa_;
-    }
-
-    /** Default constructor matching C++ {@code AbcdFunction(-0.06, 0.17, 0.54, 0.17)}. */
     public AbcdFunction() {
         this(-0.06, 0.17, 0.54, 0.17);
     }
 
-    /** Validation per C++ {@code AbcdMathFunction::validate}. */
-    public static void validate(final double a, final double b, final double c, final double d) {
-        if ( !(c >= 0) ) {
-            throw new LibraryException("c (" + number(c) + ") must be non negative");
-        }
-        if ( !(d >= 0) ) {
-            throw new LibraryException("d (" + number(d) + ") must be non negative");
-        }
-        if ( !(a + d >= 0) ) {
-            throw new LibraryException("a+d (" + number(a + d) + ") must be non negative");
-        }
-        if ( b >= 0.0 ) {
-            return;
-        }
-        // the condition a+d >= -b/c, equivalently a+d+b/c >= 0
-        if ( !(a + d + b / c >= 0) ) {
-            throw new LibraryException("a+d+b/c (" + number(a + d + b / c) + ") must be non negative");
-        }
+    public AbcdFunction(final double a, final double b, final double c, final double d) {
+        super(a, b, c, d);
     }
 
-    public double a() {
-        return a_;
-    }
-
-    public double b() {
-        return b_;
-    }
-
-    public double c() {
-        return c_;
-    }
-
-    public double d() {
-        return d_;
-    }
-
-    /** {@code f(t) = (a + b*t) * exp(-c*t) + d}; returns 0 for t &lt; 0. */
-    public double apply(final double t) {
-        return t < 0 ? 0.0 : (a_ + b_ * t) * JQuantMath.exp(-c_ * t) + d_;
-    }
-
-    /** Indefinite integral of the function at t (with K_ chosen so primitive(0)=0). */
-    public double primitive(final double t) {
-        return t < 0 ? 0.0 : (pa_ + pb_ * t) * JQuantMath.exp(-c_ * t) + d_ * t + K_;
-    }
-
-    /** Long-term value: {@code lim_{t->inf} f(t) = d}. */
-    public double longTermValue() {
-        return d_;
+    /** The largest volatility, see {@link #maximumValue()}. */
+    public double maximumVolatility() {
+        return maximumValue();
     }
 
     /** {@code f(0)}. */
     public double shortTermVolatility() {
-        return apply(0.0);
+        return op(0.0);
     }
 
-    // ---- AbcdFunction surface used by calibration ----
+    /** {@code f(inf)}. */
+    public double longTermVolatility() {
+        return longTermValue();
+    }
 
-    /** Instantaneous covariance at time t between T-fixing and S-fixing rates. */
+    /** Instantaneous covariance {@code f(T-t) f(S-t)} at time t between T-fixing and S-fixing rates. */
     public double covariance(final double t, final double T, final double S) {
-        return apply(T - t) * apply(S - t);
+        return op(T - t) * op(S - t);
     }
 
-    /**
-     * Definite integral of {@code f(T-u) * f(S-u)} between t1 and t2.
-     *
-     * <p>C++ uses an analytic primitive; Java mirrors that derivation.
-     */
+    /** Integral of the instantaneous covariance between T-fixing and S-fixing rates from t1 to t2. */
     public double covariance(final double t1, final double t2, final double T, final double S) {
         if ( !(t1 <= t2) ) {
-            throw new LibraryException("integration bounds (" + number(t1) + "," + number(t2)
+            throw new LibraryException("integrations bounds (" + number(t1) + "," + number(t2)
                     + ") are in reverse order");
         }
         double cutOff = Math.min(S, T);
@@ -155,30 +82,44 @@ public class AbcdFunction {
             return 0.0;
         }
         cutOff = Math.min(t2, cutOff);
-        return primitiveOfProduct(cutOff, T, S) - primitiveOfProduct(t1, T, S);
+        return primitive(cutOff, T, S) - primitive(t1, T, S);
     }
 
-    /** Variance between tMin and tMax of T-fixing rate. */
-    public double variance(final double tMin, final double tMax, final double T) {
-        return covariance(tMin, tMax, T, T);
-    }
-
-    /** Average volatility in [tMin, tMax] of T-fixing rate. */
+    /** Average volatility of the T-fixing rate in [tMin, tMax]. */
     public double volatility(final double tMin, final double tMax, final double T) {
         if ( tMax == tMin ) {
-            return Math.sqrt(covariance(tMax, T, T));
+            return instantaneousVolatility(tMax, T);
         }
         QL.require(tMax > tMin, "tMax must be > tMin");
         return Math.sqrt(variance(tMin, tMax, T) / (tMax - tMin));
     }
 
-    /** Indefinite integral of {@code f(T-t) * f(S-t)} at time t. Mirrors C++ {@code AbcdFunction::primitive}. */
-    private double primitiveOfProduct(final double t, final double T, final double S) {
+    /** Variance of the T-fixing rate between tMin and tMax. */
+    public double variance(final double tMin, final double tMax, final double T) {
+        return covariance(tMin, tMax, T, T);
+    }
+
+    /** Instantaneous volatility {@code f(T-u)} of the T-fixing rate at time u. */
+    public double instantaneousVolatility(final double u, final double T) {
+        return Math.sqrt(instantaneousVariance(u, T));
+    }
+
+    /** Instantaneous variance {@code f(T-u) f(T-u)} of the T-fixing rate at time u. */
+    public double instantaneousVariance(final double u, final double T) {
+        return instantaneousCovariance(u, T, T);
+    }
+
+    /** Instantaneous covariance {@code f(T-u) f(S-u)} at time u between T-fixing and S-fixing rates. */
+    public double instantaneousCovariance(final double u, final double T, final double S) {
+        return op(T - u) * op(S - u);
+    }
+
+    /** Indefinite integral {@code int f(T-t) f(S-t) dt} at time t. */
+    public double primitive(final double t, final double T, final double S) {
         if ( T < t || S < t )
             return 0.0;
 
-        // close(c_, 0.0) — match C++ tolerance
-        if ( Math.abs(c_) < 1e-15 ) {
+        if ( isClose(c_, 0.0) ) {
             final double v = a_ + d_;
             return t * (v * v + v * b_ * S + v * b_ * T - v * b_ * t + b_ * b_ * S * T - 0.5 * b_ * b_ * t * (S + T)
                     + b_ * b_ * t * t / 3.0);

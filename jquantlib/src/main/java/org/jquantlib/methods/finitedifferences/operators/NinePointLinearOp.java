@@ -124,6 +124,37 @@ public class NinePointLinearOp implements FdmLinearOp {
         this.a22 = m.a22.clone();
     }
 
+    /** Exchanges everything with {@code m}, ninepointlinearop.cpp:177-189. */
+    public void swap(final NinePointLinearOp m) {
+        final NinePointLinearOp mine = new NinePointLinearOp();
+        mine.refersTo(this);
+        refersTo(m);
+        m.refersTo(mine);
+    }
+
+    private void refersTo(final NinePointLinearOp m) {
+        this.d0 = m.d0;
+        this.d1 = m.d1;
+        this.mesher = m.mesher;
+        this.i00 = m.i00;
+        this.i10 = m.i10;
+        this.i20 = m.i20;
+        this.i01 = m.i01;
+        this.i21 = m.i21;
+        this.i02 = m.i02;
+        this.i12 = m.i12;
+        this.i22 = m.i22;
+        this.a00 = m.a00;
+        this.a10 = m.a10;
+        this.a20 = m.a20;
+        this.a01 = m.a01;
+        this.a11 = m.a11;
+        this.a21 = m.a21;
+        this.a02 = m.a02;
+        this.a12 = m.a12;
+        this.a22 = m.a22;
+    }
+
     @Override
     public Array apply(final Array u) {
         QL.require(u.size() == mesher.layout().size(),

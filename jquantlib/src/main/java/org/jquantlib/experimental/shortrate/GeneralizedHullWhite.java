@@ -584,6 +584,16 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         }
 
         @Override
+        public double[] xValues() {
+            return base.xValues();
+        }
+
+        @Override
+        public double[] yValues() {
+            return base.yValues();
+        }
+
+        @Override
         public boolean isInRange(final double x) {
             return true;
         }
