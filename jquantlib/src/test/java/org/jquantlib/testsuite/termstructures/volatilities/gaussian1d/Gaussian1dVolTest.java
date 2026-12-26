@@ -116,8 +116,8 @@ public class Gaussian1dVolTest {
                 final Gaussian1dSmileSection smile = new Gaussian1dSmileSection(fixing, twoYears, gsr,
                         new Actual365Fixed(), engine());
                 final double strike = in.getDouble("strike");
-                checkNoisy("option_call", smile.optionPrice(strike, Option.Type.Call), cpp);
-                checkNoisy("option_put", smile.optionPrice(strike, Option.Type.Put), cpp);
+                checkOptionPrice("option_call", smile.optionPrice(strike, Option.Type.Call), cpp);
+                checkOptionPrice("option_put", smile.optionPrice(strike, Option.Type.Put), cpp);
                 checkVolatility(smile.volatility(strike), cpp);
             }
             case "default" -> {
@@ -172,10 +172,9 @@ public class Gaussian1dVolTest {
         assertTrue(what + " " + java + ", C++ " + expected, Tolerance.tight(java, expected));
     }
 
-    private static void checkNoisy(final String what, final double java, final JSONObject cpp) {
-        // In C++ one ulp in erf moves the 60-year numeraire price by up to 3e-12.
+    private static void checkOptionPrice(final String what, final double java, final JSONObject cpp) {
         final double expected = cpp.getDouble(what);
-        assertEquals(what, expected, java, Math.min(3.1e-12, 1.0e-14 + 1.0e-8 * Math.abs(expected)));
+        assertEquals(what, expected, java, Math.max(1.0e-14, 1.0e-12 * Math.abs(expected)));
     }
 
     private static void checkVolatility(final double java, final JSONObject cpp) {
