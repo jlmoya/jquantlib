@@ -137,9 +137,7 @@ public class Polynomial2DSpline extends AbstractInterpolation2D {
 
         @Override
         public void calculate() {
-            // C++ checks: zData_.rows() == yEnd_ - yBegin_
-            QL.require(mz.rows() == vy.size(),
-                    "size mismatch of the interpolation data: mz.rows()=" + mz.rows() + " vy.size()=" + vy.size());
+            QL.require(mz.rows() == vy.size(), "size mismatch of the interpolation data");
 
             // QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 appends on each
             // update and checks the accumulated section size only in value().
