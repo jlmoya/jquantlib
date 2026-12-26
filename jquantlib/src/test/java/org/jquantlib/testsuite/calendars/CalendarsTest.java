@@ -700,6 +700,7 @@ public class CalendarsTest {
         QL.info("Testing holidays for SOFR...");
 
         final Calendar sofr = new UnitedStates(UnitedStates.Market.SOFR);
+        assertEquals("SOFR fixing calendar", sofr.name());
 
         final Date[] goodFridays = {
                 new Date(14, Month.April, 2017),
@@ -736,6 +737,7 @@ public class CalendarsTest {
         QL.info("Testing holiday occurrence of Juneteenth for US Federal Reserve calendar...");
 
         final Calendar fedCalendar = new UnitedStates(UnitedStates.Market.FederalReserve);
+        assertEquals("Federal Reserve Bankwire System", fedCalendar.name());
 
         final List<Date> expectedHol = new ArrayList<>();
         // Sunday, moved to Monday 20th: (19, June, 2022) skipped
@@ -850,6 +852,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.FrankfurtStockExchange);
+        assertEquals("Frankfurt stock exchange", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -883,6 +886,7 @@ public class CalendarsTest {
                 new Date(31, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Eurex);
+        assertEquals("Eurex", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -914,6 +918,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Xetra);
+        assertEquals("Xetra", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
