@@ -666,11 +666,32 @@
       },
       "inputs": {},
       "name": "defaults"
+    },
+    {
+      "expected": {
+        "npv": 9167.43031084754
+      },
+      "inputs": {},
+      "name": "defaults, funding type"
+    },
+    {
+      "expected": {
+        "npv": 12396.377548917066
+      },
+      "inputs": {},
+      "name": "defaults, funding type and frequency"
+    },
+    {
+      "expected": {
+        "npv": 14703.634057417868
+      },
+      "inputs": {},
+      "name": "defaults, funding type, frequency and calendar"
     }
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:47:33Z",
+  "generated_at": "2026-12-26T08:53:31Z",
   "generated_by": "perpetual_futures_probe",
   "test_group": "instruments/perpetual_futures"
 }

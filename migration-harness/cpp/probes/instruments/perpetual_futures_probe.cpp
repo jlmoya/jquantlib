@@ -72,11 +72,18 @@ int main() {
                 }
 
     // the defaults: funding every 8 hours with the current spot
-    PerpetualFutures standard(PerpetualFutures::Linear);
-    standard.setPricingEngine(ext::make_shared<DiscountingPerpetualFuturesEngine>(
-        domestic, foreign, spot, std::vector<Time>{0.0}, std::vector<Rate>{0.001}, std::vector<Spread>{0.0001},
-        DiscountingPerpetualFuturesEngine::PiecewiseConstant, 1.0));
-    out.addCase("defaults", json::object(), json{{"npv", standard.NPV()}});
+    const auto shorter = [&](const std::string& name, PerpetualFutures trade) {
+        trade.setPricingEngine(ext::make_shared<DiscountingPerpetualFuturesEngine>(
+            domestic, foreign, spot, std::vector<Time>{0.0}, std::vector<Rate>{0.001}, std::vector<Spread>{0.0001},
+            DiscountingPerpetualFuturesEngine::PiecewiseConstant, 1.0));
+        out.addCase(name, json::object(), json{{"npv", trade.NPV()}});
+    };
+    shorter("defaults", PerpetualFutures(PerpetualFutures::Linear));
+    shorter("defaults, funding type", PerpetualFutures(PerpetualFutures::Linear, PerpetualFutures::FundingWithPreviousSpot));
+    shorter("defaults, funding type and frequency",
+            PerpetualFutures(PerpetualFutures::Linear, PerpetualFutures::FundingWithPreviousSpot, 5 * Days));
+    shorter("defaults, funding type, frequency and calendar",
+            PerpetualFutures(PerpetualFutures::Linear, PerpetualFutures::FundingWithPreviousSpot, 5 * Days, TARGET()));
     out.write();
     return 0;
 }
