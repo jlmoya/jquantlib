@@ -121,6 +121,8 @@ public class IndexManager {
             final double value = values.next();
             final double currentValue = valueOf(history, date);
             if ( !isValidFixingDate.test(date) ) {
+                // QuantLib v1.44.1, indexmanager.hpp:82-86: even a rejected date is looked up with non-const [].
+                history.find(date);
                 invalid = date.weekday() + " " + date + ", " + number(value);
             } else if ( forceOverwrite || currentValue == Constants.NULL_REAL ) {
                 history.put(date, value);
