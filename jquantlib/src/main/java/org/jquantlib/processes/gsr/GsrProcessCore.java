@@ -2,7 +2,7 @@
  Copyright (C) 2015 Peter Caspers
 
  Ported to Java from QuantLib v1.42.1 ql/processes/gsrprocesscore.hpp + .cpp
- (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5) per Phase 2j WI-1.2.
+ (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5).
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
