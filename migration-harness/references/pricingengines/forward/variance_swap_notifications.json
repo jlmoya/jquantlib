@@ -1,0 +1,129 @@
+{
+  "cases": [
+    {
+      "expected": [
+        {
+          "NPV": 10.448522213160516,
+          "told": 0,
+          "variance": 0.04070935959530285,
+          "what": "start"
+        },
+        {
+          "NPV": 10.448522213160516,
+          "told": 0,
+          "variance": 0.04070935959530285,
+          "what": "volatility"
+        },
+        {
+          "NPV": 57.28218272388459,
+          "told": 1,
+          "variance": 0.08871217772990347,
+          "what": "recalculate"
+        },
+        {
+          "NPV": 57.28218272388459,
+          "told": 0,
+          "variance": 0.08871217772990347,
+          "what": "rate"
+        },
+        {
+          "NPV": 55.997233323342094,
+          "told": 1,
+          "variance": 0.08825059688632729,
+          "what": "new engine"
+        },
+        {
+          "NPV": 55.997233323342094,
+          "told": 0,
+          "variance": 0.08825059688632729,
+          "what": "spot"
+        },
+        {
+          "NPV": 54.449165642256986,
+          "told": 1,
+          "variance": 0.08664023399709414,
+          "what": "update of the swap"
+        },
+        {
+          "NPV": 54.449165642256986,
+          "told": 0,
+          "variance": 0.08664023399709414,
+          "what": "volatility again"
+        },
+        {
+          "NPV": 31.30493419040763,
+          "told": 1,
+          "variance": 0.0623512428581388,
+          "what": "evaluation date"
+        }
+      ],
+      "inputs": {},
+      "name": "replicating"
+    },
+    {
+      "expected": [
+        {
+          "NPV": 9.756439794722452,
+          "told": 0,
+          "variance": 0.04000000000000003,
+          "what": "start"
+        },
+        {
+          "NPV": 9.756439794722452,
+          "told": 0,
+          "variance": 0.04000000000000003,
+          "what": "volatility"
+        },
+        {
+          "NPV": 58.53863876833459,
+          "told": 1,
+          "variance": 0.09000000000000005,
+          "what": "recalculate"
+        },
+        {
+          "NPV": 58.53863876833459,
+          "told": 0,
+          "variance": 0.09000000000000005,
+          "what": "rate"
+        },
+        {
+          "NPV": 57.67896260285629,
+          "told": 1,
+          "variance": 0.09000000000000005,
+          "what": "new engine"
+        },
+        {
+          "NPV": 57.67896260285629,
+          "told": 0,
+          "variance": 0.09000000000000005,
+          "what": "spot"
+        },
+        {
+          "NPV": 57.67896260285629,
+          "told": 1,
+          "variance": 0.09000000000000005,
+          "what": "update of the swap"
+        },
+        {
+          "NPV": 57.67896260285629,
+          "told": 0,
+          "variance": 0.09000000000000005,
+          "what": "volatility again"
+        },
+        {
+          "NPV": 31.448880206847814,
+          "told": 1,
+          "variance": 0.0625,
+          "what": "evaluation date"
+        }
+      ],
+      "inputs": {},
+      "name": "monte carlo"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T06:18:35Z",
+  "generated_by": "variance_swap_notifications_probe",
+  "test_group": "pricingengines/forward/variance_swap_notifications"
+}

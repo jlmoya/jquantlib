@@ -51,6 +51,10 @@ import org.jquantlib.time.TimeGrid;
  * mirroring {@code MCVanillaEngine}.
  *
  * <p>The template argument {@code RNG} is an argument of the constructor.
+ *
+ * <p>As in C++, the engine does not listen to its process: after a change of the spot, the volatility or a curve, a swap
+ * keeps the price that it has. Call {@code recalculate()} of the swap for the new one, or give the swap a new engine. A
+ * change of the evaluation date is noticed by the swap itself.
  */
 public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
@@ -117,7 +121,6 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
         this.lowDiscrepancy_ = lowDiscrepancy;
-        this.process_.addObserver(this);
     }
 
     //
