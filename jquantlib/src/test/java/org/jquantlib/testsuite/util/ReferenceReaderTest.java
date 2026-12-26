@@ -15,6 +15,25 @@ public class ReferenceReaderTest {
     }
 
     @Test
+    public void preservesZeroSigns() {
+        for (String token : new String[] {"-0", "-0.0", "0", "0.0"}) {
+            final long expectedBits = token.startsWith("-") ? Long.MIN_VALUE : 0L;
+            assertEquals(token, expectedBits, Double.doubleToRawLongBits(scalar(token).expectedDouble()));
+        }
+    }
+
+    @Test
+    public void loadsSignedZeroAndLargeIntegerOperands() {
+        final ReferenceReader swaps = ReferenceReader.load("instruments/swap_result_availability");
+        final JSONObject results = (JSONObject) swaps.getCase("VanillaSwap/fixed leg over").expectedRaw();
+        assertEquals(Long.MIN_VALUE, Double.doubleToRawLongBits(results.getDouble("fixedLegNPV")));
+
+        final ReferenceReader qint = ReferenceReader.load("math/transcendental/qint64");
+        assertEquals(Long.MAX_VALUE, qint.getCase("mul2_max_pos_int").inputs().getLong("b"));
+        assertEquals(-Long.MAX_VALUE, qint.getCase("mul2_min_neg_int").inputs().getLong("b"));
+    }
+
+    @Test
     public void readsExactLongs() {
         assertEquals(Long.MAX_VALUE, scalar("9223372036854775807").expectedLong());
         assertEquals(Long.MAX_VALUE - 1, scalar("9223372036854775806").expectedLong());
