@@ -142,42 +142,28 @@ public class HestonProcessTest {
                 new Handle<Quote>(new SimpleQuote(q)), new Actual365Fixed());
         final Handle<Quote> spot = new Handle<Quote>(new SimpleQuote(s0));
 
-        final HestonProcess process = new HestonProcess(
-                new Handle<YieldTermStructure>(rCurve),
-                new Handle<YieldTermStructure>(qCurve),
-                spot, v0, kappa, theta, sigma, rho, disc);
-
         final Array x0 = new Array(new double[] { x0a.getDouble(0), x0a.getDouble(1) });
         // BroadieKaya uses a 3-factor draw; the nccv runner expects 2.
         final Array dw = new Array(new double[] {
                 dwa.getDouble(0), dwa.getDouble(1), dwa.getDouble(2) });
 
-        final Array evolved = process.evolve(t0, x0, dt, dw);
-
-        final JSONObject exp = (JSONObject) c.expectedRaw();
-        final JSONArray evExp = exp.getJSONArray("evolved");
+        final JSONObject expected = (JSONObject) c.expectedRaw();
+        final JSONArray next = expected.getJSONArray("next_to_kappa");
+        assertEquals(2, next.length());
+        // The Lobatto integration cutoff can change at adjacent kappas (hestonprocess.cpp:189-263).
+        // Compare each draw with the result for that exact input, in the probe's nextafter order.
+        final double[] kappas = { kappa, Math.nextDown(kappa), Math.nextUp(kappa) };
         final ReferenceCheck check = new ReferenceCheck();
-        check.value(name + ", variance", evExp.get(1), () -> evolved.get(1));
-        final JSONArray next = exp.getJSONArray("next_to_kappa");
-        check.value(name + ", asset", disc == HestonProcess.Discretization.BroadieKayaExactSchemeLobatto
-                ? nearest(evolved.get(0), evExp, next.getJSONArray(0), next.getJSONArray(1))
-                : evExp.get(0), () -> evolved.get(0));
-        check.assertNoDifference();
-    }
-
-    /**
-     * The Lobatto scheme of C++ jumps between two values, up to 5e-6 apart, when kappa moves by its last bit: its Cornish-Fisher
-     * bound divides fourth differences by 1e-8, and the sign of that noise picks the upper limit. The port has to hit one of
-     * the values of C++ exactly.
-     */
-    private static double nearest(final double asset, final JSONArray... evolved) {
-        double nearest = evolved[0].getDouble(0);
-        for (final JSONArray cpp : evolved) {
-            if (Math.abs(cpp.getDouble(0) - asset) < Math.abs(nearest - asset)) {
-                nearest = cpp.getDouble(0);
-            }
+        for (int i = 0; i < kappas.length; ++i) {
+            final HestonProcess process = new HestonProcess(new Handle<>(rCurve), new Handle<>(qCurve),
+                    spot, v0, kappas[i], theta, sigma, rho, disc);
+            final Array evolved = process.evolve(t0, x0, dt, dw);
+            final JSONArray cpp = i == 0 ? expected.getJSONArray("evolved") : next.getJSONArray(i - 1);
+            final String what = name + ", kappa " + kappas[i];
+            check.value(what + ", variance", cpp.get(1), () -> evolved.get(1));
+            check.value(what + ", asset", cpp.get(0), () -> evolved.get(0));
         }
-        return nearest;
+        check.assertNoDifference();
     }
 
     private static void runCase(final String name) {
