@@ -69,6 +69,9 @@ final class OptionResults {
 
     private static void check(final JSONObject cpp, final String result, final DoubleSupplier java,
             final Closeness closeness, final StringBuilder wrong) {
+        if (!cpp.has(result))
+            // C++ returns whatever was in memory
+            return;
         final Object expected = cpp.get(result);
         Object actual;
         try {

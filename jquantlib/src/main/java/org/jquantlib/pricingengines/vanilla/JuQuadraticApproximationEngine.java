@@ -46,6 +46,9 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -56,7 +59,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * An Approximate Formula for Pricing American Options, Journal of Derivatives Winter 1999,  Ju, N.
  * <p>
- * Known issue, the case of zero interest rates causes a division by zero: outside the exercise region the result is NaN
+ * Port of C++ v1.44.1 ql/pricingengines/vanilla/juquadraticengine.cpp.
  *
  * @author <Richard Gomes>
  */
@@ -116,8 +119,8 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
         final double /* @Real */forwardPrice = spot * dividendDiscount / riskFreeDiscount;
         final BlackCalculator black = new BlackCalculator(payoff, forwardPrice, Math.sqrt(variance), riskFreeDiscount);
 
-        if ( dividendDiscount >= 1.0 && payoff.optionType() == Option.Type.Call ) {
-            // early exercise never optimal
+        if ( BaroneAdesiWhaleyApproximationEngine.earlyExerciseNeverOptimal(payoff.optionType(), riskFreeDiscount,
+                dividendDiscount) ) {
             r.value = black.value();
             greeks.delta = black.delta(spot);
             moreGreeks.deltaForward = black.deltaForward();
@@ -141,6 +144,10 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
 
             moreGreeks.strikeSensitivity = black.strikeSensitivity();
             moreGreeks.itmCashProbability = black.itmCashProbability();
+        } else if ( variance < Constants.QL_EPSILON ) {
+            // No time value: there is no critical price, and the American price is the European one, or the exercise
+            // value if that is larger.
+            r.value = CppMath.max(black.value(), payoff.get(spot));
         } else {
             // early exercise can be optimal
             final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();
@@ -168,9 +175,15 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
                 throw new LibraryException(UNKNOWN_OPTION_TYPE); // QA:[RG]::verified
             }
 
-            final double /* @Real */temp_root = Math.sqrt((beta - 1) * (beta - 1) + (4 * alpha) / h);
+            // Without interest alpha and h are both 0, but their ratio has the finite limit 2 / variance. The formulas
+            // are written in terms of alpha / h, alpha * lambda_prime and alpha * V_E_h, so that nothing diverges.
+            final double /* @Real */alphaOverH = !Closeness.isClose(riskFreeDiscount, 1.0, 1000)
+                    ? alpha / h
+                    : 2.0 / variance;
+
+            final double /* @Real */temp_root = Math.sqrt((beta - 1) * (beta - 1) + 4 * alphaOverH);
             final double /* @Real */lambda = (-(beta - 1) + phi * temp_root) / 2;
-            final double /* @Real */lambda_prime = -phi * alpha / (h * h * temp_root);
+            final double /* @Real */alpha_lambda_prime = -phi * alphaOverH * alphaOverH / temp_root;
 
             final double /* @Real */black_Sk =
                     BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forwardSk, Math.sqrt(variance))
@@ -180,18 +193,16 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
             final double /* @Real */d1_Sk =
                     (JQuantMath.log(forwardSk / payoff.strike()) + 0.5 * variance) / Math.sqrt(variance);
             final double /* @Real */d2_Sk = d1_Sk - Math.sqrt(variance);
-            final double /* @Real */part1 = forwardSk * normalDist.op(d1_Sk) / (alpha * Math.sqrt(variance));
+            // alpha times the three terms of V_E_h; in the second one alpha / log(riskFreeDiscount) is -2 / variance
+            final double /* @Real */part1 = forwardSk * normalDist.op(d1_Sk) / Math.sqrt(variance);
             final double /* @Real */part2 =
-                    -phi * forwardSk * cumNormalDist.op(phi * d1_Sk) * JQuantMath.log(dividendDiscount)
-                            / JQuantMath.log(
-                            riskFreeDiscount);
-            final double /* @Real */part3 = +phi * payoff.strike() * cumNormalDist.op(phi * d2_Sk);
-            final double /* @Real */V_E_h = part1 + part2 + part3;
+                    2.0 * phi * forwardSk * cumNormalDist.op(phi * d1_Sk) * JQuantMath.log(dividendDiscount) / variance;
+            final double /* @Real */part3 = +phi * alpha * payoff.strike() * cumNormalDist.op(phi * d2_Sk);
+            final double /* @Real */alpha_V_E_h = part1 + part2 + part3;
 
-            final double /* @Real */b = (1 - h) * alpha * lambda_prime / (2 * (2 * lambda + beta - 1));
-            final double /* @Real */c =
-                    -((1 - h) * alpha / (2 * lambda + beta - 1)) * (V_E_h / (hA) + 1 / h + lambda_prime / (
-                            2 * lambda + beta - 1));
+            final double /* @Real */b = (1 - h) * alpha_lambda_prime / (2 * (2 * lambda + beta - 1));
+            final double /* @Real */c = -((1 - h) / (2 * lambda + beta - 1))
+                    * (alpha_V_E_h / (hA) + alphaOverH + alpha_lambda_prime / (2 * lambda + beta - 1));
             final double /* @Real */temp_spot_ratio = JQuantMath.log(spot / Sk);
             final double /* @Real */chi = temp_spot_ratio * (b * temp_spot_ratio + c);
 
@@ -215,6 +226,13 @@ public class JuQuadraticApproximationEngine extends VanillaOption.EngineImpl {
                                 - chi) * (1 - chi) * (1 - chi)) + chi_double_prime / ((1 - chi) * (1 - chi))
                                 + lambda * (lambda - 1) / (spot * spot * (1 - chi))) * (phi * (Sk - payoff.strike())
                                 - black_Sk) * JQuantMath.pow((spot / Sk), lambda);
+                // deep in the money the correction can land below the exercise value, which the holder can always take
+                final double exerciseValue = payoff.get(spot);
+                if ( r.value < exerciseValue ) {
+                    r.value = exerciseValue;
+                    greeks.delta = phi;
+                    greeks.gamma = 0;
+                }
             } else {
                 r.value = phi * (spot - payoff.strike());
                 greeks.delta = phi;
