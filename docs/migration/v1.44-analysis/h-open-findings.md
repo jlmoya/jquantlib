@@ -1,8 +1,14 @@
-# h-open-findings: what is open in both ports
+# QuantLib 1.44.1 findings and earlier review notes
 
-State of 25 December 2026, late evening. The findings that stood here before were each checked against C++ v1.43 by the agents of the
-second round, and fixed or refuted; `git log` of both repositories tells which commit did what. What those agents met on the way is below.
-The Java lists are being worked on now. Most entries were found by reading, so check them first.
+Start with the [verified findings](#findings-verified-at-v1441-on-26-december) and the [migration status](../v1.44-plan.md#status).
+The first five sections preserve the leads recorded on 25 December. They describe earlier revisions and do not
+represent a current list of outstanding defects.
+
+The subsequent review covered 334 report lines. Seven behavioral differences were confirmed and corrected.
+Java now creates Black–Karasinski dynamics, uses stored overnight fixings, copies the statistics accumulator and
+accepts the ISO date prefixes read by C++. Python preserves the original credit probabilities on reset, keeps the
+instrument when a helper relinks and constructs fixed coupons for zero gearing without demanding a floating
+day counter first.
 
 ## Java, cash flows and instruments
 
@@ -55,7 +61,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   goes from 0.14 to 0.85 when v0 changes in its last bit.
 - `HybridHestonHullWhiteProcess` test: the rho error is divided by a negative number, so that check can never fail.
 - `Gaussian1dSmileSection` for an `IborIndex` always throws in its constructor.
-- `AlphaFinder::solve` never ends when all volatilities are 0; `sabrGuess` can pick a wrong root for beta = 1 and rho > 0.
+- `AlphaFinder::solve` never ends when all volatilities are 0; `sabrGuess` can fall back to the initial alpha for beta = 1 and rho > 0.
 - The recursive loss model places the i-th attainable loss at i times the loss unit, so percentiles of a mixed pool are wrong.
   `BinomialLossModel::percentile(1)` returns the loss of the portfolio, not of the tranche.
 - SABR-type fits with several restarts return the values of the last start, even if an earlier one was better.
@@ -96,8 +102,8 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   date to a business day. The demo app does that.
 - `Cmaes` (cmaes.cpp:157-187) can return a point that the constraint refuses, when the constraint has no bounds of its own.
 - Second-order loop of `BarrierUPD` (perturbativebarrieroptionengine.cpp): adds `dvv` where `ddvv` seems meant. A suspicion from reading, not confirmed.
-- `OptionletStripper1::capletVols()` returns a matrix of zeros that nothing fills.
-- `JuQuadraticApproximationEngine`: delta and gamma of a put are NaN when the rate is tiny and positive (1e-14); its value is fine. v1.44.1.
+- `OptionletStripper1::capletVols()` returns a matrix whose entries are never assigned. See below.
+- `JuQuadraticApproximationEngine`: delta and gamma of a put can be NaN at a tiny positive rate (1e-14); its value is fine. v1.44.1.
 - `RoughHestonModel` checks the Hurst exponent in its constructor only: `setParams` accepts 0.51.
 - `HestonProcess`, exact scheme with Lobatto integration: `cornishFisherEps` divides fourth differences by 1e-8. For kappa = 2 and its two neighbours it
   gives -7048, 13018 and 7895, and the sign picks the upper limit of the integration.
@@ -127,3 +133,19 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - On recalculation the default and loss latent models append horizon probabilities while continuing to index the
   first block. In the C++ credit probe this preserved 1,811 events after the hazard changed. A newly constructed
   model gave 3,649 events. Recreate the model if the new probabilities must apply to the simulation.
+
+- The C++ matrix returned by `OptionletStripper1::capletVols()` has known dimensions but no assigned values.
+  Java storage starts at zero. Python uses NaN for the unwritten entries. The zeros are not calibrated volatilities.
+- `AlphaFinder::solve` can stall when **only the second volatility vector** is zero. With inverse-linear times
+  (0.5, 1, 1.5, 2) and first volatilities (0.20, 0.21, 0.19), the turning point is NaN and the interval never shrinks.
+- `TqrEigenDecomposition` with diagonal (0, 0) and subdiagonal 1e-170 can stall. Squaring the subdiagonal
+  underflows to zero. The recovery branch leaves the original subdiagonal unchanged. Bounded runs reproduced
+  both stalls in C++ and both ports. Avoid these inputs.
+- For shifted lognormal SABR with strikes (2.8, 3, 3.2), volatilities (0.20, 0.21, 0.23), forward 3, expiry 2,
+  beta 1 and shift 0, the guess falls back to alpha 0.21. It discards a positive root near 0.1619512.
+- For a 36-day Ju American put on 15 June 2026 with spot and strike 100, dividend yield 5% (Actual/Actual ISDA),
+  rate 1e-14 (Actual/360) and volatility 40% (Actual/365 Fixed), the denominator `hA` is exactly zero.
+  C++ returns a price of 5.2457826734151576 and NaN delta and gamma. At 15% volatility both Greeks are finite.
+- Java hyperbolic functions match all 9,466 CORE-MATH reference values. Across these values and a separate grid,
+  559 comparisons with macOS system math functions differed by one unit in the last place. Python matched the
+  system library on all 39,469 evaluations. These counts describe the selected inputs on that platform.
