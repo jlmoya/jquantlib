@@ -103,3 +103,11 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   gives -7048, 13018 and 7895, and the sign picks the upper limit of the integration.
 - The Gaussian1d engines price averaged overnight coupons as compounded ones, and lookback without observation shift, and lockout, as the plain ratio of two
   bonds. The header says so.
+- `AbcdMathFunction::maximumValue` (abcdmathfunction.hpp:128-132) returns `d` when `b` is 0 or `a` is not positive: for a = 0.1, b = 0, c = 0.3, d = 0.05 it says 0.05, the function is 0.15 at 0.
+- `VannaVolgaInterpolationImpl::update` (vannavolgainterpolation.hpp:99-108) appends premia and vegas at each call, so after a second update the first premia stay in use.
+- `XABRCoeffHolder` (xabrinterpolation.hpp:86) keeps a reference to the forward: an interpolation made by a temporary SABR factory reads freed memory. In probes the factory must live as long as the interpolation.
+- `CDO::lgd_` (cdo.hpp:173) is never initialised, so `lgd()` is undefined. The ports return the analytic value.
+- `prod(SparseMatrix, Array)` (sparsematrix.hpp:57) takes the size of its result from `x`; the ports have one element for each row. They differ only for matrices that are not square.
+- `LognormalCmsSpreadPricer` (lognormalcmsspreadpricer.hpp:116): with an inherited normal volatility `shift1_` and `shift2_` have no value but are used on a cube.
+- Its own tests: assetswap.cpp:996 and 1028 compare the CMS bonds once more where the zero-coupon bonds are meant; andreasenhugevolatilityinterpl.cpp:253 compares `avgError` where its message prints `lvAvgError`;
+  cms_normal.cpp rounds the excess over its limit before it compares; four consistency tests of defaultprobabilitycurves.cpp fail by 3.6e-4 on 20 March, June, September and December.
