@@ -47,7 +47,6 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * computed boundary, a {@link Concentrating1dMesher} is used; otherwise a
  * {@link Uniform1dMesher} is used.
  *
- * @author Phase 5e.5b-CFC-d-279 port
  */
 public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
 

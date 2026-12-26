@@ -29,7 +29,6 @@ package org.jquantlib.methods.finitedifferences.schemes;
  * <p>
  * Static factories mirror the C++ {@code FdmSchemeDesc::Hundsdorfer()}, {@code FdmSchemeDesc::Douglas()}, etc.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmSchemeDesc {
 

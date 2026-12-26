@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Helper class storing market data needed for the quanto adjustment.
  *
- * <p>Phase 5e.5b-CFC-d-102 Java port of v1.42.1
+ * <p>Port of v1.42.1
  * {@code ql/methods/finitedifferences/utilities/fdmquantohelper.{hpp,cpp}}.
  *
  * <p>Returns the continuous-time quanto drift adjustment

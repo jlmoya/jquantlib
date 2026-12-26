@@ -34,7 +34,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * Converts the spatial discretisation into a system of ODEs and integrates with an adaptive Runge-Kutta solver
  * ({@link AdaptiveRungeKutta}). This avoids choosing a fixed time step but may be expensive for large systems.
  *
- * @author Phase 2l Track C.5 port
  */
 public class MethodOfLinesScheme {
 

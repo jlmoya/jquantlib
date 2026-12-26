@@ -38,13 +38,12 @@ import org.jquantlib.util.LazyObject;
  * Wraps {@link Fdm2DimSolver} with an {@link FdmHestonOp} operator. The solution is in log-spot space;
  * {@link #valueAt(double, double)} converts from {@code (S, v)} to {@code (log S, v)}.
  * <p>
- * <strong>Greeks (Phase 4n.5d):</strong> {@link #deltaAt} and
+ * <strong>Greeks:</strong> {@link #deltaAt} and
  * {@link #gammaAt} use the analytic monotonic-cubic spline derivatives exposed by
  * {@link Fdm2DimSolver#derivativeX}/{@link Fdm2DimSolver#derivativeXX} — matching C++
  * {@code FdmHestonSolver::deltaAt}/{@code gammaAt} verbatim (the spline is in log-spot space, hence the {@code 1/s} and
  * {@code (d2 - d1)/(s*s)} chain-rule terms). {@link #thetaAt} delegates to {@link Fdm2DimSolver#thetaAt}.
  *
- * @author Phase 4n.5 port; Phase 4n.5d analytic gamma/delta wiring
  */
 public class FdmHestonSolver extends LazyObject {
 

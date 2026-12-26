@@ -31,7 +31,6 @@ import java.util.Arrays;
  * Holds the current flat {@link #index()} and the matching N-d {@link #coordinates()}. Walks the layout in column-major
  * (row-fastest) order, which matches C++ where {@code coordinates_[0]} is the inner-most loop index.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmLinearOpIterator {
 

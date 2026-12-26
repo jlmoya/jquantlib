@@ -35,7 +35,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * The scheme is a predictor-corrector ADI method. A predictor explicit step is followed by implicit per-direction
  * solves. A corrector then applies the mixed part (with weight {@code mu}) and repeats the implicit sweeps.
  *
- * @author Phase 2l Track C.3 port
  */
 public class CraigSneydScheme {
 

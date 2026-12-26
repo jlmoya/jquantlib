@@ -61,7 +61,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * scheme on a concentrating 1D log-spot mesh. The mesh is rebuilt whenever probability mass leaks past the boundaries
  * (controlled by {@code localVolProbEps}).
  *
- * @author Phase 5h.5-RND-b port
  */
 public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDensityCalculator {
 
@@ -133,7 +132,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
 
     /**
      * TimeGrid-input constructor — mirrors C++ v1.42.1 overload taking an external {@link TimeGrid}. Required by the
-     * Heston SLV FDM calibration loop (Phase 5h.5-SLV-b), which uses an exponential-decay step schedule synchronised
+     * Heston SLV FDM calibration loop, which uses an exponential-decay step schedule synchronised
      * with the FDM iteration time grid.
      *
      * <p>Note: storage arrays are sized to {@code timeGrid.size()-1} (the

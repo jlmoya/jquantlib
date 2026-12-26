@@ -36,7 +36,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
  * {@code FdSimpleBSSwingEngine}, where the only contribution comes from intermediate exercise step conditions, not a
  * terminal payoff).
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public class FdmZeroInnerValue implements FdmInnerValueCalculator {
 

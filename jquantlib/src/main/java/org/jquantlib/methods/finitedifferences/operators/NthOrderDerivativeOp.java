@@ -42,7 +42,6 @@ import java.util.TreeSet;
  * <p>Used by Heston-Richardson high-order pricing
  * (testHigherOrderHestonOptionPricing in C++ test-suite).
  *
- * <p>Phase 5b.5b — JQuantLib migration.
  */
 public class NthOrderDerivativeOp implements FdmLinearOp {
 

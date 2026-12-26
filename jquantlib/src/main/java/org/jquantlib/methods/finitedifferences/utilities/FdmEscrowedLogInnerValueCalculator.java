@@ -33,7 +33,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
  * accumulation; the actual spot used by the payoff at time {@code t} is {@code spot = s_t - divAdj(t)} where
  * {@code divAdj} comes from {@link EscrowedDividendAdjustment#dividendAdjustment(double)}.
  *
- * @author Phase 1-closure A2-C-555 port
  */
 public final class FdmEscrowedLogInnerValueCalculator implements FdmInnerValueCalculator {
 

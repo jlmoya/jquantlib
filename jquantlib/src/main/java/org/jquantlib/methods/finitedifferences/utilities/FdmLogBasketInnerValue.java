@@ -22,7 +22,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
  * Cell-averaging is not performed here ({@link #avgInnerValue} delegates to {@link #innerValue}) — this matches the C++
  * implementation, which simply returns {@code innerValue} for the basket case.
  *
- * @author Phase 5e.5b-CFC-d port
  */
 public class FdmLogBasketInnerValue implements FdmInnerValueCalculator {
 

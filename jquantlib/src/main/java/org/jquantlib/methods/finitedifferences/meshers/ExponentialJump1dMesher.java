@@ -47,7 +47,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>
  * Reference: B. Hambly, S. Howison, T. Kluge, "Modelling spikes and pricing swing options in electricity markets".
  *
- * @author Phase 5e.5b-CFC-d-161 port
  */
 public class ExponentialJump1dMesher extends Fdm1dMesher {
 

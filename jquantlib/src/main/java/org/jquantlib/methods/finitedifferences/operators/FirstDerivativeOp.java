@@ -32,7 +32,6 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * {@code u'(x) ~= (-h_+/(h_-(h_-+h_+))) u_{i-1} + ((h_+ - h_-)/(h_-h_+)) u_i + (h_-/(h_+(h_-+h_+))) u_{i+1}}.
  * Boundaries fall back to upwind / downwind one-sided differences.
  *
- * @author Phase 2h WI-1 port
  */
 public class FirstDerivativeOp extends TripleBandLinearOp {
 

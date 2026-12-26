@@ -42,7 +42,6 @@ import java.util.List;
  * exercise times; if so, it replaces each cell's value with the maximum of the current value and the inner (intrinsic)
  * value.
  *
- * @author Phase 2l Track B port
  */
 public class FdmBermudanStepCondition implements StepCondition< Array > {
 

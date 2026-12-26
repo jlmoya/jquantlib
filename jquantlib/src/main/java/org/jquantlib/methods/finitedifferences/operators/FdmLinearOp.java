@@ -30,14 +30,13 @@ import org.jquantlib.math.matrixutilities.SparseMatrix;
  * <p>
  * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmlinearop.hpp.
  * <p>
- * <b>Phase 5b.5b update:</b> The C++ class returns
+ * The C++ class returns
  * {@code SparseMatrix} from {@code toMatrix()}.  The Java port keeps {@link #toMatrix()} returning dense {@link Matrix}
  * for backward compatibility with the existing Hull-White / G2 / Bates call-sites and tests; it adds the companion
  * {@link #toSparseMatrix()} method (default: convert dense to sparse) so high-order operators
  * ({@link NthOrderDerivativeOp}) can publish a native CSR view without losing sparsity structure.  Both methods are
  * equivalent in value; they differ only in storage.
  *
- * @author Phase 2h WI-1 port; Phase 5b.5b sparse extension
  */
 public interface FdmLinearOp {
 

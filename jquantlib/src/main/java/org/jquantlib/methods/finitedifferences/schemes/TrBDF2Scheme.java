@@ -40,10 +40,9 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  *
  * <h2>Multi-dimensional path</h2>
  * The C++ template uses BiCGstab / GMRES for multi-dimensional operators (map.size() != 1). Both solvers are now
- * available from Phase 2l Track A. The 1D fast path uses the tri-diagonal direct solve; higher dimensions fall back to
+ * available from. The 1D fast path uses the tri-diagonal direct solve; higher dimensions fall back to
  * BiCGstab (default) or GMRES per the {@link SolverType}.
  *
- * @author Phase 2l Track C.6 port
  */
 public class TrBDF2Scheme {
 

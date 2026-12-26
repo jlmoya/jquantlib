@@ -62,7 +62,6 @@ import java.util.TreeSet;
  * American exercise adds {@link FdmAmericanStepCondition};
  * Bermudan adds {@link FdmBermudanStepCondition}.
  *
- * @author Phase 2h WI-1 port; Phase 2l Track B — American/Bermudan/dividend branches wired
  */
 public class FdmStepConditionComposite implements StepCondition< Array > {
 

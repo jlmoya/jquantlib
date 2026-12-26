@@ -38,7 +38,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * {@code t < exerciseStart_} the array is left unchanged (used for options that only become American after some
  * forward-start date).
  *
- * @author Phase 2l Track B port
  */
 public class FdmAmericanStepCondition implements StepCondition< Array > {
 

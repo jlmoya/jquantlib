@@ -37,11 +37,10 @@ import java.util.List;
  * The composite pattern allows operator-splitting schemes (e.g. Hundsdorfer) to ask each direction sub-operator
  * separately for its action on the state.
  * <p>
- * <b>Phase 5b.5b update:</b> adds {@link #toSparseMatrixDecomp()} +
+ * adds {@link #toSparseMatrixDecomp()} +
  * sparse-aware {@link #toSparseMatrix()} default which sums per-direction sparse matrices — mirrors C++
  * {@code std::accumulate(dcmp.begin()+1, ...)}.
  *
- * @author Phase 2h WI-1 port; Phase 5b.5b sparse extension
  */
 public interface FdmLinearOpComposite extends FdmLinearOp {
 
@@ -89,7 +88,7 @@ public interface FdmLinearOpComposite extends FdmLinearOp {
     }
 
     /**
-     * Sparse equivalent of {@link #toMatrixDecomp()} (Phase 5b.5b).
+     * Sparse equivalent of {@link #toMatrixDecomp()}.
      * <p>
      * Default implementation delegates to {@link #toMatrixDecomp()} and converts each dense {@link Matrix} to a
      * {@link SparseMatrix}. Implementations that hold native sparse state (e.g. an {@link NthOrderDerivativeOp}-based

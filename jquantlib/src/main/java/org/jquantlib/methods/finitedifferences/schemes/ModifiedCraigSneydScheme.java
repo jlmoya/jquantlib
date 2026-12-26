@@ -37,7 +37,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * cross-direction part (weight {@code mu}) and the full operator (weight {@code 0.5 - mu}), improving stability for
  * problems with significant cross-derivative terms.
  *
- * @author Phase 2l Track C.4 port
  */
 public class ModifiedCraigSneydScheme {
 

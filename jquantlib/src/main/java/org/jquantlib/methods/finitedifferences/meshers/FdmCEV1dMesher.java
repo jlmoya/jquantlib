@@ -33,7 +33,6 @@ import org.jquantlib.methods.finitedifferences.utilities.CEVRNDCalculator;
  * {@link CEVRNDCalculator}), and the cell concentration is delegated to {@link Concentrating1dMesher} or
  * {@link Uniform1dMesher} depending on whether a valid critical point was supplied.
  *
- * @author Phase 2m Track C port
  */
 public class FdmCEV1dMesher extends Fdm1dMesher {
 

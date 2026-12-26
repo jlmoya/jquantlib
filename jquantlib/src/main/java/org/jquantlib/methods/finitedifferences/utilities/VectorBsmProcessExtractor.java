@@ -40,7 +40,6 @@ import java.util.List;
  * {@code methods.finitedifferences.utilities} (rather than {@code pricingengines.basket}) to keep it package-loop free
  * — basket engines depend on FD utilities but not vice-versa.
  *
- * @author Phase 5e.5b-CFC-d-280 port
  */
 public final class VectorBsmProcessExtractor {
 

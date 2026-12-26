@@ -35,7 +35,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * Predictor (explicit Euler) followed by an implicit per-direction sweep; no corrector pass. With {@code theta = 0.5}
  * this coincides with Crank-Nicolson on a 1D problem.
  *
- * @author Phase 2h WI-1 port
  */
 public class DouglasScheme {
 

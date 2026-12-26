@@ -205,7 +205,7 @@ public class BrownianBridge {
 
     /**
      * Mirrors C++ {@code const std::vector<Size>& bridgeIndex() const}: for each variate index {@code i}, the
-     * path-point index that variate constructs (Phase MC-extras WI-5 alignment).
+     * path-point index that variate constructs.
      */
     public final int[] bridgeIndex() /* @ReadOnly */ {
         return bridgeIndex_;
