@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/experimental/volatility/xabr_sections_on_quotes_probe.cpp
-// The SVI and no-arbitrage SABR smile sections on quotes: after each change of the market the section notifies its
-// observers and fits the valid quotes again.
+// The SVI and no-arbitrage SABR smile sections on quotes: values after each change of the market, and how often
+// they notify their observers.
 
 #include "../../common.hpp"
 #include <ql/experimental/volatility/noarbsabrinterpolatedsmilesection.hpp>
@@ -14,15 +14,15 @@ using jqml_harness::json;
 
 namespace {
 
-    struct Flag : Observer {
-        bool up = false;
-        void update() override { up = true; }
+    struct Counter : Observer {
+        int notified = 0;
+        void update() override { ++notified; }
     };
 
     template <class S>
-    json state(const S& s, Flag& flag) {
-        const bool notified = flag.up;
-        flag.up = false;
+    json state(const S& s, Counter& counter) {
+        const int notified = counter.notified;
+        counter.notified = 0;
         std::vector<Real> volatility, variance;
         for (Real k : {0.015, 0.031, 0.05}) {
             volatility.push_back(s.volatility(k));
@@ -48,20 +48,39 @@ namespace {
         if (floating)
             for (Real& k : strikes) k -= 0.03;
         auto s = make(today + 18 * Months, Handle<Quote>(forward), strikes, floating, Handle<Quote>(atm), vols);
-        Flag flag;
-        flag.registerWith(s);
+        Counter counter;
+        counter.registerWith(s);
         json expected;
-        expected["first"] = state(*s, flag);
+        forward->setValue(0.0305);
+        expected["before_the_first"] = counter.notified;
+        forward->setValue(0.03);
+        expected["first"] = state(*s, counter);
+        forward->setValue(0.032);
         forward->setValue(0.031);
-        expected["forward"] = state(*s, flag);
+        expected["forward"] = state(*s, counter);
         atm->setValue(0.19);
-        expected["atm"] = state(*s, flag);
+        expected["atm"] = state(*s, counter);
         quotes[1]->setValue(quotes[1]->value() + 0.01);
-        expected["volatility"] = state(*s, flag);
+        expected["volatility"] = state(*s, counter);
         quotes[0]->reset();
-        expected["without_first"] = state(*s, flag);
+        expected["without_first"] = state(*s, counter);
+        s->freeze();
+        forward->setValue(0.029);
+        expected["frozen"] = state(*s, counter);
+        s->unfreeze();
+        expected["unfrozen"] = state(*s, counter);
         Settings::instance().evaluationDate() = today + 3 * Months;
-        expected["later"] = state(*s, flag);
+        expected["later"] = state(*s, counter);
+        s->recalculate();
+        expected["recalculated"] = state(*s, counter);
+        s->alwaysForwardNotifications();
+        forward->setValue(0.0302);
+        forward->setValue(0.0301);
+        expected["always"] = state(*s, counter);
+        s->forwardFirstNotificationOnly();
+        forward->setValue(0.0302);
+        forward->setValue(0.0301);
+        expected["first_only"] = state(*s, counter);
         out.addCase(name + (floating ? "_floating" : "_absolute"), {{"strikes", strikes}, {"floating", floating}},
                     expected);
     }
