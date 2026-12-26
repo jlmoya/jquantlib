@@ -31,8 +31,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Products, quotients and exponentials of complex numbers against {@code std::complex<double>}, also with zeros, infinities and
- * NaN. Reference: {@code cpp/probes/math/complex_arithmetic_probe.cpp}.
+ * Products, quotients, roots, logarithms, powers and exponentials of complex numbers against {@code std::complex<double>}, also
+ * with zeros, infinities and NaN. Products, quotients and moduli have to be the same to the last bit. Reference:
+ * {@code cpp/probes/math/complex_arithmetic_probe.cpp}.
  */
 public class ComplexTest {
 
@@ -60,18 +61,56 @@ public class ComplexTest {
         check.value(what + ", imaginary", expected.imag(), () -> calculated.get().imag());
     }
 
+    private void exact(final String what, final String cpp, final Supplier<Complex> calculated) {
+        check.same(what, complex(cpp), calculated);
+    }
+
+    /** A root: each part to a few roundings of its modulus, as C++ takes it from the polar form. */
+    private void root(final Complex a, final String cpp) {
+        final Complex expected = complex(cpp);
+        final Complex root = a.sqrt();
+        final double size = 4.0e-16 * Math.sqrt(a.abs());
+        final boolean near = size > 0.0 && size < Double.POSITIVE_INFINITY
+                && Math.abs(root.real() - expected.real()) <= size && Math.abs(root.imag() - expected.imag()) <= size;
+        check.same("sqrt" + a, expected, () -> near ? expected : root);
+    }
+
+    private void compareRandom(final String name) {
+        final ReferenceReader.Case values = REFERENCE.getCase(name);
+        final JSONObject cpp = (JSONObject) values.expectedRaw();
+        final JSONArray numbers = values.inputs().getJSONArray("numbers");
+        final JSONArray divisors = values.inputs().getJSONArray("divisors");
+        for (int i = 0; i < numbers.length(); ++i) {
+            final Complex a = complex(numbers.getString(i));
+            final Complex b = complex(divisors.getString(i));
+            exact(a + " / " + b, cpp.getJSONArray("quotients").getString(i), () -> a.div(b));
+            exact("abs" + a, cpp.getJSONArray("moduli").getString(i), () -> Complex.real(a.abs()));
+            root(a, cpp.getJSONArray("roots").getString(i));
+        }
+        check.assertNoDifference();
+    }
+
     private void compare(final String name) {
         final ReferenceReader.Case values = REFERENCE.getCase(name);
         final JSONObject cpp = (JSONObject) values.expectedRaw();
         final JSONArray numbers = values.inputs().getJSONArray("numbers");
+        int realPower = 0;
         for (int i = 0; i < numbers.length(); ++i) {
             final Complex a = complex(numbers.getString(i));
             number("exp" + a, cpp.getJSONArray("exponentials").getString(i), a::exp);
+            number("log" + a, cpp.getJSONArray("logarithms").getString(i), a::log);
+            root(a, cpp.getJSONArray("roots").getString(i));
+            exact("abs" + a, cpp.getJSONArray("moduli").getString(i), () -> Complex.real(a.abs()));
             for (int j = 0; j < numbers.length(); ++j) {
                 final Complex b = complex(numbers.getString(j));
                 final int k = i * numbers.length() + j;
-                number(a + " * " + b, cpp.getJSONArray("products").getString(k), () -> a.mul(b));
-                number(a + " / " + b, cpp.getJSONArray("quotients").getString(k), () -> a.div(b));
+                exact(a + " * " + b, cpp.getJSONArray("products").getString(k), () -> a.mul(b));
+                exact(a + " / " + b, cpp.getJSONArray("quotients").getString(k), () -> a.div(b));
+                number(a + " ^ " + b, cpp.getJSONArray("powers").getString(k), () -> a.pow(b));
+                if (b.imag() == 0.0) {
+                    number(a + " ^ " + b.real(), cpp.getJSONArray("real_powers").getString(realPower++),
+                            () -> a.pow(b.real()));
+                }
             }
         }
         check.assertNoDifference();
@@ -85,5 +124,25 @@ public class ComplexTest {
     @Test
     public void zerosInfinitiesAndNaN() {
         compare("special values");
+    }
+
+    @Test
+    public void signedZeros() {
+        compare("signed zeros");
+    }
+
+    @Test
+    public void random() {
+        compareRandom("random");
+    }
+
+    @Test
+    public void allSizes() {
+        compareRandom("random, all sizes");
+    }
+
+    @Test
+    public void extremeSizes() {
+        compareRandom("random, extreme sizes");
     }
 }
