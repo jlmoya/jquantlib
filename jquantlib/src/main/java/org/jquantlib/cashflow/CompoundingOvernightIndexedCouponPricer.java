@@ -26,6 +26,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.TimeSeries;
 
 import java.util.List;
 
@@ -167,6 +168,8 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
     protected double[] compute(final Date date) {
         final Date today = new Settings().evaluationDate();
         final OvernightIndex index = coupon_.overnightIndex();
+        // Plain coupons use the stored series even when the index overrides pastFixing.
+        final TimeSeries< Double > history = index.timeSeries();
 
         final List< Date > fixingDates = coupon_.fixingDates_;
         final List< Date > valueDates = coupon_.valueDates_;
@@ -188,8 +191,9 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // historical portion (fixing < today)
         while ( i < n && fixingDates.get(i).lt(today) ) {
-            final double fixing = index.pastFixing(fixingDates.get(i));
-            QL.require(fixing != Constants.NULL_REAL, "Missing " + index.name() + " fixing for " + fixingDates.get(i));
+            final Double fixing = history.get(fixingDates.get(i));
+            QL.require(fixing != null && fixing != Constants.NULL_REAL,
+                    "Missing " + index.name() + " fixing for " + fixingDates.get(i));
             final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
                     compoundSpreadDaily, couponSpread);
             compoundFactorWithoutSpread *= g[0];
@@ -199,8 +203,8 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
         // today: might or might not have been fixed
         if ( i < n && fixingDates.get(i).equals(today) ) {
-            final double fixing = index.pastFixing(today);
-            if ( fixing != Constants.NULL_REAL ) {
+            final Double fixing = history.get(today);
+            if ( fixing != null && fixing != Constants.NULL_REAL ) {
                 final double[] g = growthFactor(fixing, i, date, interestDates, dt, dc, applyObservationShift,
                         compoundSpreadDaily, couponSpread);
                 compoundFactorWithoutSpread *= g[0];
