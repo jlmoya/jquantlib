@@ -67,11 +67,7 @@ public class DailyTenorLibor extends IborIndex {
             final Calendar financialCenterCalendar, final DayCounter dayCounter, final Handle< YieldTermStructure > h) {
         // align(indexes.ibor): match C++ v1.42.1 libor.cpp DailyTenorLibor —
         // fixingCalendar must be JointCalendar(UK::Exchange,
-        // financialCenterCalendar, JoinHolidays). Java port previously
-        // passed `new Target()` (Europe TARGET) instead of the
-        // financialCenterCalendar argument, AND used JoinBusinessDays
-        // (open if either is open) instead of JoinHolidays (closed if
-        // either is closed). Per BBA spec quoted in C++:
+        // financialCenterCalendar, JoinHolidays). Both centers must be open.
         //   "no o/n or s/n fixings (as the case may be) will take place
         //    when the principal centre of the currency concerned is
         //    closed but London is open on the fixing day."
