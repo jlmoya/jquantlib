@@ -73,6 +73,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -87,6 +88,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
+import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.fail;
@@ -111,8 +113,15 @@ import static org.junit.Assert.fail;
  */
 public class InflationCapFlooredCouponTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
+
     // ===== Common test fixture (mirrors C++ CommonVars) =====
-    private static final class CommonVars {
+    private final class CommonVars {
         final int length;
         final Date startDate;
         final double volatility;
@@ -204,10 +213,10 @@ public class InflationCapFlooredCouponTest {
                 final double rate = (Double) row[1];
                 final Quote q = new SimpleQuote(rate / 100.0);
                 final Handle<Quote> qh = new Handle<>(q);
-                helpers.add(new YearOnYearInflationSwapHelper(qh, observationLag,
+                helpers.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(qh, observationLag,
                         maturity, calendar, convention, dc, iir,
                         CPI.InterpolationType.Flat,
-                        new Handle<>(nominalFF)));
+                        new Handle<>(nominalFF))));
             }
 
             final Date baseDate = rpi.lastFixingDate();
