@@ -73,7 +73,7 @@ import org.junit.Test;
  *   <li><b>Default-time inversion</b>: the time {@code t} solving
  *       {@code dts.defaultProbability(t) = p}, found with the same Brent setup
  *       ({@code lower=0, upper=tmax, guess=tmax/2, step=1}) the model uses
- *       inside {@code nextSequence()}. TIGHT.</li>
+ *       inside {@code nextSequence()}. Exact.</li>
  * </ol>
  *
  * <p>Together these fully determine the default time produced for a given
@@ -142,7 +142,7 @@ public class GaussianRandomDefaultModelTest {
             final Ops.DoubleOp root = t -> dts.defaultProbability(t, true) - p;
             final double t = brent.solve(root, accuracy, tmax / 2.0, 1.0);
             final double expected = REF.getCase("invtime_" + tg[0]).expectedDouble();
-            if (!Double.isFinite(t) || Math.abs(t - expected) > 1.0e-14) {
+            if (!Double.isFinite(t) || t != expected) {
                 f.add("invtime_" + tg[0] + " expected=" + expected + " actual=" + t);
             }
         }
