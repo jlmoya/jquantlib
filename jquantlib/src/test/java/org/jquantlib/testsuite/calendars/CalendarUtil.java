@@ -22,7 +22,11 @@
 
 package org.jquantlib.testsuite.calendars;
 
+import static org.junit.Assert.assertEquals;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
 
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -66,4 +70,22 @@ public class CalendarUtil {
             Assert.fail(sb.toString());
     }
 
+    /** Dates written as {@code "year: day/month day/month"}. */
+    static List<Date> days(final String... years) {
+        final List<Date> result = new ArrayList<>();
+        for (final String text : years) {
+            final String[] parts = text.split(": ");
+            for (final String day : parts[1].split(" ")) {
+                final String[] numbers = day.split("/");
+                result.add(new Date(Integer.parseInt(numbers[0]), Month.valueOf(Integer.parseInt(numbers[1])),
+                        Integer.parseInt(parts[0])));
+            }
+        }
+        return result;
+    }
+
+    /** The holidays that are not weekends are the {@link #days(String...)} that are given, and no others. */
+    static void checkHolidayList(final Calendar calendar, final Date from, final Date to, final String... expected) {
+        assertEquals(new TreeSet<>(days(expected)), new TreeSet<>(Calendar.holidayList(calendar, from, to, false)));
+    }
 }
