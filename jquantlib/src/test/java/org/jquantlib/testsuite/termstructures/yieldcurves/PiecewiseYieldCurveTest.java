@@ -2489,7 +2489,7 @@ public class PiecewiseYieldCurveTest {
 	 * </ul>
 	 *
 	 * <p>Verifies that, after the coupled bootstrap converges, every input
-	 * instrument re-prices to its quoted level within {@code 1e-10} tolerance.
+	 * FRA matches its quote to {@code 1e-10} percent and each swap NPV is within {@code 1e-10} of zero.
 	 * The required {@code LazyObject.updating_} re-entry guard is already in
 	 * place (see {@code LazyObject.update()}), so observer-cycle protection
 	 * during the inner LM evaluations is exercised end-to-end by this test.
@@ -2571,12 +2571,10 @@ public class PiecewiseYieldCurveTest {
 	                i, TimeUnit.Months, euribor3m.businessDayConvention(), euribor3m.endOfMonth());
 	        final ForwardRateAgreement fra = new ForwardRateAgreement(
 	                euribor3m, start, Position.Long, q.currentLink().value(), 1.0, curve3m);
-	        final double err = Math.abs(fra.forwardRate().rate() - q.currentLink().value());
-	        if ( err > tolerance ) {
-	            throw new RuntimeException(String.format(
-	                    "FRA #%d: forwardRate=%.16e expected=%.16e err=%.2e tol=%.2e",
-	                    i, fra.forwardRate().rate(), q.currentLink().value(), err, tolerance));
-	        }
+	        final double rate = fra.forwardRate().rate();
+	        final double quote = q.currentLink().value();
+	        // QL_CHECK_CLOSE takes a percentage and checks relative to both values.
+	        assertEquals("FRA #" + i, quote, rate, tolerance / 100 * Math.min(Math.abs(quote), Math.abs(rate)));
 	    }
 
 	    // Check 3M-side basis swaps (NPV ~ 0)
@@ -2668,7 +2666,7 @@ public class PiecewiseYieldCurveTest {
 	 *
 	 * <p>Verifies:
 	 * <ol>
-	 *   <li>{@code curveois.zeroRate(1Y) - curve3m.zeroRate(1Y) ~= spread} (1e-10).</li>
+	 *   <li>{@code curveois.zeroRate(1Y) - curve3m.zeroRate(1Y) ~= spread} (1e-10 percent).</li>
 	 *   <li>Every 1Y..10Y vanilla swap (Euribor3M floating, Thirty360 annual fixed)
 	 *       prices to zero when discounted on the OIS curve.</li>
 	 * </ol>
@@ -2712,14 +2710,12 @@ public class PiecewiseYieldCurveTest {
 
 	    // (1) spread ois vs 3m at 1Y, continuous compounding
 	    final double tolerance = 1.0e-10;
-	    final double ois1y = curveois.currentLink().zeroRate(1.0, Compounding.Continuous, Frequency.NoFrequency, true).rate();
-	    final double e3m1y = curve3m.currentLink().zeroRate(1.0, Compounding.Continuous, Frequency.NoFrequency, true).rate();
+	    final double ois1y = curveois.currentLink().zeroRate(1.0, Compounding.Continuous, Frequency.Annual, false).rate();
+	    final double e3m1y = curve3m.currentLink().zeroRate(1.0, Compounding.Continuous, Frequency.Annual, false).rate();
 	    final double diff = ois1y - e3m1y;
-	    if ( Math.abs(diff - b.currentLink().value()) > tolerance ) {
-	        throw new RuntimeException(String.format(
-	                "zeroRate(1Y) spread mismatch: ois-3m=%.16e expected=%.16e err=%.2e tol=%.2e",
-	                diff, b.currentLink().value(), Math.abs(diff - b.currentLink().value()), tolerance));
-	    }
+	    final double spread = b.currentLink().value();
+	    assertEquals("zeroRate(1Y) spread", spread, diff,
+	            tolerance / 100 * Math.min(Math.abs(spread), Math.abs(diff)));
 
 	    // (2) every 1..10Y vanilla swap prices to zero on the OIS curve
 	    for ( int i = 1; i <= 10; ++i ) {
