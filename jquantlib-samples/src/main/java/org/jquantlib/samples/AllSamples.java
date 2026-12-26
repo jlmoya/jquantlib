@@ -17,11 +17,18 @@ public class AllSamples {
     
     
     private static final Class<?> complete[] = {
+        Bonds.class,
         Calendars.class, 
         ConvertibleBonds.class, 
+        CoxRossWithHullWhite.class,
         Dates.class, 
+        DiscreteHedging.class,
         FRA.class, 
+        Processes.class,
+        Repo.class,
+        Swap.class,
         VolatilityTermStructures.class, 
+        YieldCurveTermStructures.class,
     };
 
     private static final Class<?> incomplete[] = {
@@ -29,16 +36,10 @@ public class AllSamples {
     };
 
     
+    /** The first two stop before they price anything, the last one opens a window. */
     private static final Class<?> pending[] = {
-        Bonds.class, 
-        YieldCurveTermStructures.class, 
         BermudanSwaption.class, 
-        Processes.class, 
         Replication.class, 
-        Repo.class, 
-        Swap.class, 
-        DiscreteHedging.class, 
-        CoxRossWithHullWhite.class, 
         SobolChartSample.class
     };
     
@@ -52,7 +53,7 @@ public class AllSamples {
     }
     
     public void runPendingSamples() {
-        testSamples(complete);
+        testSamples(pending);
     }
 
     private void testSamples(final Class<?> klasses[]) {

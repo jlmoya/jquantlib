@@ -23,6 +23,7 @@
 package org.jquantlib.samples;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.matrixutilities.Array;
@@ -66,6 +67,7 @@ public class Processes implements Runnable {
         clock.startClock();
 
         final Date today  = Date.todaysDate();
+        new Settings().setEvaluationDate(today);
         final Date date10 = today.clone().addAssign(10);
         final Date date15 = today.clone().addAssign(15);
         final Date date18 = today.clone().addAssign(18);
