@@ -150,7 +150,7 @@ public class Gaussian1dOvernightReferenceTest {
 
     @Parameters(name = "{0}")
     public static List<String> cases() {
-        return REFERENCE.caseNames().stream().filter(c -> !c.startsWith("jamshidian/")).toList();
+        return REFERENCE.caseNames();
     }
 
     @Before

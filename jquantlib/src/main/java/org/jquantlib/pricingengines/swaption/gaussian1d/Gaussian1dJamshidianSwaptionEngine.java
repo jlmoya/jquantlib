@@ -23,6 +23,7 @@
 /*
  Copyright (C) 2001, 2002, 2003 Sadruddin Rejeb
  Copyright (C) 2013 Peter Caspers
+ Copyright (C) 2026 Kyrylo Protsenko
 
  This file is part of QuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://quantlib.org/
@@ -48,7 +49,11 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
+import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -56,9 +61,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Swaption engine using Jamshidian's decomposition under a one-factor Gaussian short-rate model
  * ({@link Gaussian1dModel}).
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/pricingengines/swaption/gaussian1djamshidianswaptionengine.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-3.1.
+ * <p>C++ parity: {@code ql/pricingengines/swaption/gaussian1djamshidianswaptionengine.{hpp,cpp}} (v1.44.1).
  *
  * <h3>Algorithm</h3>
  * <p>For European payer (receiver) swaptions on coupon bonds, Jamshidian's
@@ -66,7 +69,8 @@ import static org.jquantlib.util.DataFormatters.number;
  * <ol>
  *   <li>Locates the critical short-rate {@code y*} at which the coupon bond
  *       equals the nominal at the exercise date by solving an equation via
- *       Brent's method.</li>
+ *       Brent's method. The bond pays the fixed coupons, and the nominal at the
+ *       end of the last floating period.</li>
  *   <li>Converts each coupon to a bond-option strike
  *       {@code K_i = P(exercise, T_i; y*) / P(exercise, T_start; y*)}.</li>
  *   <li>Prices each bond option using
@@ -75,12 +79,14 @@ import static org.jquantlib.util.DataFormatters.number;
  *       state-variable grid.</li>
  *   <li>Sums the weighted bond-option prices.</li>
  * </ol>
+ * Floating coupons that are paid after the end of their period are worth less. The difference is taken from the curve of
+ * today, without a convexity adjustment.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *   <li>C++ {@code rStarFinder::operator()(Rate)} is the cost function for the
  *       Brent solver; Java exposes it as the {@link Ops.DoubleOp#op(double)}
- *       contract on the {@link RStarFinder} inner class (Phase 2f WI-2 precedent).</li>
+ *       contract on the {@link RStarFinder} inner class.</li>
  * </ul>
  *
  * @see Gaussian1dModel#zerobondOption(Option.Type, Date, Date, Date, double)
@@ -118,7 +124,6 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         final Swaption.ArgumentsImpl args = (Swaption.ArgumentsImpl) arguments_;
         final Swaption.ResultsImpl results = (Swaption.ResultsImpl) results_;
 
-        // QL_REQUIREs from C++ gaussian1djamshidianswaptionengine.cpp lines 62-76
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dJamshidianSwaptionEngine");
 
@@ -133,23 +138,10 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         final double nominal = args.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
-        // Build the amounts[] vector = fixed coupons with notional added to last.
-        // Mirrors C++ lines 83-85:
-        //   std::vector<Real> amounts(arguments_.fixedCoupons);
-        //   amounts.back() += arguments_.nominal;
-        final double[] amounts = args.fixedCoupons.stream().mapToDouble(Double::doubleValue).toArray();
-        final int n = amounts.length;
-        final Date[] fixedPayDates = args.fixedPayDates.toArray(new Date[0]);
         final Date[] fixedResetDates = args.fixedResetDates.toArray(new Date[0]);
-        amounts[n - 1] += nominal;
+        final int n = fixedResetDates.length;
 
-        // Find startIndex = upper_bound(fixedResetDates, exercise.date(0) - 1)
-        // i.e. first index i where fixedResetDates[i] >= exercise.date(0).
-        // C++ lines 86-89:
-        //   Size startIndex = std::upper_bound(arguments_.fixedResetDates.begin(),
-        //       arguments_.fixedResetDates.end(),
-        //       arguments_.exercise->date(0) - 1) -
-        //       arguments_.fixedResetDates.begin();
+        // only the coupons that start on or after the exercise date
         final Date exerciseDate = exercise.date(0);
         final Date searchKey = exerciseDate.sub(1);  // exerciseDate - 1 day
         int startIndex = n;  // default: all coupons before exercise
@@ -160,10 +152,17 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
             }
         }
 
-        // Solve for y* (rStar in C++ comment = "yStar") via Brent (lines 92-103)
         final Date valueDate = fixedResetDates[startIndex];
-        final RStarFinder finder = new RStarFinder(model_, nominal, exerciseDate, valueDate, fixedPayDates, amounts,
-                startIndex);
+
+        final List< Double > flows = new ArrayList<>(args.fixedCoupons);
+        flows.add(nominal);
+        final double[] amounts = flows.stream().mapToDouble(Double::doubleValue).toArray();
+        final List< Date > payDates = new ArrayList<>(args.fixedPayDates);
+        payDates.add(args.swap.floatingSchedule().dates().getLast());
+        final Date[] times = payDates.toArray(new Date[0]);
+
+        final RStarFinder finder = new RStarFinder(model(), parNominal(args, valueDate), exerciseDate, valueDate,
+                times, amounts, startIndex);
         final Brent solver = new Brent();
         final double minStrike = -8.0;
         final double maxStrike = 8.0;
@@ -173,25 +172,45 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         final double rStar = solver.solve(finder, 1.0e-8, 0.0, minStrike, maxStrike);
 
         // Payer swaption → option on put on each bond (lower bond price = exercise)
-        // C++ lines 105-107:
-        //   Option::Type w = (arguments_.type == Swap::Payer)
-        //       ? Option::Put : Option::Call;
         final Option.Type w = (args.type == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
 
-        // Sum weighted bond-option prices (C++ lines 109-123)
         double value = 0.0;
-        for ( int i = startIndex; i < n; i++ ) {
-            // K_i = P(T_start, T_i; y*) / P(T_start, T_start; y*)
-            //     = zerobond(T_i, exerciseDate, y*) / zerobond(valueDate, exerciseDate, y*)
-            final double strike =
-                    model_.zerobond(fixedPayDates[i], exerciseDate, rStar) / model_.zerobond(valueDate, exerciseDate,
-                            rStar);
-
-            final double dboValue = model_.zerobondOption(w, exerciseDate, valueDate, fixedPayDates[i], strike);
-
-            value += amounts[i] * dboValue;
+        for ( int i = startIndex; i < amounts.length; i++ ) {
+            // the strike of each option is the price of its bond in the critical state
+            final double strike = model().zerobond(times[i], exerciseDate, rStar)
+                    / model().zerobond(valueDate, exerciseDate, rStar);
+            value += amounts[i] * model().zerobondOption(w, exerciseDate, valueDate, times[i], strike);
         }
         results.value = value;
+    }
+
+    /**
+     * What the remaining floating coupons, with the nominal at the end of the last period, are worth on the value date.
+     * <p>
+     * A coupon that is paid at the end of its period is worth {@code N (dfStart/dfEnd - 1) dfEnd}, so all of them with
+     * the nominal are worth the nominal. A later one is worth {@code N (dfStart/dfEnd - 1) dfPay}. The options on the
+     * bonds cannot have a payment date for each coupon, so the difference {@code N (dfStart - dfEnd) (1 - dfPay/dfEnd)}
+     * is taken as it is today.
+     * <p>
+     * C++ parity: gaussian1djamshidianswaptionengine.cpp:98-135.
+     */
+    private double parNominal(final Swaption.ArgumentsImpl args, final Date valueDate) {
+        final YieldTermStructure curve = model().termStructure().currentLink();
+        final List< Date > floatDates = args.swap.floatingSchedule().dates();
+        final double dfValue = curve.discount(valueDate);
+        double result = args.nominal;
+        for ( int j = 0; j + 1 < floatDates.size() && j < args.floatingPayDates.size(); j++ ) {
+            final Date accrualStart = floatDates.get(j);
+            final Date accrualEnd = floatDates.get(j + 1);
+            final Date payDate = args.floatingPayDates.get(j);
+            if ( accrualStart.ge(valueDate) && payDate.gt(accrualEnd) ) {
+                final double dfStart = curve.discount(accrualStart);
+                final double dfEnd = curve.discount(accrualEnd);
+                final double dfPay = curve.discount(payDate);
+                result -= args.nominal * (dfStart - dfEnd) * (1.0 - dfPay / dfEnd) / dfValue;
+            }
+        }
+        return result;
     }
 
     // ──────────────────────────────────────────────────────────────────────
@@ -199,31 +218,31 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
     // ──────────────────────────────────────────────────────────────────────
 
     /**
-     * Brent cost function: f(y) = nominal - sum_{i=startIndex}^{n-1} amounts[i] * zerobond(T_i, exerciseDate, y) /
+     * Brent cost function: f(y) = strike - sum_{i=startIndex}^{n-1} amounts[i] * zerobond(T_i, exerciseDate, y) /
      * zerobond(valueDate, exerciseDate, y).
      *
      * <p>Root y* is the standardized short rate at which the coupon bond
-     * present-valued at the exercise date equals the nominal (strike). Mirrors C++
+     * present-valued at the exercise date equals the floating leg (strike). Mirrors C++
      * {@code Gaussian1dJamshidianSwaptionEngine::rStarFinder}.
      */
     static final class RStarFinder implements Ops.DoubleOp {
 
         private final Gaussian1dModel model_;
-        private final double strike_;       // = nominal
+        private final double strike_;       // what the floating leg is worth
         private final Date maturityDate_;   // = exercise date
         private final Date valueDate_;      // = fixedResetDates[startIndex]
         private final int startIndex_;
-        private final Date[] times_;        // = fixedPayDates
+        private final Date[] times_;        // those of the bonds
         private final double[] amounts_;
 
         RStarFinder(final Gaussian1dModel model, final double nominal, final Date maturityDate, final Date valueDate,
-                final Date[] fixedPayDates, final double[] amounts, final int startIndex) {
+                final Date[] payDates, final double[] amounts, final int startIndex) {
             this.model_ = model;
             this.strike_ = nominal;
             this.maturityDate_ = maturityDate;
             this.valueDate_ = valueDate;
             this.startIndex_ = startIndex;
-            this.times_ = fixedPayDates;
+            this.times_ = payDates;
             this.amounts_ = amounts;
         }
 
