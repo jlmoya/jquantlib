@@ -9,17 +9,14 @@ import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONArray;
 import org.junit.Test;
 
+import java.lang.reflect.Method;
+
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Cross-validates Java Handle/RelinkableHandle semantics against QuantLib C++
- * v1.42.1 reference values (handle_probe).
- *
- * Audit findings (2026-04-23): no divergences. Java Handle.currentLink()
- * corresponds to C++ Handle::currentLink(). Java RelinkableHandle.linkTo()
- * corresponds to C++ RelinkableHandle::linkTo(). The Java base Handle.linkTo()
- * intentionally throws UnsupportedOperationException (only RelinkableHandle
- * supports it) — this matches C++ design intent.
+ * Handles and relinkable handles against the reference values of C++.
+ * Reference: {@code migration-harness/cpp/probes/patterns/handle_probe.cpp}.
  */
 public class HandleBehaviorTest {
 
@@ -46,5 +43,13 @@ public class HandleBehaviorTest {
         final JSONArray expected = REF.getCase("relinkChangesValue").expectedArray();
         assertTrue(Tolerance.tight(before, expected.getDouble(0)));
         assertTrue(Tolerance.tight(after,  expected.getDouble(1)));
+    }
+
+    /** In C++ only a relinkable handle has linkTo, so that a plain one cannot be changed by who gets it. */
+    @Test
+    public void aPlainHandleCannotBeLinkedAgain() {
+        for (final Method method : Handle.class.getMethods()) {
+            assertNotEquals("linkTo", method.getName());
+        }
     }
 }
