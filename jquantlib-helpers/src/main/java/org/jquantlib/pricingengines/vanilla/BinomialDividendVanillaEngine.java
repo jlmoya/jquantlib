@@ -59,7 +59,7 @@ import org.jquantlib.time.TimeGrid;
  * @test the correctness of the returned values is tested by
  *       checking it against analytic results.
  *
- * @todo Greeks are not overly accurate. They could be improved
+ * Greeks estimated at the first two time steps have limited accuracy. They could be improved
  *       by building a tree so that it has three points at the
  *       current time. The value would be fetched from the middle
  *       one, while the two side points would be used for
@@ -97,7 +97,7 @@ public abstract class BinomialDividendVanillaEngine<T extends Tree> extends Divi
 		   final Class<? extends Tree> classT,
 		   final GeneralizedBlackScholesProcess process, 
 		   final int timeSteps) {
-       QL.require(timeSteps > 0 , "timeSteps must be positive"); // QA:[RG]::verified // TODO: message
+       QL.require(timeSteps > 0 , "timeSteps must be positive");
        this.classT = classT;
        this.timeSteps = timeSteps;
        this.a = (DividendVanillaOption.ArgumentsImpl)arguments_;
@@ -139,9 +139,6 @@ public abstract class BinomialDividendVanillaEngine<T extends Tree> extends Divi
 
    @Override
    public void calculate() /*@ReadOnly*/ {
-       //FIXME: code review: what about BermudanExercise?
-       //QL.require(a.exercise.type() == Exercise.Type.European || a.exercise.type() == Exercise.Type.American,
-       //           "neither European nor American option"); // TODO: message
 
        final DayCounter rfdc  = process.riskFreeRate().currentLink().dayCounter();
        final DayCounter divdc = process.dividendYield().currentLink().dayCounter();
@@ -149,7 +146,7 @@ public abstract class BinomialDividendVanillaEngine<T extends Tree> extends Divi
        final Calendar volcal  = process.blackVolatility().currentLink().calendar();
 
        final double s0 = process.stateVariable().currentLink().value();
-       QL.require(s0 > 0.0 , "negative or null underlying given"); // QA:[RG]::verified // TODO: message
+       QL.require(s0 > 0.0 , "negative or null underlying given");
        final double v = process.blackVolatility().currentLink().blackVol(a.exercise.lastDate(), s0);
        final Date maturityDate = a.exercise.lastDate();
 
@@ -162,7 +159,7 @@ public abstract class BinomialDividendVanillaEngine<T extends Tree> extends Divi
        final Handle<YieldTermStructure> flatDividends = new Handle<YieldTermStructure>(new FlatForward(referenceDate, qRate, divdc));
        final Handle<BlackVolTermStructure> flatVol = new Handle<BlackVolTermStructure>(new BlackConstantVol(referenceDate, volcal, v, voldc));
        final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
-       QL.require(payoff!=null , "non-plain payoff given"); // QA:[RG]::verified // TODO: message
+       QL.require(payoff!=null , "non-plain payoff given");
 
        final double maturity = rfdc.yearFraction(referenceDate, maturityDate);
 
@@ -181,14 +178,14 @@ public abstract class BinomialDividendVanillaEngine<T extends Tree> extends Divi
        // Rollback to third-last step, and get underlying price (s2) & option values (p2) at this point
        option.rollback(grid.at(2));
        final Array va2 = option.values();
-       QL.require(va2.size() == 3 , "expect 3 nodes in grid at second step"); // QA:[RG]::verified // TODO: message
+       QL.require(va2.size() == 3 , "expect 3 nodes in grid at second step");
        final double p2h = va2.get(2); // high-price
        final double s2 = lattice.underlying(2, 2); // high price
 
        // Rollback to second-last step, and get option value (p1) at this point
        option.rollback(grid.at(1));
        final Array va = option.values();
-       QL.require(va.size() == 2, "expect 2 nodes in grid at first step"); // QA:[RG]::verified // TODO: message
+       QL.require(va.size() == 2, "expect 2 nodes in grid at first step");
        final double p1 = va.get(1);
 
        // Finally, rollback to t=0
