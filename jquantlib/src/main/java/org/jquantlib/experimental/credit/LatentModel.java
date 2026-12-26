@@ -31,7 +31,6 @@ import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
