@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "expected": [
+        0.47882388206725235,
+        113.74603073581541
+      ],
+      "inputs": {
+        "probability": 0.75,
+        "strike": 100.0
+      },
+      "name": "no kernel"
+    },
+    {
+      "expected": 20.0,
+      "inputs": {
+        "price": 60.0
+      },
+      "name": "mapped call"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:37:40Z",
+  "generated_by": "clv_distribution_probe",
+  "test_group": "experimental/models/clv_distribution"
+}
