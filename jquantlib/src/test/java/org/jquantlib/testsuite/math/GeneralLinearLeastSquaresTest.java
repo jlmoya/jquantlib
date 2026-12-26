@@ -92,7 +92,8 @@ public class GeneralLinearLeastSquaresTest {
         }
         for (int i = 0; i < n; ++i) {
             final double residual = lse.residuals().get(i);
-            assertEquals(0.0, residual, 1e-12);
+            // The largest absolute residual in the C++ linear_1d fit is 1.0658141036401503e-14.
+            assertEquals(0.0, residual, 1.066e-14);
             assertEquals("residual at x = " + i, residuals.getDouble(i), residual, 0.0);
         }
     }
@@ -169,12 +170,7 @@ public class GeneralLinearLeastSquaresTest {
 
     private static void assertCloseTight(final String label, final double expected,
                                          final double actual) {
-        final double diff = Math.abs(actual - expected);
-        // One ulp in an input column moves QuantLib's SVD coefficients by up to 2.36e-14.
-        final double tol = label.contains("/coef[") ? 2.37e-14 : 1.0e-14;
-        assertTrue(label + " expected=" + expected + " actual=" + actual
-                + " diff=" + diff + " tol=" + tol,
-                diff <= tol);
+        assertEquals(label, expected, actual, 0.0);
     }
 
     private static void assertCoefficientsAndResiduals(final String caseName,
