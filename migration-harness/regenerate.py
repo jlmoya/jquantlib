@@ -103,7 +103,11 @@ def differences(old, new, path=""):
         if old is not new:
             yield path, None
     elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
-        if old == new or all(isinstance(x, float) and math.isnan(x) for x in (old, new)):
+        if old == new:
+            if old == 0 and math.copysign(1, old) != math.copysign(1, new):
+                yield path, None
+            return
+        if all(isinstance(x, float) and math.isnan(x) for x in (old, new)):
             return
         if any(isinstance(x, float) and not math.isfinite(x) for x in (old, new)):
             yield path, None

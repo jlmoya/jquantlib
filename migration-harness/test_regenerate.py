@@ -11,6 +11,13 @@ from regenerate import differences, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
+    def test_zero_sign_is_a_change_without_a_numeric_distance(self):
+        for zero in (0.0, 0):
+            self.assertEqual(list(differences(-0.0, zero)), [("", None)])
+            self.assertEqual(list(differences(zero, -0.0)), [("", None)])
+            self.assertEqual(list(differences(zero, 0.0)), [])
+        self.assertEqual(list(differences(-0.0, -0.0)), [])
+
     def test_boolean_flags_are_distinct_from_numbers(self):
         for flag, number in [(True, 1), (False, 0), (True, 1.0), (False, -0.0)]:
             with self.subTest(flag=flag, number=number):
