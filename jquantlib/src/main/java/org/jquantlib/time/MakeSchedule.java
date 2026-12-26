@@ -34,11 +34,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * This class provides a more comfortable interface to the argument list of Schedule's constructor.
  *
  * <p>Mirrors C++ {@code MakeSchedule} (ql/time/schedule.{hpp,cpp} v1.42.1).
- * The original Java port required all five core fields at construction time; Phase 5e.5b-CFC-d-97 added the C++-style
- * no-arg constructor + the
- * {@code .from(...).to(...).withTenor(...).withFrequency(...).withCalendar(...) .withConvention(...)} fluent setters so
- * legacy and C++-style call sites coexist. The original 5-arg constructor is retained for backwards compatibility with
- * the JQuantLib test-suite.
+ * Use the five-argument constructor or set the dates, tenor, calendar and conventions on the builder.
  *
  * @author Zahid Hussain
  */
@@ -55,14 +51,14 @@ public class MakeSchedule implements Cloneable {
     private Date firstDate_;
     private Date nextToLastDate_;
     /**
-     * Phase 5e.5b-CFC-d-97 — tracks whether the caller explicitly set {@link #convention_} via
+     * tracks whether the caller explicitly set {@link #convention_} via
      * {@link #withConvention(BusinessDayConvention)} (true) versus inheriting the default at construction time (false).
      * Mirrors C++ {@code ext::optional<BusinessDayConvention>} semantics in {@code MakeSchedule::operator Schedule()}:
      * if no convention was set, default to {@code Following} (calendar non-empty) or {@code Unadjusted}.
      */
     private boolean conventionExplicit_;
     /**
-     * Phase 5e.5b-CFC-d-97 — tracks whether {@link #withTerminationDateConvention(BusinessDayConvention)} was called
+     * tracks whether {@link #withTerminationDateConvention(BusinessDayConvention)} was called
      * explicitly. When false the schedule constructor receives the effective convention (matching ISDA-default C++
      * behavior).
      */
@@ -72,7 +68,6 @@ public class MakeSchedule implements Cloneable {
      * No-arg constructor — matches C++ {@code MakeSchedule()} (schedule.hpp:128). All fields are filled in via the
      * fluent setters below before calling {@link #schedule()}.
      *
-     * <p>Phase 5e.5b-CFC-d-97.
      */
     public MakeSchedule() {
         this.calendar_ = new Calendar();
@@ -106,7 +101,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::from} (schedule.cpp:531-534). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::from} (schedule.cpp:531-534).
      */
     public MakeSchedule from(final Date effectiveDate) {
         this.effectiveDate_ = effectiveDate.clone();
@@ -114,7 +109,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::to} (schedule.cpp:536-539). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::to} (schedule.cpp:536-539).
      */
     public MakeSchedule to(final Date terminationDate) {
         this.terminationDate_ = terminationDate.clone();
@@ -122,7 +117,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::withTenor} (schedule.cpp:541-544). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::withTenor} (schedule.cpp:541-544).
      */
     public MakeSchedule withTenor(final Period tenor) {
         this.tenor_ = tenor;
@@ -130,7 +125,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::withFrequency} (schedule.cpp:546-549). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::withFrequency} (schedule.cpp:546-549).
      */
     public MakeSchedule withFrequency(final Frequency frequency) {
         this.tenor_ = new Period(frequency);
@@ -138,7 +133,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::withCalendar} (schedule.cpp:551-554). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::withCalendar} (schedule.cpp:551-554).
      */
     public MakeSchedule withCalendar(final Calendar calendar) {
         this.calendar_ = calendar;
@@ -146,7 +141,7 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::withConvention} (schedule.cpp:556-559). Phase 5e.5b-CFC-d-97.
+     * Mirror of C++ {@code MakeSchedule::withConvention} (schedule.cpp:556-559).
      */
     public MakeSchedule withConvention(final BusinessDayConvention conv) {
         this.convention_ = conv;
@@ -155,9 +150,8 @@ public class MakeSchedule implements Cloneable {
     }
 
     /**
-     * Mirror of C++ {@code MakeSchedule::withTerminationDateConvention} (schedule.cpp:561-565). Phase 5e.5b-CFC-d-97 —
-     * clone() removed so successive fluent calls mutate the same instance, matching the C++ {@code return *this}
-     * idiom.
+     * Mirror of C++ {@code MakeSchedule::withTerminationDateConvention} (schedule.cpp:561-565).
+     * Successive calls mutate the same builder, matching the C++ {@code return *this} idiom.
      */
     public MakeSchedule withTerminationDateConvention(final BusinessDayConvention conv) {
         this.terminationDateConvention_ = conv;
