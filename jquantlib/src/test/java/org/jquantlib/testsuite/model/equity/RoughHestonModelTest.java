@@ -525,11 +525,20 @@ public class RoughHestonModelTest {
 
         check.same("evaluations", cpp.get("evaluations"), model::functionEvaluation);
         check.same("end criteria", cpp.get("end"), () -> model.endCriteria().ordinal());
-        // A one-ulp perturbation moves C++ parameters by 1.7e-9 (Adams), 3.9e-10 (Pade)
-        // and 2.6e-10 (Lifted). The Pade fit moves by 4.73e-10 across platforms.
-        final double relative = approximation == Approximation.AdamsPredictorCorrector ? 2e-9
-                : approximation == Approximation.Pade ? 5e-10 : 3e-10;
-        check.values("parameters", cpp.get("params"), relative, () -> values(model.params()));
+        // One-ulp input changes move the C++ fits by up to 1.71e-9 (Adams), 3.87e-10 (Pade)
+        // and 2.57e-10 (Lifted) relative. Order is theta, kappa, sigma, rho, v0, H.
+        final double[] parameterLimits = switch (approximation) {
+            case AdamsPredictorCorrector -> new double[] { 4e-12, 1.4e-11, 4.5e-12, 1e-12, 1e-12, 1.5e-11 };
+            case Pade -> new double[] { 9e-11, 3e-10, 1e-10, 7e-12, 1e-12, 3.3e-10 };
+            case Lifted -> new double[] { 9e-11, 1.1e-10, 3e-11, 2.08e-11, 8.8e-12, 2.1e-10 };
+        };
+        final JSONArray expected = cpp.getJSONArray("params");
+        final double[] actual = values(model.params());
+        check.same("parameters, size", expected.length(), () -> actual.length);
+        for (int i = 0; i < expected.length(); ++i) {
+            final int index = i;
+            check.value("parameters[" + i + "]", expected.get(i), parameterLimits[i], () -> actual[index]);
+        }
         check.assertNoDifference();
     }
 
