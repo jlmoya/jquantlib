@@ -6,6 +6,8 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
+
 import java.util.List;
 
 import org.jquantlib.Settings;
@@ -19,6 +21,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.experimental.callablebonds.CallableZeroCouponBond;
+import org.jquantlib.experimental.fx.DiscountingMtMCrossCurrencyBasisSwapEngine;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
@@ -39,12 +42,14 @@ import org.jquantlib.instruments.ContinuousPartialFloatingLookbackOption;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.instruments.FloatFloatSwap;
 import org.jquantlib.instruments.FloatingTypePayoff;
 import org.jquantlib.instruments.ForwardRateAgreement;
 import org.jquantlib.instruments.ForwardVanillaOption;
 import org.jquantlib.instruments.FxForward;
 import org.jquantlib.instruments.HolderExtensibleOption;
 import org.jquantlib.instruments.InflationCapFloor;
+import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.MakeCms;
 import org.jquantlib.instruments.MakeCreditDefaultSwap;
 import org.jquantlib.instruments.MakeMultipleResetsSwap;
@@ -52,6 +57,7 @@ import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.MakeSwaption;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.MakeYoYInflationCapFloor;
+import org.jquantlib.instruments.NonstandardSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.OvernightIndexFuture;
 import org.jquantlib.instruments.PercentageStrikePayoff;
@@ -63,8 +69,12 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.VarianceSwap;
 import org.jquantlib.instruments.ZeroCouponSwap;
 import org.jquantlib.instruments.bonds.ConvertibleZeroCouponBond;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.swap.DiscountingConstNotionalCrossCurrencySwapEngine;
+import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.DateCopies;
@@ -137,6 +147,88 @@ public class InstrumentDatesTest {
         copies.check("DiscreteAveragingAsianOption, all fixings", given -> new DiscreteAveragingAsianOption(
                 AverageType.Geometric, List.of(given.day(-90), given.day(180)), call, exercise(365), 100.0));
         copies.assertAllOwned();
+    }
+
+    @Test
+    public void asianArgumentsOwnTheRemainingFixingDates() {
+        final Given given = new Given();
+        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Geometric,
+                List.of(given.day(-90), given.day(0), given.day(180)), call, exercise(365), 100.0);
+        final var args = new DiscreteAveragingAsianOption.ArgumentsImpl();
+        option.setupArguments(args);
+        args.fixingDates.get(0).addAssign(1);
+        args.fixingDates.get(1).addAssign(1);
+        option.setupArguments(args);
+        assertEquals(List.of(given.day(0), given.day(180)), args.fixingDates);
+    }
+
+    private Schedule singlePeriod() {
+        final Given given = new Given();
+        return new Schedule(List.of(given.day(12), given.day(194)), target, FOLLOWING);
+    }
+
+    private static void checkRedemptionDates(final List<List<Date>> dates) {
+        for (final List<Date> pair : dates) {
+            assertEquals(2, pair.size());
+            assertEquals(pair.get(0), pair.get(1));
+            pair.get(1).addAssign(1);
+        }
+        for (final List<Date> pair : dates) {
+            assertEquals(pair.get(1), pair.get(0).add(1));
+        }
+    }
+
+    @Test
+    public void nonstandardRedemptionDatesAreIndependentOfCoupons() {
+        final Schedule schedule = singlePeriod();
+        final Actual360 dc = new Actual360();
+        final NonstandardSwap swap = new NonstandardSwap(VanillaSwap.Type.Payer, new double[] {100.0},
+                new double[] {100.0}, schedule, new double[] {0.02}, dc, schedule, euribor, 1.0, 0.0, dc, false, true);
+        final var args = new NonstandardSwap.ArgumentsImpl();
+        swap.setupArguments(args);
+        checkRedemptionDates(List.of(args.fixedResetDates, args.floatingResetDates, args.floatingFixingDates));
+    }
+
+    @Test
+    public void floatFloatRedemptionDatesAreIndependentOfCoupons() {
+        final Schedule schedule = singlePeriod();
+        final Actual360 dc = new Actual360();
+        final FloatFloatSwap swap = new FloatFloatSwap(VanillaSwap.Type.Payer, 100.0, 100.0,
+                schedule, euribor, dc, schedule, euribor, dc, false, true);
+        final var args = new FloatFloatSwap.ArgumentsImpl();
+        swap.setupArguments(args);
+        checkRedemptionDates(List.of(args.leg1ResetDates, args.leg1FixingDates, args.leg2ResetDates, args.leg2FixingDates));
+    }
+
+    private static void checkValuationDate(final PricingEngine engine, final Date npvDate) {
+        engine.calculate();
+        final var results = (Instrument.ResultsImpl) engine.getResults();
+        assertEquals(npvDate, results.valuationDate);
+        results.valuationDate.inc();
+        engine.calculate();
+        assertEquals(npvDate, results.valuationDate);
+    }
+
+    @Test
+    public void swapResultsOwnTheirValuationDate() {
+        final Date npv = new Given().day(10);
+        checkValuationDate(new DiscountingSwapEngine(curve, false, new Date(), npv), npv);
+    }
+
+    @Test
+    public void crossCurrencyResultsOwnTheirValuationDate() {
+        final Date npv = new Given().day(10);
+        checkValuationDate(new DiscountingConstNotionalCrossCurrencySwapEngine(new USDCurrency(), curve,
+                new EURCurrency(), curve, new Handle<Quote>(new SimpleQuote(1.1)), false, new Date(), npv,
+                new Given().day(2)), npv);
+    }
+
+    @Test
+    public void resettingSwapResultsOwnTheirValuationDate() {
+        final Date npv = new Given().day(10);
+        checkValuationDate(new DiscountingMtMCrossCurrencyBasisSwapEngine(new USDCurrency(), curve,
+                new EURCurrency(), curve, new Handle<Quote>(new SimpleQuote(1.1)), false, new Date(), npv,
+                new Given().day(2)), npv);
     }
 
     @Test
