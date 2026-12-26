@@ -66,9 +66,7 @@ public abstract class LfmCovarianceParameterization {
         // This method is useful for testing and R&D.
         // Please overload the method within derived classes.
         // C++ lfmcovarparam.cpp:58 uses
-        // {@code QL_REQUIRE(x.empty(), ...)} — the previous Java port had the
-        // predicate inverted, which made the only test path
-        // (testLambdaBootstrapping) impossible to call.
+        // QL_REQUIRE(x.empty(), ...) because this integral assumes a state-independent covariance.
         QL.require(x.empty(), "can not handle given x here");
 
         final Matrix tmp = new Matrix(size_, size_);
