@@ -58,7 +58,7 @@ public abstract class LazyObject implements Observer, Observable {
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link WeakReferenceObservable} so
+     * <p>Uses {@link WeakReferenceObservable} so
      * that observers from completed tests don't accumulate on the lazy object's observer list and cascade on every
      * {@code Settings.setEvaluationDate}.
      *
@@ -135,7 +135,6 @@ public abstract class LazyObject implements Observer, Observable {
     /**
      * Returns whether a calculation has been performed and is currently cached. Mirrors C++
      * {@code LazyObject::isCalculated()}.
-     * <p>Phase 5e.5b-CFC-d-62 alignment.
      * <p>Not declared {@code final} because legacy code in
      * {@link org.jquantlib.model.shortrate.onefactormodels.gaussian1d.MarkovFunctional} declares a same-named private
      * method (Java disallows shadowing a {@code final} superclass method even with {@code private}).
@@ -150,7 +149,7 @@ public abstract class LazyObject implements Observer, Observable {
      * during multi-curve bootstrap to prevent the curve from being re-entered while its bootstrap
      * cost function is being evaluated (the LM iteration triggers observer chains that, without
      * this guard, reset {@code calculated} and cause infinite recursion).
-     * <p>Phase 1.3 closure (D5-A-MCSpread). Public + non-final to mirror C++ availability.
+     * <p>Public and non-final to mirror C++ availability.
      */
     public void setCalculated(final boolean c) {
         this.calculated = c;
