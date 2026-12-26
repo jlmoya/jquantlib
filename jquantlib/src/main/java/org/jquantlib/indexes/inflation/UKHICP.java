@@ -39,18 +39,15 @@ import org.jquantlib.time.TimeUnit;
  * <p>Family name is {@code "HICP"}, region UK, currency GBP, frequency Monthly,
  * availability lag 1 month, {@code revised = false}.
  *
- * <p>The Java port retains the ({@code interpolated}) constructor parameter
- * required by the {@link ZeroInflationIndex} base class (the C++ class drops this parameter as of v1.38, but the Java
- * base class is still pre-merge).
  */
 public class UKHICP extends ZeroInflationIndex {
 
-    public UKHICP(final boolean interpolated) {
-        this(interpolated, new Handle< ZeroInflationTermStructure >());
+    public UKHICP() {
+        this(new Handle< ZeroInflationTermStructure >());
     }
 
-    public UKHICP(final boolean interpolated, final Handle< ZeroInflationTermStructure > termStructure) {
-        super("HICP", new UKRegion(), false, interpolated, Frequency.Monthly, new Period(1, TimeUnit.Months),
+    public UKHICP(final Handle< ZeroInflationTermStructure > termStructure) {
+        super("HICP", new UKRegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new GBPCurrency(), termStructure);
     }
 }

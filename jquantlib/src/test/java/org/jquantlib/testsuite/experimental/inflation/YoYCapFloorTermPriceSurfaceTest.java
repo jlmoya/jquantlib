@@ -79,7 +79,7 @@ public class YoYCapFloorTermPriceSurfaceTest {
         // (Java has no YYEUHICP wrapper; mirrors C++ YoYInflationIndex(make_shared<EUHICP>())
         // which builds a ratio-based YoY).
         final YoYInflationIndex yoyIndexEU = new YoYInflationIndex(
-                "YY_EUHICP", new EURegion(), false, false, /*ratio*/ false,
+                "YY_EUHICP", new EURegion(), false,
                 Frequency.Monthly, new Period(3, TimeUnit.Months),
                 new EURCurrency());
 
@@ -121,7 +121,7 @@ public class YoYCapFloorTermPriceSurfaceTest {
         // curve before passing to the surface).
         final var yoyEU = new Handle<YoYInflationTermStructure>(pYTSEU);
         final YoYInflationIndex yoyIndexEUlinked = new YoYInflationIndex(
-                "YY_EUHICP", new EURegion(), false, false, /*ratio*/ false,
+                "YY_EUHICP", new EURegion(), false,
                 Frequency.Monthly, new Period(3, TimeUnit.Months),
                 new EURCurrency(), yoyEU);
 

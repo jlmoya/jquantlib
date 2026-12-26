@@ -35,6 +35,8 @@
  */
 package org.jquantlib.cashflow;
 
+import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
@@ -62,6 +64,8 @@ public class SimpleCashFlow extends CashFlow {
     public SimpleCashFlow(final double amount, final Date paymentDate) {
         this.amount = amount;
         this.paymentDate = paymentDate;
+        QL.require(!paymentDate.isNull(), "null date SimpleCashFlow");
+        QL.require(amount != Constants.NULL_REAL, "null amount SimpleCashFlow");
     }
 
     //

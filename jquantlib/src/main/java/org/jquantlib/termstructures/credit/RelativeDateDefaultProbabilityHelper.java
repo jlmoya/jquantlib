@@ -28,48 +28,57 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Date;
 
 /**
- * Bootstrap helper with date schedule relative to the global evaluation date, specialised to default-probability term
- * structures.
- *
- * <p>Java port of QuantLib v1.42.1 typedef
- * {@code typedef RelativeDateBootstrapHelper<DefaultProbabilityTermStructure> RelativeDateDefaultProbabilityHelper}
- * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:44-45}).
- *
- * <p>Mirrors {@link org.jquantlib.termstructures.yieldcurves.RelativeDateRateHelper}
- * for the yield-curve case: rebuilds the helper's schedule when the evaluation date changes. Subclasses (currently
- * {@link CdsHelper} and its descendants) implement {@link #initializeDates()}.
+ * Bootstrap helper for default probabilities with dates relative to the evaluation date: they are built again whenever
+ * that date changes.
  */
 public abstract class RelativeDateDefaultProbabilityHelper extends DefaultProbabilityHelper {
 
-    /** A copy: the date returned by {@link Settings} changes with the setting, which would hide the change. */
+    /** Copy of the evaluation date the helper was last built on; not set if it does not follow that date. */
     protected Date evaluationDate_;
+    protected final boolean updateDates_;
 
     public RelativeDateDefaultProbabilityHelper(final Handle< Quote > quote) {
-        super(quote);
-        final Date live = new Settings().evaluationDate();
-        live.addObserver(this);
-        this.evaluationDate_ = live.clone();
+        this(quote, true);
     }
 
     public RelativeDateDefaultProbabilityHelper(final double quote) {
-        super(quote);
-        final Date live = new Settings().evaluationDate();
-        live.addObserver(this);
-        this.evaluationDate_ = live.clone();
+        this(quote, true);
     }
 
     /**
-     * Subclasses populate {@code earliestDate} / {@code latestDate} (and any internal schedule) from the current
-     * {@code evaluationDate_}.
+     * @param updateDates false for a helper with given dates, which has nothing to do with the evaluation date
      */
+    public RelativeDateDefaultProbabilityHelper(final Handle< Quote > quote, final boolean updateDates) {
+        super(quote);
+        this.updateDates_ = updateDates;
+        followEvaluationDate();
+    }
+
+    public RelativeDateDefaultProbabilityHelper(final double quote, final boolean updateDates) {
+        super(quote);
+        this.updateDates_ = updateDates;
+        followEvaluationDate();
+    }
+
+    private void followEvaluationDate() {
+        if ( updateDates_ ) {
+            final Date today = new Settings().evaluationDate();
+            today.addObserver(this);
+            this.evaluationDate_ = today.clone();
+        }
+    }
+
+    /** Sets the dates and whatever else depends on {@link #evaluationDate_}. */
     protected abstract void initializeDates();
 
     @Override
     public void update() {
-        final Date newEval = new Settings().evaluationDate();
-        if ( !evaluationDate_.equals(newEval) ) {
-            evaluationDate_ = newEval.clone();
-            initializeDates();
+        if ( updateDates_ ) {
+            final Date today = new Settings().evaluationDate();
+            if ( !today.eq(evaluationDate_) ) {
+                evaluationDate_ = today.clone();
+                initializeDates();
+            }
         }
         super.update();
     }

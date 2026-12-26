@@ -2,7 +2,6 @@ subsystem,class,status
 (root),BaseCurrencyProxy,allowlisted
 (root),ConversionTypeProxy,allowlisted
 (root),Error,allowlisted
-cashflows,BlackCompoundingOvernightIndexedCouponPricer,allowlisted
 cashflows,Function,allowlisted
 cashflows,PriceHelper,allowlisted
 cashflows,VegaRatioHelper,allowlisted

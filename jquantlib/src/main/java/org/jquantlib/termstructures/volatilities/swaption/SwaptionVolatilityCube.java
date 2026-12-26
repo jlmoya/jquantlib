@@ -32,6 +32,7 @@ package org.jquantlib.termstructures.volatilities.swaption;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -41,6 +42,9 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 
 import java.util.List;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Swaption-volatility cube (abstract).
@@ -100,17 +104,23 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
 
         QL.require(!atmVol_.empty(), "atm vol handle not linked to anything");
         for ( int i = 1; i < nStrikes_; ++i ) {
-            QL.require(strikeSpreads_.get(i - 1) < strikeSpreads_.get(i),
-                    "non increasing strike spreads at position " + i);
+            if ( !(strikeSpreads_.get(i - 1) < strikeSpreads_.get(i)) ) {
+                throw new LibraryException("non increasing strike spreads: " + ordinal(i) + " is "
+                        + number(strikeSpreads_.get(i - 1)) + ", " + ordinal(i + 1) + " is "
+                        + number(strikeSpreads_.get(i)));
+            }
         }
         QL.require(!volSpreads_.isEmpty(), "empty vol spreads matrix");
-        QL.require(nOptionTenors_ * nSwapTenors_ == volSpreads_.size(),
-                "mismatch between number of option tenors * swap tenors (" + (nOptionTenors_ * nSwapTenors_)
-                        + ") and number of rows (" + volSpreads_.size() + ")");
+        if ( !(nOptionTenors_ * nSwapTenors_ == volSpreads_.size()) ) {
+            throw new LibraryException("mismatch between number of option tenors * swap tenors ("
+                    + nOptionTenors_ * nSwapTenors_ + ") and number of rows (" + volSpreads_.size() + ")");
+        }
         for ( int i = 0; i < volSpreads_.size(); ++i ) {
-            QL.require(nStrikes_ == volSpreads_.get(i).size(),
-                    "mismatch between number of strikes (" + nStrikes_ + ") and number of columns (" + volSpreads_.get(
-                            i).size() + ") in row " + (i + 1));
+            if ( !(nStrikes_ == volSpreads_.get(i).size()) ) {
+                throw new LibraryException("mismatch between number of strikes (" + nStrikes_
+                        + ") and number of columns (" + volSpreads_.get(i).size() + ") in the " + ordinal(i + 1)
+                        + " row");
+            }
         }
 
         atmVol_.addObserver(this);
@@ -294,8 +304,10 @@ public abstract class SwaptionVolatilityCube extends SwaptionVolatilityDiscrete 
 
     @Override
     protected void performCalculations() {
-        QL.require(nStrikes_ >= requiredNumberOfStrikes(),
-                "too few strikes (" + nStrikes_ + ") — required are at least " + requiredNumberOfStrikes());
+        if ( !(nStrikes_ >= requiredNumberOfStrikes()) ) {
+            throw new LibraryException("too few strikes (" + nStrikes_ + ") required are at least "
+                    + requiredNumberOfStrikes());
+        }
         super.performCalculations();
     }
 }

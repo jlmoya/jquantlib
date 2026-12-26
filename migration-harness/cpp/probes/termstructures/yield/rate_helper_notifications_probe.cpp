@@ -133,6 +133,15 @@ int main() {
         return ext::make_shared<FxSwapRateHelper>(m.quote, m.second, 1 * Years, 2, target, Following, false, true,
                                                   m.discount.handle);
     }, nullptr);
+    add("deposit_date", [&](const Market& m) {
+        return ext::make_shared<DepositRateHelper>(m.quote, Date(18, September, 2015), euribor(m));
+    }, e6);
+    add("fra_dates", [&](const Market& m) {
+        return ext::make_shared<FraRateHelper>(m.quote, start, Date(18, March, 2016), euribor(m));
+    }, e6);
+    add("fx_swap_dates", [&](const Market& m) {
+        return ext::make_shared<FxSwapRateHelper>(m.quote, m.second, start, end, true, m.discount.handle);
+    }, nullptr);
     add("ibor_ibor_base", [&](const Market& m) {
         return ext::make_shared<IborIborBasisSwapRateHelper>(m.quote, 5 * Years, 2, target, Following, false,
                                                              euribor3(m), euribor(m), m.discount.handle, true);

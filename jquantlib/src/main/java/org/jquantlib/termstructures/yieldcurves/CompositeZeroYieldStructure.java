@@ -170,6 +170,6 @@ public class CompositeZeroYieldStructure extends ZeroYieldStructure {
         final double r1 = curve1_.currentLink().zeroRate(t, comp_, freq_, true).rate();
         final InterestRate r2 = curve2_.currentLink().zeroRate(t, comp_, freq_, true);
         final InterestRate compositeRate = new InterestRate(f_.apply(r1, r2.rate()), dayCounter(), comp_, freq_);
-        return compositeRate.equivalentRate(t, Compounding.Continuous, Frequency.NoFrequency).rate();
+        return compositeRate.equivalentRate(Compounding.Continuous, Frequency.NoFrequency, t).rate();
     }
 }

@@ -315,7 +315,9 @@ public class VolCubeInfrastructureTest {
 
         final List< Double > spreads = new ArrayList<>();
         spreads.add(-0.01);
+        spreads.add(-0.005);
         spreads.add(0.0);
+        spreads.add(0.005);
         spreads.add(0.01);
 
         // volSpreads_[optionIdx][strikeIdx] — small, smooth, non-zero.
@@ -323,7 +325,9 @@ public class VolCubeInfrastructureTest {
         for ( int i = 0; i < optionTenors.size(); ++i ) {
             final List< Handle< Quote > > row = new ArrayList<>();
             row.add(new Handle<>(new SimpleQuote(0.02)));
+            row.add(new Handle<>(new SimpleQuote(0.005)));
             row.add(new Handle<>(new SimpleQuote(0.0)));
+            row.add(new Handle<>(new SimpleQuote(0.005)));
             row.add(new Handle<>(new SimpleQuote(0.02)));
             volSpreads.add(row);
         }

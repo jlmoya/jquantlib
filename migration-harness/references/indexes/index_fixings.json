@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "holiday": "At least one invalid fixing provided: Saturday September 12th, 2015, 0.03",
+        "kept": 0.0123456789,
+        "no fixings of its own": "native fixings not allowed for Euribor6M Actual/360; refer to underlying indices instead",
+        "nothing to clear": "native fixings not allowed for Euribor6M Actual/360; refer to underlying indices instead",
+        "other value": "At least one duplicated fixing provided: September 14th, 2015, 0.02 while 0.0123457 value is already present",
+        "overwritten": 0.02,
+        "past fixing": "September 12th, 2015 is not a valid fixing date",
+        "same value": "no error",
+        "several": "At least one invalid fixing provided: Saturday September 12th, 2015, 0.06",
+        "the other day": 0.07
+      },
+      "inputs": {},
+      "name": "refused"
+    },
+    {
+      "expected": {
+        "added": [
+          1,
+          0
+        ],
+        "added again": [
+          1,
+          0
+        ],
+        "all cleared": [
+          1,
+          0
+        ],
+        "cleared": [
+          1,
+          0
+        ],
+        "has one": [
+          false,
+          false
+        ],
+        "histories": [
+          "Euribor6M Actual/360",
+          "OWN3M Actual/360"
+        ],
+        "none left": [],
+        "nothing stored": [
+          0,
+          0
+        ],
+        "seen by both": [
+          0.01,
+          0.01
+        ]
+      },
+      "inputs": {},
+      "name": "told"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:21:15Z",
+  "generated_by": "index_fixings_probe",
+  "test_group": "indexes/index_fixings"
+}

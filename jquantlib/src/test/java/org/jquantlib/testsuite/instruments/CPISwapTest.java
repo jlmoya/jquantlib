@@ -211,7 +211,7 @@ public class CPISwapTest {
             startDate = settlement;
 
             // UK RPI index (no curve handle) for helper bootstrap.
-            ii = new UKRPI(Frequency.Monthly, false, false);
+            ii = new UKRPI();
 
             // C++ MakeSchedule().from(1-Jul-2007).to(1-Sep-2009).withFrequency(Monthly).
             // Java MakeSchedule lacks fluent .from().to() — build the date
@@ -308,8 +308,7 @@ public class CPISwapTest {
             // Swap-consumer index — observes the bootstrapped curve.
             // UKRPI shares fixings via IndexManager so ii2 inherits ii's
             // historical UK RPI series.
-            ii2 = new UKRPI(Frequency.Monthly, false, false,
-                    new Handle<>(pCpiTs));
+            ii2 = new UKRPI(new Handle<>(pCpiTs));
         }
     }
 

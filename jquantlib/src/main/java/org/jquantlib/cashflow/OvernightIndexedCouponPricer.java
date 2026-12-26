@@ -73,6 +73,10 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
         update();
     }
 
+    public void setEffectiveVolatilityInput(final boolean effectiveVolatilityInput) {
+        effectiveVolatilityInput_ = effectiveVolatilityInput;
+    }
+
     public boolean effectiveVolatilityInput() {
         return effectiveVolatilityInput_;
     }
@@ -102,17 +106,11 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
 
     public abstract /*Rate*/ double averageRate(Date date);
 
-    /**
-     * Black-style cap pricer entry point with explicit daily/global selection. Default is to forward to
-     * {@link #capletRate(double)}; Black variants override.
-     */
-    public double capletRate(final double effectiveCap, final boolean dailyCapFloor) {
-        return capletRate(effectiveCap);
-    }
+    /** @param dailyCapFloor whether each daily fixing is capped rather than the rate of the period */
+    public abstract double capletRate(double effectiveCap, boolean dailyCapFloor);
 
-    public double floorletRate(final double effectiveFloor, final boolean dailyCapFloor) {
-        return floorletRate(effectiveFloor);
-    }
+    /** @param dailyCapFloor whether each daily fixing is floored rather than the rate of the period */
+    public abstract double floorletRate(double effectiveFloor, boolean dailyCapFloor);
 
     // Base class does NOT provide swapletPrice / capletPrice / capletRate /
     // floorletPrice / floorletRate. These remain abstract from
@@ -123,7 +121,7 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
     // subclasses install the QL_FAIL "not available" stubs (overnightindexedcouponpricer.hpp:113-117, 155-159).
     //
     // The Black* / Capped-Floored Black* subclasses provide actual Black-formula
-    // implementations of capletRate / floorletRate (see BlackOvernightIndexedCouponPricer
+    // implementations of capletRate / floorletRate (see BlackCompoundingOvernightIndexedCouponPricer
     // and CappedFlooredBlackOvernightIndexedCouponPricer).
 
     /**

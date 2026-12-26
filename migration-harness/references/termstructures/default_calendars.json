@@ -1,0 +1,236 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 0,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "yield"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "yield, date"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "none",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "yield, days"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 0,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "zero"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "zero, date"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "none",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "zero, days"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 0,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "forward"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "none",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "forward, date"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "none",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "forward, days"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "flat forward, quote"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "flat forward, number"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "flat forward, days"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "flat hazard, quote"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "flat hazard, number"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "hazard"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "survival"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "density"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "local, date, number"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42265,
+        "settlement days": "settlement days not provided for this instance"
+      },
+      "inputs": {},
+      "name": "local, date, quote"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "local, days, number"
+    },
+    {
+      "expected": {
+        "calendar": "TARGET",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": 42269,
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "local, days, quote"
+    },
+    {
+      "expected": {
+        "calendar": "none",
+        "day counter": "Actual/365 (Fixed)",
+        "reference date": "no calendar implementation provided",
+        "settlement days": 2
+      },
+      "inputs": {},
+      "name": "local, days without calendar"
+    },
+    {
+      "expected": {
+        "flat forward, days without calendar": "no calendar implementation provided"
+      },
+      "inputs": {},
+      "name": "refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T21:20:59Z",
+  "generated_by": "default_calendars_probe",
+  "test_group": "termstructures/default_calendars"
+}

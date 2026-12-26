@@ -123,30 +123,18 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     }
 
     /**
-     * Date-based ctor — mirrors C++ v1.42.1 ratehelpers.hpp:103-105
-     * {@code DepositRateHelper(rate, fixingDate, iborIndex)}. The caller-supplied
-     * {@code fixingDate} is used verbatim and is not recomputed on evaluation-date
-     * changes (super-ctor flag {@code updateDates=false}). Useful when the user
-     * wants the deposit pillar pinned to a specific historical or near-spot date.
-     *
-     * @param rate market quote
-     * @param fixingDate caller-supplied fixing date (absolute)
-     * @param i template IborIndex (cloned with helper's relinkable term-structure handle)
+     * For a deposit with a given fixing date, which the evaluation date does not move.
      */
     public DepositRateHelper(final Handle< Quote > rate, final Date fixingDate, final IborIndex i) {
-        super(rate, false); // updateDates=false: do NOT recompute earliestDate on evaluation-date change
-        this.fixingDate = fixingDate;
+        super(rate, false);
+        this.fixingDate = fixingDate.clone();
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
     }
 
-    /**
-     * Date-based ctor — double-rate overload of {@link #DepositRateHelper(Handle, Date, IborIndex)}.
-     * Mirrors C++ v1.42.1 ratehelpers.hpp:103-105 with {@code rate} expressed as a plain double.
-     */
     public DepositRateHelper(final /*@Rate*/ double rate, final Date fixingDate, final IborIndex i) {
         super(rate, false);
-        this.fixingDate = fixingDate;
+        this.fixingDate = fixingDate.clone();
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initializeDates();
     }
@@ -175,22 +163,11 @@ public class DepositRateHelper extends RelativeDateRateHelper {
         super.setTermStructure(term);
     }
 
-    /**
-     * Overrides the abstract method defined in the super class: RelativeDateRateHelper
-     * {@link RelativeDateRateHelper#initializeDates()}.
-     * <p>
-     * Mirrors C++ v1.42.1 ratehelpers.cpp:227-240. When {@code updateDates==true}
-     * (default), {@code earliestDate} is the spot date relative to the evaluation
-     * date and {@code fixingDate} is derived from it. When {@code updateDates==false}
-     * (date-based ctor), {@code fixingDate} is taken as caller-supplied and
-     * {@code earliestDate} is derived from it via {@code iborIndex.valueDate}.
-     */
     @Override
     protected void initializeDates() {
         if ( this.updateDates ) {
-            // Default path: spot-date relative to evaluation date.
-            earliestDate = this.iborIndex.fixingCalendar()
-                    .advance(evaluationDate, this.iborIndex.fixingDays(), TimeUnit.Days);
+            // from a holiday the next business day counts
+            earliestDate = this.iborIndex.valueDate(this.iborIndex.fixingCalendar().adjust(evaluationDate));
             this.fixingDate = this.iborIndex.fixingDate(earliestDate);
         } else {
             // Date-based path: caller-supplied fixingDate; derive earliestDate from it.

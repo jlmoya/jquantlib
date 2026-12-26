@@ -139,16 +139,14 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
 
     /**
      * Mirrors C++ {@code setCommon}: validates and stashes cap/floor, swapping them when {@code gearing < 0} (a cap on
-     * a negatively-geared rate becomes a floor and vice versa). {@code Null<Rate>()} sentinel detection accepts both
-     * NaN and {@link Constants#NULL_REAL} (which equals {@link Constants#NULL_RATE}) — same approach as
-     * {@link CappedFlooredCoupon}.
+     * a negatively-geared rate becomes a floor and vice versa).
      */
     private void setCommon(final double cap, final double floor) {
         this.isCapped_ = false;
         this.isFloored_ = false;
 
-        final boolean capPresent = !Double.isNaN(cap) && cap != Constants.NULL_REAL;
-        final boolean floorPresent = !Double.isNaN(floor) && floor != Constants.NULL_REAL;
+        final boolean capPresent = cap != Constants.NULL_REAL;
+        final boolean floorPresent = floor != Constants.NULL_REAL;
 
         if ( gearing_ > 0 ) {
             if ( capPresent ) {

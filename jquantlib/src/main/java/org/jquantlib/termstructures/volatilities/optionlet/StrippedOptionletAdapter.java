@@ -17,6 +17,7 @@
 package org.jquantlib.termstructures.volatilities.optionlet;
 
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
@@ -139,7 +140,7 @@ public class StrippedOptionletAdapter extends OptionletVolatilityStructure {
                 ? CubicInterpolation.BoundaryCondition.Lagrange
                 : CubicInterpolation.BoundaryCondition.SecondDerivative;
         final Cubic cubic = new Cubic(CubicInterpolation.DerivativeApprox.Spline, false, bc, 0.0, bc, 0.0);
-        return new InterpolatedSmileSection(optionTime, strikes, stddevs, Double.NaN, cubic, new Actual365Fixed(),
+        return new InterpolatedSmileSection(optionTime, strikes, stddevs, Constants.NULL_REAL, cubic, new Actual365Fixed(),
                 volatilityType(), displacement(), false);
     }
 
@@ -175,16 +176,19 @@ public class StrippedOptionletAdapter extends OptionletVolatilityStructure {
         return null;
     }
 
-    /** Mirrors C++ LazyObject::deepUpdate(). */
+    @Override
     public void deepUpdate() {
-        optionletStripper_.update();
+        optionletStripper_.deepUpdate();
         update();
     }
 
     @Override
     public void update() {
         super.update();
-        calculated_ = false;
+        if ( calculated_ ) {
+            calculated_ = false;
+            notifyObservers();
+        }
     }
 
     //

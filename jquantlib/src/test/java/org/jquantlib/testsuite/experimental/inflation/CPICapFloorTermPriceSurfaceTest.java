@@ -99,7 +99,7 @@ public class CPICapFloorTermPriceSurfaceTest {
         // (Using a Handle that is later relinked produces a cyclic
         //  observer chain in Java's weak-reference observable model — see
         //  PiecewiseZeroInflationCurveTest comment.)
-        final UKRPI ii = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI ii = new UKRPI();
         for (int i = 0; i < rpiSchedule.size(); i++) {
             ii.addFixing(rpiSchedule.date(i), fixData[i], true);
         }
@@ -148,8 +148,7 @@ public class CPICapFloorTermPriceSurfaceTest {
         // Now create a fresh ii2 linked to the bootstrapped curve, for the
         // surface to consume. ii2 inherits the same fixings from IndexManager
         // (UKRPI shares state across instances by family/region).
-        final UKRPI ii2 = new UKRPI(Frequency.Monthly, false, false,
-                new Handle<>(pCPIts));
+        final UKRPI ii2 = new UKRPI(new Handle<>(pCPIts));
 
         // ===========================================================
         // Cap/floor surface data

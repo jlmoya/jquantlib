@@ -75,7 +75,7 @@ public class PiecewiseYoYInflationCurveTest {
         // Genuine YoY index — Java YYUKRPI with ratio=false. Note the
         // Java YYUKRPI constructor sets availabilityLag = 2 Months (matches
         // C++ probe). Seed monthly historical YoY fixings to match probe.
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false);
+        final YYUKRPI yyIndex = new YYUKRPI();
         // Seeding is omitted here for the same reason as
         // PiecewiseZeroInflationCurveTest: the helper's impliedQuote()
         // delegates to the YYIIS fairRate, which uses the curve under

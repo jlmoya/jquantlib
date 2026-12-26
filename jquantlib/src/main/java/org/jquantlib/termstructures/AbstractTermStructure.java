@@ -41,7 +41,6 @@ package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
-import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
@@ -177,7 +176,7 @@ public abstract class AbstractTermStructure implements TermStructure {
      * @see TermStructure documentation for more details about constructors.
      */
     public AbstractTermStructure() {
-        this(new Actual365Fixed());
+        this(new DayCounter());
     }
 
     /**
@@ -189,7 +188,7 @@ public abstract class AbstractTermStructure implements TermStructure {
      */
     public AbstractTermStructure(final DayCounter dc) {
         QL.require(dc != null, "day counter must be informed");
-        this.calendar = null;
+        this.calendar = new Calendar();
         this.settlementDays = Constants.NULL_NATURAL;
         this.dayCounter = dc;
 
@@ -197,8 +196,7 @@ public abstract class AbstractTermStructure implements TermStructure {
         this.moving = false;
         this.updated = true;
 
-        // initialize reference date without any observers
-        this.referenceDate = null;
+        this.referenceDate = new Date();
     }
 
     /**
@@ -211,7 +209,7 @@ public abstract class AbstractTermStructure implements TermStructure {
      * @see TermStructure documentation for more details about constructors.
      */
     public AbstractTermStructure(final Date referenceDate, final Calendar calendar) {
-        this(referenceDate, calendar, new Actual365Fixed());
+        this(referenceDate, calendar, new DayCounter());
     }
 
     /**
@@ -237,7 +235,7 @@ public abstract class AbstractTermStructure implements TermStructure {
         this.updated = true;
 
         // initialize reference date with this class as observer
-        this.referenceDate = referenceDate;
+        this.referenceDate = referenceDate.clone();
     }
 
     //
@@ -255,7 +253,7 @@ public abstract class AbstractTermStructure implements TermStructure {
      * @see TermStructure documentation for more details about constructors.
      */
     public AbstractTermStructure(final int settlementDays, final Calendar calendar) {
-        this(settlementDays, calendar, new Actual365Fixed());
+        this(settlementDays, calendar, new DayCounter());
     }
 
     /**
@@ -278,10 +276,7 @@ public abstract class AbstractTermStructure implements TermStructure {
         this.updated = false;
 
         // observes date changes
-        final Date today = new Settings().evaluationDate();
-        today.addObserver(this);
-
-        this.referenceDate = calendar.advance(today, settlementDays, TimeUnit.Days);
+        new Settings().evaluationDate().addObserver(this);
     }
 
     //

@@ -21,7 +21,7 @@ import org.jquantlib.cashflow.ArithmeticAveragedOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.AverageBMACoupon;
 import org.jquantlib.cashflow.BlackAveragingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.BlackIborCouponPricer;
-import org.jquantlib.cashflow.BlackOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer;
 import org.jquantlib.cashflow.CappedFlooredCmsCoupon;
 import org.jquantlib.cashflow.CappedFlooredCoupon;
 import org.jquantlib.cashflow.CappedFlooredIborCoupon;
@@ -167,7 +167,7 @@ public class CashFlowsSetCouponPricerTest {
                 new LognormalCmsSpreadPricer(cmsPricer, new Handle<Quote>(new SimpleQuote(0.6)), curve));
         pricers.put("compoundingOvernight", new CompoundingOvernightIndexedCouponPricer());
         pricers.put("averagingOvernight", new ArithmeticAveragedOvernightIndexedCouponPricer());
-        pricers.put("blackCompoundingOvernight", new BlackOvernightIndexedCouponPricer());
+        pricers.put("blackCompoundingOvernight", new BlackCompoundingOvernightIndexedCouponPricer());
         pricers.put("blackAveragingOvernight", new BlackAveragingOvernightIndexedCouponPricer());
         pricers.put("rangeAccrualByBgm", new RangeAccrualPricerByBgm(0.5, smile, smile, false, false));
         pricers.put("compoundingResets", new CompoundingMultipleResetsPricer());

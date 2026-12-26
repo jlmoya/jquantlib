@@ -43,6 +43,7 @@ import org.jquantlib.indexes.inflation.YYEUHICP;
 import org.jquantlib.indexes.inflation.YYUKRPI;
 import org.jquantlib.instruments.YearOnYearInflationSwap;
 import org.jquantlib.instruments.ZeroCouponInflationSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -78,6 +79,7 @@ import org.jquantlib.util.Pair;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -152,7 +154,7 @@ public class InflationTest {
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("Australia CPI");
 
         // --- EUHICP basic constants ---
-        final EUHICP euhicp = new EUHICP(Frequency.Monthly, false, false);
+        final EUHICP euhicp = new EUHICP();
         assertEquals("EU HICP name", "EU HICP", euhicp.name());
         assertEquals("EU HICP frequency", Frequency.Monthly, euhicp.frequency());
         assertTrue("EU HICP revised", !euhicp.revised());
@@ -160,7 +162,7 @@ public class InflationTest {
                 new Period(1, TimeUnit.Months), euhicp.availabilityLag());
 
         // --- UKRPI basic constants ---
-        final UKRPI ukrpi = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI ukrpi = new UKRPI();
         assertEquals("UK RPI name", "UK RPI", ukrpi.name());
         assertEquals("UK RPI frequency", Frequency.Monthly, ukrpi.frequency());
         assertTrue("UK RPI revised", !ukrpi.revised());
@@ -168,7 +170,7 @@ public class InflationTest {
                 new Period(1, TimeUnit.Months), ukrpi.availabilityLag());
 
         // --- UKHICP basic constants ---
-        final UKHICP ukhicp = new UKHICP(false);
+        final UKHICP ukhicp = new UKHICP();
         assertEquals("UK HICP name", "UK HICP", ukhicp.name());
         assertEquals("UK HICP frequency", Frequency.Monthly, ukhicp.frequency());
         assertTrue("UK HICP revised", !ukhicp.revised());
@@ -186,7 +188,7 @@ public class InflationTest {
         final double[] fixData = InflationCommonVars.ukRpiFixData();
 
         // Seed fixings.
-        final UKRPI iir = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI iir = new UKRPI();
         for (int i = 0; i < fixData.length; ++i) {
             iir.addFixing(rpiSchedule.get(i), fixData[i], true);
         }
@@ -228,7 +230,7 @@ public class InflationTest {
         // --- AUCPI quarterly behavior ---
         // C++: aucpi(Quarterly, false), addFixing(15-Dec-2007, 100.0);
         // expected lastFixingDate = 1-Oct-2007 (start of Oct-Dec quarter).
-        final AUCPI aucpi = new AUCPI(Frequency.Quarterly, false, false);
+        final AUCPI aucpi = new AUCPI(Frequency.Quarterly, false);
         aucpi.addFixing(new Date(15, Month.December, 2007), 100.0, true);
         final Date expectedAuLastFixing = new Date(1, Month.October, 2007);
         assertEquals("AUCPI quarterly lastFixingDate",
@@ -264,7 +266,7 @@ public class InflationTest {
 
         // Seed UKRPI fixings 2005-01..2007-07 (31 data points, matching C++ fixData[31])
         final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-        final UKRPI ii = new UKRPI(Frequency.Monthly, false, false, hz);
+        final UKRPI ii = new UKRPI(hz);
         InflationCommonVars.addCanonicalUkRpiFixings(ii, 31); // first 31 entries
 
         final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
@@ -390,7 +392,7 @@ public class InflationTest {
                 3.338, 3.348, 3.348, 3.308, 3.228
         };
 
-        final UKRPI ii = new UKRPI(frequency, false, false);
+        final UKRPI ii = new UKRPI();
 
         // Helpers built with EMPTY quotes — value is set later (mirrors
         // C++ make_shared<SimpleQuote>() with no argument).
@@ -485,7 +487,7 @@ public class InflationTest {
 
         // Seed UKRPI fixings 2005-01..2007-07 (31 entries, matching C++).
         final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-        final UKRPI ii = new UKRPI(Frequency.Monthly, false, false, hz);
+        final UKRPI ii = new UKRPI(hz);
         InflationCommonVars.addCanonicalUkRpiFixings(ii, 31);
 
         // Nominal term structure passed to the deprecated helper overload.
@@ -664,7 +666,7 @@ public class InflationTest {
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU HICP");
 
         // Create index without a curve (can't forecast)
-        final EUHICP euhicp = new EUHICP(Frequency.Monthly, false, false);
+        final EUHICP euhicp = new EUHICP();
 
         new Settings().setEvaluationDate(new Date(10, Month.April, 2024));
 
@@ -759,149 +761,56 @@ public class InflationTest {
     }
 
     // ===================================================================
-    // testQuotedYYIndex — inflation.cpp:931-969
+    // testQuotedYYIndex — inflation.cpp:933-953
     // ===================================================================
     @Test
     public void testQuotedYYIndex() {
-        // Faithful port of C++ inflation.cpp:931-969.
-        // C++ YYEUHICP(true) = interpolated, YYUKRPI() = non-interpolated.
-        // Java requires explicit (frequency, revised, interpolated) args.
-        // Both classes use 1-month availability lag (aligned in Phase 2u L0).
+        final YYUKRPI yyukrpi = new YYUKRPI();
+        assertEquals("UK YY_RPI", yyukrpi.name());
+        assertEquals(Frequency.Monthly, yyukrpi.frequency());
+        assertFalse(yyukrpi.revised());
+        assertFalse(yyukrpi.interpolated());
+        assertFalse(yyukrpi.ratio());
+        assertEquals(new Period(1, TimeUnit.Months), yyukrpi.availabilityLag());
+    }
 
-        // YYEUHICP (interpolated) — mirrors C++ YYEUHICP yyeuhicp(true)
-        // C++ uses deprecated constructor YYEUHICP(bool interpolated);
-        // Java equivalent: new YYEUHICP(Frequency.Monthly, false, true)
-        final YYEUHICP yyeuhicp = new YYEUHICP(Frequency.Monthly, false, true);
-        if (!yyeuhicp.name().equals("EU YY_HICP")
-                || yyeuhicp.frequency() != Frequency.Monthly
-                || yyeuhicp.revised()
-                || !yyeuhicp.interpolated()
-                || yyeuhicp.ratio()
-                || !yyeuhicp.availabilityLag().eq(new Period(1, TimeUnit.Months))) {
-            fail("wrong year-on-year EU HICP data: name=" + yyeuhicp.name()
-                    + ", freq=" + yyeuhicp.frequency()
-                    + ", revised=" + yyeuhicp.revised()
-                    + ", interpolated=" + yyeuhicp.interpolated()
-                    + ", ratio=" + yyeuhicp.ratio()
-                    + ", lag=" + yyeuhicp.availabilityLag());
+    private static void refusesTheEmptyHandle(final YoYInflationIndex index, final Date date) {
+        try {
+            index.fixing(date);
+        } catch (final LibraryException e) {
+            assertTrue(e.getMessage(), e.getMessage().contains("empty Handle"));
+            return;
         }
-
-        // YYUKRPI (non-interpolated) — mirrors C++ YYUKRPI yyukrpi;
-        final YYUKRPI yyukrpi = new YYUKRPI(Frequency.Monthly, false, false);
-        if (!yyukrpi.name().equals("UK YY_RPI")
-                || yyukrpi.frequency() != Frequency.Monthly
-                || yyukrpi.revised()
-                || yyukrpi.interpolated()
-                || yyukrpi.ratio()
-                || !yyukrpi.availabilityLag().eq(new Period(1, TimeUnit.Months))) {
-            fail("wrong year-on-year UK RPI data: name=" + yyukrpi.name()
-                    + ", freq=" + yyukrpi.frequency()
-                    + ", revised=" + yyukrpi.revised()
-                    + ", interpolated=" + yyukrpi.interpolated()
-                    + ", ratio=" + yyukrpi.ratio()
-                    + ", lag=" + yyukrpi.availabilityLag());
-        }
+        fail("the fixing of " + date + " must be forecast, which needs a curve");
     }
 
     // ===================================================================
-    // testQuotedYYIndexFutureFixing — inflation.cpp:971-1021
+    // testQuotedYYIndexFutureFixing — inflation.cpp:955-988
     // ===================================================================
     @Test
     public void testQuotedYYIndexFutureFixing() {
-        // Faithful port of C++ inflation.cpp:971-1021.
-        // Tests YYEUHICP (quoted, not ratio) future-fixing boundary logic.
-        // quoted_flat = non-interpolated; quoted_linear = interpolated.
-        // Both share name "EU YY_HICP" so they share a fixing time-series.
-
-        // Clear stale YYEUHICP fixings (IndexManager is a JVM singleton).
-        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU YY_HICP");
-
-        // Create indexes without a term structure (can't forecast)
-        final YYEUHICP quotedFlat = new YYEUHICP(Frequency.Monthly, false, false);
-        final YYEUHICP quotedLinear = new YYEUHICP(Frequency.Monthly, false, true);
-
+        // without a curve the index cannot forecast
+        final YYEUHICP quoted = new YYEUHICP();
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory(quoted.name());
         new Settings().setEvaluationDate(new Date(10, Month.April, 2024));
 
-        // Add fixings Dec-2023, Jan-2024, Feb-2024
-        quotedFlat.addFixing(new Date(1, Month.December, 2023), 100.0, true);
-        quotedFlat.addFixing(new Date(1, Month.January,  2024), 100.1, true);
-        quotedFlat.addFixing(new Date(1, Month.February, 2024), 100.2, true);
+        // the last fixing is that of February
+        quoted.addFixing(new Date(1, Month.December, 2023), 100.0);
+        quoted.addFixing(new Date(1, Month.January, 2024), 100.1);
+        quoted.addFixing(new Date(1, Month.February, 2024), 100.2);
+        assertEquals(new Date(1, Month.February, 2024), quoted.lastFixingDate());
+        assertEquals(100.1, quoted.fixing(new Date(15, Month.January, 2024)), 0.0);
+        assertEquals(100.2, quoted.fixing(new Date(15, Month.February, 2024)), 0.0);
 
-        // C++: BOOST_CHECK_EQUAL(quoted_flat.lastFixingDate(), Date(1,February,2024))
-        // YoYInflationIndex.lastFixingDate() for quoted index reads last key from time series.
-        assertEquals("quotedFlat lastFixingDate",
-                new Date(1, Month.February, 2024), quotedFlat.lastFixingDate());
-        assertEquals("quotedLinear lastFixingDate",
-                new Date(1, Month.February, 2024), quotedLinear.lastFixingDate());
+        quoted.addFixing(new Date(1, Month.March, 2024), 100.3);
+        assertEquals(new Date(1, Month.March, 2024), quoted.lastFixingDate());
+        assertEquals(100.2, quoted.fixing(new Date(15, Month.February, 2024)), 0.0);
 
-        // mid-January: past, period-start=1-Jan-2024 stored → ok for both
-        try {
-            quotedFlat.fixing(new Date(15, Month.January, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedFlat mid-Jan fixing should not throw: " + ex.getMessage());
-        }
-        try {
-            quotedLinear.fixing(new Date(15, Month.January, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedLinear mid-Jan fixing should not throw: " + ex.getMessage());
-        }
+        // April cannot be known yet, even if it is stored
+        quoted.addFixing(new Date(1, Month.April, 2024), 100.4);
+        refusesTheEmptyHandle(quoted, new Date(1, Month.April, 2024));
 
-        // mid-February: ok for flat (reads 1-Feb), throws for interpolated (needs 1-Mar)
-        try {
-            quotedFlat.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedFlat mid-Feb fixing should not throw: " + ex.getMessage());
-        }
-        try {
-            quotedLinear.fixing(new Date(15, Month.February, 2024));
-            fail("quotedLinear mid-Feb fixing should throw (needs March)");
-        } catch (final RuntimeException ex) {
-            // expected — empty Handle for forecast
-        }
-
-        // 1-Feb-2024 (period start — special case: March weight = 0)
-        try {
-            quotedLinear.fixing(new Date(1, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedLinear 1-Feb fixing should not throw (period start): " + ex.getMessage());
-        }
-
-        // Add March fixing; now both should work for mid-Feb
-        quotedFlat.addFixing(new Date(1, Month.March, 2024), 100.3, true);
-
-        assertEquals("quotedFlat lastFixingDate after Mar",
-                new Date(1, Month.March, 2024), quotedFlat.lastFixingDate());
-        assertEquals("quotedLinear lastFixingDate after Mar",
-                new Date(1, Month.March, 2024), quotedLinear.lastFixingDate());
-
-        try {
-            quotedFlat.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedFlat mid-Feb after March published should not throw: " + ex.getMessage());
-        }
-        try {
-            quotedLinear.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("quotedLinear mid-Feb after March published should not throw: " + ex.getMessage());
-        }
-
-        // April is within availability lag → always forecast → throw even if stored
-        quotedFlat.addFixing(new Date(1, Month.April, 2024), 100.4, true);
-        try {
-            quotedFlat.fixing(new Date(1, Month.April, 2024));
-            fail("quotedFlat Apr fixing should throw (within lag)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
-        try {
-            quotedLinear.fixing(new Date(1, Month.April, 2024));
-            fail("quotedLinear Apr fixing should throw (within lag)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
-
-        // Clean up YYEUHICP fixings so subsequent tests start from clean state.
-        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU YY_HICP");
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory(quoted.name());
     }
 
     // ===================================================================
@@ -910,30 +819,18 @@ public class InflationTest {
     @Test
     public void testRatioYYIndex() {
         // Faithful port of C++ inflation.cpp:1023-1145.
-        // Phase 2y A.3: both YoYInflationIndex(ZeroInflationIndex, bool) constructors
-        // are now ported; the ratio=true + interpolated=true path is now exercised.
 
         // Clear stale fixings (JVM singleton IndexManager).
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU HICP");
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
 
-        final EUHICP euhicp = new EUHICP(Frequency.Monthly, false, false);
-        final UKRPI ukrpi = new UKRPI(Frequency.Monthly, false, false);
+        final EUHICP euhicp = new EUHICP();
+        final UKRPI ukrpi = new UKRPI();
 
-        // C++: YoYInflationIndex yyeuhicpr(euhicp, true)  // deprecated interpolated=true ctor
-        final YoYInflationIndex yyeuhicpr = new YoYInflationIndex(euhicp, /*interpolated=*/ true);
         // C++: YoYInflationIndex yyukrpir(ukrpi)           // non-interpolated ratio
         final YoYInflationIndex yyukrpir = new YoYInflationIndex(ukrpi);
 
         // --- Metadata checks (inflation.cpp:1032-1060) ---
-        assertEquals("yyeuhicpr name",       "EU YYR_HICP",        yyeuhicpr.name());
-        assertEquals("yyeuhicpr frequency",  Frequency.Monthly,     yyeuhicpr.frequency());
-        assertTrue("yyeuhicpr not revised",  !yyeuhicpr.revised());
-        assertTrue("yyeuhicpr interpolated", yyeuhicpr.interpolated());
-        assertTrue("yyeuhicpr ratio",        yyeuhicpr.ratio());
-        assertEquals("yyeuhicpr lag",
-                new Period(1, TimeUnit.Months), yyeuhicpr.availabilityLag());
-
         assertEquals("yyukrpir name",       "UK YYR_RPI",         yyukrpir.name());
         assertEquals("yyukrpir frequency",  Frequency.Monthly,     yyukrpir.frequency());
         assertTrue("yyukrpir not revised",  !yyukrpir.revised());
@@ -952,9 +849,7 @@ public class InflationTest {
         final double[] fixData = InflationCommonVars.ukRpiFixData();
         final List<Date> rpiSchedule = InflationCommonVars.ukRpiFixDates(); // 32 dates
 
-        // Build ratio-style YoY index (non-interpolated) and interpolated variant.
         final YoYInflationIndex iir    = new YoYInflationIndex(ukrpi);
-        final YoYInflationIndex iirYES = new YoYInflationIndex(ukrpi, /*interpolated=*/ true);
 
         // C++ todayMinusLag = lim.second + 1 - 2*Period(iir->frequency())
         // Used as iteration guard (only check dates strictly before this boundary).
@@ -998,131 +893,43 @@ public class InflationTest {
                     final double calculated = iir.fixing(d);
                     assertEquals("Non-interpolated fixing at " + d,
                             expected, calculated, eps);
-
-                    // --- interpolated ratio check ---
-                    // C++: linearNow = fixData[i] + (fixData[i+1]-fixData[i])*dl/dp
-                    //      linearBef = fixData[i-12] + (fixData[i+1-12]-fixData[i-12])*dlBef/dpBef
-                    //      where dl = d - lim.first,
-                    //            dlBef = NullCalendar().advance(d, -1Y, MF) - limBef.first
-                    //                  = d.sub(1Y) - limBef.first  (NullCalendar = no holidays)
-                    final double dl     = sn - limFirstSN;
-                    // d.sub(1Y) gives a new Date (non-mutating)
-                    final long dMinus1YSN = d.sub(new Period(1, TimeUnit.Years)).serialNumber();
-                    final double dlBef  = dMinus1YSN - limBefFirstSN;
-
-                    final double linearNow = fixData[i]      + (fixData[i + 1]      - fixData[i])      * dl    / dp;
-                    final double linearBef = fixData[i - 12] + (fixData[i + 1 - 12] - fixData[i - 12]) * dlBef / dpBef;
-                    final double expectedYES = linearNow / linearBef - 1.0;
-                    final double calculatedYES = iirYES.fixing(d);
-                    assertEquals("Interpolated fixing at " + d,
-                            expectedYES, calculatedYES, eps);
                 }
             }
         }
     }
 
     // ===================================================================
-    // testRatioYYIndexFutureFixing — inflation.cpp:1147-1202
+    // testRatioYYIndexFutureFixing — inflation.cpp:1068-1107
     // ===================================================================
     @Test
     public void testRatioYYIndexFutureFixing() {
-        // Faithful port of C++ inflation.cpp:1147-1202.
-        // Phase 2y A.3: both constructors now ported; interpolated variant exercisable.
-
-        // Clear stale EUHICP fixings.
-        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU HICP");
-
-        final EUHICP euhicp = new EUHICP(Frequency.Monthly, false, false);
-        final YoYInflationIndex ratioFlat   = new YoYInflationIndex(euhicp);
-        final YoYInflationIndex ratioLinear = new YoYInflationIndex(euhicp, /*interpolated=*/ true);
-
-        // Evaluation date: 10 April 2024.
+        // without a curve the index cannot forecast
+        final EUHICP euhicp = new EUHICP();
+        final YoYInflationIndex ratio = new YoYInflationIndex(euhicp);
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory(euhicp.name());
         new Settings().setEvaluationDate(new Date(10, Month.April, 2024));
 
-        // Seed EUHICP fixings through February 2024; March not yet available.
-        euhicp.addFixing(new Date(1, Month.December,  2022),  98.0, true);
-        euhicp.addFixing(new Date(1, Month.January,   2023),  98.1, true);
-        euhicp.addFixing(new Date(1, Month.February,  2023),  98.2, true);
-        euhicp.addFixing(new Date(1, Month.March,     2023),  98.3, true);
-        euhicp.addFixing(new Date(1, Month.December,  2023), 100.0, true);
-        euhicp.addFixing(new Date(1, Month.January,   2024), 100.1, true);
-        euhicp.addFixing(new Date(1, Month.February,  2024), 100.2, true);
+        // the last fixing is that of February
+        euhicp.addFixing(new Date(1, Month.December, 2022), 98.0);
+        euhicp.addFixing(new Date(1, Month.January, 2023), 98.1);
+        euhicp.addFixing(new Date(1, Month.February, 2023), 98.2);
+        euhicp.addFixing(new Date(1, Month.March, 2023), 98.3);
+        euhicp.addFixing(new Date(1, Month.December, 2023), 100.0);
+        euhicp.addFixing(new Date(1, Month.January, 2024), 100.1);
+        euhicp.addFixing(new Date(1, Month.February, 2024), 100.2);
+        assertEquals(new Date(1, Month.February, 2024), ratio.lastFixingDate());
+        assertEquals(100.1 / 98.1 - 1.0, ratio.fixing(new Date(15, Month.January, 2024)), 1.0e-15);
+        assertEquals(100.2 / 98.2 - 1.0, ratio.fixing(new Date(15, Month.February, 2024)), 1.0e-15);
 
-        // lastFixingDate() for both: inflationPeriod(2024-02-01, Monthly).first = 2024-02-01.
-        assertEquals("ratioFlat lastFixingDate",
-                new Date(1, Month.February, 2024), ratioFlat.lastFixingDate());
-        assertEquals("ratioLinear lastFixingDate",
-                new Date(1, Month.February, 2024), ratioLinear.lastFixingDate());
+        euhicp.addFixing(new Date(1, Month.March, 2024), 100.3);
+        assertEquals(new Date(1, Month.March, 2024), ratio.lastFixingDate());
+        assertEquals(100.2 / 98.2 - 1.0, ratio.fixing(new Date(15, Month.February, 2024)), 1.0e-15);
 
-        // Mid-January fixing: historical for both (Jan 2024/2023 available).
-        try {
-            ratioFlat.fixing(new Date(15, Month.January, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioFlat Jan-15 fixing should not throw: " + ex.getMessage());
-        }
-        try {
-            ratioLinear.fixing(new Date(15, Month.January, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioLinear Jan-15 fixing should not throw: " + ex.getMessage());
-        }
+        // April cannot be known yet, even if it is stored
+        euhicp.addFixing(new Date(1, Month.April, 2024), 100.4);
+        refusesTheEmptyHandle(ratio, new Date(1, Month.April, 2024));
 
-        // Mid-February: flat ok (uses period start = Feb-01); interpolated needs March.
-        try {
-            ratioFlat.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioFlat Feb-15 fixing should not throw: " + ex.getMessage());
-        }
-        try {
-            ratioLinear.fixing(new Date(15, Month.February, 2024));
-            fail("ratioLinear Feb-15 fixing should throw (March 2024 unavailable)");
-        } catch (final RuntimeException ex) {
-            // expected — March 2024 needed for linear interpolation
-        }
-
-        // Feb-01 is a special case: period start → no interpolation even for interpolated index.
-        try {
-            ratioLinear.fixing(new Date(1, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioLinear Feb-01 fixing should not throw (period-start special case): "
-                    + ex.getMessage());
-        }
-
-        // After March 2024 is published, both succeed for mid-February.
-        euhicp.addFixing(new Date(1, Month.March, 2024), 100.3, true);
-
-        assertEquals("ratioFlat lastFixingDate after March",
-                new Date(1, Month.March, 2024), ratioFlat.lastFixingDate());
-        assertEquals("ratioLinear lastFixingDate after March",
-                new Date(1, Month.March, 2024), ratioLinear.lastFixingDate());
-
-        try {
-            ratioFlat.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioFlat Feb-15 after March published should not throw: " + ex.getMessage());
-        }
-        try {
-            ratioLinear.fixing(new Date(15, Month.February, 2024));
-        } catch (final RuntimeException ex) {
-            fail("ratioLinear Feb-15 after March published should not throw: " + ex.getMessage());
-        }
-
-        // April 2024 fixing — even if stored, the availability lag means it cannot
-        // be used as a historical fixing from evaluation date 2024-04-10 (1M lag).
-        // todayMinusLag = 2024-03-10 → latestPossible = [2024-03-01, 2024-03-31]
-        // latestNeededDate for April-01 = 2024-04-01 > 2024-03-31 → needsForecast=true.
-        euhicp.addFixing(new Date(1, Month.April, 2024), 100.4, true);
-        try {
-            ratioFlat.fixing(new Date(1, Month.April, 2024));
-            fail("ratioFlat Apr-01 should throw (April not yet available per lag)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
-        try {
-            ratioLinear.fixing(new Date(1, Month.April, 2024));
-            fail("ratioLinear Apr-01 should throw (April not yet available per lag)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory(euhicp.name());
     }
 
     // ===================================================================
@@ -1142,7 +949,7 @@ public class InflationTest {
         new Settings().setEvaluationDate(evaluationDate);
 
         // Seed UKRPI fixings 2005-01..2007-07 (31 entries)
-        final UKRPI rpi = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI rpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(rpi, 31);
 
         final var hy = new RelinkableHandle<YoYInflationTermStructure>();
@@ -1349,7 +1156,7 @@ public class InflationTest {
         // Faithful port — exercises CPI.laggedFixing for CPI::Flat.
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final UKRPI testIndex = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI testIndex = new UKRPI();
 
         testIndex.addFixing(new Date(1, Month.November, 2020), 293.5, true);
         testIndex.addFixing(new Date(1, Month.December, 2020), 295.4, true);
@@ -1386,7 +1193,7 @@ public class InflationTest {
     public void testCpiLinearInterpolation() {
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final UKRPI testIndex = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI testIndex = new UKRPI();
 
         testIndex.addFixing(new Date(1, Month.November, 2020), 293.5, true);
         testIndex.addFixing(new Date(1, Month.December, 2020), 295.4, true);
@@ -1452,7 +1259,7 @@ public class InflationTest {
                         new org.jquantlib.daycounters.Actual360());
 
         final var ts = new Handle<ZeroInflationTermStructure>(mockCurve);
-        final UKRPI testIndex = new UKRPI(Frequency.Monthly, false, false, ts);
+        final UKRPI testIndex = new UKRPI(ts);
 
         testIndex.addFixing(new Date(1, Month.November, 2020), 293.5, true);
         testIndex.addFixing(new Date(1, Month.December, 2020), 295.4, true);
@@ -1487,9 +1294,7 @@ public class InflationTest {
         // quoted YoY indices (YYUKRPI).
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final YYUKRPI testIndex1 = new YYUKRPI(Frequency.Monthly, false, false);
-        // C++ uses YYUKRPI(true) for the interpolated variant.
-        final YYUKRPI testIndex2 = new YYUKRPI(Frequency.Monthly, false, true);
+        final YYUKRPI testIndex1 = new YYUKRPI();
 
         testIndex1.addFixing(new Date(1, Month.November, 2020), 0.02935, true);
         testIndex1.addFixing(new Date(1, Month.December, 2020), 0.02954, true);
@@ -1504,25 +1309,11 @@ public class InflationTest {
                 new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
         assertEquals(0.02935, calculated, tol);
 
-        // Same expected for interpolated index (Flat doesn't interpolate).
-        // Note: Java YYUKRPI testIndex2 is a separate instance; addFixing on
-        // testIndex1 won't seed it (unlike the C++ shared time-series).
-        // Mirroring C++: the testIndex2 is fed via the same name (since
-        // IndexManager keys by name "UK YY_RPI") so the fixings ARE shared.
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(10, Month.February, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
-        assertEquals(0.02935, calculated, tol);
-
         calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(25, Month.June, 2021),
                 new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
         assertEquals(0.02969, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(25, Month.June, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
-        assertEquals(0.02969, calculated, tol);
     }
 
     // ===================================================================
@@ -1532,8 +1323,7 @@ public class InflationTest {
     public void testCpiYoYQuotedLinearInterpolation() {
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final YYUKRPI testIndex1 = new YYUKRPI(Frequency.Monthly, false, false);
-        final YYUKRPI testIndex2 = new YYUKRPI(Frequency.Monthly, false, true);
+        final YYUKRPI testIndex1 = new YYUKRPI();
 
         testIndex1.addFixing(new Date(1, Month.November, 2020), 0.02935, true);
         testIndex1.addFixing(new Date(1, Month.December, 2020), 0.02954, true);
@@ -1549,20 +1339,10 @@ public class InflationTest {
         double expected = 0.02935 * (19.0 / 28.0) + 0.02954 * (9.0 / 28.0);
         assertEquals(expected, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(10, Month.February, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-        assertEquals(expected, calculated, tol);
-
         calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(12, Month.May, 2021),
                 new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
         expected = 0.02960 * (20.0 / 31.0) + 0.02969 * (11.0 / 31.0);
-        assertEquals(expected, calculated, tol);
-
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(12, Month.May, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
         assertEquals(expected, calculated, tol);
 
         // Missing April -> throw on 25-June interpolation.
@@ -1574,14 +1354,6 @@ public class InflationTest {
         } catch (final RuntimeException ex) {
             // expected
         }
-        try {
-            CPI.laggedYoYRate(testIndex2,
-                    new Date(25, Month.June, 2021),
-                    new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-            fail("expected exception due to missing April fixing (testIndex2)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
 
         // Special case: 1-June falls on period start.
         calculated = CPI.laggedYoYRate(testIndex1,
@@ -1589,10 +1361,6 @@ public class InflationTest {
                 new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
         assertEquals(0.02969, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(1, Month.June, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-        assertEquals(0.02969, calculated, tol);
     }
 
     // ===================================================================
@@ -1601,16 +1369,14 @@ public class InflationTest {
     @Test
     public void testCpiYoYRatioFlatInterpolation() {
         // Faithful port of C++ inflation.cpp:1632-1676.
-        // Phase 2y A.3: YoYInflationIndex(underlying, true) now ported.
 
         // Clear stale UKRPI fixings.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
 
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final UKRPI underlying = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI underlying = new UKRPI();
         final YoYInflationIndex testIndex1 = new YoYInflationIndex(underlying);
-        final YoYInflationIndex testIndex2 = new YoYInflationIndex(underlying, /*interpolated=*/ true);
 
         underlying.addFixing(new Date(1, Month.November, 2019), 291.0, true);
         underlying.addFixing(new Date(1, Month.December, 2019), 291.9, true);
@@ -1636,12 +1402,6 @@ public class InflationTest {
         double expected = 293.5 / 291.0 - 1.0;
         assertEquals("testIndex1 2021-02-10 Flat", expected, calculated, tol);
 
-        // Same for interpolated index (Flat ignores interpolation flag).
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(10, Month.February, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
-        assertEquals("testIndex2 2021-02-10 Flat", expected, calculated, tol);
-
         // CPI::laggedYoYRate(testIndex1, 2021-06-25, 3M, Flat)
         //   fixingPeriod = inflationPeriod(2021-03-25, Monthly) = [2021-03-01, 2021-03-31]
         //   index.fixing(2021-03-01) for non-interp ratio = 296.9/292.6 - 1
@@ -1651,10 +1411,6 @@ public class InflationTest {
         expected = 296.9 / 292.6 - 1.0;
         assertEquals("testIndex1 2021-06-25 Flat", expected, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(25, Month.June, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
-        assertEquals("testIndex2 2021-06-25 Flat", expected, calculated, tol);
     }
 
     // ===================================================================
@@ -1663,7 +1419,6 @@ public class InflationTest {
     @Test
     public void testCpiYoYRatioLinearInterpolation() {
         // Faithful port of C++ inflation.cpp:1678-1741.
-        // Phase 2y A.3: YoYInflationIndex(underlying, true) now ported;
         // CPI.laggedYoYRate Linear+ratio branch now implements the correct
         // "interpolate underlying fixings first, then ratio" semantics.
 
@@ -1672,9 +1427,8 @@ public class InflationTest {
 
         new Settings().setEvaluationDate(new Date(10, Month.February, 2022));
 
-        final UKRPI underlying = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI underlying = new UKRPI();
         final YoYInflationIndex testIndex1 = new YoYInflationIndex(underlying);
-        final YoYInflationIndex testIndex2 = new YoYInflationIndex(underlying, /*interpolated=*/ true);
 
         underlying.addFixing(new Date(1, Month.November, 2019), 291.0, true);
         underlying.addFixing(new Date(1, Month.December, 2019), 291.9, true);
@@ -1707,11 +1461,6 @@ public class InflationTest {
                         / (291.0 * (20.0 / 29.0) + 291.9 * (9.0 / 29.0)) - 1.0;
         assertEquals("testIndex1 2021-02-10 Linear", expected, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(10, Month.February, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-        assertEquals("testIndex2 2021-02-10 Linear", expected, calculated, tol);
-
         // CPI::laggedYoYRate(testIndex1, 2021-05-12, 3M, Linear):
         //   Z1 = laggedFixing(underlying, 2021-05-12, 3M, Linear)
         //      fixingPeriod(2021-05-12 - 3M = 2021-02-12, Monthly) = [2021-02-01, 2021-02-28]
@@ -1730,11 +1479,6 @@ public class InflationTest {
                  / (292.0 * (20.0 / 31.0) + 292.6 * (11.0 / 31.0)) - 1.0;
         assertEquals("testIndex1 2021-05-12 Linear", expected, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(12, Month.May, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-        assertEquals("testIndex2 2021-05-12 Linear", expected, calculated, tol);
-
         // 2021-06-25 with 3M lag → fixingPeriod = [2021-03-01, 2021-03-31],
         // interpolation period = [2021-06-01, 2021-06-30].
         // laggedFixing(Linear) needs underlying at 2021-03-01 AND 2021-04-01.
@@ -1744,14 +1488,6 @@ public class InflationTest {
                     new Date(25, Month.June, 2021),
                     new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
             fail("testIndex1 2021-06-25 Linear should throw (April 2021 underlying not available)");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
-        try {
-            CPI.laggedYoYRate(testIndex2,
-                    new Date(25, Month.June, 2021),
-                    new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-            fail("testIndex2 2021-06-25 Linear should throw (April 2021 underlying not available)");
         } catch (final RuntimeException ex) {
             // expected
         }
@@ -1765,10 +1501,6 @@ public class InflationTest {
         expected = 296.9 / 292.6 - 1.0;
         assertEquals("testIndex1 2021-06-01 Linear special case", expected, calculated, tol);
 
-        calculated = CPI.laggedYoYRate(testIndex2,
-                new Date(1, Month.June, 2021),
-                new Period(3, TimeUnit.Months), CPI.InterpolationType.Linear);
-        assertEquals("testIndex2 2021-06-01 Linear special case", expected, calculated, tol);
     }
 
     // ===================================================================
@@ -1792,7 +1524,7 @@ public class InflationTest {
                 today, dates, rates, Frequency.Monthly,
                 new org.jquantlib.daycounters.Actual360()));
 
-        final UKRPI index = new UKRPI(Frequency.Monthly, false, false, inflationHandle);
+        final UKRPI index = new UKRPI(inflationHandle);
 
         // C++: index->addFixing(inflationPeriod(today - 3*Months, frequency).first, 100.0)
         // The fixing-period start ensures the cashflow's baseFixing lookup
@@ -1841,7 +1573,7 @@ public class InflationTest {
         new Settings().setEvaluationDate(evaluationDate);
 
         // Seed UKRPI fixings 2005-01..2007-07 (31 entries)
-        final UKRPI rpi = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI rpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(rpi, 31);
 
         final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
@@ -1950,7 +1682,7 @@ public class InflationTest {
             new Settings().setEvaluationDate(evalDate);
 
             final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-            final USCPI index = new USCPI(false, hz);
+            final USCPI index = new USCPI(hz);
             for (int i = 0; i < fixDates.length; ++i) {
                 index.addFixing(fixDates[i], fixValues[i], true);
             }
@@ -2032,7 +1764,7 @@ public class InflationTest {
             new Settings().setEvaluationDate(evalDate);
 
             final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-            final EUHICPXT index = new EUHICPXT(false, hz);
+            final EUHICPXT index = new EUHICPXT(hz);
             for (int i = 0; i < fixDates.length; ++i) {
                 index.addFixing(fixDates[i], fixValues[i], true);
             }
@@ -2127,7 +1859,7 @@ public class InflationTest {
             new Settings().setEvaluationDate(evalDate);
 
             final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-            final UKRPI index = new UKRPI(Frequency.Monthly, false, false, hz);
+            final UKRPI index = new UKRPI(hz);
             for (int i = 0; i < fixDates.length; ++i) {
                 index.addFixing(fixDates[i], fixValues[i], true);
             }
@@ -2223,7 +1955,7 @@ public class InflationTest {
             new Settings().setEvaluationDate(evalDate);
 
             final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-            final USCPI index = new USCPI(false, hz);
+            final USCPI index = new USCPI(hz);
             for (int i = 0; i < fixDates.length; ++i) {
                 index.addFixing(fixDates[i], fixValues[i], true);
             }
@@ -2308,7 +2040,7 @@ public class InflationTest {
             new Settings().setEvaluationDate(evalDate);
 
             final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
-            final USCPI index = new USCPI(false, hz);
+            final USCPI index = new USCPI(hz);
             for (int i = 0; i < fixDates.length; ++i) {
                 index.addFixing(fixDates[i], fixValues[i], true);
             }

@@ -115,6 +115,10 @@ public class Calendar {
         // empty!
     }
 
+    private void requireImplementation() {
+        QL.require(impl != null, "no calendar implementation provided");
+    }
+
     //
     // package-private helpers — resolve shared holiday sets for an Impl
     //
@@ -165,26 +169,21 @@ public class Calendar {
      */
     public static List< Date > holidayList(final Calendar c, final Date from, final Date to,
             final boolean includeWeekEnds) {
+        return c.holidayList(from, to, includeWeekEnds);
+    }
 
-        QL.require(to.gt(from),
-                "'from' date (" + from + ") must be earlier than 'to' date (" + to + ")");
-
+    /** The holidays from one date to the other, both included. */
+    public List< Date > holidayList(final Date from, final Date to, final boolean includeWeekEnds) /* @ReadOnly */ {
         final List< Date > result = new ArrayList<>();
         for ( Date d = from.clone(); d.le(to); d = d.add(1) ) {
-            if ( c.isHoliday(d) && (includeWeekEnds || !c.isWeekend(d.weekday())) ) {
+            if ( isHoliday(d) && (includeWeekEnds || !isWeekend(d.weekday())) ) {
                 result.add(d);
             }
         }
         return result;
     }
 
-    /**
-     * Returns the business days between two dates, both ends included.
-     * <p>
-     * Mirror of C++ {@code Calendar::businessDayList(from, to)} (ql/time/calendar.cpp:288-297). Unlike
-     * {@link #holidayList(Calendar, Date, Date, boolean)} there is no {@code to > from} precondition: an empty list is
-     * returned when {@code to < from}, exactly as the C++ loop does.
-     */
+    /** The business days from one date to the other, both included. */
     public List< Date > businessDayList(final Date from, final Date to) /* @ReadOnly */ {
         final List< Date > result = new ArrayList<>();
         for ( Date d = from.clone(); d.le(to); d = d.add(1) ) {
@@ -217,6 +216,7 @@ public class Calendar {
      * @return String - name of calendar
      */
     public String name() /* @ReadOnly */ {
+        requireImplementation();
         return impl.name();
     }
 
@@ -224,6 +224,7 @@ public class Calendar {
      * Returns <tt>true</tt> if the date is a business day for the given market.
      */
     public boolean isBusinessDay(final Date d) /* @ReadOnly */ {
+        requireImplementation();
         if ( addedHolidaysFor(impl).contains(d) )
             return false;
         if ( removedHolidaysFor(impl).contains(d) )
@@ -242,6 +243,7 @@ public class Calendar {
      * Returns <tt>true</tt> iff the weekday is part of the weekend for the given market.
      */
     public boolean isWeekend(final Weekday w) /* @ReadOnly */ {
+        requireImplementation();
         return impl.isWeekend(w);
     }
 
@@ -249,7 +251,7 @@ public class Calendar {
      * Returns <tt>true</tt> if the date is last business day for the month in given market.
      */
     public boolean isEndOfMonth(final Date d) /* @ReadOnly */ {
-        return (d.month() != adjust(d.add(1)).month());
+        return d.ge(endOfMonth(d));
     }
 
     /**
@@ -291,6 +293,7 @@ public class Calendar {
      *
      */
     public void addHoliday(final Date d) {
+        requireImplementation();
         final Set< Date > added = addedHolidaysFor(impl);
         final Set< Date > removed = removedHolidaysFor(impl);
         // if d was a genuine holiday previously removed, revert the change
@@ -309,6 +312,7 @@ public class Calendar {
      * silently.
      */
     public void removeHoliday(final Date d) {
+        requireImplementation();
         final Set< Date > added = addedHolidaysFor(impl);
         final Set< Date > removed = removedHolidaysFor(impl);
         // if d was an artificially-added holiday, revert the change
@@ -327,6 +331,7 @@ public class Calendar {
      * Mirrors C++ v1.42.1 ql/time/calendar.hpp:94 / 217-221.
      */
     public Set< Date > addedHolidays() /* @ReadOnly */ {
+        requireImplementation();
         final Set< Date > shared = addedHolidaysFor(impl);
         // Synchronize on the shared set during the snapshot copy to avoid
         // ConcurrentModificationException if another thread is mutating it
@@ -344,6 +349,7 @@ public class Calendar {
      * Mirrors C++ v1.42.1 ql/time/calendar.hpp:97 / 223-227.
      */
     public Set< Date > removedHolidays() /* @ReadOnly */ {
+        requireImplementation();
         final Set< Date > shared = removedHolidaysFor(impl);
         synchronized ( shared ) {
             return Collections.unmodifiableSet(new TreeSet<>(shared));
@@ -359,6 +365,7 @@ public class Calendar {
      * baseline before subsequent tests run.
      */
     public void resetAddedAndRemovedHolidays() {
+        requireImplementation();
         final Set< Date > added = addedHolidaysFor(impl);
         final Set< Date > removed = removedHolidaysFor(impl);
         synchronized ( added ) {

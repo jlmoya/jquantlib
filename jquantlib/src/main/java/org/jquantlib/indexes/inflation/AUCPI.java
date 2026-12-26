@@ -42,13 +42,13 @@ import org.jquantlib.time.TimeUnit;
  */
 public class AUCPI extends ZeroInflationIndex {
 
-    public AUCPI(final Frequency frequency, final boolean revised, final boolean interpolated) {
-        this(frequency, revised, interpolated, new Handle< ZeroInflationTermStructure >());
+    public AUCPI(final Frequency frequency, final boolean revised) {
+        this(frequency, revised, new Handle< ZeroInflationTermStructure >());
     }
 
-    public AUCPI(final Frequency frequency, final boolean revised, final boolean interpolated,
+    public AUCPI(final Frequency frequency, final boolean revised,
             final Handle< ZeroInflationTermStructure > termStructure) {
-        super("CPI", new AustraliaRegion(), revised, interpolated, frequency, new Period(2, TimeUnit.Months),
+        super("CPI", new AustraliaRegion(), revised, frequency, new Period(2, TimeUnit.Months),
                 new AUDCurrency(), termStructure);
     }
 }

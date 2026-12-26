@@ -79,7 +79,7 @@ public class PiecewiseZeroInflationCurveTest {
         // ZCIIS fair-rate; missing it would raise "Missing RPI fixing".
         // Phase1-closure-A8-A-563: the Index.addFixings NPE that originally
         // blocked this seeding has been resolved (see Index.java:146-178).
-        final UKRPI ukRpi = new UKRPI(freq, false, false);
+        final UKRPI ukRpi = new UKRPI();
         seedUkRpiFixings(ukRpi);
 
         final Date baseDate = InflationTermStructure

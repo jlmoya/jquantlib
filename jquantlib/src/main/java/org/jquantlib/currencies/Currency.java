@@ -42,6 +42,10 @@ package org.jquantlib.currencies;
 import org.jquantlib.QL;
 import org.jquantlib.math.Rounding;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
+
 public class Currency implements Cloneable {
 
     /** The data object of this currency */
@@ -54,6 +58,22 @@ public class Currency implements Cloneable {
      */
     public Currency() {
         // Instances built via this constructor have undefined behavior.
+    }
+
+    public Currency(final String name, final String code, final int numericCode, final String symbol,
+            final String fractionSymbol, final int fractionsPerUnit, final Rounding rounding) {
+        this(name, code, numericCode, symbol, fractionSymbol, fractionsPerUnit, rounding, new Currency(), Set.of());
+    }
+
+    /**
+     * @param triangulationCurrency the currency used for triangulated exchange, or an empty one
+     * @param minorUnitCodes        codes of the minor unit, such as GBp and GBX for GBP
+     */
+    public Currency(final String name, final String code, final int numericCode, final String symbol,
+            final String fractionSymbol, final int fractionsPerUnit, final Rounding rounding,
+            final Currency triangulationCurrency, final Set< String > minorUnitCodes) {
+        this.data = new Data(name, code, numericCode, symbol, fractionSymbol, fractionsPerUnit, rounding,
+                "%2$s %1$.2f", triangulationCurrency, minorUnitCodes);
     }
 
     //
@@ -113,6 +133,11 @@ public class Currency implements Cloneable {
 
     public final Currency triangulationCurrency() {
         return data().triangulated;
+    }
+
+    /** Codes of the minor unit, such as GBp and GBX for GBP. */
+    public final Set< String > minorUnitCodes() {
+        return data().minorUnitCodes;
     }
 
     //
@@ -220,6 +245,7 @@ public class Currency implements Cloneable {
         private final String formatString;
         /** The currency used for triangulated exchange when required */
         private final Currency triangulated;
+        private final Set< String > minorUnitCodes;
 
         /**
          * Constructs a new Data object with a empty curreny object as triangulation currency
@@ -256,6 +282,13 @@ public class Currency implements Cloneable {
         public Data(final String name, final String code, final int numericCode, final String symbol,
                 final String fractionSymbol, final int fractionsPerUnit, final Rounding rounding,
                 final String formatString, final Currency triangulationCurrency) {
+            this(name, code, numericCode, symbol, fractionSymbol, fractionsPerUnit, rounding, formatString,
+                    triangulationCurrency, Set.of());
+        }
+
+        public Data(final String name, final String code, final int numericCode, final String symbol,
+                final String fractionSymbol, final int fractionsPerUnit, final Rounding rounding,
+                final String formatString, final Currency triangulationCurrency, final Set< String > minorUnitCodes) {
             this.name = (name);
             this.code = (code);
             this.numeric = (numericCode);
@@ -265,6 +298,7 @@ public class Currency implements Cloneable {
             this.rounding = (rounding);
             this.triangulated = (triangulationCurrency);
             this.formatString = (formatString);
+            this.minorUnitCodes = Collections.unmodifiableSet(new TreeSet<>(minorUnitCodes));
         }
 
         /**
@@ -275,7 +309,7 @@ public class Currency implements Cloneable {
         @Override
         public Data clone() {
             final Data data = new Data(name, code, numeric, symbol, fractionSymbol, fractionsPerUnit, rounding,
-                    formatString, triangulated.clone());
+                    formatString, triangulated.clone(), minorUnitCodes);
             return data;
         }
 

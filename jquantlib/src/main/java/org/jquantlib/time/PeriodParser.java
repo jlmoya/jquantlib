@@ -23,6 +23,10 @@
 package org.jquantlib.time;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * To convert short and long format string representations to period object.
@@ -38,19 +42,68 @@ public final class PeriodParser {
      * @return period derived from str
      */
     public static Period parse(final String str) {
-        TimeUnit units = null;
-        int index = -1;
-        if ( (index = str.indexOf('d')) > 0 || (index = str.indexOf('D')) > 0 ) {
-            units = TimeUnit.Days;
-        } else if ( (index = str.indexOf('w')) > 0 || (index = str.indexOf('W')) > 0 ) {
-            units = TimeUnit.Weeks;
-        } else if ( (index = str.indexOf('m')) > 0 || (index = str.indexOf('M')) > 0 ) {
-            units = TimeUnit.Months;
-        } else if ( (index = str.indexOf('y')) > 0 || (index = str.indexOf('Y')) > 0 ) {
-            units = TimeUnit.Years;
+        QL.require(str.length() > 1, "period string length must be at least 2");
+        final List< String > parts = new ArrayList<>();
+        String rest = str;
+        int count = 0;
+        while ( !rest.isEmpty() ) {
+            final int end = indexOfUnit(rest) + 1;
+            parts.add(rest.substring(0, end));
+            rest = rest.substring(end);
+            count++;
+            QL.require(count < str.length(), "unknown '" + str + "' unit");
         }
-        QL.require(index != -1, "Invalid string passed to period parser");
-        final String intstr = str.substring(0, index).trim();
-        return new Period(Integer.parseInt(intstr), units);
+
+        final Period result = parseOnePeriod(parts.get(0));
+        for ( int i = 1; i < parts.size(); i++ ) {
+            result.addAssign(parseOnePeriod(parts.get(i)));
+        }
+        return result;
     }
+
+    /** A number followed by its unit, such as {@code 3M}. */
+    public static Period parseOnePeriod(final String str) {
+        QL.require(str.length() > 1, "single period require a string of at least 2 characters");
+        final int unit = indexOfUnit(str);
+        QL.require(unit == str.length() - 1, "unknown '" + str.substring(str.length() - 1) + "' unit");
+        final TimeUnit units = switch ( Character.toUpperCase(str.charAt(unit)) ) {
+            case 'D' -> TimeUnit.Days;
+            case 'W' -> TimeUnit.Weeks;
+            case 'M' -> TimeUnit.Months;
+            default -> TimeUnit.Years;
+        };
+
+        int begin = 0;
+        while ( begin < unit && "-+0123456789".indexOf(str.charAt(begin)) == -1 ) {
+            begin++;
+        }
+        QL.require(begin < unit, "no numbers of " + units + " provided");
+        return new Period(number(str, begin, units), units);
+    }
+
+    private static int indexOfUnit(final String str) {
+        for ( int i = 0; i < str.length(); i++ ) {
+            if ( "DdWwMmYy".indexOf(str.charAt(i)) != -1 ) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The integer that starts at the given place; what follows its digits is left out, as std::stoi does. */
+    private static int number(final String str, final int begin, final TimeUnit units) {
+        final int digits = "-+".indexOf(str.charAt(begin)) == -1 ? begin : begin + 1;
+        int end = digits;
+        while ( str.charAt(end) >= '0' && str.charAt(end) <= '9' ) {
+            end++;
+        }
+        final String failure = "unable to parse the number of units of " + units + " in '" + str + "'. Error:stoi: ";
+        QL.require(end > digits, failure + "no conversion");
+        try {
+            return Integer.parseInt(str.substring(begin, end));
+        } catch ( final NumberFormatException e ) {
+            throw new LibraryException(failure + "out of range");
+        }
+    }
+
 }

@@ -23,6 +23,7 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 
 /**
@@ -38,8 +39,7 @@ public final class FractionalDividend extends Dividend {
     protected double nominal;
 
     public FractionalDividend(final double rate, final Date date) {
-        super(date);
-        this.rate = rate;
+        this(rate, Constants.NULL_REAL, date);
     }
 
     public FractionalDividend(final double rate, final double nominal, final Date date) {
@@ -55,7 +55,7 @@ public final class FractionalDividend extends Dividend {
 
     @Override
     public double amount() {
-        QL.require(!Double.isNaN(nominal), "no nominal given");
+        QL.require(nominal != Constants.NULL_REAL, "no nominal given");
         return rate * nominal;
     }
 

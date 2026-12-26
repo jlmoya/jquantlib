@@ -6,10 +6,8 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 
 import org.jquantlib.Settings;
-import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.CPI;
-import org.jquantlib.indexes.EURegion;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.inflation.EUHICP;
@@ -40,11 +38,25 @@ public class YoYInflationIndexReferenceTest {
     private static final Period LAG = new Period(2, TimeUnit.Months);
 
     private final Date savedDate = new Settings().evaluationDate().clone();
-    private final EUHICP hicp = new EUHICP(Frequency.Monthly, false, false);
-    private final YYEUHICP quoted = new YYEUHICP(Frequency.Monthly, false, false);
+    private final EUHICP hicp = new EUHICP();
+    private final YYEUHICP quoted = new YYEUHICP();
     private final Map<String, Function<Handle<YoYInflationTermStructure>, YoYInflationIndex>> indexes =
             new HashMap<>();
     private final ReferenceCheck check = new ReferenceCheck();
+
+    private static final class InterpolatedQuoted extends YYEUHICP {
+        private InterpolatedQuoted(final Handle<YoYInflationTermStructure> h) {
+            super(h);
+            interpolated = true;
+        }
+    }
+
+    private static final class InterpolatedRatio extends YoYInflationIndex {
+        private InterpolatedRatio(final EUHICP underlying, final Handle<YoYInflationTermStructure> h) {
+            super(underlying, h);
+            interpolated = true;
+        }
+    }
 
     private static Object reference(final String name) {
         return REFERENCE.getCase(name).expectedRaw();
@@ -74,11 +86,10 @@ public class YoYInflationIndexReferenceTest {
         hicp.addFixing(april, 200.0, true);
         quoted.addFixing(april, 1.0, true);
 
-        indexes.put("quoted", h -> new YYEUHICP(Frequency.Monthly, false, false, h));
-        indexes.put("quoted_interpolated", h -> new YoYInflationIndex("YY_HICP", new EURegion(), false, true, false,
-                Frequency.Monthly, new Period(1, TimeUnit.Months), new EURCurrency(), h));
+        indexes.put("quoted", h -> new YYEUHICP(h));
+        indexes.put("quoted_interpolated", InterpolatedQuoted::new);
         indexes.put("ratio", h -> new YoYInflationIndex(hicp, h));
-        indexes.put("ratio_interpolated", h -> new YoYInflationIndex(hicp, true, h));
+        indexes.put("ratio_interpolated", h -> new InterpolatedRatio(hicp, h));
     }
 
     @After

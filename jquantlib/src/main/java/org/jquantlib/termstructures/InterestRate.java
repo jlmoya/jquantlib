@@ -32,6 +32,8 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.util.DataFormatters;
 
+import static org.jquantlib.util.DataFormatters.number;
+
 /**
  * This class encapsulate the interest rate compounding algebra. It manages day-counting conventions, compounding
  * conventions, conversion between different conventions, discount/compound factor calculations, and implied/equivalent
@@ -62,6 +64,7 @@ public class InterestRate {
      */
     public InterestRate() {
         this.rate = Constants.NULL_RATE;
+        this.dc = new DayCounter();
     }
 
     /**
@@ -116,28 +119,25 @@ public class InterestRate {
     //
 
     /**
-     * Implied interest rate for a given compound factor at a given time. The resulting InterestRate has the day-counter
-     * provided as input.
-     *
-     * @note Time must be measured using the day-counter provided as input.
+     * The rate which gives a compound factor after a time. The time must be measured with the given day counter, which
+     * the resulting rate has.
      */
-    static public InterestRate impliedRate(final/* @CompoundFactor */double c, final/* @Time */double time,
-            final DayCounter resultDC, final Compounding comp, final Frequency freq) {
+    static public InterestRate impliedRate(final/* @CompoundFactor */double c, final DayCounter resultDC,
+            final Compounding comp, final Frequency freq, final/* @Time */double t) {
 
-        final double t = time;
-        final double f = freq.toInteger();
         QL.require(c > 0.0, "positive compound factor required");
 
-        // Mirror C++ v1.42.1 ql/interestrate.cpp::InterestRate::impliedRate:
-        // when the compound factor is exactly 1.0 the implied rate is 0
-        // for any non-negative time (including t=0 — the discount-curve
-        // boundary case used by ZeroSpreadedTermStructure.zeroYieldImpl
-        // and friends). For c != 1.0 we still need t > 0.
+        final double f = freq.toInteger();
+        // no compounding is a rate of zero, also in no time
         if ( c == 1.0 ) {
-            QL.require(t >= 0.0, "non negative time required");
+            if ( !(t >= 0.0) ) {
+                throw new LibraryException("non negative time (" + number(t) + ") required");
+            }
             return new InterestRate(0.0, resultDC, comp, freq);
         }
-        QL.require(t > 0.0, "positive time required");
+        if ( !(t > 0.0) ) {
+            throw new LibraryException("positive time (" + number(t) + ") required");
+        }
 
         double rate;
         switch ( comp ) {
@@ -175,34 +175,40 @@ public class InterestRate {
         return new InterestRate(rate, resultDC, comp, freq);
     }
 
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final/* @Time */double t,
-            final DayCounter resultDC, final Compounding comp) {
-        return impliedRate(compound, t, resultDC, comp, Frequency.Annual);
+    /** The rate which gives a compound factor between two dates, with the given day counter. */
+    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final DayCounter resultDC,
+            final Compounding comp, final Frequency freq, final Date d1, final Date d2) {
+        return impliedRate(compound, resultDC, comp, freq, d1, d2, new Date(), new Date());
     }
 
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
+    /** The rate which gives a compound factor between two dates, with the given day counter. */
+    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final DayCounter resultDC,
+            final Compounding comp, final Frequency freq, final Date d1, final Date d2, final Date refStart,
+            final Date refEnd) {
+        requireOrder(d1, d2);
+        final double t = resultDC.yearFraction(d1, d2, refStart, refEnd);
+        return impliedRate(compound, resultDC, comp, freq, t);
+    }
+
+    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, t)} in C++ */
+    @Deprecated
+    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final/* @Time */double t,
             final DayCounter resultDC, final Compounding comp) {
-        return impliedRate(compound, d1, d2, resultDC, comp, Frequency.Annual);
+        return impliedRate(compound, resultDC, comp, Frequency.Annual, t);
+    }
+
+    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, d1, d2)} in C++ */
+    @Deprecated
+    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
+            final DayCounter resultDC, final Compounding comp, final Frequency freq) {
+        return impliedRate(compound, resultDC, comp, freq, d1, d2);
+    }
+
+    private static void requireOrder(final Date d1, final Date d2) {
+        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
     }
 
     // --- inspectors
-
-    /**
-     * Implied rate for a given compound factor between two dates. The resulting rate is calculated taking the required
-     * day-counting rule into account.
-     */
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
-            final DayCounter resultDC, final Compounding comp, final Frequency freq) {
-        return impliedRate(compound, d1, d2, resultDC, comp, freq, new Date(), new Date());
-    }
-
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
-            final DayCounter resultDC, final Compounding comp, final Frequency freq, final Date refStart,
-            final Date refEnd) {
-        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
-        final double t = resultDC.yearFraction(d1, d2, refStart, refEnd);
-        return impliedRate(compound, t, resultDC, comp, freq);
-    }
 
     /**
      * @return the compound (a.k.a capitalization) factor implied by the rate compounded at time t.
@@ -211,8 +217,10 @@ public class InterestRate {
      */
     public final/* @CompoundFactor */double compoundFactor(final/* @Time */double time) {
         final double t = time;
-        QL.require(t >= 0.0, "negative time not allowed");
-        QL.require(!isNull(), "null interest rate");
+        if ( !(t >= 0.0) ) {
+            throw new LibraryException("negative time (" + number(t) + ") not allowed");
+        }
+        QL.require(rate != Constants.NULL_RATE, "null interest rate");
 
         final double r = rate;
 
@@ -247,7 +255,7 @@ public class InterestRate {
     // --- discount/compound factor calculations
 
     public final double compoundFactor(final Date d1, final Date d2, final Date refStart, final Date refEnd) {
-        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+        requireOrder(d1, d2);
         final double t = dc.yearFraction(d1, d2, refStart, refEnd);
         return compoundFactor(t);
     }
@@ -314,58 +322,50 @@ public class InterestRate {
      */
     public final/* @DiscountFactor */double discountFactor(final Date d1, final Date d2, final Date refStart,
             final Date refEnd) {
-        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+        requireOrder(d1, d2);
         final double t = this.dc.yearFraction(d1, d2, refStart, refEnd);
         return discountFactor(t);
     }
 
-    public final InterestRate equivalentRate(final/* @Time */double t, final Compounding comp) {
-        return equivalentRate(t, comp, Frequency.Annual);
-    }
-
     /**
-     * Returns equivalent interest rate for a compounding period t. The resulting InterestRate shares the same implicit
-     * day-counting rule of the original InterestRate instance.
-     *
-     * <p>
-     * Time must be measured using the InterestRate's own day counter.
-     *
-     * @return equivalent interest rate for a compounding period t.
+     * The rate with another compounding which gives the same factor after a time. The time must be measured with the day
+     * counter of this rate, which the resulting rate has too.
      */
-    public final InterestRate equivalentRate(final/* @Time */double t, final Compounding comp, final Frequency freq) {
-        return impliedRate(compoundFactor(t), t, this.dc, comp, freq);
+    public final InterestRate equivalentRate(final Compounding comp, final Frequency freq,
+            final/* @Time */double t) {
+        return impliedRate(compoundFactor(t), this.dc, comp, freq, t);
     }
 
-    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
-            final Compounding comp) {
-        return equivalentRate(d1, d2, resultDC, comp, Frequency.Annual);
+    /** The rate with another day counter and compounding which gives the same factor between two dates. */
+    public final InterestRate equivalentRate(final DayCounter resultDC, final Compounding comp, final Frequency freq,
+            final Date d1, final Date d2) {
+        return equivalentRate(resultDC, comp, freq, d1, d2, new Date(), new Date());
     }
 
-    /**
-     * Returns equivalent rate for a compounding period between two dates. The resulting rate is calculated taking the
-     * required day-counting rule into account.
-     */
-    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
-            final Compounding comp, final Frequency freq) {
-        return equivalentRate(d1, d2, resultDC, comp, freq, new Date(), new Date());
-    }
-
-    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
-            final Compounding comp, final Frequency freq, final Date refStart, final Date refEnd) {
-        QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
+    /** The rate with another day counter and compounding which gives the same factor between two dates. */
+    public final InterestRate equivalentRate(final DayCounter resultDC, final Compounding comp, final Frequency freq,
+            final Date d1, final Date d2, final Date refStart, final Date refEnd) {
+        requireOrder(d1, d2);
         final double t1 = this.dc.yearFraction(d1, d2, refStart, refEnd);
         final double t2 = resultDC.yearFraction(d1, d2, refStart, refEnd);
-        return impliedRate(compoundFactor(t1), t2, resultDC, comp, freq);
+        return impliedRate(compoundFactor(t1), resultDC, comp, freq, t2);
+    }
+
+    /** @deprecated the arguments are {@code (resultDC, comp, freq, d1, d2)} in C++ */
+    @Deprecated
+    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
+            final Compounding comp, final Frequency freq) {
+        return equivalentRate(resultDC, comp, freq, d1, d2);
     }
 
     @Override
     public String toString() {
-        if ( isNull() ) {
+        if ( rate == Constants.NULL_RATE ) {
             return "null interest rate";
         }
 
         final StringBuilder sb = new StringBuilder();
-        sb.append(DataFormatters.rate(rate)).append(' ').append(dc).append(' ');
+        sb.append(DataFormatters.rate(rate)).append(' ').append(dc.name()).append(' ');
         switch ( compound ) {
         case Simple:
             sb.append("simple compounding");
@@ -388,10 +388,6 @@ public class InterestRate {
             throw new LibraryException("unknown compounding convention");
         }
         return sb.toString();
-    }
-
-    private boolean isNull() {
-        return Double.isNaN(rate) || rate == Constants.NULL_RATE;
     }
 
     public final/* @Rate */double rate() {

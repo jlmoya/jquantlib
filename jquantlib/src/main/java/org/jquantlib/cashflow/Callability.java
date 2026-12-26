@@ -41,6 +41,7 @@
 package org.jquantlib.cashflow;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 
 /**
@@ -75,9 +76,10 @@ public class Callability extends Event {
     public static class Price {
 
         private final double amount;
-        private Type type;
+        private final Type type;
+
         public Price() {
-            amount = 0.0;
+            this(Constants.NULL_REAL, Type.Clean);
         }
 
         public Price(final double amount, final Type type) {
@@ -86,12 +88,16 @@ public class Callability extends Event {
         }
 
         public double amount() {
-            QL.require(!Double.isNaN(amount), "no amount given");
+            QL.require(isValid(), "no amount given");
             return amount;
         }
 
         public Type type() {
             return type;
+        }
+
+        public boolean isValid() {
+            return amount != Constants.NULL_REAL;
         }
 
         public enum Type {Dirty, Clean}

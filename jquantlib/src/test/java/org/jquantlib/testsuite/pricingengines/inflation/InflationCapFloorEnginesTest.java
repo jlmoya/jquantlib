@@ -92,7 +92,7 @@ public class InflationCapFloorEnginesTest {
                         nodeDates, nodeRates, freq, dc);
         yoyCurve.enableExtrapolation();
         final var ts = new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false, ts);
+        final YYUKRPI yyIndex = new YYUKRPI(ts);
 
         // Seed historic fixings
         final Date[] fixDates = {

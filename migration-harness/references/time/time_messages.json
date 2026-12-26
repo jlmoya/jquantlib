@@ -1,0 +1,949 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "calendar, add": "no calendar implementation provided",
+        "calendar, added": "no calendar implementation provided",
+        "calendar, adjust": "no calendar implementation provided",
+        "calendar, business day": "no calendar implementation provided",
+        "calendar, name": "no calendar implementation provided",
+        "calendar, no date": "null date",
+        "calendar, remove": "no calendar implementation provided",
+        "calendar, removed": "no calendar implementation provided",
+        "calendar, unadjusted": "no error",
+        "calendar, weekend": "no calendar implementation provided",
+        "day counter, days": "no day counter implementation provided",
+        "day counter, fraction": "no day counter implementation provided",
+        "day counter, name": "no day counter implementation provided",
+        "schedule, back": "no back date for empty schedule",
+        "schedule, end": "empty Schedule: no end date",
+        "schedule, front": "no front date for empty schedule",
+        "schedule, start": "empty Schedule: no start date",
+        "schedule, tenor": "full interface (tenor) not available",
+        "time series, first": "empty timeseries",
+        "time series, last": "empty timeseries"
+      },
+      "inputs": {},
+      "name": "empty"
+    },
+    {
+      "expected": {
+        "counter and none": false,
+        "no calendars": true,
+        "no counters": true,
+        "one calendar": false,
+        "one counter": false
+      },
+      "inputs": {},
+      "name": "equal"
+    },
+    {
+      "expected": {
+        "backwards": [],
+        "business days": [
+          42268
+        ],
+        "no weekends": [],
+        "one day": [
+          42266
+        ]
+      },
+      "inputs": {},
+      "name": "days"
+    },
+    {
+      "expected": {
+        "ASX, lower case": 42622,
+        "ASX, no code": "A5 is not a valid ASX code",
+        "ASX, no date": "September 16th, 2015 is not an ASX date",
+        "ECB, lower case": 42718,
+        "ECB, next": "JAN00",
+        "ECB, no code": "ABC15 is not a valid ECB code",
+        "ECB, no date": "September 16th, 2015 is not a valid ECB date",
+        "ECB, no next code": "MAR1 is not a valid ECB code",
+        "ECB, too late": "ECB dates after December 18th, 2024 are unknown",
+        "IMM, lower case": 42634,
+        "IMM, next": "H0",
+        "IMM, no code": "A5 is not a valid IMM code",
+        "IMM, no date": "September 17th, 2015 is not an IMM date",
+        "IMM, no digit": "UU is not a valid IMM code"
+      },
+      "inputs": {},
+      "name": "codes"
+    },
+    {
+      "expected": [
+        {
+          "length": 3,
+          "text": "3M",
+          "units": "Months"
+        },
+        {
+          "length": 10,
+          "text": "10d",
+          "units": "Days"
+        },
+        {
+          "length": -2,
+          "text": "-2w",
+          "units": "Weeks"
+        },
+        {
+          "length": 6,
+          "text": "+6m",
+          "units": "Months"
+        },
+        {
+          "length": 18,
+          "text": "1Y6M",
+          "units": "Months"
+        },
+        {
+          "length": 21,
+          "text": "1y6M3m",
+          "units": "Months"
+        },
+        {
+          "length": 17,
+          "text": "2W3D",
+          "units": "Days"
+        },
+        {
+          "length": 5,
+          "text": " 5 Y",
+          "units": "Years"
+        },
+        {
+          "length": 12,
+          "text": "12M",
+          "units": "Months"
+        },
+        {
+          "length": 1,
+          "text": "1.5Y",
+          "units": "Years"
+        },
+        {
+          "length": 3,
+          "text": "0D3M",
+          "units": "Months"
+        },
+        {
+          "error": "impossible addition between 1Y and 2W",
+          "text": "1Y2W"
+        },
+        {
+          "error": "period string length must be at least 2",
+          "text": "3"
+        },
+        {
+          "error": "period string length must be at least 2",
+          "text": ""
+        },
+        {
+          "error": "unknown '10' unit",
+          "text": "10"
+        },
+        {
+          "error": "unknown '1Y6' unit",
+          "text": "1Y6"
+        },
+        {
+          "error": "unknown 'YY' unit",
+          "text": "YY"
+        },
+        {
+          "error": "single period require a string of at least 2 characters",
+          "text": "1YD"
+        },
+        {
+          "error": "no numbers of Years provided",
+          "text": "xY"
+        },
+        {
+          "error": "unable to parse the number of units of Years in '-Y'. Error:stoi: no conversion",
+          "text": "-Y"
+        },
+        {
+          "error": "unable to parse the number of units of Days in '99999999999D'. Error:stoi: out of range",
+          "text": "99999999999D"
+        },
+        {
+          "error": "unknown '3M ' unit",
+          "text": "3M "
+        },
+        {
+          "error": "unknown '3X' unit",
+          "text": "3X"
+        }
+      ],
+      "inputs": {},
+      "name": "periods"
+    },
+    {
+      "expected": {
+        "ISO": "invalid format",
+        "ISO, month": "month 13 outside January-December range [1,12]",
+        "by zero": "cannot be divided by zero",
+        "comparison": "undecidable comparison between 1M and 30D",
+        "days to months": "cannot convert Days into Months",
+        "days to years": "cannot convert Days into Years",
+        "months to days": "cannot convert Months into Days",
+        "months to weeks": "cannot convert Months into Weeks",
+        "ratio": "1M cannot be divided by 2",
+        "sum": "impossible addition between 1Y and 1W",
+        "weeks to months": "cannot convert Weeks into Months",
+        "weeks to years": "cannot convert Weeks into Years",
+        "years to days": "cannot convert Years into Days",
+        "years to weeks": "cannot convert Years into Weeks"
+      },
+      "inputs": {},
+      "name": "conversions"
+    },
+    {
+      "expected": {
+        "day": "day outside month (9) day-range [1,30]",
+        "days after": "Date's serial number (109575) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+        "days before": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+        "early year": "year 1900 out of bound. It must be in [1901,2199]",
+        "fifth": "day outside month (9) day-range [1,30]",
+        "late year": "year 2200 out of bound. It must be in [1901,2199]",
+        "month": "month 13 outside January-December range [1,12]",
+        "months after": "year 2200 out of bounds. It must be in [1901,2199]",
+        "months before": "year 1900 out of bound. It must be in [1901,2199]",
+        "no date": "Date's serial number (10) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+        "no day": "day outside month (2) day-range [1,29]",
+        "serial number": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+        "sixth": "no more than 5 weekday in a given (month, year)",
+        "weeks after": "Date's serial number (109588) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+        "years after": "year 2200 out of bounds. It must be in [1901,2199]",
+        "years before": "year 1899 out of bounds. It must be in [1901,2199]",
+        "zeroth": "zeroth day of week in a given (month, year) is undefined"
+      },
+      "inputs": {},
+      "name": "dates"
+    },
+    {
+      "expected": [
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: July 5th, 2015, last date: October 5th, 2017",
+          "dates": [
+            42190,
+            42282,
+            42374,
+            42465,
+            42556,
+            42648,
+            42740,
+            42830,
+            42921,
+            43013
+          ],
+          "regular": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "rows": [
+            {
+              "fraction": 0.25,
+              "from": 42190,
+              "half": 0.125,
+              "to": 42282
+            },
+            {
+              "fraction": 0.25,
+              "from": 42282,
+              "half": 0.125,
+              "to": 42374
+            },
+            {
+              "fraction": 0.25,
+              "from": 42374,
+              "half": 0.12362637362637363,
+              "to": 42465
+            },
+            {
+              "fraction": 0.25,
+              "from": 42465,
+              "half": 0.12362637362637363,
+              "to": 42556
+            },
+            {
+              "fraction": 0.25,
+              "from": 42556,
+              "half": 0.125,
+              "to": 42648
+            },
+            {
+              "fraction": 0.25,
+              "from": 42648,
+              "half": 0.125,
+              "to": 42740
+            },
+            {
+              "fraction": 0.25,
+              "from": 42740,
+              "half": 0.125,
+              "to": 42830
+            },
+            {
+              "fraction": 0.25,
+              "from": 42830,
+              "half": 0.12362637362637363,
+              "to": 42921
+            },
+            {
+              "fraction": 0.25,
+              "from": 42921,
+              "half": 0.125,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: July 5th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42282,
+            42374,
+            42465,
+            42556,
+            42648,
+            42740,
+            42830,
+            42870,
+            43013
+          ],
+          "regular": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rows": [
+            {
+              "fraction": 0.25,
+              "from": 42190,
+              "half": 0.125,
+              "to": 42282
+            },
+            {
+              "fraction": 0.25,
+              "from": 42282,
+              "half": 0.125,
+              "to": 42374
+            },
+            {
+              "fraction": 0.25,
+              "from": 42374,
+              "half": 0.12362637362637363,
+              "to": 42465
+            },
+            {
+              "fraction": 0.25,
+              "from": 42465,
+              "half": 0.12362637362637363,
+              "to": 42556
+            },
+            {
+              "fraction": 0.25,
+              "from": 42556,
+              "half": 0.125,
+              "to": 42648
+            },
+            {
+              "fraction": 0.25,
+              "from": 42648,
+              "half": 0.125,
+              "to": 42740
+            },
+            {
+              "fraction": 0.25,
+              "from": 42740,
+              "half": 0.125,
+              "to": 42830
+            },
+            {
+              "fraction": 0.08333333333333333,
+              "from": 42830,
+              "half": 0.041666666666666664,
+              "to": 42870
+            },
+            {
+              "fraction": 0.38858695652173914,
+              "from": 42870,
+              "half": 0.19293478260869565,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: July 5th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42282,
+            42374,
+            42465,
+            42556,
+            42648,
+            42740,
+            42830,
+            42921,
+            42962,
+            43013
+          ],
+          "regular": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rows": [
+            {
+              "fraction": 0.25,
+              "from": 42190,
+              "half": 0.125,
+              "to": 42282
+            },
+            {
+              "fraction": 0.25,
+              "from": 42282,
+              "half": 0.125,
+              "to": 42374
+            },
+            {
+              "fraction": 0.25,
+              "from": 42374,
+              "half": 0.12362637362637363,
+              "to": 42465
+            },
+            {
+              "fraction": 0.25,
+              "from": 42465,
+              "half": 0.12362637362637363,
+              "to": 42556
+            },
+            {
+              "fraction": 0.25,
+              "from": 42556,
+              "half": 0.125,
+              "to": 42648
+            },
+            {
+              "fraction": 0.25,
+              "from": 42648,
+              "half": 0.125,
+              "to": 42740
+            },
+            {
+              "fraction": 0.25,
+              "from": 42740,
+              "half": 0.125,
+              "to": 42830
+            },
+            {
+              "fraction": 0.25,
+              "from": 42830,
+              "half": 0.12362637362637363,
+              "to": 42921
+            },
+            {
+              "fraction": 0.08333333333333333,
+              "from": 42921,
+              "half": 0.04065040650406504,
+              "to": 42962
+            },
+            {
+              "fraction": 0.13858695652173914,
+              "from": 42962,
+              "half": 0.06793478260869565,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: May 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42323,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            42962,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "fraction": 0.36141304347826086,
+              "from": 42190,
+              "half": 0.1793478260869565,
+              "to": 42323
+            },
+            {
+              "fraction": 0.25,
+              "from": 42323,
+              "half": 0.125,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.25,
+              "from": 42781,
+              "half": 0.12359550561797752,
+              "to": 42870
+            },
+            {
+              "fraction": 0.25,
+              "from": 42870,
+              "half": 0.125,
+              "to": 42962
+            },
+            {
+              "fraction": 0.13858695652173914,
+              "from": 42962,
+              "half": 0.06793478260869565,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: May 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42323,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "fraction": 0.36141304347826086,
+              "from": 42190,
+              "half": 0.1793478260869565,
+              "to": 42323
+            },
+            {
+              "fraction": 0.25,
+              "from": 42323,
+              "half": 0.125,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.24585635359116023,
+              "from": 42781,
+              "half": 0.12154696132596685,
+              "to": 42870
+            },
+            {
+              "fraction": 0.4208103130755064,
+              "from": 42870,
+              "half": 0.19613259668508287,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: May 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42323,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            42962,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "fraction": 0.36141304347826086,
+              "from": 42190,
+              "half": 0.1793478260869565,
+              "to": 42323
+            },
+            {
+              "fraction": 0.25,
+              "from": 42323,
+              "half": 0.125,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.25,
+              "from": 42781,
+              "half": 0.12359550561797752,
+              "to": 42870
+            },
+            {
+              "fraction": 0.25,
+              "from": 42870,
+              "half": 0.125,
+              "to": 42962
+            },
+            {
+              "fraction": 0.13858695652173914,
+              "from": 42962,
+              "half": 0.06793478260869565,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: August 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            42962,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "error": "Dates out of range of schedule: date 1: July 5th, 2015, date 2: February 15th, 2016, first date: August 15th, 2015, last date: November 15th, 2017",
+              "from": 42190,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.25,
+              "from": 42781,
+              "half": 0.12359550561797752,
+              "to": 42870
+            },
+            {
+              "fraction": 0.25,
+              "from": 42870,
+              "half": 0.125,
+              "to": 42962
+            },
+            {
+              "fraction": 0.13858695652173914,
+              "from": 42962,
+              "half": 0.06793478260869565,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: August 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "error": "Dates out of range of schedule: date 1: July 5th, 2015, date 2: February 15th, 2016, first date: August 15th, 2015, last date: November 15th, 2017",
+              "from": 42190,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.24585635359116023,
+              "from": 42781,
+              "half": 0.12154696132596685,
+              "to": 42870
+            },
+            {
+              "fraction": 0.4208103130755064,
+              "from": 42870,
+              "half": 0.19613259668508287,
+              "to": 43013
+            }
+          ]
+        },
+        {
+          "before": "Dates out of range of schedule: date 1: January 5th, 2010, date 2: September 16th, 2015, first date: August 15th, 2015, last date: November 15th, 2017",
+          "dates": [
+            42190,
+            42415,
+            42505,
+            42597,
+            42689,
+            42781,
+            42870,
+            42962,
+            43013
+          ],
+          "regular": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "rows": [
+            {
+              "error": "Dates out of range of schedule: date 1: July 5th, 2015, date 2: February 15th, 2016, first date: August 15th, 2015, last date: November 15th, 2017",
+              "from": 42190,
+              "to": 42415
+            },
+            {
+              "fraction": 0.25,
+              "from": 42415,
+              "half": 0.125,
+              "to": 42505
+            },
+            {
+              "fraction": 0.25,
+              "from": 42505,
+              "half": 0.125,
+              "to": 42597
+            },
+            {
+              "fraction": 0.25,
+              "from": 42597,
+              "half": 0.125,
+              "to": 42689
+            },
+            {
+              "fraction": 0.25,
+              "from": 42689,
+              "half": 0.125,
+              "to": 42781
+            },
+            {
+              "fraction": 0.25,
+              "from": 42781,
+              "half": 0.12359550561797752,
+              "to": 42870
+            },
+            {
+              "fraction": 0.25,
+              "from": 42870,
+              "half": 0.125,
+              "to": 42962
+            },
+            {
+              "fraction": 0.13858695652173914,
+              "from": 42962,
+              "half": 0.06793478260869565,
+              "to": 43013
+            }
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "isma"
+    },
+    {
+      "expected": {
+        "late reference period": "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2",
+        "no reference period": "invalid reference period: date 1: September 16th, 2015, date 2: September 16th, 2016, reference period start: September 16th, 2016, reference period end: September 16th, 2015"
+      },
+      "inputs": {},
+      "name": "isma without schedule"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:49:59Z",
+  "generated_by": "time_messages_probe",
+  "test_group": "time/time_messages"
+}

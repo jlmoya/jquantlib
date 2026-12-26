@@ -43,35 +43,23 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.model.VolatilityType;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * SABR-interpolated smile section.
  *
- * <p>Mirrors C++ QuantLib v1.42.1
- * {@code ql/termstructures/volatility/sabrinterpolatedsmilesection.{hpp,cpp}}. Fits a SABR model to a set of market
- * strike/volatility pairs via the existing {@link SABRInterpolation} optimizer and exposes the calibrated surface as a
- * {@link SmileSection}.
- *
- * <p>Java single-inheritance precludes the C++ double-inheritance from
- * {@code SmileSection} and {@code LazyObject}. Instead we maintain a {@code dirty_} flag: any setter or constructor
- * sets {@code dirty_ = true}; {@link #ensureCalculated()} runs {@link #performCalculations()} on demand before any
- * accessor is used.
- *
- * <p>Two constructor variants mirror C++:
- * <ol>
- *   <li><b>Plain values</b> — {@code Rate forward}, {@code Volatility atmVol},
- *       {@code double[] vols}: all market data supplied as raw doubles.
- *       This is the primary variant used in the MarkovFunctional SabrSmile branch
- *       and in tests.</li>
- *   <li><b>Same values, full parameter list</b> — identical behaviour but
- *       exposes all optional SABR settings (fixed-parameter flags,
- *       vegaWeighted, endCriteria, optimizationMethod, dayCounter, shift).</li>
- * </ol>
- *
- * <p>Phase 2k Track A.
+ * <p>Fits a SABR model to strike/volatility pairs and gives the volatilities of the fit. With quotes, the section
+ * follows them: the fit is made again when it is needed after one of them has changed, and quotes without a value are
+ * left out.
  *
  * @author JQuantLib migration contributors
  */
@@ -81,26 +69,18 @@ public class SabrInterpolatedSmileSection extends SmileSection {
     // Fields (mirror C++ private members)
     // -----------------------------------------------------------------------
 
-    /** Raw market strikes supplied at construction. */
+    private final Handle< Quote > forward_;
+    private final Handle< Quote > atmVolatility_;
+    private final List< Handle< Quote > > volHandles_;
+
+    /** Relative to the forward if {@link #hasFloatingStrikes_}. */
     private final double[] strikes_;
-
-    /**
-     * Strikes actually used in calibration: when {@code hasFloatingStrikes_} these are {@code forward + strikes_[i]};
-     * invalid vol handles are skipped (plain-values variant: all are always valid).
-     */
-    private final double[] actualStrikes_;
-
-    /** Whether supplied strikes are floating (relative to forward). */
     private final boolean hasFloatingStrikes_;
 
-    /** Market forward rate. */
-    private final double forwardValue_;
-
-    /** ATM volatility (used when hasFloatingStrikes_ to adjust vols). */
-    private final double atmVolatility_;
-
-    /** Market vols (after filtering valid entries). */
-    private final double[] vols_;
+    // the market of the last calculation, with the strikes of the valid quotes only
+    private double forwardValue_;
+    private double[] actualStrikes_;
+    private double[] vols_;
 
     // SABR initial / fixed parameters
     private final double alpha0_;
@@ -121,8 +101,9 @@ public class SabrInterpolatedSmileSection extends SmileSection {
     // Lazy state (set by performCalculations())
     // -----------------------------------------------------------------------
 
-    /** Dirty flag: true until {@link #performCalculations()} has run. */
-    private boolean dirty_ = true;
+    private final Calculation calculation_ = new Calculation();
+    /** A field, as the observers are held weakly. */
+    private final Observer forwarder_ = this::notifyObservers;
 
     /** The calibrated SABR interpolation object (recreated each calculate()). */
     private SABRInterpolation sabrInterpolation_;
@@ -132,7 +113,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
     // -----------------------------------------------------------------------
 
     /**
-     * Full-arity "plain values" constructor — mirrors C++ second ctor (the one without {@code Handle<Quote>}).
+     * All market data are quotes.
      *
      * @param optionDate         expiry date of this smile slice
      * @param forward            current forward rate
@@ -154,23 +135,18 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * @param dc                 day counter for time conversion
      * @param shift              shift for shifted-lognormal SABR (0 = standard)
      */
-    public SabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
-            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
-            final double beta, final double nu, final double rho, final boolean isAlphaFixed, final boolean isBetaFixed,
-            final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
+    public SabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final Handle< Quote > atmVolatility, final List< Handle< Quote > > vols,
+            final double alpha, final double beta, final double nu, final double rho, final boolean isAlphaFixed,
+            final boolean isBetaFixed, final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
             final EndCriteria endCriteria, final OptimizationMethod method, final DayCounter dc, final double shift) {
 
-        super(optionDate, dc == null ? new Actual365Fixed() : dc,
-                new Date() /* null date → isFloating_ = true, mirrors C++ Date() */, VolatilityType.ShiftedLognormal,
-                shift);
+        super(optionDate, dc == null ? new Actual365Fixed() : dc, new Date(), VolatilityType.ShiftedLognormal, shift);
+        QL.require(strikes.length >= vols.size(), "%d strikes for %d volatilities", strikes.length, vols.size());
 
-        QL.require(strikes != null && vols != null, "strikes and vols must not be null");
-        QL.require(strikes.length == vols.length, "strikes (%d) and vols (%d) must have the same length",
-                strikes.length, vols.length);
-        QL.require(strikes.length >= 1, "at least one strike/vol pair is required");
-
-        this.forwardValue_ = forward;
+        this.forward_ = forward;
         this.atmVolatility_ = atmVolatility;
+        this.volHandles_ = List.copyOf(vols);
         this.hasFloatingStrikes_ = hasFloatingStrikes;
         this.strikes_ = strikes.clone();
         this.alpha0_ = alpha;
@@ -185,20 +161,23 @@ public class SabrInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
-        // Build actualStrikes_ and vols_ (all entries valid for the plain-values variant)
-        if ( hasFloatingStrikes ) {
-            final double[] aStrikes = new double[vols.length];
-            final double[] aVols = new double[vols.length];
-            for ( int i = 0; i < vols.length; i++ ) {
-                aStrikes[i] = forward + strikes[i];
-                aVols[i] = atmVolatility + vols[i];
-            }
-            this.actualStrikes_ = aStrikes;
-            this.vols_ = aVols;
-        } else {
-            this.actualStrikes_ = strikes.clone();
-            this.vols_ = vols.clone();
+        calculation_.addObserver(forwarder_);
+        forward_.addObserver(this);
+        atmVolatility_.addObserver(this);
+        for ( final Handle< Quote > vol : volHandles_ ) {
+            vol.addObserver(this);
         }
+    }
+
+    /** No quotes. */
+    public SabrInterpolatedSmileSection(final Date optionDate, final double forward, final double[] strikes,
+            final boolean hasFloatingStrikes, final double atmVolatility, final double[] vols, final double alpha,
+            final double beta, final double nu, final double rho, final boolean isAlphaFixed, final boolean isBetaFixed,
+            final boolean isNuFixed, final boolean isRhoFixed, final boolean vegaWeighted,
+            final EndCriteria endCriteria, final OptimizationMethod method, final DayCounter dc, final double shift) {
+        this(optionDate, quote(forward), strikes, hasFloatingStrikes, quote(atmVolatility), quotes(vols), alpha, beta,
+                nu, rho, isAlphaFixed, isBetaFixed, isNuFixed, isRhoFixed, vegaWeighted, endCriteria, method, dc,
+                shift);
     }
 
     /**
@@ -247,10 +226,6 @@ public class SabrInterpolatedSmileSection extends SmileSection {
                 shift);
     }
 
-    // -----------------------------------------------------------------------
-    // Lazy-calculation machinery (mirrors C++ LazyObject pattern)
-    // -----------------------------------------------------------------------
-
     private static double[] toDoubleArray(final List< Double > list) {
         final double[] arr = new double[list.size()];
         for ( int i = 0; i < arr.length; i++ ) {
@@ -259,21 +234,82 @@ public class SabrInterpolatedSmileSection extends SmileSection {
         return arr;
     }
 
-    /**
-     * Run calibration if the section is dirty. Called by every accessor before returning results.
-     */
-    private void ensureCalculated() {
-        if ( dirty_ ) {
-            performCalculations();
-            dirty_ = false;
+    private static Handle< Quote > quote(final double value) {
+        return new Handle<>(new SimpleQuote(value));
+    }
+
+    private static List< Handle< Quote > > quotes(final double[] values) {
+        final List< Handle< Quote > > quotes = new ArrayList<>();
+        for ( final double value : values ) {
+            quotes.add(quote(value));
+        }
+        return quotes;
+    }
+
+    // -----------------------------------------------------------------------
+    // LazyObject interface
+    // -----------------------------------------------------------------------
+
+    /** C++ derives the section from LazyObject too. */
+    private final class Calculation extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            SabrInterpolatedSmileSection.this.performCalculations();
+        }
+
+        void run() {
+            calculate();
         }
     }
 
-    /**
-     * (Re-)creates and calibrates the {@link SABRInterpolation} object. Mirrors C++
-     * {@code SabrInterpolatedSmileSection::performCalculations()}.
-     */
+    @Override
+    public void update() {
+        calculation_.update();
+        super.update();
+    }
+
+    public boolean isCalculated() {
+        return calculation_.isCalculated();
+    }
+
+    public void recalculate() {
+        calculation_.recalculate();
+    }
+
+    public void freeze() {
+        calculation_.freeze();
+    }
+
+    public void unfreeze() {
+        calculation_.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        calculation_.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation_.forwardFirstNotificationOnly();
+    }
+
     private void performCalculations() {
+        forwardValue_ = forward_.currentLink().value();
+        final int n = volHandles_.size();
+        actualStrikes_ = new double[n];
+        vols_ = new double[n];
+        int valid = 0;
+        for ( int i = 0; i < n; ++i ) {
+            final Quote vol = volHandles_.get(i).currentLink();
+            if ( !vol.isValid() ) {
+                continue;
+            }
+            actualStrikes_[valid] = hasFloatingStrikes_ ? forwardValue_ + strikes_[i] : strikes_[i];
+            vols_[valid] = hasFloatingStrikes_ ? atmVolatility_.currentLink().value() + vol.value() : vol.value();
+            ++valid;
+        }
+        actualStrikes_ = Arrays.copyOf(actualStrikes_, valid);
+        vols_ = Arrays.copyOf(vols_, valid);
         createInterpolation();
         sabrInterpolation_.update();
     }
@@ -300,24 +336,25 @@ public class SabrInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double minStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[0];
     }
 
     @Override
     public double maxStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[actualStrikes_.length - 1];
     }
 
     @Override
     public double atmLevel() {
+        calculation_.run();
         return forwardValue_;
     }
 
     @Override
     protected double volatilityImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.op(strike, true);
     }
 
@@ -327,7 +364,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
 
     @Override
     protected double varianceImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         final double v = sabrInterpolation_.op(strike, true);
         return v * v * exerciseTime();
     }
@@ -336,7 +373,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Calibrated SABR alpha.
      */
     public double alpha() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.alpha();
     }
 
@@ -344,7 +381,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Calibrated SABR beta.
      */
     public double beta() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.beta();
     }
 
@@ -352,7 +389,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Calibrated SABR nu (vol of vol).
      */
     public double nu() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.nu();
     }
 
@@ -360,7 +397,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Calibrated SABR rho (correlation).
      */
     public double rho() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.rho();
     }
 
@@ -368,7 +405,7 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Root-mean-square error of the SABR fit.
      */
     public double rmsError() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.rmsError();
     }
 
@@ -376,33 +413,15 @@ public class SabrInterpolatedSmileSection extends SmileSection {
      * Maximum point-wise error of the SABR fit.
      */
     public double maxError() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.maxError();
     }
-
-    // -----------------------------------------------------------------------
-    // SmileSection.update() override
-    // -----------------------------------------------------------------------
 
     /**
      * End-criteria outcome of the calibration optimizer.
      */
     public EndCriteria.Type endCriteria() {
-        ensureCalculated();
+        calculation_.run();
         return sabrInterpolation_.endCriteria();
-    }
-
-    // -----------------------------------------------------------------------
-    // Private helpers
-    // -----------------------------------------------------------------------
-
-    /**
-     * Marks the section as dirty so the next accessor call will re-calibrate. Mirrors C++
-     * {@code SabrInterpolatedSmileSection::update()}.
-     */
-    @Override
-    public void update() {
-        dirty_ = true;
-        super.update();
     }
 }

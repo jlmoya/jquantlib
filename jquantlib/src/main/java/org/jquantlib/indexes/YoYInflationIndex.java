@@ -25,6 +25,7 @@ package org.jquantlib.indexes;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
@@ -55,129 +56,86 @@ public class YoYInflationIndex extends InflationIndex {
     private final Handle< YoYInflationTermStructure > yoyInflation;
     private final boolean ratio;
 
-    /**
-     * Underlying {@link ZeroInflationIndex} for ratio-style YoY indices built via
-     * {@link #YoYInflationIndex(ZeroInflationIndex)} or {@link #YoYInflationIndex(ZeroInflationIndex, Handle)}.
-     * {@code null} for quoted (ratio=false) YoY indices.
-     */
+    /** Whose past fixings are divided; {@code null} for a quoted index. */
     private final ZeroInflationIndex underlyingIndex;
 
-    public YoYInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final boolean ratio, // is this one a genuine index or a ratio?
-            final Frequency frequency, final Period availabilityLag, final Currency currency) {
-        this(familyName, region, revised, interpolated, ratio, frequency, availabilityLag, currency,
-                new Handle< YoYInflationTermStructure >());
+    /**
+     * @deprecated Indexes no longer interpolate, coupons do.
+     */
+    @Deprecated
+    protected boolean interpolated = false;
 
+    /**
+     * An index whose past fixings, which are year-on-year rates, are stored by {@link #addFixing} or
+     * {@link #addFixings}.
+     */
+    public YoYInflationIndex(final String familyName, final Region region, final boolean revised,
+            final Frequency frequency, final Period availabilityLag, final Currency currency) {
+        this(familyName, region, revised, frequency, availabilityLag, currency,
+                new Handle< YoYInflationTermStructure >());
     }
 
+    /**
+     * An index whose past fixings, which are year-on-year rates, are stored by {@link #addFixing} or
+     * {@link #addFixings}.
+     */
     public YoYInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final boolean ratio, // is this one a genuine index or a ratio?
             final Frequency frequency, final Period availabilityLag, final Currency currency,
             final Handle< YoYInflationTermStructure > yoyInflation) {
-        super(familyName, region, revised, interpolated, frequency, availabilityLag, currency);
-        this.ratio = ratio;
+        super(familyName, region, revised, frequency, availabilityLag, currency);
+        this.ratio = false;
         this.underlyingIndex = null;
         this.yoyInflation = yoyInflation;
         this.yoyInflation.addObserver(this);
     }
 
     /**
-     * Constructor for ratio-style year-on-year indices derived from a {@link ZeroInflationIndex}.
-     *
-     * <p>Mirrors C++ v1.42.1
-     * {@code YoYInflationIndex::YoYInflationIndex(const ext::shared_ptr<ZeroInflationIndex>&,
-     * Handle<YoYInflationTermStructure>)} ({@code ql/indexes/inflationindex.cpp:253-261}).
-     *
-     * <p>The YoY index name is {@code "YYR_" + underlying.familyName()},
-     * prefixed by the region, matching C++: {@code "YYR_" + underlyingIndex->familyName()}. All index metadata (region,
-     * revised, frequency, availabilityLag, currency) are copied from the underlying index.  {@code ratio_} is set to
-     * {@code true} so that {@link #fixing(Date)} reads from the underlying index's stored fixings via the ratio
-     * formula.
-     *
-     * @param underlying the zero-inflation index whose past CPI levels are divided to produce the YoY rate
-     * @param ts         optional YoY term structure for forecast fixings
+     * @deprecated Indexes no longer interpolate, coupons do; an index is a ratio if it has an underlying index.
+     *         {@code interpolated} and {@code ratio} have no effect.
      */
-    public YoYInflationIndex(final ZeroInflationIndex underlying, final Handle< YoYInflationTermStructure > ts) {
-        super("YYR_" + underlying.familyName(), underlying.region(), underlying.revised(),
-                /*interpolated=*/ false, underlying.frequency(), underlying.availabilityLag(), underlying.currency());
-        this.ratio = true;
-        this.underlyingIndex = underlying;
-        this.yoyInflation = ts;
-        this.yoyInflation.addObserver(this);
-        underlying.addObserver(this);
+    @Deprecated
+    public YoYInflationIndex(final String familyName, final Region region, final boolean revised,
+            final boolean interpolated, final boolean ratio, final Frequency frequency, final Period availabilityLag,
+            final Currency currency, final Handle< YoYInflationTermStructure > yoyInflation) {
+        this(familyName, region, revised, frequency, availabilityLag, currency, yoyInflation);
     }
 
     /**
-     * Convenience constructor for ratio-style YoY indices (no YoY term structure).
-     *
-     * <p>Mirrors C++ v1.42.1 default-ts overload
-     * ({@code inflationindex.cpp:253-261}).
-     *
-     * @param underlying the zero-inflation index
+     * An index which stores no past fixings of its own: they are the ratio of the past fixings of the underlying
+     * index.
      */
     public YoYInflationIndex(final ZeroInflationIndex underlying) {
-        this(underlying, /*interpolated=*/ false, new Handle< YoYInflationTermStructure >());
+        this(underlying, new Handle< YoYInflationTermStructure >());
     }
 
     /**
-     * Constructor for ratio-style YoY indices with explicit interpolation flag and no YoY term structure.
-     *
-     * <p>Mirrors C++ v1.42.1 deprecated overload
-     * {@code YoYInflationIndex(const ext::shared_ptr<ZeroInflationIndex>&, bool interpolated)}
-     * ({@code inflationindex.cpp:258-263}).
-     *
-     * <p>Deprecated in C++ v1.42.1 but still tested by the inflation test suite.
-     *
-     * @param underlying   the zero-inflation index
-     * @param interpolated whether the ratio YoY index is interpolated
+     * An index which stores no past fixings of its own: they are the ratio of the past fixings of the underlying
+     * index.
      */
-    public YoYInflationIndex(final ZeroInflationIndex underlying, final boolean interpolated) {
-        this(underlying, interpolated, new Handle< YoYInflationTermStructure >());
-    }
-
-    /**
-     * Constructor for ratio-style YoY indices with explicit interpolation flag and an optional YoY term structure.
-     *
-     * <p>Mirrors C++ v1.42.1 deprecated overload
-     * {@code YoYInflationIndex(const ext::shared_ptr<ZeroInflationIndex>&, bool interpolated,
-     * Handle<YoYInflationTermStructure>)} ({@code inflationindex.cpp:258-263}).
-     *
-     * @param underlying   the zero-inflation index
-     * @param interpolated whether the ratio YoY index is interpolated
-     * @param ts           optional YoY term structure for forecast fixings
-     */
-    public YoYInflationIndex(final ZeroInflationIndex underlying, final boolean interpolated,
-            final Handle< YoYInflationTermStructure > ts) {
-        super("YYR_" + underlying.familyName(), underlying.region(), underlying.revised(), interpolated,
-                underlying.frequency(), underlying.availabilityLag(), underlying.currency());
+    public YoYInflationIndex(final ZeroInflationIndex underlying, final Handle< YoYInflationTermStructure > ts) {
+        super("YYR_" + underlying.familyName(), underlying.region(), underlying.revised(), underlying.frequency(),
+                underlying.availabilityLag(), underlying.currency());
         this.ratio = true;
         this.underlyingIndex = underlying;
         this.yoyInflation = ts;
+        this.underlyingIndex.addObserver(this);
         this.yoyInflation.addObserver(this);
-        underlying.addObserver(this);
     }
 
     /**
-     * Return a new {@link YoYInflationIndex} that is a copy of this one with the supplied {@link Handle} replacing the
-     * internal year-on-year inflation term-structure handle.
-     *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::clone(const
-     * Handle<YoYInflationTermStructure>&)} ({@code inflationindex.cpp:391-396}).
-     *
-     * <p>For ratio-style indices built via
-     * {@link #YoYInflationIndex(ZeroInflationIndex)}, delegates to the ZII-based constructor (mirrors the C++
-     * {@code ratio_=true} branch). For quoted YoY indices, copies all metadata and the ratio flag. As in C++, the copy
-     * is never interpolated.
-     *
-     * @param h the new year-on-year term-structure handle
-     * @return a new {@code YoYInflationIndex} linked to the supplied handle
+     * @deprecated Indexes no longer interpolate, coupons do.
      */
+    @Deprecated
+    public boolean interpolated() {
+        return interpolated;
+    }
+
+    /** The same index on another curve. */
     public YoYInflationIndex clone(final Handle< YoYInflationTermStructure > h) {
-        if ( ratio && underlyingIndex != null ) {
+        if ( ratio ) {
             return new YoYInflationIndex(underlyingIndex, h);
         }
-        return new YoYInflationIndex(familyName, region, revised, false, ratio, frequency, availabilityLag, currency,
-                h);
+        return new YoYInflationIndex(familyName, region, revised, frequency, availabilityLag, currency, h);
     }
 
     /**
@@ -205,7 +163,7 @@ public class YoYInflationIndex extends InflationIndex {
         } else {
             latestNeededDate = fixingPeriod.second().inc();
         }
-        if ( ratio && underlyingIndex != null ) {
+        if ( ratio ) {
             return underlyingIndex.needsForecast(latestNeededDate);
         } else {
             final Date today = new Settings().evaluationDate();
@@ -217,7 +175,7 @@ public class YoYInflationIndex extends InflationIndex {
                 return true;
             } else {
                 final Double f = timeSeries().get(latestNeededDate);
-                return f == null || Double.isNaN(f);
+                return f == null || f == Constants.NULL_REAL;
             }
         }
     }
@@ -261,40 +219,19 @@ public class YoYInflationIndex extends InflationIndex {
     }
 
     /**
-     * Past (historical) YoY fixing for {@code fixingDate}.
-     *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::pastFixing}
-     * ({@code inflationindex.cpp:341-375}).
-     *
-     * <p>For ratio-style indices ({@code ratio=true}) with a stored
-     * {@link ZeroInflationIndex}, uses {@link CPI#laggedFixing} on the underlying with interpolation type
-     * {@code Linear} (if {@link #interpolated()}) or {@code Flat}, and computes {@code curr/prev - 1.0}.
-     *
-     * <p>For quoted YoY indices ({@code ratio=false}), reads the YoY rate
-     * directly from the stored time series (interpolating linearly between {@code periodStart} and {@code periodEnd+1}
-     * when interpolated).
+     * The past fixing, or the ratio of the past fixings of the underlying index. It is refused if it is missing.
      */
+    @Override
     public /* @Rate */ double pastFixing(final Date fixingDate) {
         if ( ratio ) {
-            if ( underlyingIndex != null ) {
-                // ratio==true with ZeroInflationIndex underlying.
-                final CPI.InterpolationType itype = interpolated
-                        ? CPI.InterpolationType.Linear
-                        : CPI.InterpolationType.Flat;
-                final Period zeroLag = new Period(0, TimeUnit.Days);
-                final double curr = CPI.laggedFixing(underlyingIndex, fixingDate, zeroLag, itype);
-                final double prev = CPI.laggedFixing(underlyingIndex, fixingDate.sub(new Period(1, TimeUnit.Years)),
-                        zeroLag, itype);
-                return curr / prev - 1.0;
-            } else {
-                // Legacy path: ratio==true but no underlying stored (old-style
-                // construction with ratio=true flag directly).  Read from this
-                // index's own time series (pre-Phase-2u behavior).
-                return storedFixing(fixingDate) / storedFixing(fixingDate.sub(new Period(1, TimeUnit.Years))) - 1.0;
-            }
+            final CPI.InterpolationType type =
+                    interpolated ? CPI.InterpolationType.Linear : CPI.InterpolationType.Flat;
+            final Period none = new Period(0, TimeUnit.Months);
+            final double current = CPI.laggedFixing(underlyingIndex, fixingDate, none, type);
+            final double previous = CPI.laggedFixing(underlyingIndex, fixingDate.sub(new Period(1, TimeUnit.Years)),
+                    none, type);
+            return current / previous - 1.0;
         } else {
-            // ratio==false: genuine YoY index — the stored time series
-            // holds the YoY rate directly.
             final Pair< Date, Date > period = InflationTermStructure.inflationPeriod(fixingDate, frequency);
             final Date periodStart = period.first();
             final double YY0 = storedFixing(periodStart);
@@ -309,24 +246,13 @@ public class YoYInflationIndex extends InflationIndex {
 
     private double storedFixing(final Date date) {
         final Double fixing = timeSeries().get(date);
-        QL.require(fixing != null && !Double.isNaN(fixing), "Missing " + name() + " fixing for " + date);
+        QL.require(fixing != null && fixing != Constants.NULL_REAL, "Missing " + name() + " fixing for " + date);
         return fixing;
     }
 
-    /**
-     * Return the date of the last stored fixing, adjusted to the first day of the corresponding inflation period.
-     *
-     * <p>For ratio-style indices ({@code ratio=true}) built via
-     * {@link #YoYInflationIndex(ZeroInflationIndex)}, delegates to the underlying {@link ZeroInflationIndex}.  For
-     * quoted YoY indices ({@code ratio=false}), reads the last key from this index's own time series.
-     *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::lastFixingDate()}
-     * ({@code ql/indexes/inflationindex.cpp:287-297}).
-     *
-     * @throws IllegalArgumentException if no fixings are stored
-     */
+    /** First day of the period of the last fixing stored, by the underlying index for a ratio. */
     public Date lastFixingDate() {
-        if ( ratio && underlyingIndex != null ) {
+        if ( ratio ) {
             return underlyingIndex.lastFixingDate();
         }
         final org.jquantlib.time.TimeSeries< Double > fixings = timeSeries();

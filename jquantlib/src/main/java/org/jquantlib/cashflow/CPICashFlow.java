@@ -87,7 +87,7 @@ public class CPICashFlow extends IndexedCashFlow {
 
         QL.require(index != null, "no index provided");
         QL.require(!isNullCPI(baseFixing_) || !baseDate.isNull(),
-                "baseCPI and baseDate can not be both null, " + "provide a valid baseCPI or baseDate");
+                "baseCPI and baseDate can not be both null, provide a valid baseCPI or baseDate");
         QL.require(isNullCPI(baseFixing_) || Math.abs(baseFixing_) > 1e-16,
                 "|baseCPI_| < 1e-16, future divide-by-zero problem");
     }
@@ -96,9 +96,9 @@ public class CPICashFlow extends IndexedCashFlow {
     // public methods
     //
 
-    /** Sentinel test for "no base CPI passed" (mirrors C++ Null<Rate>()). */
+    /** Whether no base CPI is given. */
     static boolean isNullCPI(final double v) {
-        return Double.isNaN(v) || v == Constants.NULL_REAL;
+        return v == Constants.NULL_REAL;
     }
 
     /**

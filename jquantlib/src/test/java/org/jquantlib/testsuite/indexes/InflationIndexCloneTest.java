@@ -98,7 +98,7 @@ public class InflationIndexCloneTest {
                 new Handle<ZeroInflationTermStructure>(curveB);
 
         // Original index: UKRPI (a concrete ZeroInflationIndex subclass).
-        final UKRPI orig = new UKRPI(freq, false, false, tsA);
+        final UKRPI orig = new UKRPI(tsA);
 
         // Add the base-period fixing required by forecastFixing().
         // baseDate of curveA is 1-May-2007 → period start is 1-May-2007.
@@ -124,7 +124,6 @@ public class InflationIndexCloneTest {
         assertEquals(orig.availabilityLag(), cloned.availabilityLag());
         assertEquals(orig.currency().code(), cloned.currency().code());
         assertEquals(orig.revised(), cloned.revised());
-        assertEquals(orig.interpolated(), cloned.interpolated());
 
         // Index manager keys on name() so historic fixings are shared (mirrors
         // C++ where IndexManager is a singleton). The clone can therefore see
@@ -158,7 +157,7 @@ public class InflationIndexCloneTest {
         final Handle<YoYInflationTermStructure> tsB =
                 new Handle<YoYInflationTermStructure>();
 
-        final YYUKRPI orig = new YYUKRPI(Frequency.Monthly, false, false, tsA);
+        final YYUKRPI orig = new YYUKRPI(tsA);
 
         final YoYInflationIndex cloned = orig.clone(tsB);
 

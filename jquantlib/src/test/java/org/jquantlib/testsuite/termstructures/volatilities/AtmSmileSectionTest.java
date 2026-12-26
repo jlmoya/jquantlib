@@ -53,7 +53,7 @@ public class AtmSmileSectionTest {
     /** Scenario A: no ATM override; source=FlatSmileSection(vol=0.20, atm=0.05). */
     private static AtmSmileSection buildA() {
         final FlatSmileSection src = new FlatSmileSection(T, 0.20, DC, 0.05);
-        return new AtmSmileSection(src);  // atm = Double.NaN → inherits 0.05
+        return new AtmSmileSection(src);  // inherits 0.05
     }
 
     /** Scenario B: explicit atm=0.06; source=FlatSmileSection(vol=0.20, atm=0.05). */
@@ -72,7 +72,7 @@ public class AtmSmileSectionTest {
     private static AtmSmileSection buildD() {
         final FlatSmileSection src = new FlatSmileSection(
                 1.0, 0.18, DC, 0.03, VolatilityType.ShiftedLognormal, 0.01);
-        return new AtmSmileSection(src);  // atm = Double.NaN → inherits 0.03
+        return new AtmSmileSection(src);  // inherits 0.03
     }
 
     // -----------------------------------------------------------------------

@@ -88,7 +88,7 @@ public class InflationSwapHelpersReferenceTest {
     public void setUp() {
         new Settings().setEvaluationDate(today);
         IndexManager.getInstance().clearHistories();
-        rpi = new UKRPI(Frequency.Monthly, false, false);
+        rpi = new UKRPI();
         final double[] levels = numbers("fixings");
         for (int i = 0; i < levels.length; i++) {
             rpi.addFixing(new Date(1, Month.January, 2005).add(new Period(i, TimeUnit.Months)), levels[i]);
@@ -129,11 +129,18 @@ public class InflationSwapHelpersReferenceTest {
                 new ZeroCouponInflationSwapHelper(quote(0.03), lag, y5, UK, BDC, DC, rpi, FLAT, nominal));
 
         final YearOnYearInflationSwapHelper yoy = new YearOnYearInflationSwapHelper(quote(0.03),
-                new Period(2, TimeUnit.Months), late, UK, BDC, DC, new YoYInflationIndex(rpi, true),
+                new Period(2, TimeUnit.Months), late, UK, BDC, DC, new InterpolatedRatio(rpi),
                 CPI.InterpolationType.AsIndex, nominal);
         yoy.setTermStructure(yoyCurve());
         dates("yoy, interpolated index", object("yoy_interpolated_index"), yoy);
         check.assertNoDifference();
+    }
+
+    private static final class InterpolatedRatio extends YoYInflationIndex {
+        private InterpolatedRatio(final ZeroInflationIndex underlying) {
+            super(underlying);
+            interpolated = true;
+        }
     }
 
     @Test

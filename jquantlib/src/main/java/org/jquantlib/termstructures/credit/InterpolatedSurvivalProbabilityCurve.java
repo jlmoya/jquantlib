@@ -36,9 +36,9 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -73,16 +73,14 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
 
     public InterpolatedSurvivalProbabilityCurve(final Class< I > classI, final Date[] dates,
             final double[] probabilities, final DayCounter dayCounter) {
-        this(classI, dates, probabilities, dayCounter, new NullCalendar(), constructInterpolator(classI));
+        this(classI, dates, probabilities, dayCounter, new Calendar(), constructInterpolator(classI));
     }
 
     public InterpolatedSurvivalProbabilityCurve(final Class< I > classI, final Date[] dates,
             final double[] probabilities, final DayCounter dayCounter, final Calendar calendar,
             final Interpolator interpolator) {
-        super(dates[0], (calendar != null) ? calendar : new NullCalendar(), dayCounter);
+        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && probabilities != null && dates.length == probabilities.length,
-                "dates/data count mismatch");
         this.classI = classI;
         this.interpolator = (interpolator != null) ? interpolator : constructInterpolator(classI);
         this.dates = dates.clone();
@@ -99,7 +97,7 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
 
     protected InterpolatedSurvivalProbabilityCurve(final Class< I > classI, final Date referenceDate,
             final DayCounter dayCounter) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
@@ -131,13 +129,14 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
         QL.require(data.length == dates.length, "dates/data count mismatch");
         QL.require(data[0] == 1.0,
                 "the first probability must be == 1.0 to flag the corresponding date as reference date");
-        setupTimes(dates, dates[0], dayCounter());
+        times = InterpolatedCurve.times(dates, dates[0], dayCounter());
         for ( int i = 1; i < dates.length; ++i ) {
             QL.require(data[i] > 0.0, "negative probability");
             if ( !(data[i] <= data[i - 1]) ) {
-                throw new LibraryException("negative hazard rate implied by survival probability " + number(data[i])
-                        + " at " + dates[i] + " (t=" + number(times[i]) + ") after " + number(data[i - 1]) + " at "
-                        + dates[i - 1] + " (t=" + number(times[i - 1]) + ")");
+                throw new LibraryException("negative hazard rate implied by the survival probability "
+                        + number(data[i]) + " at " + dates[i] + " (t=" + number(times[i])
+                        + ") after the survival probability " + number(data[i - 1]) + " at " + dates[i - 1] + " (t="
+                        + number(times[i - 1]) + ")");
             }
         }
         setupInterpolation();
@@ -206,16 +205,6 @@ public class InterpolatedSurvivalProbabilityCurve< I extends Interpolator > exte
 
     public Class< I > interpolatorClass() {
         return classI;
-    }
-
-    protected void setupTimes(final Date[] ds, final Date referenceDate, final DayCounter dc) {
-        this.times = new double[ds.length];
-        this.times[0] = dc.yearFraction(referenceDate, ds[0]);
-        for ( int i = 1; i < ds.length; ++i ) {
-            QL.require(ds[i].gt(ds[i - 1]), "dates not sorted: " + ds[i] + " passed after " + ds[i - 1]);
-            this.times[i] = dc.yearFraction(referenceDate, ds[i]);
-            QL.require(this.times[i] != this.times[i - 1], "two passed dates correspond to the same time");
-        }
     }
 
     protected void setupInterpolation() {

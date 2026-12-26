@@ -123,7 +123,6 @@ ALLOWLIST = {
     "Average": "case-rename -> instruments.AverageType (enum-holder struct)",
     "Barrier": "case-rename -> instruments.BarrierType (enum-holder struct)",
     "DoubleBarrier": "case-rename -> experimental.barrieroption.DoubleBarrierType (enum-holder)",
-    "BlackCompoundingOvernightIndexedCouponPricer": "case-rename -> cashflow.BlackOvernightIndexedCouponPricer",
     "PiecewiseYoYOptionletVolatilityCurve": "case-rename -> experimental.inflation.PiecewiseYoYOptionletVolatility",
     "ZeroInflationTraits": "case-rename -> termstructures.inflation.InflationTraits",
 
@@ -203,11 +202,9 @@ ALLOWLIST = {
     "VannaVolga": "cpp-idiom -> interpolation traits-factory tag (VannaVolgaInterpolation ported)",
     "LinearFlat": "cpp-idiom -> interpolation traits-factory tag folded into GeneralizedHullWhite",
     "PrivateObserver": "cpp-idiom -> SabrSwaptionVolatilityCube rebuilds guard in performCalculations()",
-    "XabrSwaptionVolatilityCube": "cpp-idiom CRTP base -> concrete Sabr/Zabr/NoArbSabr SwaptionVolatilityCube",
 
     # --- traits-folded: C++ traits/policy struct folded into Java generics/class ---
     "AffineHazardRate": "traits-folded -> experimental.credit.InterpolatedAffineHazardRateCurve",
-    "InterpolatedCurve": "traits-folded -> termstructures.yieldcurves.Interpolated*Curve (own fields)",
     "SwaptionVolCubeSabrModel": "traits-folded -> SabrSwaptionVolatilityCube (policy struct)",
     "SwaptionVolCubeZabrModel": "traits-folded -> ZabrSwaptionVolatilityCube (policy struct)",
     "XabrModelTraits": "traits-folded -> the 3 concrete swaption vol cubes",

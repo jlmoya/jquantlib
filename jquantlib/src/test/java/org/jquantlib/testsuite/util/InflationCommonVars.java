@@ -194,7 +194,7 @@ public final class InflationCommonVars {
      * bound to a given handle. Seeds with all 32 monthly UK RPI points.
      */
     public static UKRPI seedUkRpi(final Handle<ZeroInflationTermStructure> handle) {
-        final UKRPI rpi = new UKRPI(Frequency.Monthly, false, false, handle);
+        final UKRPI rpi = new UKRPI(handle);
         addCanonicalUkRpiFixings(rpi, 32);
         return rpi;
     }

@@ -53,13 +53,13 @@ public class ZeroInflationIndexFixingTest {
     public void setUp() {
         new Settings().setEvaluationDate(new Date(13, Month.August, 2007));
         // Clear any UKRPI fixing history left by previous tests to ensure isolation.
-        final UKRPI idx = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI idx = new UKRPI();
         IndexManager.getInstance().clearHistory(idx.name());
     }
 
     @After
     public void tearDown() {
-        final UKRPI idx = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI idx = new UKRPI();
         IndexManager.getInstance().clearHistory(idx.name());
     }
 
@@ -74,7 +74,7 @@ public class ZeroInflationIndexFixingTest {
      */
     @Test
     public void lastFixingDate_singleFixing_returnsPeriodStart() {
-        final UKRPI idx = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI idx = new UKRPI();
         idx.addFixing(new Date(15, Month.January, 2007), 189.9, true);
 
         final Date last = idx.lastFixingDate();
@@ -88,7 +88,7 @@ public class ZeroInflationIndexFixingTest {
      */
     @Test
     public void lastFixingDate_multipleFixings_returnsLatestPeriodStart() {
-        final UKRPI idx = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI idx = new UKRPI();
         idx.addFixing(new Date(1, Month.January, 2007), 189.9, true);
         idx.addFixing(new Date(1, Month.February, 2007), 190.5, true);
         idx.addFixing(new Date(1, Month.March, 2007), 191.1, true);
@@ -103,7 +103,7 @@ public class ZeroInflationIndexFixingTest {
      */
     @Test
     public void lastFixingDate_noFixings_throws() {
-        final UKRPI idx = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI idx = new UKRPI();
         // No fixing seeded.
         try {
             idx.lastFixingDate();

@@ -88,7 +88,7 @@ public class CPICapFloorEnginesTest {
                 213.4, 214.4, 215.3, 216.0, 216.6, 218.0,
                 217.9, 219.2, 220.7, 222.8
         };
-        final UKRPI ii = new UKRPI(Frequency.Monthly, false, false);
+        final UKRPI ii = new UKRPI();
         for (int i = 0; i < rpiSchedule.size(); i++) {
             ii.addFixing(rpiSchedule.date(i), fixData[i], true);
         }
@@ -133,8 +133,7 @@ public class CPICapFloorEnginesTest {
         pCPIts.dates();   // trigger bootstrap
 
         // Fresh ii2 with bootstrapped curve attached (avoids observer cycle)
-        final UKRPI ii2 = new UKRPI(Frequency.Monthly, false, false,
-                new Handle<>(pCPIts));
+        final UKRPI ii2 = new UKRPI(new Handle<>(pCPIts));
 
         // Cap/floor surface data
         final Period[] cfMaturities = {

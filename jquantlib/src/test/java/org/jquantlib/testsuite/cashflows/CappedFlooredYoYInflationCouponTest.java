@@ -188,7 +188,7 @@ public class CappedFlooredYoYInflationCouponTest {
                     207.3,
             };
 
-            final UKRPI rpi = new UKRPI(Frequency.Monthly, false, false);
+            final UKRPI rpi = new UKRPI();
             // C++ seeds with 33 entries (last two are -999 sentinels and a
             // trailing -999); rpi schedule has 32 dates here. We seed only
             // the 31 real entries (matches C++ behavior — the trailing -999

@@ -947,8 +947,8 @@ public class SwaptionVolatilityCubeTest {
                         buildZabrParametersGuess(0.2, 0.5, 0.4, 0.0, 1.0),
                         isParameterFixed,
                         true,
-                        org.jquantlib.experimental.volatility.ZabrSwaptionVolatilityCube
-                                .Kernel.SHORT_MATURITY_NORMAL);
+                        org.jquantlib.experimental.volatility.ZabrSmileSection
+                                .Evaluation.ShortMaturityNormal);
 
         final SmileSection section = cube.smileSection(
                 new Period(5, TimeUnit.Years), new Period(5, TimeUnit.Years));

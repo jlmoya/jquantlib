@@ -61,7 +61,7 @@ import org.jquantlib.time.TimeUnit;
 @QualityAssurance( quality = Quality.Q4_UNIT, version = Version.V097, reviewers = "Richard Gomes" )
 public class DayCounter {
 
-    private static final String NO_IMPLEMENTATION_PROVIDED = "no implementation provided";
+    private static final String NO_IMPLEMENTATION_PROVIDED = "no day counter implementation provided";
 
     //
     // protected fields
@@ -250,8 +250,8 @@ public class DayCounter {
     //
 
     protected boolean fEquals(DayCounter other) {
-        if ( this.empty() && other.empty() )
-            return true;
+        if ( this.empty() || other.empty() )
+            return this.empty() && other.empty();
         return this.name().equals(other.name());
     }
 

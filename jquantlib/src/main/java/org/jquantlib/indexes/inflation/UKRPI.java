@@ -40,15 +40,14 @@ import org.jquantlib.time.TimeUnit;
 
 public class UKRPI extends ZeroInflationIndex {
 
-    public UKRPI(final Frequency frequency, final boolean revised, final boolean interpolated) {
-        this(frequency, revised, interpolated, new Handle< ZeroInflationTermStructure >());
+    public UKRPI() {
+        this(new Handle< ZeroInflationTermStructure >());
 
     }
 
-    public UKRPI(final Frequency frequency, final boolean revised, final boolean interpolated,
-            final Handle< ZeroInflationTermStructure > termStructure) {
+    public UKRPI(final Handle< ZeroInflationTermStructure > termStructure) {
 
-        super("RPI", new UKRegion(), revised, interpolated, frequency, new Period(1, TimeUnit.Months),
+        super("RPI", new UKRegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new GBPCurrency(), termStructure);
 
     }

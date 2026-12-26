@@ -75,8 +75,8 @@ public class YearOnYearInflationSwapHelperReferenceTest {
     public void setUp() {
         new Settings().setEvaluationDate(today);
         IndexManager.getInstance().clearHistories();
-        final ZeroInflationIndex rpi = new UKRPI(Frequency.Monthly, false, false);
-        quoted = new YYUKRPI(Frequency.Monthly, false, false);
+        final ZeroInflationIndex rpi = new UKRPI();
+        quoted = new YYUKRPI();
         final double[] levels = numbers("fixing_levels");
         final double[] rates = numbers("fixing_rates");
         for (int i = 0; i < levels.length; i++) {

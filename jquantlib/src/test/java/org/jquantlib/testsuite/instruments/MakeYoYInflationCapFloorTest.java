@@ -141,7 +141,7 @@ public class MakeYoYInflationCapFloorTest {
                         nodeDates, nodeRates, freq, dc);
         yoyCurve.enableExtrapolation();
         final var ts = new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI idx = new YYUKRPI(freq, false, false, ts);
+        final YYUKRPI idx = new YYUKRPI(ts);
 
         final Date[] fixDates = {
                 new Date(1, Month.January,   2005), new Date(1, Month.February,  2005),

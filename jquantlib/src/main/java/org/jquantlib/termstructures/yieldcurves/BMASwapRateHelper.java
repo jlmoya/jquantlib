@@ -142,7 +142,7 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
         QL.require(termStructure != null, "term structure not set");
 
         // we didn't register as observers - force calculation
-        swap.recalculate();
+        swap.deepUpdate();
 
         return swap.fairLiborFraction();
     }

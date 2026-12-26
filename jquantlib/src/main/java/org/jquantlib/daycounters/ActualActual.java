@@ -130,10 +130,11 @@ public class ActualActual extends DayCounter {
             Date refPeriodEnd = (!d4.isNull() ? d4 : d2);
 
             QL.ensure(refPeriodEnd.gt(refPeriodStart) && refPeriodEnd.gt(d1),
-                    "invalid reference period");
+                    "invalid reference period: date 1: " + d1 + ", date 2: " + d2 + ", reference period start: "
+                            + refPeriodStart + ", reference period end: " + refPeriodEnd);
 
             // estimate roughly the length in months of a period
-            int months = (int) (0.5 + 12 * (refPeriodEnd.sub(refPeriodStart)) / 365.0);
+            int months = (int) Math.round(12.0 * refPeriodEnd.sub(refPeriodStart) / 365);
 
             // for short periods...
             if ( months == 0 ) {
@@ -175,7 +176,7 @@ public class ActualActual extends DayCounter {
 
                 // here refPeriodEnd is the last notional payment date
                 // d1 < refPeriodEnd < d2 AND refPeriodStart < refPeriodEnd
-                QL.require(refPeriodStart.le(d1), "invalid dates");
+                QL.require(refPeriodStart.le(d1), "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2");
 
                 // now it is: refPeriodStart <= d1 < refPeriodEnd < d2
 
@@ -378,7 +379,8 @@ public class ActualActual extends DayCounter {
                         schedule.businessDayConvention(),
                         schedule.endOfMonth());
 
-                newDates.set(newDates.size() - 1, notionalLastCoupon);
+                // after a long first coupon this is the last date but one, as in C++
+                newDates.set(schedule.size() - 1, notionalLastCoupon);
 
                 if (notionalLastCoupon.lt(schedule.endDate())) {
                     final Date nextNotionalCoupon = schedule.calendar().advance(
@@ -394,7 +396,7 @@ public class ActualActual extends DayCounter {
         private double yearFractionWithReferenceDates(
                 final Date d1, final Date d2, final Date d3, final Date d4) {
             QL.require(d1.le(d2),
-                    "This function is only correct if d1 <= d2  d1: " + d1 + " d2: " + d2);
+                    "This function is only correct if d1 <= d2\nd1: " + d1 + " d2: " + d2);
 
             double referenceDayCount = dayCount(d3, d4);
             int couponsPerYear;

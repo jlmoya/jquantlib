@@ -22,7 +22,6 @@
 
 package org.jquantlib.cashflow;
 
-import org.jquantlib.QL;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 
@@ -33,7 +32,6 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
  */
 public abstract class CmsCouponPricer extends FloatingRateCouponPricer {
 
-    private static final String no_adequate_swaptionVol_given = "no adequate swaptionVol given";
     private Handle< SwaptionVolatilityStructure > swaptionVol_;
 
     public CmsCouponPricer(final Handle< SwaptionVolatilityStructure > swaptionVol) {
@@ -46,12 +44,8 @@ public abstract class CmsCouponPricer extends FloatingRateCouponPricer {
     }
 
     public void setSwaptionVolatility(final Handle< SwaptionVolatilityStructure > swaptionVol) {
-        swaptionVol.currentLink().deleteObserver(this);
-
+        this.swaptionVol_.deleteObserver(this);
         this.swaptionVol_ = swaptionVol;
-        QL.require(swaptionVol_ != null && !swaptionVol_.empty(),
-                no_adequate_swaptionVol_given);
-
         this.swaptionVol_.addObserver(this);
         update();
     }

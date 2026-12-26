@@ -219,13 +219,13 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
             equivalentRate = r;
         } else {
             equivalentRate = new InterestRate(r, dayCounter(), Compounding.Continuous,
-                    Frequency.NoFrequency).equivalentRate(t, compounding, frequency).rate();
+                    Frequency.NoFrequency).equivalentRate(compounding, frequency, t).rate();
         }
         final double rounded = new Rounding.ClosestRounding(roundingDigits.intValue()).operator(equivalentRate);
         if ( compounding == Compounding.Continuous ) {
             return rounded;
         }
-        return new InterestRate(rounded, dayCounter(), compounding, frequency).equivalentRate(t, Compounding.Continuous,
-                Frequency.NoFrequency).rate();
+        return new InterestRate(rounded, dayCounter(), compounding, frequency).equivalentRate(Compounding.Continuous,
+                Frequency.NoFrequency, t).rate();
     }
 }

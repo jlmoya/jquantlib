@@ -24,7 +24,11 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.math.Constants;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 public class CappedFlooredCmsCoupon extends CappedFlooredCoupon {
 
@@ -43,8 +47,8 @@ public class CappedFlooredCmsCoupon extends CappedFlooredCoupon {
     public CappedFlooredCmsCoupon(final Date paymentDate, final /*Real*/double nominal, final Date startDate,
             final Date endDate, final /*Natural*/int fixingDays, final SwapIndex index, final double gearing,
             final double spread) {
-        // default cap and floor to NaN
-        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, Double.NaN, Double.NaN);
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, Constants.NULL_REAL,
+                Constants.NULL_REAL);
     }
 
     public CappedFlooredCmsCoupon(final Date paymentDate, final /*Real*/double nominal, final Date startDate,
@@ -77,11 +81,38 @@ public class CappedFlooredCmsCoupon extends CappedFlooredCoupon {
             final Date endDate, final /*Natural*/int fixingDays, final SwapIndex index, final double gearing,
             final double spread, final double cap, final double floor, final Date refPeriodStart,
             final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears) {
-        // Mirrors C++ CappedFlooredCmsCoupon (capflooredcoupon.hpp:137-160):
-        // wraps a freshly-built CmsCoupon and delegates to the
-        // CappedFlooredCoupon(FloatingRateCoupon, cap, floor) ctor which
-        // handles cap/floor sentinel logic and gearing-sign flip.
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, floor, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, new Date());
+    }
+
+    public CappedFlooredCmsCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final SwapIndex index, final double gearing,
+            final double spread, final double cap, final double floor, final Date refPeriodStart,
+            final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, floor, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    public CappedFlooredCmsCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final SwapIndex index, final double gearing,
+            final double spread, final double cap, final double floor, final Date refPeriodStart,
+            final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears, final Date exCouponDate,
+            final BusinessDayConvention fixingConvention) {
         super(new CmsCoupon(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread,
-                refPeriodStart, refPeriodEnd, dayCounter, isInArrears), cap, floor);
+                refPeriodStart, refPeriodEnd, dayCounter, isInArrears, exCouponDate, fixingConvention), cap, floor);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< CappedFlooredCmsCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

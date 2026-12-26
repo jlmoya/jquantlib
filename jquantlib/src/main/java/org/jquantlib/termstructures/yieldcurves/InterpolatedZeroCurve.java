@@ -44,14 +44,17 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
-import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.InterestRate;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Frequency;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -117,33 +120,39 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
             final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        super(dates[0], calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
+        this(classI, dates, yields, dc, calendar, jumps, jumpDates, interpolator, Compounding.Continuous,
+                Frequency.Annual);
+    }
+
+    public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
+            final DayCounter dc, final Calendar calendar, final Interpolator interpolator,
+            final Compounding compounding, final Frequency frequency) {
+        this(classI, dates, yields, dc, calendar, null, null, interpolator, compounding, frequency);
+    }
+
+    /** With zero rates of any compounding; the curve keeps and interpolates the equivalent continuous ones. */
+    public InterpolatedZeroCurve(final Class< I > classI, final Date[] dates, final double[] yields,
+            final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates,
+            final Interpolator interpolator, final Compounding compounding, final Frequency frequency) {
+        super(InterpolatedCurve.firstOf(dates), calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
-
-        QL.require(dates.length != 0, "Dates cannot be empty");
-        QL.require(yields.length != 0, "yields cannot be empty");
-        QL.require(dates.length == yields.length, "Dates must be the same size as yields");
-        // NOTE: data are zero rates, NOT discount factors. The previous
-        // `yields[0] == 1.0` and `data[0] > 0` assertions were a stale
-        // copy-paste from InterpolatedDiscountCurve and have been removed
-        // (Phase 2x A.1) — zero rates are arbitrary doubles per C++ v1.42.1
-        // (ql/termstructures/yield/zerocurve.hpp).
-
-        this.dates = dates;
-        this.data = yields;
-        this.times = new double[dates.length];
-        times[0] = 0.0;
-
-        for ( int i = 1; i < dates.length; ++i ) {
-            QL.require(dates[i].gt(dates[i - 1]), "Dates must be in ascending order");
-            times[i] = dc.yearFraction(dates[0], dates[i]);
-            QL.require(!Closeness.isClose(times[i], times[i - 1]),
-                    "two dates correspond to the same time under this curve's day count convention");
-        }
-
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
+
+        QL.require(dates.length >= this.interpolator.requiredPoints(), "not enough input dates given");
+        QL.require(yields.length == dates.length, "dates/data count mismatch");
+        this.dates = dates.clone();
+        this.data = yields.clone();
+        this.times = InterpolatedCurve.times(dates, dates[0], dc);
+        if ( compounding != Compounding.Continuous ) {
+            for ( int i = 0; i < data.length; ++i ) {
+                // the first time is zero: about one day in its place
+                final double t = i == 0 ? 1.0 / 365 : times[i];
+                data[i] = new InterestRate(data[i], dc, compounding, frequency)
+                        .equivalentRate(Compounding.Continuous, Frequency.NoFrequency, t).rate();
+            }
+        }
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
         this.interpolation.update();
     }

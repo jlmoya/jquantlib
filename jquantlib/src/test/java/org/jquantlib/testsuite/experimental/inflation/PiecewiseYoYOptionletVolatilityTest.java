@@ -73,7 +73,7 @@ public class PiecewiseYoYOptionletVolatilityTest {
         final YoYInflationTermStructure inflation = new InterpolatedYoYInflationCurve<>(Linear.class, TODAY, dates,
                 rates, Frequency.Monthly, dayCounter);
         inflation.enableExtrapolation();
-        index = new YYUKRPI(Frequency.Monthly, false, false, new Handle<>(inflation));
+        index = new YYUKRPI(new Handle<>(inflation));
         for (Date d = new Date(1, 1, 2005); d.le(new Date(1, 7, 2007)); d = d.add(new Period(1, TimeUnit.Months))) {
             index.addFixing(d, 0.025, true);
         }

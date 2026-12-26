@@ -37,14 +37,10 @@ import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
-import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -52,22 +48,10 @@ import java.util.List;
 
 /**
  * Inflation term structure based on the interpolation of year-on-year rates.
+ * <p>
+ * The rates are not quotes of year-on-year inflation swaps: those go to a {@link PiecewiseYoYInflationCurve}.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code InterpolatedYoYInflationCurve<Interpolator>}
- * ({@code ql/termstructures/inflation/interpolatedyoyinflationcurve.hpp}).
- *
- * <p>Sister class to
- * {@link InterpolatedZeroInflationCurve} — same architecture, same generic shape (uses {@code Class<I>} for runtime
- * interpolator factory access).
- *
- * <h3>Note on input rates</h3>
- * The provided rates are <strong>not</strong> YoY inflation-swap quotes — they are direct YoY rates at each pillar
- * date. Bootstrap from swap quotes is the job of {@link PiecewiseYoYInflationCurve}.
- *
- * @param <I> Interpolator type (e.g. {@link Linear}).
- * @see PiecewiseYoYInflationCurve
- * @see YearOnYearInflationSwapHelper
+ * @param <I> interpolator type, e.g. {@link Linear}
  */
 @SuppressWarnings("deprecation")
 public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoYInflationTermStructure {
@@ -92,72 +76,85 @@ public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoY
     // public constructors
     //
 
-    /**
-     * Primary constructor — equivalent to the C++ first-form template constructor. The first date in {@code dates} is
-     * the curve's base date.
-     */
     public InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
             final double[] rates, final Frequency frequency, final DayCounter dayCounter) {
-        this(classI, referenceDate, dates, rates, frequency, dayCounter, constructInterpolator(classI));
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, null, null);
     }
 
     public InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
             final double[] rates, final Frequency frequency, final DayCounter dayCounter,
             final Interpolator interpolator) {
-        super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(dates[0]), TimeUnit.Days), frequency, rates[0],
-                new Handle< YieldTermStructure >());
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, null, interpolator);
+    }
+
+    public InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
+            final double[] rates, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality) {
+        this(classI, referenceDate, dates, rates, frequency, dayCounter, seasonality, null);
+    }
+
+    /**
+     * @param dates        the nodes; the first one is the base date of the curve
+     * @param seasonality  null if there is none
+     * @param interpolator null for the default one of the class
+     */
+    public InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date[] dates,
+            final double[] rates, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality, final Interpolator interpolator) {
+        super(referenceDate, firstOf(dates), firstOf(rates), frequency, dayCounter, seasonality);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && dates.length > 1, "too few dates: " + (dates == null ? 0 : dates.length));
-        QL.require(rates != null && rates.length == dates.length,
-                "indices/dates count mismatch: " + (rates == null ? 0 : rates.length) + " vs " + dates.length);
+        if ( !(dates.length > 1) ) {
+            throw new LibraryException("too few dates: " + dates.length);
+        }
+        if ( !(rates.length == dates.length) ) {
+            throw new LibraryException("indices/dates count mismatch: " + rates.length + " vs " + dates.length);
+        }
         for ( int i = 1; i < dates.length; ++i ) {
-            // YoY inflation data may be positive or negative but must be > -1.
             QL.require(rates[i] > -1.0, "year-on-year inflation data < -100 %");
         }
-
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-
         this.dates = dates.clone();
         this.data = rates.clone();
-        setupTimes(this.dates, referenceDate, dayCounter);
+        this.times = InterpolatedCurve.times(dates, referenceDate, dayCounter);
         setupInterpolation();
         this.interpolation.update();
     }
 
     //
-    // protected constructors (used by descendants — e.g. PiecewiseYoYInflationCurve)
+    // protected constructors, for descendants that get their nodes later
     //
 
-    /**
-     * Protected constructor for bootstrap descendants who don't have dates/rates yet. Equivalent to C++ second-form
-     * template constructor.
-     */
     protected InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter) {
-        this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, constructInterpolator(classI));
+        this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, null, null);
     }
 
     protected InterpolatedYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
-            final Interpolator interpolator) {
-        super(referenceDate, new NullCalendar(), dayCounter,
-                new Period((int) referenceDate.sub(baseDate), TimeUnit.Days), frequency, baseYoYRate,
-                new Handle< YieldTermStructure >());
+            final Seasonality seasonality, final Interpolator interpolator) {
+        super(referenceDate, baseDate, baseYoYRate, frequency, dayCounter, seasonality);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-
-        // Store baseDate as the first node — bootstrap will append more nodes later.
-        this.dates = new Date[] { baseDate };
-        this.data = new double[] { baseYoYRate };
-        this.times = new double[] { dayCounter.yearFraction(referenceDate, baseDate) };
+        this.dates = new Date[0];
+        this.times = new double[0];
+        this.data = new double[0];
     }
 
     //
     // factories
     //
+
+    private static Date firstOf(final Date[] dates) {
+        QL.require(dates.length > 0, "too few dates: 0");
+        return dates[0];
+    }
+
+    private static double firstOf(final double[] rates) {
+        QL.require(rates.length > 0, "no rates given");
+        return rates[0];
+    }
 
     static private Interpolator constructInterpolator(final Class< ? > klass) {
         if ( klass == null ) {
@@ -176,14 +173,6 @@ public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoY
     //
     // YoYInflationTermStructure / InflationTermStructure overrides
     //
-
-    /**
-     * Override the base-class default ({@code Date(0)}) to return the first node date — matches C++ semantics.
-     */
-    @Override
-    public Date baseDate() {
-        return dates[0];
-    }
 
     @Override
     public Date maxDate() {
@@ -241,20 +230,6 @@ public class InterpolatedYoYInflationCurve< I extends Interpolator > extends YoY
     //
     // Protected setup helpers (for piecewise bootstrap path)
     //
-
-    /**
-     * Mirrors C++ {@code InterpolatedCurve::setupTimes}: builds {@code times_} from the supplied dates against the
-     * given reference date and day counter.
-     */
-    protected void setupTimes(final Date[] ds, final Date referenceDate, final DayCounter dc) {
-        this.times = new double[ds.length];
-        this.times[0] = dc.yearFraction(referenceDate, ds[0]);
-        for ( int i = 1; i < ds.length; ++i ) {
-            QL.require(ds[i].gt(ds[i - 1]), "dates not sorted: " + ds[i] + " passed after " + ds[i - 1]);
-            this.times[i] = dc.yearFraction(referenceDate, ds[i]);
-            QL.require(this.times[i] != this.times[i - 1], "two passed dates correspond to the same time");
-        }
-    }
 
     /** Mirrors C++ {@code InterpolatedCurve::setupInterpolation}. */
     protected void setupInterpolation() {

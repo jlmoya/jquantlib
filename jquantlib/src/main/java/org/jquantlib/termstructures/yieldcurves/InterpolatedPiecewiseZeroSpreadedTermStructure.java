@@ -168,7 +168,7 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStr
         final InterestRate zeroRate = originalCurve.currentLink().zeroRate(t, comp, freq, true);
         final InterestRate spreadedRate = new InterestRate(zeroRate.rate() + spread, zeroRate.dayCounter(),
                 zeroRate.compounding(), zeroRate.frequency());
-        return spreadedRate.equivalentRate(t, Compounding.Continuous, Frequency.NoFrequency).rate();
+        return spreadedRate.equivalentRate(Compounding.Continuous, Frequency.NoFrequency, t).rate();
     }
 
     //

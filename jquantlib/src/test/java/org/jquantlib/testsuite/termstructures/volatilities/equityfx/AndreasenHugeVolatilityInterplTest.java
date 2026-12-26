@@ -489,7 +489,7 @@ public class AndreasenHugeVolatilityInterplTest {
         for (final OptimizationMethod optimizationMethod : new OptimizationMethod[] { new LevenbergMarquardt(),
                 new Bfgs(), new Simplex(0.2) }) {
             final double avgError = new AndreasenHugeVolatilityInterpl(data.calibrationSet, data.spot, data.rTS,
-                    data.qTS, InterpolationType.CubicSpline, CalibrationType.Call, 400, Double.NaN, Double.NaN,
+                    data.qTS, InterpolationType.CubicSpline, CalibrationType.Call, 400, Constants.NULL_REAL, Constants.NULL_REAL,
                     optimizationMethod).calibrationError()[2];
             assertEquals(optimizationMethod.getClass().getSimpleName(), 0.0, avgError, 0.0001);
         }

@@ -240,13 +240,10 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     }
 
     /**
-     * Constructor taking a serial number as given by Applix or Excel.
-     *
-     * @param serialNumber
-     * @return
+     * Constructor taking a serial number as given by Applix or Excel; zero gives the null date.
      */
     public Date(final long serialNumber) {
-        this.serialNumber = serialNumber;
+        this.serialNumber = serialNumber == 0 ? 0 : checked(serialNumber);
         this.timeOfDayNanos = 0L;
     }
 
@@ -577,12 +574,12 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      * @return
      */
     private static final long fromDMY(final int d, final int m, final int y) {
-        QL.require(y > 1900 && y <= 2199, "year(" + y + ") out of bound. It must be in [1901,2199]");
-        QL.require(m > 0 && m < 13, "month outside JANUARY-December range [1,12]");
+        QL.require(y > 1900 && y <= 2199, "year " + y + " out of bound. It must be in [1901,2199]");
+        QL.require(m > 0 && m < 13, "month " + m + " outside January-December range [1,12]");
         final boolean leap = isLeap(y);
         final int len = monthLength(m, leap);
         final int offset = monthOffset(m, leap);
-        QL.ensure(d > 0 && d <= len, "day outside month day-range");
+        QL.require(d > 0 && d <= len, "day outside month (" + m + ") day-range [1," + len + "]");
         final long result = d + offset + yearOffset(y);
         return result;
     }
@@ -817,8 +814,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date& operator+=(BigInteger days);
     public Date addAssign(final int days) {
-        serialNumber += days;
-        checkSerialNumber();
+        serialNumber = checked(serialNumber + days);
         delegatedObservable.notifyObservers();
         return this;
     }
@@ -854,8 +850,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date& operator-=(BigInteger days);
     public Date subAssign(final int days) {
-        serialNumber -= days;
-        checkSerialNumber();
+        serialNumber = checked(serialNumber - days);
         delegatedObservable.notifyObservers();
         return this;
     }
@@ -887,8 +882,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator++(int );
     public Date inc() {
-        serialNumber++;
-        checkSerialNumber();
+        serialNumber = checked(serialNumber + 1);
         return this;
     }
 
@@ -899,8 +893,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator--(int );
     public Date dec() {
-        serialNumber--;
-        checkSerialNumber();
+        serialNumber = checked(serialNumber - 1);
         return this;
     }
 
@@ -911,9 +904,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator+(BigInteger days) const;
     public Date add(final int days) /* @ReadOnly */ {
-        final Date d = new Date(this.serialNumber + days);
-        d.checkSerialNumber();
-        return d;
+        return new Date(checked(this.serialNumber + days));
     }
 
     /**
@@ -940,9 +931,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator-(BigInteger days) const;
     public Date sub(final int days) /* @ReadOnly */ {
-        final Date d = new Date(this.serialNumber - days);
-        d.checkSerialNumber();
-        return d;
+        return new Date(checked(this.serialNumber - days));
     }
 
     /**
@@ -1189,8 +1178,16 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     }
 
     private void checkSerialNumber() {
-        QL.ensure((serialNumber >= minimumSerialNumber()) && (serialNumber <= maximumSerialNumber()),
-                "Date's serial number is outside allowed range");
+        checked(serialNumber);
+    }
+
+    private static long checked(final long serialNumber) {
+        if ( serialNumber < minimumSerialNumber() || serialNumber > maximumSerialNumber() ) {
+            throw new LibraryException("Date's serial number (" + serialNumber + ") outside allowed range ["
+                    + minimumSerialNumber() + "-" + maximumSerialNumber() + "], i.e. [" + minDate() + "-" + maxDate()
+                    + "]");
+        }
+        return serialNumber;
     }
 
     /**
@@ -1263,9 +1260,9 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     private long advance(final Date date, final int n, final TimeUnit units) {
         switch ( units ) {
         case Days:
-            return (n + date.serialNumber);
+            return checked(date.serialNumber + n);
         case Weeks:
-            return (7L * n + date.serialNumber);
+            return checked(date.serialNumber + 7L * n);
         case Months: {
             int d = date.dayOfMonth();
             int m = date.month().value() + n;
@@ -1279,7 +1276,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                 y -= 1;
             }
 
-            QL.ensure(y > 1900 && y <= 2199, "year out of bounds. It must be in [1901,2199]");
+            QL.ensure(y >= 1900 && y <= 2199, "year " + y + " out of bounds. It must be in [1901,2199]");
             final int length = monthLength(m, isLeap(y));
             if ( d > length ) {
                 d = length;
@@ -1292,7 +1289,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
             final int m = date.month().value();
             final int y = date.year() + n;
 
-            QL.ensure(y > 1900 && y <= 2199, "year out of bounds. It must be in [1901,2199]");
+            QL.ensure(y >= 1900 && y <= 2199, "year " + y + " out of bounds. It must be in [1901,2199]");
             if ( d == 29 && m == Month.February.value() && !isLeap(y) ) {
                 d = 28;
             }

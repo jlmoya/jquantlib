@@ -34,6 +34,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.experimental.coupons.StrippedCappedFlooredCoupon;
 import org.jquantlib.experimental.coupons.StrippedCappedFlooredCoupon.StrippedCappedFlooredCouponLeg;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -67,7 +68,7 @@ public class StrippedCappedFlooredCouponTest {
 
     @Test
     public void testFlagsForCapOnly() {
-        final CappedFlooredCoupon cf = makeCoupon(0.05, Double.NaN);
+        final CappedFlooredCoupon cf = makeCoupon(0.05, Constants.NULL_REAL);
         final StrippedCappedFlooredCoupon s = new StrippedCappedFlooredCoupon(cf);
         assertTrue(s.isCap());
         assertFalse(s.isFloor());
@@ -76,7 +77,7 @@ public class StrippedCappedFlooredCouponTest {
 
     @Test
     public void testFlagsForFloorOnly() {
-        final CappedFlooredCoupon cf = makeCoupon(Double.NaN, 0.01);
+        final CappedFlooredCoupon cf = makeCoupon(Constants.NULL_REAL, 0.01);
         final StrippedCappedFlooredCoupon s = new StrippedCappedFlooredCoupon(cf);
         assertFalse(s.isCap());
         assertTrue(s.isFloor());

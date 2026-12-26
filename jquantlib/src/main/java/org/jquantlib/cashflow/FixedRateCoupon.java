@@ -27,6 +27,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Frequency;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -38,7 +39,6 @@ import org.jquantlib.util.Visitor;
 public class FixedRateCoupon extends Coupon {
 
     private final InterestRate rate;
-    private final DayCounter dayCounter;
 
     //
     // constructors
@@ -57,45 +57,38 @@ public class FixedRateCoupon extends Coupon {
                 new Date());
     }
 
-    /**
-     * Mirror of C++
-     * {@code FixedRateCoupon(paymentDate, nominal, rate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart,
-     * refPeriodEnd, exCouponDate)} (ql/cashflows/fixedratecoupon.cpp:32-43). Phase 5e.5b-CFC-d-93.
-     */
+    /** @param exCouponDate the null date if the coupon has none */
     public FixedRateCoupon(final double nominal, final Date paymentDate, final double rate, final DayCounter dayCounter,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart, final Date refPeriodEnd,
             final Date exCouponDate) {
-        super(nominal, paymentDate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
+        this(nominal, paymentDate, new InterestRate(rate, dayCounter, Compounding.Simple, Frequency.Annual),
+                accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
+    }
 
-        this.rate = new InterestRate(rate, dayCounter, Compounding.Simple);
-        this.dayCounter = dayCounter;
+    /** @param dayCounter not used, the coupon has the day counter of its rate */
+    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
+            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate) {
+        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate);
     }
 
     public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
-            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate) {
-        this(nominal, paymentDate, interestRate, dayCounter, accrualStartDate, accrualEndDate, new Date(), new Date(),
+            final Date accrualStartDate, final Date accrualEndDate) {
+        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());
+    }
+
+    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
+            final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart,
+            final Date refPeriodEnd) {
+        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
                 new Date());
     }
 
+    /** @param exCouponDate the null date if the coupon has none */
     public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
-            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate,
-            final Date refPeriodStart, final Date refPeriodEnd) {
-        this(nominal, paymentDate, interestRate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart,
-                refPeriodEnd, new Date());
-    }
-
-    /**
-     * Mirror of C++
-     * {@code FixedRateCoupon(paymentDate, nominal, interestRate, accrualStartDate, accrualEndDate, refPeriodStart,
-     * refPeriodEnd, exCouponDate)} (ql/cashflows/fixedratecoupon.cpp:45-60). Phase 5e.5b-CFC-d-93.
-     */
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
-            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate,
-            final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
+            final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart, final Date refPeriodEnd,
+            final Date exCouponDate) {
         super(nominal, paymentDate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
-
         this.rate = interestRate;
-        this.dayCounter = dayCounter;
     }
 
     //
@@ -112,7 +105,7 @@ public class FixedRateCoupon extends Coupon {
 
     @Override
     public DayCounter dayCounter() {
-        return dayCounter;
+        return rate.dayCounter();
     }
 
     @Override

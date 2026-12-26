@@ -123,7 +123,6 @@ public class UpfrontCdsHelper extends CdsHelper {
         final Boolean previous = settings.includeTodaysCashFlows();
         settings.setIncludeTodaysCashFlows(Boolean.TRUE);
         try {
-            swap_.update();
             swap_.recalculate();
             return swap_.fairUpfront();
         } finally {

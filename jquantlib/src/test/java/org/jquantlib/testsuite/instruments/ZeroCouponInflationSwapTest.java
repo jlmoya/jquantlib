@@ -100,7 +100,7 @@ public class ZeroCouponInflationSwapTest {
         // UKRPI bound to forecast curve.
         final Handle<ZeroInflationTermStructure> ts =
                 new Handle<ZeroInflationTermStructure>(zeroCurve);
-        final UKRPI ukRpi = new UKRPI(Frequency.Monthly, false, false, ts);
+        final UKRPI ukRpi = new UKRPI(ts);
 
         final Date[] fixDates = new Date[] {
                 new Date(1, Month.January,   2005), new Date(1, Month.February,  2005),

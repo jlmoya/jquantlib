@@ -143,6 +143,10 @@ public class RateHelperNotificationsTest {
                         new Actual365Fixed(), new BMAIndex(forwarding.handle), libor);
                 case "fx_swap" -> new FxSwapRateHelper(quote, other, new Period(1, TimeUnit.Years), 2, target,
                         FOLLOWING, false, true, discount.handle);
+                case "deposit_date" -> new DepositRateHelper(quote, new Date(18, 9, 2015), euribor6);
+                case "fra_dates" -> new FraRateHelper(quote, START, new Date(18, 3, 2016), euribor6,
+                        Pillar.Choice.LastRelevantDate, new Date(), true);
+                case "fx_swap_dates" -> new FxSwapRateHelper(quote, other, START, END, true, discount.handle);
                 case "ibor_ibor_base" -> new IborIborBasisSwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING,
                         false, euribor3, euribor6, discount.handle, true);
                 case "ibor_ibor_other" -> new IborIborBasisSwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING,

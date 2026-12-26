@@ -657,7 +657,7 @@ public class ObservableTest {
                             new Target(),
                             BusinessDayConvention.ModifiedFollowing,
                             new ActualActual(ActualActual.Convention.ISDA),
-                            new EUHICPXT(false),
+                            new EUHICPXT(),
                             CPI.InterpolationType.Flat);
 
             // Defer + bump evaluation date + drain. Must not throw.

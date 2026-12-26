@@ -44,6 +44,7 @@ import java.util.Arrays;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -167,12 +168,12 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
 
     @Override
     public final /*@Real*/ double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public final /*@Real*/ double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override

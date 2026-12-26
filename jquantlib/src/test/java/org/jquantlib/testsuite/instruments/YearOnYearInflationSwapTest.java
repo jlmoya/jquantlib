@@ -94,7 +94,7 @@ public class YearOnYearInflationSwapTest {
 
         final Handle<YoYInflationTermStructure> ts =
                 new Handle<YoYInflationTermStructure>(yoyCurve);
-        final YYUKRPI yyIndex = new YYUKRPI(freq, false, false, ts);
+        final YYUKRPI yyIndex = new YYUKRPI(ts);
 
         // Seed monthly YoY fixings 2005-01..2007-07 (constant 2.5%).
         final Date[] fixDates = new Date[]{

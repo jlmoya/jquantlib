@@ -38,6 +38,22 @@
         "curve": false,
         "curve_moves": false,
         "discount": false,
+        "evaluation_date": false,
+        "fixing": false,
+        "forwarding": false,
+        "other_forwarding": false,
+        "quote": true,
+        "second_quote": false
+      },
+      "inputs": {},
+      "name": "deposit_date"
+    },
+    {
+      "expected": {
+        "another_curve": false,
+        "curve": false,
+        "curve_moves": false,
+        "discount": false,
         "evaluation_date": true,
         "fixing": true,
         "forwarding": false,
@@ -47,6 +63,22 @@
       },
       "inputs": {},
       "name": "fra"
+    },
+    {
+      "expected": {
+        "another_curve": false,
+        "curve": false,
+        "curve_moves": false,
+        "discount": false,
+        "evaluation_date": true,
+        "fixing": true,
+        "forwarding": false,
+        "other_forwarding": false,
+        "quote": true,
+        "second_quote": false
+      },
+      "inputs": {},
+      "name": "fra_dates"
     },
     {
       "expected": {
@@ -78,6 +110,21 @@
       },
       "inputs": {},
       "name": "fx_swap"
+    },
+    {
+      "expected": {
+        "another_curve": false,
+        "curve": false,
+        "curve_moves": false,
+        "discount": true,
+        "evaluation_date": false,
+        "forwarding": false,
+        "other_forwarding": false,
+        "quote": true,
+        "second_quote": true
+      },
+      "inputs": {},
+      "name": "fx_swap_dates"
     },
     {
       "expected": {
@@ -306,7 +353,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T14:03:51Z",
+  "generated_at": "2026-12-25T18:17:06Z",
   "generated_by": "rate_helper_notifications_probe",
   "test_group": "termstructures/yield/rate_helper_notifications"
 }

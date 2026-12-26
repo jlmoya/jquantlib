@@ -39,16 +39,12 @@
 package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
-import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Rate;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.inflation.Seasonality;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -63,82 +59,44 @@ import static org.jquantlib.util.DataFormatters.number;
 
 public abstract class InflationTermStructure extends AbstractTermStructure {
 
-    protected Handle< YieldTermStructure > nominalTermStructure;
-
-    // connection with base index:
-    //  lag to base date
-    //  index
-    //  whether or not to connect with the index at the short end
-    //  (don't if you have no index set up)
-    protected Period lag;
-    protected Frequency frequency;
-    protected @Rate double baseRate;
-
-    /**
-     * Optional seasonality correction. When non-null, derived classes (Zero/YoY) apply it in their
-     * {@code zeroRate}/{@code yoyRate} accessor after computing the raw rate. Mirrors C++ v1.42.1
-     * {@code InflationTermStructure::seasonality_}.
-     *
-     * <p>Phase 2q L1 Track C addition.
-     */
     protected Seasonality seasonality_;
+    protected Frequency frequency_;
+    /** NULL_REAL if the curve has none. */
+    protected double baseRate_;
+    protected Date baseDate_;
 
-    public InflationTermStructure(final Period lag, final Frequency frequency, final @Rate double baseRate,
-            final Handle< YieldTermStructure > yTS) {
-
-        this(lag, frequency, baseRate, yTS, new Actual365Fixed());
-
-    }
-
-    public InflationTermStructure(final Period lag, final Frequency frequency, final @Rate double baseRate,
-            final Handle< YieldTermStructure > yTS, final DayCounter dayCounter) {
-
+    protected InflationTermStructure(final Date baseDate, final Frequency frequency, final DayCounter dayCounter,
+            final Seasonality seasonality, final double baseRate) {
         super(dayCounter);
-        this.nominalTermStructure = yTS;
-        this.lag = lag;
-        this.frequency = frequency;
-        this.baseRate = baseRate;
-
-        this.nominalTermStructure.addObserver(this);
+        initialize(baseDate, frequency, seasonality, baseRate);
     }
 
-    public InflationTermStructure(final Date referenceDate, final Period lag, final Frequency frequency,
-            final @Rate double baseRate, final Handle< YieldTermStructure > yTS) {
-
-        this(referenceDate, lag, frequency, baseRate, yTS, new NullCalendar(), new Actual365Fixed());
+    protected InflationTermStructure(final Date referenceDate, final Date baseDate, final Frequency frequency,
+            final DayCounter dayCounter, final Seasonality seasonality, final double baseRate) {
+        super(referenceDate, new Calendar(), dayCounter);
+        initialize(baseDate, frequency, seasonality, baseRate);
     }
 
-    public InflationTermStructure(final Date referenceDate, final Period lag, final Frequency frequency,
-            final @Rate double baseRate, final Handle< YieldTermStructure > yTS, final Calendar calendar,
-            final DayCounter dayCounter) {
-
-        super(referenceDate, calendar, dayCounter);
-        this.nominalTermStructure = yTS;
-        this.lag = lag;
-        this.frequency = frequency;
-        this.baseRate = baseRate;
-
-        this.nominalTermStructure.addObserver(this);
-    }
-
-    public InflationTermStructure(final @Natural int settlementDays, final Calendar calendar, final Period lag,
-            final Frequency frequency, final @Rate double baseRate, final Handle< YieldTermStructure > yTS) {
-
-        this(settlementDays, calendar, lag, frequency, baseRate, yTS, new Actual365Fixed());
-
-    }
-
-    public InflationTermStructure(final @Natural int settlementDays, final Calendar calendar, final Period lag,
-            final Frequency frequency, final @Rate double baseRate, final Handle< YieldTermStructure > yTS,
-            final DayCounter dayCounter) {
-
+    protected InflationTermStructure(final int settlementDays, final Calendar calendar, final Date baseDate,
+            final Frequency frequency, final DayCounter dayCounter, final Seasonality seasonality,
+            final double baseRate) {
         super(settlementDays, calendar, dayCounter);
-        this.nominalTermStructure = yTS;
-        this.lag = lag;
-        this.frequency = frequency;
-        this.baseRate = baseRate;
+        initialize(baseDate, frequency, seasonality, baseRate);
+    }
 
-        this.nominalTermStructure.addObserver(this);
+    private void initialize(final Date baseDate, final Frequency frequency, final Seasonality seasonality,
+            final double baseRate) {
+        this.baseDate_ = baseDate;
+        this.frequency_ = frequency;
+        this.seasonality_ = seasonality;
+        this.baseRate_ = baseRate;
+        checkSeasonality();
+    }
+
+    private void checkSeasonality() {
+        if ( seasonality_ != null ) {
+            QL.require(seasonality_.isConsistent(this), "Seasonality inconsistent with inflation term structure");
+        }
     }
 
     /**
@@ -183,26 +141,13 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
         return new Pair< Date, Date >(startDate, endDate);
     }
 
-    public Period lag() {
-        return lag;
-    }
-
     public Frequency frequency() {
-        return frequency;
+        return frequency_;
     }
 
-    public Handle< YieldTermStructure > nominalTermStructure() {
-        return nominalTermStructure;
-    }
-
-    //
-    // Seasonality (Phase 2q L1 Track C). Mirrors C++ v1.42.1
-    // InflationTermStructure::{setSeasonality, seasonality, hasSeasonality}.
-    //
-
-    public /*@Rate*/ double baseRate() {
-        QL.require(baseRate != Constants.NULL_REAL, "base rate not available");
-        return baseRate;
+    public double baseRate() {
+        QL.require(baseRate_ != Constants.NULL_REAL, "base rate not available");
+        return baseRate_;
     }
 
     /**
@@ -210,9 +155,7 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
      */
     public void setSeasonality(final Seasonality seasonality) {
         this.seasonality_ = seasonality;
-        if ( seasonality_ != null ) {
-            QL.require(seasonality_.isConsistent(this), "Seasonality inconsistent with inflation term structure");
-        }
+        checkSeasonality();
         update();
     }
 
@@ -224,17 +167,9 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
         return seasonality_ != null;
     }
 
-    //! minimum (base) date
-    /*! Important in inflation since it starts before nominal
-        reference date.
-    */
+    /** The last date for which we have information. */
     public Date baseDate() {
-        return new Date(0);
-    }
-
-    @Override
-    public Date maxDate() {
-        return new Date(0);
+        return baseDate_;
     }
 
     /** An inflation curve starts at its base date, which can be before the reference date. */

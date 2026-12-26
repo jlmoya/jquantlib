@@ -42,9 +42,9 @@ When applicable, the original copyright notice follows this notice.
 */
 package org.jquantlib.cashflow;
 
+import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -52,85 +52,40 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.time.*;
 
-import java.lang.reflect.Field;
-
 /**
  * Helper class building a sequence of capped/floored ibor-rate coupons
  *
  * @author Ueli Hofstetter
  * @author John Martin
  */
-@SuppressWarnings({"rawtypes", "unchecked"}) // intentional raw-FloatingLeg instantiation at line 283:
-                                              // reflective ctor takes 3 Class<?> tokens for IRT/FRC/CFC types;
-                                              // parameterising would require parallel type-token chains
-                                              // with no added safety (reflection erases anyway).
 public class IborLeg {
 
     private final Schedule schedule_;
     private final IborIndex index_;
-    private Array notionals_;
-    private DayCounter paymentDayCounter_;
-    private BusinessDayConvention paymentAdjustment_;
-    private Array fixingDays_;
-    private Array gearings_;
-    private Array spreads_;
-    private Array caps_, floors_;
-    private boolean inArrears_, zeroPayments_;
-    /** Phase 5d.5-Bonds-b — payment-date calendar (null = use schedule's). */
-    private Calendar paymentCalendar_;
-    /** Phase 5d.5-Bonds-b — business-day payment lag (default 0). */
+    private Array notionals_ = new Array(0);
+    private DayCounter paymentDayCounter_ = new DayCounter();
+    private BusinessDayConvention paymentAdjustment_ = BusinessDayConvention.Following;
+    private Array fixingDays_ = new Array(0);
+    private Array gearings_ = new Array(0);
+    private Array spreads_ = new Array(0);
+    private Array caps_ = new Array(0);
+    private Array floors_ = new Array(0);
+    private boolean inArrears_;
+    private boolean zeroPayments_;
+    private Calendar paymentCalendar_ = new Calendar();
     private int paymentLag_;
-    /** Phase 5d.5-Bonds-b — ex-coupon period (default empty). */
-    private Period exCouponPeriod_;
-    /** Phase 5d.5-Bonds-b — ex-coupon calendar (default empty). */
-    private Calendar exCouponCalendar_;
-    /** Phase 5d.5-Bonds-b — ex-coupon adjustment (default Unadjusted, per C++). */
-    private BusinessDayConvention exCouponAdjustment_;
-    /** Phase 5d.5-Bonds-b — ex-coupon end-of-month flag (default false). */
+    private Period exCouponPeriod_ = new Period();
+    private Calendar exCouponCalendar_ = new Calendar();
+    private BusinessDayConvention exCouponAdjustment_ = BusinessDayConvention.Unadjusted;
     private boolean exCouponEndOfMonth_;
-    /**
-     * Phase 5e.5b-CFC-d-179 — convention used by {@link FloatingRateCoupon#fixingDate()} to roll the fixing date when
-     * {@code refDate - fixingDays} lands on a non-business day. Mirrors C++ {@code IborLeg::fixingConvention_} in
-     * ql/cashflows/iborcoupon.hpp:179 (default {@code Preceding}).
-     */
-    private BusinessDayConvention fixingConvention_;
+    private BusinessDayConvention fixingConvention_ = BusinessDayConvention.Preceding;
     /** {@code null} takes what {@link IborCoupon.Settings} says. */
     private Boolean useIndexedCoupons_;
 
     public IborLeg(final Schedule schedule, final IborIndex index) {
-        schedule_ = (schedule);
-        index_ = (index);
-        paymentAdjustment_ = BusinessDayConvention.Following;
-        // Mirror C++ v1.42.1 ql/cashflows/iborcoupon.hpp: paymentDayCounter_
-        // is a default-constructed DayCounter (empty()) until withPaymentDayCounter
-        // is called. The downstream FloatingRateCoupon ctor checks
-        // dayCounter_.empty() and substitutes index.dayCounter() — which
-        // requires a non-null DayCounter instance, not Java's default null.
-        paymentDayCounter_ = new DayCounter();
-
-        // these are vectors in quantlib, therefore they must be initialized to default
-        // values or nullable. Since we have decided to write the code without null checks
-        // all over the place we initialize them for now to be consistent with
-        // quantlib behavior.
-        fixingDays_ = new Array(0);
-        gearings_ = new Array(0);
-        spreads_ = new Array(0);
-        caps_ = new Array(0);
-        floors_ = new Array(0);
-        inArrears_ = false;
-        zeroPayments_ = false;
-
-        // Phase 5d.5-Bonds-b — payment / ex-coupon defaults match C++.
-        paymentCalendar_ = null;
-        paymentLag_ = 0;
-        exCouponPeriod_ = new Period();
-        exCouponCalendar_ = new Calendar();
-        exCouponAdjustment_ = BusinessDayConvention.Unadjusted;
-        exCouponEndOfMonth_ = false;
-
-        // Phase 5e.5b-CFC-d-179 — default fixingConvention matches C++
-        // v1.42.1 IborLeg member-initialiser (Preceding).
-        fixingConvention_ = BusinessDayConvention.Preceding;
+        schedule_ = schedule;
+        index_ = index;
+        QL.require(index != null, "no index provided");
     }
 
     public final IborLeg withNotionals(/* @Real */final double notional) {
@@ -248,14 +203,8 @@ public class IborLeg {
     }
 
     /**
-     * Phase 5d.5-Bonds-b — mirror of C++
-     * {@code IborLeg::withExCouponPeriod(Period, Calendar, BusinessDayConvention, bool endOfMonth = false)}. Records
-     * ex-coupon parameters for downstream coupon construction.
-     *
-     * <p>NOTE: the Java {@link FloatingRateCoupon} hierarchy does not yet
-     * carry an exCouponDate field (mirrors the gap noted on {@code FixedRateCoupon}/{@code CPICoupon}). The values are
-     * recorded on the builder and a TODO carry-forward is tracked for Phase 5d.5-Bonds-c (FloatingRateCoupon ex-coupon
-     * parameter + Coupon.exCouponDate accessor).
+     * The ex-coupon date of each coupon is this period before its payment date. Mirror of C++
+     * {@code IborLeg::withExCouponPeriod(Period, Calendar, BusinessDayConvention, bool endOfMonth = false)}.
      */
     public IborLeg withExCouponPeriod(final Period period, final Calendar cal, final BusinessDayConvention convention,
             final boolean endOfMonth) {
@@ -270,15 +219,7 @@ public class IborLeg {
         return withExCouponPeriod(period, cal, convention, false);
     }
 
-    /**
-     * Phase 5e.5b-CFC-d-179 — mirror of C++ {@code IborLeg::withFixingConvention(BusinessDayConvention)}
-     * (ql/cashflows/iborcoupon.hpp:161, .cpp:263 v1.42.1).
-     *
-     * <p>Selects the {@link BusinessDayConvention} used by every
-     * generated coupon's {@link FloatingRateCoupon#fixingDate()} to roll the {@code refDate - fixingDays} computation
-     * onto a business day. When this setter is not called, the default matches C++ (Preceding) and post-processing is
-     * skipped — every existing call-site retains bit-identical behaviour.
-     */
+    /** Moves the fixing dates to business days of the index; {@code Preceding} if it is not given. */
     public IborLeg withFixingConvention(final BusinessDayConvention convention) {
         fixingConvention_ = convention;
         return this;
@@ -295,23 +236,10 @@ public class IborLeg {
     }
 
     public Leg Leg() /* @ReadOnly */ {
-
-        // Phase 5d.5-Bonds-b — thread paymentCalendar_/paymentLag_ through
-        // to FloatingLeg's extended ctor.
-        final Leg cashflows = new FloatingLeg(IborIndex.class, IborCoupon.class, CappedFlooredIborCoupon.class,
-                notionals_, schedule_, index_, paymentDayCounter_, paymentAdjustment_, fixingDays_, gearings_, spreads_,
-                caps_, floors_, inArrears_, zeroPayments_, paymentCalendar_, paymentLag_);
-
-        // Phase 5e.5b-CFC-d-111 — thread exCouponDate_ onto each Coupon
-        // post-construction. FloatingLeg's reflective constructor does not
-        // yet accept ex-coupon parameters (mirrors a gap noted on
-        // FloatingRateCoupon vs C++ v1.42.1); writing the protected
-        // {@code Coupon.exCouponDate_} field here matches the C++
-        // IborLeg::operator Leg() ex-coupon block in
-        // ql/cashflows/iborcoupon.cpp:277-295 (v1.42.1) without altering
-        // the shared FloatingLeg / FloatingRateCoupon classes (which are
-        // owned by parallel-running agents this commit cycle).
-        applyExCouponDates(cashflows);
+        final Leg cashflows = new FloatingLeg<>(IborCoupon::new, CappedFlooredIborCoupon::new, schedule_, notionals_,
+                index_, paymentDayCounter_, paymentAdjustment_, fixingDays_, gearings_, spreads_, caps_, floors_,
+                inArrears_, zeroPayments_, paymentLag_, paymentCalendar_, exCouponPeriod_, exCouponCalendar_,
+                exCouponAdjustment_, exCouponEndOfMonth_, fixingConvention_);
 
         if ( caps_.empty() && floors_.empty() && !inArrears_ ) {
             PricerSetter.setCouponPricer(cashflows,
@@ -319,138 +247,7 @@ public class IborLeg {
                             BlackIborCouponPricer.TimingAdjustment.Black76,
                             new Handle< Quote >(new SimpleQuote(1.0)), useIndexedCoupons_));
         }
-
-        // Phase 5e.5b-CFC-d-179 — when the caller selected a
-        // non-default fixingConvention (i.e. anything other than
-        // Preceding, which is what FloatingRateCoupon.fixingDate()
-        // hardcodes), replace each IborCoupon with a subclass that
-        // overrides fixingDate() to honour the chosen convention.
-        // No-op for the default — preserves the bit-identical behaviour
-        // of every existing call-site.
-        //
-        // Must run after setCouponPricer: the new coupons copy the pricer.
-        applyFixingConvention(cashflows);
         return cashflows;
-    }
-
-    /**
-     * Phase 5e.5b-CFC-d-111 — compute the payment date for each generated coupon (mirroring {@code FloatingLeg}'s own
-     * {@code payCal.advance(end, paymentLag, Days, paymentAdj)} formula) and, when an ex-coupon period was configured,
-     * set the corresponding {@code Coupon.exCouponDate_} via reflection.
-     *
-     * <p>The reflective write is justified because (i) the field is
-     * already present on the Java {@link Coupon} base class (mirror of the C++ {@code Coupon::exCouponDate_} field) and
-     * (ii) extending {@code FloatingLeg}'s reflective coupon-construction signature to thread an extra {@code Date}
-     * argument is out of scope for this commit (FloatingLeg / FloatingRateCoupon are owned by another in-flight
-     * agent).
-     */
-    private void applyExCouponDates(final Leg cashflows) {
-        final boolean hasExCoupon = exCouponPeriod_ != null && exCouponPeriod_.length() != 0;
-        if ( !hasExCoupon ) {
-            return;
-        }
-        final Calendar payCal = (paymentCalendar_ == null) ? schedule_.calendar() : paymentCalendar_;
-        final Field exCouponDateField;
-        try {
-            exCouponDateField = Coupon.class.getDeclaredField("exCouponDate_");
-            exCouponDateField.setAccessible(true);
-        } catch ( final NoSuchFieldException nsfe ) {
-            // Coupon.exCouponDate_ should always exist in this branch;
-            // surface a clear error if a future refactor renames it.
-            throw new IllegalStateException(
-                    "Coupon.exCouponDate_ not found — IborLeg " + "ex-coupon threading is broken", nsfe);
-        }
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            final CashFlow cf = cashflows.get(i);
-            if (!(cf instanceof Coupon coupon)) {
-                continue;
-            }
-            // Recompute the payment date the same way FloatingLeg does.
-            // Schedule indices for coupon i correspond to schedule.date(i)
-            // and schedule.date(i+1).
-            final Date end = schedule_.date(i + 1);
-            final Date paymentDate = payCal.advance(end, paymentLag_, TimeUnit.Days, paymentAdjustment_, false);
-            final Date exCouponDate = exCouponCalendar_.advance(paymentDate, exCouponPeriod_.negative(),
-                    exCouponAdjustment_, exCouponEndOfMonth_);
-            try {
-                exCouponDateField.set(coupon, exCouponDate);
-            } catch ( final IllegalAccessException iae ) {
-                throw new LibraryException("failed to set exCouponDate_ on " + coupon, iae);
-            }
-        }
-    }
-
-    /**
-     * Phase 5e.5b-CFC-d-179 — when {@link #withFixingConvention} was used to pick anything other than
-     * {@code Preceding}, swap each generated {@link IborCoupon} for a thin subclass that overrides
-     * {@link FloatingRateCoupon#fixingDate()} to roll the fixing date with the chosen convention. This mirrors the C++
-     * pipeline ({@code FloatingRateCoupon} stores {@code fixingConvention_} and applies it inside {@code fixingDate()}
-     * — ql/cashflows/floatingratecoupon.cpp:81-86, v1.42.1) without touching the shared {@link FloatingRateCoupon} /
-     * {@link FloatingLeg} classes (the migration scope of which is owned elsewhere this commit cycle).
-     *
-     * <p>The default (Preceding) is a no-op so existing call-sites are
-     * bit-identical.
-     */
-    private void applyFixingConvention(final Leg cashflows) {
-        if ( fixingConvention_ == null || fixingConvention_ == BusinessDayConvention.Preceding ) {
-            return;
-        }
-        for ( int i = 0; i < cashflows.size(); ++i ) {
-            final CashFlow cf = cashflows.get(i);
-            if (!(cf instanceof IborCoupon original)) {
-                continue;
-            }
-            final IborCoupon replacement = new FixingConventionIborCoupon(original, fixingConvention_);
-            cashflows.set(i, replacement);
-        }
-    }
-
-    /**
-     * Phase 5e.5b-CFC-d-179 — IborCoupon subclass that honours the configured {@link BusinessDayConvention} when
-     * computing the fixing date. Mirrors the C++ codepath in {@code FloatingRateCoupon::fixingDate()} —
-     * {@code index_->fixingCalendar().advance(refDate, -fixingDays_, Days, fixingConvention_)} — see
-     * ql/cashflows/floatingratecoupon.cpp:81-86 (v1.42.1).
-     */
-    private static final class FixingConventionIborCoupon extends IborCoupon {
-
-        private final BusinessDayConvention fixingConvention_;
-
-        FixingConventionIborCoupon(final IborCoupon source, final BusinessDayConvention convention) {
-            super(source.date(), source.nominal(), source.accrualStartDate(), source.accrualEndDate(),
-                    source.fixingDays(), (org.jquantlib.indexes.IborIndex) source.index(), source.gearing(),
-                    source.spread(), source.referencePeriodStart(), source.referencePeriodEnd(), source.dayCounter(),
-                    source.isInArrears());
-            this.fixingConvention_ = convention;
-            // Preserve the source coupon's pricer (set by IborLeg.Leg()
-            // via PricerSetter) so downstream rate/amount calls behave
-            // identically.
-            if ( source.pricer() != null ) {
-                this.setPricer(source.pricer());
-            }
-            // Preserve ex-coupon date threaded by applyExCouponDates.
-            try {
-                final java.lang.reflect.Field f = Coupon.class.getDeclaredField("exCouponDate_");
-                f.setAccessible(true);
-                f.set(this, f.get(source));
-            } catch ( final NoSuchFieldException nsfe ) {
-                // Coupon.exCouponDate_ is expected — surface clearly if
-                // a future refactor removes it.
-                throw new IllegalStateException(
-                        "Coupon.exCouponDate_ not found — IborLeg " + "fixingConvention wrapper is broken", nsfe);
-            } catch ( final IllegalAccessException iae ) {
-                throw new LibraryException("failed to copy exCouponDate_ onto fixingConvention wrapper", iae);
-            }
-        }
-
-        @Override
-        public Date fixingDate() {
-            // Mirror of FloatingRateCoupon.fixingDate(), except the
-            // BusinessDayConvention is the configured one rather than
-            // the hardcoded Preceding.
-            final Date refDate = isInArrears() ? accrualEndDate_ : accrualStartDate_;
-            return index_.fixingCalendar()
-                    .advance(refDate, new Period(-fixingDays(), TimeUnit.Days), fixingConvention_);
-        }
     }
 
 }

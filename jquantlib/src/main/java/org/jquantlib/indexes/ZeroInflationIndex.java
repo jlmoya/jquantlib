@@ -54,34 +54,31 @@ public class ZeroInflationIndex extends InflationIndex {
     private final Handle< ZeroInflationTermStructure > zeroInflation;
 
     public ZeroInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final Frequency frequency, final Period availabilityLag,
-            final Currency currency) {
-        this(familyName, region, revised, interpolated, frequency, availabilityLag, currency,
+            final Frequency frequency, final Period availabilityLag, final Currency currency) {
+        this(familyName, region, revised, frequency, availabilityLag, currency,
                 new Handle< ZeroInflationTermStructure >());
     }
 
     public ZeroInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final Frequency frequency, final Period availabilityLag,
-            final Currency currency, final Handle< ZeroInflationTermStructure > zeroInflation) {
-        super(familyName, region, revised, interpolated, frequency, availabilityLag, currency);
+            final Frequency frequency, final Period availabilityLag, final Currency currency, final Handle< ZeroInflationTermStructure > zeroInflation) {
+        super(familyName, region, revised, frequency, availabilityLag, currency);
         this.zeroInflation = zeroInflation;
         this.zeroInflation.addObserver(this);
     }
 
     /**
-     * Return a new {@link ZeroInflationIndex} that is a copy of this one with the supplied {@link Handle} replacing the
-     * internal zero-inflation term-structure handle.
-     *
-     * <p>Mirrors C++ v1.42.1 {@code ZeroInflationIndex::clone(const
-     * Handle<ZeroInflationTermStructure>&)} ({@code inflationindex.cpp:240}).
-     *
-     * @param h the new zero-inflation term-structure handle
-     * @return a new {@code ZeroInflationIndex} sharing this index's {@code familyName}, {@code region},
-     * {@code revised}, {@code interpolated}, {@code frequency}, {@code availabilityLag} and {@code currency}, but
-     * linked to the supplied curve handle
+     * @deprecated Indexes no longer interpolate, coupons do: {@code interpolated} has no effect.
      */
+    @Deprecated
+    public ZeroInflationIndex(final String familyName, final Region region, final boolean revised,
+            final boolean interpolated, final Frequency frequency, final Period availabilityLag,
+            final Currency currency, final Handle< ZeroInflationTermStructure > zeroInflation) {
+        this(familyName, region, revised, frequency, availabilityLag, currency, zeroInflation);
+    }
+
+    /** The same index on another curve. */
     public ZeroInflationIndex clone(final Handle< ZeroInflationTermStructure > h) {
-        return new ZeroInflationIndex(familyName, region, revised, interpolated, frequency, availabilityLag, currency,
+        return new ZeroInflationIndex(familyName, region, revised, frequency, availabilityLag, currency,
                 h);
     }
 

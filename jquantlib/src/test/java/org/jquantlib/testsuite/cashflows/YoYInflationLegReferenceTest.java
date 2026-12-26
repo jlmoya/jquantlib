@@ -43,7 +43,7 @@ public class YoYInflationLegReferenceTest {
     private static final Period LAG = new Period(3, TimeUnit.Months);
 
     private final Date savedDate = new Settings().evaluationDate().clone();
-    private final YoYInflationIndex index = new YYEUHICP(Frequency.Monthly, false, false);
+    private final YoYInflationIndex index = new YYEUHICP();
 
     @Before
     public void setUp() {

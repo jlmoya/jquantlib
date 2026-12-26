@@ -29,6 +29,7 @@ import org.jquantlib.experimental.finitedifferences.FdmZabrOp;
 import org.jquantlib.experimental.finitedifferences.Glued1dMesher;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.interpolations.BicubicSplineInterpolation;
 import org.jquantlib.math.interpolations.CubicInterpolation;
@@ -47,35 +48,15 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.function.DoubleBinaryOperator;
 
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * ZABR model (Andreasen-Huge ZABR — Expansions for the Masses, 2011).
+ * ZABR model of Andreasen and Huge, "ZABR - Expansions for the Masses" (2011): the short maturity expansions, the price
+ * from the equivalent local volatility and the price from the two-dimensional equation.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/termstructures/volatility/zabr.{hpp,cpp}}.
- *
- * <p><b>Phase 4f.5b — gamma != 1 + Dupire FD price ported.</b>
- * <ul>
- *   <li>{@link #lognormalVolatility(double)} / {@link #normalVolatility(double)}
- *       fully implemented for both {@code gamma == 1} (closed-form
- *       zabr.cpp lines 332-338) and {@code gamma != 1} (adaptive Runge-Kutta
- *       integration of the {@code F(y, u)} ODE, zabr.cpp lines 339-358).</li>
- *   <li>{@link #localVolatility(double)} fully implemented (zabr.cpp lines 97-114).</li>
- *   <li>{@link #fdPrice(double)} fully implemented via {@link FdmDupire1dOp}
- *       backward solver (zabr.cpp lines 116-198).</li>
- * </ul>
- *
- * <p><b>Phase 4f.5c — full FD price ported.</b>
- * <ul>
- *   <li>{@link #fullFdPrice(double)} fully implemented via the 2-factor
- *       {@link FdmZabrOp} backward solver (Hundsdorfer scheme), with two
- *       {@link Concentrating1dMesher} pieces glued together by
- *       {@link Glued1dMesher} for the forward grid and a single
- *       {@link Concentrating1dMesher} for the alpha grid (zabr.cpp lines
- *       200-310). Solution interpolated via {@link BicubicSplineInterpolation}.</li>
- * </ul>
+ * <p>Java port of {@code ql/termstructures/volatility/zabr.{hpp,cpp}}.
  */
 public class ZabrModel {
 
@@ -146,93 +127,87 @@ public class ZabrModel {
         return gamma_;
     }
 
-    /**
-     * ZABR-equivalent Black (lognormal) volatility — mirrors C++ v1.42.1 {@code ZabrModel::lognormalVolatility(strike)}
-     * → {@code lognormalVolatilityHelper}.
-     */
+    /** Black volatility of the short maturity expansion. */
     public double lognormalVolatility(final double strike) {
-        final double xs = x(strike);
-        return lognormalVolatilityHelper(strike, xs);
+        return lognormalVolatility(new double[] { strike })[0];
     }
 
-    /**
-     * Normal (Bachelier-equivalent) ZABR volatility — mirrors C++ v1.42.1 {@code ZabrModel::normalVolatility(strike)} →
-     * {@code normalVolatilityHelper}.
-     */
+    /** Black volatilities for ascending strikes. */
+    public double[] lognormalVolatility(final double[] strikes) {
+        return map(strikes, this::lognormalVolatilityHelper);
+    }
+
+    /** Bachelier volatility of the short maturity expansion. */
     public double normalVolatility(final double strike) {
-        final double xs = x(strike);
-        return normalVolatilityHelper(strike, xs);
+        return normalVolatility(new double[] { strike })[0];
     }
 
-    /**
-     * Local volatility — mirrors C++ {@code ZabrModel::localVolatility(f)} (zabr.cpp lines 97-114).
-     * <p>
-     * {@code sigma_loc(f) = alpha * |f|^beta / F(y(f), alpha^{gamma-1} * x(f))}
-     */
+    /** Bachelier volatilities for ascending strikes. */
+    public double[] normalVolatility(final double[] strikes) {
+        return map(strikes, this::normalVolatilityHelper);
+    }
+
+    /** Equivalent local volatility {@code alpha * |f|^beta / F(y(f), alpha^(gamma-1) * x(f))}. */
     public double localVolatility(final double f) {
-        final double xs = x(f);
-        return localVolatilityHelper(f, xs);
+        return localVolatility(new double[] { f })[0];
+    }
+
+    /** Equivalent local volatilities for ascending forwards. */
+    public double[] localVolatility(final double[] f) {
+        return map(f, this::localVolatilityHelper);
+    }
+
+    private double[] map(final double[] strikes, final DoubleBinaryOperator helper) {
+        final double[] x = x(strikes);
+        final double[] result = new double[strikes.length];
+        for ( int i = 0; i < result.length; ++i ) {
+            result[i] = helper.applyAsDouble(strikes[i], x[i]);
+        }
+        return result;
+    }
+
+    /** Call price from the Dupire equation with the equivalent local volatility. */
+    public double fdPrice(final double strike) {
+        return fdPrice(new double[] { strike })[0];
     }
 
     /**
-     * FD price under the Dupire local-vol PDE — mirrors C++ {@code ZabrModel::fdPrice(strike)} (zabr.cpp lines
-     * 116-198).
-     * <p>
-     * Builds a Concentrating1dMesher around the forward, evaluates local-vol at each node, integrates the Dupire
-     * backward PDE via {@link FdmBackwardSolver} (Douglas scheme), and interpolates the solution at the requested
-     * strike via cubic spline with second-derivative boundary conditions (matches C++).
+     * Call prices for ascending strikes from one solution of the Dupire equation. The grid goes from half the lowest to
+     * one and a half times the highest strike, so a price depends on the other strikes too.
      */
-    public double fdPrice(final double strike) {
-        // Grid parameters mirror C++ zabr.cpp lines 124-132 exactly.
-        final double start = Math.min(0.00001, strike * 0.5);
-        final double end = Math.max(0.10, strike * 1.5);
+    public double[] fdPrice(final double[] strikes) {
+        final double start = CppMath.min(0.00001, strikes[0] * 0.5);
+        final double end = CppMath.max(0.10, strikes[strikes.length - 1] * 1.5);
         final int size = 500;
         final double density = 0.1;
         final int steps = (int) Math.ceil(expiryTime_ * 24);
         final int dampingSteps = 5;
 
-        // Mesher (concentrating around forward)
         final Fdm1dMesher m1 = new Concentrating1dMesher(start, end, size, forward_, density, true);
         final FdmMesherComposite mesher = new FdmMesherComposite(Collections.singletonList(m1));
 
-        // Boundary conditions — empty (matches C++)
-        final FdmBoundaryConditionSet boundaries = new FdmBoundaryConditionSet();
-
-        // Layout / size
-        final FdmLinearOpLayout layout = mesher.layout();
-        final int n = layout.size();
-
-        // Initial values: max(forward - k, 0)
-        final Array rhs = new Array(n);
-        for ( final FdmLinearOpIterator it : layout ) {
-            final double k = mesher.location(it, 0);
-            rhs.set(it.index(), Math.max(forward_ - k, 0.0));
+        final Array k = mesher.locations(0);
+        final Array rhs = new Array(size);
+        final double[] kv = new double[size];
+        for ( int i = 0; i < size; ++i ) {
+            kv[i] = k.get(i);
+            rhs.set(i, CppMath.max(forward_ - kv[i], 0.0));
         }
 
-        // Local vols at each node
-        final Array kArr = mesher.locations(0);
-        final Array locVol = new Array(n);
-        for ( int i = 0; i < n; ++i ) {
-            locVol.set(i, localVolatility(kArr.get(i)));
-        }
-
-        // Backward solver — Douglas scheme (matches C++)
-        final FdmDupire1dOp op = new FdmDupire1dOp(mesher, locVol);
-        final FdmBackwardSolver solver = new FdmBackwardSolver(op, boundaries, null, FdmSchemeDesc.Douglas());
+        final FdmDupire1dOp map = new FdmDupire1dOp(mesher, new Array(localVolatility(kv)));
+        final FdmBackwardSolver solver = new FdmBackwardSolver(map, new FdmBoundaryConditionSet(), null,
+                FdmSchemeDesc.Douglas());
         solver.rollback(rhs, expiryTime_, 0.0, steps, dampingSteps);
 
-        // Cubic spline interpolation with second-derivative boundary conditions.
-        // CubicInterpolation accepts Array directly; rhs already holds the
-        // rolled-back values.
-        final CubicInterpolation interp = new CubicInterpolation(kArr, rhs, CubicInterpolation.DerivativeApprox.Spline,
+        final CubicInterpolation solution = new CubicInterpolation(k, rhs, CubicInterpolation.DerivativeApprox.Spline,
                 true, CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
-        // C++: interpolation->disableExtrapolation(); — strike must be inside grid.
-        if ( !(strike >= kArr.get(0) && strike <= kArr.get(n - 1)) ) {
-            throw new LibraryException("strike (" + number(strike) + ") outside FD grid [" + number(kArr.get(0)) + ","
-                    + number(kArr.get(n - 1)) + "]");
+        solution.disableExtrapolation();
+        final double[] result = new double[strikes.length];
+        for ( int i = 0; i < result.length; ++i ) {
+            result[i] = solution.op(strikes[i]);
         }
-        return interp.op(strike);
+        return result;
     }
 
     /**
@@ -258,9 +233,9 @@ public class ZabrModel {
         double v1 = alpha_ * Math.exp(scaleFactor * normInvEps * sqrtT * nu_);
         double f0 = forward_ * Math.exp(-scaleFactor * normInvEps * sqrtT * alphaI);
         double f1 = forward_ * Math.exp(scaleFactor * normInvEps * sqrtT * alphaI);
-        v1 = Math.min(v1, 2.0);
-        f0 = Math.min(strike / 2.0, f0);
-        f1 = Math.max(strike * 1.5, Math.min(f1, Math.max(2.0, strike * 1.5)));
+        v1 = CppMath.min(v1, 2.0);
+        f0 = CppMath.min(strike / 2.0, f0);
+        f1 = CppMath.max(strike * 1.5, CppMath.min(f1, CppMath.max(2.0, strike * 1.5)));
 
         final int sizef = 100;
         final int sizev = 100;
@@ -335,15 +310,7 @@ public class ZabrModel {
             }
         }
         final BicubicSplineInterpolation interp = new BicubicSplineInterpolation(new Array(f_), new Array(v_), mz);
-        // C++: interpolation->disableExtrapolation(); — read at (forward_, alpha_).
-        if ( !(forward_ >= f_[0] && forward_ <= f_[sizeF - 1]) ) {
-            throw new LibraryException("forward " + number(forward_) + " outside f-grid [" + number(f_[0]) + ","
-                    + number(f_[sizeF - 1]) + "]");
-        }
-        if ( !(alpha_ >= v_[0] && alpha_ <= v_[sizeV - 1]) ) {
-            throw new LibraryException("alpha " + number(alpha_) + " outside v-grid [" + number(v_[0]) + ","
-                    + number(v_[sizeV - 1]) + "]");
-        }
+        interp.disableExtrapolation();
         return interp.op(forward_, alpha_);
     }
 
@@ -379,31 +346,57 @@ public class ZabrModel {
     }
 
     /**
-     * Mirrors C++ {@code ZabrModel::x(strike)} (zabr.cpp lines 312-361, scalar dispatch through the vector form). For
-     * {@code gamma == 1} uses the closed form (zabr.cpp lines 332-338); otherwise integrates the {@code F(y, u)} ODE
-     * with {@link AdaptiveRungeKutta} (zabr.cpp lines 339-358).
+     * The integral {@code x} of the expansion for ascending strikes. With {@code gamma != 1} the integration goes from
+     * the forward outwards and continues from one strike to the next.
      */
-    private double x(final double strike) {
-        if ( beta_ >= 1.0 ) {
-            if ( !(strike > 0.0) ) {
-                throw new LibraryException("strike must be positive (" + number(strike) + ") if beta = 1");
+    private double[] x(final double[] strikes) {
+        if ( !(strikes[0] > 0.0 || beta_ < 1.0) ) {
+            throw new LibraryException("strikes must be positive (" + number(strikes[0]) + ") if beta = 1");
+        }
+        for ( int i = 1; i < strikes.length; ++i ) {
+            if ( !(strikes[i] > strikes[i - 1]) ) {
+                throw new LibraryException("strikes must be strictly ascending (" + number(strikes[i - 1]) + ","
+                        + number(strikes[i]) + ")");
             }
         }
-        final double yy = y(strike);
-        if ( Closeness.isClose(gamma_, 1.0) ) {
-            // Closed form — zabr.cpp lines 333-338
-            final double J = Math.sqrt(1.0 + nu_ * nu_ * yy * yy - 2.0 * rho_ * nu_ * yy);
-            return Math.log((J + nu_ * yy - rho_) / (1.0 - rho_)) / nu_;
+
+        final int n = strikes.length;
+        final double[] y = new double[n];
+        for ( int i = 0; i < n; ++i ) {
+            y[i] = y(strikes[n - 1 - i]);
         }
-        // gamma != 1 — integrate F(y, u) ODE from y0=0, u0=0 to y=yy via RK.
-        // Mirrors zabr.cpp lines 339-358 for a single strike (scalar path).
+        final double[] result = new double[n];
+
+        if ( Closeness.isClose(gamma_, 1.0) ) {
+            for ( int m = 0; m < n; ++m ) {
+                final double J = Math.sqrt(1.0 + nu_ * nu_ * y[m] * y[m] - 2.0 * rho_ * nu_ * y[m]);
+                result[n - 1 - m] = Math.log((J + nu_ * y[m] - rho_) / (1.0 - rho_)) / nu_;
+            }
+            return result;
+        }
+
+        int firstPositive = 0;
+        while ( firstPositive < n && !(0.0 < y[firstPositive]) ) {
+            firstPositive++;
+        }
+        if ( firstPositive > 0 && Closeness.isClose(y[firstPositive - 1], 0.0) ) {
+            firstPositive--;
+        }
+        if ( firstPositive == n ) {
+            firstPositive--;
+        }
         final AdaptiveRungeKutta rk = new AdaptiveRungeKutta(1.0e-8, 1.0e-5, 0.0);
-        final AdaptiveRungeKutta.OdeFct ode = (final double yArg, final double[] uArr) -> new double[] {
-                F(yArg, uArr[0]) };
-        final double[] initial = { 0.0 };
-        final double[] result = rk.solve(ode, initial, 0.0, yy);
-        // C++ multiplies by alpha^{1-gamma} (zabr.cpp line 353).
-        return result[0] * Math.pow(alpha_, 1.0 - gamma_);
+        for ( int dir = 1; dir >= -1; dir -= 2 ) {
+            double y0 = 0.0;
+            double u0 = 0.0;
+            for ( int m = firstPositive + (dir == -1 ? -1 : 0); dir == -1 ? m >= 0 : m < n; m += dir ) {
+                final double u = rk.solve(this::F, u0, y0, y[m]);
+                result[n - 1 - m] = u * Math.pow(alpha_, 1.0 - gamma_);
+                u0 = u;
+                y0 = y[m];
+            }
+        }
+        return result;
     }
 
     /**

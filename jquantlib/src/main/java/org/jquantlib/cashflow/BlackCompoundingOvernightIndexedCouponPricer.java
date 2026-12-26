@@ -28,8 +28,10 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -57,21 +59,21 @@ import java.util.List;
  * @author JQuantLib migration team
  * @category cashflows
  */
-public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndexedCouponPricer {
+public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOvernightIndexedCouponPricer {
 
     private double gearing_;
     private double swapletRate_;
     private double effectiveIndexFixing_;
 
-    public BlackOvernightIndexedCouponPricer() {
+    public BlackCompoundingOvernightIndexedCouponPricer() {
         super();
     }
 
-    public BlackOvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > v) {
+    public BlackCompoundingOvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > v) {
         super(v, false);
     }
 
-    public BlackOvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > v,
+    public BlackCompoundingOvernightIndexedCouponPricer(final Handle< OptionletVolatilityStructure > v,
             final boolean effectiveVolatilityInput) {
         super(v, effectiveVolatilityInput);
     }
@@ -81,7 +83,7 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
      * for Put (floor) returns {@code max(r, k)}.
      */
     private static double cappedFlooredRate(final double r, final Option.Type optionType, final double k) {
-        return optionType == Option.Type.Call ? Math.min(r, k) : Math.max(r, k);
+        return optionType == Option.Type.Call ? CppMath.min(r, k) : CppMath.max(r, k);
     }
 
     @Override
@@ -140,8 +142,8 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
      */
     private double optionletRateLocal(final Option.Type optionType, final double effStrike) {
         QL.require(!effectiveVolatilityInput(),
-                "BlackOvernightIndexedCouponPricer.optionletRateLocal() does not support "
-                        + "effective volatility input.");
+                "BlackAverageONIndexedCouponPricer::optionletRateLocal() does not support effective volatility "
+                        + "input.");
 
         // Back out the absolute strike on the daily fixing (cf. C++ comment
         // block at overnightindexedcouponpricer.cpp:117).
@@ -189,7 +191,7 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
                     ++i;
                 }
                 // else: fall through and forecast
-            } catch ( final Exception e ) {
+            } catch ( final LibraryException e ) {
                 // fall through and forecast
             }
         }
@@ -287,13 +289,13 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
                 a = effStrike;
                 b = effectiveIndexFixing_;
             }
-            return gearing_ * Math.max(a - b, 0.0);
+            return gearing_ * CppMath.max(a - b, 0.0);
         }
         // not yet fixed: Black model
         QL.require(capletVolatility() != null && !capletVolatility().empty(),
-                "BlackOvernightIndexedCouponPricer: missing optionlet volatility");
+                "BlackCompoundingOvernightIndexedCouponPricer: missing optionlet volatility");
         final List< Date > fixingDates = coupon_.fixingDates();
-        QL.require(!fixingDates.isEmpty(), "BlackOvernightIndexedCouponPricer: empty fixing dates");
+        QL.require(!fixingDates.isEmpty(), "BlackCompoundingOvernightIndexedCouponPricer: empty fixing dates");
         final OptionletVolatilityStructure vol = capletVolatility().currentLink();
         final boolean shiftedLn = vol.volatilityType() == VolatilityType.ShiftedLognormal;
         final double shift = vol.displacement();
@@ -309,7 +311,7 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
             final Date refDateP1 = vol.referenceDate().add(1);
             final Date sigmaDate = fixingDates.get(0).gt(refDateP1) ? fixingDates.get(0) : refDateP1;
             final double sigma = vol.volatility(sigmaDate, effStrike);
-            double T = Math.max(fixingStartTime, 0.0);
+            double T = CppMath.max(fixingStartTime, 0.0);
             if ( !Closeness.isCloseEnough(fixingEndTime, T) ) {
                 final double diff = fixingEndTime - T;
                 final double span = fixingEndTime - fixingStartTime;
@@ -332,19 +334,16 @@ public class BlackOvernightIndexedCouponPricer extends CompoundingOvernightIndex
 
     @Override
     public double swapletPrice() {
-        QL.require(false, "BlackOvernightIndexedCouponPricer.swapletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackCompoundingOvernightIndexedCouponPricer::swapletPrice() not provided");
     }
 
     @Override
     public double capletPrice(final double effectiveCap) {
-        QL.require(false, "BlackOvernightIndexedCouponPricer.capletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackCompoundingOvernightIndexedCouponPricer::capletPrice() not provided");
     }
 
     @Override
     public double floorletPrice(final double effectiveFloor) {
-        QL.require(false, "BlackOvernightIndexedCouponPricer.floorletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackCompoundingOvernightIndexedCouponPricer::floorletPrice() not provided");
     }
 }

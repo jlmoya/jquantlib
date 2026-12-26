@@ -43,6 +43,7 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.SwapIndex;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
@@ -96,12 +97,24 @@ public class CmsCoupon extends FloatingRateCoupon {
             final int fixingDays, final SwapIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, new Date());
+    }
+
+    public CmsCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final SwapIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    public CmsCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final SwapIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
         super(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
-                refPeriodEnd, dayCounter, isInArrears);
-        // C++ CmsCoupon stores its SwapIndex as both base-class index_ and
-        // its own swapIndex_ field. The Java port previously left this
-        // field null, which Hagan/LinearTSR pricers and CmsLeg pricer
-        // wiring all crash on. Mirror the C++ behaviour here.
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, fixingConvention);
         this.swapIndex_ = index;
     }
 

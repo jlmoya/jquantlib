@@ -40,15 +40,14 @@ import org.jquantlib.time.TimeUnit;
 
 public class EUHICP extends ZeroInflationIndex {
 
-    public EUHICP(final Frequency frequency, final boolean revised, final boolean interpolated) {
-        this(frequency, revised, interpolated, new Handle< ZeroInflationTermStructure >());
+    public EUHICP() {
+        this(new Handle< ZeroInflationTermStructure >());
 
     }
 
-    public EUHICP(final Frequency frequency, final boolean revised, final boolean interpolated,
-            final Handle< ZeroInflationTermStructure > termStructure) {
+    public EUHICP(final Handle< ZeroInflationTermStructure > termStructure) {
 
-        super("HICP", new EURegion(), revised, interpolated, frequency, new Period(1, TimeUnit.Months),
+        super("HICP", new EURegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new EURCurrency(), termStructure);
 
     }

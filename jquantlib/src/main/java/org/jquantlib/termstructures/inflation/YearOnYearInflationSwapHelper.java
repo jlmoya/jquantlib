@@ -194,8 +194,7 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
 
     @Override
     public double impliedQuote() {
-        // the bootstrap changes the curve without telling anybody
-        yyiis.update();
+        yyiis.deepUpdate();
         return yyiis.fairRate();
     }
 

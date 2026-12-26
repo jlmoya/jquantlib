@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.CostFunction;
@@ -140,7 +141,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
     }
 
     public GlobalBootstrap(final Class< ? > typeCurve) {
-        this(typeCurve, 1.0e-12);
+        this(typeCurve, Constants.NULL_REAL);
     }
 
     public GlobalBootstrap(final Class< ? > typeCurve, final double accuracy) {
@@ -186,7 +187,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
 
         QL.require(typeCurve != null, "GlobalBootstrap: typeCurve is null");
         this.typeCurve = typeCurve;
-        this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
+        this.accuracy = accuracy;
         // Defer optimizer / endCriteria default construction until accuracy from the curve is known (setup()).
         this.optimizer = optimizer;
         this.endCriteria = endCriteria;
@@ -231,8 +232,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
             return;
         }
 
-        final double curveAccuracy = ts.accuracy();
-        final double effectiveAccuracy = !Double.isNaN(this.accuracy) ? this.accuracy : curveAccuracy;
+        final double effectiveAccuracy = accuracy != Constants.NULL_REAL ? accuracy : ts.accuracy();
 
         // Late default construction of optimiser & criteria — mirrors C++ which honours the curve's accuracy_.
         final OptimizationMethod opt = optimizer != null ? optimizer
@@ -375,12 +375,13 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
 
         for ( final RateHelper rh : aliveInstruments ) {
             QL.require(rh.quoteIsValid(),
-                    "instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
+                    "instrument (maturity: " + rh.maturityDate() + ", pillar: " + rh.pillarDate()
+                            + ") has an invalid quote");
             rh.setTermStructure(ts);
         }
         for ( final RateHelper rh : aliveAdditionalHelpers ) {
             QL.require(rh.quoteIsValid(),
-                    "additional instrument has an invalid quote (pillar: " + rh.pillarDate() + ")");
+                    "additional instrument (maturity: " + rh.maturityDate() + ") has an invalid quote");
             rh.setTermStructure(ts);
         }
         // linking the instruments to the curve notifies the observers of the curve, and a MultiCurve passes it back

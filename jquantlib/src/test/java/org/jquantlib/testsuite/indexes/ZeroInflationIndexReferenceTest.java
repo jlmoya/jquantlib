@@ -40,7 +40,7 @@ public class ZeroInflationIndexReferenceTest {
     public void setUp() {
         new Settings().setEvaluationDate(today);
         IndexManager.getInstance().clearHistories();
-        index = new UKRPI(Frequency.Monthly, false, false);
+        index = new UKRPI();
     }
 
     @After

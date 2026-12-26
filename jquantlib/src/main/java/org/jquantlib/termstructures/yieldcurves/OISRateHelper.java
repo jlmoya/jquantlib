@@ -315,7 +315,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
     public double impliedQuote() {
         QL.require(termStructure != null, "term structure not set");
         // the swap does not observe the curve - force calculation
-        swap_.recalculate();
+        swap_.deepUpdate();
         final double floatingLegNPV = swap_.overnightLegNPV();
         final double spread = overnightSpread_.empty() ? 0.0 : overnightSpread_.currentLink().value();
         final double spreadNPV = swap_.overnightLegBPS() / BASIS_POINT * spread;

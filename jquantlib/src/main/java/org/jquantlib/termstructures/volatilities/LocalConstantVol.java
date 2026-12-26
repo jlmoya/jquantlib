@@ -40,13 +40,13 @@
 package org.jquantlib.termstructures.volatilities;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 
 /**
  * Local constant volatility, no time dependence, no asset dependence
@@ -79,14 +79,14 @@ public class LocalConstantVol extends LocalVolTermStructure {
 
     public LocalConstantVol(final int settlementDays, final Calendar cal, final /*@Volatility*/ double volatility,
             final DayCounter dayCounter) {
-        super(settlementDays, new NullCalendar());
+        super(settlementDays, cal);
         this.volatility = new Handle< Quote >(new SimpleQuote(volatility));
         this.dayCounter = dayCounter;
     }
 
     public LocalConstantVol(final int settlementDays, final Calendar cal, final Handle< Quote > volatility,
             final DayCounter dayCounter) {
-        super(settlementDays, new NullCalendar());
+        super(settlementDays, cal);
         this.volatility = volatility;
         this.dayCounter = dayCounter;
         this.volatility.addObserver(this);
@@ -103,12 +103,12 @@ public class LocalConstantVol extends LocalVolTermStructure {
 
     @Override
     public final /*@Real*/ double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public final /*@Real*/ double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override

@@ -40,7 +40,6 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
-import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -48,7 +47,6 @@ import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.TermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.Target;
 
 /**
  * Forward-rate term structure
@@ -72,7 +70,7 @@ public abstract class ForwardRateStructure extends AbstractYieldTermStructure {
      * @see TermStructure documentation for issues regarding constructors.
      */
     protected ForwardRateStructure() {
-        this(new Actual365Fixed());
+        this(new DayCounter());
     }
 
     /**
@@ -92,7 +90,7 @@ public abstract class ForwardRateStructure extends AbstractYieldTermStructure {
      * @see TermStructure documentation for issues regarding constructors.
      */
     protected ForwardRateStructure(final Date refDate, final Calendar cal) {
-        this(refDate, cal, new Actual365Fixed());
+        this(refDate, cal, new DayCounter());
     }
 
     /**
@@ -102,7 +100,7 @@ public abstract class ForwardRateStructure extends AbstractYieldTermStructure {
      * @see TermStructure documentation for issues regarding constructors.
      */
     protected ForwardRateStructure(final Date refDate, final DayCounter dc) {
-        this(refDate, new Target(), dc); // default calendar matches C++ ForwardRateStructure ctor
+        this(refDate, new Calendar(), dc);
     }
 
     /**
@@ -112,7 +110,7 @@ public abstract class ForwardRateStructure extends AbstractYieldTermStructure {
      * @see TermStructure documentation for issues regarding constructors.
      */
     protected ForwardRateStructure(final Date refDate) {
-        this(refDate, new Target(), new Actual365Fixed()); // default calendar matches C++ ForwardRateStructure ctor
+        this(refDate, new Calendar(), new DayCounter());
     }
 
     /**
@@ -134,7 +132,7 @@ public abstract class ForwardRateStructure extends AbstractYieldTermStructure {
      * @see TermStructure documentation for issues regarding constructors.
      */
     protected ForwardRateStructure(final int settlementDays, final Calendar cal) {
-        super(settlementDays, cal, new Actual365Fixed());
+        super(settlementDays, cal, new DayCounter());
     }
 
     /**

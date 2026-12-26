@@ -23,6 +23,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
@@ -178,7 +179,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
     public AndreasenHugeVolatilityInterpl(final List< CalibrationEntry > calibrationSet, final Handle< Quote > spot,
             final Handle< YieldTermStructure > rTS, final Handle< YieldTermStructure > qTS,
             final InterpolationType interpolationType, final CalibrationType calibrationType, final int nGridPoints) {
-        this(calibrationSet, spot, rTS, qTS, interpolationType, calibrationType, nGridPoints, Double.NaN, Double.NaN,
+        this(calibrationSet, spot, rTS, qTS, interpolationType, calibrationType, nGridPoints, Constants.NULL_REAL, Constants.NULL_REAL,
                 new LevenbergMarquardt());
     }
 
@@ -198,11 +199,11 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
     }
 
     public double minStrike() {
-        return Double.isNaN(minStrikeVal) ? strikes.get(0) / 8.0 : minStrikeVal;
+        return minStrikeVal == Constants.NULL_REAL ? strikes.get(0) / 8.0 : minStrikeVal;
     }
 
     public double maxStrike() {
-        return Double.isNaN(maxStrikeVal) ? 8.0 * strikes.get(strikes.size() - 1) : maxStrikeVal;
+        return maxStrikeVal == Constants.NULL_REAL ? 8.0 * strikes.get(strikes.size() - 1) : maxStrikeVal;
     }
 
     public double fwd(final double t) {

@@ -101,7 +101,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
     // returns the realized compounded swaplet rate over the full coupon period
     // and does not value the embedded optionality of a per-fixing cap or floor.
     // To price a CappedFlooredOvernightIndexedCoupon, use the Black-formula
-    // pricer {@link BlackOvernightIndexedCouponPricer} (or one of its derived
+    // pricer {@link BlackCompoundingOvernightIndexedCouponPricer} (or one of its derived
     // variants) which supports caplet/floorlet rates.
     //
     // Mirrors C++ v1.42.1 ql/cashflows/overnightindexedcouponpricer.hpp:113-117
@@ -109,49 +109,39 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
     @Override
     public double swapletPrice() {
-        throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer: swapletPrice not available "
-                        + "(aggregate-rate pricer; use a Black pricer for capped/floored coupons)");
+        throw new LibraryException("swapletPrice not available");
     }
 
     @Override
     public double capletPrice(final double effectiveCap) {
-        throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer: capletPrice not available "
-                        + "(aggregate-rate pricer; use BlackOvernightIndexedCouponPricer for cap pricing)");
+        throw new LibraryException("capletPrice not available");
     }
 
     @Override
     public double capletRate(final double effectiveCap) {
-        throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer: capletRate not available "
-                        + "(aggregate-rate pricer; use BlackOvernightIndexedCouponPricer for cap pricing)");
+        throw new LibraryException("capletRate not available");
     }
 
     @Override
     public double floorletPrice(final double effectiveFloor) {
-        throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer: floorletPrice not available "
-                        + "(aggregate-rate pricer; use BlackOvernightIndexedCouponPricer for floor pricing)");
+        throw new LibraryException("floorletPrice not available");
     }
 
     @Override
     public double floorletRate(final double effectiveFloor) {
-        throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer: floorletRate not available "
-                        + "(aggregate-rate pricer; use BlackOvernightIndexedCouponPricer for floor pricing)");
+        throw new LibraryException("floorletRate not available");
     }
 
     @Override
     public double capletRate(final double effectiveCap, final boolean dailyCapFloor) {
         throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer.capletRate(Rate, bool) not implemented");
+                "CompoundingOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented");
     }
 
     @Override
     public double floorletRate(final double effectiveFloor, final boolean dailyCapFloor) {
         throw new LibraryException(
-                "CompoundingOvernightIndexedCouponPricer.floorletRate(Rate, bool) not implemented");
+                "CompoundingOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented");
     }
 
     public double effectiveSpread() {

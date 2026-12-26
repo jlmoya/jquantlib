@@ -8,6 +8,7 @@
 #include <ql/cashflows/simplecashflow.hpp>
 #include <ql/interestrate.hpp>
 #include <ql/settings.hpp>
+#include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/actualactual.hpp>
@@ -23,6 +24,15 @@ namespace {
         } catch (const std::exception&) {
             return "error";
         }
+    }
+
+    std::string message(const std::function<void()>& f) {
+        try {
+            f();
+        } catch (const std::exception& e) {
+            return e.what();
+        }
+        return "no error";
     }
 
     std::string text(const InterestRate& r) {
@@ -124,6 +134,32 @@ int main() {
                   })}});
         }
     out.addCase("measures", json::object(), measures);
+    json names = json::array();
+    for (const Frequency f : {NoFrequency, Once, Annual, Semiannual, EveryFourthMonth, Quarterly, Bimonthly, Monthly,
+                              EveryFourthWeek, Biweekly, Weekly, Daily, OtherFrequency}) {
+        std::ostringstream name;
+        name << f;
+        names.push_back({{"value", Integer(f)}, {"name", name.str()}});
+    }
+    out.addCase("frequencies", json::object(), names);
+
+    const InterestRate simple(0.05, Actual360(), Simple, Annual);
+    const FlatForward curve(today, 0.03, Actual365Fixed());
+    out.addCase(
+        "refused", json::object(),
+        {{"frequency", message([&] { InterestRate(0.05, Actual360(), Compounded, Once); })},
+         {"factor of a negative time", message([&] { simple.compoundFactor(-0.12345678901); })},
+         {"factor of a null rate", message([&] { InterestRate().compoundFactor(1.0); })},
+         {"factor of a null rate for dates", message([&] { InterestRate().compoundFactor(d1, d2); })},
+         {"factor backwards", message([&] { simple.compoundFactor(d2, d1); })},
+         {"discount backwards", message([&] { simple.discountFactor(d2, d1); })},
+         {"implied by no factor", message([&] { InterestRate::impliedRate(0.0, Actual360(), Simple, Annual, 1.0); })},
+         {"implied by one", message([&] { InterestRate::impliedRate(1.0, Actual360(), Simple, Annual, -0.5); })},
+         {"implied in no time", message([&] { InterestRate::impliedRate(1.1, Actual360(), Simple, Annual, 0.0); })},
+         {"implied backwards", message([&] { InterestRate::impliedRate(1.1, Actual360(), Simple, Annual, d2, d1); })},
+         {"equivalent backwards", message([&] { simple.equivalentRate(Actual360(), Simple, Annual, d2, d1); })},
+         {"forward backwards", message([&] { curve.forwardRate(d2, d1, Actual360(), Simple); })},
+         {"forward backwards in time", message([&] { curve.forwardRate(0.7, 0.1234567, Simple); })}});
     out.write();
     return 0;
 }

@@ -91,7 +91,7 @@ public class SwapResultsDiscountFactorsTest {
 
         final Handle<ZeroInflationTermStructure> ts =
                 new Handle<ZeroInflationTermStructure>(zeroCurve);
-        final UKRPI ukRpi = new UKRPI(Frequency.Monthly, false, false, ts);
+        final UKRPI ukRpi = new UKRPI(ts);
 
         // Seed enough fixings for the swap to price the inflation leg.
         final Date[] fixDates = new Date[] {

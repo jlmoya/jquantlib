@@ -1,35 +1,21 @@
 package org.jquantlib;
 
-/**
- * helper class to temporarily and safely change the settings
- *
- * @author goovy
- */
-public class SavedSettings {
+import org.jquantlib.time.Date;
 
-    // PLEASE REVIEW THIS IMPLEMENTATION
-    //
-    // We cannot rely on finalize() for anything.
-    // Method finalize() is called by GC when GC decides it's time for reclaiming memory occupied by this class.
-    // This behaviour is neither deterministic nor reliable and may even never happen at all.
-    //
+/** Keeps the settings as they are now, to give them back when it is closed. */
+public class SavedSettings implements AutoCloseable {
 
-    //    private Date evaluationDate_;
-    //    private    boolean enforcesTodaysHistoricFixings_;
-    //
-    //      public SavedSettings(){
-    //    	  Date d = Configuration.getSystemConfiguration(null).getGlobalSettings().getEvaluationDate();
-    //    	  this.evaluationDate_ = DateFactory.getFactory().getDate(d.getDayOfMonth(), d.getMonth(), d.getYear());
-    //    	  enforcesTodaysHistoricFixings_ = Configuration.getSystemConfiguration(null).isEnforcesTodaysHistoricFixings();
-    //      }
-    //
-    //      public void destroy(){
-    //    	  Configuration.getSystemConfiguration(null).getGlobalSettings().setEvaluationDate(this.evaluationDate_);
-    //    	  Configuration.getSystemConfiguration(null).setEnforcesTodaysHistoricFixings(this.enforcesTodaysHistoricFixings_);
-    //      }
-    //
-    //      @Override
-    //      public void finalize(){
-    //    	destroy();
-    //      }
+    private final Date evaluationDate_ = new Settings().evaluationDate();
+    private final boolean includeReferenceDateEvents_ = new Settings().includeReferenceDateEvents();
+    private final Boolean includeTodaysCashFlows_ = new Settings().includeTodaysCashFlows();
+    private final boolean enforcesTodaysHistoricFixings_ = new Settings().isEnforcesTodaysHistoricFixings();
+
+    @Override
+    public void close() {
+        final Settings settings = new Settings();
+        settings.setEvaluationDate(evaluationDate_);
+        settings.setIncludeReferenceDateEvents(includeReferenceDateEvents_);
+        settings.setIncludeTodaysCashFlows(includeTodaysCashFlows_);
+        settings.setEnforcesTodaysHistoricFixings(enforcesTodaysHistoricFixings_);
+    }
 }

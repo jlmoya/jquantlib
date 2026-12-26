@@ -42,7 +42,6 @@ import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Observer;
 import org.jquantlib.util.Pair;
@@ -109,7 +108,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
             final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
             final List< Handle< Quote > > jumps, final List< Date > jumpDates, final Interpolator interpolator,
             final IterativeBootstrap bootstrap) {
-        super(referenceDate, new NullCalendar(), dayCounter, jumps, jumpDates);
+        super(referenceDate, new Calendar(), dayCounter, jumps, jumpDates);
         this.flavor = flavor;
         this.interpolator = interpolator;
         this.instruments = new ArrayList<>(instruments);

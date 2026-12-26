@@ -39,9 +39,9 @@ import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -91,15 +91,13 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
 
     public InterpolatedHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter) {
-        this(classI, dates, hazardRates, dayCounter, new NullCalendar(), constructInterpolator(classI));
+        this(classI, dates, hazardRates, dayCounter, new Calendar(), constructInterpolator(classI));
     }
 
     public InterpolatedHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final Calendar calendar, final Interpolator interpolator) {
-        super(dates[0], (calendar != null) ? calendar : new NullCalendar(), dayCounter);
+        super(InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && hazardRates != null && dates.length == hazardRates.length,
-                "dates/data count mismatch");
         this.classI = classI;
         this.interpolator = (interpolator != null) ? interpolator : constructInterpolator(classI);
         this.dates = dates.clone();
@@ -120,7 +118,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
 
     protected InterpolatedHazardRateCurve(final Class< I > classI, final Date referenceDate,
             final DayCounter dayCounter) {
-        super(referenceDate, new NullCalendar(), dayCounter);
+        super(referenceDate, new Calendar(), dayCounter);
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
@@ -162,7 +160,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
         for ( int i = 0; i < dates.length; ++i ) {
             QL.require(data[i] >= 0.0, "negative hazard rate");
         }
-        setupTimes(dates, dates[0], dayCounter());
+        times = InterpolatedCurve.times(dates, dates[0], dayCounter());
         setupInterpolation();
         interpolation.update();
     }
@@ -247,16 +245,6 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
     //
     // protected helpers (for bootstrap descendants)
     //
-
-    protected void setupTimes(final Date[] ds, final Date referenceDate, final DayCounter dc) {
-        this.times = new double[ds.length];
-        this.times[0] = dc.yearFraction(referenceDate, ds[0]);
-        for ( int i = 1; i < ds.length; ++i ) {
-            QL.require(ds[i].gt(ds[i - 1]), "dates not sorted: " + ds[i] + " passed after " + ds[i - 1]);
-            this.times[i] = dc.yearFraction(referenceDate, ds[i]);
-            QL.require(this.times[i] != this.times[i - 1], "two passed dates correspond to the same time");
-        }
-    }
 
     protected void setupInterpolation() {
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));

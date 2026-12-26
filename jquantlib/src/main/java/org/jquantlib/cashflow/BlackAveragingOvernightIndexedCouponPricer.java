@@ -28,8 +28,10 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
@@ -46,7 +48,7 @@ import java.util.List;
  * {@code BlackAveragingOvernightIndexedCouponPricer}.
  * <p>
  * <b>Phase 5e.5b-CFC-b:</b> companion to
- * {@link BlackOvernightIndexedCouponPricer} for the simple-averaging path. Only
+ * {@link BlackCompoundingOvernightIndexedCouponPricer} for the simple-averaging path. Only
  * {@link RateAveraging.Type#Simple Simple} averaging is supported (the C++ class explicitly fails initialization if the
  * underlying coupon has Compound averaging — those should use the compounding pricer instead).
  * <p>
@@ -63,7 +65,7 @@ import java.util.List;
  * <p>
  * The Lyashenko-Mercurio dampening of the volatility (linear weight from
  * 1 at fixing-start to 0 at fixing-end) follows the same recipe as in
- * {@link BlackOvernightIndexedCouponPricer}; see the C++ comment block
+ * {@link BlackCompoundingOvernightIndexedCouponPricer}; see the C++ comment block
  * (overnightindexedcouponpricer.cpp:319-331) for the derivation.
  *
  * @author JQuantLib migration team
@@ -89,7 +91,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
     }
 
     private static double cappedFlooredRate(final double r, final Option.Type optionType, final double k) {
-        return optionType == Option.Type.Call ? Math.min(r, k) : Math.max(r, k);
+        return optionType == Option.Type.Call ? CppMath.min(r, k) : CppMath.max(r, k);
     }
 
     @Override
@@ -97,9 +99,9 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
         super.initialize(coupon);
 
         // Mirror C++ guard: this class is only valid for simple-averaging
-        // coupons. Compound coupons must use BlackOvernightIndexedCouponPricer.
+        // coupons. Compound coupons must use BlackCompoundingOvernightIndexedCouponPricer.
         QL.require(coupon_.averagingMethod() != RateAveraging.Type.Compound,
-                "Averaging method required to be simple for " + "BlackAveragingOvernightIndexedCouponPricer");
+                "Averaging method required to be simple for BlackAveragingOvernightIndexedCouponPricer");
 
         gearing_ = coupon.gearing();
         // swapletRate_ is the gross rate (gearing*F + spread) per the parent.
@@ -156,7 +158,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
                 a = effStrike;
                 b = forwardRate_;
             }
-            return gearing_ * Math.max(a - b, 0.0);
+            return gearing_ * CppMath.max(a - b, 0.0);
         }
         // not yet fixed: Black model
         QL.require(capletVolatility() != null && !capletVolatility().empty(),
@@ -178,7 +180,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
             final Date refDateP1 = vol.referenceDate().add(1);
             final Date sigmaDate = fixingDates.get(0).gt(refDateP1) ? fixingDates.get(0) : refDateP1;
             final double sigma = vol.volatility(sigmaDate, effStrike);
-            double T = Math.max(fixingStartTime, 0.0);
+            double T = CppMath.max(fixingStartTime, 0.0);
             if ( !Closeness.isCloseEnough(fixingEndTime, T) ) {
                 final double diff = fixingEndTime - T;
                 final double span = fixingEndTime - fixingStartTime;
@@ -202,15 +204,15 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
      * Daily cap/floor pricer (the "local" path).
      * <p>
      * Mirrors C++ {@code BlackAveragingOvernightIndexedCouponPricer::optionletRateLocal}. Identical structure to the
-     * compounding variant ({@link BlackOvernightIndexedCouponPricer#optionletRateLocal}) but uses
+     * compounding variant ({@link BlackCompoundingOvernightIndexedCouponPricer#optionletRateLocal}) but uses
      * <em>arithmetic accumulation</em> instead of compounding: the running
      * variable is {@code accumulatedRate += rate * dt} and the average rate over the future portion is added directly
      * rather than via {@code (1 + r*dailyTau)^days}.
      */
     private double optionletRateLocal(final Option.Type optionType, final double effStrike) {
         QL.require(!effectiveVolatilityInput(),
-                "BlackAveragingOvernightIndexedCouponPricer.optionletRateLocal() does not support "
-                        + "effective volatility input.");
+                "BlackAveragingOvernightIndexedCouponPricer::optionletRateLocal() does not support effective "
+                        + "volatility input.");
 
         final double absStrike = coupon_.compoundSpreadDaily() ? effStrike + coupon_.spread() : effStrike;
 
@@ -256,7 +258,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
                     ++i;
                 }
                 // else: fall through and forecast
-            } catch ( final Exception e ) {
+            } catch ( final LibraryException e ) {
                 // fall through and forecast
             }
         }
@@ -333,19 +335,16 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
 
     @Override
     public double swapletPrice() {
-        QL.require(false, "BlackAveragingOvernightIndexedCouponPricer.swapletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackAveragingOvernightIndexedCouponPricer::swapletPrice() not provided");
     }
 
     @Override
     public double capletPrice(final double effectiveCap) {
-        QL.require(false, "BlackAveragingOvernightIndexedCouponPricer.capletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackAveragingOvernightIndexedCouponPricer::capletPrice() not provided");
     }
 
     @Override
     public double floorletPrice(final double effectiveFloor) {
-        QL.require(false, "BlackAveragingOvernightIndexedCouponPricer.floorletPrice() not provided");
-        return Constants.NULL_REAL;
+        throw new LibraryException("BlackAveragingOvernightIndexedCouponPricer::floorletPrice() not provided");
     }
 }

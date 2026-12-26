@@ -112,7 +112,7 @@ public class UltimateForwardTermStructureTest {
             final InterestRate ufr = new InterestRate(
                     0.023, dayCount, Compounding.Compounded, Frequency.Annual);
             ufrRate = new SimpleQuote(
-                    ufr.equivalentRate(1.0, Compounding.Continuous, Frequency.Annual).rate());
+                    ufr.equivalentRate(Compounding.Continuous, Frequency.Annual, 1.0).rate());
             fsp = new Period(20, TimeUnit.Years);
             alpha = 0.1;
 

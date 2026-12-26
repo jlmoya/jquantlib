@@ -98,11 +98,8 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
     /**
      * Construct a multiple-reset coupon with an ex-coupon date.
      *
-     * <p>Mirrors C++ v1.42.1 {@code MultipleResetsCoupon::MultipleResetsCoupon}
-     * full signature (ql/cashflows/multipleresetscoupon.cpp:30-46). The Java {@link FloatingRateCoupon} ctor does not
-     * yet thread {@code exCouponDate} (Phase 5d.5-MR carry-forward); we set the inherited {@link Coupon#exCouponDate_}
-     * field directly to mirror the C++ effect of {@code FloatingRateCoupon(..., false, exCouponDate)} which forwards to
-     * {@code Coupon(..., exCouponDate)}.
+     * <p>Mirrors the full signature of C++ {@code MultipleResetsCoupon::MultipleResetsCoupon}
+     * (ql/cashflows/multipleresetscoupon.cpp:30-46).
      *
      * @param exCouponDate ex-coupon date; pass a default-construed {@link Date} (or {@code null}) for "no ex-coupon
      *                     date"
@@ -113,11 +110,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
             final Date exCouponDate) {
         super(paymentDate, nominal, resetSchedule.dates().get(0), resetSchedule.dates().get(resetSchedule.size() - 1),
                 fixingDays, index, gearing, couponSpread, refPeriodStart, refPeriodEnd, dayCounter,
-                false /* not in arrears */);
-        // Thread exCouponDate onto the inherited Coupon.exCouponDate_ field
-        // (mirrors C++ FloatingRateCoupon → Coupon ctor forwarding which the
-        // Java FloatingRateCoupon ctor does not yet carry — Phase 5d.5-MR).
-        this.exCouponDate_ = (exCouponDate == null) ? new Date() : exCouponDate.clone();
+                false /* not in arrears */, exCouponDate);
         this.rateSpread_ = rateSpread;
         this.valueDates_ = new ArrayList<>(resetSchedule.dates());
 

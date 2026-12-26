@@ -153,7 +153,7 @@ public class MultiplicativePriceSeasonality extends Seasonality {
             }
             case Years:
                 throw new LibraryException(
-                        "seasonality period time unit is not allowed to be: " + factorPeriod.units());
+                        "seasonality period time unit is not allowed to be : " + factorPeriod.units());
             default:
                 throw new LibraryException("Unknown time unit: " + factorPeriod.units());
             }
@@ -215,7 +215,7 @@ public class MultiplicativePriceSeasonality extends Seasonality {
             if ( !(Math.abs(factorAt - factorBase) < eps) ) {
                 throw new LibraryException("seasonality is inconsistent with inflation term structure, factors "
                         + number(factorBase) + " and later factor " + number(factorAt) + ", " + i
-                        + " years later from inflation curve with base date at " + curveBaseDate);
+                        + " years later from inflation curve  with base date at " + curveBaseDate);
             }
         }
         return true;
@@ -242,9 +242,10 @@ public class MultiplicativePriceSeasonality extends Seasonality {
         case Weekly:
         case Daily:
             QL.require(seasonalityFactors_ != null && seasonalityFactors_.length > 0, "no seasonality factors given");
-            QL.require((seasonalityFactors_.length % frequency_.toInteger()) == 0,
-                    "For frequency " + frequency_ + " require multiple of " + frequency_.toInteger() + " factors; "
-                            + seasonalityFactors_.length + " were given.");
+            if ( !(seasonalityFactors_.length % frequency_.toInteger() == 0) ) {
+                throw new LibraryException("For frequency " + frequency_ + " require multiple of "
+                        + frequency_.toInteger() + " factors " + seasonalityFactors_.length + " were given.");
+            }
             break;
         default:
             throw new LibraryException(

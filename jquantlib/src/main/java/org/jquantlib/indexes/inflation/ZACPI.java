@@ -41,12 +41,12 @@ import org.jquantlib.time.TimeUnit;
  */
 public class ZACPI extends ZeroInflationIndex {
 
-    public ZACPI(final boolean interpolated) {
-        this(interpolated, new Handle< ZeroInflationTermStructure >());
+    public ZACPI() {
+        this(new Handle< ZeroInflationTermStructure >());
     }
 
-    public ZACPI(final boolean interpolated, final Handle< ZeroInflationTermStructure > termStructure) {
-        super("CPI", new ZARegion(), false, interpolated, Frequency.Monthly, new Period(1, TimeUnit.Months),
+    public ZACPI(final Handle< ZeroInflationTermStructure > termStructure) {
+        super("CPI", new ZARegion(), false, Frequency.Monthly, new Period(1, TimeUnit.Months),
                 new ZARCurrency(), termStructure);
     }
 }

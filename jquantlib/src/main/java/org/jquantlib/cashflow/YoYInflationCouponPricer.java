@@ -145,9 +145,7 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
 
     @Override
     public double swapletRate() {
-        // Identity adjustment matches C++ default
-        // YoYInflationCouponPricer::adjustedFixing(Null<>): no transformation.
-        return gearing_ * adjustedFixing(Double.NaN) + spread_;
+        return gearing_ * adjustedFixing(Constants.NULL_RATE) + spread_;
     }
 
     @Override
@@ -207,7 +205,7 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
 
         final double stdDev = Math.sqrt(
                 capletVol_.currentLink().totalVariance(fixingDate, effStrike, new Period(0, TimeUnit.Days), false));
-        return optionletPriceImp(optionType, effStrike, adjustedFixing(Double.NaN), stdDev);
+        return optionletPriceImp(optionType, effStrike, adjustedFixing(Constants.NULL_RATE), stdDev);
     }
 
     /**
@@ -219,13 +217,9 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
         throw new LibraryException("you must implement this to get a vol-dependent price");
     }
 
-    /**
-     * Adjusted fixing — returns the index fixing if {@code fixing} is {@code NaN} (Java sentinel for C++
-     * {@code Null<Rate>()}), otherwise returns the supplied value. The base class applies no adjustment; subclasses can
-     * override.
-     */
+    /** The fixing of the index, unless another one is given; the base class does not adjust it. */
     protected double adjustedFixing(final double fixing) {
-        if ( Double.isNaN(fixing) ) {
+        if ( fixing == Constants.NULL_RATE ) {
             return coupon_.indexFixing();
         }
         return fixing;

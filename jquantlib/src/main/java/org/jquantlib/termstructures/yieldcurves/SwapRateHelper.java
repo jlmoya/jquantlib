@@ -371,7 +371,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         QL.require(termStructure != null, "term structure not set");
 
         // we didn't register as observers - force calculation
-        swap.recalculate();
+        swap.deepUpdate();
 
         // weak implementation... to be improved
         /*@Real*/

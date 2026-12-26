@@ -48,7 +48,7 @@ public class DateParser {
         final int month = Integer.parseInt(str.substring(5, 7));
         final int day = Integer.parseInt(str.substring(8, 10));
 
-        final Date date = new Date(day, Month.valueOf(month), year);
+        final Date date = new Date(day, month, year);
         // QL.debug(date.isoDate().toString());
         return date;
     }

@@ -44,13 +44,13 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.lang.reflect.ReflectConstants;
-import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
+import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.Pair;
@@ -120,30 +120,22 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     public InterpolatedDiscountCurve(final Class< I > classI, final Date[] dates, final double[] discounts,
             final DayCounter dc, final Calendar calendar, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        super(dates[0], calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
+        super(InterpolatedCurve.firstOf(dates), calendar == null ? new Calendar() : calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
-
-        QL.require(dates.length != 0, "Dates cannot be empty");
-        QL.require(discounts.length != 0, "Discounts cannot be empty");
-        QL.require(dates.length == discounts.length, "Dates must be the same size as Discounts");
-        QL.require(discounts[0] == 1.0, "Initial discount factor must be 1.0");
-
-        this.dates = dates;
-        this.data = discounts;
-        this.times = new double[dates.length];
-        times[0] = 0.0;
-
-        for ( int i = 1; i < dates.length; ++i ) {
-            QL.require(dates[i].gt(dates[i - 1]), "Dates must be in ascending order");
-            QL.require(data[i] > 0, "Negative discount");
-            times[i] = dc.yearFraction(dates[0], dates[i]);
-            QL.require(!Closeness.isClose(times[i], times[i - 1]),
-                    "two dates correspond to the same time under this curve's day count convention");
-        }
-
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
+
+        QL.require(dates.length >= this.interpolator.requiredPoints(), "not enough input dates given");
+        QL.require(discounts.length == dates.length, "dates/data count mismatch");
+        QL.require(discounts[0] == 1.0,
+                "the first discount must be == 1.0 to flag the corresponding date as reference date");
+        for ( int i = 1; i < discounts.length; ++i ) {
+            QL.require(discounts[i] > 0.0, "negative discount");
+        }
+        this.dates = dates.clone();
+        this.data = discounts.clone();
+        this.times = InterpolatedCurve.times(dates, dates[0], dc);
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
         this.interpolation.update();
     }

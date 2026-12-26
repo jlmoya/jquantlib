@@ -46,14 +46,11 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.math.Constants;
+import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
-
-import static org.jquantlib.util.DataFormatters.number;
 
 /**
  *
@@ -61,6 +58,16 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  */
 public class IborCoupon extends FloatingRateCoupon {
+
+    private final IborIndex iborIndex_;
+    private final Date fixingDate_;
+    // set by the pricer, which knows whether the coupon is at par
+    boolean cachedDataIsInitialized_;
+    Date fixingValueDate_;
+    Date fixingEndDate_;
+    Date fixingMaturityDate_;
+    double spanningTime_;
+    double spanningTimeIndexMaturity_;
 
     public IborCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final IborIndex index) {
@@ -108,8 +115,40 @@ public class IborCoupon extends FloatingRateCoupon {
             final int fixingDays, final IborIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, BusinessDayConvention.Preceding);
+    }
+
+    public IborCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final IborIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
         super(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
-                refPeriodEnd, dayCounter, isInArrears, exCouponDate);
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate, fixingConvention);
+        this.iborIndex_ = index;
+        this.fixingDate_ = super.fixingDate();
+    }
+
+    public IborIndex iborIndex() {
+        return iborIndex_;
+    }
+
+    @Override
+    public Date fixingDate() {
+        return fixingDate_.clone();
+    }
+
+    @Override
+    public void setPricer(final FloatingRateCouponPricer pricer) {
+        cachedDataIsInitialized_ = false;
+        super.setPricer(pricer);
+    }
+
+    private void initializeCachedData() {
+        if ( !(pricer_ instanceof final IborCouponPricer p) ) {
+            throw new LibraryException("IborCoupon: pricer not set or not derived from IborCouponPricer");
+        }
+        p.initializeCachedData(this);
     }
 
     /**
@@ -139,70 +178,48 @@ public class IborCoupon extends FloatingRateCoupon {
 
     @Override
     public double indexFixing() {
-        // Phase 5e.5b-CFC-d-111: short-circuit on stored fixing before
-        // consulting the (possibly null) forecast term structure. Mirrors
-        // C++ ql/cashflows/iborcoupon.cpp:110-128, v1.42.1: when
-        // hasFixed() is true the past fixing is returned without ever
-        // touching the index's term structure.
+        initializeCachedData();
         if ( hasFixed() ) {
-            final double pastFixing = index_.pastFixing(fixingDate());
-            QL.require(pastFixing != org.jquantlib.math.Constants.NULL_REAL,
-                    "Missing " + index_.name() + " fixing for " + fixingDate());
+            final double pastFixing = index_.pastFixing(fixingDate_);
+            QL.require(pastFixing != Constants.NULL_REAL,
+                    "Missing " + index_.name() + " fixing for " + fixingDate_);
             return pastFixing;
         }
-
-        final Handle< YieldTermStructure > termStructure = index_.termStructure();
-        QL.require(termStructure != null && !termStructure.empty(),
-                "null term structure set to this instance of " + index_.name());
-        final Date valueDate = fixingValueDate();
-        final Date endDate = fixingEndDate();
-        return (termStructure.currentLink().discount(valueDate) / termStructure.currentLink().discount(endDate) - 1.0)
-                / spanningTime(valueDate, endDate);
+        return iborIndex_.forecastFixing(fixingValueDate_, fixingEndDate_, spanningTime_);
     }
 
-    /** Start of the deposit period underlying the index fixing. */
+    /** Start of the deposit period underlying the index fixing. It needs an {@link IborCouponPricer}. */
     public Date fixingValueDate() {
-        return index_.fixingCalendar().advance(fixingDate(), index_.fixingDays(), TimeUnit.Days);
+        initializeCachedData();
+        return fixingValueDate_;
     }
 
-    /** End of the deposit period underlying the index fixing. */
+    /** End of the deposit period underlying the index fixing. It needs an {@link IborCouponPricer}. */
     public Date fixingMaturityDate() {
-        return index_.maturityDate(fixingValueDate());
+        initializeCachedData();
+        return fixingMaturityDate_;
     }
 
     /**
      * End of the deposit period underlying the coupon fixing. For par coupons this can differ from
-     * {@link #fixingMaturityDate()}: it is the value date of the fixing that follows the accrual end.
+     * {@link #fixingMaturityDate()}: it is the value date of the fixing that follows the accrual end. It needs an
+     * {@link IborCouponPricer}.
      */
     public Date fixingEndDate() {
-        final boolean indexed = pricer() instanceof final IborCouponPricer p
-                ? p.useIndexedCoupon() : new org.jquantlib.Settings().isUseIndexedCoupon();
-        if ( indexed || isInArrears() ) {
-            return fixingMaturityDate();
-        }
-        final Date nextFixingDate = index_.fixingCalendar().advance(accrualEndDate_, -fixingDays(), TimeUnit.Days);
-        final Date endDate = index_.fixingCalendar().advance(nextFixingDate, index_.fixingDays(), TimeUnit.Days);
-        // the period contains at least one day
-        return Date.max(endDate, fixingValueDate().add(1));
+        initializeCachedData();
+        return fixingEndDate_;
     }
 
-    /** Period underlying the coupon fixing, as a year fraction. */
+    /** Period underlying the coupon fixing, as a year fraction. It needs an {@link IborCouponPricer}. */
     public /*@Time*/ double spanningTime() {
-        return spanningTime(fixingValueDate(), fixingEndDate());
+        initializeCachedData();
+        return spanningTime_;
     }
 
-    /** Period underlying the index fixing, as a year fraction. */
+    /** Period underlying the index fixing, as a year fraction. It needs an {@link IborCouponPricer}. */
     public /*@Time*/ double spanningTimeIndexMaturity() {
-        return index_.dayCounter().yearFraction(fixingValueDate(), fixingMaturityDate());
-    }
-
-    private /*@Time*/ double spanningTime(final Date valueDate, final Date endDate) {
-        final double t = index_.dayCounter().yearFraction(valueDate, endDate);
-        if ( !(t > 0.0) ) {
-            throw new LibraryException("cannot calculate forward rate between " + valueDate + " and " + endDate
-                    + ": non positive time (" + number(t) + ") using " + index_.dayCounter().name() + " daycounter");
-        }
-        return t;
+        initializeCachedData();
+        return spanningTimeIndexMaturity_;
     }
 
     //

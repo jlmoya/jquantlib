@@ -162,7 +162,7 @@ public class InflationCapFlooredCouponTest {
                     207.3, -999.0, -999.0
             };
             // Seed UKRPI fixings on a standalone (no-handle) index per C++
-            final UKRPI rpi = new UKRPI(Frequency.Monthly, false, false);
+            final UKRPI rpi = new UKRPI();
             for (int i = 0; i < rpiSchedule.size() && i < fixData.length; i++) {
                 if (fixData[i] > 0) {
                     rpi.addFixing(rpiSchedule.date(i), fixData[i], true);

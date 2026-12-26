@@ -48,6 +48,7 @@ import org.jquantlib.math.interpolations.factories.Bilinear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
@@ -93,18 +94,32 @@ public class BlackVarianceSurface extends BlackVarianceTermStructure {
     // public constructors
     //
 
+    public BlackVarianceSurface(final Date referenceDate, final Calendar cal, final Date[] dates, final Array strikes,
+            final Matrix blackVolMatrix, final DayCounter dayCounter) {
+        this(referenceDate, cal, dates, strikes, blackVolMatrix, dayCounter,
+                Extrapolation.InterpolatorDefaultExtrapolation, Extrapolation.InterpolatorDefaultExtrapolation);
+    }
+
+    /** Without a calendar. */
     public BlackVarianceSurface(final Date referenceDate, final Date[] dates, final/* @Real */ Array strikes,
             final/* @Volatility */ Matrix blackVolMatrix, final DayCounter dayCounter,
             final Extrapolation lowerExtrapolation, final Extrapolation upperExtrapolation) {
+        this(referenceDate, new Calendar(), dates, strikes, blackVolMatrix, dayCounter, lowerExtrapolation,
+                upperExtrapolation);
+    }
 
-        super(referenceDate);
-        QL.require(dates.length == blackVolMatrix.columns(), "mismatch between date vector and vol matrix columns");
+    public BlackVarianceSurface(final Date referenceDate, final Calendar cal, final Date[] dates, final Array strikes,
+            final Matrix blackVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation,
+            final Extrapolation upperExtrapolation) {
+
+        super(referenceDate, cal);
+        QL.require(dates.length == blackVolMatrix.columns(), "mismatch between date vector and vol matrix colums");
         QL.require(strikes.size() == blackVolMatrix.rows(), "mismatch between money-strike vector and vol matrix rows");
         // Mirror C++: QL_REQUIRE(dates[0] >= referenceDate, "cannot have dates[0] < referenceDate")
         QL.require(dates[0].ge(referenceDate), "cannot have dates[0] < referenceDate");
 
         this.dayCounter = dayCounter;
-        this.maxDate = dates[dates.length - 1];
+        this.maxDate = dates[dates.length - 1].clone();
         this.strikes = strikes.clone();
         this.lowerExtrapolation = lowerExtrapolation;
         this.upperExtrapolation = upperExtrapolation;
