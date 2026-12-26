@@ -79,19 +79,20 @@ public class Libor extends IborIndex {
 
     public Libor(final String familyName, final Period tenor, final int settlementDays, final Currency currency,
             final Calendar financialCenterCalendar, final DayCounter dayCounter, final Handle< YieldTermStructure > h) {
+        final var convention = liborConvention(tenor);
+        QL.require(tenor.units() != TimeUnit.Days,
+                "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
+        QL.require(!currency.eq(new EURCurrency()), "for EUR Libor dedicated EurLibor constructor must be used");
+
         // http://www.bba.org.uk/bba/jsp/polopoly.jsp?d=225&a=1412 :
         // UnitedKingdom::Exchange is the fixing calendar for
         // a) all currencies but EUR
         // b) all indexes but o/n and s/n
         super(familyName, tenor, settlementDays, currency, new UnitedKingdom(UnitedKingdom.Market.Exchange),
-                liborConvention(tenor), liborEOM(tenor), dayCounter, h);
+                convention, liborEOM(tenor), dayCounter, h);
         this.financialCenterCalendar = financialCenterCalendar;
         this.jointCalendar = new JointCalendar(new UnitedKingdom(UnitedKingdom.Market.Exchange),
                 financialCenterCalendar, JointCalendarRule.JoinHolidays);
-        QL.require(this.tenor().units() != TimeUnit.Days,
-                "for daily tenors (" + this.tenor() + ") dedicated DailyTenor constructor must be used");
-
-        QL.require(!currency.eq(new EURCurrency()), "for EUR Libor dedicated EurLibor constructor must be used");
     }
 
     public Libor(final String familyName, final Period tenor, final int settlementDays, final Currency currency,

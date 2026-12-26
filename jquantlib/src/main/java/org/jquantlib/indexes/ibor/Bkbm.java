@@ -46,13 +46,13 @@ import org.jquantlib.time.calendars.NewZealand;
 public class Bkbm extends IborIndex {
 
     public Bkbm(final Period tenor, final Handle< YieldTermStructure > h) {
+        QL.require(tenor.units() != TimeUnit.Days,
+                "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
         super("Bkbm", tenor,
                 0, // settlement days
                 new NZDCurrency(), new NewZealand(),
                 BusinessDayConvention.ModifiedFollowing, true,
                 new Actual365Fixed(), h);
-        QL.require(tenor().units() != TimeUnit.Days,
-                "for daily tenors (" + tenor() + ") dedicated DailyTenor constructor must be used");
     }
 
     public Bkbm(final Period tenor) {

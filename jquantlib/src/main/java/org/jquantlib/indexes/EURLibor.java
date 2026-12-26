@@ -60,12 +60,12 @@ public class EURLibor extends IborIndex {
     }
 
     public EURLibor(final Period tenor, final Handle< YieldTermStructure > h) {
+        QL.require(tenor.units() != TimeUnit.Days,
+                "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
         super("EURLibor", tenor, 2, // settlement days
                 new EURCurrency(),
                 new JointCalendar(new UnitedKingdom(Market.Exchange), new Target(), JointCalendarRule.JoinHolidays),
                 eurliborConvention(tenor), eurliborEOM(tenor), new Actual360(), h);
-        QL.require(tenor().units() != TimeUnit.Days,
-                "for daily tenors (" + tenor() + ") dedicated DailyTenor constructor must be used");
 
         this.target = new Target();
     }

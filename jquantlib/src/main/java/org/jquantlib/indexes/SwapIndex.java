@@ -43,9 +43,11 @@ public class SwapIndex extends InterestRateIndex {
             final BusinessDayConvention fixedLegConvention, final DayCounter fixedLegDayCounter,
             final IborIndex iborIndex) {
         super(familyName, tenor, settlementDays, currency, calendar, fixedLegDayCounter);
-        this.tenor = tenor;
+        // The swap retains the supplied units even when the fixing name uses years
+        // (QuantLib v1.44.1, swapindex.cpp:38-40 and interestrateindex.cpp:35-40).
+        this.tenor = new Period(tenor.length(), tenor.units());
         this.iborIndex = iborIndex;
-        this.fixedLegTenor = fixedLegTenor;
+        this.fixedLegTenor = new Period(fixedLegTenor.length(), fixedLegTenor.units());
         this.fixedLegConvention = fixedLegConvention;
 
         this.exogenousDiscount = false;
@@ -85,7 +87,7 @@ public class SwapIndex extends InterestRateIndex {
     }
 
     public Period fixedLegTenor() /* @ReadOnly */ {
-        return fixedLegTenor;
+        return new Period(fixedLegTenor.length(), fixedLegTenor.units());
     }
 
     public BusinessDayConvention fixedLegConvention() /* @ReadOnly */ {
@@ -116,7 +118,7 @@ public class SwapIndex extends InterestRateIndex {
         if ( !lastFixingDate.eq(fixingDate) ) {
             final MakeVanillaSwap maker = new MakeVanillaSwap(tenor, iborIndex, 0.0)
                     .withEffectiveDate(valueDate(fixingDate)).withFixedLegCalendar(fixingCalendar())
-                    .withFixedLegDayCount(dayCounter).withFixedLegTenor(fixedLegTenor)
+                    .withFixedLegDayCount(dayCounter).withFixedLegTenor(fixedLegTenor())
                     .withFixedLegConvention(fixedLegConvention)
                     .withFixedLegTerminationDateConvention(fixedLegConvention);
             if ( exogenousDiscount ) {
