@@ -152,13 +152,9 @@ public class IborCoupon extends FloatingRateCoupon {
     }
 
     /**
-     * Mirror of C++ {@code IborCoupon::hasFixed() const} (ql/cashflows/iborcoupon.cpp:93-108, v1.42.1).
-     *
-     * <p>Returns {@code true} iff the coupon's fixing date is strictly
-     * before today, OR is equal to today AND either {@link org.jquantlib.Settings#isEnforcesTodaysHistoricFixings()} is
-     * set, OR a historical fixing has already been stored for today.
-     *
-     * <p>Phase 5e.5b-CFC-d-111.
+     * Whether the fixing date is before today, or is today and its fixing is either stored or enforced by
+     * {@link org.jquantlib.Settings#isEnforcesTodaysHistoricFixings()}. C++: {@code IborCoupon::hasFixed}, v1.44.1
+     * {@code ql/cashflows/iborcoupon.cpp:95-110}.
      */
     public boolean hasFixed() {
         final Date today = new org.jquantlib.Settings().evaluationDate();
