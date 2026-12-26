@@ -150,10 +150,7 @@ public class RandomizedLDS {
     /** Returns the next randomized sample value vector. */
     public double[] nextSequence() {
         final double[] sample = ldsg_.nextSequence();
-        // Weight follows C++: x.weight = randomizer_.weight * sample.weight.
-        // The Lds adapter does not expose per-call weight, so we assume 1.0
-        // (matches Sobol, Halton, Lattice in QuantLib).
-        weight_ = randomizerWeight_;
+        weight_ = randomizerWeight_ * ldsg_.lastWeight();
         for ( int i = 0; i < dimension_; i++ ) {
             double v = randomizer_[i] + sample[i];
             if ( v > 1.0 ) {
@@ -194,6 +191,11 @@ public class RandomizedLDS {
      */
     public interface Lds {
         double[] nextSequence();
+
+        /** Weight of the point just returned by {@link #nextSequence()}. */
+        default double lastWeight() {
+            return 1.0;
+        }
 
         int dimension();
     }
