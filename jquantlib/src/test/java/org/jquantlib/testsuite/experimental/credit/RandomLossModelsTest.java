@@ -21,6 +21,9 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +39,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLatentModel;
+import org.jquantlib.experimental.credit.DefaultSimEvent;
 import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.LatentModel.IntegrationType;
@@ -225,6 +229,51 @@ public class RandomLossModelsTest {
         comparison.exact(what + " two events", basket.probAtLeastNEvents(2, d), cpp.getDouble("two_events"));
     }
 
+    private static void checkPaths(final RandomLM<?> model, final int paths, final int events, final int days) {
+        int count = 0;
+        long sum = 0;
+        for (int i = 0; i < paths; ++i) {
+            for (final DefaultSimEvent event : model.getSim(i)) {
+                ++count;
+                sum += event.dayFromRef;
+            }
+        }
+        assertEquals(events, count);
+        assertEquals(days, sum);
+        assertThrows(IndexOutOfBoundsException.class, () -> model.getSim(paths));
+    }
+
+    @Test
+    public void zeroHazardBasketStillInvertsDefaults() {
+        checkZeroHazard(false);
+    }
+
+    @Test
+    public void zeroHazardBasketStillInvertsSpotLosses() {
+        checkZeroHazard(true);
+    }
+
+    private static void checkZeroHazard(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings()) {
+            final Settings settings = new Settings();
+            settings.setEvaluationDate(new Date(19, Month.March, 2014));
+            final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
+            final Basket first = new ResetMarket(1.0).basket(0.03, 0.06);
+            final Basket zero = new ResetMarket(0.0).basket(0.03, 0.06);
+            final RandomLM<?> model = resetModel(spot, 500);
+            first.setLossModel(model);
+            assertEquals(spot ? 24.740625 : 26.52, first.expectedTrancheLoss(horizon), 1.0e-14);
+            zero.setLossModel(model);
+            assertEquals("t < 0", assertThrows(LibraryException.class,
+                    () -> zero.expectedTrancheLoss(horizon)).getMessage());
+            model.update();
+            assertEquals("t < 0", assertThrows(LibraryException.class,
+                    () -> zero.expectedTrancheLoss(horizon)).getMessage());
+            zero.setLossModel(resetModel(spot, 500));
+            assertEquals(0.0, zero.expectedTrancheLoss(horizon), 0.0);
+        }
+    }
+
     @Test
     public void basketResets() {
         try (SavedSettings saved = new SavedSettings()) {
@@ -238,12 +287,16 @@ public class RandomLossModelsTest {
                 final RandomLM<?> model = resetModel(randomRecovery, simulations);
                 first.setLossModel(model);
                 prices(ref, "initial", first);
+                checkPaths(model, 500, 1811, randomRecovery ? 3310832 : 3284315);
                 first.setLossModel(model);
                 prices(ref, "same", first);
+                checkPaths(model, 500, 1811, randomRecovery ? 3310832 : 3284315);
                 second.setLossModel(model);
                 prices(ref, "reset", second);
+                checkPaths(model, 1000, 3622, randomRecovery ? 4138528 : 4105403);
                 model.update();
                 prices(ref, "updated", second);
+                checkPaths(model, 500, 1811, randomRecovery ? 827696 : 821088);
                 prices(ref, "repeat", second);
                 final Basket tranche = changed.basket(0.15, 0.4);
                 tranche.setLossModel(model);
