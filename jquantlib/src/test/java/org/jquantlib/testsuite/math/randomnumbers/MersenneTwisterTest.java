@@ -170,8 +170,9 @@ public class MersenneTwisterTest {
 //    }
 
     @Test
-    public void testMakotoNishimura() {
-        final MersenneTwisterUniformRng mt = new MersenneTwisterUniformRng(new int[] {0x123, 0x234, 0x345, 0x456});
+    public void testValues() {
+        final int[] init = {0x123, 0x234, 0x345, 0x456};
+        final MersenneTwisterUniformRng mt = new MersenneTwisterUniformRng(init);
         final long[] refInt = {
             1067595299l,  955945823l,  477289528l, 4107218783l, 4228976476l, 3344332714l, 3355579695l,  227628506l,
             810200273l, 2591290167l, 2560260675l, 3242736208l,  646746669l, 1479517882l, 4245472273l, 1143372638l,
@@ -427,20 +428,32 @@ public class MersenneTwisterTest {
             0.70694291, 0.85212760, 0.86074305, 0.33163422, 0.85739792, 0.59908488, 0.74566046, 0.72157152
         };
 
-        // Phase 3h Track B align: nextInt32() now returns the unsigned 32-bit
-        // value directly (per C++ v1.42.1 unsigned long). The previous
-        // sign-strip-and-restore workaround was needed to compensate for the
-        // bug; with the bug fixed, expectations are compared as-is.
         for (int i = 0; i < refInt.length; ++i) {
-            final long r = mt.nextInt32();
-            assertEquals(refInt[i], r);
+            assertEquals("integer " + i, refInt[i], mt.nextInt32());
         }
-
         for (int i = 0; i < refDouble.length; ++i) {
-            final long r = mt.nextInt32();
-            assertEquals(refDouble[i], r / 4294967296.0, 1.0e-8);
+            assertEquals("number " + i, refDouble[i], mt.next().value(), 1.0e-8);
         }
 
-    }
+        // no interaction between instances, one after the other
+        final MersenneTwisterUniformRng mt1 = new MersenneTwisterUniformRng(init);
+        final MersenneTwisterUniformRng mt2 = new MersenneTwisterUniformRng(init);
+        for (int i = 0; i < 1000; ++i) {
+            mt1.nextInt32();
+        }
+        for (int i = 0; i < 999; ++i) {
+            mt2.nextInt32();
+        }
+        assertEquals("sequential use", refInt[999], mt2.nextInt32());
 
+        // and in turns
+        final MersenneTwisterUniformRng mt3 = new MersenneTwisterUniformRng(init);
+        final MersenneTwisterUniformRng mt4 = new MersenneTwisterUniformRng(init);
+        for (int i = 0; i < 999; ++i) {
+            mt3.nextInt32();
+            mt4.nextInt32();
+        }
+        assertEquals("parallel use", refInt[999], mt3.nextInt32());
+        assertEquals("parallel use", refInt[999], mt4.nextInt32());
+    }
 }
