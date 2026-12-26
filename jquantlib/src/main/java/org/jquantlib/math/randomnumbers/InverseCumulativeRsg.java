@@ -40,6 +40,7 @@
 
 package org.jquantlib.math.randomnumbers;
 
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.methods.montecarlo.Sample;
 
 /**
@@ -66,21 +67,21 @@ public class InverseCumulativeRsg< USG extends UniformRandomSequenceGenerator, I
      */
     private final double[] storage;
     private Sample< double[] > sequence;
-    private IC ic;
+    private final InverseCumulative ic;
     private double weight;
 
+    /** Java erases IC. Pass an explicit inverse for distributions other than the standard normal. */
     public InverseCumulativeRsg(final USG ursg) {
+        this(ursg, null);
+    }
+
+    public InverseCumulativeRsg(final USG ursg, final IC ic) {
         this.ursg = ursg;
         this.dimension = this.ursg.dimension();
         this.weight = 1.0;
         this.storage = new double[this.dimension];
         this.sequence = new Sample< double[] >(this.storage, this.weight);
-        this.ic = null;
-    }
-
-    public InverseCumulativeRsg(final USG ursg, final IC ic) {
-        this(ursg);
-        this.ic = ic;
+        this.ic = ic == null ? new InverseCumulativeNormal() : ic;
     }
 
     //
