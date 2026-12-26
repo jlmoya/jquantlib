@@ -6,10 +6,12 @@
  */
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -29,12 +31,21 @@ public class ModifiedBesselFunctionReferenceTest {
 
     private static final ReferenceReader REFERENCE = ReferenceReader.load("python/math_modifiedbessel");
 
+    private record WeightedMovement(double i, double k) { }
+
     /**
-     * Where the last bit of a power or a quotient shows: the expansion for large arguments cancels for the order 30, and K is
-     * the difference of two values of I that agree in six digits.
+     * Maximum relative change of the two exponentially weighted functions in QuantLib 1.44.1
+     * (modifiedbessel.cpp:233-264) when either argument component moves one ulp in either direction.
+     * Weighting precedes the subtraction at lines 199-201, so K and weighted K can cancel differently.
+     * At order -7, weighted I is zero at the argument and all four neighbours and must match exactly.
      */
-    private static final Set<String> CANCELLED = Set.of("order 30.0 at (12.0+5.1i)", "order 30.0 at (15.0-3.0i)",
-            "order 30.0 at (-20.0+1.0i)", "order -7.0 at (8.0-5.0i)", "order 0.5 at 7.5", "order -0.5 at 7.5");
+    private static final Map<String, WeightedMovement> CANCELLED = Map.of(
+            "order 30.0 at (12.0+5.1i)", new WeightedMovement(6.145727663865685e-11, 6.9573239888562756e-15),
+            "order 30.0 at (15.0-3.0i)", new WeightedMovement(4.2605135830283011e-10, 6.4033813064464089e-15),
+            "order 30.0 at (-20.0+1.0i)", new WeightedMovement(3.9024528650012351e-9, 3.9024528558973995e-9),
+            "order -7.0 at (8.0-5.0i)", new WeightedMovement(0.0, 3.6456500970781052e-11),
+            "order 0.5 at 7.5", new WeightedMovement(1.9053332096512826e-16, 3.1142839957610735e-10),
+            "order -0.5 at 7.5", new WeightedMovement(3.8106640879198767e-16, 3.1142839957610735e-10));
 
     private final CppComparison comparison = new CppComparison();
 
@@ -134,6 +145,24 @@ public class ModifiedBesselFunctionReferenceTest {
         comparison.verify();
     }
 
+    @Test
+    public void weightedKRejectsAnErrorWithinPlainKMovement() {
+        final ReferenceReader reference = ReferenceReader.load("math/modified_bessel");
+        for (final double nu : new double[] {0.5, -0.5}) {
+            final String at = "order " + nu + " at 7.5";
+            final JSONObject cpp = (JSONObject) reference.getCase("order " + nu).expectedRaw();
+            final JSONArray row = cpp.getJSONArray("real").getJSONArray(9);
+            final JSONArray moved = cpp.getJSONObject("moved").getJSONArray("real").getJSONArray(9);
+            assertEquals(7.5, row.getDouble(0), 0.0);
+            // A relative error of 3.4e-10 falls between the one-ulp movements of weighted K and K.
+            final ModifiedBesselFunctionReferenceTest test = new ModifiedBesselFunctionReferenceTest();
+            test.order(nu, at, row, moved, () -> number(row.get(1)), () -> number(row.get(2)),
+                    () -> number(row.get(3)), () -> number(row.get(4)).mul(1.0 + 3.4e-10));
+            final AssertionError failure = assertThrows(at, AssertionError.class, test.comparison::verify);
+            assertTrue(failure.getMessage().contains("weighted K of " + at));
+        }
+    }
+
     private static Complex number(final Object cpp) {
         if (cpp instanceof JSONArray parts) {
             return new Complex(CppComparison.number(parts.get(0)), CppComparison.number(parts.get(1)));
@@ -142,14 +171,17 @@ public class ModifiedBesselFunctionReferenceTest {
     }
 
     /**
-     * The row holds the argument, I, K, weighted I and weighted K; "moved" is how far I and K of C++ itself move when the
-     * argument changes in the last bit, at most 3.9e-9 for the rows of CANCELLED.
+     * The row holds the argument, I, K, weighted I and weighted K. The fixture measures only plain I and K.
+     * Cap each weighted movement by the corresponding plain one to retain the tighter bound.
      */
     private void order(final double nu, final String at, final JSONArray row, final JSONArray moved,
             final Supplier<Complex> i, final Supplier<Complex> k,
             final Supplier<Complex> weightedI, final Supplier<Complex> weightedK) {
-        check("I", at, row.get(1), moved, 0, i);
-        check("weighted I", at, row.get(3), moved, 0, weightedI);
+        final WeightedMovement weighted = CANCELLED.get(at);
+        final double plainI = moved.getDouble(0);
+        final double plainK = moved.getDouble(1);
+        check("I", at, row.get(1), weighted == null ? 0.0 : plainI, i);
+        check("weighted I", at, row.get(3), weighted == null ? 0.0 : Math.min(plainI, weighted.i()), weightedI);
 
         final double distance = Math.abs(nu - Math.rint(nu));
         final Complex argument = number(row.get(0));
@@ -170,13 +202,13 @@ public class ModifiedBesselFunctionReferenceTest {
                 comparison.same("K and weighted K of " + at, actual, expected);
             }
         } else {
-            check("K", at, row.get(2), moved, 1, k);
-            check("weighted K", at, row.get(4), moved, 1, weightedK);
+            check("K", at, row.get(2), weighted == null ? 0.0 : plainK, k);
+            check("weighted K", at, row.get(4), weighted == null ? 0.0 : Math.min(plainK, weighted.k()), weightedK);
         }
     }
 
-    private void check(final String name, final String at, final Object cpp, final JSONArray moved,
-            final int kind, final Supplier<Complex> function) {
+    private void check(final String name, final String at, final Object cpp, final double movement,
+            final Supplier<Complex> function) {
         final String what = name + " of " + at;
         if (cpp instanceof String message && message.startsWith("error: ")) {
             comparison.same(what, assertThrows(LibraryException.class, function::get).getMessage(), message.substring(7));
@@ -184,7 +216,7 @@ public class ModifiedBesselFunctionReferenceTest {
             final Complex expected = number(cpp);
             final Complex java = function.get();
             if (Double.isFinite(expected.real()) && Double.isFinite(expected.imag())) {
-                final double tolerance = CANCELLED.contains(at) ? Math.max(1.0e-12, moved.getDouble(kind)) : 1.0e-12;
+                final double tolerance = Math.max(1.0e-12, movement);
                 comparison.same(what + " is " + java + ", C++ " + expected + ", within " + tolerance,
                         java.sub(expected).abs() <= tolerance * expected.abs(), true);
             } else {
