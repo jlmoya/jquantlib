@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.jquantlib.Settings;
 import org.jquantlib.experimental.coupons.SwapSpreadIndex;
 import org.jquantlib.indexes.Euribor;
+import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.EuriborSwapIsdaFixA;
 import org.jquantlib.indexes.GbpLiborSwapIsdaFix;
 import org.jquantlib.indexes.IndexManager;
@@ -85,5 +86,21 @@ public class IndexRegistrationTest {
         assertEquals(new Period(6, TimeUnit.Months), euribor.tenor());
         assertEquals(0.01, euribor.pastFixing(friday), 0.0);
         assertTrue(IndexManager.getInstance().notifier(euribor.name()).getObservers().contains(euribor));
+    }
+
+    @Test
+    public void onlyOptionalHistoryErrorsFallBackToForecast() {
+        final Date friday = new Date(3, 1, 2025);
+        settings.setEvaluationDate(friday.clone());
+        final Euribor6M index = new Euribor6M() {
+            @Override public double pastFixing(final Date date) { throw new LibraryException("history error"); }
+            @Override protected double forecastFixing(final Date date) { return 0.07; }
+        };
+        settings.setEnforcesTodaysHistoricFixings(false);
+        assertEquals(0.07, index.fixing(friday), 0.0);
+        assertEquals("history error", assertThrows(LibraryException.class, () -> index.fixing(friday.sub(1))).getMessage());
+        settings.setEnforcesTodaysHistoricFixings(true);
+        assertEquals("history error", assertThrows(LibraryException.class, () -> index.fixing(friday)).getMessage());
+        assertEquals(0.07, index.fixing(friday, true), 0.0);
     }
 }

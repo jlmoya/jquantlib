@@ -156,13 +156,20 @@ public abstract class InterestRateIndex extends Index implements Observer {
             return forecastFixing(fixingDate);
         }
 
-        final double pastFixing = pastFixing(fixingDate);
-        if ( pastFixing != Constants.NULL_REAL ) {
-            return pastFixing;
+        if ( fixingDate.lt(today) || new Settings().isEnforcesTodaysHistoricFixings() ) {
+            final double result = pastFixing(fixingDate);
+            QL.require(result != Constants.NULL_REAL, "Missing " + name() + " fixing for " + fixingDate);
+            return result;
         }
-        // only today's fixing can be missing, unless it is enforced
-        QL.require(fixingDate.equals(today) && !new Settings().isEnforcesTodaysHistoricFixings(),
-                "Missing " + name() + " fixing for " + fixingDate);
+
+        try {
+            final double result = pastFixing(fixingDate);
+            if ( result != Constants.NULL_REAL ) {
+                return result;
+            }
+        } catch ( final LibraryException ignored ) {
+            // Today's history is optional (QuantLib v1.44.1, interestrateindex.cpp:84-95).
+        }
         return forecastFixing(fixingDate);
     }
 
