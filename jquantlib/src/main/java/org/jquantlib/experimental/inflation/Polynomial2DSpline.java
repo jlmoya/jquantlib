@@ -41,12 +41,14 @@
 
 package org.jquantlib.experimental.inflation;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.jquantlib.QL;
 import org.jquantlib.math.interpolations.AbstractInterpolation2D;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.CubicInterpolation.BoundaryCondition;
 import org.jquantlib.math.interpolations.CubicInterpolation.DerivativeApprox;
-import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -118,8 +120,15 @@ public class Polynomial2DSpline extends AbstractInterpolation2D {
      */
     private class Polynomial2DSplineImpl extends AbstractInterpolation2D.Impl {
 
-        /** One parabolic interpolation per x-column; interpolates in y. */
-        private Interpolation[] polynomials_;
+        private final List<Column> polynomials_ = new ArrayList<>();
+
+        // QuantLib v1.44.1 cubicinterpolation.hpp:780-783 reads the interval's
+        // base value through a matrix iterator, but keeps the fitted coefficients.
+        private record Column(int index, Array a, Array b, Array c) {
+            double value(final Matrix z, final int row, final double dy) {
+                return z.get(row, index) + dy * (a.get(row) + dy * (b.get(row) + dy * c.get(row)));
+            }
+        }
 
         public Polynomial2DSplineImpl(final Array vx, final Array vy, final Matrix mz) {
             super(vx, vy, mz);
@@ -132,45 +141,25 @@ public class Polynomial2DSpline extends AbstractInterpolation2D {
             QL.require(mz.rows() == vy.size(),
                     "size mismatch of the interpolation data: mz.rows()=" + mz.rows() + " vy.size()=" + vy.size());
 
-            // One parabolic polynomial per x-column; each interpolates along y.
-            // C++: polynomials_.reserve(zData_.columns())
-            //      polynomials_.push_back(Parabolic(yBegin_, yEnd_, zData_.column_begin(i)))
-            polynomials_ = new Interpolation[mz.cols()];
+            // QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 appends on each
+            // update and checks the accumulated section size only in value().
             for ( int i = 0; i < mz.cols(); ++i ) {
-                // Extract column i: z-values at x[i] for all y points.
-                // mz.rangeCol(i) is a view; materialise to a dense array to
-                // ensure CubicInterpolation's raw-array access works correctly
-                // (same fix as BicubicSplineInterpolation for row views).
-                final Array colView = mz.rangeCol(i);
-                final double[] colData = new double[colView.size()];
-                for ( int k = 0; k < colView.size(); ++k ) {
-                    colData[k] = colView.get(k);
-                }
-                // Parabolic = CubicInterpolation(Parabolic, false, SecondDerivative, ...)
-                // C++ Parabolic constructor: CubicInterpolation(Parabolic, false,
-                //   SecondDerivative, 0.0, SecondDerivative, 0.0) — but the
-                // boundary conditions are irrelevant for local (Parabolic) scheme.
-                // Use NotAKnot for non-Spline da to avoid invalid unused path.
-                // C++ Parabolic class sets: da=Parabolic, monotone=false,
-                //   leftCondition=SecondDerivative/0, rightCondition=SecondDerivative/0
-                polynomials_[i] = new CubicInterpolation(vy, new Array(colData), DerivativeApprox.Parabolic, false,
+                final Array column = new Array(mz.rangeCol(i));
+                final CubicInterpolation fit = new CubicInterpolation(vy, column, DerivativeApprox.Parabolic, false,
                         BoundaryCondition.SecondDerivative, 0.0, BoundaryCondition.SecondDerivative, 0.0);
+                polynomials_.add(new Column(i, fit.aCoefficients(), fit.bCoefficients(), fit.cCoefficients()));
             }
         }
 
         @Override
         public double op(final double x, final double y) {
-            // C++: for each column polynomial, evaluate at y (with extrapolation).
-            // section[i] = z at (x[i], y).
-            final double[] section = new double[polynomials_.length];
-            for ( int i = 0; i < polynomials_.length; ++i ) {
-                section[i] = polynomials_[i].op(y, true);
+            final int row = locateY(y);
+            final double dy = y - vy.get(row);
+            final double[] section = new double[polynomials_.size()];
+            for ( int i = 0; i < section.length; ++i ) {
+                section[i] = polynomials_.get(i).value(mz, row, dy);
             }
-
-            // C++ requires section.size() == xEnd_ - xBegin_
-            QL.require(section.length == vx.size(),
-                    "size mismatch of the interpolation data: section.length=" + section.length + " vx.size()="
-                            + vx.size());
+            QL.require(section.length == vx.size(), "size mismatch of the interpolation data");
 
             // Fit a natural cubic spline over x on the cross-section and evaluate.
             // C++: CubicInterpolation(xBegin_, xEnd_, section.begin(),
