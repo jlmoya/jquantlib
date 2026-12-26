@@ -62,9 +62,9 @@ public class TreeVanillaSwapEngine extends LatticeShortRateModelEngine< Swap.Arg
 
     @Override
     public void calculate() /* @ReadOnly */ {
-        QL.require(model != null, "no model specified");
+        QL.require(!model_.empty(), "no model specified");
 
-        final YieldTermStructure curve = model instanceof final TermStructureConsistentModel consistent
+        final YieldTermStructure curve = model() instanceof final TermStructureConsistentModel consistent
                 ? consistent.termStructure().currentLink()
                 : termStructure_.currentLink();
         final Date referenceDate = curve.referenceDate();
@@ -73,7 +73,7 @@ public class TreeVanillaSwapEngine extends LatticeShortRateModelEngine< Swap.Arg
         final DiscretizedSwap swap =
                 new DiscretizedSwap((VanillaSwap.ArgumentsImpl) arguments_, referenceDate, dayCounter);
         final List< Double > times = swap.mandatoryTimes();
-        final Lattice lattice = lattice_ != null ? lattice_ : model.tree(new TimeGrid(times, timeSteps_));
+        final Lattice lattice = lattice_ != null ? lattice_ : model().tree(new TimeGrid(times, timeSteps_));
 
         swap.initialize(lattice, Collections.max(times));
         swap.rollback(0.0);

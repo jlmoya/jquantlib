@@ -188,7 +188,7 @@ public class FdHestonHullWhiteVanillaEngine
         }
 
         // 2. Mesher
-        final HestonProcess process = model.process();
+        final HestonProcess process = model().process();
         final double maturity = process.time(args.exercise.lastDate());
 
         // 2.1 The variance mesher
@@ -247,8 +247,8 @@ public class FdHestonHullWhiteVanillaEngine
         }
 
         if ( controlVariate ) {
-            final AnalyticHestonEngine analyticEngine = new AnalyticHestonEngine(model, 164);
-            final FdHestonVanillaEngine fdEngine = new FdHestonVanillaEngine(model, tGrid, xGrid, vGrid, dampingSteps,
+            final AnalyticHestonEngine analyticEngine = new AnalyticHestonEngine(model(), 164);
+            final FdHestonVanillaEngine fdEngine = new FdHestonVanillaEngine(model(), tGrid, xGrid, vGrid, dampingSteps,
                     schemeDesc);
             fdEngine.enableMultipleStrikesCaching(strikes);
             final Exercise exercise = new EuropeanExercise(args.exercise.lastDate());

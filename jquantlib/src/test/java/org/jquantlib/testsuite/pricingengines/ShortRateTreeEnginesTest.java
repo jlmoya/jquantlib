@@ -1,0 +1,167 @@
+/*
+ Copyright (C) 2026 JQuantLib migration contributors.
+
+ This source code is release under the BSD License.
+
+ This file is part of JQuantLib, a free-software/open-source library
+ for financial quantitative analysts and developers - http://jquantlib.org/
+
+ JQuantLib is free software: you can redistribute it and/or modify it
+ under the terms of the JQuantLib license.  You should have received a
+ copy of the license along with this program; if not, please email
+ <jquant-devel@lists.sourceforge.net>. The license is also available online at
+ <http://www.jquantlib.org/index.php/LICENSE.TXT>.
+
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE.  See the license for more details.
+
+ JQuantLib is based on QuantLib. http://quantlib.org/
+ When applicable, the original copyright notice follows this notice.
+ */
+package org.jquantlib.testsuite.pricingengines;
+
+import org.jquantlib.Settings;
+import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.daycounters.Thirty360;
+import org.jquantlib.exercise.BermudanExercise;
+import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.exercise.Exercise;
+import org.jquantlib.indexes.Euribor6M;
+import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.instruments.Swaption;
+import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.model.shortrate.ShortRateModel;
+import org.jquantlib.model.shortrate.onefactormodels.BlackKarasinski;
+import org.jquantlib.model.shortrate.onefactormodels.CoxIngersollRoss;
+import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
+import org.jquantlib.pricingengines.swaption.TreeSwaptionEngine;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.RelinkableHandle;
+import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
+import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
+import org.jquantlib.time.TimeGrid;
+import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.Target;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.DoubleSupplier;
+
+/** The tree engines of short-rate models after a change of the model, against C++. */
+public class ShortRateTreeEnginesTest {
+
+    private static final ReferenceReader REFERENCE = ReferenceReader.load("pricingengines/short_rate_tree_engines");
+    private static final Date TODAY = new Date(16, Month.September, 2015);
+    private static final Calendar CALENDAR = new Target();
+
+    private final ReferenceCheck check = new ReferenceCheck();
+    private final DayCounter dc = new Actual365Fixed();
+    private Date savedDate;
+    private RelinkableHandle<YieldTermStructure> curve;
+    private IborIndex euribor;
+    private Date expiry;
+    private Date start;
+    private Schedule semiannual;
+    private TimeGrid grid;
+    private CoxIngersollRoss cir;
+
+    @Before
+    public void setUp() {
+        savedDate = new Settings().evaluationDate().clone();
+        new Settings().setEvaluationDate(TODAY.clone());
+        curve = new RelinkableHandle<>(flat(0.03));
+        euribor = new Euribor6M(curve);
+        expiry = CALENDAR.advance(TODAY, 1, TimeUnit.Years);
+        start = CALENDAR.advance(expiry, 2, TimeUnit.Days);
+        semiannual = schedule(new Period(6, TimeUnit.Months));
+        final List<Double> times = new ArrayList<>(List.of(dc.yearFraction(TODAY, expiry)));
+        for (final Date d : semiannual.dates()) {
+            times.add(dc.yearFraction(TODAY, d));
+        }
+        grid = new TimeGrid(times, 40);
+        cir = new CoxIngersollRoss(0.03, 0.04, 0.3, 0.05);
+    }
+
+    @After
+    public void tearDown() {
+        new Settings().setEvaluationDate(savedDate);
+    }
+
+    private YieldTermStructure flat(final double rate) {
+        return new FlatForward(TODAY.clone(), rate, dc);
+    }
+
+    private Schedule schedule(final Period tenor) {
+        return new Schedule(start, CALENDAR.advance(start, 5, TimeUnit.Years), tenor, CALENDAR,
+                BusinessDayConvention.ModifiedFollowing, BusinessDayConvention.ModifiedFollowing,
+                DateGeneration.Rule.Forward, false);
+    }
+
+    /** A price, or the message of the exception. */
+    private void compare(final String name, final DoubleSupplier calculated) {
+        final Object cpp = REFERENCE.getCase(name).expectedRaw();
+        if (cpp instanceof String) {
+            check.error(name, cpp, calculated::getAsDouble);
+        } else {
+            check.value(name, cpp, calculated);
+        }
+    }
+
+    @Test
+    public void swaptions() {
+        final Schedule annual = schedule(new Period(1, TimeUnit.Years));
+        final VanillaSwap swap = new VanillaSwap(VanillaSwap.Type.Payer, 1.0e6, annual, 0.031,
+                new Thirty360(Thirty360.Convention.BondBasis), semiannual, euribor, 0.0, new Actual360());
+        final Map<String, Exercise> all = new LinkedHashMap<>();
+        all.put("european swaption/", new EuropeanExercise(expiry));
+        all.put("bermudan swaption/",
+                new BermudanExercise(new Date[] {expiry, annual.date(1), annual.date(3)}));
+        all.forEach((name, exercise) -> {
+            final Swaption swaption = new Swaption(swap, exercise);
+            final RelinkableHandle<ShortRateModel> model = new RelinkableHandle<>();
+            swaption.setPricingEngine(new TreeSwaptionEngine(model, 40));
+            compare(name + "empty handle", swaption::NPV);
+            model.linkTo(new HullWhite(curve, 0.05, 0.008));
+            compare(name + "first model", swaption::NPV);
+            final HullWhite second = new HullWhite(curve, 0.1, 0.012);
+            model.linkTo(second);
+            compare(name + "second model", swaption::NPV);
+            second.setParams(new Array(new double[] {0.02, 0.01}));
+            compare(name + "other parameters", swaption::NPV);
+            model.linkTo(new BlackKarasinski(curve, 0.1, 0.2));
+            compare(name + "black-karasinski", swaption::NPV);
+            model.linkTo(cir);
+            compare(name + "cir without a curve", swaption::NPV);
+            swaption.setPricingEngine(new TreeSwaptionEngine(model, 40, curve));
+            compare(name + "cir", swaption::NPV);
+            final HullWhite third = new HullWhite(curve, 0.05, 0.008);
+            swaption.setPricingEngine(new TreeSwaptionEngine(third, grid));
+            compare(name + "grid", swaption::NPV);
+            third.setParams(new Array(new double[] {0.02, 0.01}));
+            compare(name + "grid, other parameters", swaption::NPV);
+        });
+        check.error("no steps", REFERENCE.getCase("swaption/no steps").expectedRaw(),
+                () -> new TreeSwaptionEngine(new Handle<ShortRateModel>(cir), 0));
+        check.error("grid without a model", REFERENCE.getCase("swaption/grid without a model").expectedRaw(),
+                () -> new TreeSwaptionEngine(null, grid));
+        check.assertNoDifference();
+    }
+}

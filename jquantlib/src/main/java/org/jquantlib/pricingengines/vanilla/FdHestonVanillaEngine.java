@@ -262,7 +262,7 @@ public class FdHestonVanillaEngine
         final OneAssetOption.ArgumentsImpl args = (OneAssetOption.ArgumentsImpl) arguments_;
 
         // 1. Mesher
-        final HestonProcess process = model.process();
+        final HestonProcess process = model().process();
         final double maturity = process.time(args.exercise.lastDate());
 
         // 1.1 The variance mesher
@@ -311,7 +311,7 @@ public class FdHestonVanillaEngine
             return;
         }
 
-        final HestonProcess process = model.process();
+        final HestonProcess process = model().process();
         final FdmHestonSolver solver = new FdmHestonSolver(process, getSolverDesc(1.5), schemeDesc, quantoHelper,
                 leverageFct, mixingFactor);
 

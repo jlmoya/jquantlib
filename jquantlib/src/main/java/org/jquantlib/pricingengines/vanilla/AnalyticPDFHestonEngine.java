@@ -73,16 +73,16 @@ public class AnalyticPDFHestonEngine
 
         QL.require(args.exercise.type() == Exercise.Type.European, "not an European option");
 
-        final double t = model.process().time(args.exercise.lastDate());
+        final double t = model().process().time(args.exercise.lastDate());
 
         // 8-sigma grid in expected variance.
-        final double xMax = 8.0 * Math.sqrt(model.process().theta() * t +
-                (model.process().v0() - model.process().theta()) * (1.0 - JQuantMath.exp(
-                        -model.process().kappa() * t)) / model.process().kappa());
+        final double xMax = 8.0 * Math.sqrt(model().process().theta() * t +
+                (model().process().v0() - model().process().theta()) * (1.0 - JQuantMath.exp(
+                        -model().process().kappa() * t)) / model().process().kappa());
 
-        final double x0 = JQuantMath.log(model.process().s0().currentLink().value());
-        final double rD = model.process().riskFreeRate().currentLink().discount(t);
-        final double qD = model.process().dividendYield().currentLink().discount(t);
+        final double x0 = JQuantMath.log(model().process().s0().currentLink().value());
+        final double rD = model().process().riskFreeRate().currentLink().discount(t);
+        final double qD = model().process().dividendYield().currentLink().discount(t);
         final double drift = x0 + JQuantMath.log(rD / qD);
 
         final Payoff payoff = args.payoff;
@@ -101,17 +101,17 @@ public class AnalyticPDFHestonEngine
 
     /** Probability density at log-spot {@code x_t} and time {@code t}. */
     public double Pv(final double x_t, final double t) {
-        return new HestonRNDCalculator(model.process(), integrationEps_, maxIntegrationIterations_).pdf(x_t, t);
+        return new HestonRNDCalculator(model().process(), integrationEps_, maxIntegrationIterations_).pdf(x_t, t);
     }
 
     /** Cumulative distribution {@code Pr(S_T < S)} at time {@code t}. */
     public double cdf(final double s, final double t) {
-        return new HestonRNDCalculator(model.process(), integrationEps_,
+        return new HestonRNDCalculator(model().process(), integrationEps_,
                 maxIntegrationIterations_).cdf(JQuantMath.log(s), t);
     }
 
     private double weightedPayoff(final Payoff payoff, final double x_t, final double t) {
-        final double rD = model.process().riskFreeRate().currentLink().discount(t);
+        final double rD = model().process().riskFreeRate().currentLink().discount(t);
         final double s_t = JQuantMath.exp(x_t);
         final double payoffVal = payoff.get(s_t);
         return (payoffVal != 0.0) ? payoffVal * Pv(x_t, t) * rD : 0.0;

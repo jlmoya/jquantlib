@@ -79,33 +79,33 @@ public class HestonExpansionEngine
 
         final Date exerciseDate = args.exercise.lastDate();
 
-        final double riskFreeDiscount = model.process().riskFreeRate().currentLink().discount(exerciseDate);
-        final double dividendDiscount = model.process().dividendYield().currentLink().discount(exerciseDate);
+        final double riskFreeDiscount = model().process().riskFreeRate().currentLink().discount(exerciseDate);
+        final double dividendDiscount = model().process().dividendYield().currentLink().discount(exerciseDate);
 
-        final double spotPrice = model.process().s0().currentLink().value();
+        final double spotPrice = model().process().s0().currentLink().value();
         QL.require(spotPrice > 0.0, "negative or null underlying given");
 
         final double strikePrice = payoff.strike();
-        final double term = model.process().time(exerciseDate);
+        final double term = model().process().time(exerciseDate);
         final double forward = spotPrice * dividendDiscount / riskFreeDiscount;
 
         final double vol;
         switch ( formula_ ) {
         case Forde: {
-            final FordeHestonExpansion expansion = new FordeHestonExpansion(model.kappa(), model.theta(), model.sigma(),
-                    model.v0(), model.rho(), term);
+            final FordeHestonExpansion expansion = new FordeHestonExpansion(model().kappa(), model().theta(),
+                    model().sigma(), model().v0(), model().rho(), term);
             vol = expansion.impliedVolatility(strikePrice, forward);
             break;
         }
         case LPP2: {
-            final LPP2HestonExpansion expansion = new LPP2HestonExpansion(model.kappa(), model.theta(), model.sigma(),
-                    model.v0(), model.rho(), term);
+            final LPP2HestonExpansion expansion = new LPP2HestonExpansion(model().kappa(), model().theta(),
+                    model().sigma(), model().v0(), model().rho(), term);
             vol = expansion.impliedVolatility(strikePrice, forward);
             break;
         }
         case LPP3: {
-            final LPP3HestonExpansion expansion = new LPP3HestonExpansion(model.kappa(), model.theta(), model.sigma(),
-                    model.v0(), model.rho(), term);
+            final LPP3HestonExpansion expansion = new LPP3HestonExpansion(model().kappa(), model().theta(),
+                    model().sigma(), model().v0(), model().rho(), term);
             vol = expansion.impliedVolatility(strikePrice, forward);
             break;
         }

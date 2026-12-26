@@ -33,31 +33,13 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.model.shortrate.ShortRateModel;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.time.TimeGrid;
 
 /**
- * Engine for a short-rate model specialised on a lattice.
- * <p>
- * Port of C++ v1.42.1
- * {@code ql/pricingengines/latticeshortratemodelengine.hpp}. Derived engines
- * only need to implement {@code calculate()}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ takes both an {@code ext::shared_ptr<ShortRateModel>} and a
- *     {@code Handle<ShortRateModel>}; Java accepts a {@link ShortRateModel}
- *     instance directly. Handles are not used for short-rate models in the
- *     Java port (none of the existing tree engines passes one), so the second
- *     constructor variant is omitted.</li>
- * <li>The C++ class uses templates {@code <Arguments, Results>}; Java uses
- *     bounded generics {@code <A extends Instrument.Arguments,
- *     R extends Instrument.Results>}. Behaviour matches: the base class holds
- *     the model + time grid + step count, rebuilds the lattice from the model
- *     on {@link #update()} when a grid is supplied, and exposes the lattice to
- *     subclasses via the {@link #lattice()} accessor (the C++ field
- *     {@code lattice_} is protected; Java uses an accessor to avoid exposing a
- *     mutable protected reference).</li>
- * </ul>
+ * Engine for a short-rate model specialised on a lattice. Mirrors
+ * {@code ql/pricingengines/latticeshortratemodelengine.hpp}. Derived engines only need to implement
+ * {@code calculate()}.
  *
  * @param <A> instrument arguments type
  * @param <R> instrument results type
@@ -87,12 +69,17 @@ public abstract class LatticeShortRateModelEngine< A extends Instrument.Argument
     //
 
     /**
-     * Build with a positive step count. The grid + lattice are built lazily
-     * by subclasses in {@code calculate()} from the instrument's mandatory
-     * times. Mirrors C++ ctor #1.
+     * With a number of steps: the derived engines build the grid and the lattice in {@code calculate()} from the
+     * mandatory times of the instrument.
      */
     protected LatticeShortRateModelEngine(final ShortRateModel model, final int timeSteps, final A arguments,
             final R results) {
+        this(new Handle< ShortRateModel >(model), timeSteps, arguments, results);
+    }
+
+    /** With a model that can be exchanged. */
+    protected LatticeShortRateModelEngine(final Handle< ShortRateModel > model, final int timeSteps,
+            final A arguments, final R results) {
         super(model, arguments, results);
         QL.require(timeSteps > 0, "timeSteps must be positive, " + timeSteps + " not allowed");
         this.timeSteps_ = timeSteps;
@@ -100,17 +87,13 @@ public abstract class LatticeShortRateModelEngine< A extends Instrument.Argument
         this.lattice_ = null;
     }
 
-    /**
-     * Build with an explicit time grid. The model's tree is built up-front on
-     * this grid. Mirrors C++ ctor #3 (the {@code Handle<ShortRateModel>}
-     * variant is omitted — see class javadoc).
-     */
+    /** With a time grid: the lattice is built on it here, and again whenever the model changes. */
     protected LatticeShortRateModelEngine(final ShortRateModel model, final TimeGrid timeGrid, final A arguments,
             final R results) {
         super(model, arguments, results);
         this.timeGrid_ = timeGrid;
         this.timeSteps_ = 0;
-        this.lattice_ = (model != null) ? model.tree(timeGrid) : null;
+        this.lattice_ = model().tree(timeGrid);
     }
 
     //
@@ -133,8 +116,8 @@ public abstract class LatticeShortRateModelEngine< A extends Instrument.Argument
      */
     @Override
     public void update() {
-        if ( timeGrid_ != null && !timeGrid_.empty() && model != null ) {
-            lattice_ = model.tree(timeGrid_);
+        if ( timeGrid_ != null && !timeGrid_.empty() ) {
+            lattice_ = model().tree(timeGrid_);
         }
         super.update();
     }

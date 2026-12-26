@@ -4336,7 +4336,7 @@ public class ExponentialFittingHestonEngine
         final PlainVanillaPayoff payoff = (PlainVanillaPayoff) args.payoff;
 
         final Date maturityDate = args.exercise.lastDate();
-        final HestonProcess process = model.process();
+        final HestonProcess process = model().process();
 
         final double t = process.time(maturityDate);
         final double rd = process.riskFreeRate().currentLink().discount(maturityDate);
@@ -4348,11 +4348,11 @@ public class ExponentialFittingHestonEngine
         final double freq = JQuantMath.log(spot) - JQuantMath.log(rd / dd) - JQuantMath.log(strike);
         final double fwd = spot * dd / rd;
 
-        final double v0 = model.v0();
-        final double kappa = model.kappa();
-        final double theta = model.theta();
-        final double sigma = model.sigma();
-        final double rho = model.rho();
+        final double v0 = model().v0();
+        final double kappa = model().kappa();
+        final double theta = model().theta();
+        final double sigma = model().sigma();
+        final double rho = model().rho();
 
         final AnalyticHestonEngine.ComplexLogFormula analyticCV = (cv_
                 == AnalyticHestonEngine.ComplexLogFormula.OptimalCV) ? AnalyticHestonEngine.optimalControlVariate(t, v0,
