@@ -46,14 +46,15 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.util.ObservableSettings;
 import org.jquantlib.util.Observer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * What is left of a basket at several evaluation dates, two of them before its inception. C++ refuses those when they
- * are set; here the basket refuses its numbers instead, see {@link Basket#update()}. Expected values:
+ * What is left of a basket at several evaluation dates. A refused update leaves the previous cache intact.
+ * Expected values:
  * {@code migration-harness/cpp/probes/experimental/credit/basket_evaluation_dates_probe.cpp}.
  */
 public class BasketEvaluationDatesTest {
@@ -94,13 +95,20 @@ public class BasketEvaluationDatesTest {
     }
 
     private void compare(final String what, final JSONObject cpp, final Supplier<?> calculated) {
-        if (cpp.has("error")) {
-            check.error(what, cpp.getString("error").substring(REFUSED.length()), calculated::get);
-        } else if (cpp.get(what.substring(what.indexOf('/') + 1)) instanceof final JSONArray list) {
+        if (cpp.get(what.substring(what.indexOf('/') + 1)) instanceof final JSONArray list) {
             check.same(what, numbers(list.toList()), () -> numbers((List<?>) calculated.get()));
         } else {
             check.value(what, cpp.get(what.substring(what.indexOf('/') + 1)),
                     () -> ((Number) calculated.get()).doubleValue());
+        }
+    }
+
+    private void setDateForDirectUpdate(final Date date) {
+        ObservableSettings.instance().disableUpdates(false);
+        try {
+            settings.setEvaluationDate(date);
+        } finally {
+            ObservableSettings.instance().enableUpdates();
         }
     }
 
@@ -109,9 +117,20 @@ public class BasketEvaluationDatesTest {
         settings.setEvaluationDate(new Date(1, Month.July, 2024));
         final Basket basket = basket(true);
         final ReferenceReader reference = ReferenceReader.load("experimental/credit/basket_evaluation_dates");
+        JSONObject cpp = null;
         for (final String name : reference.caseNames()) {
-            settings.setEvaluationDate(new Date(reference.getCase(name).inputs().getLong("date")));
-            final JSONObject cpp = (JSONObject) reference.getCase(name).expectedRaw();
+            final Date date = new Date(reference.getCase(name).inputs().getLong("date"));
+            final JSONObject result = (JSONObject) reference.getCase(name).expectedRaw();
+            if (result.has("error")) {
+                setDateForDirectUpdate(date);
+                final String message = result.getString("error");
+                check.error(name + "/update", message.substring(REFUSED.length()), basket::update);
+                check.error(name + "/claim", message, basket.claim()::notifyObservers);
+                // QuantLib v1.44.1 basket.hpp:70-90 fails before writing the first cached field.
+            } else {
+                settings.setEvaluationDate(date);
+                cpp = result;
+            }
             compare(name + "/live_list", cpp, basket::liveList);
             compare(name + "/names", cpp, basket::remainingNames);
             compare(name + "/notionals", cpp, basket::remainingNotionals);
@@ -126,23 +145,30 @@ public class BasketEvaluationDatesTest {
         check.assertNoDifference();
     }
 
-    private static Basket withBaseCorrelation() {
+    private static BaseCorrelationLossModel baseModel() {
         final Handle<Quote> quote = new Handle<>(new SimpleQuote(0.3));
         final List<List<Handle<Quote>>> quotes = Collections.nCopies(2, Collections.nCopies(2, quote));
         final BilinearBaseCorrelationTermStructure surface = new BilinearBaseCorrelationTermStructure(0,
                 new NullCalendar(), BusinessDayConvention.Unadjusted,
                 List.of(new Period(1, TimeUnit.Years), new Period(5, TimeUnit.Years)), List.of(0.05, 0.4), quotes,
                 new Actual365Fixed());
+        return new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4));
+    }
+
+    private static Basket withBaseCorrelation() {
         final Basket basket = basket(false);
-        basket.setLossModel(new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4)));
+        basket.setLossModel(baseModel());
         return basket;
     }
 
-    /** The model makes two baskets at each calculation; those that they replace have to stop observing. */
+    /** A date roll keeps the sub-baskets. Reassigning the model releases both old sub-baskets. */
     @Test
     public void replacedBasketsDoNotObserve() {
         settings.setEvaluationDate(new Date(1, Month.July, 2024));
-        final Basket basket = withBaseCorrelation();
+        final Basket basket = basket(false);
+        final Basket other = basket(false);
+        final BaseCorrelationLossModel model = baseModel();
+        basket.setLossModel(model);
         final Date horizon = START.add(new Period(3, TimeUnit.Years));
         basket.expectedTrancheLoss(horizon);
         // The date holds weak references. Keep the live baseline reachable so a collection
@@ -154,6 +180,13 @@ public class BasketEvaluationDatesTest {
             assertTrue(previous.contains(basket));
             settings.setEvaluationDate(new Date(2 + i, Month.July, 2024));
             basket.expectedTrancheLoss(horizon);
+            assertEquals(previous, basket.claim().getObservers());
+            other.setLossModel(model);
+            other.expectedTrancheLoss(horizon);
+            assertEquals(List.of(basket), basket.claim().getObservers());
+            basket.setLossModel(model);
+            basket.expectedTrancheLoss(horizon);
+            assertEquals(List.of(other), other.claim().getObservers());
             final List<Observer> current = settings.evaluationDate().getObservers();
             final List<Observer> active = basket.claim().getObservers();
             assertEquals("observers of the evaluation date", initial.size(), current.size());
@@ -171,7 +204,7 @@ public class BasketEvaluationDatesTest {
     }
 
     @Test
-    public void nothingIsReportedBeforeTheInception() {
+    public void updateRefusesBeforeInceptionWithoutLogging() {
         settings.setEvaluationDate(new Date(1, Month.July, 2024));
         final Basket basket = withBaseCorrelation();
         basket.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years)));
@@ -179,13 +212,18 @@ public class BasketEvaluationDatesTest {
         final ByteArrayOutputStream printed = new ByteArrayOutputStream();
         System.setErr(new PrintStream(printed, true));
         try {
-            settings.setEvaluationDate(new Date(10, Month.January, 2024));
+            setDateForDirectUpdate(new Date(10, Month.January, 2024));
+            for (final Observer observer : basket.claim().getObservers()) {
+                check.error("basket update", "Target date lies before basket inception", observer::update);
+            }
         } finally {
             System.setErr(before);
         }
         assertEquals("", printed.toString());
+        check.error("explicit recalculation", "Target date lies before basket inception", basket::recalculate);
         check.error("expected tranche loss", "Target date lies before basket inception",
                 () -> basket.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years))));
+        settings.setEvaluationDate(new Date(1, Month.July, 2024));
         check.assertNoDifference();
     }
 }

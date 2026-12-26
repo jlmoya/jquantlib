@@ -46,15 +46,8 @@ public class Pool {
     private final Map< String, Issuer > data = new HashMap<>();
     private final Map< String, Double > time = new HashMap<>();
     private final List< String > names = new ArrayList<>();
-    /*
-     * LinkedHashMap preserves insertion order so {@code defaultKeys()} aligns
-     * 1:1 with {@code names()} — required by basket / latent-model consumers
-     * that index both with the same {@code iName}. (C++ uses {@code std::map}
-     * which is alphabetical-by-key; in Java a {@code HashMap} would yield
-     * non-deterministic order, so we use {@code LinkedHashMap} for explicit
-     * insertion-order semantics matching the {@code names_} vector.)
-     */
-    private final Map< String, DefaultProbKey > defaultKeys = new LinkedHashMap<>();
+    // QuantLib v1.44.1 pool.hpp:55 and pool.cpp:77-82 iterate keys in name order.
+    private final Map< String, DefaultProbKey > defaultKeys = new TreeMap<>();
 
     public Pool() {
         clear();
@@ -68,7 +61,7 @@ public class Pool {
         data.clear();
         time.clear();
         names.clear();
-        defaultKeys.clear();
+        // QuantLib v1.44.1 pool.cpp:34-38 retains keys until add replaces them by name.
     }
 
     public boolean has(final String name) {

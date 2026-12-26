@@ -334,30 +334,29 @@ public class CreditPoolIssuerTest {
     }
 
     @Test
-    public void poolClearResetsAll() {
+    public void poolClearRetainsDefaultKeys() {
         final Pool pool = new Pool();
         pool.add("X", new Issuer());
         pool.add("Y", new Issuer());
+        final List<DefaultProbKey> keys = pool.defaultKeys();
         pool.clear();
         assertEquals(0, pool.size());
         assertTrue(pool.names().isEmpty());
+        assertFalse(pool.has("X"));
+        assertEquals(keys, pool.defaultKeys());
 
-        assertTrue(pool.defaultKeys().isEmpty());
+        final DefaultProbKey replacement = new NorthAmericaCorpDefaultKey(new America.USDCurrency(), Seniority.SnrFor);
+        pool.add("X", new Issuer(), replacement);
+        assertEquals(1, pool.size());
+        assertSame(replacement, pool.defaultKey("X"));
+        assertEquals(List.of(replacement, keys.get(1)), pool.defaultKeys());
     }
 
-    /**
-     * Regression: {@code defaultKeys()} must align 1:1 with {@code names()} in
-     * insertion order. Prior implementation backed the map with {@code HashMap},
-     * which produced non-deterministic order — basket / latent-model consumers
-     * rely on {@code defaultKeys()[i]} corresponding to {@code names()[i]}.
-     * switched to {@code LinkedHashMap}.
-     */
     @Test
-    public void poolDefaultKeysAlignWithNamesInsertionOrder() {
+    public void poolDefaultKeysFollowSortedNames() {
         final Pool pool = new Pool();
         final Currency usd = new America.USDCurrency();
         final Currency eur = new Europe.EURCurrency();
-        // Insert in reverse-alphabetical order to defeat any alphabetical-sort assumption.
         final NorthAmericaCorpDefaultKey kZ = new NorthAmericaCorpDefaultKey(usd, Seniority.SnrFor);
         final NorthAmericaCorpDefaultKey kM = new NorthAmericaCorpDefaultKey(eur, Seniority.SubLT2);
         final NorthAmericaCorpDefaultKey kA = new NorthAmericaCorpDefaultKey(usd, Seniority.SecDom);
@@ -368,12 +367,16 @@ public class CreditPoolIssuerTest {
         assertEquals("Zeta",  pool.names().get(0));
         assertEquals("Mu",    pool.names().get(1));
         assertEquals("Alpha", pool.names().get(2));
-        // defaultKeys() in the SAME order — not alphabetical.
+        // QuantLib v1.44.1 pool.cpp:77-82 iterates the map independently of names().
         final List<DefaultProbKey> keys = pool.defaultKeys();
         assertEquals(3, keys.size());
-        assertEquals(kZ, keys.get(0));
-        assertEquals(kM, keys.get(1));
-        assertEquals(kA, keys.get(2));
+        assertSame(kA, keys.get(0));
+        assertSame(kM, keys.get(1));
+        assertSame(kZ, keys.get(2));
+
+        pool.clear();
+        assertEquals(0, pool.size());
+        assertEquals(keys, pool.defaultKeys());
     }
 
     @Test

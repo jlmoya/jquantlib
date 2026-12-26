@@ -69,10 +69,10 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
     private final BiFunction< Integer, Long, UniformRandomSequenceGenerator > generator_;
 
     /** Defaults of each path. */
-    private List< List< DefaultSimEvent > > simsBuffer_ = Collections.emptyList();
+    private final ArrayList< List< DefaultSimEvent > > simsBuffer_ = new ArrayList<>();
     /** Probability of each name to default before the horizon. */
     private double[] horizonDefaultPs_;
-    private Basket lastBasket_;
+    private boolean calculated_;
 
     protected RandomLM(final LatentModel< P > latentModel, final int nSims, final double accuracy, final long seed,
             final BiFunction< Integer, Long, UniformRandomSequenceGenerator > generator) {
@@ -108,7 +108,8 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
 
     @Override
     public void update() {
-        simsBuffer_ = Collections.emptyList();
+        simsBuffer_.clear();
+        calculated_ = false;
         if ( basket != null ) {
             basket.notifyObservers();
         }
@@ -117,47 +118,45 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
 
     /** To be called at the end of {@link #resetModel()}: the baskets that share this model have to set it again. */
     protected void basketChanged() {
-        if ( basket != lastBasket_ ) {
-            lastBasket_ = basket;
-            notifyObservers();
-        }
+        calculated_ = false;
+        notifyObservers();
     }
 
-    /**
-     * Simulates unless there are paths. As in C++ only {@link #update()} makes them invalid: a change of the default
-     * curves alone does not, nor does another basket.
-     */
+    // QuantLib v1.44.1 randomdefaultlatentmodel.hpp:108-130,893-906. Reassignment appends
+    // another block. Only update() clears the paths, and statistics read the first nSims_.
     private void calculate() {
-        if ( simsBuffer_.isEmpty() ) {
+        if ( !calculated_ ) {
             initDates();
             performSimulations();
+            calculated_ = true;
         }
     }
 
     private void initDates() {
-        // C++ appends to this vector in each calculation and goes on reading the first values
-        if ( horizonDefaultPs_ != null ) {
-            return;
-        }
+        // Requery the current curves, but keep the first block of cutoffs used for admission.
         final Date maxHorizonDate = new Settings().evaluationDate().add(MAX_HORIZON_DAYS);
         final double[] probabilities = new double[basket.size()];
         for ( int iName = 0; iName < probabilities.length; ++iName ) {
             probabilities[iName] = curve(iName).currentLink().defaultProbability(maxHorizonDate, true);
         }
-        horizonDefaultPs_ = probabilities;
+        if ( horizonDefaultPs_ == null ) {
+            horizonDefaultPs_ = probabilities;
+        }
     }
 
     private void performSimulations() {
         final FactorSampler< P > sampler = new FactorSampler<>(generator_.apply(copula_.numFactors(), seed_), copula_);
-        final List< List< DefaultSimEvent > > paths = new ArrayList<>(nSims_);
+        simsBuffer_.ensureCapacity(simsBuffer_.size() + nSims_);
         for ( int i = 0; i < nSims_; ++i ) {
-            paths.add(nextSample(sampler.nextSequence().value()));
+            nextSample(sampler.nextSequence().value());
         }
-        simsBuffer_ = paths;
     }
 
-    private List< DefaultSimEvent > nextSample(final double[] sample) {
+    private void nextSample(final double[] sample) {
         final List< DefaultSimEvent > events = new ArrayList<>();
+        // QuantLib v1.44.1 randomdefaultlatentmodel.hpp:925 and randomlosslatentmodel.hpp:161
+        // retain even a partially filled path if inversion throws.
+        simsBuffer_.add(events);
         for ( int iName = 0; iName < horizonDefaultPs_.length; ++iName ) {
             final double latentVarSample = latentModel_.latentVarValue(sample, iName);
             final double simDefaultProb = latentModel_.cumulativeY(latentVarSample, iName);
@@ -172,7 +171,6 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
                 events.add(event(sample, iName, day, curve));
             }
         }
-        return events;
     }
 
     private Handle< DefaultProbabilityTermStructure > curve(final int iName) {
@@ -228,7 +226,8 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
             return 1.0;
         }
         double counts = 0.0;
-        for ( final List< DefaultSimEvent > events : simsBuffer_ ) {
+        for ( int iSim = 0; iSim < nSims_; ++iSim ) {
+            final List< DefaultSimEvent > events = simsBuffer_.get(iSim);
             if ( events.stream().filter(event -> days > event.dayFromRef).count() >= n ) {
                 counts++;
             }
@@ -243,7 +242,8 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
         QL.require(n > 0 && n <= basket.size(), "Impossible number of defaults.");
         final int days = daysInFuture(d);
         final double[] hits = new double[basket.size()];
-        for ( final List< DefaultSimEvent > events : simsBuffer_ ) {
+        for ( int iSim = 0; iSim < nSims_; ++iSim ) {
+            final List< DefaultSimEvent > events = simsBuffer_.get(iSim);
             // as in C++ only the first of several defaults on one day counts
             final TreeMap< Integer, Integer > namesDefaulting = new TreeMap<>();
             for ( final DefaultSimEvent event : events ) {
@@ -269,7 +269,8 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
         double expectedDefiDefj = 0.0;
         double expectedDefi = 0.0;
         double expectedDefj = 0.0;
-        for ( final List< DefaultSimEvent > events : simsBuffer_ ) {
+        for ( int iSim = 0; iSim < nSims_; ++iSim ) {
+            final List< DefaultSimEvent > events = simsBuffer_.get(iSim);
             double imatch = 0.0;
             double jmatch = 0.0;
             for ( final DefaultSimEvent event : events ) {

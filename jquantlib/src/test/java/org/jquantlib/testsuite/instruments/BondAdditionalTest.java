@@ -16,6 +16,7 @@ import java.util.List;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CashFlows;
+import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.Actual360;
@@ -56,6 +57,23 @@ import org.junit.Test;
 
 /** Port of the cases of {@code test-suite/bonds.cpp} that are not in {@link BondTest}. */
 public class BondAdditionalTest {
+
+    @Test
+    public void notionalAtFirstOfTwoRedemptionsOnOneDate() {
+        final Date issue = new Date(16, Month.September, 2015);
+        final Date payment = new Date(16, Month.September, 2016);
+        final DayCounter dc = new Actual365Fixed();
+        for (final int offset : new int[] {0, 1}) {
+            final Leg leg = new Leg();
+            leg.add(new FixedRateCoupon(payment.sub(offset), 100, 0.05, dc, issue, payment.sub(1)));
+            leg.add(new FixedRateCoupon(payment, 80, 0.05, dc, payment.sub(1), payment));
+            leg.add(new FixedRateCoupon(payment.add(365), 60, 0.05, dc, payment, payment.add(365)));
+            final Bond bond = new Bond(0, new NullCalendar(), issue, leg);
+            assertEquals(offset == 0 ? 100 : 80, bond.notional(payment.sub(1)), 0.0);
+            assertEquals(offset == 0 ? 80 : 60, bond.notional(payment), 0.0);
+            assertEquals(60, bond.notional(payment.add(1)), 0.0);
+        }
+    }
 
     /**
      * Faithful Java port of {@code testAtmRate} from
