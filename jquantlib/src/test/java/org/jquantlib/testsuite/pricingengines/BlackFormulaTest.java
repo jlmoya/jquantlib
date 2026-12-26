@@ -521,6 +521,30 @@ public class BlackFormulaTest {
         }
     }
 
+    /** C++ blackformula.cpp:521-562: the cumulative normal distribution is exactly 1 from some point on. */
+    @Test
+    public void testDeepInTheMoneyPricesNotBelowIntrinsic() {
+        QL.info("Testing that deep in-the-money Black and Bachelier prices are not below their intrinsic value...");
+        final Option.Type call = Option.Type.Call, put = Option.Type.Put;
+        final OptionCase[] cases = { new OptionCase(call, 50.0, 100.0), new OptionCase(put, 100.0, 50.0),
+                new OptionCase(call, 0.03, 0.05), new OptionCase(put, 0.05, 0.03),
+                new OptionCase(call, 1000.0, 1234.5), new OptionCase(put, 1234.5, 1000.0) };
+        for (final OptionCase c : cases) {
+            final double moneyness = c.sign() * (c.forward - c.strike);
+            for (final double discount : new double[] { 1.0, 0.97 }) {
+                final double intrinsic = discount * Math.max(moneyness, 0.0);
+                // d1 and d2 are above 20
+                final double black = BlackFormula.blackFormula(c.type, c.strike, c.forward, 0.01, discount);
+                assertTrue("Black, " + c + ", discount " + discount + ": below by " + (intrinsic - black),
+                        black >= intrinsic);
+                final double bachelier = BlackFormula.bachelierBlackFormula(c.type, c.strike, c.forward,
+                        moneyness / 20.0, discount);
+                assertTrue("Bachelier, " + c + ", discount " + discount + ": below by " + (intrinsic - bachelier),
+                        bachelier >= intrinsic);
+            }
+        }
+    }
+
     /** C++ blackformula.cpp:565-601. */
     @Test
     public void testImpliedStdDevApproximationRSStaysFinite() {
@@ -537,6 +561,27 @@ public class BlackFormulaTest {
                     assertTrue(type + " " + strike + ", standard deviation " + stdDev + ": " + approx,
                             Double.isFinite(approx) && approx >= 0.0);
                 }
+            }
+        }
+    }
+
+    /** C++ blackformula.cpp:604-640. */
+    @Test
+    public void testImpliedStdDevLiRSAtIntrinsic() {
+        QL.info("Testing Li-RS implied standard deviation at intrinsic...");
+        final Option.Type call = Option.Type.Call;
+        final double forward = 1.0;
+        final double discount = 1.0;
+        for (final double ratio : new double[] { 1.5, 2.0, 5.0, 10.0 }) {
+            final double strike = forward / ratio;
+            for (final double stdDev : new double[] { 1.0e-7, 1.0e-4, 0.01 }) {
+                final double price = BlackFormula.blackFormula(call, strike, forward, stdDev, discount);
+                final double expected = BlackFormula.blackFormulaImpliedStdDev(call, strike, forward, price, discount);
+                if (expected != 0.0) {
+                    continue;
+                }
+                assertEquals("strike " + strike + ", standard deviation " + stdDev + ", price " + price, expected,
+                        BlackFormula.blackFormulaImpliedStdDevLiRS(call, strike, forward, price, discount), 0.0);
             }
         }
     }

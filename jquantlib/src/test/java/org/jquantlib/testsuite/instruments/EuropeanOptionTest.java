@@ -1221,6 +1221,34 @@ public class EuropeanOptionTest {
         assertTrue(message, message.contains(text));
     }
 
+    /** C++ europeanoption.cpp:1243-1297. */
+    @Test
+    public void testFarOutOfTheMoneyBinomialEngines() {
+        QL.info("Testing binomial European engines far out of the money...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.01, 0.03, 0.15, new Actual365Fixed());
+        final Exercise exercise = new EuropeanExercise(today.add(1));
+        final int steps = 801;
+
+        final EuropeanOption option = new EuropeanOption(new PlainVanillaPayoff(Option.Type.Put, 500.0), exercise);
+        option.setPricingEngine(new AnalyticEuropeanEngine(process));
+        final double expected = option.NPV();
+        option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, steps));
+        assertEquals(expected, option.NPV(), 1.0e-6 * expected);
+
+        // the up probability of Joshi is an asymptotic series, which diverges this far from the money
+        option.setPricingEngine(new BinomialVanillaEngine<>(Joshi4.class, process, steps));
+        assertRefused("invalid up probability", option::NPV);
+
+        // on the other side the up probability of Leisen and Reimer rounds to one, and no down step is left
+        final EuropeanOption deepOption =
+                new EuropeanOption(new PlainVanillaPayoff(Option.Type.Call, 20.0), exercise);
+        deepOption.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, steps));
+        assertRefused("invalid up probability", deepOption::NPV);
+    }
+
     /** C++ europeanoption.cpp:1299-1344. */
     @Test
     public void testLargeDriftBinomialEngines() {
