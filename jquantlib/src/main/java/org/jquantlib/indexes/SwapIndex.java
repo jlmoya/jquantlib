@@ -43,7 +43,9 @@ public class SwapIndex extends InterestRateIndex {
             final BusinessDayConvention fixedLegConvention, final DayCounter fixedLegDayCounter,
             final IborIndex iborIndex) {
         super(familyName, tenor, settlementDays, currency, calendar, fixedLegDayCounter);
-        this.tenor = tenor;
+        // The swap retains the supplied units even when the fixing name uses years
+        // (QuantLib v1.44.1, swapindex.cpp:38-40 and interestrateindex.cpp:35-40).
+        this.tenor = new Period(tenor.length(), tenor.units());
         this.iborIndex = iborIndex;
         this.fixedLegTenor = fixedLegTenor;
         this.fixedLegConvention = fixedLegConvention;
