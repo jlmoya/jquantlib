@@ -40,6 +40,7 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.jquantlib.QL;
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
@@ -59,10 +61,12 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.CashDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine.CashDividendModel;
 import org.jquantlib.pricingengines.vanilla.MakeFdBlackScholesVanillaEngine;
@@ -146,6 +150,153 @@ public class DividendOptionTest {
         final VanillaOption option = new VanillaOption(payoff, exercise);
         option.setPricingEngine(engine);
         return option;
+    }
+
+    private static final class DividendMarket implements AutoCloseable {
+        private final SavedSettings saved = new SavedSettings();
+        final Date today = new Date(2, Month.January, 2026);
+        final Date maturity = today.add(365);
+        final BlackScholesMertonProcess process;
+
+        DividendMarket() {
+            new Settings().setEvaluationDate(today);
+            final Market market = new Market(new Actual365Fixed());
+            market.set(100.0, 0.0, 0.0, 0.2);
+            process = market.process;
+        }
+
+        @Override
+        public void close() {
+            saved.close();
+        }
+    }
+
+    // QuantLib v1.44.1 cashdividendeuropeanengine.cpp:81-111.
+    private static void checkEuropeanPair(final PricingEngine engine, final Date maturity,
+            final double strike, final double call, final double put) {
+        final EuropeanExercise exercise = new EuropeanExercise(maturity);
+        assertEquals("call K=" + strike, call,
+                option(new PlainVanillaPayoff(Option.Type.Call, strike), exercise, engine).NPV(),
+                Math.max(1e-14, 1e-12 * Math.abs(call)));
+        assertEquals("put K=" + strike, put,
+                option(new PlainVanillaPayoff(Option.Type.Put, strike), exercise, engine).NPV(),
+                Math.max(1e-14, 1e-12 * Math.abs(put)));
+    }
+
+    @Test
+    public void testZeroStrikeSpotDividends() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final Date middle = market.today.add(180);
+            final DividendSchedule end = dividends(List.of(market.maturity), List.of(90.0));
+            final CashDividendEuropeanEngine spot = new CashDividendEuropeanEngine(market.process, end);
+            checkEuropeanPair(spot, market.maturity, 1.0, 12.93402658847095, 3.9340265884709495);
+            checkEuropeanPair(new CashDividendEuropeanEngine(market.process, end,
+                    CashDividendEuropeanEngine.CashDividendModel.Escrowed), market.maturity, 0.0, 10.0, 0.0);
+            checkEuropeanPair(spot, market.maturity, 0.0, 13.589108116054803, 3.5891081160548062);
+            checkEuropeanPair(new CashDividendEuropeanEngine(market.process,
+                    dividends(List.of(middle), List.of(90.0))),
+                    market.maturity, 0.0, 11.744701896725442, 1.7447018967254415);
+            checkEuropeanPair(new CashDividendEuropeanEngine(market.process,
+                    dividends(List.of(middle, market.maturity), List.of(10.0, 80.0))),
+                    market.maturity, 0.0, 13.240429828240014, 3.2404298282400141);
+        }
+    }
+
+    @Test
+    public void testZeroStrikeDividendAboveSpotAtMaturity() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule end = dividends(List.of(market.maturity), List.of(110.0));
+            final CashDividendEuropeanEngine escrowed = new CashDividendEuropeanEngine(market.process, end,
+                    CashDividendEuropeanEngine.CashDividendModel.Escrowed);
+            for (final Option.Type type : TYPES) {
+                final VanillaOption option = option(new PlainVanillaPayoff(type, 0.0),
+                        new EuropeanExercise(market.maturity), escrowed);
+                assertEquals("negative or null underlying after subtracting dividends",
+                        assertThrows(LibraryException.class, option::NPV).getMessage());
+            }
+            checkEuropeanPair(new CashDividendEuropeanEngine(market.process, end),
+                    market.maturity, 0.0, 4.2920109414098846, 14.292010941409899);
+        }
+    }
+
+    @Test
+    public void testSignedCashDividends() {
+        try (final DividendMarket market = new DividendMarket()) {
+            for (final Date date : List.of(market.today.add(180), market.maturity)) {
+                final DividendSchedule schedule = dividends(List.of(date), List.of(-5.0));
+                checkEuropeanPair(new CashDividendEuropeanEngine(market.process, schedule),
+                        market.maturity, 100.0, 7.9655674554058038, 7.9655674554058038);
+                checkEuropeanPair(new CashDividendEuropeanEngine(market.process, schedule,
+                        CashDividendEuropeanEngine.CashDividendModel.Escrowed),
+                        market.maturity, 100.0, 10.905593471555491, 5.9055934715554912);
+            }
+        }
+    }
+
+    @Test
+    public void testSignedDividendsWithSinglePositiveDividendAtSettlement() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(
+                    List.of(market.today, market.maturity, market.today.sub(1), market.maturity.add(1)),
+                    List.of(3.0, -8.0, 50.0, 50.0));
+            for (final CashDividendEuropeanEngine.CashDividendModel model
+                    : CashDividendEuropeanEngine.CashDividendModel.values()) {
+                checkEuropeanPair(new CashDividendEuropeanEngine(market.process, schedule, model),
+                        market.maturity, 100.0, 10.905593471555491, 5.9055934715554912);
+            }
+        }
+    }
+
+    @Test
+    public void testAnalyticDividendScheduleOwnership() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(List.of(market.today.add(180)), List.of(5.0));
+            final PricingEngine engine = new AnalyticDividendEuropeanEngine(market.process, schedule);
+            schedule.clear();
+            checkEuropeanPair(engine, market.maturity, 100.0, 5.519541063676968, 10.519541063676968);
+        }
+    }
+
+    @Test
+    public void testSpotCashDividendScheduleOwnership() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(List.of(market.today.add(180)), List.of(5.0));
+            final PricingEngine engine = new CashDividendEuropeanEngine(market.process, schedule);
+            schedule.clear();
+            checkEuropeanPair(engine, market.maturity, 100.0, 5.7146248013930752, 10.714624801393075);
+        }
+    }
+
+    @Test
+    public void testEscrowedCashDividendScheduleOwnership() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(List.of(market.today.add(180)), List.of(5.0));
+            final PricingEngine engine = new CashDividendEuropeanEngine(market.process, schedule,
+                    CashDividendEuropeanEngine.CashDividendModel.Escrowed);
+            schedule.clear();
+            checkEuropeanPair(engine, market.maturity, 100.0, 5.519541063676968, 10.519541063676968);
+        }
+    }
+
+    @Test
+    public void testSpotFdDividendScheduleOwnership() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(List.of(market.today.add(180)), List.of(5.0));
+            final PricingEngine engine = new FdBlackScholesVanillaEngine(market.process, schedule);
+            schedule.clear();
+            checkEuropeanPair(engine, market.maturity, 100.0, 5.7198046022920943, 10.720594794325537);
+        }
+    }
+
+    @Test
+    public void testEscrowedFdDividendScheduleOwnership() {
+        try (final DividendMarket market = new DividendMarket()) {
+            final DividendSchedule schedule = dividends(List.of(market.today.add(180)), List.of(5.0));
+            final PricingEngine engine = new FdBlackScholesVanillaEngine(market.process, schedule,
+                    100, 100, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL, CashDividendModel.Escrowed);
+            schedule.clear();
+            checkEuropeanPair(engine, market.maturity, 100.0, 5.522090312186358, 10.523008474582445);
+        }
     }
 
     @Test

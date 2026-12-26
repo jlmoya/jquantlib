@@ -87,7 +87,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
 
     public AnalyticDividendEuropeanEngine(final GeneralizedBlackScholesProcess process,
             final DividendSchedule dividends) {
-        this.dividends = dividends;
+        this.dividends = dividends == null ? null : (DividendSchedule) dividends.clone();
         this.a = (DividendVanillaOption.ArgumentsImpl) arguments_;
         this.r = (DividendVanillaOption.ResultsImpl) results_;
         this.greeks = r.greeks();

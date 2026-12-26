@@ -48,7 +48,6 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.DividendSchedule;
-import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
@@ -110,7 +109,7 @@ public class CashDividendEuropeanEngine extends VanillaOption.EngineImpl {
         this.a = (OneAssetOption.ArgumentsImpl) arguments_;
         this.r = (OneAssetOption.ResultsImpl) results_;
         this.process_ = process;
-        this.dividends_ = dividends;
+        this.dividends_ = (DividendSchedule) dividends.clone();
         this.cashDividendModel_ = cashDividendModel;
         this.process_.addObserver(this);
     }
@@ -145,24 +144,12 @@ public class CashDividendEuropeanEngine extends VanillaOption.EngineImpl {
             }
         });
 
-        // Branch 1 — Escrowed model OR single dividend on the settlement date itself OR strike==0
-        // (degenerate Choi-basket case) defers to AnalyticDividendEuropeanEngine.
-        // For strike==0 a Spot call collapses to the closed-form S0*Dq - sum(div_i*Dr_i/Dq_i)*Dq,
-        // which AnalyticDividendEuropeanEngine reproduces exactly via its spot-adjustment formula.
+        // Spot folds a maturity dividend into the strike even when the strike is zero.
         if ( cashDividendModel_ == CashDividendModel.Escrowed
-                || (dividends.size() == 1 && dividends.get(dividends.size() - 1).date().eq(settlementDate))
-                || strike == 0.0 ) {
-            // Build a DividendVanillaOption mirroring the **filtered** dividends list (C++ passes
-            // dividends_ unfiltered but its AnalyticDividendEuropeanEngine ignores out-of-range entries;
-            // the Java DividendVanillaOption.ArgumentsImpl.validate() rejects them, so we filter here).
-            final List< Date > dDates = new ArrayList<>();
-            final List< Double > dAmounts = new ArrayList<>();
-            for ( final Dividend d : dividends ) {
-                dDates.add(d.date());
-                dAmounts.add(d.amount());
-            }
-            final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dDates, dAmounts);
-            option.setPricingEngine(new AnalyticDividendEuropeanEngine(process_));
+                || (dividends.size() == 1 && dividends.get(0).date().eq(settlementDate)) ) {
+            // The analytic engine applies its own date filter and includes signed amounts.
+            final VanillaOption option = new VanillaOption(payoff, exercise);
+            option.setPricingEngine(new AnalyticDividendEuropeanEngine(process_, dividends_));
             r.value = option.NPV();
             return;
         }

@@ -132,7 +132,7 @@ public class BlackCalculator {
         }
 
         if ( stdDev >= Constants.QL_EPSILON ) {
-            if ( strike == 0.0 ) {
+            if ( Closeness.isClose(strike, 0.0) ) {
                 D1 = Constants.QL_MAX_REAL;
                 D2 = Constants.QL_MAX_REAL;
                 n_d1 = 0.0;

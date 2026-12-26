@@ -30,6 +30,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
+import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -47,6 +48,20 @@ public class BlackCalculatorTest {
 
     public BlackCalculatorTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
+    }
+
+    @Test
+    public void testCashDigitalAtTinyStrikes() {
+        // QuantLib v1.44.1 comparison.hpp:69-72 uses a strict bound at zero.
+        final double boundary = 8.6971914800616552e-29;
+        for (final double strike : new double[] { 1e-30, Math.nextDown(boundary), boundary, 1e-28, 100.0 }) {
+            final BlackCalculator call = new BlackCalculator(
+                    new CashOrNothingPayoff(Option.Type.Call, strike, 1.0), strike, 0.2);
+            final BlackCalculator put = new BlackCalculator(
+                    new CashOrNothingPayoff(Option.Type.Put, strike, 1.0), strike, 0.2);
+            assertEquals("call K=" + strike, strike < boundary ? 1.0 : 0.46017216272297101, call.value(), 1e-14);
+            assertEquals("put K=" + strike, strike < boundary ? 0.0 : 0.53982783727702899, put.value(), 1e-14);
+        }
     }
 
     /**

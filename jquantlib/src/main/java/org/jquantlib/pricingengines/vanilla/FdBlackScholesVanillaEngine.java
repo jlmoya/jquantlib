@@ -215,7 +215,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         QL.require(process != null, "null GBS process");
 
         this.process = process;
-        this.dividends = (dividends != null) ? dividends : new DividendSchedule();
+        this.dividends = dividends == null ? new DividendSchedule() : (DividendSchedule) dividends.clone();
         this.tGrid = tGrid;
         this.xGrid = xGrid;
         this.dampingSteps = dampingSteps;
