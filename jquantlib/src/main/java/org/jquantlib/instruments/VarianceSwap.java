@@ -70,8 +70,8 @@ public class VarianceSwap extends Instrument {
         this.position_ = position;
         this.strike_ = strike;
         this.notional_ = notional;
-        this.startDate_ = startDate;
-        this.maturityDate_ = maturityDate;
+        this.startDate_ = startDate.clone();
+        this.maturityDate_ = maturityDate.clone();
     }
 
     //
@@ -96,11 +96,11 @@ public class VarianceSwap extends Instrument {
     }
 
     public Date startDate() {
-        return startDate_;
+        return startDate_.clone();
     }
 
     public Date maturityDate() {
-        return maturityDate_;
+        return maturityDate_.clone();
     }
 
     public double notional() {

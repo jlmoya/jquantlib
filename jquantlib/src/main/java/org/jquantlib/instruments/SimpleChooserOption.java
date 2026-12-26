@@ -50,7 +50,7 @@ public class SimpleChooserOption extends OneAssetOption {
 
     public SimpleChooserOption(final Date choosingDate, final double strike, final Exercise exercise) {
         super(new PlainVanillaPayoff(Option.Type.Call, strike), exercise);
-        this.choosingDate = choosingDate;
+        this.choosingDate = choosingDate.clone();
     }
 
     @Override

@@ -55,7 +55,7 @@ public class ComplexChooserOption extends OneAssetOption {
     public ComplexChooserOption(final Date choosingDate, final double strikeCall, final double strikePut,
             final Exercise exerciseCall, final Exercise exercisePut) {
         super(new PlainVanillaPayoff(Option.Type.Call, strikeCall), exerciseCall);
-        this.choosingDate = choosingDate;
+        this.choosingDate = choosingDate.clone();
         this.strikeCall = strikeCall;
         this.strikePut = strikePut;
         this.exerciseCall = exerciseCall;

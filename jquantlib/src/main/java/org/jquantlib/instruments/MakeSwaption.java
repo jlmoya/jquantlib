@@ -97,7 +97,7 @@ public class MakeSwaption {
         this.delivery_ = Settlement.Type.Physical;
         this.settlementMethod_ = Settlement.Method.PhysicalOTC;
         this.optionConvention_ = BusinessDayConvention.ModifiedFollowing;
-        this.fixingDate_ = fixingDate;
+        this.fixingDate_ = fixingDate.clone();
         this.strike_ = strike;
         this.underlyingType_ = VanillaSwap.Type.Payer;
         this.nominal_ = 1.0;
@@ -128,7 +128,7 @@ public class MakeSwaption {
     }
 
     public MakeSwaption withExerciseDate(final Date d) {
-        this.exerciseDate_ = d;
+        this.exerciseDate_ = d.clone();
         return this;
     }
 

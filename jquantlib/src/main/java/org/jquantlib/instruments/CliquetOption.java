@@ -64,6 +64,7 @@ public class CliquetOption extends OneAssetOption {
             final List< Date > resetDates) {
         super(payoff, maturity);
         this.resetDates = new ArrayList<>(resetDates);
+        this.resetDates.replaceAll(Date::clone);
     }
 
     @Override

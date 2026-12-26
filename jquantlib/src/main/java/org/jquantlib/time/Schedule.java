@@ -112,6 +112,27 @@ public class Schedule {
                         + (dates.size() - 1) + ")");
     }
 
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention) {
+        this(dates, calendar, convention, terminationDateConvention, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor, final DateGeneration.Rule rule) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, rule, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor, final DateGeneration.Rule rule,
+            final Boolean endOfMonth) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, rule, endOfMonth, List.of());
+    }
+
     public Schedule(final Date effectiveDate, final Date terminationDate, final Period tenor, final Calendar calendar,
             final BusinessDayConvention convention, final BusinessDayConvention terminationDateConvention,
             final DateGeneration.Rule rule, final boolean endOfMonth) {
@@ -136,8 +157,8 @@ public class Schedule {
         // a stub date at the end of the schedule is no stub
         final Date firstDate = first == null || first.equals(effective) ? new Date() : first;
         final Date nextToLastDate = nextToLast == null || nextToLast.equals(terminationDate) ? new Date() : nextToLast;
-        this.firstDate_ = firstDate;
-        this.nextToLastDate_ = nextToLastDate;
+        this.firstDate_ = firstDate.clone();
+        this.nextToLastDate_ = nextToLastDate.clone();
 
         // sanity checks
         QL.require(terminationDate != null && !terminationDate.isNull(), "null termination date");
@@ -507,6 +528,13 @@ public class Schedule {
         QL.ensure(dates_.size() > 1, "degenerate single date (" + dates_.get(0) + ") schedule");
     }
 
+    public Schedule(final Date effective, final Date terminationDate, final Period tenor, final Calendar calendar,
+            final BusinessDayConvention convention, final BusinessDayConvention terminationDateConvention,
+            final DateGeneration.Rule rule, final boolean useEndOfMonth, final Date first) {
+        this(effective, terminationDate, tenor, calendar, convention, terminationDateConvention, rule, useEndOfMonth,
+                first, new Date());
+    }
+
     /**
      * Whether the end-of-month convention means something for a tenor: only for whole months and years.
      */
@@ -605,7 +633,7 @@ public class Schedule {
             }
             // add truncationDate if missing
             if ( !truncationDate.equals(result.dates_.get(result.dates_.size() - 1)) ) {
-                result.dates_.add(truncationDate);
+                result.dates_.add(truncationDate.clone());
                 result.isRegular_.add(Boolean.FALSE);
                 result.terminationDateConvention_ = BusinessDayConvention.Unadjusted;
             } else {
@@ -649,7 +677,7 @@ public class Schedule {
             }
             // add truncationDate if missing
             if ( !truncationDate.equals(result.dates_.get(0)) ) {
-                result.dates_.add(0, truncationDate);
+                result.dates_.add(0, truncationDate.clone());
                 result.isRegular_.add(0, Boolean.FALSE);
                 result.terminationDateConvention_ = BusinessDayConvention.Unadjusted;
             } else {
@@ -673,11 +701,11 @@ public class Schedule {
     }
 
     public final Date at(final int i) /* @ReadOnly */ {
-        return dates_.get(i);
+        return dates_.get(i).clone();
     }
 
     public final Date date(final int i) /* @ReadOnly */ {
-        return dates_.get(i);
+        return dates_.get(i).clone();
     }
 
     public Date previousDate(final Date refDate) /* @ReadOnly */ {
@@ -729,22 +757,22 @@ public class Schedule {
 
     public final Date front() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "no front date for empty schedule");
-        return dates_.get(0);
+        return dates_.get(0).clone();
     }
 
     public final Date back() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "no back date for empty schedule");
-        return dates_.get(dates_.size() - 1);
+        return dates_.get(dates_.size() - 1).clone();
     }
 
     public final Date startDate() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "empty Schedule: no start date");
-        return dates_.get(0);
+        return dates_.get(0).clone();
     }
 
     public final Date endDate() /* @ReadOnly */ {
         QL.require(!dates_.isEmpty(), "empty Schedule: no end date");
-        return dates_.get(dates_.size() - 1);
+        return dates_.get(dates_.size() - 1).clone();
     }
 
     public boolean hasTenor() /* @ReadOnly */ {

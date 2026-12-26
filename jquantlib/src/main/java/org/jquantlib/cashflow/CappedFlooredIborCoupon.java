@@ -63,6 +63,12 @@ public class CappedFlooredIborCoupon extends CappedFlooredCoupon {
                 new Date());
     }
 
+    public CappedFlooredIborCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final IborIndex index, final double gearing, final double spread,
+            final double cap) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, Constants.NULL_REAL);
+    }
+
     public CappedFlooredIborCoupon(final Date paymentDate, final /*@Real*/double nominal, final Date startDate,
             final Date endDate, final /*@Natural*/int fixingDays, final IborIndex index, final double gearing,
             final double spread, final double cap, final double floor, final Date refPeriodStart,

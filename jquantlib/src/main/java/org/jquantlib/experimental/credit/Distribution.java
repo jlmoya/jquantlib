@@ -29,8 +29,8 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -43,9 +43,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Stores per-bucket density / cumulative / excess / cumulative-excess
  * values along with bucket coordinates {@code x_} and widths {@code dx_}. Mostly used by basket-loss-distribution
  * machinery (recursive / binomial / saddle-point loss models).
- *
- * <p>Phase 4m foundation. Templated {@code expectedValue<F>(F&)} is not
- * yet ported (none of the ported callers use it); add when needed.
  */
 public class Distribution {
 
@@ -100,25 +97,24 @@ public class Distribution {
             cumulativeExcessProbability.add(0.0);
             average.add(0.0);
         }
-        // Use single-multiplication x[i] = xmin + i*dx0 (not accumulated +=)
-        // so dx[i] stays bit-equal across buckets — required by the
-        // constant-bucket-size invariant in convolve()/transform()/etc.
-        // Accumulated addition drifts by O(eps*n) and breaks `dx.get(i).equals(dx.get(i-1))`.
-        final double dx0 = (xmax - xmin) / nBuckets;
+        final double width = (xmax - xmin) / nBuckets;
         for ( int i = 0; i < nBuckets; i++ ) {
-            dx.set(i, dx0);
-            x.set(i, xmin + i * dx0);
+            dx.set(i, width);
+            x.set(i, i == 0 ? xmin : x.get(i - 1) + dx.get(i - 1));
         }
+        // the last bucket ends exactly at the end of the domain, or locate could refuse it
+        dx.set(nBuckets - 1, xmax - x.get(nBuckets - 1));
     }
 
     /** Convolve d1 and d2 (mirrors C++ {@code ManipulateDistribution::convolve}). */
     public static Distribution convolve(final Distribution d1, final Distribution d2) {
-        QL.require(d1.dx.get(0).equals(d2.dx.get(0)), "bucket sizes differ in d1 and d2");
+        // force equal constant bucket sizes
+        QL.require(d1.dx(0) == d2.dx(0), "bucket sizes differ in d1 and d2");
         for ( int i = 1; i < d1.size(); i++ ) {
-            QL.require(d1.dx.get(i).equals(d1.dx.get(i - 1)), "bucket size varies in d1");
+            QL.require(d1.dx(i) == d1.dx(i - 1), "bucket size varies in d1");
         }
         for ( int i = 1; i < d2.size(); i++ ) {
-            QL.require(d2.dx.get(i).equals(d2.dx.get(i - 1)), "bucket size varies in d2");
+            QL.require(d2.dx(i) == d2.dx(i - 1), "bucket size varies in d2");
         }
         QL.require(d1.xmin == 0.0 && d2.xmin == 0.0, "distributions offset larger than 0");
 
@@ -144,41 +140,14 @@ public class Distribution {
         return dist;
     }
 
-    /** Test-only: reset count for a given bucket. Mirrors no public API in C++; keep package-private if needed. */
-    @SuppressWarnings( "unused" )
-    private static List< Double > tail(final List< Double > in) {
-        return new ArrayList<>(in.subList(1, in.size()));
-    }
-
-    @SuppressWarnings( "unused" )
-    private static double[] toArray(final List< Double > in) {
-        final double[] out = new double[in.size()];
-        for ( int i = 0; i < in.size(); i++ ) {
-            out[i] = in.get(i);
-        }
-        return out;
-    }
-
-    @SuppressWarnings( "unused" )
-    private static List< Double > fromArray(final double[] in) {
-        return new ArrayList<>(Arrays.asList(boxArray(in)));
-    }
-
-    @SuppressWarnings( "unused" )
-    private static Double[] boxArray(final double[] in) {
-        final Double[] out = new Double[in.length];
-        for ( int i = 0; i < in.length; i++ ) {
-            out[i] = in[i];
-        }
-        return out;
-    }
-
     /** Lookup index of grid point to the left of {@code v}. */
     public int locate(final double v) {
-        QL.require(
-                (v >= x.get(0) || Closeness.isClose(v, x.get(0))) && (v <= x.get(x.size() - 1) + dx.get(dx.size() - 1)
-                        || Closeness.isClose(v, x.get(x.size() - 1) + dx.get(dx.size() - 1))),
-                "coordinate out of range");
+        final double first = x.get(0);
+        final double last = x.get(x.size() - 1) + dx.get(dx.size() - 1);
+        if ( !((v >= first || Closeness.isClose(v, first)) && (v <= last || Closeness.isClose(v, last))) ) {
+            throw new LibraryException("coordinate " + number(v) + " out of range [" + number(first) + "; "
+                    + number(last) + "]");
+        }
         for ( int i = 0; i < x.size(); i++ ) {
             if ( x.get(i) > v ) {
                 return i - 1;
@@ -270,7 +239,7 @@ public class Distribution {
                         i - 1)) / dx.get(i);
             }
         }
-        throw new org.jquantlib.lang.exceptions.LibraryException(
+        throw new LibraryException(
                 "x = " + number(v) + " beyond distribution cutoff " + number(x.get(size - 1) + dx.get(size - 1)));
     }
 
@@ -297,6 +266,17 @@ public class Distribution {
         for ( int i = 0; i < size; i++ ) {
             final double xi = x.get(i) + dx.get(i) / 2;
             expected += xi * dx.get(i) * density.get(i);
+        }
+        return expected;
+    }
+
+    /** The expected value of a function of the loss, which is taken at the middle of each bucket. */
+    public double expectedValue(final DoubleUnaryOperator f) {
+        normalize();
+        double expected = 0;
+        for ( int i = 0; i < size; i++ ) {
+            final double xi = x.get(i) + dx.get(i) / 2;
+            expected += f.applyAsDouble(xi) * dx.get(i) * density.get(i);
         }
         return expected;
     }

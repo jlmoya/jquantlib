@@ -41,17 +41,8 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>
  * The embedded (European) option follows the Black "European bond option" treatment in Hull, Fourth Edition, Chapter
  * 20.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>Uses {@link CashFlows#irr} (instance method) and {@link CashFlows#duration}
- *     (instance method) since {@link CashFlows} does not expose static
- *     {@code yield()} / {@code duration()} variants taking
- *     {@code includeSettlementDateFlows + npvDate} like the C++ static methods.
- *     Behaviorally equivalent for the Black engine's needs.
- * <li>Mirrors C++'s implicit instantiation of a {@link CallableBondConstantVolatility}
- *     wrapping the supplied {@link Quote} when the simpler ctor is used.
- * </ul>
+ * <p>
+ * The constructor with a quote wraps it in a {@link CallableBondConstantVolatility}, as in C++.
  */
 public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
 
@@ -112,15 +103,8 @@ public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
         final Leg fixedLeg = args.cashflows;
         final YieldTermStructure ts = discountCurve_.currentLink();
 
-        // Phase 5e.5b-CFC-d-271 fix: C++ engine uses the 4-arg CashFlows::npv
-        // overload where `npvDate` defaults to `settlementDate`, producing the
-        // PRESENT value AT the settlement (i.e. divided by ts.discount(settle)).
-        // The Java static `CashFlows.npv(..., settle, null)` returns the
-        // un-rescaled total instead (PV at the curve's reference date), which
-        // is wrong whenever settle != referenceDate. Explicitly pass the
-        // settlement as the npvDate so the division is performed.
-        final double value = CashFlows.npv(fixedLeg, ts, false, settle, settle);
-        final double npv = CashFlows.npv(fixedLeg, ts, false, ts.referenceDate(), ts.referenceDate());
+        final double value = CashFlows.npv(fixedLeg, ts, false, settle);
+        final double npv = CashFlows.npv(fixedLeg, ts, false, ts.referenceDate());
 
         final double fwdCashPrice = (value - spotIncome()) / ts.discount(exerciseDate);
         final double cashStrike = args.callabilityPrices.get(0) * args.faceAmount / 100.0;
@@ -194,7 +178,7 @@ public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
         // as the npvDate so the result is the forward PV AT exerciseDate
         // (i.e. divided by ts.discount(exerciseDate)), not the raw sum of
         // discounted future cashflows.
-        final double fwdNpv = CashFlows.npv(fixedLeg, ts, false, exerciseDate, exerciseDate);
+        final double fwdNpv = CashFlows.npv(fixedLeg, ts, false, exerciseDate);
 
         DayCounter dayCounter = args.paymentDayCounter;
         Frequency frequency = args.frequency;

@@ -90,6 +90,14 @@ public class CPICoupon extends InflationCoupon {
                 observationInterpolation, dayCounter, fixedRate, refPeriodStart, refPeriodEnd, exCouponDate);
     }
 
+    public CPICoupon(final double baseCPI, final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final ZeroInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate,
+            final Date refPeriodStart, final Date refPeriodEnd) {
+        this(baseCPI, paymentDate, nominal, startDate, endDate, index, observationLag, observationInterpolation,
+                dayCounter, fixedRate, refPeriodStart, refPeriodEnd, new Date());
+    }
+
     /**
      * Constructor taking a base date; the coupon will use it to retrieve the base CPI to be used in the calculations.
      */
@@ -99,6 +107,21 @@ public class CPICoupon extends InflationCoupon {
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
         this(Constants.NULL_REAL, baseDate, paymentDate, nominal, startDate, endDate, index, observationLag,
                 observationInterpolation, dayCounter, fixedRate, refPeriodStart, refPeriodEnd, exCouponDate);
+    }
+
+    public CPICoupon(final Date baseDate, final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final ZeroInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate) {
+        this(baseDate, paymentDate, nominal, startDate, endDate, index, observationLag, observationInterpolation,
+                dayCounter, fixedRate, new Date(), new Date());
+    }
+
+    public CPICoupon(final Date baseDate, final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final ZeroInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate,
+            final Date refPeriodStart, final Date refPeriodEnd) {
+        this(baseDate, paymentDate, nominal, startDate, endDate, index, observationLag, observationInterpolation,
+                dayCounter, fixedRate, refPeriodStart, refPeriodEnd, new Date());
     }
 
     /**
@@ -122,6 +145,21 @@ public class CPICoupon extends InflationCoupon {
                 "baseCPI and baseDate can not be both null, provide a valid baseCPI or baseDate");
         QL.require(isNullCPI(baseCPI_) || Math.abs(baseCPI_) > 1e-16,
                 "|baseCPI_| < 1e-16, future divide-by-zero problem");
+    }
+
+    public CPICoupon(final double baseCPI, final Date baseDate, final Date paymentDate, final double nominal,
+            final Date startDate, final Date endDate, final ZeroInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate) {
+        this(baseCPI, baseDate, paymentDate, nominal, startDate, endDate, index, observationLag,
+                observationInterpolation, dayCounter, fixedRate, new Date(), new Date());
+    }
+
+    public CPICoupon(final double baseCPI, final Date baseDate, final Date paymentDate, final double nominal,
+            final Date startDate, final Date endDate, final ZeroInflationIndex index, final Period observationLag,
+            final CPI.InterpolationType observationInterpolation, final DayCounter dayCounter, final double fixedRate,
+            final Date refPeriodStart, final Date refPeriodEnd) {
+        this(baseCPI, baseDate, paymentDate, nominal, startDate, endDate, index, observationLag,
+                observationInterpolation, dayCounter, fixedRate, refPeriodStart, refPeriodEnd, new Date());
     }
 
     //

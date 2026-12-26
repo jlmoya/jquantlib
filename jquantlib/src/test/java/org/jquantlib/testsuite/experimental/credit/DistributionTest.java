@@ -10,18 +10,26 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.function.DoubleSupplier;
+import java.util.function.IntToDoubleFunction;
+import java.util.stream.IntStream;
+
 import org.jquantlib.experimental.credit.Distribution;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@link Distribution}.
- *
- * <p>Cross-validation: hand-computed reference values driven from
- * the C++ source ({@code ql/experimental/credit/distribution.{hpp,cpp}}
- * v1.42.1) — uniform-bucket scenarios make all per-cell values
- * reproducible analytically.
+ * Tests for {@link Distribution}: some with values that follow from equal buckets, and those named "OfCpp" with the values of
+ * {@code cpp/probes/experimental/credit/loss_distribution_probe.cpp}.
  */
 public class DistributionTest {
+
+    private static final ReferenceReader REFERENCE = ReferenceReader.load("experimental/credit/loss_distribution");
+
+    private final ReferenceCheck check = new ReferenceCheck();
 
     @Test
     public void emptyConstructor() {
@@ -132,34 +140,159 @@ public class DistributionTest {
         assertEquals(e1, e2, 0.0);
     }
 
-    @Test
-    public void convolveTwoUniformDistributions() {
-        final Distribution d1 = new Distribution(5, 0.0, 1.0);
-        final Distribution d2 = new Distribution(5, 0.0, 1.0);
-        for (int i = 0; i < 5; i++) {
-            d1.addDensity(i, 1.0);
-            d2.addDensity(i, 1.0);
-        }
-        d1.normalize();
-        d2.normalize();
-        final Distribution conv = Distribution.convolve(d1, d2);
-        assertEquals(d1.size() + d2.size() - 1, conv.size());
-        for (int i = 0; i < conv.size(); i++) {
-            assertTrue("density[" + i + "] should be ≥ 0", conv.density(i) >= -1.0e-12);
+    private static JSONObject expected(final String name) {
+        return (JSONObject) REFERENCE.getCase(name).expectedRaw();
+    }
+
+    private void array(final String what, final JSONArray cpp, final int size, final IntToDoubleFunction element) {
+        check.values(what, cpp, () -> IntStream.range(0, size).mapToDouble(element).toArray());
+    }
+
+    /** A number, or the text of an exception. */
+    private void value(final String what, final Object cpp, final DoubleSupplier calculated) {
+        if (cpp instanceof String) {
+            check.error(what, cpp, calculated::getAsDouble);
+        } else {
+            check.value(what, cpp, calculated);
         }
     }
 
-    @Test
-    public void convolveBucketSizeMismatchRejected() {
-        final Distribution d1 = new Distribution(5, 0.0, 1.0);
-        // Different bucket size: smaller domain with same #buckets.
-        final Distribution d2 = new Distribution(5, 0.0, 0.5);
-        try {
-            Distribution.convolve(d1, d2);
-            fail("Expected exception for bucket-size mismatch");
-        } catch (final Exception ex) {
-            assertTrue(ex.getMessage().toLowerCase().contains("bucket"));
+    private void buckets(final String what, final JSONObject cpp, final Distribution d) {
+        check.same(what + ", size", cpp.get("size"), d::size);
+        array(what + ", x", cpp.getJSONArray("x"), d.xList().size(), d::x);
+        array(what + ", dx", cpp.getJSONArray("dx"), d.dxList().size(), d::dx);
+    }
+
+    private void contents(final String what, final JSONObject cpp, final Distribution d) {
+        buckets(what, cpp, d);
+        array(what + ", density", cpp.getJSONArray("density"), d.size(), d::density);
+        array(what + ", cumulative", cpp.getJSONArray("cumulative"), d.size(), d::cumulative);
+        array(what + ", excess", cpp.getJSONArray("excess"), d.size(), d::excess);
+    }
+
+    private void everything(final String name, final Distribution d) {
+        final JSONObject cpp = expected(name);
+        contents(name, cpp, d);
+        array(name + ", cumulative excess", cpp.getJSONArray("cumulative excess"), d.size(), d::cumulativeExcess);
+        array(name + ", average", cpp.getJSONArray("average"), d.size(), d::average);
+        check.value(name + ", expected value", cpp.get("expected value"), d::expectedValue);
+        check.value(name + ", expected square", cpp.get("expected square"), () -> d.expectedValue(x -> x * x));
+        final double[] quantiles = {0.0, 0.3, 0.5, 0.95, 1.0};
+        final double[] points = {0.7, 1.1, 1.5, 2.0, 2.5};
+        for (int i = 0; i < 5; ++i) {
+            final double q = quantiles[i];
+            final double x = points[i];
+            value(name + ", confidence level " + q, cpp.getJSONArray("confidence level").get(i),
+                    () -> d.confidenceLevel(q));
+            value(name + ", shortfall " + q, cpp.getJSONArray("shortfall").get(i), () -> d.expectedShortfall(q));
+            value(name + ", cumulative density " + x, cpp.getJSONArray("cumulative density").get(i),
+                    () -> d.cumulativeDensity(x));
+            value(name + ", tranche value " + x, cpp.getJSONArray("tranche value").get(i),
+                    () -> d.trancheExpectedValue(0.4, x));
+            value(name + ", excess between " + x, cpp.getJSONArray("excess between").get(i),
+                    () -> d.cumulativeExcessProbability(0.4, x));
         }
+    }
+
+    /** The limits are sums of the widths, and the last bucket ends exactly at the end of the domain. */
+    @Test
+    public void bucketsOfCpp() {
+        for (final Object domain : (JSONArray) REFERENCE.getCase("buckets").expectedRaw()) {
+            final JSONObject cpp = (JSONObject) domain;
+            final int n = cpp.getInt("n");
+            final double from = cpp.getDouble("from");
+            final double to = cpp.getDouble("to");
+            final String what = n + " buckets from " + from + " to " + to;
+            final Distribution d = new Distribution(n, from, to);
+            buckets(what, cpp, d);
+            check.same(what + ", located", cpp.getJSONArray("located").toList(),
+                    () -> IntStream.rangeClosed(0, n).mapToObj(i -> d.locate(from + i * (to - from) / n)).toList());
+        }
+        check.assertNoDifference();
+    }
+
+    private static Distribution densities() {
+        final Distribution d = new Distribution(10, 0.0, 2.0);
+        final double[] values = {0.9, 0.7, 0.5, 0.6, 0.0, 0.8, 0.3, 0.2, 0.6, 0.4};
+        for (int i = 0; i < 10; ++i) {
+            d.addDensity(i, values[i]);
+        }
+        d.addAverage(4, 3.0);
+        d.addAverage(5, 0.25);
+        return d;
+    }
+
+    @Test
+    public void statisticsOfCpp() {
+        everything("densities", densities());
+        final Distribution samples = new Distribution(10, 0.0, 2.0);
+        for (int i = 0; i < 40; ++i) {
+            samples.add(-0.1 + i * i * 0.0015);
+        }
+        samples.add(0.6);
+        samples.add(1.2);
+        samples.add(2.0);
+        samples.add(3.0);
+        everything("samples", samples);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void tranchesOfCpp() {
+        for (final Object tranche : (JSONArray) REFERENCE.getCase("tranches").expectedRaw()) {
+            final JSONObject cpp = (JSONObject) tranche;
+            final double from = cpp.getDouble("from");
+            final double to = cpp.getDouble("to");
+            final String what = "tranche from " + from + " to " + to;
+            final Distribution d = densities();
+            d.tranche(from, to);
+            contents(what, cpp, d);
+            check.value(what + ", expected value", cpp.get("expected value"), d::expectedValue);
+        }
+        check.assertNoDifference();
+    }
+
+    /** A width of 1/8 is exact in floating point; most others give a last bucket of another width. */
+    @Test
+    public void convolutionOfCpp() {
+        final Distribution a = new Distribution(8, 0.0, 1.0);
+        final Distribution b = new Distribution(4, 0.0, 0.5);
+        for (int i = 0; i < 8; ++i) {
+            a.addDensity(i, 0.3 + 0.1 * i);
+        }
+        for (int i = 0; i < 4; ++i) {
+            b.addDensity(i, 2.0 - 0.3 * i);
+        }
+        contents("convolution", expected("convolution"), Distribution.convolve(a, b));
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void messagesOfCpp() {
+        final JSONObject cpp = expected("messages");
+        final Distribution five = new Distribution(5, 0.0, 1.0);
+        final Distribution eight = new Distribution(8, 0.0, 1.0);
+        final Distribution d = new Distribution(8, 0.5, 1.5);
+        for (final String what : cpp.keySet()) {
+            check.error(what, cpp.get(what), switch (what) {
+            case "convolution, sizes differ" -> () -> Distribution.convolve(eight, new Distribution(4, 0.0, 1.0));
+            case "convolution, first varies" -> () -> Distribution.convolve(five, five);
+            case "convolution, second varies" -> () -> Distribution.convolve(new Distribution(1, 0.0, 0.2), five);
+            case "convolution, offset" -> () -> Distribution.convolve(d, eight);
+            case "below" -> () -> d.locate(0.4);
+            case "above" -> () -> d.dx(1.75);
+            case "density of a bucket" -> () -> d.addDensity(8, 1.0);
+            case "average of a bucket" -> () -> d.addAverage(-1, 1.0);
+            case "cumulative density of 0" -> () -> d.cumulativeDensity(0.0);
+            case "cumulative density above" -> () -> d.cumulativeDensity(1.75);
+            case "excess, end" -> () -> d.cumulativeExcessProbability(0.6, 1.75);
+            case "excess, start" -> () -> d.cumulativeExcessProbability(0.4, 1.0);
+            case "percentile" -> () -> d.expectedShortfall(1.5);
+            case "tranche, order" -> () -> d.tranche(1.0, 1.0);
+            default -> () -> d.tranche(0.6, 1.75);
+            });
+        }
+        check.assertNoDifference();
     }
 
     @Test

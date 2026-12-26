@@ -120,7 +120,7 @@ public class FxForward extends Instrument {
         this.sourceCurrency_ = sourceCurrency;
         this.targetNominal_ = targetNominal;
         this.targetCurrency_ = targetCurrency;
-        this.maturityDate_ = maturityDate;
+        this.maturityDate_ = maturityDate.clone();
         this.paySourceCurrency_ = paySourceCurrency;
         this.settlementDays_ = settlementDays;
         this.paymentCalendar_ = (paymentCalendar == null || paymentCalendar.empty())
@@ -174,7 +174,7 @@ public class FxForward extends Instrument {
         this.sourceCurrency_ = sourceCurrency;
         this.targetNominal_ = sourceNominal * forwardRate;
         this.targetCurrency_ = targetCurrency;
-        this.maturityDate_ = maturityDate;
+        this.maturityDate_ = maturityDate.clone();
         this.paySourceCurrency_ = paySourceCurrency;
         this.settlementDays_ = settlementDays;
         this.paymentCalendar_ = (paymentCalendar == null || paymentCalendar.empty())
@@ -217,7 +217,7 @@ public class FxForward extends Instrument {
     }
 
     public Date maturityDate() {
-        return maturityDate_;
+        return maturityDate_.clone();
     }
 
     public boolean paySourceCurrency() {

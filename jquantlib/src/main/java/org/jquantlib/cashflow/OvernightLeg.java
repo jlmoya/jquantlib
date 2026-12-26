@@ -165,9 +165,17 @@ public class OvernightLeg {
         return this;
     }
 
+    public OvernightLeg compoundingSpreadDaily() {
+        return compoundingSpreadDaily(true);
+    }
+
     public OvernightLeg withObservationShift(final boolean shift) {
         applyObservationShift_ = shift;
         return this;
+    }
+
+    public OvernightLeg withObservationShift() {
+        return withObservationShift(true);
     }
 
     /**
@@ -213,6 +221,10 @@ public class OvernightLeg {
         return this;
     }
 
+    public OvernightLeg withDailyCapFloor() {
+        return withDailyCapFloor(true);
+    }
+
     /**
      * With {@code false} the rate of a coupon is observed over the period before it.
      */
@@ -239,6 +251,7 @@ public class OvernightLeg {
      */
     public OvernightLeg withPaymentDates(final List< Date > paymentDates) {
         paymentDates_ = new ArrayList<>(paymentDates);
+        paymentDates_.replaceAll(Date::clone);
         return this;
     }
 

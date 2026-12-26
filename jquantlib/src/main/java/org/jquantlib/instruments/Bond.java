@@ -239,11 +239,11 @@ public class Bond extends Instrument {
     }
 
     public Date maturityDate() {
-        return !maturityDate_.isNull() ? maturityDate_ : BondFunctions.maturityDate(this);
+        return !maturityDate_.isNull() ? maturityDate_.clone() : BondFunctions.maturityDate(this);
     }
 
     public Date issueDate() {
-        return issueDate_;
+        return issueDate_.clone();
     }
 
     /** Note: new Date() as default argument. */

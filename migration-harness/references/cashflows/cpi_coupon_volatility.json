@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "arguments after a change": [
+          1,
+          1.05,
+          1.119865469265069,
+          0.06643979662327743
+        ],
+        "base pricer": "you must implement this to get a vol-dependent price",
+        "caplet arguments": [
+          1,
+          1.05,
+          1.119865469265069,
+          0.04982984746745806
+        ],
+        "caplet price": 0.020127048692267367,
+        "caplet rate": 0.023393906334650542,
+        "caplet rate after setting": 0.023726105317766928,
+        "empty after setting": false,
+        "empty at first": true,
+        "empty volatility": "empty capletVol handle",
+        "floorlet arguments": [
+          -1,
+          1.01,
+          1.119865469265069,
+          0.04982984746745806
+        ],
+        "floorlet price": 0.020127048692267367,
+        "floorlet rate": 0.023393906334650542,
+        "no volatility": "missing optionlet volatility",
+        "price without discount": "no nominal term structure provided",
+        "rate without discount": 0.023726105317766928,
+        "updates of a linked one": 1,
+        "updates of one set later": 1
+      },
+      "inputs": {},
+      "name": "CPI coupon"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T07:58:07Z",
+  "generated_by": "cpi_coupon_volatility_probe",
+  "test_group": "cashflows/cpi_coupon_volatility"
+}

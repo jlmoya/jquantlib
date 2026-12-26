@@ -137,6 +137,10 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
         registerWith(underlying_);
     }
 
+    public CappedFlooredCoupon(final FloatingRateCoupon underlying, final double cap) {
+        this(underlying, cap, Constants.NULL_REAL);
+    }
+
     @Override
     public void setPricer(final FloatingRateCouponPricer pricer) {
         super.setPricer(pricer);

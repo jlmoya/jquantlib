@@ -104,19 +104,19 @@ public abstract class Coupon extends CashFlow {
     }
 
     public Date accrualStartDate() {
-        return accrualStartDate_;
+        return accrualStartDate_.clone();
     }
 
     public Date accrualEndDate() {
-        return accrualEndDate_;
+        return accrualEndDate_.clone();
     }
 
     public Date referencePeriodStart() {
-        return refPeriodStart_;
+        return refPeriodStart_.clone();
     }
 
     public Date referencePeriodEnd() {
-        return refPeriodEnd_;
+        return refPeriodEnd_.clone();
     }
 
     public double accrualPeriod() {
@@ -162,7 +162,7 @@ public abstract class Coupon extends CashFlow {
      */
     @Override
     public Date exCouponDate() {
-        return exCouponDate_;
+        return exCouponDate_.clone();
     }
 
     //

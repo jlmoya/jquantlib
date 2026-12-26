@@ -95,6 +95,30 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
                 /* exCouponDate */ new Date());
     }
 
+    public MultipleResetsCoupon(final Date paymentDate, final double nominal, final Schedule resetSchedule,
+            final int fixingDays, final IborIndex index, final double gearing) {
+        this(paymentDate, nominal, resetSchedule, fixingDays, index, gearing, 0.0);
+    }
+
+    public MultipleResetsCoupon(final Date paymentDate, final double nominal, final Schedule resetSchedule,
+            final int fixingDays, final IborIndex index, final double gearing, final double couponSpread) {
+        this(paymentDate, nominal, resetSchedule, fixingDays, index, gearing, couponSpread, 0.0);
+    }
+
+    public MultipleResetsCoupon(final Date paymentDate, final double nominal, final Schedule resetSchedule,
+            final int fixingDays, final IborIndex index, final double gearing, final double couponSpread,
+            final double rateSpread) {
+        this(paymentDate, nominal, resetSchedule, fixingDays, index, gearing, couponSpread, rateSpread, new Date(),
+                new Date());
+    }
+
+    public MultipleResetsCoupon(final Date paymentDate, final double nominal, final Schedule resetSchedule,
+            final int fixingDays, final IborIndex index, final double gearing, final double couponSpread,
+            final double rateSpread, final Date refPeriodStart, final Date refPeriodEnd) {
+        this(paymentDate, nominal, resetSchedule, fixingDays, index, gearing, couponSpread, rateSpread, refPeriodStart,
+                refPeriodEnd, new DayCounter());
+    }
+
     /**
      * Construct a multiple-reset coupon with an ex-coupon date.
      *
@@ -182,7 +206,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
      */
     @Override
     public Date fixingDate() {
-        return fixingDates_.get(fixingDates_.size() - 1);
+        return fixingDates_.get(fixingDates_.size() - 1).clone();
     }
 
     /**

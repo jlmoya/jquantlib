@@ -126,9 +126,7 @@ public class MakeCms {
 
         this.cmsSpread_ = 0.0;
         this.cmsGearing_ = 1.0;
-        // C++ Null<Real>() sentinel — Java FloatingLeg.noOption() checks
-        // against Constants.NULL_RATE (= Double.MAX_VALUE) to elide the
-        // CappedFlooredCmsCoupon path. NaN would defeat that check.
+        // no cap and no floor, C++'s Null<Real>()
         this.cmsCap_ = Constants.NULL_RATE;
         this.cmsFloor_ = Constants.NULL_RATE;
 
@@ -269,7 +267,7 @@ public class MakeCms {
     }
 
     public MakeCms withEffectiveDate(final Date effectiveDate) {
-        this.effectiveDate_ = effectiveDate;
+        this.effectiveDate_ = effectiveDate.clone();
         return this;
     }
 
@@ -318,12 +316,12 @@ public class MakeCms {
     }
 
     public MakeCms withCmsLegFirstDate(final Date d) {
-        this.cmsFirstDate_ = d;
+        this.cmsFirstDate_ = d.clone();
         return this;
     }
 
     public MakeCms withCmsLegNextToLastDate(final Date d) {
-        this.cmsNextToLastDate_ = d;
+        this.cmsNextToLastDate_ = d.clone();
         return this;
     }
 
@@ -367,12 +365,12 @@ public class MakeCms {
     }
 
     public MakeCms withFloatingLegFirstDate(final Date d) {
-        this.floatFirstDate_ = d;
+        this.floatFirstDate_ = d.clone();
         return this;
     }
 
     public MakeCms withFloatingLegNextToLastDate(final Date d) {
-        this.floatNextToLastDate_ = d;
+        this.floatNextToLastDate_ = d.clone();
         return this;
     }
 

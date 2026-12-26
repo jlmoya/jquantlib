@@ -182,8 +182,8 @@ public abstract class Instrument extends LazyObject {
      */
     public final Date valuationDate() /*@ReadOnly*/ {
         calculate();
-        QL.require(valuationDate != null && !valuationDate.isNull(), "valuation date not provided");
-        return valuationDate;
+        QL.require(!valuationDate.isNull(), "valuation date not provided");
+        return valuationDate.clone();
     }
 
     /**
@@ -221,7 +221,7 @@ public abstract class Instrument extends LazyObject {
         final Instrument.ResultsImpl results = (Instrument.ResultsImpl) r;
         NPV = results.value;
         errorEstimate = results.errorEstimate;
-        valuationDate = results.valuationDate;
+        valuationDate = results.valuationDate == null ? new Date() : results.valuationDate.clone();
         additionalResults = new HashMap<>(results.additionalResults());
     }
 

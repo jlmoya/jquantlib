@@ -171,6 +171,10 @@ public final class ASX {
         return nextDate(asxDate.add(1), mainCycle);
     }
 
+    public static Date nextDate(final String asxCode) {
+        return nextDate(asxCode, true);
+    }
+
     public static Date nextDate(final String asxCode, final boolean mainCycle) {
         return nextDate(asxCode, mainCycle, new Date());
     }
@@ -191,5 +195,13 @@ public final class ASX {
     /** Next ASX code following the given code. */
     public static String nextCode(final String asxCode, final boolean mainCycle, final Date referenceDate) {
         return code(nextDate(asxCode, mainCycle, referenceDate));
+    }
+
+    public static String nextCode(final String asxCode) {
+        return nextCode(asxCode, true);
+    }
+
+    public static String nextCode(final String asxCode, final boolean mainCycle) {
+        return nextCode(asxCode, mainCycle, new Date());
     }
 }

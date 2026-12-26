@@ -115,6 +115,9 @@ public class YoYSurfaceToVolatilityTest {
         check.dates(name + ", swap dates", cpp.getJSONArray("swap dates"), () -> Arrays.asList(dates));
         check.values(name + ", rates at the swap dates", cpp.getJSONArray("rates at the swap dates"),
                 () -> Arrays.stream(dates).mapToDouble(surface::atmYoYRate).toArray());
+        final Period lag = new Period(-1, TimeUnit.Days);
+        check.values(name + ", rates with the lag of the surface", cpp.getJSONArray("rates at the swap dates"),
+                () -> Arrays.stream(dates).mapToDouble(d -> surface.atmYoYRate(d, lag)).toArray());
         check.values(name + ", swap rates at the swap dates", cpp.getJSONArray("swap rates at the swap dates"),
                 () -> Arrays.stream(dates).mapToDouble(surface::atmYoYSwapRate).toArray());
         check.date(name + ", base date", cpp.get("base date"), surface::baseDate);
@@ -149,7 +152,7 @@ public class YoYSurfaceToVolatilityTest {
         return new KInterpolatedYoYOptionletVolatilitySurface<>(Linear.class, 0, new Target(),
                 BusinessDayConvention.ModifiedFollowing, new Actual365Fixed(), prices.observationLag(), prices,
                 new YoYInflationUnitDisplacedBlackCapFloorEngine(data.index, new Handle<>(), data.nominal),
-                new InterpolatedYoYOptionletStripper<>(Linear.class), slope);
+                new InterpolatedYoYOptionletStripper<>(Linear.class), slope, null);
     }
 
     private static double[] toArray(final List<Double> values) {

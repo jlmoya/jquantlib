@@ -94,7 +94,7 @@ public class MakeYoYInflationCapFloor {
     }
 
     public MakeYoYInflationCapFloor withEffectiveDate(final Date effectiveDate) {
-        this.effectiveDate_ = effectiveDate;
+        this.effectiveDate_ = effectiveDate.clone();
         return this;
     }
 

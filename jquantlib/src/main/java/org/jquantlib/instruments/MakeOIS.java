@@ -131,13 +131,13 @@ public class MakeOIS {
 
     /** Excludes settlement days: {@link #value()} throws when both are set. The null date takes it back. */
     public MakeOIS withEffectiveDate(final Date d) {
-        this.effectiveDate_ = d;
+        this.effectiveDate_ = d.clone();
         return this;
     }
 
     /** Replaces the tenor of the swap. */
     public MakeOIS withTerminationDate(final Date d) {
-        this.terminationDate_ = d;
+        this.terminationDate_ = d.clone();
         if ( !d.isNull() ) {
             this.swapTenor_ = new Period();
         }

@@ -224,7 +224,7 @@ public class CPILeg {
     }
 
     public CPILeg withBaseDate(final Date baseDate) {
-        this.baseDate_ = baseDate;
+        this.baseDate_ = baseDate.clone();
         return this;
     }
 

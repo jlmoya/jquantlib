@@ -92,6 +92,13 @@ public class YoYInflationCoupon extends InflationCoupon {
 
     public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
+                gearing, 0.0);
+    }
+
+    public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter) {
         this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
                 1.0, 0.0, new Date(), new Date());

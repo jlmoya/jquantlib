@@ -114,8 +114,8 @@ public class CreditDefaultSwap extends Instrument {
         this.claim_ = claim;
         this.protectionStart_ = (protectionStart == null || protectionStart.isNull())
                 ? schedule.date(0)
-                : protectionStart;
-        this.tradeDate_ = tradeDate;
+                : protectionStart.clone();
+        this.tradeDate_ = tradeDate == null ? new Date() : tradeDate.clone();
         this.cashSettlementDays_ = cashSettlementDays;
 
         init(schedule, paymentConvention, dayCounter, lastPeriodDayCounter, rebatesAccrual, null);
@@ -209,8 +209,8 @@ public class CreditDefaultSwap extends Instrument {
         this.claim_ = claim;
         this.protectionStart_ = (protectionStart == null || protectionStart.isNull())
                 ? schedule.date(0)
-                : protectionStart;
-        this.tradeDate_ = tradeDate;
+                : protectionStart.clone();
+        this.tradeDate_ = tradeDate == null ? new Date() : tradeDate.clone();
         this.cashSettlementDays_ = cashSettlementDays;
 
         init(schedule, paymentConvention, dayCounter, lastPeriodDayCounter, rebatesAccrual, upfrontDate);
@@ -366,7 +366,7 @@ public class CreditDefaultSwap extends Instrument {
         leg_ = builder.Leg();
 
         // Deduce trade date if not given. C++ creditdefaultswap.cpp:110-116.
-        if ( tradeDate_ == null || tradeDate_.isNull() ) {
+        if ( tradeDate_.isNull() ) {
             if ( postBigBang ) {
                 tradeDate_ = protectionStart_.clone();
             } else {
@@ -391,7 +391,7 @@ public class CreditDefaultSwap extends Instrument {
         upfrontPayment_ = new SimpleCashFlow(upfrontAmount, effectiveUpfrontDate);
 
         // Maturity = last schedule date. C++ creditdefaultswap.cpp:133-134.
-        maturity_ = schedule.dates().get(schedule.dates().size() - 1);
+        maturity_ = schedule.endDate();
 
         // Accrual rebate. C++ creditdefaultswap.cpp:138-171.
         if ( rebatesAccrual ) {
@@ -474,7 +474,7 @@ public class CreditDefaultSwap extends Instrument {
     } // alias used in some call sites
 
     public Date protectionStartDate() {
-        return protectionStart_;
+        return protectionStart_.clone();
     }
 
     public Date protectionEndDate() {
@@ -497,7 +497,7 @@ public class CreditDefaultSwap extends Instrument {
     }
 
     public Date tradeDate() {
-        return tradeDate_;
+        return tradeDate_.clone();
     }
 
     public int cashSettlementDays() {

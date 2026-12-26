@@ -237,6 +237,23 @@ public class NonstandardSwap extends Swap {
         init();
     }
 
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double[] gearing, final double[] spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, false);
+    }
+
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double[] gearing, final double[] spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
+            final boolean finalCapitalExchange) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, finalCapitalExchange, null);
+    }
+
     /**
      * Insert {@code value} at {@code index} in {@code arr}, returning a new array one element longer. Mirrors C++
      * {@code std::vector::insert}.

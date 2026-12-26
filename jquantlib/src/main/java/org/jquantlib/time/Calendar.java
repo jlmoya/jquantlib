@@ -183,6 +183,10 @@ public class Calendar {
         return result;
     }
 
+    public List< Date > holidayList(final Date from, final Date to) {
+        return holidayList(from, to, false);
+    }
+
     /** The business days from one date to the other, both included. */
     public List< Date > businessDayList(final Date from, final Date to) /* @ReadOnly */ {
         final List< Date > result = new ArrayList<>();
@@ -306,7 +310,7 @@ public class Calendar {
         // if it's already a holiday, leave the calendar alone.
         // Otherwise, add it.
         if ( impl.isBusinessDay(d) ) {
-            added.add(d);
+            added.add(d.clone());
         }
     }
 
@@ -325,7 +329,7 @@ public class Calendar {
         // if it's already a business day, leave the calendar alone.
         // Otherwise, add it.
         if ( !impl.isBusinessDay(d) ) {
-            removed.add(d);
+            removed.add(d.clone());
         }
     }
 
@@ -343,7 +347,7 @@ public class Calendar {
         // concurrently. Collections.synchronizedSet documents external
         // synchronization for compound operations such as iteration.
         synchronized ( shared ) {
-            return Collections.unmodifiableSet(new TreeSet<>(shared));
+            return copy(shared);
         }
     }
 
@@ -357,8 +361,14 @@ public class Calendar {
         requireImplementation();
         final Set< Date > shared = removedHolidaysFor(impl);
         synchronized ( shared ) {
-            return Collections.unmodifiableSet(new TreeSet<>(shared));
+            return copy(shared);
         }
+    }
+
+    private static Set< Date > copy(final Set< Date > dates) {
+        final Set< Date > copy = new TreeSet<>();
+        dates.forEach(d -> copy.add(d.clone()));
+        return Collections.unmodifiableSet(copy);
     }
 
     /**
@@ -538,6 +548,10 @@ public class Calendar {
         }
     }
 
+    public Date advance(final Date d, int n, final TimeUnit unit, final BusinessDayConvention c) {
+        return advance(d, n, unit, c, false);
+    }
+
     //
     // public static methods
     //
@@ -595,6 +609,10 @@ public class Calendar {
         }
 
         return wd;
+    }
+
+    public int businessDaysBetween(final Date from, final Date to, final boolean includeFirst) {
+        return businessDaysBetween(from, to, includeFirst, false);
     }
 
     //
