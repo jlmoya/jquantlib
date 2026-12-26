@@ -270,7 +270,8 @@ public final class ECB {
         if (!validMonth) {
             return false;
         }
-        return Character.isDigit(in.charAt(3)) && Character.isDigit(in.charAt(4));
+        return in.charAt(3) >= '0' && in.charAt(3) <= '9'
+                && in.charAt(4) >= '0' && in.charAt(4) <= '9';
     }
 
     /** Next ECB code following the given date. */
