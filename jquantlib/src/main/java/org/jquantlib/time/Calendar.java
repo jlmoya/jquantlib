@@ -183,6 +183,10 @@ public class Calendar {
         return result;
     }
 
+    public List< Date > holidayList(final Date from, final Date to) {
+        return holidayList(from, to, false);
+    }
+
     /** The business days from one date to the other, both included. */
     public List< Date > businessDayList(final Date from, final Date to) /* @ReadOnly */ {
         final List< Date > result = new ArrayList<>();
@@ -544,6 +548,10 @@ public class Calendar {
         }
     }
 
+    public Date advance(final Date d, int n, final TimeUnit unit, final BusinessDayConvention c) {
+        return advance(d, n, unit, c, false);
+    }
+
     //
     // public static methods
     //
@@ -601,6 +609,10 @@ public class Calendar {
         }
 
         return wd;
+    }
+
+    public int businessDaysBetween(final Date from, final Date to, final boolean includeFirst) {
+        return businessDaysBetween(from, to, includeFirst, false);
     }
 
     //

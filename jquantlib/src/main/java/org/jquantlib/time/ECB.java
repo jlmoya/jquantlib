@@ -243,6 +243,10 @@ public final class ECB {
         return nextDates(date(ecbCode, referenceDate));
     }
 
+    public static java.util.List<Date> nextDates(final String ecbCode) {
+        return nextDates(ecbCode, new Date());
+    }
+
     /** Whether the given date is a maintenance period start date. */
     public static boolean isECBdate(final Date d) {
         final Date next = nextDate(d.sub(1));

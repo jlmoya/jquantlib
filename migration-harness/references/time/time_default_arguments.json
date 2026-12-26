@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "ASX::nextCode/1": "H6",
+        "ASX::nextCode/2": "F6",
+        "ASX::nextDate/1": 46094,
+        "Calendar::advance/4": 46080,
+        "Calendar::businessDaysBetween/3": [
+          7,
+          6
+        ],
+        "Calendar::holidayList/2": [
+          46016,
+          46017,
+          46023
+        ],
+        "ECB::nextDates/1": [
+          45322,
+          45364,
+          45399,
+          45455,
+          45497,
+          45553,
+          45588,
+          45644
+        ],
+        "Schedule/4": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "Schedule/5": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "Schedule/6": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "Schedule/7": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "Schedule/9": [
+          45677,
+          45726,
+          45910,
+          46091,
+          46178
+        ]
+      },
+      "inputs": {},
+      "name": "time"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T07:47:10Z",
+  "generated_by": "time_default_arguments_probe",
+  "test_group": "time/time_default_arguments"
+}

@@ -112,6 +112,27 @@ public class Schedule {
                         + (dates.size() - 1) + ")");
     }
 
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention) {
+        this(dates, calendar, convention, terminationDateConvention, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor, final DateGeneration.Rule rule) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, rule, null);
+    }
+
+    public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
+            final BusinessDayConvention terminationDateConvention, final Period tenor, final DateGeneration.Rule rule,
+            final Boolean endOfMonth) {
+        this(dates, calendar, convention, terminationDateConvention, tenor, rule, endOfMonth, List.of());
+    }
+
     public Schedule(final Date effectiveDate, final Date terminationDate, final Period tenor, final Calendar calendar,
             final BusinessDayConvention convention, final BusinessDayConvention terminationDateConvention,
             final DateGeneration.Rule rule, final boolean endOfMonth) {
@@ -505,6 +526,13 @@ public class Schedule {
         dates_.replaceAll(Date::clone);
 
         QL.ensure(dates_.size() > 1, "degenerate single date (" + dates_.get(0) + ") schedule");
+    }
+
+    public Schedule(final Date effective, final Date terminationDate, final Period tenor, final Calendar calendar,
+            final BusinessDayConvention convention, final BusinessDayConvention terminationDateConvention,
+            final DateGeneration.Rule rule, final boolean useEndOfMonth, final Date first) {
+        this(effective, terminationDate, tenor, calendar, convention, terminationDateConvention, rule, useEndOfMonth,
+                first, new Date());
     }
 
     /**
