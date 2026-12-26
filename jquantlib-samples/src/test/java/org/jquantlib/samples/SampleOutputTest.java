@@ -44,8 +44,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The samples print line by line what the examples of C++ print. The expected lines are those of
- * {@code migration-harness/references/samples/example_outputs.json}; its probe runs the C++ examples themselves.
+ * The samples print line by line what the examples of C++ print. The probes run the C++ examples
+ * themselves and write {@code example_outputs.json} and {@code longer/examples.json} under
+ * {@code migration-harness/references/samples}. Only the elapsed times are omitted.
  *
  * <p>DiscreteHedging is not here: it draws another seed in each run, in C++ too. See {@link DiscreteHedgingTest}.
  */
@@ -152,6 +153,22 @@ public class SampleOutputTest {
     @Test
     public void multicurveBootstrapping() throws IOException {
         longerExample("MulticurveBootstrapping", new MulticurveBootstrapping());
+    }
+
+    @Test
+    public void fittedBondCurve() throws IOException {
+        longerExample("FittedBondCurve", new FittedBondCurve(new Date(16, Month.September, 2015)));
+    }
+
+    @Test
+    public void gaussian1dModels() throws IOException {
+        longerExample("Gaussian1dModels", new Gaussian1dModels());
+    }
+
+    /** C++ draws the firefly seed and the 30-dimensional swarm's direction numbers from the clock. */
+    @Test
+    public void globalOptimizer() throws IOException {
+        longerExample("GlobalOptimizer", new GlobalOptimizer(new int[] { 3, 10 }, 127));
     }
 
     @Test
