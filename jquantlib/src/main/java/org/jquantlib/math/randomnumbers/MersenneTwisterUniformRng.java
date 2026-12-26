@@ -85,8 +85,8 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator, Cloneab
 
     private static final int N = 624;
     private static final int M = 397;
+    private static final int MATRIX_A = 0x9908b0df;
     private static final int DEFAULT_SEED = 5489;
-    private static final int[] MAG01 = { 0x0, 0x9908b0df };
     private static final long serialVersionUID = 7666069655872848609L;
     private int[] mt;
     private int mti;
@@ -274,39 +274,68 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator, Cloneab
      * @param bits number of random bits to produce
      */
     protected int next(final int bits) {
+        if (mti >= N)
+            twist();
+        return temper(mt[mti++]) >>> (32 - bits);
+    }
 
-        int y;
+    private void twist() {
+        for (int i = 0; i < N - M; ++i)
+            mt[i] = mt[i + M] ^ twistBits(mt[i], mt[i + 1]);
+        for (int i = N - M; i < N - 1; ++i)
+            mt[i] = mt[i + (M - N)] ^ twistBits(mt[i], mt[i + 1]);
+        mt[N - 1] = mt[M - 1] ^ twistBits(mt[N - 1], mt[0]);
+        mti = 0;
+    }
 
-        if ( mti >= N ) { // generate N words at one time
-            int mtNext = mt[0];
-            for ( int k = 0; k < N - M; ++k ) {
-                final int mtCurr = mtNext;
-                mtNext = mt[k + 1];
-                y = (mtCurr & 0x80000000) | (mtNext & 0x7fffffff);
-                mt[k] = mt[k + M] ^ (y >>> 1) ^ MAG01[y & 0x1];
-            }
-            for ( int k = N - M; k < N - 1; ++k ) {
-                final int mtCurr = mtNext;
-                mtNext = mt[k + 1];
-                y = (mtCurr & 0x80000000) | (mtNext & 0x7fffffff);
-                mt[k] = mt[k + (M - N)] ^ (y >>> 1) ^ MAG01[y & 0x1];
-            }
-            y = (mtNext & 0x80000000) | (mt[0] & 0x7fffffff);
-            mt[N - 1] = mt[M - 1] ^ (y >>> 1) ^ MAG01[y & 0x1];
+    private static int twistBits(final int high, final int low) {
+        final int y = (high & 0x80000000) | (low & 0x7fffffff);
+        // Select 0 or MATRIX_A without a table lookup (QuantLib v1.44.1 mt19937uniformrng.cpp:125-140).
+        return (y >>> 1) ^ (-(y & 1) & MATRIX_A);
+    }
 
-            mti = 0;
-        }
-
-        y = mt[mti++];
-
-        // tempering
+    private static int temper(int y) {
         y ^= (y >>> 11);
         y ^= (y << 7) & 0x9d2c5680;
         y ^= (y << 15) & 0xefc60000;
-        y ^= (y >>> 18);
+        return y ^ (y >>> 18);
+    }
 
-        return y >>> (32 - bits);
+    long[] nextInt32Sequence(final int dimension) {
+        // Fixed-size arrays avoid the fill loop for short draws within a single block.
+        final int i = mti;
+        if (dimension > N - i)
+            return batch(dimension);
 
+        final long[] result;
+        switch (dimension) {
+            case 1 -> result = new long[] { word(i) };
+            case 2 -> result = new long[] { word(i), word(i + 1) };
+            case 3 -> result = new long[] { word(i), word(i + 1), word(i + 2) };
+            case 4 -> result = new long[] { word(i), word(i + 1), word(i + 2), word(i + 3) };
+            default -> { return batch(dimension); }
+        }
+        mti += dimension;
+        return result;
+    }
+
+    private long word(final int index) {
+        return temper(mt[index]) & 0xffffffffL;
+    }
+
+    private long[] batch(final int dimension) {
+        final long[] result = new long[dimension];
+        int offset = 0;
+        while (offset < dimension) {
+            if (mti >= N)
+                twist();
+            final int count = Math.min(dimension - offset, N - mti);
+            for (int i = 0; i < count; ++i)
+                result[offset + i] = word(mti + i);
+            mti += count;
+            offset += count;
+        }
+        return result;
     }
 
     @Override
