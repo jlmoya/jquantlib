@@ -133,6 +133,19 @@ class CommandLineTest(unittest.TestCase):
             with self.subTest(options=options), redirect_stdout(StringIO()):
                 self.assertEqual(self.run_cli(options, document, document), count)
 
+    def test_report_preserves_bare_negative_zero_and_exact_integers(self):
+        for old, new, report in [
+            ("-0", "0", "1 values, not a number: [0]"),
+            ("0.0", "-0", "1 values, not a number: [0]"),
+            ("-0", "-0.0", "0 values"),
+            ("9223372036854775807", "9223372036854775806", "1 values, largest move 1.1e-19 at [0]"),
+        ]:
+            with self.subTest(old=old, new=new), redirect_stdout(StringIO()) as output:
+                with self.assertRaises(SystemExit) as exit_code:
+                    self.run_cli([], '{"cases": [' + old + ']}', '{"cases": [' + new + ']}')
+                self.assertEqual(exit_code.exception.code, 1)
+                self.assertIn("case.json: " + report, output.getvalue())
+
 
 class ProbeTest(unittest.TestCase):
     def test_nonpositive_runs_return_a_problem_without_running_the_probe(self):

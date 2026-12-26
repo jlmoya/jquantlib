@@ -119,6 +119,11 @@ def differences(old, new, path=""):
         yield path, None
 
 
+def load_reference(text):
+    # JSON routes bare -0 through the integer parser, which would discard its sign.
+    return json.loads(text, parse_int=lambda token: -0.0 if token == "-0" else int(token))
+
+
 def case_differences(old, new):
     if ("cases" in old) != ("cases" in new):
         yield "/cases", None
@@ -175,7 +180,7 @@ def main():
         old = target.read_text() if target.exists() else None
         if old is not None and strip_timestamp(old) == strip_timestamp(text):
             continue
-        found = [] if old is None else list(case_differences(json.loads(old), json.loads(text)))
+        found = [] if old is None else list(case_differences(load_reference(old), load_reference(text)))
         numbers = [d for d in found if d[1] is not None]
         worst = max(numbers, key=lambda d: d[1], default=None)
         note = "new" if old is None else f"{len(found)} values"
