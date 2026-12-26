@@ -123,3 +123,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `EquityCashFlow` with a pricer passes no change on; `LinearTsrPricer` does not observe the mean reversion given to its constructor; bonds
   do not listen to their own cash flows.
 - The plain overnight pricers read the time series of the index, the Black ones call `pastFixing`.
+- `MethodOfLinesScheme` (methodoflinesscheme.cpp:34-57) never tells the boundary conditions the time, the other schemes do. A boundary that depends
+  on time stays at zero or at its value of the last damping step: `FdCEVVanillaEngine` gives 0.528 for a call where the others give 0.567.
+- The two variance swap engines do not register with their process, so a variance swap keeps its price when the volatility changes, until
+  `recalculate()`. Also in v1.44.1.
