@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import java.util.Locale;
 import java.util.function.DoubleUnaryOperator;
 
 import org.jquantlib.experimental.volatility.ZabrModel;
@@ -87,17 +88,20 @@ public class ZabrSectionsReferenceTest {
         for (int i = 0; i < GAMMAS.length; i++) {
             final double[] p = parameters(GAMMAS[i]);
             final String gamma = ", gamma " + NAMES[i];
-            compare("lognormal" + gamma, Tolerance.TIGHT_REL, 
+            compare("lognormal" + gamma, Tolerance.TIGHT_REL,
                     new ZabrSmileSection(5.0, 0.03, p, Evaluation.ShortMaturityLognormal));
             compare("normal" + gamma, Tolerance.TIGHT_REL,
                     new ZabrSmileSection(5.0, 0.03, p, Evaluation.ShortMaturityNormal));
             // The put below zero is extrapolated: C++ itself moves it by 1.8e-10 of its value for one ulp of a parameter
             compare("local" + gamma, 2.0e-10, new ZabrSmileSection(5.0, 0.03, p, Evaluation.LocalVolatility));
-            // The iterative solver of the damping steps moves the prices of C++ by up to 1.3e-7 of their value for one
-            // ulp of a parameter
-            final ZabrSmileSection full = new ZabrSmileSection(5.0, 0.03, p, Evaluation.FullFd,
+        }
+        // The damping steps end with an iterative solver, so the prices of C++ move by up to 8e-9 of their value for one
+        // ulp of a parameter; with a gamma below 0.9 they move by more
+        for (final double gamma : new double[] {0.9, 1.0, 1.4}) {
+            final String name = String.format(Locale.ROOT, "full, gamma %.6f", gamma);
+            final ZabrSmileSection full = new ZabrSmileSection(5.0, 0.03, parameters(gamma), Evaluation.FullFd,
                     new double[] {0.5, 1.0, 2.0, 5.0}, 1);
-            compare("full" + gamma + " call", reference("full" + gamma).getJSONArray("call"), 1.0e-8,
+            compare(name + " call", reference(name).getJSONArray("call"), 1.0e-8,
                     k -> full.optionPrice(k, Option.Type.Call));
         }
         check.assertNoDifference();

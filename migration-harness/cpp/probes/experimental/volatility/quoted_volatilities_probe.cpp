@@ -124,8 +124,8 @@ int main() {
         const Handle<YieldTermStructure> forwarding(ext::make_shared<FlatForward>(today, 0.03, Actual365Fixed()));
         const auto index = ext::make_shared<Euribor6M>(forwarding);
         const std::vector<Real> spreads = {-0.01, -0.005, 0.0, 0.005, 0.01};
-        const auto quote = ext::make_shared<SimpleQuote>(0.02);
-        RelinkableHandle<Quote> link(ext::make_shared<SimpleQuote>(0.018));
+        const auto quote = ext::make_shared<SimpleQuote>(0.015);
+        RelinkableHandle<Quote> link(ext::make_shared<SimpleQuote>(0.012));
         std::vector<std::vector<Handle<Quote> > > volSpreads = {handles({0.03, 0.01, 0.0, 0.01, 0.025}),
                                                                handles({0.025, 0.008, 0.0, 0.009, 0.02})};
         volSpreads[0][4] = Handle<Quote>(quote);
@@ -142,9 +142,9 @@ int main() {
         };
         json steps = json::array();
         steps.push_back({{"smile", smile()}, {"notified", counter.since()}});
-        quote->setValue(0.03);
+        quote->setValue(0.02);
         steps.push_back({{"smile", smile()}, {"notified", counter.since()}});
-        link.linkTo(ext::make_shared<SimpleQuote>(0.03));
+        link.linkTo(ext::make_shared<SimpleQuote>(0.01));
         steps.push_back({{"smile", smile()}, {"notified", counter.since()}});
         counter.unregisterWithAll();
         const Date late = today + 11 * Years;

@@ -234,17 +234,17 @@ public class QuotedVolatilitiesTest {
     @Test
     public void sabrSurfaceFollowsQuotesAndLinks() {
         final JSONObject cpp = cpp("sabr surface");
-        final SimpleQuote quote = new SimpleQuote(0.02);
-        final RelinkableHandle<Quote> link = new RelinkableHandle<>(new SimpleQuote(0.018));
+        final SimpleQuote quote = new SimpleQuote(0.015);
+        final RelinkableHandle<Quote> link = new RelinkableHandle<>(new SimpleQuote(0.012));
         final SabrVolSurface surface =
                 sabrSurface(List.of(-0.01, -0.005, 0.0, 0.005, 0.01), new Handle<Quote>(quote), link);
         surface.addObserver(counter);
         final JSONArray steps = cpp.getJSONArray("steps");
         smile(steps.getJSONObject(0), "at first", surface);
         System.gc();
-        quote.setValue(0.03);
+        quote.setValue(0.02);
         smile(steps.getJSONObject(1), "new value", surface);
-        link.linkTo(new SimpleQuote(0.03));
+        link.linkTo(new SimpleQuote(0.01));
         smile(steps.getJSONObject(2), "new link", surface);
         check.value("minStrike", cpp.get("minStrike"), surface::minStrike);
         check.value("maxStrike", cpp.get("maxStrike"), surface::maxStrike);
@@ -264,9 +264,9 @@ public class QuotedVolatilitiesTest {
         for (int i = 0; i < moneyness.length; i++) {
             volatilities[i] = section.volatility(section.atmLevel() + moneyness[i]);
         }
-        // The fit of C++ itself moves these by up to 5.8e-9 of their value when the quotes that change here are 6e-17
-        // larger, and by up to 1.2e-7 when they are 1.2e-16 larger.
-        check.values(what + ", volatilities", smile.get("volatilities"), 1.0e-8, () -> volatilities);
+        // The fit of C++ itself moves these by up to 4e-11 of their value when each quote changes by 6e-17; with other
+        // quotes it is less stable
+        check.values(what + ", volatilities", smile.get("volatilities"), 1.0e-10, () -> volatilities);
         check.same(what + ", notified", cpp.get("notified"), counter::since);
     }
 

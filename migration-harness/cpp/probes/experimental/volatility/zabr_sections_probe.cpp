@@ -54,11 +54,13 @@ int main() {
         out.addCase("normal" + g, {{"gamma", gamma}},
                     section(ZabrSmileSection<ZabrShortMaturityNormal>(5.0, 0.03, p)));
         out.addCase("local" + g, {{"gamma", gamma}}, section(ZabrSmileSection<ZabrLocalVolatility>(5.0, 0.03, p)));
-        const ZabrSmileSection<ZabrFullFd> full(5.0, 0.03, p, {0.5, 1.0, 2.0, 5.0}, 1);
+    }
+    for (Real gamma : {0.9, 1.0, 1.4}) {
+        const ZabrSmileSection<ZabrFullFd> full(5.0, 0.03, {0.08, 0.70, 0.20, -0.30, gamma}, {0.5, 1.0, 2.0, 5.0}, 1);
         json call = json::array();
         for (Real k : strikes)
             call.push_back(full.optionPrice(k));
-        out.addCase("full" + g, {{"gamma", gamma}}, {{"call", call}});
+        out.addCase("full, gamma " + std::to_string(gamma), {{"gamma", gamma}}, {{"call", call}});
     }
     const ZabrModel m(5.0, 0.03, 0.08, 0.70, 0.20, -0.30, 1.0);
     const ZabrModel one(5.0, 0.03, 0.08, 1.0, 0.20, -0.30, 1.0);
