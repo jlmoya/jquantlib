@@ -847,11 +847,25 @@
       },
       "inputs": {},
       "name": "instrument of xccy_swap"
+    },
+    {
+      "expected": {
+        "notified": {
+          "linked": true,
+          "second_quote": true
+        },
+        "values": {
+          "implied_quote": 98.02247107999929,
+          "implied_quote_when_linked": 97.92247107999928
+        }
+      },
+      "inputs": {},
+      "name": "convexity linked later"
     }
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T09:43:22Z",
+  "generated_at": "2026-12-26T09:48:49Z",
   "generated_by": "rate_helper_notifications_probe",
   "test_group": "termstructures/yield/rate_helper_notifications"
 }

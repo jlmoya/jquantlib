@@ -38,6 +38,7 @@ import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.RateHelper;
@@ -238,6 +239,8 @@ public class RateHelperNotificationsTest {
         new Settings().setEvaluationDate(TODAY.clone());
         if (name.startsWith(INSTRUMENT_OF)) {
             checkInstrument(expected, name.substring(INSTRUMENT_OF.length()));
+        } else if (name.equals("convexity linked later")) {
+            checkConvexityLinkedLater(expected);
         } else {
             checkHelper(expected);
         }
@@ -304,6 +307,25 @@ public class RateHelperNotificationsTest {
         }
         notified.accept("evaluation_date", () -> new Settings().setEvaluationDate(TODAY.add(1)));
         assertEquals(sorted(events), sorted(actual));
+    }
+
+    private static void checkConvexityLinkedLater(final JSONObject expected) {
+        final Market m = new Market();
+        final RelinkableHandle<Quote> convexity = new RelinkableHandle<>();
+        final RateHelper helper = new OvernightIndexFutureRateHelper(m.quote, DECEMBER, new Date(16, 3, 2016),
+                new Estr(m.forwarding.handle), convexity);
+        helper.setTermStructure(new Curve().curve);
+        final Flag flag = new Flag();
+        helper.addObserver(flag);
+        final JSONObject values = expected.getJSONObject("values");
+        final JSONObject actual = new JSONObject();
+        final double before = values.getDouble("implied_quote");
+        assertEquals(before, helper.impliedQuote(), 1.0e-12 * before);
+        event(actual, "linked", flag, () -> convexity.linkTo(m.second));
+        final double linked = values.getDouble("implied_quote_when_linked");
+        assertEquals(linked, helper.impliedQuote(), 1.0e-12 * linked);
+        event(actual, "second_quote", flag, () -> move(m.second));
+        assertEquals(sorted(expected.getJSONObject("notified")), sorted(actual));
     }
 
     /** The values are what is left of flows of 100. */

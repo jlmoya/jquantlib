@@ -2,6 +2,7 @@
 // What the rate helpers listen to: for each helper, whether its observers are notified when the curve is set, when that
 // curve moves, and when a quote, a fixing, the evaluation date, the index's own curve or the discount curve changes.
 // The same for the swap, the future or the bond that a helper has, with its value before and after the curve moves.
+// The last case is a future whose convexity adjustment is linked after the helper was made.
 
 #include <ql/version.hpp>
 #include <ql/currencies/europe.hpp>
@@ -299,6 +300,29 @@ int main() {
             events["fixing"] = notified([&] { index->addFixing(fixingDate, 0.02); });
         events["evaluation_date"] = notified([&] { Settings::instance().evaluationDate() = today + 1; });
         out.addCase("instrument of " + entry.first, json::object(), json{{"notified", events}, {"values", values}});
+    }
+
+    IndexManager::instance().clearHistories();
+    Settings::instance().evaluationDate() = today;
+    {
+        const Market m;
+        RelinkableHandle<Quote> convexity;
+        const auto helper = ext::make_shared<OvernightIndexFutureRateHelper>(
+            m.quote, Date(16, December, 2015), Date(16, March, 2016), estr(m), convexity);
+        const Curve curve;
+        helper->setTermStructure(curve.curve.get());
+        Flag flag;
+        flag.registerWith(helper);
+        json events, values;
+        values["implied_quote"] = helper->impliedQuote();
+        flag.lower();
+        convexity.linkTo(*m.second);
+        events["linked"] = flag.lower();
+        values["implied_quote_when_linked"] = helper->impliedQuote();
+        flag.lower();
+        m.move(m.second);
+        events["second_quote"] = flag.lower();
+        out.addCase("convexity linked later", json::object(), json{{"notified", events}, {"values", values}});
     }
     out.write();
     return 0;
