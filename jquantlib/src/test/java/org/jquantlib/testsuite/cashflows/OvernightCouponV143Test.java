@@ -82,31 +82,9 @@ public class OvernightCouponV143Test {
     /** TIGHT tier — relative tolerance. */
     private static final double REL_TOL = 1e-12;
 
-    /**
-     * Documented exception to the TIGHT tier, for the two quantity families that annualise a growth factor
-     * sitting very close to 1:
-     * <pre>
-     *     x = (G - 1) / tau,     G = D(t0) / D(t1)   from the forecast curve
-     * </pre>
-     * The discount factors come out of {@code exp()}, and C++ libm and the JVM each round that to the nearest
-     * representable double independently, so {@code G} may disagree by a ULP. That disagreement is amplified by
-     * {@code 1 / (G - 1)} in {@code x}:
-     * <ul>
-     *   <li>a single overnight forward fixing at ~4.33% has {@code G - 1 ~ 1.2e-4}, an amplification of ~8e3,
-     *       giving ~1.9e-12 relative;</li>
-     *   <li>the 10bp / 15-day accrual in the rounding case has {@code G - 1 ~ 4.2e-5}, an amplification of
-     *       ~2.4e4, giving ~5.3e-12 relative.</li>
-     * </ul>
-     * Measured worst case across all 38 reference cases: 5.33e-12 relative (2.2e-12 absolute on a coupon of
-     * nominal 10 000 — i.e. agreement to within one ULP of the nominal). This is a property of {@code exp}, not
-     * of the port; only a correctly-rounded {@code exp} on both sides would remove it. The margin below is ~10x
-     * the measured worst case, and still 1000x tighter than the LOOSE tier.
-     * <p>
-     * Applied <em>only</em> to {@code indexFixings} and to the accrued amounts of the low-rate rounding case.
-     * {@code rate()}, {@code amount()}, {@code dt}, the leg NPV and every other accrued amount are checked at
-     * the TIGHT tier and reproduce C++ v1.43 there.
-     */
-    private static final double REL_TOL_ANNUALISED = 5e-11;
+    // One ulp in the C++ growth factor changes the 15-day accrual at 10 bp
+    // by 5.33e-12 relative after subtracting one.
+    private static final double REL_TOL_ANNUALISED = 5.4e-12;
 
     private static final double NOTIONAL = 10_000_000.0;
 
