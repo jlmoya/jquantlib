@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.QL;
@@ -15,12 +16,15 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.barrieroption.BinomialDoubleBarrierEngine;
+import org.jquantlib.experimental.barrieroption.DiscretizedDoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
 import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierBinaryEngine;
@@ -40,31 +44,8 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-79 port of {@code test-suite/doublebinaryoption.cpp}
- * v1.42.1 (330 LOC, 2 cases).
- *
- * <p>Exercises the double-binary (double-barrier touch / no-touch) option
- * against the analytic Hui-series engine
- * ({@link AnalyticDoubleBarrierBinaryEngine}), cross-validated against
- * Haug 2007 reference values from "The complete guide to option pricing
- * formulas" 2nd Ed, p.181 (KnockOut/KIKO blocks) and from Haug's VBA
- * code (KnockIn/KOKI blocks).
- *
- * <p>The C++ test also cross-checks against a {@code BinomialDoubleBarrierEngine}
- * (CRR, 500 steps, tolerance 0.22). Java has the binomial engine for the
- * continuous (plain-vanilla) double-barrier payoff via
- * {@code experimental.barrieroption.BinomialDoubleBarrierEngine}, but no
- * {@code DiscretizedDoubleBarrier(Binary)Option} specialised for the
- * cash-or-nothing payoff — porting that adds non-trivial scope (binary
- * discretized payoff + lattice cell handling) and is deferred to
- * Phase 5e.5b-CFC-d-79.1.
- *
- * <p>Tolerance: LOOSE 1e-4 — matches Haug's reported precision and the
- * C++ test-suite tolerance. The Heston-PDE cross-validation
- * {@link #testPdeDoubleBarrierWithAnalytical()} uses LOOSE 5e-3 (matching
- * C++ {@code testPdeDoubleBarrierWithAnalytical}).
- *
- * <p>Source: {@code test-suite/doublebinaryoption.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * Port of {@code test-suite/doublebinaryoption.cpp}: values of Haug, "The Complete Guide to Option Pricing Formulas",
+ * 2nd edition, page 181, and of his VBA code.
  */
 public class DoubleBinaryOptionTest {
 
@@ -263,6 +244,10 @@ public class DoubleBinaryOptionTest {
                     value.s, value.q, value.r, value.t, value.v,
                     expected, calculated, error, value.tol);
             assertTrue(msg, error <= value.tol);
+
+            opt.setPricingEngine(new BinomialDoubleBarrierEngine<>(CoxRossRubinstein.class,
+                    DiscretizedDoubleBarrierOption.class, stochProcess, 500));
+            assertEquals("binomial engine: " + msg, value.result, opt.NPV(), 0.22);
         }
     }
 
