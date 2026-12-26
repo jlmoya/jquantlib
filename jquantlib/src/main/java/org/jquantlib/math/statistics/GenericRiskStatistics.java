@@ -67,7 +67,19 @@ import static org.jquantlib.util.DataFormatters.number;
  * @todo add historical annualized volatility
  */
 @QualityAssurance( quality = Quality.Q4_UNIT, reviewers = { "Richard Gomes" }, version = Version.V097 )
-public class GenericRiskStatistics extends GaussianStatistics {
+public class GenericRiskStatistics extends GaussianStatistics implements Cloneable {
+
+    /**
+     * Copy the runtime type and configuration for {@link ConvergenceStatistics}.
+     * Subclasses with mutable reference fields should override this to detach them.
+     */
+    protected GenericRiskStatistics copyForConvergence() {
+        try {
+            return (GenericRiskStatistics) super.clone();
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     private static final String NO_DATA_BELOW_THE_TARGET = "no data below the target";
     private static final String EMPTY_SAMPLE_SET = "empty sample set";
