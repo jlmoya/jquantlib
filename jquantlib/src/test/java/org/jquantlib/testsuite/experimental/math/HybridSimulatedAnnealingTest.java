@@ -49,13 +49,8 @@ import org.junit.Test;
  * Tests for {@link HybridSimulatedAnnealing} and the family of {@link org.jquantlib.experimental.math.SamplerGaussian
  * Sampler} / {@link org.jquantlib.experimental.math.ProbabilityBoltzmann Probability} / {@link
  * org.jquantlib.experimental.math.TemperatureExponential Temperature} / {@link
- * org.jquantlib.experimental.math.ReannealingTrivial Reannealing} functors ported from QuantLib v1.42.1
+ * org.jquantlib.experimental.math.ReannealingTrivial Reannealing} functors ported from QuantLib v1.44.1
  * {@code ql/experimental/math/hybridsimulatedannealing{,functors}.hpp}.
- *
- * <p>Tolerance rationale: SA is stochastic. With a fixed seed and a 2D
- * paraboloid {@code f(x,y) = (x-1)^2 + (y+2)^2} we use a coarse positional tolerance (0.5) and a tight functional
- * tolerance (f(best) below 1.0) — both well below what a converged SA run should achieve. The "stochastic" tier is
- * documented in CLAUDE.md as acceptable when seed-fixed.
  */
 public class HybridSimulatedAnnealingTest {
 
@@ -104,8 +99,8 @@ public class HybridSimulatedAnnealingTest {
         sa.minimize(p, ec);
         final Array sol = p.currentValue();
         final double f = p.functionValue();
-        assertEquals("x0 ≈ 1", 1.0, sol.get(0), 0.5);
-        assertEquals("x1 ≈ -2", -2.0, sol.get(1), 0.5);
+        assertEquals("C++ Gaussian x0", 0.98328694388712856, sol.get(0), 1e-13);
+        assertEquals("C++ Gaussian x1", -1.9883813217325741, sol.get(1), 1e-13);
         assertTrue("f(best) below 1.0, was " + f, f < 1.0);
     }
 
@@ -126,8 +121,8 @@ public class HybridSimulatedAnnealingTest {
 
         sa.minimize(p, ec);
         final Array sol = p.currentValue();
-        assertEquals("x0 ≈ 0.5", 0.5, sol.get(0), 0.5);
-        assertEquals("x1 ≈ -0.5", -0.5, sol.get(1), 0.5);
+        assertEquals("C++ very fast x0", 0.59908441224664788, sol.get(0), 1e-13);
+        assertEquals("C++ very fast x1", -0.50754174779999284, sol.get(1), 1e-13);
         assertTrue("f(best) negative", p.functionValue() < -0.5);
     }
 
@@ -257,8 +252,8 @@ public class HybridSimulatedAnnealingTest {
         final Array newPoint = new Array(2);
         final Array temp = new Array(new double[] { 1e-20, 1e-20 });
         sg.sample(newPoint, current, temp);
-        assertEquals(1.0, newPoint.get(0), 1e-9);
-        assertEquals(2.0, newPoint.get(1), 1e-9);
+        assertEquals(1.0000000000515432, newPoint.get(0), 1e-13);
+        assertEquals(1.9999999999449765, newPoint.get(1), 1e-13);
     }
 
     @Test
