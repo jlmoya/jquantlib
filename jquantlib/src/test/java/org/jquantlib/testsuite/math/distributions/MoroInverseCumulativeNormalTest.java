@@ -63,7 +63,7 @@ public class MoroInverseCumulativeNormalTest {
         // test the normal values
         for (final double[] normalTestvalue : normal_testvalues) {
             final double x_position = normalTestvalue[0];
-            final double tolerance = 15.0e-3;//(Math.abs(x_position)<3.01) ? 1.0e-15: 1.0e-10;
+            final double tolerance = 1.0e-14;
 
             final double normal_expected = normalTestvalue[1];
             final double computed_normal = icn.op(x_position);
