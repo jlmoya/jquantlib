@@ -8,6 +8,7 @@ package org.jquantlib.testsuite.experimental.credit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -36,6 +37,7 @@ import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
 import org.jquantlib.experimental.credit.Pool;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -78,6 +80,10 @@ public class BasketEvaluationDatesTest {
     private final ReferenceCheck check = new ReferenceCheck();
 
     private Basket basket(final boolean defaults) {
+        return basket(defaults, new FaceValueClaim());
+    }
+
+    private Basket basket(final boolean defaults, final FaceValueClaim claim) {
         final Currency usd = new America.USDCurrency();
         final DefaultProbKey key =
                 new NorthAmericaCorpDefaultKey(usd, Seniority.SecDom, new Period(0, TimeUnit.Weeks), 1.0);
@@ -96,7 +102,7 @@ public class BasketEvaluationDatesTest {
             pool.add("N" + i, new Issuer(List.of(new Issuer.KeyCurvePair(key,
                     new Handle<>(new FlatHazardRate(START, HAZARDS[i], new Actual365Fixed())))), events), key);
         }
-        return baskets.track(new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, new FaceValueClaim()));
+        return baskets.track(new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, claim));
     }
 
     /** Numbers as doubles, whether they were written with a decimal point or not. */
@@ -169,6 +175,19 @@ public class BasketEvaluationDatesTest {
         final Basket basket = basket(false);
         basket.setLossModel(baseModel());
         return basket;
+    }
+
+    @Test
+    public void refusedBasketDoesNotObserveLaterChanges() {
+        try (SavedSettings saved = new SavedSettings()) {
+            settings.setEvaluationDate(START.sub(1));
+            final FaceValueClaim claim = new FaceValueClaim();
+            final var refusal = assertThrows(LibraryException.class, () -> basket(false, claim));
+            assertEquals("Target date lies before basket inception", refusal.getMessage());
+            settings.setEvaluationDate(START.sub(2));
+            claim.notifyObservers();
+            assertEquals(0, claim.countObservers());
+        }
     }
 
     @Test
