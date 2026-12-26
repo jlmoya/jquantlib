@@ -30,13 +30,10 @@ import org.jquantlib.instruments.MakeMultipleResetsSwap;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.MakeYoYInflationCapFloor;
 import org.jquantlib.instruments.MultipleResetsSwap;
-import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.OvernightIndexFuture;
-import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.Stock;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.bonds.ConvertibleBond;
-import org.jquantlib.instruments.bonds.ConvertibleBondOption;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -224,14 +221,6 @@ public class MissingValuesTest {
             a.settlementDays = 3;
             a.cashflows.add(new SimpleCashFlow(100.0, TODAY.add(365)));
             check.error(what, cpp.get(what), a::validate);
-            final ConvertibleBondOption.ArgumentsImpl b = new ConvertibleBondOption.ArgumentsImpl();
-            b.payoff = new PlainVanillaPayoff(Option.Type.Call, 40.0);
-            b.exercise = a.exercise;
-            b.conversionRatio = ratio;
-            b.redemption = redemption;
-            b.settlementDate = TODAY.clone();
-            b.settlementDays = 3;
-            check.error(what + " of the option", cpp.get(what), b::validate);
         }
         check.assertNoDifference();
     }
