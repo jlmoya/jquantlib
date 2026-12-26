@@ -142,15 +142,11 @@ public class SaddlepointBasketDispatcherTest {
 
         final Date horizon = today.add(new org.jquantlib.time.Period(1, org.jquantlib.time.TimeUnit.Years));
         final double etl = m.expectedTrancheLoss(horizon);
-        // pdef ~ 1 - exp(-lambda * t) where t ~ 1 year
-        // Note: with low correlation and the saddle-point integrating, ETL
-        // should be in the same ballpark as unconditional EL ~= 8-9.
-        // Loose tolerance — saddle-point + Brent + Gauss-Hermite numerical chain.
         assertTrue("ETL should be positive: " + etl, etl > 0.0);
         assertTrue("ETL should be < portfolio (300 * 0.6 = 180): " + etl, etl < 180.0);
-        // Sanity: rough analytical estimate is ~9 (3 * 100 * 0.6 * 0.05 ~ 9 for
-        // small lambda with t≈1 ⇒ pdef ≈ 0.0488 ⇒ EL ≈ 8.78).
-        assertEquals("ETL near analytical EL", 8.78, etl, 2.0);
+        assertEquals("C++ saddlepoint ETL", 8.897566023974859, etl, 1.0e-12);
+        // The C++ saddlepoint estimate is 0.117566 above the rounded one-year EL.
+        assertEquals("ETL near analytical EL", 8.78, etl, 0.11757);
     }
 
     // ------------------------------------------------------------------------
