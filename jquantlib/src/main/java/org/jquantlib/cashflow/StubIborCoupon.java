@@ -255,13 +255,25 @@ public class StubIborCoupon extends IborCoupon {
         private final String name_;
 
         public WeightedIndex(final List< Component > components) {
-            super("Weighted", longestTenor(components), first(components).fixingDays(), first(components).currency(),
+            super("Weighted", checkedTenor(components), first(components).fixingDays(), first(components).currency(),
                     first(components).fixingCalendar(), first(components).businessDayConvention(),
                     first(components).endOfMonth(), first(components).dayCounter());
             this.components_ = List.copyOf(components);
 
-            final IborIndex first = first(components);
             for ( final Component component : components_ ) {
+                component.index().addObserver(this);
+            }
+
+            this.name_ = components_.stream().map(c -> c.index().name() + "(" + fixed(c.weight(), 4) + ")")
+                    .collect(Collectors.joining(" + "));
+            IndexManager.getInstance().notifier(name_).addObserver(this);
+        }
+
+        // The base constructor subscribes to the evaluation date and fixing history.
+        private static Period checkedTenor(final List< Component > components) {
+            final Period tenor = longestTenor(components);
+            final IborIndex first = first(components);
+            for ( final Component component : components ) {
                 final IborIndex index = component.index();
                 QL.require(index.fixingDays() == first.fixingDays(), index.name() + " fixing days ("
                         + index.fixingDays() + ") do not match " + first.name() + " (" + first.fixingDays() + ")");
@@ -271,12 +283,8 @@ public class StubIborCoupon extends IborCoupon {
                         index.name() + " day counter does not match " + first.name());
                 QL.require(index.currency().equals(first.currency()),
                         index.name() + " currency does not match " + first.name());
-                index.addObserver(this);
             }
-
-            this.name_ = components_.stream().map(c -> c.index().name() + "(" + fixed(c.weight(), 4) + ")")
-                    .collect(Collectors.joining(" + "));
-            IndexManager.getInstance().notifier(name_).addObserver(this);
+            return tenor;
         }
 
         private static IborIndex first(final List< Component > components) {

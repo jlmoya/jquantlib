@@ -34,6 +34,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.ibor.Bkbm1M;
 import org.jquantlib.indexes.ibor.Bkbm2M;
 import org.jquantlib.indexes.ibor.Bkbm3M;
@@ -67,6 +68,8 @@ import org.jquantlib.time.calendars.NewZealand;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.WeekendsOnly;
+import org.jquantlib.util.Observable;
+import org.jquantlib.util.Observer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -512,17 +515,68 @@ public class StubIborCouponTest {
     }
 
     @Test
+    public void weightedIndexKeepsItsSubscriptionsAfterARejection() {
+        final WeightedIndex index = weighted(m1, 0.5, m3, 0.5);
+        final var base = IndexManager.getInstance().notifier("Weighted3M Actual/360");
+        final var named = IndexManager.getInstance().notifier(index.name());
+        final var date = new Settings().evaluationDate();
+        final int[] updates = { 0 };
+        final Observer counter = () -> ++updates[0];
+        index.addObserver(counter);
+        try {
+            final IborIndex other = other(0, new EURCurrency(), new Target(), new Actual360());
+            refused("weighted index with other fixing days", () -> weighted(m3, 0.5, other, 0.5));
+            check.assertNoDifference();
+            assertEquals(0, updates[0]);
+            m1.notifyObservers();
+            assertEquals(1, updates[0]);
+            m3.notifyObservers();
+            assertEquals(2, updates[0]);
+            base.notifyObservers();
+            assertEquals(3, updates[0]);
+            named.notifyObservers();
+            assertEquals(4, updates[0]);
+            // One direct update and one through each component.
+            date.notifyObservers();
+            assertEquals(7, updates[0]);
+
+            final Observer failing = () -> { throw new IllegalStateException("refused"); };
+            index.addObserver(failing);
+            try {
+                final var error = assertThrows(LibraryException.class, m3::notifyObservers);
+                assertEquals("could not notify one or more observers: could not notify one or more observers: refused",
+                        error.getMessage());
+                assertEquals(8, updates[0]);
+            } finally {
+                index.deleteObserver(failing);
+            }
+            m3.notifyObservers();
+            assertEquals(9, updates[0]);
+            assertEquals(List.of(index), m3.getObservers());
+        } finally {
+            index.deleteObserver(counter);
+        }
+    }
+
+    private void refusedComponent(final String name, final IborIndex other) {
+        final var base = IndexManager.getInstance().notifier("Weighted3M Actual/360");
+        final List<Observable> sources = List.of(new Settings().evaluationDate(), base, m3, other);
+        final var before = sources.stream().map(Observable::getObservers).toList();
+        refused(name, () -> weighted(m3, 0.5, other, 0.5));
+        final var after = sources.stream().map(Observable::getObservers).toList();
+        check.same(name + " observers on date, base history and components", before, () -> after);
+    }
+
+    @Test
     public void refusedWeightedIndexesMatchCpp() {
         final Calendar target = new Target();
         refused("weighted index without components", () -> new WeightedIndex(List.of()));
-        refused("weighted index with other fixing days",
-                () -> weighted(m3, 0.5, other(0, new EURCurrency(), target, new Actual360()), 0.5));
-        refused("weighted index with another calendar",
-                () -> weighted(m3, 0.5, other(2, new EURCurrency(), new NullCalendar(), new Actual360()), 0.5));
-        refused("weighted index with another day counter",
-                () -> weighted(m3, 0.5, other(2, new EURCurrency(), target, new Actual365Fixed()), 0.5));
-        refused("weighted index with another currency",
-                () -> weighted(m3, 0.5, other(2, new USDCurrency(), target, new Actual360()), 0.5));
+        refusedComponent("weighted index with other fixing days", other(0, new EURCurrency(), target, new Actual360()));
+        refusedComponent("weighted index with another calendar",
+                other(2, new EURCurrency(), new NullCalendar(), new Actual360()));
+        refusedComponent("weighted index with another day counter",
+                other(2, new EURCurrency(), target, new Actual365Fixed()));
+        refusedComponent("weighted index with another currency", other(2, new USDCurrency(), target, new Actual360()));
         final WeightedIndex index = weighted(m1, 0.5, m3, 0.5);
         refused("clone", () -> index.clone(curve(0.01)));
         refused("fixing of a weighted index", () -> index.addFixing(today, 0.01));
