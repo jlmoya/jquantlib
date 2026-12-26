@@ -36,9 +36,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  *
  * <p>Java port of QuantLib v1.44.1 {@code AmericanPayoffAtHit} (ql/pricingengines/americanpayoffathit.cpp).
  *
- * <p>Phase 5e.5b-CFC-d-53: fix legacy bug — the 2009 port used
- * {@code variance >= Math.E} (Euler's number ~2.718) which made any realistic variance fall through to the untested
- * else branch with {@code cum_d1 = cum_d2 = 0}.  The C++ reference uses {@code QL_EPSILON} (machine epsilon) here.
+ * <p>The variance threshold is machine epsilon ({@code QL_EPSILON}).
  *
  * @author Jose Coll (original 2009 port)
  * @author JQuantLib migration (epsilon fix, 2026)
@@ -86,7 +84,7 @@ public class AmericanPayoffAtHit {
         final double cumMinusD1, cumMinusD2;
         double alpha, beta, DalphaDd1, DbetaDd2, forward, X;
 
-        // Phase 5e.5b-CFC-d-53: was Math.E (legacy bug); C++ uses QL_EPSILON.
+        // Use machine epsilon as the tolerance.
         if ( variance >= Constants.QL_EPSILON ) {
             if ( discount == 0.0 && dividendDiscount == 0.0 ) {
                 mu = -0.5;

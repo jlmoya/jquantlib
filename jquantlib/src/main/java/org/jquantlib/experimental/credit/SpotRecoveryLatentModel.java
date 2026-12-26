@@ -49,24 +49,13 @@ import java.util.List;
  * the default-event variables; rows {@code [N, 2N)} are the recovery-rate
  * variables. The constructor enforces the equal-split convention.
  *
- * <p>Java vs C++ differences:
+ * <p>Implementation differences from C++ v1.42.1
  * <ul>
- *   <li>The C++ {@code conditionalRecoveryInvPinvRR} symbol referenced
- *       inside {@code conditionalExpLossRRInv} is undefined in v1.42.1
- *       (apparent stale ToDo — never compiles, never instantiates). The
- *       Java port resolves this by routing through the existing
- *       {@link #expCondRecoveryInvPinvRR(double, double, int, double[])}
- *       which IS defined and matches the C++ formula in eq. 44 (Li 2009).
- *       Justification: the missing C++ method was clearly intended to be
- *       this one — both take the same {@code (invP, invRR, iName, mkt)}
- *       signature and both yield the conditional recovery rate. Phase
- *       4m.7c-b WI-3.</li>
+ * <li>{@code conditionalExpLossRRInv} uses {@link #expCondRecoveryInvPinvRR(double, double, int, double[])}
+ *     for the conditional recovery rate in equation 44 of Li (2009).</li>
  *   <li>The C++ {@code Basket} link uses {@code shared_ptr}; Java uses a
  *       direct reference. {@code resetBasket} mirrors C++ semantics.</li>
  * </ul>
- *
- * <p>Phase 4m.7c WI-4 foundation; Phase 4m.7c-b WI-3 added
- * {@code conditionalExpLossRR*} and {@code expectedLoss}.
  *
  * @param <P> the {@link CopulaPolicy} subtype controlling distributions
  */
@@ -276,7 +265,7 @@ public class SpotRecoveryLatentModel< P extends CopulaPolicy > extends LatentMod
     }
 
     // ------------------------------------------------------------------------
-    //  Phase 4m.7c-b WI-3 — conditionalExpLossRR family + expectedLoss
+    //  conditionalExpLossRR family + expectedLoss
     // ------------------------------------------------------------------------
 
     /**

@@ -44,7 +44,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  * <p>Both strike and forward are shifted by 1.0 before applying the standard
  * Black formula, which is the canonical Unit-Displaced-Diffusion form for inflation rates that may be near zero.
  *
- * @author JQuantLib migration team (Phase 2r C.3)
+ * @author JQuantLib migration team
  */
 public class UnitDisplacedBlackYoYInflationCouponPricer extends YoYInflationCouponPricer {
 

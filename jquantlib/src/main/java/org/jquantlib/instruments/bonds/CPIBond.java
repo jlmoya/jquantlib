@@ -46,7 +46,7 @@ import org.jquantlib.time.*;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPIBond}
  * ({@code ql/instruments/bonds/cpibond.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 2v Track B.1)
+ * @author JQuantLib migration team
  */
 public class CPIBond extends Bond {
 

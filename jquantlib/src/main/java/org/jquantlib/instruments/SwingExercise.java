@@ -45,7 +45,6 @@ import java.util.List;
  * {@code seconds} array encodes the time-of-day for each exercise date, so that two entries with the same {@link Date}
  * but different {@code seconds} count as distinct exercise opportunities.</p>
  *
- * @author Phase 5e.5b-CFC-d-164 port
  */
 public final class SwingExercise extends BermudanExercise {
 

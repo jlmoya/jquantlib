@@ -38,7 +38,7 @@ import org.jquantlib.cashflow.Leg;
  * {@link YoYInflationCapFloor} constructor with {@code type = Collar} and both
  * cap and floor rates.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public class YoYInflationCollar extends YoYInflationCapFloor {
     public YoYInflationCollar(final Leg yoyLeg,

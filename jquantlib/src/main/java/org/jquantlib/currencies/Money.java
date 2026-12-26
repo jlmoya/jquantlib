@@ -257,14 +257,10 @@ public class Money implements Cloneable {
             final Money tmp2 = money.clone();
             tmp2.convertToBase();
             // recurse on the converted lhs (aligns with C++ v1.42.1 money.hpp
-            // operator/(Money,Money); previously recursed on `this`, which
-            // could leave the lhs in its original currency and yield wrong
-            // ratios).
+            // operator/(Money,Money)).
             return tmp1.div(tmp2);
         } else if ( conversionType == Money.ConversionType.AutomatedConversion ) {
             // Convert rhs to lhs's currency (matches C++ AutomatedConversion).
-            // Previously the call was tmp.convertTo(money.currency()), a
-            // no-op that left the operands in different currencies.
             final Money tmp = money.clone();
             tmp.convertTo(this.currency());
             return this.div(tmp);

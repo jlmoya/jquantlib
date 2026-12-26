@@ -34,7 +34,6 @@ import org.jquantlib.util.Observer;
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::ConstantRecoveryModel}
  * ({@code ql/experimental/credit/recoveryratemodel.{hpp,cpp}}).
  *
- * <p>Phase 4m foundation.
  */
 public class ConstantRecoveryModel extends RecoveryRateModel implements Observer {
 

@@ -32,7 +32,6 @@ import org.jquantlib.math.matrixutilities.Array;
  * <p>Reference: Levy, D. <i>Numerical Integration</i>
  * (https://www2.math.umd.edu/~dlevy/classes/amsc466/lecture-notes/integration-chap.pdf).
  *
- * <p>Phase 2 L1-D port.
  */
 public class DiscreteTrapezoidIntegral {
 

@@ -63,7 +63,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * SABR smile interpolation between discrete volatility points.
  *
- * <p>Phase 2d WI-3 refactor: the per-instance calibration state and the
+ * <p>The per-instance calibration state and the
  * Halton multi-restart loop now live in {@link XABRInterpolationImpl} via the generic {@link XABRSpecs} contract;
  * {@link SABRSpecs} (a static nested class) supplies the SABR-specific dimension, default values, guess synthesis,
  * parameter transformations, and volatility evaluation. This mirrors C++ v1.42.1

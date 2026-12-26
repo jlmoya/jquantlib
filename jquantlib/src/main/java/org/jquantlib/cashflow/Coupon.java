@@ -51,7 +51,7 @@ public abstract class Coupon extends CashFlow {
     protected Date refPeriodEnd_;
     /**
      * Mirror of C++ {@code Coupon::exCouponDate_} (ql/cashflows/coupon.hpp:93). Null/default-construed {@link Date} =
-     * "no ex-coupon date". Phase 5e.5b-CFC-d-93.
+     * "no ex-coupon date".
      */
     protected Date exCouponDate_;
 
@@ -72,7 +72,7 @@ public abstract class Coupon extends CashFlow {
     /**
      * Mirror of C++
      * {@code Coupon::Coupon(paymentDate, nominal, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
-     * exCouponDate)} (ql/cashflows/coupon.cpp:27-42). Phase 5e.5b-CFC-d-93.
+     * exCouponDate)} (ql/cashflows/coupon.cpp:27-42).
      */
     public Coupon(final Date paymentDate, final double nominal, final Date accrualStartDate, final Date accrualEndDate,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
@@ -158,7 +158,7 @@ public abstract class Coupon extends CashFlow {
     /**
      * Mirror of C++ {@code Coupon::exCouponDate()} (ql/cashflows/coupon.hpp:57). Overrides
      * {@link CashFlow#exCouponDate()} to return the configured ex-coupon date. Returns a default-construed (null)
-     * {@link Date} when no ex-coupon date is set. Phase 5e.5b-CFC-d-93.
+     * {@link Date} when no ex-coupon date is set.
      */
     @Override
     public Date exCouponDate() {

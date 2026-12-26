@@ -85,9 +85,7 @@ public class ArmijoLineSearch extends LineSearch {
         // copy-constructs into xtd_). Java's reference-assignment would
         // alias xtd_ with P.currentValue_ and let update()'s in-place
         // addAssign mutate the problem's stored current value across
-        // iterations (Phase1-closure-A8-C — caused BFGS Armijo to evaluate
-        // accumulated-step xtd_ values, with f rising monotonically and
-        // step shrinking to ~1e-94).
+        // iterations.
         xtd_ = P.currentValue().clone();
         t = update(xtd_, searchDirection_, t, constraint);
         // Compute fucntion value at the new point

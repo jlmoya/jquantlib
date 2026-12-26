@@ -54,8 +54,6 @@ import java.util.List;
  *
  * \warning The differential operator must be linear for this evolver to work.
  *
- * \todo - derive variable theta schemes - introduce multi time-level schemes.
- *
  * \ingroup findiff
  */
 public class MixedScheme< T extends Operator > {

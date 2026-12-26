@@ -51,7 +51,6 @@ import org.jquantlib.util.Visitor;
  * <p>Faithful port of QuantLib v1.42.1 {@code CPIBondHelper}
  * (ql/termstructures/yield/bondhelpers.{hpp,cpp}).
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class CPIBondHelper extends BondHelper {
 

@@ -38,7 +38,6 @@ import org.jquantlib.quotes.Quote;
  * <p>{@code Z} follows a Student-T with {@code nz} dof; {@code M} is
  * Gaussian. {@code Z} is rescaled to unit variance.
  *
- * <p>Phase 4m.6.
  */
 public class OneFactorGaussianStudentCopula extends OneFactorCopula {
 

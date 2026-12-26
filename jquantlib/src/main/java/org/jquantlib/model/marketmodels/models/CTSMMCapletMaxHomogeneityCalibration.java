@@ -42,7 +42,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalmaxhomogeneity.{hpp,cpp}}
  * (QuantLib v1.42.1, ~492 LOC C++).
  *
- * <p>Phase 3j B.6 (Track B). Depends on {@link SphereCylinderOptimizer} and
+ * <p>Depends on {@link SphereCylinderOptimizer} and
  * {@link BasisIncompleteOrdered} (both in math.* packages).
  */
 public final class CTSMMCapletMaxHomogeneityCalibration extends CTSMMCapletCalibration {

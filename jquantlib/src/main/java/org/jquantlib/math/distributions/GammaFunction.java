@@ -56,7 +56,7 @@ public class GammaFunction {
      * {@link #logValue} for {@code x >= 1}, the recurrence {@code Γ(x) = Γ(x+1)/x} for {@code x ∈ (-20, 1)}, and the
      * reflection formula {@code Γ(-x) = -π / (Γ(x)·x·sin(πx))} for very negative arguments.
      *
-     * <p>Phase 2f WI-3 alignment: dependency of the
+     * <p>Dependency of the
      * {@link org.jquantlib.math.ModifiedBesselFunction} port used by the Heston BroadieKaya Fourier-inversion harness.
      */
     public double value(final double x) {

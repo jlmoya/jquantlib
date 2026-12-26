@@ -73,13 +73,13 @@ public class Swap extends Instrument {
     protected double[] legBPS;
 
     /**
-     * Per-leg discount factor at the leg's start date. Phase 2q L0 A.2 align — mirrors C++ v1.42.1
+     * Per-leg discount factor at the leg's start date. Mirrors C++ v1.42.1
      * {@code Swap::startDiscounts_} ({@code ql/instruments/swap.hpp:137}).
      */
     protected double[] startDiscounts;
 
     /**
-     * Per-leg discount factor at the leg's maturity date. Phase 2q L0 A.2 align — mirrors C++ v1.42.1
+     * Per-leg discount factor at the leg's maturity date. Mirrors C++ v1.42.1
      * {@code Swap::endDiscounts_} ({@code ql/instruments/swap.hpp:137}).
      */
     protected double[] endDiscounts;
@@ -189,7 +189,6 @@ public class Swap extends Instrument {
      * Returns the discount factor at the start date of leg {@code j}. Mirrors C++ v1.42.1
      * {@code Swap::startDiscounts(Size j) const} ({@code ql/instruments/swap.hpp:94}).
      *
-     * <p>Phase 2q L0 A.2 align.
      */
     public /*@DiscountFactor*/ double startDiscounts(final int j) /* @ReadOnly */ {
         requireLeg(j);
@@ -202,7 +201,6 @@ public class Swap extends Instrument {
      * Returns the discount factor at the maturity date of leg {@code j}. Mirrors C++ v1.42.1
      * {@code Swap::endDiscounts(Size j) const} ({@code ql/instruments/swap.hpp:100}).
      *
-     * <p>Phase 2q L0 A.2 align.
      */
     public /*@DiscountFactor*/ double endDiscounts(final int j) /* @ReadOnly */ {
         requireLeg(j);
@@ -392,7 +390,6 @@ public class Swap extends Instrument {
          * Per-leg discount factor at the leg's start date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
          * v1.42.1 {@code Swap::results::startDiscounts} ({@code ql/instruments/swap.hpp:153}).
          *
-         * <p>Phase 2q L0 A.2 align.
          */
         public double[] startDiscounts = NOT_PROVIDED;
 
@@ -400,7 +397,6 @@ public class Swap extends Instrument {
          * Per-leg discount factor at the leg's maturity date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
          * v1.42.1 {@code Swap::results::endDiscounts} ({@code ql/instruments/swap.hpp:153}).
          *
-         * <p>Phase 2q L0 A.2 align.
          */
         public double[] endDiscounts = NOT_PROVIDED;
 

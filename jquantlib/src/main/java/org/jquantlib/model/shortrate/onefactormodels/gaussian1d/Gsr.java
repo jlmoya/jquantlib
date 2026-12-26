@@ -66,12 +66,11 @@ import static org.jquantlib.util.DataFormatters.number;
  * One-factor GSR (Gaussian Short Rate) model in the forward measure.
  * <p>
  * Java port of QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/gsr.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-1.3.
+ * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  * <p>
  * <b>Multiple-inheritance note.</b> The C++ {@code Gsr} inherits from both
- * {@code Gaussian1dModel} and {@code CalibratedModel}. Java cannot do this directly, and {@link Gaussian1dModel} (per
- * WI-1.1's design decision) extends {@link org.jquantlib.util.LazyObject} only; it holds the parameters of the
- * calibration, here the reversion and then the volatility.
+ * {@code Gaussian1dModel} and {@code CalibratedModel}. The Java base class delegates calibration
+ * and stores the reversion parameters before the volatility parameters.
  * <p>
  * <b>Friend pattern.</b> The C++ {@code GsrProcess} uses {@code friend class Gsr}
  * to expose package-private setVols/setReversions/setTimes mutators. Java has no friend mechanism and

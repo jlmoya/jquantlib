@@ -27,7 +27,7 @@ import org.jquantlib.time.*;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>Phase 5e.5b-CFC-d-253 — the five-extra-arg ex-coupon ctor overload
+ * <li>the five-extra-arg ex-coupon ctor overload
  *     ({@code exCouponPeriod, exCouponCalendar, exCouponConvention,
  *     exCouponEndOfMonth}) now threads through to
  *     {@link FixedRateLeg#withExCouponPeriod(Period, Calendar,
@@ -99,7 +99,7 @@ public class CallableFixedRateBond extends CallableBond {
         //                                    : NoFrequency;
         // The hasTenor() guard is required for arbitrary-date schedules
         // (Schedule(List<Date>, Calendar, BDC)) where calling tenor() would
-        // throw "full interface (tenor) not available". Phase 5e.5b-CFC-d-159.
+        // throw "full interface (tenor) not available".
         frequency_ = (schedule.hasTenor() && schedule.tenor().length() != 0)
                 ? schedule.tenor().frequency()
                 : Frequency.NoFrequency;

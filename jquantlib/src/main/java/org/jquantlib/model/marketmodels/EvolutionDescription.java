@@ -52,7 +52,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  * </ul>
  *
  * <p>{@code std::pair<Size,Size>} from C++ is mapped to {@link Range} (a small
- * value object) per Phase 3h plan §A.2.
+ * value object).
  */
 public class EvolutionDescription {
 

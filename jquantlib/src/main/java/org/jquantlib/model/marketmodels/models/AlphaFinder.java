@@ -28,7 +28,7 @@ import org.jquantlib.math.Quadratic;
  * {@code double[]} holders or a length-3 result tuple where convenient. Caller-mutable {@code ratetwovols} is a
  * {@code double[]} pre-sized to the solution length (caller responsibility).
  *
- * <p>Phase 3j B.7 (Track B). Depends on {@link AlphaForm} (B.1) and
+ * <p>Depends on {@link AlphaForm} (B.1) and
  * {@link Quadratic} (L0.3).
  */
 public final class AlphaFinder {

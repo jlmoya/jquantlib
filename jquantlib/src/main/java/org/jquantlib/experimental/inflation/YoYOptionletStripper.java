@@ -50,7 +50,7 @@ import java.util.List;
  * We mirror these as package-private protected fields for the same reason — concrete subclasses (e.g.
  * {@link InterpolatedYoYOptionletStripper}) populate them in {@code initialize()} and read them in other operations.
  *
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 public abstract class YoYOptionletStripper {
 

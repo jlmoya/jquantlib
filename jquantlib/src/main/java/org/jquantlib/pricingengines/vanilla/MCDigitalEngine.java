@@ -48,7 +48,7 @@ import org.jquantlib.time.TimeGrid;
  * Pricing engine for digital options using Monte Carlo simulation.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/vanilla/mcdigitalengine.hpp} (Phase 5e.5b-CFC-d-181).
+ * ql/pricingengines/vanilla/mcdigitalengine.hpp}.
  *
  * <p>Cash-at-hit path-dependent engine: detects whether the underlying
  * crosses the strike between two grid points using the Brownian-bridge correction of Beaglehole-Dybvig-Zhou (1997) and

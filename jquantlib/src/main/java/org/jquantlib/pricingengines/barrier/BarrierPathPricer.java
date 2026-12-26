@@ -34,7 +34,7 @@ import org.jquantlib.time.TimeGrid;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp}}
- * {@code BarrierPathPricer} (Phase 2 L3-D). Detects whether the underlying crossed the barrier between two grid points
+ * {@code BarrierPathPricer}. Detects whether the underlying crossed the barrier between two grid points
  * via the Beaglehole-Dybvig-Zhou (1997) / El Babsiri-Noel (1998) Brownian-bridge correction (a separate uniform sample
  * per step is drawn from {@code sequenceGen} — same correction used in {@code MCDigitalEngine}).
  *

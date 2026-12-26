@@ -32,7 +32,7 @@ import java.util.List;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}
- * {@code MakeFdBlackScholesVanillaEngine} (Phase 2 L3-D).
+ * {@code MakeFdBlackScholesVanillaEngine}.
  *
  * <p>C++ defaults: {@code tGrid_=100, xGrid_=100, dampingSteps_=0,
  * scheme=Douglas, localVol=false, illegalLocalVolOverwrite=-Null<Real>, cashDividendModel=Spot}.

@@ -55,7 +55,7 @@ import org.jquantlib.time.Date;
  *   F = spotFx * D_target(T,S) / D_source(T,S)
  * </pre>
  *
- * <p>Phase 5e.5b-CFC-d-69 port of C++ v1.42.1
+ * <p>Port of C++ v1.42.1
  * {@code ql/pricingengines/forward/discountingfxforwardengine.hpp} and {@code discountingfxforwardengine.cpp}
  * (Copyright 2026 Chirag Desai).
  */

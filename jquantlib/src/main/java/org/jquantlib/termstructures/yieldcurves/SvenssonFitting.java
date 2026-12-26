@@ -40,7 +40,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>Faithful port of QuantLib v1.42.1 {@code SvenssonFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
- * <p>Phase 5d.5-ZCS+FB.
  *
  * <p>Reference: Svensson, L. (1994). "Estimating and interpreting forward
  * interest rates: Sweden 1992-4." Discussion paper, Centre for Economic Policy Research(1051).

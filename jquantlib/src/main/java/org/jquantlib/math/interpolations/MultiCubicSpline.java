@@ -41,7 +41,6 @@ import org.jquantlib.lang.exceptions.LibraryException;
  * Minimum 4 grid points per axis (matches C++ {@code dim >= 3} check on {@code v.size() - 1}). Extrapolation is allowed
  * per-axis only if the corresponding {@code allowExtrapolation[i]} flag is true, matching the C++ {@code ae_} array.
  *
- * @author Phase 5e.5b-CFC-d-280 port
  */
 public final class MultiCubicSpline {
 

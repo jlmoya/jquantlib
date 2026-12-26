@@ -38,8 +38,7 @@ import org.jquantlib.time.TimeGrid;
  * Monte Carlo pricing engine for discrete arithmetic average-price Asian options.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/asian/mc_discr_arith_av_price.{hpp,cpp}} {@code MCDiscreteArithmeticAPEngine} (Phase
- * 5e.5b-CFC-d-114).
+ * ql/pricingengines/asian/mc_discr_arith_av_price.{hpp,cpp}} {@code MCDiscreteArithmeticAPEngine}.
  *
  * @author JQuantLib
  */

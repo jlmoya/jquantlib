@@ -57,9 +57,6 @@ public abstract class LfmCovarianceParameterization {
     }
 
     public Matrix covariance(/* @Time */final double t) {
-        // Phase 5e.5b-CFC-d-132 fix: previously this delegated to diffusion(),
-        // which is the bug the LMM tests hit at t=0 — covariance(t) silently
-        // returned the diffusion matrix instead of diff * diff^T.
         return covariance(t, new Array(0));
     }
 
@@ -68,10 +65,8 @@ public abstract class LfmCovarianceParameterization {
         // because it is too slow and too inefficient.
         // This method is useful for testing and R&D.
         // Please overload the method within derived classes.
-        // Phase 5e.5b-CFC-d-138 align: C++ lfmcovarparam.cpp:58 uses
-        // {@code QL_REQUIRE(x.empty(), ...)} — the previous Java port had the
-        // predicate inverted, which made the only test path
-        // (testLambdaBootstrapping) impossible to call.
+        // C++ lfmcovarparam.cpp:58 uses
+        // QL_REQUIRE(x.empty(), ...) because this integral assumes a state-independent covariance.
         QL.require(x.empty(), "can not handle given x here");
 
         final Matrix tmp = new Matrix(size_, size_);

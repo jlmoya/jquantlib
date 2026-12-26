@@ -62,7 +62,7 @@ import java.util.Map;
 /**
  * Base class for FFT pricing engines for European vanilla options.
  *
- * <p>Phase 5e.5b-CFC-d-230 port of {@code QuantLib::FFTEngine}
+ * <p>Port of {@code QuantLib::FFTEngine}
  * (v1.42.1 ql/experimental/variancegamma/fftengine.{hpp,cpp}).
  *
  * <p>The FFT engine calculates the values of all options with the same

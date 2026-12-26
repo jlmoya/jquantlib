@@ -61,7 +61,6 @@ import org.jquantlib.time.Date;
  * <p>Java port of v1.42.1
  * {@code ql/pricingengines/vanilla/fdcevvanillaengine.{hpp,cpp}}.
  *
- * @author Phase 5e.5b-CFC-d-112 port
  */
 public class FdCEVVanillaEngine extends VanillaOption.EngineImpl {
 

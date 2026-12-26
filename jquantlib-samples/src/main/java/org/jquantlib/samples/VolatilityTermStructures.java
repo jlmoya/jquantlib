@@ -415,8 +415,6 @@ public class VolatilityTermStructures implements Runnable {
         System.out.println("Interpolated BlackVolatility on LocalVolCurve = "+volatility3);
 
 
-        //TODO
-        // System.out.println("//================================LocalVolSurface========================================");
 
         clock.stopClock();
         clock.log();

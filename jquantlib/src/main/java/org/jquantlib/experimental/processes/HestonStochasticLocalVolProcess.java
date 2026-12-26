@@ -38,7 +38,7 @@ import org.jquantlib.time.Date;
  * Heston Stochastic-Local-Volatility (HSLV) process — Heston with an extra leverage function {@code L(t, S)}
  * multiplying the volatility.
  * <p>
- * Java port of v1.42.1 {@code ql/processes/hestonslvprocess.{hpp,cpp}} (Phase 5h.5-SLV WI-3).
+ * Java port of v1.42.1 {@code ql/processes/hestonslvprocess.{hpp,cpp}}.
  * <p>
  * The process satisfies:
  * <pre>
@@ -48,7 +48,6 @@ import org.jquantlib.time.Date;
  * </pre>
  * where {@code eta = mixingFactor} blends the diffusion of the variance factor against the leverage function.
  *
- * @author Phase 5h.5-SLV port
  */
 public class HestonStochasticLocalVolProcess extends StochasticProcess {
 

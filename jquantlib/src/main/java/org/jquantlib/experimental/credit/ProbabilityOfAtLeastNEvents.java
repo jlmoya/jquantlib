@@ -28,7 +28,6 @@ import java.util.List;
  *
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::ProbabilityOfAtLeastNEvents}.
  *
- * <p>Phase 4m.6.
  */
 public class ProbabilityOfAtLeastNEvents {
     private final int n_;

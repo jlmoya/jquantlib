@@ -33,7 +33,6 @@ import org.jquantlib.math.Ops;
  * implementation. Constructor signature exactly mirrors C++:
  * {@code CumulativeGammaDistribution(Real a)} with the {@code a > 0} precondition.
  *
- * <p>Phase 2 L1-D port.
  */
 public class CumulativeGammaDistribution implements Ops.DoubleOp {
 

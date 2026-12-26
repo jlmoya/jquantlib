@@ -35,13 +35,10 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * <p>
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/impliciteulerscheme.{hpp,cpp}}.
  *
- * <h2>Phase 5j.5 update</h2>
- * The C++ scheme falls back to BiCGStab / GMRES for {@code map.size() != 1}. BiCGStab and GMRES are now available
- * (Phase 2l Track A); this implementation wires both solvers into the multi-dimensional fallback path, mirroring C++
+ * <p>For {@code map.size() != 1} the scheme uses BiCGStab or GMRES, as in C++
  * {@code ImplicitEulerScheme::step}. The 1-D fast path (used by
  * {@link org.jquantlib.methods.finitedifferences.operators.FdmHullWhiteOp}) remains the direct tri-diagonal solve.
  *
- * @author Phase 2h WI-1 port; Phase 5j.5 multi-d damping path
  */
 public class ImplicitEulerScheme {
 

@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k.5 C.12.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -50,7 +50,7 @@ import java.util.List;
  * (ql/models/marketmodels/products/pathwise/pathwiseproductcallspecified.{hpp,cpp} v1.42.1).
  *
  * <p>Depends on {@link ExerciseStrategy} (L0.1) and
- * {@link MarketModelPathwiseCashRebate} (Phase 3k Track C C.1).
+ * {@link MarketModelPathwiseCashRebate}.
  *
  * @author Jose Moya
  */

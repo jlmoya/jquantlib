@@ -43,7 +43,6 @@ import java.util.List;
  * determines the credit-contract conditions. Aggregates atomic default types in a group defining the contract
  * conditions and indexes the probability curves calibrated to the market.
  *
- * <p>Phase 4m foundation.
  */
 public class DefaultProbKey {
 

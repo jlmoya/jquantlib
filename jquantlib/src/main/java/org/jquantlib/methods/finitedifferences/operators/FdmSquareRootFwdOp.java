@@ -44,7 +44,6 @@ import java.util.List;
  * </ul>
  * Zero-flux boundary conditions are imposed at both ends of the v-grid.
  *
- * @author Phase 5h.5-SLV port
  */
 public class FdmSquareRootFwdOp implements FdmLinearOpComposite {
 

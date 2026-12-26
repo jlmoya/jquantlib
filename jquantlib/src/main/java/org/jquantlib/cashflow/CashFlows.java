@@ -1352,7 +1352,6 @@ public class CashFlows {
      * npvDate)} (cashflows.cpp:1144-1173). The spread is added on top of the curve's zero rate under the given
      * {@code (compounding, frequency)} pair.
      *
-     * <p>Phase 5e.5b-CFC-d-98.
      */
     public static double npv(final Leg leg, final YieldTermStructure discountCurve, final double zSpread,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,
@@ -1397,7 +1396,6 @@ public class CashFlows {
      * z-spread-discounted NPV matches the target {@code npv}, using {@link Brent} with the canonical defaults
      * {@code (accuracy=1e-10, maxIterations=100, guess=0.0, step=0.01)}.
      *
-     * <p>Phase 5e.5b-CFC-d-98.
      */
     public static double zSpread(final Leg leg, final double npv, final YieldTermStructure discount,
             final Compounding compounding, final Frequency frequency, final Boolean includeSettlementDateFlows,

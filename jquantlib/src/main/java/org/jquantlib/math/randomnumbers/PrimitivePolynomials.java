@@ -142,7 +142,7 @@ public class PrimitivePolynomials {
     }
 
     //
-    // Alternative primitive polynomials (Phase 5e.5b-CFC-d-177 port)
+    // Alternative primitive polynomials
     //
     // Port of the {@code AltPrimitivePolynomials} table embedded in C++
     // {@code QuantLib/ql/math/randomnumbers/sobolrsg.cpp} (v1.42.1, file-

@@ -47,8 +47,7 @@ import org.jquantlib.time.Date;
  * FFT pricing engine for vanilla options under a Black-Scholes process.
  *
  * <p>Java port of QuantLib v1.42.1
- * {@code ql/experimental/variancegamma/fftvanillaengine.{hpp,cpp}}
- * (Phase1-closure-A2-E-552-fft).
+ * {@code ql/experimental/variancegamma/fftvanillaengine.{hpp,cpp}}.
  *
  * <p>The characteristic function of the log-spot under Black-Scholes is
  * <pre>

@@ -19,7 +19,7 @@ package org.jquantlib.pricingengines.lookback;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/lookback/mclookbackengine.hpp}
- * {@code MCLookbackEngine<I,RNG,S>} (Phase 2 L3-D). The C++ template instantiates once per supported instrument type
+ * {@code MCLookbackEngine<I,RNG,S>}. The C++ template instantiates once per supported instrument type
  * {@code I} ({@code ContinuousFixedLookbackOption}, {@code ContinuousPartialFixedLookbackOption},
  * {@code ContinuousFloatingLookbackOption}, {@code ContinuousPartialFloatingLookbackOption}); Java cannot specialise on
  * type, so each instantiation is represented by a dedicated subclass:

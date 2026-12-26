@@ -49,7 +49,7 @@ import org.jquantlib.processes.StochasticProcess1D;
 /**
  * Piecewise-linear Ornstein-Uhlenbeck process.
  *
- * <p>Phase 4c port of {@code QuantLib::GeneralizedOrnsteinUhlenbeckProcess}
+ * <p>Port of {@code QuantLib::GeneralizedOrnsteinUhlenbeckProcess}
  * (v1.42.1 ql/experimental/shortrate/generalizedornsteinuhlenbeckprocess.{hpp,cpp}).
  *
  * <p>This class describes the Ornstein-Uhlenbeck process governed by

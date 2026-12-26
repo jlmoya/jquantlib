@@ -157,7 +157,7 @@ public class MultiCurveBootstrap {
                 // bootstrap.calculate → runMultiCurveBootstrap → SOE.
                 // Mirrors the protective semantics of C++ globalbootstrap.hpp
                 // setupCostFunction's setCalculated(true), held across the
-                // entire LM iteration. Phase 1.3 closure (D5-A-MCSpread).
+                // entire LM iteration.
                 setCurvesCalculated();
 
                 // collect residuals

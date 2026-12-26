@@ -64,7 +64,7 @@ public abstract class GenericEngine< A extends Instrument.Arguments, R extends I
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link
+     * <p>Uses {@link
      * org.jquantlib.util.WeakReferenceObservable} so that instruments from completed tests don't accumulate on the
      * engine's observer list and cascade on every Settings.setEvaluationDate.
      *

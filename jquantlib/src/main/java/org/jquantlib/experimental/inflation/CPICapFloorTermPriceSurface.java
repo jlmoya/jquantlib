@@ -70,7 +70,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPICapFloorTermPriceSurface}
  * ({@code ql/experimental/inflation/cpicapfloortermpricesurface.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 2s C.1)
+ * @author JQuantLib migration team
  */
 public abstract class CPICapFloorTermPriceSurface extends AbstractTermStructure {
 

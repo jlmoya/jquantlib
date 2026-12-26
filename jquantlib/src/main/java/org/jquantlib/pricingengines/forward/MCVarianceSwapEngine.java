@@ -43,7 +43,7 @@ import org.jquantlib.time.TimeGrid;
  * <em>A Guide to Volatility and Variance Swaps</em> (1999).
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/forward/mcvarianceswapengine.hpp} (Phase 5e.5b-CFC-d-180).
+ * ql/pricingengines/forward/mcvarianceswapengine.hpp}.
  *
  * <p>The C++ template uses multiple inheritance ({@code VarianceSwap::engine}
  * + {@code McSimulation<SingleVariate,RNG,S>}). Java single-inheritance forces composition: this engine extends

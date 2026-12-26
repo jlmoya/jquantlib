@@ -51,7 +51,6 @@ import org.jquantlib.util.Observer;
  *
  * <p>A Java class has one base class, so the section holds the lazy object that C++ derives it from.
  *
- * <p>Phase 4f WI-1.
  */
 public class SviInterpolatedSmileSection extends SmileSection {
 

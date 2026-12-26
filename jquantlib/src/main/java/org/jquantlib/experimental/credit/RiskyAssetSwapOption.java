@@ -41,7 +41,6 @@ import org.jquantlib.time.Date;
  * <p>Uses a normal Black-style formula on the asset-swap spread:
  * {@code NPV = A_0 sigma sqrt(T) (w d Phi(w d) + phi(d))} with {@code d = (s - s_market) / (sigma sqrt(T))}.
  *
- * <p>Phase 4m.5 work-item 12 (option half).
  */
 public class RiskyAssetSwapOption extends Instrument {
 

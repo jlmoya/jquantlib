@@ -43,7 +43,6 @@ import java.util.List;
  * {@code payoff(exp(f(t) + X + Y))}, with {@code f} read from a piecewise-constant shape sorted by time. {@code X} is
  * in direction 0 and {@code Y} in direction 1.
  *
- * @author Phase 4n WI port
  */
 public class FdmExtOUJumpModelInnerValue implements FdmInnerValueCalculator {
 

@@ -45,7 +45,7 @@ package org.jquantlib.time;
 /**
  * Time units
  *
- * <p>Phase 1.3 D5-D-intraday: extended with {@code Hours}, {@code Minutes},
+ * <p>extended with {@code Hours}, {@code Minutes},
  * {@code Seconds}, {@code Milliseconds}, {@code Microseconds} to mirror
  * C++ v1.42.1 {@code ql/time/timeunit.hpp:37-46}. The sub-day units are
  * only used by intraday-aware Date arithmetic

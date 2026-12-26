@@ -32,7 +32,6 @@ package org.jquantlib.experimental.credit;
  * operators that order by {@code time} only. The Java port keeps the public fields, adds a {@code compareTo}-style
  * ordering helper, and equality / hash on {@code time} alone (matching C++ {@code operator==}).
  *
- * <p>Phase 4m foundation.
  */
 public final class Loss implements Comparable< Loss > {
 

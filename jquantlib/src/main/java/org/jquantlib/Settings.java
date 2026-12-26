@@ -246,8 +246,7 @@ public class Settings {
          * Reflective handle to the private {@code Date.timeOfDayNanos} field,
          * used to propagate intraday metadata (mirrors C++
          * {@code QL_HIGH_RESOLUTION_DATE}) across
-         * {@link #assign(Date) DateProxy.assign(Date)} re-anchors. Phase
-         * 5e.5b-CFC-d-314 — required so that
+         * {@link #assign(Date) DateProxy.assign(Date)} re-anchors. This ensures that
          * {@code Settings.evaluationDate() = now_with_intraday} preserves the
          * sub-day component (otherwise C++ test-suite/fdheston.cpp
          * {@code testFdmHestonIntradayPricing} reports constant gamma across
@@ -286,7 +285,7 @@ public class Settings {
             // 'if (value() != d) ObservableValue<Date>::operator=(d);'
             // — suppress notifications when assigning the same date.
             //
-            // Phase 5e.5b-CFC-d-314: also propagate the intraday
+            // also propagate the intraday
             // timeOfDayNanos payload so that QL_HIGH_RESOLUTION_DATE
             // semantics are preserved across re-anchors. Identity on the
             // C++ side is full date-time (day + hh:mm:ss.SSSS), so the

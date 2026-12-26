@@ -62,7 +62,6 @@ import java.util.List;
  *       {@code nu * rho * |vol|^{gamma+1} * f^beta}.</li>
  * </ul>
  *
- * @author Phase 4f.5c WI port
  */
 public class FdmZabrOp implements FdmLinearOpComposite {
 

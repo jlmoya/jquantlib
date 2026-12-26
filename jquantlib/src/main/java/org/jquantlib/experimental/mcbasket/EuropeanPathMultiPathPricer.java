@@ -40,14 +40,14 @@ import java.util.List;
 /**
  * European-style path pricer for multi-asset baskets.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/mcbasket/mcpathbasketengine.{hpp,cpp}}:: {@code EuropeanPathMultiPathPricer}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>Computes {@code DotProduct(payments, discounts)} for the path,
  * ignoring early exercise.
  *
- * <h3>Phase 4i.5 implementation (P3-B)</h3>
+ * <h3>Implementation</h3>
  *
  * <p>{@link #op(MultiPath)} now mirrors C++
  * {@code EuropeanPathMultiPathPricer::operator()} lines 33-65 of

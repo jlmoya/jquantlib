@@ -29,7 +29,6 @@ package org.jquantlib.math.matrixutilities;
  * {@link BiCGStab.Result} inner class is preserved for source compatibility
  * and exposes the same components.
  *
- * <p>Phase 2 L1-D port.
  *
  * @param iterations number of BiCGStab iterations performed
  * @param error      final relative residual error {@code ||r||/||b||}

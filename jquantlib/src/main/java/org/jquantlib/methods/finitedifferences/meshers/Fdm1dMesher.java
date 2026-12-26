@@ -33,7 +33,6 @@ import org.jquantlib.math.Constants;
  * directly by callers as well as serving as a base for {@link FdmSimpleProcess1dMesher} and other 1D meshers planned
  * for later sub-layers (BlackScholes, Concentrating, ExponentialJump, ...).
  *
- * @author Phase 2h WI-1 port
  */
 public class Fdm1dMesher {
 

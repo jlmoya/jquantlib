@@ -41,7 +41,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Base class for Monte Carlo engines.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/mcsimulation.hpp} (Phase 5h.5-MC-INFRA WI-6).
+ * ql/pricingengines/mcsimulation.hpp}.
  *
  * <p>Deriving from {@code McSimulation} gives an easy way to write a
  * Monte Carlo engine: subclasses provide {@link #pathGenerator()}, {@link #pathPricer()} and {@link #timeGrid()}, and

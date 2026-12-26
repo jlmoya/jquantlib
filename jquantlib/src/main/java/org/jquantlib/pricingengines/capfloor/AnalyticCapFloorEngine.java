@@ -43,7 +43,6 @@ import org.jquantlib.time.Date;
  * already extends {@code GenericEngine<CapFloor.Arguments, CapFloor.Results>}; this class adds the {@link AffineModel}
  * hook explicitly because Java does not have {@code GenericModelEngine}.
  *
- * <p>Phase 2f WI-1.
  */
 public class AnalyticCapFloorEngine extends CapFloor.Engine {
 

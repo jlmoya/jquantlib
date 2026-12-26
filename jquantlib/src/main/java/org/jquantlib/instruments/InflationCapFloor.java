@@ -62,7 +62,7 @@ import java.util.List;
  * generally sets effectively in arrears (lag of a few months), so the first optionlet IS relevant. As a result we can
  * do parity tests without a special definition of the YoY cap/floor instrument.
  *
- * @author JQuantLib migration team (Phase 2r C.1)
+ * @author JQuantLib migration team
  */
 public class InflationCapFloor extends Instrument {
 

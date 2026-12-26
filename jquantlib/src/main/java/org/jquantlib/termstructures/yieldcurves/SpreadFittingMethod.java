@@ -43,7 +43,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>Faithful port of QuantLib v1.42.1 {@code SpreadFittingMethod}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class SpreadFittingMethod extends FittingMethod {
 

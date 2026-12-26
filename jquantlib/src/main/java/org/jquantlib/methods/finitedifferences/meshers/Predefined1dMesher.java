@@ -32,7 +32,6 @@ import org.jquantlib.math.Constants;
  * arrays are populated as adjacent differences with {@link Constants#NULL_REAL} sentinels at the ends (mirroring C++
  * {@code Null<Real>()}).
  *
- * @author Phase 5h.5-RND-b port
  */
 public class Predefined1dMesher extends Fdm1dMesher {
 

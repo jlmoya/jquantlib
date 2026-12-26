@@ -83,7 +83,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>Source: {@code test-suite/vpp.cpp::testVPPPricing} at v1.42.1
  * {@code 099987f0ca}.</p>
  *
- * @author Phase 5e.5b-CFC-d-290 port
  */
 public class FdSimpleKlugeExtOUVPPEngine
         extends GenericEngine<VanillaVPPOption.ArgumentsImpl,

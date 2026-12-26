@@ -48,7 +48,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Monte Carlo American option pricing engine.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp}} (Phase 5h.5-MC-AME WI-5). Pinned commit
+ * ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>Combines the {@link AmericanPathPricer} (single-path early-exercise

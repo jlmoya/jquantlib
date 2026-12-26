@@ -32,13 +32,11 @@ package org.jquantlib.model.marketmodels;
  * Abstract base class. The evolver does the actual gritty work of evolving the forward rates from one time to the
  * next.
  *
- * @author Ueli Hofstetter (original stub)
- * @author Jose Moya (Phase 3h B.8: widen visibility to public per C++)
+ * @author Ueli Hofstetter
+ * @author Jose Moya
  * @see "ql/models/marketmodels/evolver.hpp" v1.42.1
  */
-// Phase 3h decision P3H-2: numeraires() returns int[] (acceptable as-is per
-// existing JQuantLib int[] convention). All abstract methods widened from
-// package-private to public to match C++ evolver.hpp.
+// Numeraires are index values, corresponding to the Size vector in C++ evolver.hpp.
 public abstract class MarketModelEvolver {
 
     public abstract int[] numeraires();

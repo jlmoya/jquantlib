@@ -38,7 +38,6 @@ import java.util.function.DoubleUnaryOperator;
  * <p>A function of the time gives either one value for all the cells on the side of the boundary, or a value for each
  * of them.
  *
- * @author Phase 2m Track C port
  */
 public class FdmTimeDepDirichletBoundary implements BoundaryCondition< FdmLinearOp > {
 

@@ -31,7 +31,7 @@ import java.util.List;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/vanilla/fdhestonvanillaengine.{hpp,cpp}}
- * {@code MakeFdHestonVanillaEngine} (Phase 2 L3-D).
+ * {@code MakeFdHestonVanillaEngine}.
  *
  * <p>C++ defaults: {@code tGrid_=100, xGrid_=100, vGrid_=50, dampingSteps_=0,
  * scheme=Hundsdorfer}.

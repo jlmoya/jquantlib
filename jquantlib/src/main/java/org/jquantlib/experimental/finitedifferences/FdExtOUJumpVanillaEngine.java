@@ -61,7 +61,6 @@ import java.util.List;
  * (which {@link VanillaOption} extends), matching the C++ engine which is a
  * {@code GenericEngine<VanillaOption::arguments, VanillaOption::results>}.
  *
- * @author Phase 5e.5b-CFC-d-211 port
  */
 public class FdExtOUJumpVanillaEngine extends GenericEngine< OneAssetOption.Arguments, OneAssetOption.Results > {
 

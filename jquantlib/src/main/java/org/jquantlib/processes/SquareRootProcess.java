@@ -33,7 +33,6 @@ package org.jquantlib.processes;
  * <p>Java port of QuantLib v1.42.1
  * {@code ql/processes/squarerootprocess.{hpp,cpp}}.
  *
- * @author Phase 4j port
  */
 public class SquareRootProcess extends StochasticProcess1D {
 

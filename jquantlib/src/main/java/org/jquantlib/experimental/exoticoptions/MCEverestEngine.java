@@ -41,7 +41,7 @@ import org.jquantlib.time.TimeGrid;
  * Monte Carlo engine for Everest options.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}} (Phase 4i.5 WI-4).
+ * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}}.
  *
  * <p>Beyond the standard MC mean/error, the engine writes a {@code yield}
  * field to the results: {@code yield = NPV / (notional * endDiscount) - 1}.

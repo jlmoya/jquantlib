@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C C.10.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -133,7 +133,7 @@ public class VegaBumpCollection {
             }
         }
         // Mirror C++ which returns numberFailures > 0 (apparent bug — keeping
-        // for parity per Phase 1 ground-truth principle).
+        // for parity with C++).
         return numberFailures > 0;
     }
 

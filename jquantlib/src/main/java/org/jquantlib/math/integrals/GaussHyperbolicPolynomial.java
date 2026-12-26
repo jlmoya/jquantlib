@@ -23,7 +23,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Gauss hyperbolic polynomial — orthogonal w.r.t. the weight {@code w(x) = 1 / cosh(x)} on {@code (-∞, ∞)}.
  *
- * <p>Phase 5h.5-MC port of {@code QuantLib::GaussHyperbolicPolynomial}
+ * <p>Port of {@code QuantLib::GaussHyperbolicPolynomial}
  * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

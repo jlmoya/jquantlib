@@ -191,7 +191,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link
+     * <p>Uses {@link
      * org.jquantlib.util.WeakReferenceObservable} to break the test-suite cascade slowdown — prior tests' term
      * structures / helpers / etc. register strong-ref observers on the {@code Settings.evaluationDate()} proxy and
      * never get GC'd between tests, growing the observer list unbounded. With weak refs the dead observers are
@@ -213,7 +213,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      * {@link #serialNumber}'s calendar day. Always in
      * {@code [0, 86_400_000_000_000L)}.
      *
-     * <p>Phase 5e.5b-CFC-d-304 (intraday support — mirrors C++
+     * <p>Intraday support (date arithmetic — mirrors C++
      * {@code QL_HIGH_RESOLUTION_DATE}, ql/time/date.cpp:540-548). For the
      * vast majority of constructors (day-only) this field stays at {@code 0}
      * and {@link Date} behaves bit-identically to the pre-intraday class.
@@ -300,7 +300,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                 final int hours, final int minutes, final int seconds,
                 final int millisec, final int microsec) {
         this(fromDMY(day, month, year));
-        // Phase 1.3 D5-D-intraday relaxation: C++ boost time_duration
+        // C++ boost time_duration
         // (ql/time/date.cpp:540-548) tolerates fields > their natural
         // modular bound — fields beyond their range carry over into the
         // higher unit (e.g. 1234ms becomes 1s + 234ms). Java mirrors via
@@ -1158,7 +1158,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     }
 
     /**
-     * Phase 2x A.4: lets {@link org.jquantlib.Settings.DateProxy} (and tests) explicitly drop GC-cleared observer
+     * lets {@link org.jquantlib.Settings.DateProxy} (and tests) explicitly drop GC-cleared observer
      * wrappers before fanning out a notification. No-op for non-{@link org.jquantlib.util.WeakReferenceObservable}
      * delegates.
      */
@@ -1254,7 +1254,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Whether the given unit is sub-day (Hours/Minutes/Seconds/Milliseconds/
-     * Microseconds). Phase 1.3 D5-D-intraday: helper for the day-vs-intraday
+     * Microseconds). helper for the day-vs-intraday
      * dispatch in Date.add/sub/addAssign/subAssign(Period).
      */
     private static boolean isIntradayUnit(final TimeUnit u) {
@@ -1304,7 +1304,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     }
 
     /**
-     * Phase 1.3 D5-D-intraday: timeOfDayNanos-aware equality.
+     * timeOfDayNanos-aware equality.
      *
      * <p>Unlike {@link #equals}, which is deliberately day-only to preserve
      * Calendar.holiday lookup semantics (see {@link #timeOfDayNanos} javadoc),

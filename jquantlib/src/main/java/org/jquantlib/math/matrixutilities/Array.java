@@ -161,13 +161,8 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      * @param flags is a <code>Set&lt;Address.Flags&gt;</code>
      * @see Address.Flags
      *
-     * <p>Phase 3f: Array now <strong>wraps</strong> the supplied {@code array}
-     * (no copy) so that subsequent in-place mutations of the source buffer (e.g. by
-     * {@code IterativeBootstrap.calculate}) propagate to interpolations holding this Array. This mirrors C++
-     * {@code Array(InputIterator,InputIterator)} iterator semantics. Callers that needed defensive-copy semantics now
-     * must pass {@code array.clone()} explicitly. Across the JQuantLib codebase the predominant pattern is
-     * {@code new Array(new double[]{...literals...})} where the literal has no other reference, so the change is
-     * behavior-neutral for those sites.</p>
+     * <p>This view shares the supplied {@code array}. In-place updates by {@code IterativeBootstrap}
+     * are visible to the interpolations that use the view. Pass {@code array.clone()} for a defensive copy.</p>
      */
     public Array(final double[] array, final Set< Address.Flags > flags) {
         super(1, array.length, array, /*addr*/ null);
@@ -192,12 +187,8 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      * @param flags is a <code>Set&lt;Address.Flags&gt;</code>
      * @see Address.Flags
      *
-     * <p>Phase 3f: as with {@link #Array(double[], Set)}, this constructor now
-     * <strong>wraps</strong> the supplied {@code array} (no copy). When
-     * {@code size < array.length} the resulting Array is a partial view of the first {@code size} elements of the
-     * backing buffer; mutations to those positions in the source array are visible through this view, mirroring C++
-     * {@code Array(InputIterator,InputIterator)} iterator semantics. The underlying address is dimensioned to
-     * {@code size}, so reads/writes stay within the view window.</p>
+     * <p>As with {@link #Array(double[], Set)}, this view shares storage with the supplied array.
+     * The address restricts access to the first {@code size} elements.</p>
      */
     public Array(final double[] array, final int size, final Set< Address.Flags > flags) {
         super(1, size, array, /*addr*/ null);

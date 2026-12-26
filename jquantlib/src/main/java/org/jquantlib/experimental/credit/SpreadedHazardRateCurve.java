@@ -41,7 +41,6 @@ import org.jquantlib.time.Date;
  * <p>This term structure remains linked to the original structure: any
  * changes propagate through. Hazard rate at time {@code t} is {@code original.hazardRate(t, true) + spread.value()}.
  *
- * <p>Phase 4m foundation.
  */
 public class SpreadedHazardRateCurve extends HazardRateStructure {
 

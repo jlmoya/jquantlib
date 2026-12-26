@@ -47,7 +47,6 @@ import java.util.TreeSet;
  * <p>The C++ {@code DefaultEventSet} is a {@code std::set} ordered by
  * {@code earlier_than}; the Java port uses a {@link TreeSet} with a date-ordering {@link Comparator}.
  *
- * <p>Phase 4m foundation.
  */
 public class Issuer {
 

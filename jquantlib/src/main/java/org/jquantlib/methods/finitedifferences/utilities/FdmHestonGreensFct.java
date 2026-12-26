@@ -32,8 +32,7 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Frequency;
 
 /**
- * Heston Fokker-Planck Green's function used to seed the FDM forward propagation in the SLV calibration loop (Phase
- * 5h.5-SLV-b).
+ * Heston Fokker-Planck Green's function used to seed the forward propagation in the SLV calibration loop.
  *
  * <p>Java port of v1.42.1
  * {@code ql/methods/finitedifferences/utilities/fdmhestongreensfct.{hpp,cpp}}.
@@ -52,7 +51,6 @@ import org.jquantlib.time.Frequency;
  * <p>The result density is multiplied by the Jacobian of the variance
  * transformation chosen via {@link TransformationType}.
  *
- * @author Phase 5h.5-SLV-b port
  */
 public class FdmHestonGreensFct {
 

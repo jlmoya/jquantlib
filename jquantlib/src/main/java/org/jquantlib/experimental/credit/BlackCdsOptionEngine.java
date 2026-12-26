@@ -47,7 +47,6 @@ import org.jquantlib.time.Date;
  *
  * <p>Assumes the exercise date equals the start date of the passed CDS.
  *
- * <p>Phase 4m.5 work-item 3.
  */
 public class BlackCdsOptionEngine extends GenericEngine< CdsOption.ArgumentsImpl, CdsOption.ResultsImpl > {
 

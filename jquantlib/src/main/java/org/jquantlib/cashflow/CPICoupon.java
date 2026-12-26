@@ -55,7 +55,7 @@ import org.jquantlib.util.Visitor;
  * <p>Mirrors C++ {@code QuantLib::CPICoupon} at v1.42.1
  * (cashflows/cpicoupon.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2q C.1)
+ * @author JQuantLib migration team
  */
 public class CPICoupon extends InflationCoupon {
 

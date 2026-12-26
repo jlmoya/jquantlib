@@ -107,10 +107,8 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
             final Matrix c = exponentialCorrelations(rateTimes_, longTermCorr_, beta_, 1.0, 0.0);
             this.correlations_ = TimeHomogeneousForwardCorrelation.evolvedMatrices(c);
         } else {
-            // Faithful port of C++ v1.42.1 expcorrelations.cpp:105-106,
-            // which still carries the upstream FIXME: "should check here
-            // that all rateTimes but the last are included in rateTimes".
-            // We only check the back-most time, mirroring C++ behavior.
+            // As in C++ v1.42.1 expcorrelations.cpp:105-106, check the last correlation time
+            // without requiring every intermediate rate time to be present.
             if ( !(this.times_.get(this.times_.size() - 1) <= rateTimes_.get(numberOfRates_)) ) {
                 throw new LibraryException("last corr time " + number(this.times_.get(this.times_.size() - 1))
                         + "is after next-to-last rate time " + number(rateTimes_.get(numberOfRates_)));

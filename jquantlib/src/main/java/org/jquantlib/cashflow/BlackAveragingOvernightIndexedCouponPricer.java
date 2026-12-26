@@ -48,7 +48,7 @@ import java.util.List;
  * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
  * {@code BlackAveragingOvernightIndexedCouponPricer}.
  * <p>
- * <b>Phase 5e.5b-CFC-b:</b> companion to
+ * companion to
  * {@link BlackCompoundingOvernightIndexedCouponPricer} for the simple-averaging path. Only
  * {@link RateAveraging.Type#Simple Simple} averaging is supported (the C++ class explicitly fails initialization if the
  * underlying coupon has Compound averaging — those should use the compounding pricer instead).

@@ -33,7 +33,6 @@ import java.util.List;
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDistBinomial}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
- * <p>Phase 4m.6.
  */
 public class LossDistBinomial extends LossDist {
 

@@ -47,7 +47,7 @@ public abstract class Index implements Observable {
     /**
      * Implements multiple inheritance via delegate pattern to an inner class.
      *
-     * <p>Phase 2x A.4: switched to {@link
+     * <p>Uses {@link
      * org.jquantlib.util.WeakReferenceObservable} — inflation/IBOR coupons from completed tests would otherwise pile up
      * on the index's observer list (strong refs) and cascade on every {@code Settings.setEvaluationDate} call.
      */

@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Base contract for early-exercise single-path pricers used by the Longstaff-Schwartz Monte Carlo regression.
  *
- * <p>Phase 5h.5-MC port of {@code QuantLib::EarlyExercisePathPricer}
+ * <p>Port of {@code QuantLib::EarlyExercisePathPricer}
  * (v1.42.1 ql/methods/montecarlo/earlyexercisepathpricer.hpp). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

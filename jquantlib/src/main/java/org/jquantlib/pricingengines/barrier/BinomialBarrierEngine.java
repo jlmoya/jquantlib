@@ -47,7 +47,7 @@ import java.lang.reflect.InvocationTargetException;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/barrier/binomialbarrierengine.hpp}
- * {@code BinomialBarrierEngine<T,D>} (Phase 2 L3-D). C++ is templated on a tree class {@code T} and a discretized-asset
+ * {@code BinomialBarrierEngine<T,D>}. C++ is templated on a tree class {@code T} and a discretized-asset
  * class {@code D} (either {@link DiscretizedBarrierOption} or {@link DiscretizedDermanKaniBarrierOption}); Java carries
  * both as {@code Class<?>} reflection hooks since it has no template specialisation.
  *

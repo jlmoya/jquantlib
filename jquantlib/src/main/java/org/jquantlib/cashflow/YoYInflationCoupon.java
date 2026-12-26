@@ -48,7 +48,7 @@ import org.jquantlib.util.Visitor;
  * {@link YoYInflationCouponPricer}; this is the standard inflation pricer mirrored from C++ and used by
  * {@link YearOnYearInflationSwap}'s YoY leg.
  *
- * @author JQuantLib migration team (Phase 2q B)
+ * @author JQuantLib migration team
  */
 public class YoYInflationCoupon extends InflationCoupon {
 

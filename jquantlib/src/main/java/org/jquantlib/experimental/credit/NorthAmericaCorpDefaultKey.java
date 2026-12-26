@@ -42,7 +42,6 @@ import java.util.ArrayList;
  * {@code resType} is {@link Restructuring.Type#NoRestructuring}). Default grace period is 30 days; default amount is
  * 1.e6.
  *
- * <p>Phase 4m foundation.
  */
 public class NorthAmericaCorpDefaultKey extends DefaultProbKey {
 

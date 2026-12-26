@@ -51,7 +51,7 @@ import org.jquantlib.time.*;
  * (cashflows/cpicoupon.{hpp,cpp}). The C++ class uses an {@code operator Leg() const} implicit conversion; the Java
  * port exposes {@link #Leg()} as the explicit terminal builder method (mirroring {@link IborLeg#Leg()}).
  *
- * @author JQuantLib migration team (Phase 2x A.2)
+ * @author JQuantLib migration team
  */
 public class CPILeg {
 

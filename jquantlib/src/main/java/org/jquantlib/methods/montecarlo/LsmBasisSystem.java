@@ -32,7 +32,7 @@ import java.util.TreeSet;
  * Utility class for the Longstaff-Schwartz early-exercise Monte Carlo regression: provides families of basis functions
  * on the path state.
  *
- * <p>Phase 5h.5-MC port of {@code QuantLib::LsmBasisSystem}
+ * <p>Port of {@code QuantLib::LsmBasisSystem}
  * (v1.42.1 ql/methods/montecarlo/lsmbasissystem.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

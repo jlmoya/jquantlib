@@ -50,7 +50,6 @@ import java.util.Map;
  * <p>Two events are equal independently of their settlement member data
  * (mirrors C++ {@code operator==}).
  *
- * <p>Phase 4m foundation.
  */
 public class DefaultEvent extends Event {
 

@@ -64,7 +64,6 @@ import java.util.Base64;
  * instead held as a Base64-encoded blob (little-endian {@code uint16} stream: {@code [rowLen,v0,...,v(rowLen-1)]} per
  * row) and decoded once at class-load time. The decoded values are bit-for-bit identical to the C++ source.
  *
- * <p>Phase 5e.5b-CFC-d-268.
  */
 final class JoeKuoD7Initializers {
 

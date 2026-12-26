@@ -22,7 +22,7 @@
 
 /*! \file bicgstab.hpp
     \brief Biconjugate gradient stabilized method
-    Ported from QuantLib v1.42.1 — Phase 2l Track A.
+    Ported from QuantLib v1.42.1.
 */
 
 package org.jquantlib.math.matrixutilities;

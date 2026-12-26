@@ -65,7 +65,6 @@ import java.util.List;
  * {@link org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface} for the equivalent surface-level
  * wrapper).
  *
- * @author Phase 5e.5b-CFC-d-131 port
  */
 public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
 

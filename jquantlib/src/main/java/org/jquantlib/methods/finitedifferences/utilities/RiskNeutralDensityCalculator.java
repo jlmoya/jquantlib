@@ -35,7 +35,6 @@ import org.jquantlib.math.solvers1D.Brent;
  * {@link InvCDFHelper#inverseCDF(double, double)} method uses Brent root-finding to invert {@link #cdf(double, double)}
  * starting from a caller-supplied guess.
  *
- * @author Phase 5h.5-RND port
  */
 public interface RiskNeutralDensityCalculator {
 

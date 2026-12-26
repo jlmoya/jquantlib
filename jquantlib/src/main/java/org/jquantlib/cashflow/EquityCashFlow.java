@@ -48,7 +48,7 @@ import org.jquantlib.util.Visitor;
  * <p>Mirrors C++ {@code QuantLib::EquityCashFlow} at v1.42.1
  * ({@code ql/cashflows/equitycashflow.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 5d.5-EQ)
+ * @author JQuantLib migration team
  */
 public class EquityCashFlow extends IndexedCashFlow {
 

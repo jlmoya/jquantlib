@@ -34,7 +34,7 @@ import org.jquantlib.time.Date;
  * Analytic pricing engine for European vanilla options under stochastic Vasicek short-rate dynamics.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/vanilla/analyticeuropeanvasicekengine.{hpp,cpp}} (Phase 2 L3-D). The closed form combines a
+ * ql/pricingengines/vanilla/analyticeuropeanvasicekengine.{hpp,cpp}}. The closed form combines a
  * Black-Scholes asset process with a Vasicek short-rate process via the correlation parameter; see
  * <a href="http://hsrm-mathematik.de/WS201516/master/option-pricing/Black-Scholes-Vasicek-Model.pdf">
  * Black-Scholes-Vasicek hybrid model</a>.

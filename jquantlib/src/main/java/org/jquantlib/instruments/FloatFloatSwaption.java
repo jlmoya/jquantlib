@@ -79,10 +79,8 @@ import java.util.List;
  *     pattern used throughout this port.
  * <li>C++ {@code calibrationBasket()} delegates to the engine which exposes
  *     a {@code calibrationBasket} method backed by {@link BasketGeneratingEngine}.
- *     Wired in Phase 2k Track B.
  * </ul>
  *
- * <p>Phase 2j.5 Track B.2 (wired Phase 2k Track B).
  */
 public class FloatFloatSwaption extends Option {
 
@@ -159,7 +157,7 @@ public class FloatFloatSwaption extends Option {
      *
      * <p>Mirrors C++ {@code FloatFloatSwaption::calibrationBasket(SwapIndex,
      * SwaptionVolatilityStructure, CalibrationBasketType)}. Delegates to the pricing engine which must be a
-     * {@link Gaussian1dFloatFloatSwaptionEngine}. Phase 2k Track B.
+     * {@link Gaussian1dFloatFloatSwaptionEngine}.
      *
      * @param standardSwapBase   swap index defining basket swaption attributes
      * @param swaptionVolatility vol surface for helper construction

@@ -40,7 +40,6 @@ import org.jquantlib.math.distributions.NormalDistribution;
  * {@code sqrt(2*pi)} factor cancels the {@code 1/(sigma*sqrt(2*pi))} normalisation in the pdf so that
  * {@code K(mean) = 1/sigma} — matching the C++ behaviour exactly.
  *
- * @author Phase 5e.5b-CFC-d-59 port
  */
 public class GaussianKernel implements KernelFunction {
 

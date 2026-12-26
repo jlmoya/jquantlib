@@ -24,7 +24,6 @@ package org.jquantlib.model.marketmodels.models;
  *
  * <p>C++ {@code Real operator()(Integer i)} maps to Java {@link #apply(int)}.
  *
- * <p>Phase 3j B.1 (Track B).
  */
 public interface AlphaForm {
 

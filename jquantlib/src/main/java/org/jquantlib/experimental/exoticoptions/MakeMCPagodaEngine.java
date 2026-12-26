@@ -31,7 +31,7 @@ import org.jquantlib.processes.StochasticProcessArray;
  * Fluent builder for {@link MCPagodaEngine}.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mcpagodaengine.hpp}'s {@code MakeMCPagodaEngine<RNG,S>} factory (Phase 5e.5b-CFC-d-15).
+ * ql/experimental/exoticoptions/mcpagodaengine.hpp}'s {@code MakeMCPagodaEngine<RNG,S>} factory.
  * The template argument {@code RNG} is the choice {@link #withLowDiscrepancy()}.
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>

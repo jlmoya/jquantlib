@@ -53,7 +53,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * inversion kernel with a {@code u_x = -log(x) / c_inf} substitution to map the half-line to (0,1). The {@code invcdf}
  * uses a Brent root-finder seeded with a BSM lognormal guess at an effective expected variance.
  *
- * @author Phase 5h.5-RND port
  */
 public class HestonRNDCalculator implements RiskNeutralDensityCalculator {
 

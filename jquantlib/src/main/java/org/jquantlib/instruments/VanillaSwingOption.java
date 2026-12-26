@@ -43,7 +43,6 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@link PlainVanillaPayoff} (option floor), because once an exercise right is consumed at a chosen date, the cash flow
  * is realised without an opt-out at that date.
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public class VanillaSwingOption extends OneAssetOption {
 

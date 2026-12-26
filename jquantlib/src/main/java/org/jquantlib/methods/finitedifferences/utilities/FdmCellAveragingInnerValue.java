@@ -43,7 +43,6 @@ import java.util.function.DoubleUnaryOperator;
  * <p>An optional {@code gridMapping} function transforms the grid coordinate
  * before applying the payoff (e.g., {@code Math::exp} for log-space grids). Defaults to identity.
  *
- * @author Phase 2m Track C port
  */
 public class FdmCellAveragingInnerValue implements FdmInnerValueCalculator {
 

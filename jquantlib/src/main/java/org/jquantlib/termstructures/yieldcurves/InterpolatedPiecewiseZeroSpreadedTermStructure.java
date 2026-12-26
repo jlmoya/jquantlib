@@ -61,7 +61,7 @@ import org.jquantlib.time.Frequency;
  * This term structure remains linked to the original structure — any change in the latter will be reflected here as
  * well via the observer pattern (also any change in any of the spread quote handles).
  *
- * @author JQuantLib migration contributors (Phase 5e.5b-CFC-d-55)
+ * @author JQuantLib migration contributors
  * @see ZeroSpreadedTermStructure single-spread cousin
  */
 public class InterpolatedPiecewiseZeroSpreadedTermStructure extends RelativeDerivedZeroYieldStructure {

@@ -42,7 +42,6 @@ import java.util.List;
  * The mesh stores {@code u = log(S) - f(t)}; the inner value is {@code payoff(exp(f(t) + u))}, where {@code f} is read
  * from a piecewise- constant {@link Shape} (a list of (time, value) pairs sorted by time).
  *
- * @author Phase 4n WI port
  */
 public class FdmExpExtOUInnerValueCalculator implements FdmInnerValueCalculator {
 

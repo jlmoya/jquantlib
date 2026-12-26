@@ -33,7 +33,6 @@ import org.jquantlib.processes.StochasticProcess1D;
  * sensible range for every intermediate solver step. Used by the Hull-White and G2 PDE solvers planned in later
  * sub-layers.
  *
- * @author Phase 2h WI-1 port
  */
 public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
 

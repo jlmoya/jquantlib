@@ -45,7 +45,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * the {@link FdmVPPStepCondition#maxValue(Array)} of the resulting state
  * column.</p>
  *
- * @author Phase 5e.5b-CFC-d-287 port
  */
 public class DynProgVPPIntrinsicValueEngine
         extends GenericEngine<VanillaVPPOption.ArgumentsImpl,

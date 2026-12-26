@@ -44,11 +44,11 @@ import java.util.List;
  * ({@code ql/cashflows/equitycashflow.hpp:70-87}). Concrete implementations (e.g., {@link EquityQuantoCashFlowPricer})
  * compute the per-unit-notional price; the {@link EquityCashFlow#amount()} multiplies by notional.
  *
- * @author JQuantLib migration team (Phase 5d.5-EQ)
+ * @author JQuantLib migration team
  */
 public abstract class EquityCashFlowPricer implements Observer, Observable {
 
-    // Phase 2x A.4: WeakReferenceObservable so test runs don't accumulate
+    // WeakReferenceObservable so test runs don't accumulate
     // observers across cycles.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
 

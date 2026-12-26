@@ -36,7 +36,7 @@ import java.util.List;
  * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalalphacalibration.{hpp,cpp}}
  * (QuantLib v1.42.1).
  *
- * <p>Phase 3j B.5 (Track B). Depends on {@link AlphaFinder} (B.7) and
+ * <p>Depends on {@link AlphaFinder} (B.7) and
  * {@link AlphaFormLinearHyperbolic} default form (B.1).
  */
 public final class CTSMMCapletAlphaFormCalibration extends CTSMMCapletCalibration {

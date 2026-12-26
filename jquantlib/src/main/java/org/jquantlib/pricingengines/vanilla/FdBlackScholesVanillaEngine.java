@@ -70,13 +70,12 @@ import org.jquantlib.time.Date;
  *   <li>{@link #FdBlackScholesVanillaEngine(GeneralizedBlackScholesProcess, DividendSchedule, int, int, int, FdmSchemeDesc)}
  *       — with discrete dividends (Spot model).</li>
  *   <li>{@link #FdBlackScholesVanillaEngine(GeneralizedBlackScholesProcess, FdmQuantoHelper, int, int, int)}
- *       — with quanto helper (Phase 5e.5b-CFC-d-214).</li>
+ *       — with quanto helper.</li>
  * </ul>
  *
  * <h3>Default parameters (matching C++ v1.42.1)</h3>
  * {@code tGrid=100, xGrid=100, dampingSteps=0, scheme=Douglas}.
  *
- * @author Phase 2m Track A port
  */
 public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
 

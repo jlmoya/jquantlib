@@ -71,12 +71,6 @@ import org.jquantlib.time.Frequency;
  * constructor is irrelevant and will be ignored.
  *
  * @author John Martin
- * @todo Add preconditions and tests
- * @todo Should put an instance of ForwardRateAgreement in the FraRateHelper to ensure consistency with the piecewise
- * yield curve.
- * @todo Differentiate between BBA (British)/AFB (French) [assumed here] and ABA (Australian) banker conventions in the
- * calculations.
- * @warning This class still needs to be rigorously tested
  * @category instruments
  */
 public class ForwardRateAgreement extends Instrument {

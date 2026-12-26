@@ -54,7 +54,6 @@ import java.util.List;
  *   coupon         = gearing * rate + spread
  * </pre>
  *
- * <p>Phase 5d.5-MR.
  */
 public class CompoundingMultipleResetsPricer extends MultipleResetsPricer {
 

@@ -46,7 +46,7 @@ import org.jquantlib.math.distributions.StudentDistribution;
  * inverse-cumulative-Y computations rely on the analytical convolution of odd-order T distributions implemented in
  * {@link CumulativeBehrensFisher} / {@link InverseCumulativeBehrensFisher}.
  *
- * <p>Phase 4m.6 — analog of Phase 4k {@link GaussianCopulaPolicy}.
+ * <p>Analog of {@link GaussianCopulaPolicy}.
  */
 public class TCopulaPolicy implements CopulaPolicy {
 

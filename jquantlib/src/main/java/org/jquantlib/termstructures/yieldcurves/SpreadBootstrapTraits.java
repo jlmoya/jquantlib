@@ -41,7 +41,7 @@ package org.jquantlib.termstructures.yieldcurves;
  * {@link InterpolatedSpreadDiscountCurve}. All trait semantics are inherited
  * verbatim from {@link Discount}.
  *
- * @author JQuantLib migration contributors (Phase 1.4 closure)
+ * @author JQuantLib migration contributors
  */
 public class SpreadBootstrapTraits extends Discount {
 

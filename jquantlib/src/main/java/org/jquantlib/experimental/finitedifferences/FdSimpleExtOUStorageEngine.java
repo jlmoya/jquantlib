@@ -75,7 +75,6 @@ import java.util.TreeSet;
  *       y = arguments.load)}.</li>
  * </ol>
  *
- * @author Phase 5e.5b-CFC-d-215 port (calculate body)
  */
 public class FdSimpleExtOUStorageEngine
         extends GenericEngine< VanillaStorageOption.ArgumentsImpl, OneAssetOption.ResultsImpl > {

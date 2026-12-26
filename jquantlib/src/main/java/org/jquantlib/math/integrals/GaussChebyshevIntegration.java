@@ -27,7 +27,6 @@ package org.jquantlib.math.integrals;
  *
  * <p>Equivalent to {@code GaussianQuadrature(n, GaussJacobiPolynomial(-0.5, -0.5))}.
  *
- * <p>Phase 2 L1-D port.
  */
 public final class GaussChebyshevIntegration extends GaussianQuadrature {
 

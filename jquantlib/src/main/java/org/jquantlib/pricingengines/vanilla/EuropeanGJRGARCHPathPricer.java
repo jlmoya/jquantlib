@@ -22,7 +22,7 @@ import org.jquantlib.methods.montecarlo.EuropeanHestonPathPricer;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp}
- * {@code EuropeanGJRGARCHPathPricer} (Phase 2 L3-D). The C++ class is binary-equivalent to {@code EuropeanHestonPathPricer}:
+ * {@code EuropeanGJRGARCHPathPricer}. The C++ class is binary-equivalent to {@code EuropeanHestonPathPricer}:
  * both evaluate the payoff at the terminal value of sub-path 0 and discount by the precomputed factor. Sub-path 1
  * (variance / squared-residuals process) is unused by the payoff; it only affects path generation.
  *

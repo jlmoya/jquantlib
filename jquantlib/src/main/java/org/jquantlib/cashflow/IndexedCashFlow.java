@@ -50,7 +50,7 @@ import org.jquantlib.util.Visitor;
  * <p>Mirrors C++ {@code QuantLib::IndexedCashFlow} at v1.42.1
  * (cashflows/indexedcashflow.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2p A.2)
+ * @author JQuantLib migration team
  */
 public class IndexedCashFlow extends CashFlow {
 

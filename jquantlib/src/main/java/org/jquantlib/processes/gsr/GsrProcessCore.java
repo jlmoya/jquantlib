@@ -2,7 +2,7 @@
  Copyright (C) 2015 Peter Caspers
 
  Ported to Java from QuantLib v1.42.1 ql/processes/gsrprocesscore.hpp + .cpp
- (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5) per Phase 2j WI-1.2.
+ (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5).
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -30,21 +30,13 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@link #flushCache()} after any parameter change.
  *
  * <p>Ported from QuantLib v1.42.1 {@code ql/processes/gsrprocesscore.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}) per Phase 2j WI-1.2.
+ * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
- * @author Phase 2j WI-1.2 port (Peter Caspers original C++ author)
  */
 public class GsrProcessCore {
 
     // Caches — keyed by (w, t) pairs.
-    //
-    // ALIGNMENT (Phase 2j WI-1.3): the original WI-1.2 implementation packed
-    // (w, t) into a single `long` via `la * 1000003L ^ lb`. That's not
-    // collision-free across the whole 128-bit space — e.g. with the standard
-    // probe grid (3.0, 2.0) and (1.5, 1.0) collide. The collision was masked
-    // by the WI-1.2 GsrProcessTest fixture but trips the Gsr-level zerobond
-    // tests (Gaussian1dModelTest fm_073 etc.), so we now key on a real
-    // {@link DoublePair} object whose equals/hashCode honours both members.
+    // Keep both doubles in the cache key. Combining their bits into one long can alias distinct pairs.
     // y(t) (cache4_) uses a single double and stays on Long.
     private final Map< DoublePair, Double > cache1_ = new HashMap<>();  // expectation_x0dep_part A(w,t)
     private final Map< DoublePair, Double > cache2a_ = new HashMap<>();  // expectation_rn_part
@@ -189,7 +181,6 @@ public class GsrProcessCore {
             double res2 = 1.0;
             // alpha_k * zeta_k
             if ( revZero(k) ) {
-                // Phase 2n A.2: JQuantMath.pow (CORE-MATH cr_pow) now active here.
                 final double capped = cappedTime(k + 1, t);
                 final double floored = flooredTime(k, w);
                 res2 *= vol(k) * vol(k) / 4.0 * (4.0 * JQuantMath.pow(capped - time2(k), 2.0) - (
@@ -261,7 +252,6 @@ public class GsrProcessCore {
             double res3 = 1.0;
             // eta_k * zeta_k
             if ( revZero(k) ) {
-                // Phase 2n A.2: JQuantMath.pow (CORE-MATH cr_pow) now active here (see expectation_rn_part).
                 final double capped_t = cappedTime(k + 1, t);
                 final double capped_T = cappedTime(k + 1, T_);
                 final double floored = flooredTime(k, w);

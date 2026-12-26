@@ -26,7 +26,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Forward (strike-resetting) performance vanilla-option engine.
  *
- * <p>Phase 5i.5-MGR Java port of C++
+ * <p>Port of C++
  * {@code ForwardPerformanceVanillaEngine<AnalyticEuropeanEngine>} (v1.42.1
  * ql/pricingengines/forward/forwardperformanceengine.hpp).
  *

@@ -29,7 +29,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * <p>This option gives the holder the right to exchange Q2 stocks of the
  * second asset for Q1 stocks of the first at expiration.
  *
- * <p>Phase 5i.5-MGR port of {@code QuantLib::MargrabeOption}
+ * <p>Port of {@code QuantLib::MargrabeOption}
  * (v1.42.1 ql/instruments/margrabeoption.{hpp,cpp}). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  */
 public class MargrabeOption extends MultiAssetOption {

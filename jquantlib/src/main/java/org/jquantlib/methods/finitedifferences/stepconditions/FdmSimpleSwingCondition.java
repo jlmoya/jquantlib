@@ -50,7 +50,6 @@ import java.util.List;
  * <p>{@code maxExerciseValue} (== dim[swingDirection] − 1) is the saturation
  * slice: no further rights can be used there.
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public class FdmSimpleSwingCondition implements StepCondition< Array > {
 

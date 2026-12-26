@@ -54,7 +54,6 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * and there is no optimal way of selecting them." (James, J. and N. Webber, "Interest Rate Modelling"
  * John Wiley, 2000, pp. 440.)
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class CubicBSplinesFitting extends FittingMethod {
 

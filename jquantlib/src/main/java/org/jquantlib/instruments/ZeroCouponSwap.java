@@ -49,7 +49,6 @@ import org.jquantlib.time.*;
  * (ql/instruments/zerocouponswap.{hpp,cpp}). The floating leg is built as a single {@link MultipleResetsCoupon} with a
  * {@link CompoundingMultipleResetsPricer}.
  *
- * <p>Phase 5d.5-ZCS+FB.
  */
 public class ZeroCouponSwap extends Swap {
 

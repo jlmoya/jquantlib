@@ -26,7 +26,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Fluent builder for {@link MCBarrierEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCBarrierEngine}
- * (ql/pricingengines/barrier/mcbarrierengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/barrier/mcbarrierengine.hpp).
  *
  * @see MCBarrierEngine
  */

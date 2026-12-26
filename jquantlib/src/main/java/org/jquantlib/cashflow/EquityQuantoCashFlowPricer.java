@@ -47,7 +47,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>Port of C++ {@code EquityQuantoCashFlowPricer} ({@code ql/cashflows/equitycashflow.cpp}): the index is forecast on
  * a copy whose interest rates are the quanto currency's and whose dividend yields are a {@link QuantoTermStructure}.
  *
- * @author JQuantLib migration team (Phase 5d.5-EQ)
+ * @author JQuantLib migration team
  */
 public class EquityQuantoCashFlowPricer extends EquityCashFlowPricer {
 

@@ -32,7 +32,6 @@ import java.util.NoSuchElementException;
  * Stores the per-direction extents in {@link #dim()} and the column-major stride in {@link #spacing()}. Provides a
  * flat-index iterator and boundary-reflecting neighborhood lookups used by the difference operators.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmLinearOpLayout implements Iterable< FdmLinearOpIterator > {
 

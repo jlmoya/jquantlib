@@ -24,8 +24,7 @@ import org.jquantlib.processes.BatesProcess;
 /**
  * BatesModel variant with deterministic jump intensity.
  *
- * <p>Phase 5h.5-Bates promotion of the previously private/buggy nested
- * {@code BatesModel.BatesDetJumpModel} to a public top-level class matching the C++ class layout. Mirrors v1.42.1
+ * <p>Deterministic jump intensity as in v1.42.1
  * {@code ql/models/equity/batesmodel.hpp} BatesDetJumpModel.
  */
 public class BatesDetJumpModel extends BatesModel {

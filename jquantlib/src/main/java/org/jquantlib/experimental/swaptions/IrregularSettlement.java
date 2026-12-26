@@ -23,7 +23,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 /**
  * Irregular swaption settlement type.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/swaptions/irregularswaption.hpp::IrregularSettlement}. Mirrors the C++ struct holding a
  * {@code Type} enum (Physical / Cash).
  */

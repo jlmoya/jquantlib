@@ -75,7 +75,7 @@ import java.util.List;
  * </ol>
  *
  * @param <I> Interpolator type used for the per-K curve (e.g. Linear)
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends YoYOptionletStripper {
 

@@ -56,7 +56,6 @@ import java.util.List;
  * fixings during its accrual period.  Mirrors C++ v1.42.1 {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}} (Toyin
  * Akin 2008, Marcin Rybacki 2021).
  *
- * <p>Phase 5d.5-MR.
  *
  * @author JQuantLib team
  */

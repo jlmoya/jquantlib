@@ -38,7 +38,6 @@ import org.jquantlib.processes.StochasticProcess;
  * {@link ExtendedOrnsteinUhlenbeckProcess} (gas spot), correlated through {@code rho} between the diffusive
  * components.
  *
- * @author Phase 4n WI port
  */
 public class KlugeExtOUProcess extends StochasticProcess {
 

@@ -43,7 +43,6 @@ package org.jquantlib.experimental.credit;
  *   <li>{@link #NoSeniority} = 5 (placeholder for default RR quote)</li>
  * </ul>
  *
- * <p>Phase 4m foundation.
  */
 public enum Seniority {
     SecDom, SnrFor, SubLT2, JrSubT2, PrefT1,

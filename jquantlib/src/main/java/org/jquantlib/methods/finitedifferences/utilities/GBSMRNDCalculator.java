@@ -46,7 +46,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code CDF(k) = dC/dK} (resp. put equivalent) adjusted for vega * dvol/dk. The inverse CDF brackets around a
  * lognormal guess then refines with Brent.
  *
- * @author Phase 4j port
  */
 public class GBSMRNDCalculator {
 

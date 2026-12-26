@@ -17,7 +17,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Lorig-Pagliarani-Pascucci order-3 expansion of the Heston implied volatility.
  *
- * <p>Phase 2 L3-D Java port of {@code QuantLib::LPP3HestonExpansion}
+ * <p>Port of {@code QuantLib::LPP3HestonExpansion}
  * (v1.42.1 ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

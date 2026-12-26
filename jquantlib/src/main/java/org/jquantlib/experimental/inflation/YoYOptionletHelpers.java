@@ -49,7 +49,7 @@ import java.util.List;
  * for that helper, mirroring the intent of the C++ header file (and providing a stable hook for future helpers if/when
  * QuantLib adds them).
  *
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 public final class YoYOptionletHelpers {
 

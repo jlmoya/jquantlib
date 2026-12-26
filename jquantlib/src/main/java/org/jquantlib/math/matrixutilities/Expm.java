@@ -44,7 +44,6 @@ import org.jquantlib.math.ode.AdaptiveRungeKutta;
  *       <i>Nineteen Dubious Ways to Compute the Exponential of a Matrix</i>.</li>
  * </ul>
  *
- * @author Phase 5e.5b-CFC-d-77 carry-forward
  */
 public final class Expm {
 

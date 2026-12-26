@@ -51,7 +51,6 @@ import org.jquantlib.methods.montecarlo.Sample;
  *       §29.6.4.5 (discard_block_engine).</li>
  * </ul>
  *
- * @author Phase 5e.5b-CFC-d-77 carry-forward
  */
 public final class RanluxUniformRng implements RandomNumberGenerator {
 

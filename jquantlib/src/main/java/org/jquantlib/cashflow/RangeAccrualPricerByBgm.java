@@ -56,7 +56,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * payoffs across the observation schedule. Each digital is priced with either a flat-volatility or smile-aware
  * (call-spread or correction) approximation under the LIBOR market model.</p>
  *
- * @author JQuantLib Phase 5e.7 port
+ * @author JQuantLib
  */
 public class RangeAccrualPricerByBgm extends RangeAccrualPricer {
 

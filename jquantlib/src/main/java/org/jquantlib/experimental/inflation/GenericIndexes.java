@@ -62,7 +62,7 @@ import org.jquantlib.time.Period;
  *   <li>{@link YYGenericCPI} — generic year-on-year CPI index</li>
  * </ul>
  *
- * @author JQuantLib migration contributors (Phase 2s L0)
+ * @author JQuantLib migration contributors
  */
 public final class GenericIndexes {
 

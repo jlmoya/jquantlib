@@ -24,7 +24,7 @@ package org.jquantlib.math.integrals;
  * </pre>
  * with weight function {@code w(x;mu) = |x|^{2 mu} exp(-x^2)}, {@code mu > -0.5}.
  *
- * <p>Phase 2j.5 Track C.1 port of {@code QuantLib::GaussHermiteIntegration}
+ * <p>Port of {@code QuantLib::GaussHermiteIntegration}
  * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
