@@ -53,7 +53,8 @@ import org.jquantlib.util.Pair;
  * Zero-coupon inflation-swap bootstrap helper. Its implied quote is the fair rate of a real
  * {@link ZeroCouponInflationSwap}.
  * <p>
- * Without a start date the swap starts on the evaluation date and follows it.
+ * Without a start date the swap starts on the evaluation date and follows it. Mirrors C++ QuantLib v1.44.1
+ * {@code ql/termstructures/inflation/inflationhelpers.{hpp,cpp}}.
  *
  * @see PiecewiseZeroInflationCurve
  */
@@ -71,7 +72,6 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
     protected final CPI.InterpolationType observationInterpolation;
     protected final Pillar.Choice pillarChoice;
     protected ZeroCouponInflationSwap zciis;
-    protected final Handle< YieldTermStructure > nominalTermStructure;
     protected final RelinkableHandle< ZeroInflationTermStructure > termStructureHandle = new RelinkableHandle<>();
 
     //
@@ -119,35 +119,6 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final DayCounter dayCounter, final ZeroInflationIndex zii,
             final CPI.InterpolationType observationInterpolation, final Pillar.Choice pillar,
             final Date customPillarDate) {
-        // any nominal curve gives the same fair rate: both legs pay on the same day, so the discount cancels out
-        this(quote, swapObsLag, startDate, endDate, calendar, paymentConvention, dayCounter, zii,
-                observationInterpolation,
-                new Handle< YieldTermStructure >(new FlatForward(0, new NullCalendar(), 0.0, dayCounter)), pillar,
-                customPillarDate);
-    }
-
-    /**
-     * @deprecated Use the overload that does not take a nominal curve.
-     */
-    @Deprecated
-    public ZeroCouponInflationSwapHelper(final Handle< Quote > quote, final Period swapObsLag, final Date maturity,
-            final Calendar calendar, final BusinessDayConvention paymentConvention, final DayCounter dayCounter,
-            final ZeroInflationIndex zii, final CPI.InterpolationType observationInterpolation,
-            final Handle< YieldTermStructure > nominalTermStructure) {
-        this(quote, swapObsLag, new Date(), maturity, calendar, paymentConvention, dayCounter, zii,
-                observationInterpolation, nominalTermStructure, Pillar.Choice.LastRelevantDate, new Date());
-    }
-
-    //
-    // private constructor
-    //
-
-    private ZeroCouponInflationSwapHelper(final Handle< Quote > quote, final Period swapObsLag, final Date startDate,
-            final Date endDate, final Calendar calendar, final BusinessDayConvention paymentConvention,
-            final DayCounter dayCounter, final ZeroInflationIndex zii,
-            final CPI.InterpolationType observationInterpolation,
-            final Handle< YieldTermStructure > nominalTermStructure, final Pillar.Choice pillar,
-            final Date customPillarDate) {
         super(quote, startDate.isNull());
         this.swapObsLag = swapObsLag;
         this.startDate = startDate.clone();
@@ -157,7 +128,6 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
         this.dayCounter = dayCounter;
         this.observationInterpolation = observationInterpolation;
         this.pillarChoice = pillar;
-        this.nominalTermStructure = nominalTermStructure;
         this.zii = zii.clone(termStructureHandle);
         // changes of fixings matter, but those of the curve would interfere with its bootstrap
         termStructureHandle.deleteObserver(this.zii);
@@ -204,7 +174,6 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
         }
 
         this.zii.addObserver(this);
-        this.nominalTermStructure.addObserver(this);
         initializeDates();
     }
 
@@ -223,7 +192,9 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
         zciis = new ZeroCouponInflationSwap(ZeroCouponInflationSwap.Type.Payer, 1.0,
                 updateDates ? evaluationDate : startDate, maturity, calendar, paymentConvention, dayCounter, 0.0,
                 zii, swapObsLag, observationInterpolation);
-        zciis.setPricingEngine(new DiscountingSwapEngine(nominalTermStructure));
+        // any nominal curve gives the same fair rate: both legs pay on the same day, so the discount cancels out
+        zciis.setPricingEngine(new DiscountingSwapEngine(
+                new Handle< YieldTermStructure >(new FlatForward(0, new NullCalendar(), 0.0, dayCounter))));
     }
 
     @Override
