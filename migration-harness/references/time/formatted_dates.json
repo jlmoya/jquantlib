@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%d-%b-%Y",
+        "input": "16-Sep-2015"
+      },
+      "name": "16-Sep-2015"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%A, %B %d %Y",
+        "input": "Wednesday, September 16 2015"
+      },
+      "name": "Wednesday, September 16 2015"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%a %b %d %y",
+        "input": "Wed Sep 16 15"
+      },
+      "name": "Wed Sep 16 15"
+    },
+    {
+      "expected": 72694,
+      "inputs": {
+        "format": "%b %e %y",
+        "input": "Jan  9 99"
+      },
+      "name": "Jan  9 99"
+    },
+    {
+      "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+      "inputs": {
+        "format": "%e %b %y",
+        "input": " 9 Jan 99"
+      },
+      "name": " 9 Jan 99"
+    },
+    {
+      "expected": 42429,
+      "inputs": {
+        "format": "%Y-%j",
+        "input": "2016-060"
+      },
+      "name": "2016-060"
+    },
+    {
+      "expected": 42370,
+      "inputs": {
+        "format": "%Y-%j",
+        "input": "2015-366"
+      },
+      "name": "2015-366"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%Y-%m-%d",
+        "input": "2015-09-16"
+      },
+      "name": "2015-09-16"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%Y%m%d",
+        "input": "20150916"
+      },
+      "name": "20150916"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%Y%%%m%%%d",
+        "input": "2015%09%16"
+      },
+      "name": "2015%09%16"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%Y-%m-%d",
+        "input": "2015/09/16"
+      },
+      "name": "2015/09/16"
+    },
+    {
+      "expected": 42263,
+      "inputs": {
+        "format": "%a, %d %b %Y",
+        "input": "Tue, 16 Sep 2015"
+      },
+      "name": "Tue, 16 Sep 2015"
+    },
+    {
+      "expected": 42248,
+      "inputs": {
+        "format": "%Y %b",
+        "input": "2015 Sep"
+      },
+      "name": "2015 Sep"
+    },
+    {
+      "expected": 42005,
+      "inputs": {
+        "format": "%Y",
+        "input": "2015"
+      },
+      "name": "2015"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T19:17:57Z",
+  "generated_by": "formatted_dates_probe",
+  "test_group": "time/formatted_dates"
+}
