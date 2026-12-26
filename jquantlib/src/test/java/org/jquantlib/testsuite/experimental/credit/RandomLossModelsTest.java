@@ -37,6 +37,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLatentModel;
 import org.jquantlib.experimental.credit.DefaultSimEvent;
@@ -71,6 +72,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -78,6 +80,13 @@ import org.junit.Test;
  * generators, changes of the market and of the evaluation date, and two baskets on one model.
  */
 public class RandomLossModelsTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Date TODAY = new Date(15, Month.June, 2010);
     private static final List<Double> NOTIONALS = List.of(100.0, 150.0, 80.0, 120.0, 50.0);
@@ -89,7 +98,7 @@ public class RandomLossModelsTest {
     private final CppComparison comparison = new CppComparison();
     private final ReferenceReader reference = ReferenceReader.load("experimental/credit/random_loss_models");
 
-    private static final class Market {
+    private final class Market {
         final List<SimpleQuote> hazards = new ArrayList<>();
         final List<String> names = new ArrayList<>();
         final Pool pool = new Pool();
@@ -108,7 +117,7 @@ public class RandomLossModelsTest {
         }
 
         Basket basket(final double attachment, final double detachment) {
-            return new Basket(TODAY, names, NOTIONALS, pool, attachment, detachment);
+            return baskets.track(new Basket(TODAY, names, NOTIONALS, pool, attachment, detachment));
         }
     }
 
@@ -184,7 +193,7 @@ public class RandomLossModelsTest {
         comparison.verify();
     }
 
-    private static final class ResetMarket {
+    private final class ResetMarket {
         final List<SimpleQuote> hazards = new ArrayList<>();
         final List<String> names = new ArrayList<>();
         final Pool pool = new Pool();
@@ -204,8 +213,8 @@ public class RandomLossModelsTest {
         }
 
         Basket basket(final double attachment, final double detachment) {
-            return new Basket(new Settings().evaluationDate(), names, Collections.nCopies(names.size(), 100.0),
-                    pool, attachment, detachment);
+            return baskets.track(new Basket(new Settings().evaluationDate(), names, Collections.nCopies(names.size(), 100.0),
+                    pool, attachment, detachment));
         }
     }
 
@@ -253,8 +262,8 @@ public class RandomLossModelsTest {
         checkZeroHazard(true);
     }
 
-    private static void checkZeroHazard(final boolean spot) {
-        try (SavedSettings saved = new SavedSettings()) {
+    private void checkZeroHazard(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             final Settings settings = new Settings();
             settings.setEvaluationDate(new Date(19, Month.March, 2014));
             final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
@@ -284,8 +293,8 @@ public class RandomLossModelsTest {
         checkPartialHorizon(true);
     }
 
-    private static void checkPartialHorizon(final boolean spot) {
-        try (SavedSettings saved = new SavedSettings()) {
+    private void checkPartialHorizon(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             final Settings settings = new Settings();
             settings.setEvaluationDate(new Date(19, Month.March, 2014));
             final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
@@ -328,8 +337,8 @@ public class RandomLossModelsTest {
         checkRetry(true);
     }
 
-    private static void checkRetry(final boolean spot) {
-        try (SavedSettings saved = new SavedSettings()) {
+    private void checkRetry(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             final Settings settings = new Settings();
             settings.setEvaluationDate(new Date(19, Month.March, 2014));
             final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
@@ -360,7 +369,7 @@ public class RandomLossModelsTest {
 
     @Test
     public void basketResets() {
-        try (SavedSettings saved = new SavedSettings()) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             new Settings().setEvaluationDate(new Date(19, Month.March, 2014));
             for (final boolean randomRecovery : new boolean[] {false, true}) {
                 final var ref = reference.getCase(randomRecovery ? "reset_losses" : "reset_defaults");
@@ -395,7 +404,7 @@ public class RandomLossModelsTest {
 
     @Test
     public void fallingHazards() {
-        try (SavedSettings saved = new SavedSettings()) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             // Leave room for Brent to bracket dates beyond 65535 days.
             new Settings().setEvaluationDate(new Date(19, Month.March, 1910));
             for (final boolean randomRecovery : new boolean[] {false, true}) {

@@ -60,6 +60,8 @@ import org.junit.Test;
 /** {@link YearOnYearInflationSwapHelper}: its dates, its swap, its implied quote and the curves built from it. */
 public class YearOnYearInflationSwapHelperReferenceTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
     private static final ReferenceReader REFERENCE = ReferenceReader.load("python/ts_yoyswaphelper");
     private static final DayCounter THIRTY_360 = new Thirty360(Thirty360.Convention.BondBasis);
 
@@ -91,6 +93,7 @@ public class YearOnYearInflationSwapHelperReferenceTest {
 
     @After
     public void restore() {
+        yoyHelpers.close();
         IndexManager.getInstance().clearHistories();
         new Settings().setEvaluationDate(savedDate);
     }
@@ -145,7 +148,7 @@ public class YearOnYearInflationSwapHelperReferenceTest {
         check.error("no curve", cpp.get("no_curve"), () -> new Setup(y5).helper(0.03).impliedQuote());
         check.error("null curve", cpp.get("null_curve"), () -> new Setup(y5).helper(0.03).setTermStructure(null));
 
-        // observables here log the errors of their observers instead of passing them on, so the helper is told directly
+        // Exercise the schedule refusal directly, without the wrappers added by date and index notifications.
         final YearOnYearInflationSwapHelper relative = new Setup(y5).helper(0.03);
         final String message = cpp.getString("evaluation_date_after_maturity");
         ObservableSettings.instance().disableUpdates(false);
@@ -306,13 +309,13 @@ public class YearOnYearInflationSwapHelperReferenceTest {
         private YearOnYearInflationSwapHelper helper(final double quote) {
             final Handle<Quote> q = new Handle<>(new SimpleQuote(quote));
             if (start.isNull()) {
-                return new YearOnYearInflationSwapHelper(q, lag, maturity, new UnitedKingdom(),
+                return yoyHelpers.track(new YearOnYearInflationSwapHelper(q, lag, maturity, new UnitedKingdom(),
                         BusinessDayConvention.ModifiedFollowing, dayCounter, index, interpolation, nominal, pillar,
-                        customPillar);
+                        customPillar));
             }
-            return new YearOnYearInflationSwapHelper(q, lag, start, maturity, new UnitedKingdom(),
+            return yoyHelpers.track(new YearOnYearInflationSwapHelper(q, lag, start, maturity, new UnitedKingdom(),
                     BusinessDayConvention.ModifiedFollowing, dayCounter, index, interpolation, nominal, pillar,
-                    customPillar);
+                    customPillar));
         }
     }
 

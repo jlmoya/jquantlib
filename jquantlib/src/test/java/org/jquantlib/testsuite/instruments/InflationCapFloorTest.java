@@ -63,6 +63,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -79,6 +80,7 @@ import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -114,6 +116,13 @@ import static org.junit.Assert.fail;
  */
 public class InflationCapFloorTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
+
     /**
      * Clears the global IndexManager histories before each test so that
      * fixings stored by other test classes (e.g.
@@ -133,7 +142,7 @@ public class InflationCapFloorTest {
     // C++ struct CommonVars (lines 89-265) — Java inner class
     // ===================================================================
 
-    private static final class CommonVars {
+    private final class CommonVars {
         // common data
         final Frequency frequency;
         final List<Double> nominals;
@@ -413,7 +422,7 @@ public class InflationCapFloorTest {
      * same nominal curve used for repricing matters for cached-NPV roundtrip
      * accuracy.
      */
-    private static List<YearOnYearInflationSwapHelper> makeHelpers(
+    private List<YearOnYearInflationSwapHelper> makeHelpers(
             final List<DatumYY> iiData,
             final YoYInflationIndex ii,
             final CPI.InterpolationType interpolation,
@@ -427,9 +436,9 @@ public class InflationCapFloorTest {
         for (final DatumYY datum : iiData) {
             final Date maturity = datum.date;
             final var quote = new Handle<org.jquantlib.quotes.Quote>(new SimpleQuote(datum.rate / 100.0));
-            instruments.add(new YearOnYearInflationSwapHelper(
+            instruments.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(
                     quote, observationLag, maturity, calendar, bdc, dc, ii,
-                    interpolation, discountCurve));
+                    interpolation, discountCurve)));
         }
         return instruments;
     }

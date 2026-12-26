@@ -35,6 +35,7 @@ import org.jquantlib.experimental.credit.BaseCorrelationLossModel;
 import org.jquantlib.experimental.credit.BaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
@@ -54,6 +55,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -68,6 +70,13 @@ import org.junit.Test;
  * sub-baskets.
  */
 public class BaseCorrelationLossModelTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final String REF_GROUP = "credit/base_correlation_loss_model";
     private static final ReferenceReader REF = ReferenceReader.load(REF_GROUP);
@@ -145,7 +154,7 @@ public class BaseCorrelationLossModelTest {
         final List<Double> nominals = new ArrayList<>();
         final Pool pool = buildPool(names, nominals);
 
-        final Basket basket = new Basket(AS_OF, names, nominals, pool, attach, detach);
+        final Basket basket = baskets.track(new Basket(AS_OF, names, nominals, pool, attach, detach));
 
         final List<Double> recoveries = new ArrayList<>();
         for (int i = 0; i < POOL_SIZE; ++i) {

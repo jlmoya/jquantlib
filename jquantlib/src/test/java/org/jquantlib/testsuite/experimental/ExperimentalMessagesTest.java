@@ -27,6 +27,7 @@ import org.jquantlib.experimental.callablebonds.CallableBondVolatilityStructure;
 import org.jquantlib.experimental.catbonds.BetaRisk;
 import org.jquantlib.experimental.catbonds.FloatingCatBond;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.CdsOption;
 import org.jquantlib.experimental.credit.GaussianLHPLossModel;
 import org.jquantlib.experimental.credit.Issuer;
@@ -91,11 +92,19 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /** What the experimental classes refuse, with the words of C++. */
 public class ExperimentalMessagesTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private final ReferenceReader reference = ReferenceReader.load("experimental/experimental_messages");
     private final ReferenceCheck check = new ReferenceCheck();
@@ -383,6 +392,6 @@ public class ExperimentalMessagesTest {
                     new TreeSet<>(Issuer.EARLIER_THAN)), key);
             notionals.add(100.0);
         }
-        return new Basket(today, names, notionals, pool, 0.0, 1.0);
+        return baskets.track(new Basket(today, names, notionals, pool, 0.0, 1.0));
     }
 }

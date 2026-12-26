@@ -58,6 +58,7 @@ import org.jquantlib.termstructures.volatilities.inflation.ConstantCPIVolatility
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
@@ -68,6 +69,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.util.Pair;
+import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -76,6 +78,13 @@ import static org.junit.Assert.fail;
 
 /** Port of {@code test-suite/inflationvolatility.cpp}. */
 public class InflationVolatilityTest {
+
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
 
     // ------------------------------------------------------------------
     // shared fixture state (mirrors C++ file-scope globals)
@@ -158,6 +167,7 @@ public class InflationVolatilityTest {
         }
         final var euriborTS = new InterpolatedZeroCurve<Cubic>(Cubic.class, dEUR, ratesEUR, dc);
         nominalEUR = new Handle<>(euriborTS);
+        yoyHelpers.trackSurfaceCurve(nominalEUR);
 
         final Date[] dGBP = new Date[timesGBP.length];
         for (int i = 0; i < timesGBP.length; i++) {

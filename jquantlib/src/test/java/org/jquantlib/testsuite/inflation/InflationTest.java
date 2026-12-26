@@ -60,6 +60,7 @@ import org.jquantlib.termstructures.inflation.InterpolatedZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.InflationCommonVars;
@@ -78,6 +79,7 @@ import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.util.Pair;
+import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -90,6 +92,13 @@ import static org.junit.Assert.fail;
 
 /** Port of {@code test-suite/inflation.cpp}. */
 public class InflationTest {
+
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
 
     // ===================================================================
     // testZeroIndex — inflation.cpp:215-318
@@ -807,9 +816,9 @@ public class InflationTest {
         final List<YearOnYearInflationSwapHelper> helpers = new ArrayList<>();
         for (final InflationCommonVars.Datum d : yyData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
-            helpers.add(new YearOnYearInflationSwapHelper(quote, observationLag,
+            helpers.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(quote, observationLag,
                     d.date, calendar, bdc, dc, iir, CPI.InterpolationType.Flat,
-                    nominalHandle));
+                    nominalHandle)));
         }
 
         final YoYInflationCoupon firstCf = (YoYInflationCoupon) helpers.get(0).swap().yoyLeg().get(0);
@@ -1492,8 +1501,8 @@ public class InflationTest {
         final List<YearOnYearInflationSwapHelper> yHelpers = new ArrayList<>();
         for (final InflationCommonVars.Datum d : yyData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
-            yHelpers.add(new YearOnYearInflationSwapHelper(quote, obsLagYoY,
-                    d.date, calendar, bdc, dc, yoy, CPI.InterpolationType.Flat, nominalHandle));
+            yHelpers.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(quote, obsLagYoY,
+                    d.date, calendar, bdc, dc, yoy, CPI.InterpolationType.Flat, nominalHandle)));
         }
 
         final double baseYYRate = yyData.get(0).rate / 100.0;

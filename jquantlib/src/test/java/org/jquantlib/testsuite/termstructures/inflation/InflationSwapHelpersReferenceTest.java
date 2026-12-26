@@ -68,6 +68,8 @@ import org.junit.Test;
  */
 public class InflationSwapHelpersReferenceTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
     private static final ReferenceReader REFERENCE = ReferenceReader.load("termstructures/inflation/swap_helpers");
     private static final DayCounter DC = new Thirty360(Thirty360.Convention.BondBasis);
     private static final Calendar UK = new UnitedKingdom();
@@ -101,6 +103,7 @@ public class InflationSwapHelpersReferenceTest {
 
     @After
     public void restore() {
+        yoyHelpers.close();
         IndexManager.getInstance().clearHistories();
         new Settings().setEvaluationDate(savedDate);
     }
@@ -129,9 +132,9 @@ public class InflationSwapHelpersReferenceTest {
         helper(cpp, "linear_shortest_lag", zero(y5, LINEAR, none, LAST, none, new Period(2, TimeUnit.Months)));
         helper(cpp, "flat_shortest_lag", zero(y5, FLAT, none, LAST, none, new Period(1, TimeUnit.Months)));
 
-        final YearOnYearInflationSwapHelper yoy = new YearOnYearInflationSwapHelper(quote(0.03),
+        final YearOnYearInflationSwapHelper yoy = yoyHelpers.track(new YearOnYearInflationSwapHelper(quote(0.03),
                 new Period(2, TimeUnit.Months), late, UK, BDC, DC, new InterpolatedRatio(rpi),
-                CPI.InterpolationType.AsIndex, nominal);
+                CPI.InterpolationType.AsIndex, nominal));
         yoy.setTermStructure(yoyCurve());
         dates("yoy, interpolated index", object("yoy_interpolated_index"), yoy);
         check.assertNoDifference();
@@ -317,8 +320,8 @@ public class InflationSwapHelpersReferenceTest {
         final Date[] maturities = dates("quote_dates");
         for (int i = 0; i < rates.length; i++) {
             quotes.add(new SimpleQuote(rates[i]));
-            helpers.add(new YearOnYearInflationSwapHelper(new Handle<Quote>(quotes.get(i)),
-                    new Period(2, TimeUnit.Months), maturities[i], UK, BDC, DC, index, interpolation, nominal));
+            helpers.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(new Handle<Quote>(quotes.get(i)),
+                    new Period(2, TimeUnit.Months), maturities[i], UK, BDC, DC, index, interpolation, nominal)));
         }
         final PiecewiseYoYInflationCurve<I> curve = new PiecewiseYoYInflationCurve<>(with, today, base, rates[0],
                 Frequency.Monthly, DC, helpers, seasonality, accuracy);

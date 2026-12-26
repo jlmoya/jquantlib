@@ -21,6 +21,7 @@ import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.GaussianLHPLossModel;
 import org.jquantlib.experimental.credit.Issuer;
@@ -62,6 +63,8 @@ import org.junit.Test;
  */
 public class SyntheticCdoTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
     private static final ReferenceReader REFERENCE = ReferenceReader.load("credit/synthetic_cdo");
     private static final Date INCEPTION = new Date(15, Month.June, 2010);
     private static final double[] NOTIONALS = {100.0, 150.0, 80.0, 120.0, 50.0};
@@ -77,11 +80,12 @@ public class SyntheticCdoTest {
 
     @After
     public void restoreEvaluationDate() {
+        baskets.close();
         new Settings().setEvaluationDate(savedEvaluationDate);
     }
 
     /** The tranche on the basket of the probe. */
-    private static final class Setup {
+    private final class Setup {
         final Handle<YieldTermStructure> curve =
                 new Handle<YieldTermStructure>(new FlatForward(INCEPTION, 0.03, new Actual365Fixed()));
         final Basket basket;
@@ -102,7 +106,7 @@ public class SyntheticCdoTest {
                 notionals.add(NOTIONALS[i]);
                 pool.add(names.get(i), issuer, key(new Period(), 1.0));
             }
-            basket = new Basket(INCEPTION, names, notionals, pool, attachment, detachment);
+            basket = baskets.track(new Basket(INCEPTION, names, notionals, pool, attachment, detachment));
             final Schedule schedule = new MakeSchedule().from(INCEPTION).to(new Date(15, Month.June, 2015))
                     .withTenor(new Period(3, TimeUnit.Months)).withCalendar(new Target()).schedule();
             cdo = new SyntheticCdo(basket, side, schedule, upfront, running, new Actual360(),
@@ -152,7 +156,7 @@ public class SyntheticCdoTest {
         assertEquals(14, cases);
     }
 
-    private static void checkImplied(final String name) {
+    private void checkImplied(final String name) {
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         new Settings().setEvaluationDate(new Date(in.getInt("evaluation_date")));

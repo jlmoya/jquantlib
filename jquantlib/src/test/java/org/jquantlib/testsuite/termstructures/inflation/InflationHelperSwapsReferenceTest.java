@@ -60,6 +60,8 @@ import org.junit.runners.Parameterized.Parameters;
 @RunWith(Parameterized.class)
 public class InflationHelperSwapsReferenceTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
     private static final ReferenceReader REFERENCE =
             ReferenceReader.load("termstructures/inflation/inflation_helper_swaps");
     private static final Date TODAY = new Date(16, Month.September, 2015);
@@ -95,6 +97,7 @@ public class InflationHelperSwapsReferenceTest {
 
     @After
     public void restore() {
+        yoyHelpers.close();
         IndexManager.getInstance().clearHistories();
         new Settings().setEvaluationDate(savedDate);
     }
@@ -124,8 +127,9 @@ public class InflationHelperSwapsReferenceTest {
             }
             final Handle<YieldTermStructure> nominal =
                     new Handle<>(new FlatForward(TODAY, 0.04, new Actual365Fixed()));
-            final YearOnYearInflationSwapHelper helper = new YearOnYearInflationSwapHelper(quote, LAG, startDate, END,
-                    CALENDAR, CONVENTION, DC, index, FLAT, nominal);
+            final YearOnYearInflationSwapHelper helper = yoyHelpers.track(new YearOnYearInflationSwapHelper(
+                    quote, LAG, startDate, END,
+                    CALENDAR, CONVENTION, DC, index, FLAT, nominal));
             helper.setTermStructure(new InterpolatedYoYInflationCurve<>(Linear.class, TODAY, NODES, RATES,
                     Frequency.Monthly, new Actual365Fixed()));
             compare(reference, helper, () -> helper.swap().startDate(), () -> {

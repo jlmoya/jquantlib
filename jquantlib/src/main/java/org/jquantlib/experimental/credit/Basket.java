@@ -98,12 +98,6 @@ public class Basket extends LazyObject {
         QL.require(pool != null, "Empty pool pointer.");
         QL.require(this.notionals.size() == pool.size(), "unmatched data entry sizes in basket");
 
-        // observability — settings + claim
-        new Settings().evaluationDate().addObserver(this);
-        if ( claim != null ) {
-            claim.addObserver(this);
-        }
-
         computeBasket();
 
         for ( final double notional : this.notionals ) {
@@ -112,6 +106,13 @@ public class Basket extends LazyObject {
             detachmentAmount += notional * detachmentRatio;
         }
         trancheNotional = detachmentAmount - attachmentAmount;
+
+        // A refused constructor unwinds Observer in C++ (v1.44.1 observable.hpp:232-235).
+        // Subscribe only after the initial cache and notionals have been built.
+        new Settings().evaluationDate().addObserver(this);
+        if ( claim != null ) {
+            claim.addObserver(this);
+        }
     }
 
     public Basket(final Date refDate, final List< String > names, final List< Double > notionals, final Pool pool,

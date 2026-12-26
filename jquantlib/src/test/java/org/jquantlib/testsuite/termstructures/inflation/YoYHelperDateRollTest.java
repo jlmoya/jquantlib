@@ -44,22 +44,46 @@ public class YoYHelperDateRollTest {
             final Settings settings = new Settings();
             settings.setEvaluationDate(ISSUE);
             final var helper = helper();
-            final var original = helper.swap();
-            assertEquals(ISSUE, original.startDate());
-            // Deliver this date directly to the helper so its own exception is observable.
-            ObservableSettings.instance().disableUpdates(false);
             try {
-                settings.setEvaluationDate(MATURITY.add(1));
+                final var original = helper.swap();
+                assertEquals(ISSUE, original.startDate());
+                // Deliver this date directly to the helper so its own exception is observable.
+                ObservableSettings.instance().disableUpdates(false);
+                try {
+                    settings.setEvaluationDate(MATURITY.add(1));
+                } finally {
+                    ObservableSettings.instance().enableUpdates();
+                }
+                assertEquals(REFUSAL, assertThrows(LibraryException.class, helper::update).getMessage());
+                assertSame(original, helper.swap());
+                assertEquals(ISSUE, helper.swap().startDate());
+                settings.setEvaluationDate(ISSUE.add(1));
+                assertNotSame(original, helper.swap());
+                assertEquals(ISSUE.add(1), helper.swap().startDate());
             } finally {
-                ObservableSettings.instance().enableUpdates();
+                helper.unregisterWithAll();
             }
-            assertEquals(REFUSAL, assertThrows(LibraryException.class, helper::update).getMessage());
-            assertSame(original, helper.swap());
-            assertEquals(ISSUE, helper.swap().startDate());
-            settings.setEvaluationDate(ISSUE.add(1));
-            assertNotSame(original, helper.swap());
-            assertEquals(ISSUE.add(1), helper.swap().startDate());
-            settings.evaluationDate().deleteObserver(helper);
+        }
+    }
+
+    @Test
+    public void assignmentAfterMaturity() {
+        try (SavedSettings saved = new SavedSettings()) {
+            final Settings settings = new Settings();
+            settings.setEvaluationDate(ISSUE);
+            final var helper = helper();
+            try {
+                final var original = helper.swap();
+                final var error = assertThrows(LibraryException.class, () -> settings.setEvaluationDate(MATURITY.add(1)));
+                final String prefix = "could not notify one or more observers: ";
+                assertEquals(prefix + prefix + REFUSAL, error.getMessage());
+                assertSame(original, helper.swap());
+                settings.setEvaluationDate(ISSUE.add(1));
+                assertNotSame(original, helper.swap());
+                assertEquals(ISSUE.add(1), helper.swap().startDate());
+            } finally {
+                helper.unregisterWithAll();
+            }
         }
     }
 }

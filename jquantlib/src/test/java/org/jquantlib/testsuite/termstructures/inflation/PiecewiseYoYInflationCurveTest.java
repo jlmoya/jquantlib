@@ -33,6 +33,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.fail;
@@ -52,6 +53,13 @@ import static org.junit.Assert.fail;
  * </ul>
  */
 public class PiecewiseYoYInflationCurveTest {
+
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
 
     private static final String REF_GROUP = "termstructures/inflation/yoy_inflation_curve";
 
@@ -97,8 +105,8 @@ public class PiecewiseYoYInflationCurveTest {
         for (int i = 0; i < quoteRates.length; ++i) {
             final var qh = new Handle<Quote>(new SimpleQuote(quoteRates[i]));
             final Date maturity = refDate.add(tenors[i]);
-            helpers.add(new YearOnYearInflationSwapHelper(qh, swapObsLag, maturity,
-                    cal, bdc, dc, yyIndex, CPI.InterpolationType.AsIndex, nominal));
+            helpers.add(yoyHelpers.track(new YearOnYearInflationSwapHelper(qh, swapObsLag, maturity,
+                    cal, bdc, dc, yyIndex, CPI.InterpolationType.AsIndex, nominal)));
         }
 
         final double baseYoYRate = 0.025;

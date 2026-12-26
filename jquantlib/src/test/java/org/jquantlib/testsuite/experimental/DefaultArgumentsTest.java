@@ -161,12 +161,16 @@ public class DefaultArgumentsTest {
         final double[] vols = { 0.30, 0.26, 0.235, 0.225, 0.22 };
         final SviInterpolatedSmileSection section = new SviInterpolatedSmileSection(in(1, TimeUnit.Years), 100.0,
                 strikes, false, 0.235, vols, 0.02, 0.1, 0.2, -0.3, 0.0, false, false, false, false, false);
-        final List<Double> volatilities = new ArrayList<>();
-        for (double k = 75.0; k <= 125.0; k += 10.0) {
-            volatilities.add(section.volatility(k));
+        try {
+            final List<Double> volatilities = new ArrayList<>();
+            for (double k = 75.0; k <= 125.0; k += 10.0) {
+                volatilities.add(section.volatility(k));
+            }
+            check.values("volatilities", ref.getCase("SVI section").expectedRaw(),
+                    () -> volatilities.stream().mapToDouble(Double::doubleValue).toArray());
+            check.assertNoDifference();
+        } finally {
+            new Settings().evaluationDate().deleteObserver(section);
         }
-        check.values("volatilities", ref.getCase("SVI section").expectedRaw(),
-                () -> volatilities.stream().mapToDouble(Double::doubleValue).toArray());
-        check.assertNoDifference();
     }
 }

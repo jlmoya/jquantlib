@@ -32,6 +32,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.ConstantLossModel;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultProbKey;
@@ -89,6 +90,8 @@ import org.junit.Test;
  */
 public class NthToDefaultTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
     private Date savedEvalDate;
 
     @Before
@@ -98,6 +101,7 @@ public class NthToDefaultTest {
 
     @After
     public void tearDown() {
+        baskets.close();
         new Settings().setEvaluationDate(savedEvalDate);
     }
 
@@ -209,7 +213,7 @@ public class NthToDefaultTest {
         for (int i = 0; i < names; ++i) {
             notionals.add(namesNotional / names);
         }
-        final Basket basket = new Basket(asof, namesIds, notionals, thePool, 0.0, 1.0);
+        final Basket basket = baskets.track(new Basket(asof, namesIds, notionals, thePool, 0.0, 1.0));
         final IntegralNtdEngine engine = new IntegralNtdEngine(timeUnit, yieldHandle);
 
         final List<NthToDefault> ntds = new ArrayList<>(probabilities.size());

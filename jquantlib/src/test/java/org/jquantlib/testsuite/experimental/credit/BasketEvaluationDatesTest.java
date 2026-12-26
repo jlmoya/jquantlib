@@ -8,6 +8,7 @@ package org.jquantlib.testsuite.experimental.credit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.America;
 import org.jquantlib.currencies.Currency;
@@ -26,6 +28,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.BankruptcyEvent;
 import org.jquantlib.experimental.credit.BaseCorrelationLossModel;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultProbKey;
@@ -34,6 +37,7 @@ import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
 import org.jquantlib.experimental.credit.Pool;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.instruments.FaceValueClaim;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -50,6 +54,7 @@ import org.jquantlib.util.ObservableSettings;
 import org.jquantlib.util.Observer;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -59,6 +64,13 @@ import org.junit.Test;
  */
 public class BasketEvaluationDatesTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
+
     private static final Date START = new Date(15, Month.January, 2024);
     private static final double[] HAZARDS = {0.008, 0.015, 0.025, 0.035, 0.06};
     private static final List<Double> NOTIONALS = List.of(100.0, 150.0, 80.0, 200.0, 120.0);
@@ -67,7 +79,11 @@ public class BasketEvaluationDatesTest {
     private final Settings settings = new Settings();
     private final ReferenceCheck check = new ReferenceCheck();
 
-    private static Basket basket(final boolean defaults) {
+    private Basket basket(final boolean defaults) {
+        return basket(defaults, new FaceValueClaim());
+    }
+
+    private Basket basket(final boolean defaults, final FaceValueClaim claim) {
         final Currency usd = new America.USDCurrency();
         final DefaultProbKey key =
                 new NorthAmericaCorpDefaultKey(usd, Seniority.SecDom, new Period(0, TimeUnit.Weeks), 1.0);
@@ -86,7 +102,7 @@ public class BasketEvaluationDatesTest {
             pool.add("N" + i, new Issuer(List.of(new Issuer.KeyCurvePair(key,
                     new Handle<>(new FlatHazardRate(START, HAZARDS[i], new Actual365Fixed())))), events), key);
         }
-        return new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, new FaceValueClaim());
+        return baskets.track(new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, claim));
     }
 
     /** Numbers as doubles, whether they were written with a decimal point or not. */
@@ -155,10 +171,41 @@ public class BasketEvaluationDatesTest {
         return new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4));
     }
 
-    private static Basket withBaseCorrelation() {
+    private Basket withBaseCorrelation() {
         final Basket basket = basket(false);
         basket.setLossModel(baseModel());
         return basket;
+    }
+
+    @Test
+    public void refusedBasketDoesNotObserveLaterChanges() {
+        try (SavedSettings saved = new SavedSettings()) {
+            settings.setEvaluationDate(START.sub(1));
+            final FaceValueClaim claim = new FaceValueClaim();
+            final var refusal = assertThrows(LibraryException.class, () -> basket(false, claim));
+            assertEquals("Target date lies before basket inception", refusal.getMessage());
+            settings.setEvaluationDate(START.sub(2));
+            claim.notifyObservers();
+            assertEquals(0, claim.countObservers());
+        }
+    }
+
+    @Test
+    public void restoreEarlierDateAfterBasketAndSubBasketsLeaveScope() {
+        try (SavedSettings saved = new SavedSettings()) {
+            settings.setEvaluationDate(START.sub(1));
+            final List<Observer> family;
+            try (SavedSettings earlier = new SavedSettings(); baskets) {
+                settings.setEvaluationDate(new Date(1, Month.July, 2024));
+                final Basket parent = withBaseCorrelation();
+                parent.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years)));
+                family = parent.claim().getObservers();
+                assertEquals(3, family.size());
+                assertTrue(settings.evaluationDate().getObservers().containsAll(family));
+            }
+            assertEquals(START.sub(1), settings.evaluationDate());
+            assertTrue(Collections.disjoint(family, settings.evaluationDate().getObservers()));
+        }
     }
 
     /** A date roll keeps the sub-baskets. Reassigning the model releases both old sub-baskets. */

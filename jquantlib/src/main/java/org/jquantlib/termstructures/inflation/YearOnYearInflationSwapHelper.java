@@ -30,6 +30,7 @@
 package org.jquantlib.termstructures.inflation;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
@@ -128,6 +129,12 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final Date customPillarDate) {
         super(quote, startDate.isNull());
         beginConstruction();
+        // The cloned index also observes the date. Let it deliver the roll first, as in
+        // the v1.44.1 YYEUHICP case. Only the first update rebuilds the schedule
+        // (bootstraphelper.hpp:145-150), so this preserves the nested failure path.
+        if ( updateDates ) {
+            new Settings().evaluationDate().deleteObserver(this);
+        }
         this.swapObsLag = swapObsLag;
         this.startDate = startDate.clone();
         this.maturity = endDate.clone();
@@ -187,6 +194,9 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
         this.yii.addObserver(this);
         this.nominalTermStructure.addObserver(this);
         initializeDates();
+        if ( updateDates ) {
+            new Settings().evaluationDate().addObserver(this);
+        }
         endConstruction();
     }
 
