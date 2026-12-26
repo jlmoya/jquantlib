@@ -4,38 +4,18 @@ State of 25 December 2026, late evening. The findings that stood here before wer
 second round, and fixed or refuted; `git log` of both repositories tells which commit did what. What those agents met on the way is below.
 The Java lists are being worked on now. Most entries were found by reading, so check them first.
 
-## Java, cash flows and instruments (branch `wip/v144-r3m1`)
+## Java, cash flows and instruments
 
-The Python side of entry 1 is done: commit `cbae454c` of PQuantLib, with the probe.
+The list is closed (branch `wip/v144-r3m1`, merged). What it turned up is in work on `wip/v144-r3m3`:
 
-1. **Every cash flow is a LazyObject in C++** (cashflow.hpp:42), here none is. What that means and must be the same:
-   - results are kept: `performCalculations` of FixedRateCoupon, FloatingRateCoupon, InflationCoupon, IndexedCashFlow, CappedFlooredCoupon,
-     DigitalCoupon, CappedFlooredOvernightIndexedCoupon, StrippedCappedFlooredCoupon; `calculate()` where C++ calls it and only there;
-   - `update()` passes on nothing until the cash flow was calculated, and then only the first change (lazyobject.hpp:190-220);
-   - `deepUpdate` of the coupons that hold another one (strippedcapflooredcoupon.cpp:40), and of Swap (swap.cpp:162-169), Bond, CapFloor
-     and the others that have it;
-   - `CappedFlooredOvernightIndexedCoupon::alwaysForwardNotifications` and its call for a naked coupon (overnightindexedcoupon.cpp:300-311).
-   2. FixedVsFloatingSwap.java:155 adds a leg that is never built (`.Leg()` missing). In C++ VanillaSwap, OvernightIndexedSwap and
-   MultipleResetsSwap extend it (fixedvsfloatingswap.hpp): make them, without changing their results, and test the fixed leg.
-   Leave the overnight caps in MakeVanillaSwap/OptionletStripper1 for v1.44.1.
-3. `recalculate()` where C++ calls `deepUpdate()`: ConstNotionalCrossCurrencySwapRateHelper:169 (crosscurrencyratehelpers.cpp:516),
-   IborIborBasisSwapRateHelper:165, OvernightIborBasisSwapRateHelper:172 (basisswapratehelpers.cpp:107, 186).
-4. CPILeg: default interpolation AsIndex, C++ CPI::Flat (cpicoupon.hpp:246); its zero-rate FixedRateCoupon drops the ex-coupon date
-   (cpicoupon.cpp:316-319); the same in CPIBond.java:273.
-5. CmsSpreadCoupon, CappedFlooredCmsSpreadCoupon: ex-coupon date and fixing convention (cmsspreadcoupon.hpp:55-56, 88-94);
-   CmsSpreadLeg:206-250 can use FloatingLeg. SwapSpreadIndex:77: the name is not C++'s.
-6. BlackIborQuantoCouponPricer.adjustedFixing: NULL_REAL, not NaN, as the missing value.
-7. Old argument order of InterestRate and deprecated overloads: CallableBond:107-123, ZeroCouponSwap:256 (and 129-130, an unused day
-   counter), Forward:150; GenericIndexes:131, 176 use the deprecated constructors with an interpolation flag. Change the callers, then drop them.
-8. Messages: Payoff:100 ('not a payoff visitor', payoff.hpp:63); Callability 'no price given' (callabilityschedule.hpp:47).
-9. DefaultObservable keeps duplicate registrations where C++ has a set: an observer registered twice is told twice. Also
-   WeakReferenceObservable: the list of observers of the evaluation date only shrinks on a notification or deleteObserver, so it grows
-   in long runs. Order of notification is unspecified in C++; keep the registration order here.
-10. Handle.linkTo on a plain Handle throws UnsupportedOperationException: a refusal has to be a LibraryException, or better impossible.
-11. simplifynotificationgraph.hpp (v1.43) has no counterpart: port it with C++'s test if C++'s test suite uses it.
-12. BondArgumentsTest contains exceptions that can go, now that all lanes are merged.
-13. RangeAccrualLeg: C++ creates Leg leg(n) and then uses push_back, so its leg starts with n null cash flows (a bug of C++). Do not copy it;
-    say so in one comment there.
+1. `accept` asks for a visitor of the object's own class instead of the class it stands for, so a visitor of `Payoff` or `CashFlow` is refused.
+2. NaN is taken as a missing value in `ConvertibleBondOption`, `CPISwap`, `MakeMultipleResetsSwap`, `MakeVanillaSwap`, `MakeYoYInflationCapFloor`.
+3. Texts of `InterestRateIndex.valueDate`, `BusinessDayConvention` and `Calendar`; a missing pricer of a capped overnight coupon is not refused.
+4. The order of the arguments of `FixedRateCoupon`, the short constructors of `InterestRate`, `SwaptionCashFlows` on an overnight swap.
+5. The sample `FRA` stops with a null pointer; `RangeAccrualLeg` has no test.
+
+After that, together with the engines and curves: `FlatForward` as a lazy object, `simplifyNotificationGraph` in three swap helpers, one swap field in
+`Swaption` instead of two.
 
 ## Java, the rest (branch `wip/v144-r3m2`)
 
