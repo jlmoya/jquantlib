@@ -336,7 +336,7 @@ public class GapProcessesTest {
      * Cross-validate the {@code diffusion()}/{@code stdDeviation()} matrix-square-root
      * path for a CORRELATED joint process. The covariance is non-diagonal, so the
      * C++-default {@code None} (Cholesky) factor (lower-triangular) is distinct from
-     * the {@code Spectral} factor — this is exactly the path that was previously wrong.
+     * the {@code Spectral} factor.
      */
     @Test
     public void jointStochasticProcess_twoGbm_correlated() {

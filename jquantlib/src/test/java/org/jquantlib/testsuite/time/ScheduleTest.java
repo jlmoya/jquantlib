@@ -222,8 +222,7 @@ public class ScheduleTest {
                 .schedule();
 
         // The schedule should skip Saturday 21st and Sunday 22nd.
-        // Previously, it would adjust them to Friday 20th, resulting
-        // in three copies of the same date.
+        // Adjusting both dates to Friday would duplicate the 20th.
         final List<Date> expected = Arrays.asList(
                 new Date(17, Month.January, 2012),
                 new Date(18, Month.January, 2012),
