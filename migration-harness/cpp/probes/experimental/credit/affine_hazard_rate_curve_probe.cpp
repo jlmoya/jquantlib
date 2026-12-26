@@ -5,9 +5,11 @@
 #include <ql/version.hpp>
 #include <ql/experimental/credit/interpolatedaffinehazardratecurve.hpp>
 #include <ql/math/interpolations/backwardflatinterpolation.hpp>
+#include <ql/math/interpolations/linearinterpolation.hpp>
 #include <ql/models/shortrate/onefactormodels/coxingersollross.hpp>
 #include <ql/settings.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
+#include <ql/time/daycounters/thirty360.hpp>
 #include <functional>
 #include "../../common.hpp"
 
@@ -38,6 +40,7 @@ int main() {
     }
     out.addCase("curve", json::object(),
                 {{"survival", survival}, {"density", density}, {"hazard", hazard}, {"conditional", conditional}});
+    out.addCase("calendar is empty", json::object(), curve.calendar().empty());
     out.addCase("dates in the wrong order", json::object(), result([&] {
                     return curve.conditionalSurvivalProbability(today + 730, today + 365, 0.03);
                 }));
@@ -51,6 +54,16 @@ int main() {
     };
     refused("more rates than dates", {today, today + 365}, {0.01, 0.02, 0.03});
     refused("nodes in the wrong order", {today, today + 365, today + 300}, {0.01, 0.02, 0.03});
+    out.addCase("one date for a linear curve", json::object(), result([&] {
+                    InterpolatedAffineHazardRateCurve<Linear>({today}, {0.01, 0.02}, Actual365Fixed(), model);
+                    return 0.0;
+                }));
+    out.addCase("nodes with the same time", json::object(), result([&] {
+                    InterpolatedAffineHazardRateCurve<BackwardFlat>(
+                        {Date(30, January, 2015), Date(30, January, 2016), Date(31, January, 2016)}, {0.01, 0.02, 0.03},
+                        Thirty360(Thirty360::BondBasis), model);
+                    return 0.0;
+                }));
     out.write();
     return 0;
 }

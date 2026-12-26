@@ -64,6 +64,11 @@
       "name": "curve"
     },
     {
+      "expected": true,
+      "inputs": {},
+      "name": "calendar is empty"
+    },
+    {
       "expected": "Probability time in the past.",
       "inputs": {},
       "name": "dates in the wrong order"
@@ -82,11 +87,21 @@
       "expected": "dates not sorted: July 12th, 2016 passed after September 15th, 2016",
       "inputs": {},
       "name": "nodes in the wrong order"
+    },
+    {
+      "expected": "not enough input dates given",
+      "inputs": {},
+      "name": "one date for a linear curve"
+    },
+    {
+      "expected": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30/360 (Bond Basis))",
+      "inputs": {},
+      "name": "nodes with the same time"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-26T02:05:28Z",
+  "generated_at": "2026-12-26T03:35:05Z",
   "generated_by": "affine_hazard_rate_curve_probe",
   "test_group": "experimental/credit/affine_hazard_rate_curve"
 }

@@ -15,8 +15,10 @@ import java.util.Arrays;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.experimental.credit.InterpolatedAffineHazardRateCurve;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.model.shortrate.onefactormodels.CoxIngersollRoss;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -51,9 +53,9 @@ public class InterpolatedAffineHazardRateCurveTest {
         final Date today = new Date(16, Month.September, 2015);
         new Settings().setEvaluationDate(today);
         final Date[] dates = {today, today.add(365), today.add(730), today.add(1825)};
+        final CoxIngersollRoss model = new CoxIngersollRoss(0.02, 0.03, 0.4, 0.1);
         final var curve = new InterpolatedAffineHazardRateCurve<>(BackwardFlat.class, dates,
-                new double[] {0.01, 0.02, 0.03, 0.04}, new Actual365Fixed(),
-                new CoxIngersollRoss(0.02, 0.03, 0.4, 0.1));
+                new double[] {0.01, 0.02, 0.03, 0.04}, new Actual365Fixed(), model);
         final JSONObject expected = (JSONObject) reference.getCase("curve").expectedRaw();
         final double[] times = {0.0, 0.5, 1.0, 1.75, 4.0, 5.0, 7.5};
         check.values("survival", expected.get("survival"),
@@ -82,6 +84,17 @@ public class InterpolatedAffineHazardRateCurveTest {
                 () -> curve(today, today.add(365)));
         check.error("nodes in the wrong order", reference.getCase("nodes in the wrong order").expectedRaw(),
                 () -> curve(today, today.add(365), today.add(300)));
+        check.same("calendar is empty", reference.getCase("calendar is empty").expectedRaw(),
+                () -> curve.calendar().empty());
+        check.error("one date for a linear curve", reference.getCase("one date for a linear curve").expectedRaw(),
+                () -> new InterpolatedAffineHazardRateCurve<>(Linear.class, new Date[] {today},
+                        new double[] {0.01, 0.02}, new Actual365Fixed(), model));
+        final Date[] sameTime = {new Date(30, Month.January, 2015), new Date(30, Month.January, 2016),
+                new Date(31, Month.January, 2016)};
+        check.error("nodes with the same time", reference.getCase("nodes with the same time").expectedRaw(),
+                () -> new InterpolatedAffineHazardRateCurve<>(BackwardFlat.class, sameTime,
+                        new double[] {0.01, 0.02, 0.03}, new Thirty360(Thirty360.Convention.BondBasis),
+                        model));
         check.assertNoDifference();
     }
 

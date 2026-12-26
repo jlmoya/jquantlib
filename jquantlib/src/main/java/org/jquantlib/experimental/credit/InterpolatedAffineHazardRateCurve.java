@@ -36,7 +36,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -74,10 +73,9 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
     public InterpolatedAffineHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final OneFactorAffineModel model, final Calendar calendar,
             final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
-        super(model, dates[0], (calendar != null) ? calendar : new NullCalendar(), dayCounter, jumps, jumpDates);
+        super(model, InterpolatedCurve.firstOf(dates), (calendar != null) ? calendar : new Calendar(), dayCounter,
+                jumps, jumpDates);
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(dates != null && hazardRates != null && dates.length == hazardRates.length,
-                "dates/data count mismatch");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
         this.dates = dates.clone();
@@ -93,7 +91,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
 
     public InterpolatedAffineHazardRateCurve(final Class< I > classI, final Date[] dates, final double[] hazardRates,
             final DayCounter dayCounter, final OneFactorAffineModel model) {
-        this(classI, dates, hazardRates, dayCounter, model, new NullCalendar(),
+        this(classI, dates, hazardRates, dayCounter, model, new Calendar(),
                 Collections.emptyList(), Collections.emptyList());
     }
 
