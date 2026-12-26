@@ -70,8 +70,13 @@ def differences(old, new, path=""):
     elif isinstance(old, list) and isinstance(new, list):
         named = all(isinstance(x, dict) and "name" in x for x in old + new)
         if named:
-            yield from differences({x["name"]: x for x in old}, {x["name"]: x for x in new}, path)
-        elif len(old) != len(new):
+            # Some fits share the same name across models. Preserve all of them by position.
+            before = {x["name"]: x for x in old}
+            after = {x["name"]: x for x in new}
+            if len(before) == len(old) and len(after) == len(new):
+                yield from differences(before, after, path)
+                return
+        if len(old) != len(new):
             yield path, None
         else:
             for i, (a, b) in enumerate(zip(old, new)):
