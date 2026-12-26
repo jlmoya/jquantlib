@@ -109,8 +109,14 @@ public class BasketLosses implements Runnable {
             names.add("Acme" + i);
             pool.add(names.get(i), new Issuer(List.of(new Issuer.KeyCurvePair(key, curves.get(i)))), key);
         }
-        final Basket basket = new Basket(todaysDate, names, Collections.nCopies(NAMES, 100.0), pool, 0.03, 0.06);
+        try (final Basket basket = new Basket(todaysDate, names, Collections.nCopies(NAMES, 100.0), pool, 0.03, 0.06)) {
+            calculate(basket, calcDate, curves.get(0).currentLink());
+        }
+        clock.stopClock();
+        clock.log();
+    }
 
+    private static void calculate(final Basket basket, final Date calcDate, final DefaultProbabilityTermStructure first) {
         /* --------------------------------------------------------------
                         SET UP DEFAULT LOSS MODELS
         -------------------------------------------------------------- */
@@ -179,16 +185,13 @@ public class BasketLosses implements Runnable {
             correlations.add(row);
         }
         // first one would do, all should be the same.
-        final DefaultProbabilityTermStructure first = curves.get(0).currentLink();
         final Handle<BaseCorrelationTermStructure> correlationSurface = new Handle<BaseCorrelationTermStructure>(
                 new BilinearBaseCorrelationTermStructure(first.settlementDays(), first.calendar(),
                         BusinessDayConvention.Unadjusted, bcTenors, bcLossPercentages, correlations,
                         new Actual365Fixed()));
-        print("Base Correlation GLHP", basket, calcDate,
-                new BaseCorrelationLossModel(correlationSurface, recoveries));
-
-        clock.stopClock();
-        clock.log();
+        try (final var model = new BaseCorrelationLossModel(correlationSurface, recoveries)) {
+            print("Base Correlation GLHP", basket, calcDate, model);
+        }
     }
 
     private static void print(final String name, final Basket basket, final Date date, final DefaultLossModel model) {

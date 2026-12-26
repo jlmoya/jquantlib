@@ -178,6 +178,31 @@ public class BasketEvaluationDatesTest {
     }
 
     @Test
+    public void closingTheModelAndBasketPreservesOtherClaimsAndDateObservers() {
+        try (SavedSettings saved = new SavedSettings()) {
+            settings.setEvaluationDate(START);
+            final FaceValueClaim claim = new FaceValueClaim();
+            final Basket live = basket(false, claim);
+            final Basket parent = basket(false, claim);
+            final BaseCorrelationLossModel model = baseModel();
+            try (parent; model) {
+                parent.setLossModel(model);
+                parent.expectedTrancheLoss(START.add(new Period(3, TimeUnit.Years)));
+                assertEquals(4, claim.countObservers());
+                assertTrue(settings.evaluationDate().getObservers().contains(model));
+            }
+            parent.close();
+            model.close();
+            assertEquals(List.of(live), claim.getObservers());
+            assertTrue(settings.evaluationDate().getObservers().contains(live));
+            assertFalse(settings.evaluationDate().getObservers().contains(model));
+            assertFalse(model.getObservers().contains(parent));
+            live.close();
+            settings.setEvaluationDate(START.sub(1));
+        }
+    }
+
+    @Test
     public void refusedBasketDoesNotObserveLaterChanges() {
         try (SavedSettings saved = new SavedSettings()) {
             settings.setEvaluationDate(START.sub(1));

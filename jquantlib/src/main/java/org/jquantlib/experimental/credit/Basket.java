@@ -50,7 +50,7 @@ import java.util.Map;
  *
  * <p>Central data structure for CDO/NTD.
  */
-public class Basket extends LazyObject {
+public class Basket extends LazyObject implements AutoCloseable {
 
     private final List< Double > notionals;
     private final Pool pool;
@@ -131,13 +131,20 @@ public class Basket extends LazyObject {
         super.update();
     }
 
-    /** Ends the registrations of a basket that is replaced, as its destructor does in C++. */
-    void release() {
+    /**
+     * End this basket's subscriptions before moving the evaluation date outside its lifetime.
+     * The caller owns the claim and loss model. Closing a basket leaves both available to other baskets.
+     */
+    @Override
+    public void close() {
         new Settings().evaluationDate().deleteObserver(this);
         if ( claim != null ) {
             claim.deleteObserver(this);
         }
-        setLossModel(null);
+        if ( lossModel != null ) {
+            lossModel.deleteObserver(this);
+            lossModel = null;
+        }
     }
 
     /** Recompute eval-date cache values. Mirrors C++ {@code computeBasket()}. */

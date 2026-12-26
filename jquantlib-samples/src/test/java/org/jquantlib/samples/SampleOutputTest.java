@@ -136,11 +136,15 @@ public class SampleOutputTest {
     @Test
     public void basketLosses() throws IOException {
         sameLines("BasketLosses", new BasketLosses());
+        // A later example can move the evaluation date before this basket's inception.
+        new Settings().setEvaluationDate(new Date(18, Month.March, 2014));
     }
 
     @Test
     public void latentModel() throws IOException {
         sameLines("LatentModel", new LatentModels());
+        // A later example can move the evaluation date before this basket's inception.
+        new Settings().setEvaluationDate(new Date(18, Month.March, 2014));
     }
 
     @Test

@@ -83,8 +83,14 @@ public class LatentModels implements Runnable {
         final Date todaysDate = calendar.adjust(new Date(19, Month.March, 2014));
         new Settings().setEvaluationDate(todaysDate);
 
-        final Basket basket = basket(todaysDate);
+        try (final Basket basket = basket(todaysDate)) {
+            calculate(basket, calendar, todaysDate);
+        }
+        clock.stopClock();
+        clock.log();
+    }
 
+    private static void calculate(final Basket basket, final Calendar calendar, final Date todaysDate) {
         /* --------------------------------------------------------------
                         SET UP JOINT DEFAULT EVENT LATENT MODELS
         -------------------------------------------------------------- */
@@ -150,9 +156,6 @@ public class LatentModels implements Runnable {
                 System.out.println();
             }
         }
-
-        clock.stopClock();
-        clock.log();
     }
 
     /** Builds curves and issuers into a basket of three names. */

@@ -53,7 +53,7 @@ import java.util.function.BiFunction;
  * interpolated off the surface at that loss level and date:
  * {@code ETL = EL([0,detach]; rho(d,detachRatio)) - EL([0,attach]; rho(d,attachRatio))}.
  */
-public class BaseCorrelationLossModel extends DefaultLossModel {
+public class BaseCorrelationLossModel extends DefaultLossModel implements AutoCloseable {
 
     /** Correlation buffer to pick up values from the surface and trigger calculation. */
     private final SimpleQuote localCorrelationAttach_;
@@ -92,6 +92,26 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         new Settings().evaluationDate().addObserver(this);
     }
 
+    /** End this model's subscriptions and release its two private equity baskets. */
+    @Override
+    public void close() {
+        new Settings().evaluationDate().deleteObserver(this);
+        correlTS_.deleteObserver(this);
+        closeTranches();
+        basket = null;
+    }
+
+    private void closeTranches() {
+        if ( basketAttach_ != null ) {
+            basketAttach_.close();
+            basketAttach_ = null;
+        }
+        if ( basketDetach_ != null ) {
+            basketDetach_.close();
+            basketDetach_ = null;
+        }
+    }
+
     /** React to base-correl surface notifications (quotes or reference date). */
     @Override
     public void update() {
@@ -109,11 +129,7 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         attachRatio_ = basket.remainingAttachmentAmount() / remainingNotional_;
         detachRatio_ = basket.remainingDetachmentAmount() / remainingNotional_;
 
-        for ( final Basket replaced : new Basket[] { basketAttach_, basketDetach_ } ) {
-            if ( replaced != null ) {
-                replaced.release();
-            }
-        }
+        closeTranches();
         basketAttach_ = new Basket(basket.refDate(), basket.remainingNames(), basket.remainingNotionals(),
                 basket.pool(), 0.0, attachRatio_, basket.claim());
         basketDetach_ = new Basket(basket.refDate(), basket.remainingNames(), basket.remainingNotionals(),

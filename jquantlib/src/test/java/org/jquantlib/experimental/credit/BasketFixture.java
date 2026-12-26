@@ -23,7 +23,7 @@ public final class BasketFixture implements AutoCloseable {
         for (final Claim claim : claims) {
             for (final Observer observer : claim.getObservers()) {
                 if (observer instanceof final Basket basket) {
-                    basket.release();
+                    basket.close();
                 }
             }
         }
