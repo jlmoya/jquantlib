@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "equity index, interest"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "equity index, dividend"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "equity index, spot"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "linear TSR pricer, discount curve"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "spread pricer, correlation"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "spread pricer, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "spread pricer, first correlation after the second was set"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "spread pricer, second correlation"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "spread pricer, second correlation after it was taken away"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "analytic European engine, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d swaption engine, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d nonstandard swaption engine, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d nonstandard swaption engine, spread"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d float float swaption engine, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d float float swaption engine, spread"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Heston SLV by finite differences, empty model"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Heston SLV by finite differences, empty volatility"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "Heston SLV by finite differences, volatility"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "Heston SLV by finite differences, model"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Heston SLV by Monte Carlo, constructor without model"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Heston SLV by Monte Carlo, empty volatility"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "Heston SLV by Monte Carlo, volatility"
+    },
+    {
+      "expected": {
+        "changed": true,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "overnight future helper, convexity adjustment"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:36:22Z",
+  "generated_by": "empty_handles_probe",
+  "test_group": "patterns/empty_handles"
+}

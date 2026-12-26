@@ -111,15 +111,9 @@ public class EquityIndex extends Index implements Observer {
 
         // Mirror C++ registerWith: forward notifications from curves, spot,
         // and the global evaluation date through to this index's observers.
-        if ( !this.interest_.empty() ) {
-            this.interest_.addObserver(this);
-        }
-        if ( !this.dividend_.empty() ) {
-            this.dividend_.addObserver(this);
-        }
-        if ( !this.spot_.empty() ) {
-            this.spot_.addObserver(this);
-        }
+        this.interest_.addObserver(this);
+        this.dividend_.addObserver(this);
+        this.spot_.addObserver(this);
         new Settings().evaluationDate().addObserver(this);
         // Per-name notifier (mirrors C++ ql/indexes/indexmanager.cpp wiring;
         // see Phase 5c align in Index.addFixing for details).

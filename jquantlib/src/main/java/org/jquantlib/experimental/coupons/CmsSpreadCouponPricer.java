@@ -39,8 +39,8 @@ import org.jquantlib.quotes.Quote;
  * Subclasses are expected to provide a concrete pricing model for the spread (e.g. {@link LognormalCmsSpreadPricer},
  * which integrates a Brigo-style bivariate-lognormal payoff via Gauss-Hermite quadrature).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/coupons/cmsspreadcoupon.hpp} (the {@code CmsSpreadCouponPricer}
- * class lines 141-161).
+ * Port of C++ QuantLib v1.44.1 {@code ql/experimental/coupons/cmsspreadcoupon.hpp} (the {@code CmsSpreadCouponPricer}
+ * class, lines 141-161).
  *
  * @author Peter Caspers (C++ original)
  */
@@ -58,9 +58,7 @@ public abstract class CmsSpreadCouponPricer extends FloatingRateCouponPricer {
 
     public CmsSpreadCouponPricer(final Handle< ? extends Quote > correlation) {
         this.correlation_ = correlation;
-        if ( correlation_ != null && !correlation_.empty() ) {
-            correlation_.addObserver(this);
-        }
+        correlation_.addObserver(this);
     }
 
     //
@@ -72,13 +70,9 @@ public abstract class CmsSpreadCouponPricer extends FloatingRateCouponPricer {
     }
 
     public void setCorrelation(final Handle< ? extends Quote > correlation) {
-        if ( correlation_ != null && !correlation_.empty() ) {
-            correlation_.deleteObserver(this);
-        }
+        correlation_.deleteObserver(this);
         this.correlation_ = correlation;
-        if ( correlation_ != null && !correlation_.empty() ) {
-            correlation_.addObserver(this);
-        }
+        correlation_.addObserver(this);
         update();
     }
 
