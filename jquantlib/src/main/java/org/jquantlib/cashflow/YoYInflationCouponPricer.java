@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
@@ -94,10 +95,10 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
         this.capletVol_ = capletVol;
         this.nominalTermStructure_ = nominalTermStructure;
         if ( this.capletVol_ != null ) {
-            this.capletVol_.addObserver(this);
+            registerWith(this.capletVol_);
         }
         if ( this.nominalTermStructure_ != null ) {
-            this.nominalTermStructure_.addObserver(this);
+            registerWith(this.nominalTermStructure_);
         }
     }
 
@@ -110,13 +111,13 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
     }
 
     /**
-     * Replace the caplet volatility surface (mirrors C++ {@code setCapletVolatility}). The supplied handle must be
-     * non-empty.
+     * Replaces the caplet volatility surface; the handle must not be empty. The former one is still observed, as in C++
+     * v1.44.1 (inflationcouponpricer.cpp:52-57).
      */
     public void setCapletVolatility(final Handle< YoYOptionletVolatilitySurface > capletVol) {
         QL.require(capletVol != null && !capletVol.empty(), "empty capletVol handle");
         this.capletVol_ = capletVol;
-        this.capletVol_.addObserver(this);
+        registerWith(this.capletVol_);
     }
 
     //
@@ -188,8 +189,9 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
 
     protected double optionletRate(final Option.Type optionType, final double effStrike) {
         final Date fixingDate = coupon_.fixingDate();
-        if ( capletVol_ == null || capletVol_.empty() || fixingDate.le(capletVol_.currentLink().baseDate()) ) {
-            // amount is determined; the surface need not be present.
+        // the volatility must be there also when the amount is determined (inflationcouponpricer.cpp:99, v1.44.1)
+        if ( fixingDate.le(capletVol_.currentLink().baseDate()) ) {
+            // amount is determined
             final double a, b;
             if ( optionType == Option.Type.Call ) {
                 a = coupon_.indexFixing();
@@ -198,7 +200,7 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
                 a = effStrike;
                 b = coupon_.indexFixing();
             }
-            return Math.max(a - b, 0.0);
+            return CppMath.max(a - b, 0.0);
         }
         // not yet determined — Black/DD/Bachelier from optionletPriceImp
         QL.require(!capletVol_.empty(), "missing optionlet volatility");

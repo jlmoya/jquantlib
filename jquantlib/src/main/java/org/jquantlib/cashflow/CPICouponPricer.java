@@ -75,9 +75,9 @@ public class CPICouponPricer extends InflationCouponPricer {
             final Handle< YieldTermStructure > nominalTermStructure) {
         this.capletVol_ = capletVol;
         this.nominalTermStructure_ = nominalTermStructure;
-        capletVol_.addObserver(this);
+        registerWith(capletVol_);
         if ( nominalTermStructure_ != null ) {
-            nominalTermStructure_.addObserver(this);
+            registerWith(nominalTermStructure_);
         }
     }
 
@@ -89,10 +89,11 @@ public class CPICouponPricer extends InflationCouponPricer {
         return capletVol_;
     }
 
+    /** The former volatility is still observed, as in C++ v1.44.1 (cpicouponpricer.cpp:38-43). */
     public void setCapletVolatility(final Handle< CPIVolatilitySurface > capletVol) {
         QL.require(!capletVol.empty(), "empty capletVol handle");
         this.capletVol_ = capletVol;
-        capletVol_.addObserver(this);
+        registerWith(capletVol_);
     }
 
     public Handle< YieldTermStructure > nominalTermStructure() {
