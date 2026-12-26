@@ -70,9 +70,21 @@ public class UpfrontCdsHelper extends CdsHelper {
             final int upfrontSettlementDays, final boolean settlesAccrual, final boolean paysAtDefaultTime,
             final Date startDate, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual,
             final PricingModel model) {
+        this(upfront, runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, upfrontSettlementDays, settlesAccrual, paysAtDefaultTime, startDate,
+                lastPeriodDayCounter, rebatesAccrual, model, null);
+    }
+
+    public UpfrontCdsHelper(final Handle< Quote > upfront, final double runningSpread, final Period tenor,
+            final int settlementDays, final Calendar calendar, final Frequency frequency,
+            final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule, final DayCounter dayCounter,
+            final double recoveryRate, final Handle< YieldTermStructure > discountCurve,
+            final int upfrontSettlementDays, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date startDate, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual,
+            final PricingModel model, final Date tradeDate) {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
-                model);
+                model, tradeDate);
         this.upfrontSettlementDays_ = upfrontSettlementDays;
         this.runningSpread_ = runningSpread;
         this.upfrontDate_ = computeUpfrontDate();
@@ -86,9 +98,21 @@ public class UpfrontCdsHelper extends CdsHelper {
             final int upfrontSettlementDays, final boolean settlesAccrual, final boolean paysAtDefaultTime,
             final Date startDate, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual,
             final PricingModel model) {
+        this(upfront, runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, upfrontSettlementDays, settlesAccrual, paysAtDefaultTime, startDate,
+                lastPeriodDayCounter, rebatesAccrual, model, null);
+    }
+
+    public UpfrontCdsHelper(final double upfront, final double runningSpread, final Period tenor,
+            final int settlementDays, final Calendar calendar, final Frequency frequency,
+            final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule, final DayCounter dayCounter,
+            final double recoveryRate, final Handle< YieldTermStructure > discountCurve,
+            final int upfrontSettlementDays, final boolean settlesAccrual, final boolean paysAtDefaultTime,
+            final Date startDate, final DayCounter lastPeriodDayCounter, final boolean rebatesAccrual,
+            final PricingModel model, final Date tradeDate) {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
-                model);
+                model, tradeDate);
         this.upfrontSettlementDays_ = upfrontSettlementDays;
         this.runningSpread_ = runningSpread;
         this.upfrontDate_ = computeUpfrontDate();
@@ -137,7 +161,7 @@ public class UpfrontCdsHelper extends CdsHelper {
         swap_ = new CreditDefaultSwap(Protection.Side.Buyer, 100.0, 0.01,                  // upfront placeholder
                 runningSpread_, schedule_, paymentConvention_, dayCounter_, settlesAccrual_, paysAtDefaultTime_,
                 protectionStart_, upfrontDate_, null,                  // claim
-                lastPeriodDC_, rebatesAccrual_, evaluationDate_, 3);
+                lastPeriodDC_, rebatesAccrual_, tradeDate_, 3);
 
         switch ( model_ ) {
         case Midpoint:

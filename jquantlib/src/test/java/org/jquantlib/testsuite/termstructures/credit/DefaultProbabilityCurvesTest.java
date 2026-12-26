@@ -54,8 +54,8 @@ import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 {@code test-suite/defaultprobabilitycurves.cpp}
- * {@code BOOST_AUTO_TEST_SUITE(DefaultProbabilityCurveTests)} (533 LOC).
+ * Java port of QuantLib v1.44.1 {@code test-suite/defaultprobabilitycurves.cpp}
+ * {@code BOOST_AUTO_TEST_SUITE(DefaultProbabilityCurveTests)}.
  *
  * <p>Per binding rigor directive 2026-05-08: every {@code BOOST_AUTO_TEST_CASE}
  * is mapped to a faithful Java {@code @Test}.
@@ -284,7 +284,7 @@ public class DefaultProbabilityCurvesTest {
                         Protection.Side.Buyer, notional, quote[i], fixedRate,
                         schedule, convention, dayCounter, true, true,
                         protectionStart, upfrontDate, null, new Actual360(true),
-                        true, today, 3);
+                        true, null, 3);
                 cds.setPricingEngine(new MidPointCdsEngine(
                         piecewiseCurve, recoveryRate, discountCurve, true));
 
