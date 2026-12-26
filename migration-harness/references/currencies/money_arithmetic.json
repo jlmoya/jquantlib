@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "code": "EUR",
+        "product": 10000.0,
+        "ratio": 0.2,
+        "value": 310000.0
+      },
+      "inputs": {},
+      "name": "NoConversion"
+    },
+    {
+      "expected": {
+        "code": "EUR",
+        "product": 12041.999991233424,
+        "ratio": 0.2408399998246685,
+        "value": 412029.91000000003
+      },
+      "inputs": {},
+      "name": "BaseCurrencyConversion"
+    },
+    {
+      "expected": {
+        "code": "GBP",
+        "product": 12041.999991233424,
+        "ratio": 0.2408399998246685,
+        "value": 272434.1773704063
+      },
+      "inputs": {},
+      "name": "AutomatedConversion"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T16:07:11Z",
+  "generated_by": "money_arithmetic_probe",
+  "test_group": "currencies/money_arithmetic"
+}
