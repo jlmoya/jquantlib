@@ -56,6 +56,10 @@ import org.jquantlib.time.Date;
  * <p>Caches the intermediate constants ({@code m1, m2, m3, v1, v2, v3,
  * z1, z2, x1}) and the moment statistics ({@code ex, sigma, k3, k4}) between calls so that successive
  * {@link #calculate()} invocations with the same parameter set short-circuit the heavy triple-sum.
+ *
+ * <p>As in C++, the moments are kept until a parameter of the process or the number of days changes. A move of the
+ * interest rate or of the dividend yield alone does not count: the engine goes on with the rate of its last full
+ * calculation.
  */
 public class AnalyticGJRGARCHEngine
         extends GenericModelEngine< GjrGarchModel, OneAssetOption.Arguments, OneAssetOption.Results > {
@@ -113,7 +117,7 @@ public class AnalyticGJRGARCHEngine
         final double strikePrice = payoff.strike();
         final double term = process.time(exerciseDate);
         final int T = (int) Math.round(process.daysPerYear() * term);
-        final double r = -JQuantMath.log(riskFreeDiscount / dividendDiscount) / (process.daysPerYear() * term);
+        double r = -JQuantMath.log(riskFreeDiscount / dividendDiscount) / (process.daysPerYear() * term);
         final double h1 = process.v0();
         final double b0 = process.omega();
         final double b2 = process.alpha();
@@ -345,6 +349,8 @@ public class AnalyticGJRGARCHEngine
             sigma = sigma_;
             k3 = k3_;
             k4 = k4_;
+            // the kept moments belong to the rate that they were calculated with
+            r = r_;
         }
 
         // compute call option price (then convert to put if necessary)
