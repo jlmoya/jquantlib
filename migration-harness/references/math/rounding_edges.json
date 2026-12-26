@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "a": [
+          3.0,
+          -1.0000000000000004
+        ],
+        "adjustments": [
+          true,
+          false,
+          false
+        ]
+      },
+      "inputs": {
+        "x": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          0.0,
+          1.0,
+          -2.000000000000001
+        ]
+      },
+      "name": "left"
+    },
+    {
+      "expected": {
+        "a": [
+          0.0,
+          3.0
+        ],
+        "adjustments": [
+          true,
+          true,
+          false
+        ]
+      },
+      "inputs": {
+        "x": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          0.0,
+          1.0,
+          6.000000000000002
+        ]
+      },
+      "name": "middle"
+    },
+    {
+      "expected": {
+        "a": [
+          -5.000000000000002,
+          -1.0000000000000004
+        ],
+        "adjustments": [
+          false,
+          false,
+          true
+        ]
+      },
+      "inputs": {
+        "x": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          0.0,
+          -3.000000000000001,
+          -2.000000000000001
+        ]
+      },
+      "name": "right"
+    },
+    {
+      "expected": 5.0,
+      "inputs": {
+        "a": 0.0,
+        "b": 5.0
+      },
+      "name": "column_0"
+    },
+    {
+      "expected": 5.0990195135927845,
+      "inputs": {
+        "a": 1.0,
+        "b": 5.0
+      },
+      "name": "column_1"
+    },
+    {
+      "expected": 5.830951894845301,
+      "inputs": {
+        "a": 3.0,
+        "b": 5.0
+      },
+      "name": "column_3"
+    },
+    {
+      "expected": 8.602325267042627,
+      "inputs": {
+        "a": 7.0,
+        "b": 5.0
+      },
+      "name": "column_7"
+    },
+    {
+      "expected": 12.08304597359457,
+      "inputs": {
+        "a": 11.0,
+        "b": 5.0
+      },
+      "name": "column_11"
+    },
+    {
+      "expected": {
+        "points": 1,
+        "value": 0.22906229654423654
+      },
+      "inputs": {
+        "strike": 0.03,
+        "vol": 0.2
+      },
+      "name": "single_strike"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T17:12:56Z",
+  "generated_by": "rounding_edges_probe",
+  "test_group": "math/rounding_edges"
+}
