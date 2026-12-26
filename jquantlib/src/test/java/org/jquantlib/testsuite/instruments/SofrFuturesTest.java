@@ -30,7 +30,9 @@ import java.util.List;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.indexes.ibor.Sofr;
@@ -44,6 +46,7 @@ import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.Discount;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.OvernightIndexFutureRateHelper;
 import org.jquantlib.termstructures.yieldcurves.OvernightIndexFutureRateHelper.SofrFutureRateHelper;
 import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
@@ -243,6 +246,28 @@ public class SofrFuturesTest {
                 + "\n tolerance:       " + tolerance);
         }
         assertTrue(true);
+    }
+
+    @Test
+    public void testCompoundedRateWithHolidayMaturity() {
+        IndexManager.getInstance().clearHistory("SOFR");
+        final Date today = new Date(18, Month.June, 2024);
+        new Settings().setEvaluationDate(today);
+        final Sofr sofr = new Sofr(new Handle<YieldTermStructure>(new FlatForward(today, 0.0, new Actual360())));
+
+        final double previousFixing = 0.03;
+        final double todaysFixing = 0.09;
+        final Date valueDate = new Date(17, Month.June, 2024);
+        final Date maturityDate = new Date(19, Month.June, 2024); // Juneteenth
+        sofr.addFixing(valueDate, previousFixing);
+        sofr.addFixing(today, todaysFixing);
+        final OvernightIndexFuture future = new OvernightIndexFuture(sofr, valueDate, maturityDate);
+
+        final DayCounter dc = sofr.dayCounter();
+        final double compoundFactor = (1.0 + previousFixing * dc.yearFraction(valueDate, today))
+                * (1.0 + todaysFixing * dc.yearFraction(today, maturityDate));
+        final double expectedRate = (compoundFactor - 1.0) / dc.yearFraction(valueDate, maturityDate);
+        assertEquals(100.0 * (1.0 - expectedRate), future.NPV(), 1.0e-12);
     }
 
     /**
