@@ -197,6 +197,8 @@ public class Burley2020SobolBrownianGeneratorTest {
         final double variance = sumSq / n - mean * mean;
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.20);
+        assertEquals("C++ sample mean", 0.00014604740407827679, mean, 1e-14);
+        assertEquals("C++ sample variance", 1.0004110284185015, variance, 1e-12);
     }
 
     // --- Helpers ---

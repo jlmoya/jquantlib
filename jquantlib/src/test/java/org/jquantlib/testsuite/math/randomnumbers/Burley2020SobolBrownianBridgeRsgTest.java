@@ -62,12 +62,18 @@ public class Burley2020SobolBrownianBridgeRsgTest {
                 sumSq[s] += v[s] * v[s];
             }
         }
+        final double[] means = {
+                -5.1568459691126573e-05, 2.2902904022876569e-05,
+                -0.00010879633231007324, 0.00037034282885157555 };
+        final double[] variances = {
+                1.0001966785273326, 0.99971586676382029,
+                1.0009778141478212, 1.0004314194968409 };
         for ( int s = 0; s < 4; ++s ) {
             final double mean = sums[s] / N;
             final double variance = sumSq[s] / N - mean * mean;
             assertEquals("step " + s + " mean", 0.0, mean, 0.1);
-            // Brownian bridge: marginal variance at step s+1 within the bridge depends on the
-            // bridge construction but is approximately 1.0 for the largest step.
+            assertEquals("C++ mean at step " + s, means[s], mean, 1e-14);
+            assertEquals("C++ variance at step " + s, variances[s], variance, 1e-12);
             assertTrue("step " + s + " variance should be positive (was " + variance + ")", variance > 0.0);
         }
     }
