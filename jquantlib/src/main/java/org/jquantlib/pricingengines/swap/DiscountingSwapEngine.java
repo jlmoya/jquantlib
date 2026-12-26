@@ -84,7 +84,7 @@ public class DiscountingSwapEngine extends Swap.EngineImpl implements /* Swap.En
         } else {
             QL.require(npvDate.ge(refDate),
                     "npv date (" + npvDate + ") before discount curve reference date (" + refDate + ")");
-            r.valuationDate = npvDate;
+            r.valuationDate = npvDate.clone();
         }
         r.npvDateDiscount = curve.discount(r.valuationDate);
 
