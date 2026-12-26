@@ -279,8 +279,8 @@ public class CmsSpreadCouponTest {
         // Section A: spread = cmp1 - cmp2 identity under different fixings.
         // (C++ cmsspread.cpp:196-231).
         // ------------------------------------------------------------------
-        final SwapIndex cms10y = new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), yts2);
-        final SwapIndex cms2y  = new EuriborSwapIsdaFixA(new Period( 2, TimeUnit.Years), yts2);
+        final SwapIndex cms10y = new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), yts2, yts2);
+        final SwapIndex cms2y  = new EuriborSwapIsdaFixA(new Period( 2, TimeUnit.Years), yts2, yts2);
         final SwapSpreadIndex cms10y2y =
                 new SwapSpreadIndex("cms10y2y", cms10y, cms2y);
 
