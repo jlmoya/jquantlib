@@ -84,6 +84,6 @@ public class PathwiseDiscounterTest {
         //           = Discounts[0,1] * (Discounts[0,2]/Discounts[0,1])^(-0.5)
         //           = 0.975 * (0.95/0.975)^(-0.5)
         final double expected = 0.975 * Math.pow(0.95 / 0.975, -0.5);
-        Assert.assertEquals(expected, factors[0], 1e-12);
+        Assert.assertEquals(expected, factors[0], 0.0);
     }
 }
