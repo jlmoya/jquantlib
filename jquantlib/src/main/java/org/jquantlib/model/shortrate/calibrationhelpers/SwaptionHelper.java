@@ -36,11 +36,8 @@ import org.jquantlib.pricingengines.swaption.DiscretizedSwaption;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.List;
 
@@ -390,13 +387,9 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     public double blackPrice(final double sigma) {
         calculate();
         final Handle< Quote > vol = new Handle< Quote >(new SimpleQuote(sigma));
-        final Handle< SwaptionVolatilityStructure > surface = new Handle< SwaptionVolatilityStructure >(
-                new ConstantSwaptionVolatility(0, new NullCalendar(), BusinessDayConvention.Following, vol,
-                        new Actual365Fixed(), volatilityType_,
-                        volatilityType_ == VolatilityType.ShiftedLognormal ? shift_ : 0.0));
         final PricingEngine engine = switch (volatilityType_) {
-            case ShiftedLognormal -> new BlackSwaptionEngine(termStructure_, surface);
-            case Normal -> new BachelierSwaptionEngine(termStructure_, surface);
+            case ShiftedLognormal -> new BlackSwaptionEngine(termStructure_, vol, new Actual365Fixed(), shift_);
+            case Normal -> new BachelierSwaptionEngine(termStructure_, vol, new Actual365Fixed());
         };
         swaption_.setPricingEngine(engine);
         final double value = swaption_.NPV();

@@ -202,6 +202,7 @@ public class SwaptionEnginesReferenceTest {
                 },
                 "lognormal for bachelier",
                 () -> new BachelierSwaptionEngine(discount, surface(VolatilityType.ShiftedLognormal)),
+                "normal for black", () -> new BlackSwaptionEngine(discount, surface(VolatilityType.Normal)),
                 "cash without method", () -> price(new Swaption(swap, european, Settlement.Type.Cash), black),
                 "physical with par yield", () -> price(new Swaption(swap, european, Settlement.Type.Physical,
                         Settlement.Method.ParYieldCurve), black));
