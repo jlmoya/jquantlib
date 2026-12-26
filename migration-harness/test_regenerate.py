@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from regenerate import case_differences, differences, run_probe
+from regenerate import case_differences, differences, run_probe, strip_timestamp
 
 
 class DifferenceTest(unittest.TestCase):
@@ -93,19 +93,54 @@ class DifferenceTest(unittest.TestCase):
 
 
 class ProbeTest(unittest.TestCase):
-    def run_values(self, values):
+    def run_documents(self, documents):
+        documents = iter(documents)
+
         def write(args, *, cwd, **kwargs):
             target = cwd / "references" / "case.json"
             target.parent.mkdir()
-            value = next(values)
-            target.write_text(f'{{\n  "generated_at": "{cwd.name}",\n  "cases": [{value}]\n}}\n')
+            target.write_text(next(documents))
             return subprocess.CompletedProcess(args, 0)
 
         with patch.object(subprocess, "run", write), tempfile.TemporaryDirectory() as root:
             return run_probe(Path("example_probe"), 3, 5, Path(root))[1]
 
+    def run_values(self, values):
+        return self.run_documents(f'{{\n  "generated_at": "example_probe.{i}",\n  "cases": [{value}]\n}}\n'
+                                  for i, value in enumerate(values))
+
     def test_only_timestamp_changes(self):
         self.assertIsNone(self.run_values(iter([1, 1, 1])))
+
+    def test_compact_timestamp_does_not_hide_changed_cases(self):
+        first = '{"generated_at":"old","cases":[1]}'
+        second = '{"generated_at":"new","cases":[1]}'
+        third = '{"generated_at":"new","cases":[2]}'
+        self.assertEqual(strip_timestamp(first), strip_timestamp(second))
+        self.assertNotEqual(strip_timestamp(first), strip_timestamp(third))
+        failure = self.run_documents([first, second, third])
+        self.assertIsNotNone(failure)
+        self.assertIn("run 3 in case.json at line 1", failure)
+        self.assertIn("[1]", failure)
+        self.assertIn("[2]", failure)
+
+    def test_nested_timestamp_reports_the_original_line(self):
+        first = '{\n  "generated_at": "old",\n  "cases": [\n    {"generated_at": "a"}\n  ]\n}'
+        second = first.replace('"old"', '"new"').replace('"a"', '"b"')
+        failure = self.run_documents([first, second, second])
+        self.assertIsNotNone(failure)
+        self.assertIn("run 2 in case.json at line 4", failure)
+        self.assertIn('"generated_at": "a"', failure)
+        self.assertIn('"generated_at": "b"', failure)
+
+    def test_timestamp_filter_preserves_other_text(self):
+        first = r'{"cases":[{"name":"\"}]","generated_at":"a"}],"generated_at": "old","generated_by":"probe"}'
+        second = first.replace('"old"', '"new"')
+        self.assertEqual(strip_timestamp(first), strip_timestamp(second))
+        for changed in (second.replace('"a"', '"b"'), second.replace(': "new"', ':"new"'),
+                        second.replace('[{', '[ {'), second.replace('"probe"', '"other"')):
+            with self.subTest(changed=changed):
+                self.assertNotEqual(strip_timestamp(first), strip_timestamp(changed))
 
     def test_last_run_changes(self):
         failure = self.run_values(iter([1, 1, 2]))
