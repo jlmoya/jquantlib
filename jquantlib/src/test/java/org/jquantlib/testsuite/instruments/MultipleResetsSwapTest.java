@@ -21,6 +21,7 @@ import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeMultipleResetsSwap;
 import org.jquantlib.instruments.MultipleResetsSwap;
+import org.jquantlib.instruments.NonstandardSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
@@ -175,6 +176,30 @@ public class MultipleResetsSwapTest {
             fail("compounded fair rate equals averaged fair rate "
                     + "(should differ): compound=" + swapCompound.fairRate()
                     + " average=" + swapAverage.fairRate());
+        }
+    }
+
+    /** Port of C++ {@code multipleresetsswap.cpp::testPaymentLagPreservedOnConversion}. */
+    @Test
+    public void testPaymentLagPreservedOnConversion() {
+        final CommonVars vars = new CommonVars();
+        final MultipleResetsSwap baseSwap = vars.makeSwap(0.05);
+        final int paymentLag = 3;
+        final MultipleResetsSwap laggedSwap = new MultipleResetsSwap(VanillaSwap.Type.Payer, 1.0e6,
+                baseSwap.fixedSchedule(), 0.05, baseSwap.fixedDayCount(), baseSwap.fullResetSchedule(),
+                vars.euribor3m, baseSwap.resetsPerCoupon(), 0.0, RateAveraging.Type.Compound, null, paymentLag,
+                vars.calendar);
+
+        final NonstandardSwap converted = new NonstandardSwap(laggedSwap);
+        assertEquals(paymentLag, converted.paymentLag());
+        assertEquals(vars.calendar, converted.paymentCalendar());
+        assertEquals(laggedSwap.fixedLeg().size(), converted.fixedLeg().size());
+        assertEquals(laggedSwap.floatingLeg().size(), converted.floatingLeg().size());
+        for (int i = 0; i < converted.fixedLeg().size(); ++i) {
+            assertEquals(laggedSwap.fixedLeg().get(i).date(), converted.fixedLeg().get(i).date());
+        }
+        for (int i = 0; i < converted.floatingLeg().size(); ++i) {
+            assertEquals(laggedSwap.floatingLeg().get(i).date(), converted.floatingLeg().get(i).date());
         }
     }
 

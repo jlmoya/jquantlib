@@ -786,7 +786,7 @@ public class FloatFloatSwap extends Swap {
                 // Redemption flow — find the matching coupon pay-date
                 final Date cfDate = cf.date();
                 final int jIdx = findPayDateIndex(a.leg1PayDates, cfDate, i);
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg1IsRedemptionFlow[i] = true;
                 a.leg1Coupons.set(i, cf.amount());
                 a.leg1ResetDates.set(i, a.leg1ResetDates.get(jIdx));
@@ -833,7 +833,7 @@ public class FloatFloatSwap extends Swap {
             } else {
                 final Date cfDate = cf.date();
                 final int jIdx = findPayDateIndex(a.leg2PayDates, cfDate, i);
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg2IsRedemptionFlow[i] = true;
                 a.leg2Coupons.set(i, cf.amount());
                 a.leg2ResetDates.set(i, a.leg2ResetDates.get(jIdx));
