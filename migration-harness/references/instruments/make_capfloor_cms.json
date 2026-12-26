@@ -1,0 +1,6264 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0067667190004193035,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/defaults"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.011380329082520603,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/bachelier"
+    },
+    {
+      "expected": "cannot calculate ATM without a BlackCapFloorEngine or BachelierCapFloorEngine",
+      "inputs": {},
+      "name": "cap/no engine"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0028174425050475054,
+        "rates": [
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/constructor"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46587,
+            "nominal": 1.0,
+            "payment": 46587,
+            "start": 46405
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46769,
+            "nominal": 1.0,
+            "payment": 46769,
+            "start": 46587
+          }
+        ],
+        "maturity": 46769,
+        "npv": 0.019689950160316327,
+        "rates": [
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035
+        ],
+        "start": 45674
+      },
+      "inputs": {},
+      "name": "cap/constructor, forward start"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0028174425050475054,
+        "rates": [
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withStrike"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.015358119454779037,
+        "rates": [
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withStrike, floor"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0067667190004193035,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withStrike taken back"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46587,
+            "nominal": 1.0,
+            "payment": 46587,
+            "start": 46405
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46769,
+            "nominal": 1.0,
+            "payment": 46769,
+            "start": 46587
+          }
+        ],
+        "maturity": 46769,
+        "npv": 0.009851605750842107,
+        "rates": [
+          0.029812111736983827,
+          0.029812111736983827,
+          0.029812111736983827,
+          0.029812111736983827,
+          0.029812111736983827,
+          0.029812111736983827
+        ],
+        "start": 45674
+      },
+      "inputs": {},
+      "name": "cap/withForwardStart"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0067667190004193035,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withForwardStart, no months"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0067667190004193035,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withForwardStart taken back"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45555,
+            "nominal": 1.0,
+            "payment": 45555,
+            "start": 45371
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45736,
+            "nominal": 1.0,
+            "payment": 45736,
+            "start": 45555
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 45922,
+            "nominal": 1.0,
+            "payment": 45922,
+            "start": 45736
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46101,
+            "nominal": 1.0,
+            "payment": 46101,
+            "start": 45922
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46286,
+            "nominal": 1.0,
+            "payment": 46286,
+            "start": 46101
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46468,
+            "nominal": 1.0,
+            "payment": 46468,
+            "start": 46286
+          }
+        ],
+        "maturity": 46468,
+        "npv": 0.00765693332882517,
+        "rates": [
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043
+        ],
+        "start": 45371
+      },
+      "inputs": {},
+      "name": "cap/withEffectiveDate"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45736,
+            "nominal": 1.0,
+            "payment": 45736,
+            "start": 45555
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 45922,
+            "nominal": 1.0,
+            "payment": 45922,
+            "start": 45736
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46101,
+            "nominal": 1.0,
+            "payment": 46101,
+            "start": 45922
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46286,
+            "nominal": 1.0,
+            "payment": 46286,
+            "start": 46101
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46468,
+            "nominal": 1.0,
+            "payment": 46468,
+            "start": 46286
+          }
+        ],
+        "maturity": 46468,
+        "npv": 0.007160470221191291,
+        "rates": [
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305
+        ],
+        "start": 45555
+      },
+      "inputs": {},
+      "name": "cap/withEffectiveDate, first caplet excluded"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45555,
+            "nominal": 1.0,
+            "payment": 45555,
+            "start": 45371
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45736,
+            "nominal": 1.0,
+            "payment": 45736,
+            "start": 45555
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 45922,
+            "nominal": 1.0,
+            "payment": 45922,
+            "start": 45736
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46101,
+            "nominal": 1.0,
+            "payment": 46101,
+            "start": 45922
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46286,
+            "nominal": 1.0,
+            "payment": 46286,
+            "start": 46101
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46468,
+            "nominal": 1.0,
+            "payment": 46468,
+            "start": 46286
+          }
+        ],
+        "maturity": 46468,
+        "npv": 0.00765693332882517,
+        "rates": [
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043,
+          0.029812527434104043
+        ],
+        "start": 45371
+      },
+      "inputs": {},
+      "name": "cap/effective date, then forward start"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45736,
+            "nominal": 1.0,
+            "payment": 45736,
+            "start": 45555
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 45922,
+            "nominal": 1.0,
+            "payment": 45922,
+            "start": 45736
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46101,
+            "nominal": 1.0,
+            "payment": 46101,
+            "start": 45922
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46286,
+            "nominal": 1.0,
+            "payment": 46286,
+            "start": 46101
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46468,
+            "nominal": 1.0,
+            "payment": 46468,
+            "start": 46286
+          }
+        ],
+        "maturity": 46468,
+        "npv": 0.007160470221191291,
+        "rates": [
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305,
+          0.02981223713262305
+        ],
+        "start": 45555
+      },
+      "inputs": {},
+      "name": "cap/forward start, then effective date"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 250.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 250.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 250.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 250.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 250.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 1.6916797501048284,
+        "rates": [
+          0.029812732175425627,
+          0.029812732175425627,
+          0.029812732175425627,
+          0.029812732175425627,
+          0.029812732175425627
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withNominal"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 45490,
+            "nominal": 1.0,
+            "payment": 45490,
+            "start": 45399
+          },
+          {
+            "accrual_period": 0.25555555555555554,
+            "end": 45582,
+            "nominal": 1.0,
+            "payment": 45582,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.25555555555555554,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45582
+          },
+          {
+            "accrual_period": 0.25,
+            "end": 45764,
+            "nominal": 1.0,
+            "payment": 45764,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45764
+          },
+          {
+            "accrual_period": 0.25555555555555554,
+            "end": 45947,
+            "nominal": 1.0,
+            "payment": 45947,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.2611111111111111,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45947
+          },
+          {
+            "accrual_period": 0.24444444444444444,
+            "end": 46129,
+            "nominal": 1.0,
+            "payment": 46129,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46129
+          },
+          {
+            "accrual_period": 0.2611111111111111,
+            "end": 46314,
+            "nominal": 1.0,
+            "payment": 46314,
+            "start": 46220
+          },
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46314
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.007366312838524109,
+        "rates": [
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402,
+          0.029700559620657402
+        ],
+        "start": 45399
+      },
+      "inputs": {},
+      "name": "cap/withTenor"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5083333333333333,
+            "end": 45567,
+            "nominal": 1.0,
+            "payment": 45567,
+            "start": 45384
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 45749,
+            "nominal": 1.0,
+            "payment": 45749,
+            "start": 45567
+          },
+          {
+            "accrual_period": 0.5083333333333333,
+            "end": 45932,
+            "nominal": 1.0,
+            "payment": 45932,
+            "start": 45749
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46114,
+            "nominal": 1.0,
+            "payment": 46114,
+            "start": 45932
+          },
+          {
+            "accrual_period": 0.5083333333333333,
+            "end": 46297,
+            "nominal": 1.0,
+            "payment": 46297,
+            "start": 46114
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46479,
+            "nominal": 1.0,
+            "payment": 46479,
+            "start": 46297
+          }
+        ],
+        "maturity": 46479,
+        "npv": 0.007754287937011939,
+        "rates": [
+          0.02981207818505258,
+          0.02981207818505258,
+          0.02981207818505258,
+          0.02981207818505258,
+          0.02981207818505258,
+          0.02981207818505258
+        ],
+        "start": 45384
+      },
+      "inputs": {},
+      "name": "cap/withCalendar"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 45495,
+            "nominal": 1.0,
+            "payment": 45495,
+            "start": 45313
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45679,
+            "nominal": 1.0,
+            "payment": 45679,
+            "start": 45495
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45860,
+            "nominal": 1.0,
+            "payment": 45860,
+            "start": 45679
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 46044,
+            "nominal": 1.0,
+            "payment": 46044,
+            "start": 45860
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 46225,
+            "nominal": 1.0,
+            "payment": 46225,
+            "start": 46044
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 46409,
+            "nominal": 1.0,
+            "payment": 46409,
+            "start": 46225
+          }
+        ],
+        "maturity": 46409,
+        "npv": 0.006893466139985724,
+        "rates": [
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296
+        ],
+        "start": 45313
+      },
+      "inputs": {},
+      "name": "cap/withConvention"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 45495,
+            "nominal": 1.0,
+            "payment": 45495,
+            "start": 45313
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45679,
+            "nominal": 1.0,
+            "payment": 45679,
+            "start": 45495
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45860,
+            "nominal": 1.0,
+            "payment": 45860,
+            "start": 45679
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 46044,
+            "nominal": 1.0,
+            "payment": 46044,
+            "start": 45860
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 46225,
+            "nominal": 1.0,
+            "payment": 46225,
+            "start": 46044
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 46409,
+            "nominal": 1.0,
+            "payment": 46409,
+            "start": 46225
+          }
+        ],
+        "maturity": 46409,
+        "npv": 0.006893466139985724,
+        "rates": [
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296,
+          0.029812284924619296
+        ],
+        "start": 45313
+      },
+      "inputs": {},
+      "name": "cap/withTerminationDateConvention"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.33611111111111114,
+            "end": 45462,
+            "nominal": 1.0,
+            "payment": 45462,
+            "start": 45341
+          },
+          {
+            "accrual_period": 0.34444444444444444,
+            "end": 45586,
+            "nominal": 1.0,
+            "payment": 45586,
+            "start": 45462
+          },
+          {
+            "accrual_period": 0.33611111111111114,
+            "end": 45707,
+            "nominal": 1.0,
+            "payment": 45707,
+            "start": 45586
+          },
+          {
+            "accrual_period": 0.3333333333333333,
+            "end": 45827,
+            "nominal": 1.0,
+            "payment": 45827,
+            "start": 45707
+          },
+          {
+            "accrual_period": 0.3416666666666667,
+            "end": 45950,
+            "nominal": 1.0,
+            "payment": 45950,
+            "start": 45827
+          },
+          {
+            "accrual_period": 0.3388888888888889,
+            "end": 46072,
+            "nominal": 1.0,
+            "payment": 46072,
+            "start": 45950
+          },
+          {
+            "accrual_period": 0.3333333333333333,
+            "end": 46192,
+            "nominal": 1.0,
+            "payment": 46192,
+            "start": 46072
+          },
+          {
+            "accrual_period": 0.3388888888888889,
+            "end": 46314,
+            "nominal": 1.0,
+            "payment": 46314,
+            "start": 46192
+          },
+          {
+            "accrual_period": 0.3416666666666667,
+            "end": 46437,
+            "nominal": 1.0,
+            "payment": 46437,
+            "start": 46314
+          }
+        ],
+        "maturity": 46437,
+        "npv": 0.00762577709080726,
+        "rates": [
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464,
+          0.029737631958412464
+        ],
+        "start": 45341
+      },
+      "inputs": {},
+      "name": "cap/withRule"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5083333333333333,
+            "end": 45534,
+            "nominal": 1.0,
+            "payment": 45534,
+            "start": 45351
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 45716,
+            "nominal": 1.0,
+            "payment": 45716,
+            "start": 45534
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 45898,
+            "nominal": 1.0,
+            "payment": 45898,
+            "start": 45716
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46080,
+            "nominal": 1.0,
+            "payment": 46080,
+            "start": 45898
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46265,
+            "nominal": 1.0,
+            "payment": 46265,
+            "start": 46080
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46444,
+            "nominal": 1.0,
+            "payment": 46444,
+            "start": 46265
+          }
+        ],
+        "maturity": 46444,
+        "npv": 0.00741299016394277,
+        "rates": [
+          0.029811697815730752,
+          0.029811697815730752,
+          0.029811697815730752,
+          0.029811697815730752,
+          0.029811697815730752,
+          0.029811697815730752
+        ],
+        "start": 45351
+      },
+      "inputs": {},
+      "name": "cap/withEndOfMonth"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 45490,
+            "nominal": 1.0,
+            "payment": 45490,
+            "start": 45399
+          },
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.007061439202399654,
+        "rates": [
+          0.029802179460969868,
+          0.029802179460969868,
+          0.029802179460969868,
+          0.029802179460969868,
+          0.029802179460969868,
+          0.029802179460969868
+        ],
+        "start": 45399
+      },
+      "inputs": {},
+      "name": "cap/withFirstDate"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.2611111111111111,
+            "end": 46314,
+            "nominal": 1.0,
+            "payment": 46314,
+            "start": 46220
+          },
+          {
+            "accrual_period": 0.25277777777777777,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46314
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0068092839150647845,
+        "rates": [
+          0.029790339241814946,
+          0.029790339241814946,
+          0.029790339241814946,
+          0.029790339241814946,
+          0.029790339241814946,
+          0.029790339241814946
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withNextToLastDate"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5055555555555555,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49444444444444446,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.006664135628012097,
+        "rates": [
+          0.02981270844556713,
+          0.02981270844556713,
+          0.02981270844556713,
+          0.02981270844556713,
+          0.02981270844556713
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/withDayCount"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.001784845174051573,
+        "rates": [
+          0.029815143418568342
+        ],
+        "start": 46220
+      },
+      "inputs": {},
+      "name": "cap/asOptionlet"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0067667190004193035,
+        "rates": [
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634,
+          0.029812732175425634
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/asOptionlet false"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/defaults"
+    },
+    {
+      "expected": "1st leg: pricer not set",
+      "inputs": {},
+      "name": "cms/no pricer"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019608240782740809
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989122
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.5111111111111111,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.5027777777777778,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.5166666666666667,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45855
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/index of the swap index"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.06042627859104871
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/constructor"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019559237370416076,
+          0.00019559237370416076
+        ],
+        "leg_npv": [
+          -0.05980049510591543,
+          0.06004709855470389
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45411,
+              "nominal": 1.0,
+              "payment": 45411,
+              "start": 45320
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45502,
+              "nominal": 1.0,
+              "payment": 45502,
+              "start": 45411
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45593,
+              "nominal": 1.0,
+              "payment": 45593,
+              "start": 45502
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45684,
+              "nominal": 1.0,
+              "payment": 45684,
+              "start": 45593
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45775,
+              "nominal": 1.0,
+              "payment": 45775,
+              "start": 45684
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45866,
+              "nominal": 1.0,
+              "payment": 45866,
+              "start": 45775
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45957,
+              "nominal": 1.0,
+              "payment": 45957,
+              "start": 45866
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46049,
+              "nominal": 1.0,
+              "payment": 46049,
+              "start": 45957
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45411,
+              "nominal": 1.0,
+              "payment": 45411,
+              "start": 45320
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45502,
+              "nominal": 1.0,
+              "payment": 45502,
+              "start": 45411
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45593,
+              "nominal": 1.0,
+              "payment": 45593,
+              "start": 45502
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45684,
+              "nominal": 1.0,
+              "payment": 45684,
+              "start": 45593
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45775,
+              "nominal": 1.0,
+              "payment": 45775,
+              "start": 45684
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45866,
+              "nominal": 1.0,
+              "payment": 45866,
+              "start": 45775
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45957,
+              "nominal": 1.0,
+              "payment": 45957,
+              "start": 45866
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46049,
+              "nominal": 1.0,
+              "payment": 46049,
+              "start": 45957
+            }
+          ]
+        ],
+        "maturity": 46049,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45320
+      },
+      "inputs": {},
+      "name": "cms/constructor, forward start"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019608240782740809
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.06041886744816531
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.5111111111111111,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.5027777777777778,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.5166666666666667,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45855
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/constructor, index of the swap index"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019525488747716935,
+          0.00019452388707131473
+        ],
+        "leg_npv": [
+          -0.059716773162811806,
+          0.05993623321109665
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.24444444444444444,
+              "end": 45429,
+              "nominal": 1.0,
+              "payment": 45429,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45523,
+              "nominal": 1.0,
+              "payment": 45523,
+              "start": 45429
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45614,
+              "nominal": 1.0,
+              "payment": 45614,
+              "start": 45523
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45705,
+              "nominal": 1.0,
+              "payment": 45705,
+              "start": 45614
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45796,
+              "nominal": 1.0,
+              "payment": 45796,
+              "start": 45705
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45887,
+              "nominal": 1.0,
+              "payment": 45887,
+              "start": 45796
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45978,
+              "nominal": 1.0,
+              "payment": 45978,
+              "start": 45887
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46070,
+              "nominal": 1.0,
+              "payment": 46070,
+              "start": 45978
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45523,
+              "nominal": 1.0,
+              "payment": 45523,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45705,
+              "nominal": 1.0,
+              "payment": 45705,
+              "start": 45523
+            },
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45887,
+              "nominal": 1.0,
+              "payment": 45887,
+              "start": 45705
+            },
+            {
+              "accrual_period": 0.5083333333333333,
+              "end": 46070,
+              "nominal": 1.0,
+              "payment": 46070,
+              "start": 45887
+            }
+          ]
+        ],
+        "maturity": 46070,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45341
+      },
+      "inputs": {},
+      "name": "cms/constructor, index of the swap index, forward start"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.06239451381220595
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withIborSpread"
+    },
+    {
+      "expected": "null spread set",
+      "inputs": {},
+      "name": "cms/withIborSpread null"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019525488747716935,
+          0.00019525488747716935
+        ],
+        "leg_npv": [
+          -0.059716773162811806,
+          0.05799099434038357
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.24444444444444444,
+              "end": 45429,
+              "nominal": 1.0,
+              "payment": 45429,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45523,
+              "nominal": 1.0,
+              "payment": 45523,
+              "start": 45429
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45614,
+              "nominal": 1.0,
+              "payment": 45614,
+              "start": 45523
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45705,
+              "nominal": 1.0,
+              "payment": 45705,
+              "start": 45614
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45796,
+              "nominal": 1.0,
+              "payment": 45796,
+              "start": 45705
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45887,
+              "nominal": 1.0,
+              "payment": 45887,
+              "start": 45796
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45978,
+              "nominal": 1.0,
+              "payment": 45978,
+              "start": 45887
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46070,
+              "nominal": 1.0,
+              "payment": 46070,
+              "start": 45978
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.24444444444444444,
+              "end": 45429,
+              "nominal": 1.0,
+              "payment": 45429,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45523,
+              "nominal": 1.0,
+              "payment": 45523,
+              "start": 45429
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45614,
+              "nominal": 1.0,
+              "payment": 45614,
+              "start": 45523
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45705,
+              "nominal": 1.0,
+              "payment": 45705,
+              "start": 45614
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45796,
+              "nominal": 1.0,
+              "payment": 45796,
+              "start": 45705
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45887,
+              "nominal": 1.0,
+              "payment": 45887,
+              "start": 45796
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45978,
+              "nominal": 1.0,
+              "payment": 45978,
+              "start": 45887
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46070,
+              "nominal": 1.0,
+              "payment": 46070,
+              "start": 45978
+            }
+          ]
+        ],
+        "maturity": 46070,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45341
+      },
+      "inputs": {},
+      "name": "cms/withForwardStart"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019503211983063057,
+          0.00019503211983063057
+        ],
+        "leg_npv": [
+          -0.059666534851252694,
+          0.057925175029369474
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45463,
+              "nominal": 1.0,
+              "payment": 45463,
+              "start": 45371
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45555,
+              "nominal": 1.0,
+              "payment": 45555,
+              "start": 45463
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45646,
+              "nominal": 1.0,
+              "payment": 45646,
+              "start": 45555
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45736,
+              "nominal": 1.0,
+              "payment": 45736,
+              "start": 45646
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45828,
+              "nominal": 1.0,
+              "payment": 45828,
+              "start": 45736
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45922,
+              "nominal": 1.0,
+              "payment": 45922,
+              "start": 45828
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46013,
+              "nominal": 1.0,
+              "payment": 46013,
+              "start": 45922
+            },
+            {
+              "accrual_period": 0.24444444444444444,
+              "end": 46101,
+              "nominal": 1.0,
+              "payment": 46101,
+              "start": 46013
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45463,
+              "nominal": 1.0,
+              "payment": 45463,
+              "start": 45371
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45555,
+              "nominal": 1.0,
+              "payment": 45555,
+              "start": 45463
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45646,
+              "nominal": 1.0,
+              "payment": 45646,
+              "start": 45555
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45736,
+              "nominal": 1.0,
+              "payment": 45736,
+              "start": 45646
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45828,
+              "nominal": 1.0,
+              "payment": 45828,
+              "start": 45736
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45922,
+              "nominal": 1.0,
+              "payment": 45922,
+              "start": 45828
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46013,
+              "nominal": 1.0,
+              "payment": 46013,
+              "start": 45922
+            },
+            {
+              "accrual_period": 0.24444444444444444,
+              "end": 46101,
+              "nominal": 1.0,
+              "payment": 46101,
+              "start": 46013
+            }
+          ]
+        ],
+        "maturity": 46101,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45371
+      },
+      "inputs": {},
+      "name": "cms/withEffectiveDate"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withEffectiveDate taken back"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.05845804336989148,
+          0.06017760735226479
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/receiveCms"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/receiveCms false"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.04920588052893094,
+          0.04920588052893094
+        ],
+        "leg_npv": [
+          -15.044401838066195,
+          14.614510842472868
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 250.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 250.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 250.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 250.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 250.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 250.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 250.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 250.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 250.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 250.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 250.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 250.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 250.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 250.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 250.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 250.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withNominal"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.06017760735226478
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withAtmSpread"
+    },
+    {
+      "expected": "no CmsCouponPricer set (yet)",
+      "inputs": {},
+      "name": "cms/withAtmSpread, no pricer"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.06239451381220595
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withAtmSpread false"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019793476255289928,
+          0.00019793476255289928
+        ],
+        "leg_npv": [
+          -0.0605177397417116,
+          0.05878809404222558
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withDiscountingTermStructure"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019608240782740809,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.05991566859351595,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.5111111111111111,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.5027777777777778,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.5166666666666667,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45855
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegTenor"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019456597210085514,
+          0.00019456597210085514
+        ],
+        "leg_npv": [
+          -0.05953104503416565,
+          0.057786401620757294
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45474,
+              "nominal": 1.0,
+              "payment": 45474,
+              "start": 45384
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45566,
+              "nominal": 1.0,
+              "payment": 45566,
+              "start": 45474
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 45659,
+              "nominal": 1.0,
+              "payment": 45659,
+              "start": 45566
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45748,
+              "nominal": 1.0,
+              "payment": 45748,
+              "start": 45659
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45839,
+              "nominal": 1.0,
+              "payment": 45839,
+              "start": 45748
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45931,
+              "nominal": 1.0,
+              "payment": 45931,
+              "start": 45839
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 46024,
+              "nominal": 1.0,
+              "payment": 46024,
+              "start": 45931
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 46113,
+              "nominal": 1.0,
+              "payment": 46113,
+              "start": 46024
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45474,
+              "nominal": 1.0,
+              "payment": 45474,
+              "start": 45384
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45566,
+              "nominal": 1.0,
+              "payment": 45566,
+              "start": 45474
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 45659,
+              "nominal": 1.0,
+              "payment": 45659,
+              "start": 45566
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45748,
+              "nominal": 1.0,
+              "payment": 45748,
+              "start": 45659
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45839,
+              "nominal": 1.0,
+              "payment": 45839,
+              "start": 45748
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45931,
+              "nominal": 1.0,
+              "payment": 45931,
+              "start": 45839
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 46024,
+              "nominal": 1.0,
+              "payment": 46024,
+              "start": 45931
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 46113,
+              "nominal": 1.0,
+              "payment": 46113,
+              "start": 46024
+            }
+          ]
+        ],
+        "maturity": 46113,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45384
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegCalendar"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019653142542515317,
+          0.00019570490932245313
+        ],
+        "leg_npv": [
+          -0.06008904587438156,
+          0.05812460675390467
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45401,
+              "nominal": 1.0,
+              "payment": 45401,
+              "start": 45310
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45492,
+              "nominal": 1.0,
+              "payment": 45492,
+              "start": 45401
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45583,
+              "nominal": 1.0,
+              "payment": 45583,
+              "start": 45492
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45583
+            },
+            {
+              "accrual_period": 0.24166666666666667,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45856,
+              "nominal": 1.0,
+              "payment": 45856,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45856
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ]
+        ],
+        "maturity": 46042,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45310
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegConvention"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019570490932245313,
+          0.00019570490932245313
+        ],
+        "leg_npv": [
+          -0.059836423845190966,
+          0.05812460675390467
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ]
+        ],
+        "maturity": 46042,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45313
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegTerminationDateConvention"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019637055595566745,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06001748681059238,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.4222222222222222,
+              "end": 45460,
+              "nominal": 1.0,
+              "payment": 45460,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.42777777777777776,
+              "end": 45614,
+              "nominal": 1.0,
+              "payment": 45614,
+              "start": 45460
+            },
+            {
+              "accrual_period": 0.4166666666666667,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45614
+            },
+            {
+              "accrual_period": 0.425,
+              "end": 45917,
+              "nominal": 1.0,
+              "payment": 45917,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.34444444444444444,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45917
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegRule"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019509459637079914,
+          0.00019509453166024771
+        ],
+        "leg_npv": [
+          -0.05966611948466313,
+          0.05794335009192942
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45443,
+              "nominal": 1.0,
+              "payment": 45443,
+              "start": 45351
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45534,
+              "nominal": 1.0,
+              "payment": 45534,
+              "start": 45443
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45625,
+              "nominal": 1.0,
+              "payment": 45625,
+              "start": 45534
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45716,
+              "nominal": 1.0,
+              "payment": 45716,
+              "start": 45625
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45807,
+              "nominal": 1.0,
+              "payment": 45807,
+              "start": 45716
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45898,
+              "nominal": 1.0,
+              "payment": 45898,
+              "start": 45807
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45989,
+              "nominal": 1.0,
+              "payment": 45989,
+              "start": 45898
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46080,
+              "nominal": 1.0,
+              "payment": 46080,
+              "start": 45989
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45440,
+              "nominal": 1.0,
+              "payment": 45440,
+              "start": 45351
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45532,
+              "nominal": 1.0,
+              "payment": 45532,
+              "start": 45440
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45624,
+              "nominal": 1.0,
+              "payment": 45624,
+              "start": 45532
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45716,
+              "nominal": 1.0,
+              "payment": 45716,
+              "start": 45624
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45805,
+              "nominal": 1.0,
+              "payment": 45805,
+              "start": 45716
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45897,
+              "nominal": 1.0,
+              "payment": 45897,
+              "start": 45805
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45989,
+              "nominal": 1.0,
+              "payment": 45989,
+              "start": 45897
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46080,
+              "nominal": 1.0,
+              "payment": 46080,
+              "start": 45989
+            }
+          ]
+        ],
+        "maturity": 46080,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45351
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegEndOfMonth"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019686699152377725,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.060192454977625605,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.09166666666666666,
+              "end": 45341,
+              "nominal": 1.0,
+              "payment": 45341,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.16111111111111112,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegFirstDate"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019686560610275886,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06019327267759708,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.08611111111111111,
+              "end": 45978,
+              "nominal": 1.0,
+              "payment": 45978,
+              "start": 45947
+            },
+            {
+              "accrual_period": 0.175,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45978
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegNextToLastDate"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019387659940707183,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.05927634990220975,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withCmsLegDayCount"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019608240782740809
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989122
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.5055555555555555,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.5111111111111111,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.5027777777777778,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.5166666666666667,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45855
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegTenor"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019456597210085514,
+          0.00019456597210085514
+        ],
+        "leg_npv": [
+          -0.05953104503416565,
+          0.057786401620757294
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45474,
+              "nominal": 1.0,
+              "payment": 45474,
+              "start": 45384
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45566,
+              "nominal": 1.0,
+              "payment": 45566,
+              "start": 45474
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 45659,
+              "nominal": 1.0,
+              "payment": 45659,
+              "start": 45566
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45748,
+              "nominal": 1.0,
+              "payment": 45748,
+              "start": 45659
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45839,
+              "nominal": 1.0,
+              "payment": 45839,
+              "start": 45748
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45931,
+              "nominal": 1.0,
+              "payment": 45931,
+              "start": 45839
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 46024,
+              "nominal": 1.0,
+              "payment": 46024,
+              "start": 45931
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 46113,
+              "nominal": 1.0,
+              "payment": 46113,
+              "start": 46024
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45474,
+              "nominal": 1.0,
+              "payment": 45474,
+              "start": 45384
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45566,
+              "nominal": 1.0,
+              "payment": 45566,
+              "start": 45474
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 45659,
+              "nominal": 1.0,
+              "payment": 45659,
+              "start": 45566
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45748,
+              "nominal": 1.0,
+              "payment": 45748,
+              "start": 45659
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45839,
+              "nominal": 1.0,
+              "payment": 45839,
+              "start": 45748
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45931,
+              "nominal": 1.0,
+              "payment": 45931,
+              "start": 45839
+            },
+            {
+              "accrual_period": 0.25833333333333336,
+              "end": 46024,
+              "nominal": 1.0,
+              "payment": 46024,
+              "start": 45931
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 46113,
+              "nominal": 1.0,
+              "payment": 46113,
+              "start": 46024
+            }
+          ]
+        ],
+        "maturity": 46113,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45384
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegCalendar"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019570490932245313,
+          0.00019653142542515317
+        ],
+        "leg_npv": [
+          -0.059836423845190966,
+          0.05837107065662007
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45401,
+              "nominal": 1.0,
+              "payment": 45401,
+              "start": 45310
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45492,
+              "nominal": 1.0,
+              "payment": 45492,
+              "start": 45401
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45583,
+              "nominal": 1.0,
+              "payment": 45583,
+              "start": 45492
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45583
+            },
+            {
+              "accrual_period": 0.24166666666666667,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45856,
+              "nominal": 1.0,
+              "payment": 45856,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45856
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ]
+        ],
+        "maturity": 46042,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45310
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegConvention"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019570490932245313,
+          0.00019570490932245313
+        ],
+        "leg_npv": [
+          -0.059836423845190966,
+          0.05812460675390467
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45404,
+              "nominal": 1.0,
+              "payment": 45404,
+              "start": 45313
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45495,
+              "nominal": 1.0,
+              "payment": 45495,
+              "start": 45404
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45586,
+              "nominal": 1.0,
+              "payment": 45586,
+              "start": 45495
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45677,
+              "nominal": 1.0,
+              "payment": 45677,
+              "start": 45586
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45769,
+              "nominal": 1.0,
+              "payment": 45769,
+              "start": 45677
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45859,
+              "nominal": 1.0,
+              "payment": 45859,
+              "start": 45769
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45950,
+              "nominal": 1.0,
+              "payment": 45950,
+              "start": 45859
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46042,
+              "nominal": 1.0,
+              "payment": 46042,
+              "start": 45950
+            }
+          ]
+        ],
+        "maturity": 46042,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45313
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegTerminationDateConvention"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019637055595566745
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989122
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.4222222222222222,
+              "end": 45460,
+              "nominal": 1.0,
+              "payment": 45460,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.42777777777777776,
+              "end": 45614,
+              "nominal": 1.0,
+              "payment": 45614,
+              "start": 45460
+            },
+            {
+              "accrual_period": 0.4166666666666667,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45614
+            },
+            {
+              "accrual_period": 0.425,
+              "end": 45917,
+              "nominal": 1.0,
+              "payment": 45917,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.34444444444444444,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45917
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegRule"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.00019509453166024771,
+          0.00019509459637079914
+        ],
+        "leg_npv": [
+          -0.05967492611949587,
+          0.057943350091929226
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45440,
+              "nominal": 1.0,
+              "payment": 45440,
+              "start": 45351
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45532,
+              "nominal": 1.0,
+              "payment": 45532,
+              "start": 45440
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45624,
+              "nominal": 1.0,
+              "payment": 45624,
+              "start": 45532
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45716,
+              "nominal": 1.0,
+              "payment": 45716,
+              "start": 45624
+            },
+            {
+              "accrual_period": 0.24722222222222223,
+              "end": 45805,
+              "nominal": 1.0,
+              "payment": 45805,
+              "start": 45716
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45897,
+              "nominal": 1.0,
+              "payment": 45897,
+              "start": 45805
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45989,
+              "nominal": 1.0,
+              "payment": 45989,
+              "start": 45897
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46080,
+              "nominal": 1.0,
+              "payment": 46080,
+              "start": 45989
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45443,
+              "nominal": 1.0,
+              "payment": 45443,
+              "start": 45351
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45534,
+              "nominal": 1.0,
+              "payment": 45534,
+              "start": 45443
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45625,
+              "nominal": 1.0,
+              "payment": 45625,
+              "start": 45534
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45716,
+              "nominal": 1.0,
+              "payment": 45716,
+              "start": 45625
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45807,
+              "nominal": 1.0,
+              "payment": 45807,
+              "start": 45716
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45898,
+              "nominal": 1.0,
+              "payment": 45898,
+              "start": 45807
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45989,
+              "nominal": 1.0,
+              "payment": 45989,
+              "start": 45898
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 46080,
+              "nominal": 1.0,
+              "payment": 46080,
+              "start": 45989
+            }
+          ]
+        ],
+        "maturity": 46080,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45351
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegEndOfMonth"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019686699152377725
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989158
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.09166666666666666,
+              "end": 45341,
+              "nominal": 1.0,
+              "payment": 45341,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.16111111111111112,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45341
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegFirstDate"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019686560610275886
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989159
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.08611111111111111,
+              "end": 45978,
+              "nominal": 1.0,
+              "payment": 45978,
+              "start": 45947
+            },
+            {
+              "accrual_period": 0.175,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45978
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegNextToLastDate"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.00019387659940707183
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05758276929807656
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/withFloatingLegDayCount"
+    },
+    {
+      "expected": {
+        "leg": [
+          {
+            "accrual_period": 0.5111111111111111,
+            "end": 45674,
+            "nominal": 1.0,
+            "payment": 45674,
+            "start": 45490
+          },
+          {
+            "accrual_period": 0.5027777777777778,
+            "end": 45855,
+            "nominal": 1.0,
+            "payment": 45855,
+            "start": 45674
+          },
+          {
+            "accrual_period": 0.5166666666666667,
+            "end": 46041,
+            "nominal": 1.0,
+            "payment": 46041,
+            "start": 45855
+          },
+          {
+            "accrual_period": 0.49722222222222223,
+            "end": 46220,
+            "nominal": 1.0,
+            "payment": 46220,
+            "start": 46041
+          },
+          {
+            "accrual_period": 0.5138888888888888,
+            "end": 46405,
+            "nominal": 1.0,
+            "payment": 46405,
+            "start": 46220
+          }
+        ],
+        "maturity": 46405,
+        "npv": 0.0028285969767976723,
+        "rates": [
+          0.035,
+          0.035,
+          0.035,
+          0.035,
+          0.035
+        ],
+        "start": 45490
+      },
+      "inputs": {},
+      "name": "cap/from a Saturday"
+    },
+    {
+      "expected": {
+        "leg_bps": [
+          -0.0001968235221157237,
+          0.0001968235221157237
+        ],
+        "leg_npv": [
+          -0.06017760735226479,
+          0.05845804336989148
+        ],
+        "legs": [
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ],
+          [
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45399,
+              "nominal": 1.0,
+              "payment": 45399,
+              "start": 45308
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45490,
+              "nominal": 1.0,
+              "payment": 45490,
+              "start": 45399
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45582,
+              "nominal": 1.0,
+              "payment": 45582,
+              "start": 45490
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45674,
+              "nominal": 1.0,
+              "payment": 45674,
+              "start": 45582
+            },
+            {
+              "accrual_period": 0.25,
+              "end": 45764,
+              "nominal": 1.0,
+              "payment": 45764,
+              "start": 45674
+            },
+            {
+              "accrual_period": 0.25277777777777777,
+              "end": 45855,
+              "nominal": 1.0,
+              "payment": 45855,
+              "start": 45764
+            },
+            {
+              "accrual_period": 0.25555555555555554,
+              "end": 45947,
+              "nominal": 1.0,
+              "payment": 45947,
+              "start": 45855
+            },
+            {
+              "accrual_period": 0.2611111111111111,
+              "end": 46041,
+              "nominal": 1.0,
+              "payment": 46041,
+              "start": 45947
+            }
+          ]
+        ],
+        "maturity": 46041,
+        "payer": [
+          true,
+          false
+        ],
+        "start": 45308
+      },
+      "inputs": {},
+      "name": "cms/from a Saturday"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T09:38:24Z",
+  "generated_by": "make_capfloor_cms_probe",
+  "test_group": "instruments/make_capfloor_cms"
+}
