@@ -126,23 +126,30 @@ public class BasketEvaluationDatesTest {
         check.assertNoDifference();
     }
 
-    private static Basket withBaseCorrelation() {
+    private static BaseCorrelationLossModel baseModel() {
         final Handle<Quote> quote = new Handle<>(new SimpleQuote(0.3));
         final List<List<Handle<Quote>>> quotes = Collections.nCopies(2, Collections.nCopies(2, quote));
         final BilinearBaseCorrelationTermStructure surface = new BilinearBaseCorrelationTermStructure(0,
                 new NullCalendar(), BusinessDayConvention.Unadjusted,
                 List.of(new Period(1, TimeUnit.Years), new Period(5, TimeUnit.Years)), List.of(0.05, 0.4), quotes,
                 new Actual365Fixed());
+        return new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4));
+    }
+
+    private static Basket withBaseCorrelation() {
         final Basket basket = basket(false);
-        basket.setLossModel(new BaseCorrelationLossModel(new Handle<>(surface), Collections.nCopies(5, 0.4)));
+        basket.setLossModel(baseModel());
         return basket;
     }
 
-    /** The model makes two baskets at each calculation; those that they replace have to stop observing. */
+    /** A date roll keeps the sub-baskets. Reassigning the model releases both old sub-baskets. */
     @Test
     public void replacedBasketsDoNotObserve() {
         settings.setEvaluationDate(new Date(1, Month.July, 2024));
-        final Basket basket = withBaseCorrelation();
+        final Basket basket = basket(false);
+        final Basket other = basket(false);
+        final BaseCorrelationLossModel model = baseModel();
+        basket.setLossModel(model);
         final Date horizon = START.add(new Period(3, TimeUnit.Years));
         basket.expectedTrancheLoss(horizon);
         // The date holds weak references. Keep the live baseline reachable so a collection
@@ -154,6 +161,13 @@ public class BasketEvaluationDatesTest {
             assertTrue(previous.contains(basket));
             settings.setEvaluationDate(new Date(2 + i, Month.July, 2024));
             basket.expectedTrancheLoss(horizon);
+            assertEquals(previous, basket.claim().getObservers());
+            other.setLossModel(model);
+            other.expectedTrancheLoss(horizon);
+            assertEquals(List.of(basket), basket.claim().getObservers());
+            basket.setLossModel(model);
+            basket.expectedTrancheLoss(horizon);
+            assertEquals(List.of(other), other.claim().getObservers());
             final List<Observer> current = settings.evaluationDate().getObservers();
             final List<Observer> active = basket.claim().getObservers();
             assertEquals("observers of the evaluation date", initial.size(), current.size());

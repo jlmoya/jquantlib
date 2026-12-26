@@ -139,6 +139,10 @@ public abstract class DefaultLossModel implements Observable, Observer {
      * Concrete implementations propagate the assignment via {@link #resetModel()}.
      */
     void setBasket(final Basket basket) {
+        // QuantLib v1.44.1 defaultlossmodel.hpp:150-155 preserves model caches on the same basket.
+        if ( this.basket == basket ) {
+            return;
+        }
         this.basket = basket;
         resetModel();
     }
