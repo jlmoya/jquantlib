@@ -47,7 +47,6 @@ import java.util.List;
  * For a 1-D grid a single {@link LinearInterpolation} over all cells is used. For an N-D grid (N >= 2) the dividend
  * direction (equity) is held as strips while the other direction is iterated over.
  *
- * @author Phase 2l Track B port
  */
 public class FdmDividendHandler implements StepCondition< Array > {
 

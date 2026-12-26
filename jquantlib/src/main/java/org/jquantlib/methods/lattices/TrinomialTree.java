@@ -244,7 +244,7 @@ public class TrinomialTree extends Tree {
         private int kMin_, jMin_, kMax_, jMax_;
 
         public Branching() {
-            // Phase 2c WI-5 align: C++ initializes probs_ with three empty
+            // C++ initializes probs_ with three empty
             // per-branch vectors (probs_(3)); Branching.add() then pushes
             // one element to each. The previous Java code created brand-new
             // 1-element vectors per add() call and appended them, which

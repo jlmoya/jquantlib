@@ -36,7 +36,6 @@ import java.util.List;
  * <p>
  * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmg2op.{hpp,cpp}.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmG2Op implements FdmLinearOpComposite {
 

@@ -46,11 +46,8 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <h2>Scheme coverage</h2>
  *
- * Phase 2h WI-1 dispatched only Hundsdorfer / Douglas / ImplicitEuler. Phase 5j.5 wires the remaining six scheme
- * variants now that all the ported scheme classes exist (CrankNicolson, CraigSneyd, ModifiedCraigSneyd, ExplicitEuler,
- * MethodOfLines, TrBDF2).
+ * The scheme descriptor selects the time-stepping algorithm.
  *
- * @author Phase 2h WI-1 port; Phase 5j.5 — full scheme dispatch
  */
 public class FdmBackwardSolver {
 

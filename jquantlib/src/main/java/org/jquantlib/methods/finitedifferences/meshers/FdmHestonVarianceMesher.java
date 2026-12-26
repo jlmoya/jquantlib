@@ -49,7 +49,6 @@ import org.jquantlib.processes.HestonProcess;
  * slices. If the distribution inversion fails, falls back to a uniform mesh
  * centered on the long-run variance.
  *
- * @author Phase 2m Track B port
  */
 public class FdmHestonVarianceMesher extends Fdm1dMesher {
 

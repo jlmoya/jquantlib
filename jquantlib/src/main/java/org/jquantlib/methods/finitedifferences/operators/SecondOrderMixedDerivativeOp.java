@@ -30,7 +30,6 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * <p>
  * Used by {@link FdmG2Op} to discretize the {@code rho * sigma * eta * ∂²/∂x∂y} cross-correlation term.
  *
- * @author Phase 2h WI-1 port
  */
 public class SecondOrderMixedDerivativeOp extends NinePointLinearOp {
 

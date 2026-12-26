@@ -50,7 +50,7 @@ import org.jquantlib.math.matrixutilities.Array;
  *
  * <p>Note: no direct C++ v1.42.1 counterpart — the newer C++ step-condition
  * framework is Fdm*-prefixed with a different class layout. This class remains as a Java-only shim for the two existing
- * subclasses; see docs/migration/phase1-carveouts.md for Phase 2 reorganization notes.
+ * subclasses.
  *
  * @author Richard Gomes
  */

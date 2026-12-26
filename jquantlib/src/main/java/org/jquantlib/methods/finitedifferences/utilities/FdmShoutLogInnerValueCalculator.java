@@ -52,7 +52,6 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
  *   inner   = max(0, npv + intr * df)
  * </pre>
  *
- * @author Phase 1-closure A3-B-546-shout-helper port
  */
 public final class FdmShoutLogInnerValueCalculator implements FdmInnerValueCalculator {
 

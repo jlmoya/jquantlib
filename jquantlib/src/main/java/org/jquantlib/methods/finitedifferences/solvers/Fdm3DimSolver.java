@@ -41,7 +41,6 @@ import org.jquantlib.util.LazyObject;
  * the result as a 3D grid of {@link BicubicSplineInterpolation} (over x,y for each z-slice) composed with a
  * {@link MonotonicNaturalCubicInterpolation} over z.
  *
- * @author Phase 2m Track B port
  */
 public class Fdm3DimSolver extends LazyObject {
 

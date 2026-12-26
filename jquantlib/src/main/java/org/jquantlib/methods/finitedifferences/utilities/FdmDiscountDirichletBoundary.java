@@ -34,7 +34,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>Delegates to {@link FdmTimeDepDirichletBoundary} with the time-dependent
  * function {@code t -> valueOnBoundary * discount(maturityTime) / discount(t)}.
  *
- * @author Phase 2m Track C port
  */
 public class FdmDiscountDirichletBoundary implements BoundaryCondition< FdmLinearOp > {
 

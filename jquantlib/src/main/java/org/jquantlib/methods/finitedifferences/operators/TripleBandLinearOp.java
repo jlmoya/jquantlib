@@ -36,7 +36,6 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * Storage uses primitive {@code double[]} for the diagonals and {@code int[]} for the index lookup tables — direct
  * equivalent of the C++ {@code std::unique_ptr<Real[]>} / {@code std::unique_ptr<Size[]>} buffers.
  *
- * @author Phase 2h WI-1 port
  */
 public class TripleBandLinearOp implements FdmLinearOp {
 

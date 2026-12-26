@@ -30,12 +30,9 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOp;
  * <p>
  * <strong>Note:</strong> the legacy
  * {@code org.jquantlib.methods.finitedifferences.BoundaryCondition} interface targets the pre-2010 {@code Operator}
- * (TridiagonalOperator) hierarchy and is unrelated; both will coexist until the legacy framework is retired. Phase 2h
- * sub-layer 1.4 introduces this interface as a forward declaration so the schemes can compile; sub-layer 1.3 supplies
- * the concrete {@code FdmDirichletBoundary} / {@code FdmDiscountDirichletBoundary} implementations.
+ * (TridiagonalOperator) hierarchy and is unrelated.
  *
  * @param <O> the operator type to which this boundary condition applies
- * @author Phase 2h WI-1 port
  */
 public interface BoundaryCondition< O extends FdmLinearOp > {
 

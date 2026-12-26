@@ -31,7 +31,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * side. Fields are deliberately public and final; instances are immutable POD passed into solver constructors. Mirrors
  * the C++ struct field-by-field with no behavioural changes.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmSolverDesc {
 

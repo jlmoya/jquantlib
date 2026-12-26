@@ -39,7 +39,6 @@ import java.util.List;
  * iterator's coordinate along that direction. The {@link FdmLinearOpLayout} is built from the per-direction sizes when
  * not supplied by the caller.
  *
- * @author Phase 2h WI-1 port
  */
 public class FdmMesherComposite implements FdmMesher {
 

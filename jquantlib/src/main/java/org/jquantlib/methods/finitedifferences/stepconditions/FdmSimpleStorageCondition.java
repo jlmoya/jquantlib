@@ -47,7 +47,6 @@ import java.util.List;
  * window using a bilinear interpolant of the rolled-back continuation value over the
  * {@code (x = log-spot, y = storage-level)} mesh.</p>
  *
- * @author Phase 5e.5b-CFC-d-215 port
  */
 public class FdmSimpleStorageCondition implements StepCondition< Array > {
 

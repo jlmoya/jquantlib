@@ -30,7 +30,6 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * The C++ class uses C++ reference accessors ({@code Real& lower(Size i)}) to allow in-place mutation. In Java we
  * expose explicit setters and getters since Java does not have references.
  *
- * @author Phase 5h.5-SLV port
  */
 public class ModTripleBandLinearOp extends TripleBandLinearOp {
 

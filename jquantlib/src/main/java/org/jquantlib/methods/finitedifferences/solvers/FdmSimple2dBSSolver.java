@@ -44,7 +44,6 @@ import org.jquantlib.util.LazyObject;
  * axis at fixed {@code a}. {@code thetaAt(s, a)} delegates to {@link Fdm2DimSolver#thetaAt(double, double)}
  * (snapshot-based theta).
  *
- * @author Phase 5e.5b-CFC-d-170 port
  */
 public class FdmSimple2dBSSolver extends LazyObject {
 

@@ -44,7 +44,6 @@ import java.util.List;
  * <p>Used by {@code testHigherOrderHestonOptionPricing} and
  * {@code testHigherOrderAndRichardsonExtrapolation}.
  *
- * <p>Phase 5e.5b-CFC-d-277.
  */
 public class FdmHestonNthOrderOp implements FdmLinearOpComposite {
 

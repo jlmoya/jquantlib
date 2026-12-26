@@ -33,7 +33,6 @@ import org.jquantlib.methods.finitedifferences.StepCondition;
  * they can recover an earlier-time state for finite-difference theta evaluation. Equality on {@code t} is checked via
  * {@code ==} to mirror C++.
  *
- * @author Phase 2h WI-1 port
  */
 public final class FdmSnapshotCondition implements StepCondition< Array > {
 

@@ -42,12 +42,11 @@ import org.jquantlib.util.LazyObject;
  *
  * <p>The Java port uses {@link BicubicSplineInterpolation} as the direct
  * equivalent of C++ {@code BicubicSpline}. {@code BicubicSplineInterpolation} only exposes the {@code op(x,y)} value
- * query directly; the analytic partial derivatives are reconstructed here (Phase 4n.5d) by mirroring C++
+ * query directly; the analytic partial derivatives are reconstructed here by mirroring C++
  * {@code BicubicSplineImpl::derivativeX/secondDerivativeX} — build a 1D x-section by sampling the bicubic-spline value
  * at every x-grid point for the fixed query y, then take the derivative/second-derivative of a fresh
  * {@link CubicInterpolation} along x. {@code derivativeY/YY/XY} do the same along y.
  *
- * @author Phase 2h WI-1 port; Phase 4n.5d analytic gamma/delta
  */
 public class Fdm2DimSolver extends LazyObject {
 

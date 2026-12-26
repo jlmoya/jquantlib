@@ -41,7 +41,6 @@ import org.jquantlib.time.Date;
  * {@code Observer} of the model so any model recalibration triggers an observer notification. The Java port mirrors
  * this via {@link #addObserver}.
  *
- * @author Phase 2h WI-2 port
  */
 public class FdmAffineModelTermStructure extends AbstractYieldTermStructure {
 

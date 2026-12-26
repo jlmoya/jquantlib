@@ -49,7 +49,6 @@ import org.jquantlib.time.Frequency;
  * the constructor; only the discount-rate term {@code -r(t)} is refreshed
  * inside {@link #setTime(double, double)}.</p>
  *
- * @author Phase 2 L5-B port
  */
 public class FdmOrnsteinUhlenbeckOp implements FdmLinearOpComposite {
 

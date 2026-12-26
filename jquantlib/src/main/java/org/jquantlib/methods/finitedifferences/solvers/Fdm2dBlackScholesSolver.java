@@ -29,7 +29,6 @@ import org.jquantlib.util.LazyObject;
  * operator samples {@code p1.localVolatility()} and {@code p2.localVolatility()}
  * per-cell on every time step.
  *
- * @author Phase 5e.5b-CFC-d port
  */
 public class Fdm2dBlackScholesSolver extends LazyObject {
 

@@ -31,7 +31,6 @@ import org.jquantlib.util.LazyObject;
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmg2solver.{hpp,cpp}}. Wires {@link FdmG2Op} into a
  * {@link Fdm2DimSolver}.
  *
- * @author Phase 2h WI-1 port
  */
 public class FdmG2Solver extends LazyObject {
 

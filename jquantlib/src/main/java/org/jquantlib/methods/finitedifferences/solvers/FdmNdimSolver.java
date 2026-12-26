@@ -46,7 +46,6 @@ import org.jquantlib.util.LazyObject;
  *       arbitrary point in the N-d state space.</li>
  * </ol>
  *
- * @author Phase 5e.5b-CFC-d-280 port
  */
 public final class FdmNdimSolver extends LazyObject {
 

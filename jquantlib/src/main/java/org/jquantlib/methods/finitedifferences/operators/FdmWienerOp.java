@@ -36,7 +36,6 @@ import java.util.List;
  * <p>
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmwienerop.{hpp,cpp}}.
  *
- * @author Phase 5e.5b-CFC-d-280 port
  */
 public final class FdmWienerOp implements FdmLinearOpComposite {
 
