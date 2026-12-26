@@ -42,14 +42,23 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeCms;
 import org.jquantlib.instruments.Swap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.optimization.EndCriteria;
+import org.jquantlib.math.optimization.LevenbergMarquardt;
+import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.optimization.Simplex;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.swaption.CmsMarket;
+import org.jquantlib.termstructures.volatilities.swaption.CmsMarketCalibration;
+import org.jquantlib.termstructures.volatilities.swaption.CmsMarketCalibration.CalibrationType;
 import org.jquantlib.termstructures.volatilities.swaption.InterpolatedSwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SabrSwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
@@ -62,6 +71,9 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
@@ -198,6 +210,98 @@ public class CmsTest {
             }
             return quotes;
         }
+    }
+
+    private static Matrix filled(final int rows, final int columns, final double x) {
+        return new Matrix(rows, columns).fill(x);
+    }
+
+    @Test
+    public void testCmsMarketCalibration() {
+        final CommonVars vars = new CommonVars();
+        final SabrSwaptionVolatilityCube sabrCube = (SabrSwaptionVolatilityCube) vars.sabrVolCube1.currentLink();
+        final List<Period> swapLengths = Arrays.asList(new Period(1, TimeUnit.Years), new Period(5, TimeUnit.Years),
+                new Period(10, TimeUnit.Years), new Period(20, TimeUnit.Years));
+        final List<SwapIndex> swapIndexes =
+                List.of(new EuriborSwapIsdaFixA(sabrCube.swapTenors().get(0), vars.termStructure));
+        final List<List<Handle<Quote>>> bidAskSpreads = List.of(CommonVars.quotes(0.01, 0.011),
+                CommonVars.quotes(0.012, 0.013), CommonVars.quotes(0.014, 0.015), CommonVars.quotes(0.016, 0.017));
+        final CmsMarket cmsMarket = new CmsMarket(swapLengths, swapIndexes, vars.iborIndex, bidAskSpreads,
+                List.of(vars.analyticPricers.get(0)), vars.termStructure);
+        final Matrix weights = filled(4, 1, 1.0);
+        final EndCriteria endCriteria = new EndCriteria(20, 10, 1e-6, 1e-6, 1e-6);
+        final OptimizationMethod method = new LevenbergMarquardt(1e-8, 1e-8, 1e-8);
+
+        assertEquals(0.5, CmsMarketCalibration.betaTransformDirect(CmsMarketCalibration.betaTransformInverse(0.5)),
+                0.5e-14);
+        assertEquals(0.000001, CmsMarketCalibration.betaTransformDirect(20.0), 0.0);
+        assertEquals(0.000001, CmsMarketCalibration.betaTransformDirect(-20.0), 0.0);
+        assertEquals(0.01,
+                CmsMarketCalibration.reversionTransformDirect(CmsMarketCalibration.reversionTransformInverse(0.01)),
+                1e-16);
+
+        final Array guess = new Array(new double[] { 0.5, 0.01 });
+        for (final CalibrationType calibrationType : CalibrationType.values()) {
+            final CmsMarketCalibration calibration =
+                    new CmsMarketCalibration(vars.sabrVolCube1, cmsMarket, weights, calibrationType);
+            final Array result = calibration.compute(endCriteria, method, guess, false);
+            assertEquals(2, result.size());
+            assertTrue(calibrationType + ", beta " + result.get(0), result.get(0) > 0.0 && result.get(0) < 1.0);
+            assertTrue(calibrationType + ", mean reversion " + result.get(1), result.get(1) >= 0.0);
+            assertTrue(calibrationType + ", error " + calibration.error(), calibration.error() < 1.0);
+        }
+
+        final CmsMarketCalibration fixedCalibration =
+                new CmsMarketCalibration(vars.sabrVolCube1, cmsMarket, weights, CalibrationType.OnSpread);
+        final Array fixedResult = fixedCalibration.compute(endCriteria, method, guess, true);
+        assertEquals(2, fixedResult.size());
+        assertEquals(guess.get(1), fixedResult.get(1), 0.0);
+
+        final Matrix matrixGuess = filled(4, 1, 0.5);
+        final Matrix matrixResult = fixedCalibration.compute(endCriteria, method, matrixGuess, true, 0.01);
+        assertEquals(4, matrixResult.rows());
+        assertEquals(2, matrixResult.columns());
+        assertEquals(0.01, matrixResult.get(0, 1), 0.0);
+
+        final Matrix freeMatrixResult =
+                fixedCalibration.compute(endCriteria, new Simplex(0.1), matrixGuess, false, 0.01);
+        assertEquals(4, freeMatrixResult.rows());
+        assertEquals(2, freeMatrixResult.columns());
+
+        final Matrix parametricGuess = filled(3, 1, 0.5);
+        parametricGuess.set(2, 0, 0.1);
+        final Matrix parametricResult =
+                fixedCalibration.computeParametric(endCriteria, method, parametricGuess, true, 0.01);
+        assertEquals(3, parametricResult.rows());
+        assertEquals(2, parametricResult.columns());
+        assertEquals(0.01, parametricResult.get(0, 1), 0.0);
+
+        final Matrix freeParametricResult =
+                fixedCalibration.computeParametric(endCriteria, method, parametricGuess, false, 0.01);
+        assertEquals(3, freeParametricResult.rows());
+        assertEquals(2, freeParametricResult.columns());
+        assertTrue("mean reversion " + freeParametricResult.get(0, 1), freeParametricResult.get(0, 1) >= 0.0);
+
+        assertThrows(LibraryException.class, () -> new CmsMarketCalibration(vars.sabrVolCube1, cmsMarket,
+                filled(2, 1, 1.0), CalibrationType.OnSpread));
+        assertThrows(LibraryException.class, () -> new CmsMarketCalibration(vars.sabrVolCube1, cmsMarket,
+                filled(1, 2, 1.0), CalibrationType.OnSpread));
+        assertThrows(LibraryException.class,
+                () -> fixedCalibration.compute(endCriteria, method, new Array(1).fill(0.5), false));
+        assertThrows(LibraryException.class,
+                () -> fixedCalibration.compute(endCriteria, method, filled(5, 1, 0.5), true, 0.01));
+        assertThrows(LibraryException.class,
+                () -> fixedCalibration.computeParametric(endCriteria, method, filled(2, 1, 0.5), true, 0.01));
+    }
+
+    /** No exception from a cube that nobody asked for a volatility before. */
+    @Test
+    public void testSabrCubeRecalibrationInitializesLazily() {
+        final SabrSwaptionVolatilityCube sabrCube =
+                (SabrSwaptionVolatilityCube) new CommonVars().sabrVolCube1.currentLink();
+        final double[] beta = new double[sabrCube.optionTenors().size()];
+        Arrays.fill(beta, 0.5);
+        sabrCube.recalibration(beta, sabrCube.swapTenors().get(0));
     }
 
     /** The numerical and the analytic Hagan pricer agree on a coupon in 20 years when the volatility has no smile. */

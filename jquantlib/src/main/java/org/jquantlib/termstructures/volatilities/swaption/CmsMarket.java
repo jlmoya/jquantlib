@@ -42,7 +42,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.LazyObject;
 
 /**
- * Set of CMS bid/ask quotes — Java port of C++ QuantLib v1.42.1
+ * Set of CMS bid/ask quotes — Java port of C++ QuantLib v1.44.1
  * {@code ql/termstructures/volatility/swaption/cmsmarket.{hpp,cpp}} — class {@code CmsMarket}.
  *
  * <p>Holds a grid of CMS bid/ask spread quotes indexed by (swap-length, swap-index) and,
