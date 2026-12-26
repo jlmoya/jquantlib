@@ -23,7 +23,6 @@ import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.Utilities;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,11 +53,11 @@ public class PseudoRootFacade extends MarketModel {
      */
     public PseudoRootFacade(final CTSMMCapletCalibration calibrator) {
         final List< Matrix > roots = calibrator.swapPseudoRoots();
-        this.covariancePseudoRoots_ = new ArrayList<>(roots);
+        this.covariancePseudoRoots_ = roots.stream().map(Matrix::new).toList();
         this.numberOfFactors_ = roots.get(0).columns();
         this.numberOfRates_ = roots.get(0).rows();
         this.numberOfSteps_ = roots.size();
-        this.initialRates_ = calibrator.curveState().coterminalSwapRates();
+        this.initialRates_ = calibrator.curveState().coterminalSwapRates().clone();
         this.displacements_ = calibrator.displacements();
         this.evolution_ = new EvolutionDescription(calibrator.curveState().rateTimes());
     }
@@ -73,7 +72,7 @@ public class PseudoRootFacade extends MarketModel {
      */
     public PseudoRootFacade(final List< Matrix > covariancePseudoRoots, final double[] rateTimes,
             final double[] initialRates, final double[] displacements) {
-        this.covariancePseudoRoots_ = new ArrayList<>(covariancePseudoRoots);
+        this.covariancePseudoRoots_ = covariancePseudoRoots.stream().map(Matrix::new).toList();
         this.numberOfFactors_ = covariancePseudoRoots.get(0).columns();
         this.numberOfRates_ = covariancePseudoRoots.get(0).rows();
         this.numberOfSteps_ = covariancePseudoRoots.size();
