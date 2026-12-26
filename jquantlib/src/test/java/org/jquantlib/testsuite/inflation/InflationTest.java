@@ -66,6 +66,7 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
@@ -246,13 +247,6 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testZeroTermStructure() {
-        // Faithful port of C++ inflation.cpp:320-509.
-        // Step 1: seed UKRPI fixings Jan-2005..Jul-2007 (31 entries).
-        // Step 2: build PiecewiseZeroInflationCurve<Linear> with 14 ZCIIS helpers.
-        // Step 3: verify firstCashFlow fixingDate and NPV~0 repricing for each datum.
-        // Step 4: forecast capability: zeroRate * pow check.
-        // Step 5: seasonality re-bootstrap (NPVs still ~0).
-
         // Clear any UKRPI fixings left by other tests (IndexManager is a JVM
         // singleton; C++ re-creates fixtures per test but Java doesn't).
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
@@ -274,33 +268,27 @@ public class InflationTest {
         final List<InflationCommonVars.Datum> zcData = InflationCommonVars.ukZcSwapData();
         final Period observationLag = new Period(3, TimeUnit.Months);
         final DayCounter dc = new Thirty360(Thirty360.Convention.BondBasis);
+        final CPI.InterpolationType interpolation = CPI.InterpolationType.Flat;
 
         final List<ZeroCouponInflationSwapHelper> helpers = new ArrayList<>();
         for (final InflationCommonVars.Datum d : zcData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             helpers.add(new ZeroCouponInflationSwapHelper(quote, observationLag,
-                    d.date, calendar, bdc, dc, ii, CPI.InterpolationType.AsIndex));
+                    d.date, calendar, bdc, dc, ii, interpolation));
         }
 
-        // Inspect first helper's fixing date after bootstrap triggers it.
+        final ZeroInflationCashFlow firstCf =
+                (ZeroInflationCashFlow) helpers.get(0).swap().inflationLeg().get(0);
+        assertEquals("first cashflow fixingDate", new Date(13, Month.May, 2008), firstCf.fixingDate());
+
         final Date baseDate = ii.lastFixingDate();
         final var pZITS = new PiecewiseZeroInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, Frequency.Monthly, dc, helpers);
         hz.linkTo(pZITS);
 
-        // Force bootstrap by asking for a rate; then inspect first cashflow.
-        pZITS.zeroRate(evaluationDate.add(new Period(1, TimeUnit.Years)));
-
-        final ZeroCouponInflationSwapHelper firstHelper = helpers.get(0);
-        final ZeroInflationCashFlow firstCf =
-                (ZeroInflationCashFlow) firstHelper.swap().inflationLeg().get(0);
-        // C++: BOOST_CHECK_EQUAL(firstCashFlow->fixingDate(), Date(13, May, 2008))
-        // endDate = 13-Aug-2008, observationLag = 3M → fixingDate = 13-May-2008
-        assertEquals("first cashflow fixingDate",
-                new Date(13, Month.May, 2008), firstCf.fixingDate());
-
-        // Step 3: each ZCIIS should reprice to zero
+        // the quoted swaps are repriced correctly
         final double eps = 1.0e-7;
+        final double basisPoint = 1.0e-4;
         final DiscountingSwapEngine engine = new DiscountingSwapEngine(nominalHandle);
 
         for (final InflationCommonVars.Datum datum : zcData) {
@@ -311,13 +299,27 @@ public class InflationTest {
                     calendar, bdc, dc,
                     datum.rate / 100.0,
                     ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
+                    interpolation);
             nzcis.setPricingEngine(engine);
             assertTrue("ZCIIS NPV should be ~0 for datum " + datum.date,
                     Math.abs(nzcis.NPV()) < eps);
+
+            final ZeroCouponInflationSwap nzcisBumped = new ZeroCouponInflationSwap(
+                    ZeroCouponInflationSwap.Type.Payer,
+                    1000000.0,
+                    evaluationDate, datum.date,
+                    calendar, bdc, dc,
+                    datum.rate / 100.0 + basisPoint,
+                    ii, observationLag,
+                    interpolation);
+            nzcisBumped.setPricingEngine(engine);
+            assertEquals("fixedLegBPS for datum " + datum.date,
+                    nzcisBumped.legNPV(0) - nzcis.legNPV(0), nzcis.fixedLegBPS(), eps);
         }
 
-        // Step 5: add seasonality, curve re-bootstraps, NPVs still ~0
+        checkIndexForecast(pZITS, ii, eps);
+
+        // Add a seasonality correction. The curve should recalculate and still reprice the swaps.
         final Date nextBaseDate = InflationTermStructure.inflationPeriod(
                 pZITS.baseDate(), Frequency.Monthly).second();
         final Date seasonalityBaseDate = new Date(31, Month.January, nextBaseDate.year());
@@ -335,7 +337,7 @@ public class InflationTest {
                     calendar, bdc, dc,
                     datum.rate / 100.0,
                     ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
+                    interpolation);
             nzcis.setPricingEngine(engine);
             assertTrue("ZCIIS NPV should still be ~0 with seasonality for datum " + datum.date,
                     Math.abs(nzcis.NPV()) < eps);
@@ -345,6 +347,26 @@ public class InflationTest {
         hz.linkTo(null);
         // Clean up UKRPI fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
+
+    /** The index forecasts its fixings from the zero rates of the curve. */
+    private static void checkIndexForecast(final ZeroInflationTermStructure curve, final UKRPI ii, final double eps) {
+        final Date from = curve.referenceDate();
+        final Date to = curve.maxDate().sub(new Period(1, TimeUnit.Months)); // a bit of margin for adjustments
+        final Schedule testIndex = new MakeSchedule().from(from).to(to).withTenor(new Period(1, TimeUnit.Months))
+                .withCalendar(new UnitedKingdom()).withConvention(BusinessDayConvention.ModifiedFollowing).schedule();
+
+        final Date bd = curve.baseDate();
+        final double bf = ii.fixing(bd);
+        for (int i = 0; i < testIndex.size(); i++) {
+            final Date d = testIndex.date(i);
+            final double t = curve.dayCounter().yearFraction(bd,
+                    InflationTermStructure.inflationPeriod(d, ii.frequency()).first());
+            final double expected = t <= 0
+                    ? ii.fixing(d, false) // still historical
+                    : bf * Math.pow(1 + curve.zeroRate(d), t);
+            assertEquals("index forecast for " + d, expected, ii.fixing(d, true), eps);
+        }
     }
 
     // ===================================================================
@@ -534,6 +556,8 @@ public class InflationTest {
                     Math.abs(nzcis.NPV()) < eps);
         }
 
+        checkIndexForecast(pZITS, ii, eps);
+
         //=======================================================
         // add a seasonality correction; the curve should recalculate and
         // still reprice the swaps (inflation.cpp:716-757).
@@ -560,16 +584,6 @@ public class InflationTest {
                             + datum.date + " (NPV=" + nzcis.NPV() + ")",
                     Math.abs(nzcis.NPV()) < eps);
         }
-
-        // C++ inflation.cpp:688-714 also exercises the index-forecasting
-        // capability via pZITS->zeroRate(d, Period(0, Days)) with a per-month
-        // schedule from referenceDate to maxDate-1M. The Java
-        // ZeroInflationTermStructure does not expose a (Date, Period) zeroRate
-        // overload (jquantlib zeroRate is single-arg or (time, extrap)); the
-        // single-arg form is equivalent for zero lag but the maxDate / schedule
-        // probe would only re-test what is already validated by the NPV~0
-        // assertions on both sides of the seasonality block. Omitted here to
-        // keep the body-fill focused on the deprecated-overload coverage.
 
         // remove circular reference (mirrors C++ hz.reset()).
         hz.linkTo(null);
