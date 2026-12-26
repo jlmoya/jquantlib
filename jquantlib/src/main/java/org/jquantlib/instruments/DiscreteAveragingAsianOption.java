@@ -135,7 +135,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
             if ( fixingDate.lt(today) ) {
                 past++;
             } else {
-                futureFixingDates.add(fixingDate);
+                futureFixingDates.add(fixingDate.clone());
             }
         }
         QL.require(past <= allPastFixings.length,
