@@ -21,7 +21,6 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Rounding;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
@@ -29,7 +28,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
@@ -47,17 +45,16 @@ import org.jquantlib.time.Period;
  * This term structure remains linked to the original structure, i.e., any changes in the latter are reflected in this
  * structure as well.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code ql/termstructures/yield/ultimateforwardtermstructure.hpp}.
+ * Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/yield/ultimateforwardtermstructure.hpp:79-174}.
  *
  * @category yieldtermstructures
  */
-public class UltimateForwardTermStructure extends ZeroYieldStructure {
+public class UltimateForwardTermStructure extends RelativeDerivedZeroYieldStructure {
 
     //
     // private fields
     //
 
-    private final Handle< YieldTermStructure > originalCurve;
     private final Handle< Quote > llfr;
     private final Handle< Quote > ufr;
     private final Period fsp;
@@ -71,7 +68,7 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
     //
 
     /**
-     * Full-arity constructor mirroring C++ v1.42.1.
+     * Full-arity constructor.
      *
      * @param h                     underlying liquid yield curve.
      * @param lastLiquidForwardRate LLFR quote at the cut-off point.
@@ -86,11 +83,10 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
             final Handle< Quote > lastLiquidForwardRate, final Handle< Quote > ultimateForwardRate,
             final Period firstSmoothingPoint, final double alpha, final Integer roundingDigits,
             final Compounding compounding, final Frequency frequency) {
-        super();
+        super(h);
         QL.require(firstSmoothingPoint != null && firstSmoothingPoint.length() > 0,
                 "first smoothing point must be a period with positive length");
 
-        this.originalCurve = h;
         this.llfr = lastLiquidForwardRate;
         this.ufr = ultimateForwardRate;
         this.fsp = firstSmoothingPoint;
@@ -99,20 +95,8 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
         this.compounding = compounding;
         this.frequency = frequency;
 
-        if ( this.originalCurve != null && !this.originalCurve.empty() ) {
-            if ( this.originalCurve.currentLink().allowsExtrapolation() ) {
-                enableExtrapolation();
-            }
-        }
-        if ( this.originalCurve != null ) {
-            this.originalCurve.addObserver(this);
-        }
-        if ( this.llfr != null ) {
-            this.llfr.addObserver(this);
-        }
-        if ( this.ufr != null ) {
-            this.ufr.addObserver(this);
-        }
+        this.llfr.addObserver(this);
+        this.ufr.addObserver(this);
     }
 
     /** C++ default-argument overload — no rounding, Compounded/Annual rounding-config. */
@@ -131,53 +115,9 @@ public class UltimateForwardTermStructure extends ZeroYieldStructure {
                 Compounding.Compounded, Frequency.Annual);
     }
 
-    //
-    // YieldTermStructure interface overrides — delegate to base curve
-    //
-
-    @Override
-    public DayCounter dayCounter() {
-        return originalCurve.currentLink().dayCounter();
-    }
-
-    @Override
-    public Calendar calendar() {
-        return originalCurve.currentLink().calendar();
-    }
-
-    @Override
-    public int settlementDays() {
-        return originalCurve.currentLink().settlementDays();
-    }
-
-    @Override
-    public Date referenceDate() {
-        return originalCurve.currentLink().referenceDate();
-    }
-
     @Override
     public Date maxDate() {
         return Date.maxDate();
-    }
-
-    //
-    // Observer interface
-    //
-
-    @Override
-    public void update() {
-        if ( originalCurve != null && !originalCurve.empty() ) {
-            super.update();
-            if ( originalCurve.currentLink().allowsExtrapolation() ) {
-                enableExtrapolation();
-            } else {
-                disableExtrapolation();
-            }
-        } else {
-            // Original curve not set yet — mirror the C++ TermStructure::update()
-            // shortcut: just notify observers without touching referenceDate().
-            super.update();
-        }
     }
 
     //

@@ -38,7 +38,6 @@
 package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
@@ -47,14 +46,13 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
 /**
  * Yield curve with an added vector of spreads on the zero-yield rate, interpolated across pillar dates.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/termstructures/yield/piecewisezerospreadedtermstructure.hpp}.
+ * Java port of QuantLib v1.44.1 {@code ql/termstructures/yield/piecewisezerospreadedtermstructure.hpp:49-183}.
  * <p>
  * The zero-yield spread at any given date is interpolated between the input data via the supplied {@link Interpolator}
  * factory. Behaviour outside the pillar range is flat (left-most or right-most spread).
@@ -65,13 +63,12 @@ import org.jquantlib.time.Frequency;
  * @author JQuantLib migration contributors (Phase 5e.5b-CFC-d-55)
  * @see ZeroSpreadedTermStructure single-spread cousin
  */
-public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStructure {
+public class InterpolatedPiecewiseZeroSpreadedTermStructure extends RelativeDerivedZeroYieldStructure {
 
     //
     // private final fields
     //
 
-    private final Handle< YieldTermStructure > originalCurve;
     private final Handle< Quote >[] spreads;
     private final Date[] dates;
     private final double[] times;
@@ -91,18 +88,17 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStr
     //
 
     /**
-     * Full constructor mirroring C++ v1.42.1 (with compounding, frequency and interpolator-factory parameters).
+     * Full constructor (with compounding, frequency and interpolator-factory parameters).
      */
     @SuppressWarnings( "unchecked" )
     public InterpolatedPiecewiseZeroSpreadedTermStructure(final Handle< YieldTermStructure > h,
             final Handle< Quote >[] spreads, final Date[] dates, final Compounding comp, final Frequency freq,
             final Interpolator factory) {
-        super();
+        super(h);
         QL.require(spreads != null && spreads.length > 0, "no spreads given");
         QL.require(spreads.length == dates.length, "spread and date vector have different sizes");
         QL.require(factory != null, "null interpolation factory");
 
-        this.originalCurve = h;
         this.spreads = (Handle< Quote >[]) new Handle< ? >[spreads.length];
         System.arraycopy(spreads, 0, this.spreads, 0, spreads.length);
         this.dates = new Date[dates.length];
@@ -113,7 +109,6 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStr
         this.freq = freq;
         this.factory = factory;
 
-        this.originalCurve.addObserver(this);
         for ( int i = 0; i < this.spreads.length; ++i ) {
             this.spreads[i].addObserver(this);
         }
@@ -134,26 +129,6 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStr
     //
     // overrides ZeroYieldStructure / AbstractYieldTermStructure
     //
-
-    @Override
-    public DayCounter dayCounter() {
-        return originalCurve.currentLink().dayCounter();
-    }
-
-    @Override
-    public Calendar calendar() {
-        return originalCurve.currentLink().calendar();
-    }
-
-    @Override
-    public int settlementDays() {
-        return originalCurve.currentLink().settlementDays();
-    }
-
-    @Override
-    public Date referenceDate() {
-        return originalCurve.currentLink().referenceDate();
-    }
 
     @Override
     public Date maxDate() {
@@ -179,16 +154,8 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends ZeroYieldStr
     public void update() {
         if ( !originalCurve.empty() ) {
             updateInterpolation();
-            // Mirror C++: ZeroYieldStructure::update() — Java's
-            // ZeroYieldStructure has no override, so we forward to the
-            // AbstractTermStructure base behaviour via super.update().
-            super.update();
-        } else {
-            // Original curve not yet linked: skip referenceDate() lookup
-            // (which would NPE) and just notify observers via the base
-            // AbstractTermStructure.update().
-            super.update();
         }
+        super.update();
     }
 
     //

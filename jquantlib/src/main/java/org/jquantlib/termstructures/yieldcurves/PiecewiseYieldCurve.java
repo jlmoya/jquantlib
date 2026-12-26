@@ -276,6 +276,9 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.spreadBaseCurve = spreadBaseCurve;
         this.baseCurve = constructBaseClass(classT, classI, spreadBaseCurve, null, null, null, null,
                 this.interpolator);
+        // In C++ this is one object, and its update() is that of the bootstrapped curve.
+        spreadBaseCurve.deleteObserver(this.baseCurve);
+        spreadBaseCurve.addObserver(this);
         this.moving = false;
         this.instruments = instruments;
 
@@ -584,7 +587,9 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
 
     @Override
     public void update() {
-        baseCurve.update();
+        if ( moving ) {
+            baseCurve.update();
+        }
         super.update();
     }
 

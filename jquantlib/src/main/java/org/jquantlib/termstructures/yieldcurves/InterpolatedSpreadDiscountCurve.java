@@ -29,10 +29,8 @@ import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.Pair;
 
@@ -43,8 +41,8 @@ import java.util.List;
  * Yield curve based on interpolation of discount factors applied as a multiplicative spread to a base
  * {@link YieldTermStructure}.
  * <p>
- * Java port of QuantLib v1.42.1 {@code InterpolatedSpreadDiscountCurve}
- * (see {@code ql/termstructures/yield/spreaddiscountcurve.hpp}).
+ * Java port of QuantLib v1.44.1 {@code InterpolatedSpreadDiscountCurve}
+ * (see {@code ql/termstructures/yield/spreaddiscountcurve.hpp:26-192}).
  * <p>
  * The discount-factor spread at any given date is interpolated between the input data. The composed discount factor
  * is {@code baseCurve.discount(t) * spread(t)} where {@code spread(t)} is the interpolated curve.
@@ -57,7 +55,7 @@ import java.util.List;
  * @param <I> interpolator factory type
  * @author JQuantLib migration contributors (Phase 1.4 closure)
  */
-public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends AbstractYieldTermStructure
+public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends RelativeDerivedYieldTermStructure
         implements Traits.Curve {
 
     //
@@ -66,7 +64,6 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
 
     private final Class< I > classI;
     private final Interpolator interpolator;
-    private final Handle< YieldTermStructure > baseCurve;
 
     //
     // private fields (refreshed on bootstrap setData / setDates / setTimes)
@@ -95,10 +92,9 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
      */
     public InterpolatedSpreadDiscountCurve(final Class< I > classI, final Handle< YieldTermStructure > baseCurve,
             final Date[] dates, final double[] dfs, final Interpolator interpolator) {
-        super();
+        super(baseCurve);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(baseCurve != null, "base curve handle must not be null");
         QL.require(dates.length >= interpolator.requiredPoints(), "not enough input dates given");
         QL.require(dfs.length == dates.length, "dates/data count mismatch");
         QL.require(dfs[0] == 1.0,
@@ -108,15 +104,13 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
         }
 
         this.classI = classI;
-        this.baseCurve = baseCurve;
         this.interpolator = interpolator;
 
         this.dates = dates.clone();
         this.data = dfs.clone();
         this.times = new double[dates.length];
 
-        baseCurve.addObserver(this);
-        if ( !baseCurve.empty() ) {
+        if ( !originalCurve.empty() ) {
             updateInterpolation();
         }
     }
@@ -132,48 +126,21 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
      */
     protected InterpolatedSpreadDiscountCurve(final Class< I > classI, final Handle< YieldTermStructure > baseCurve,
             final Interpolator interpolator) {
-        super();
+        super(baseCurve);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
-        QL.require(baseCurve != null, "base curve handle must not be null");
 
         this.classI = classI;
-        this.baseCurve = baseCurve;
         this.interpolator = interpolator;
-
-        baseCurve.addObserver(this);
     }
 
     //
-    // implements YieldTermStructure (delegated to baseCurve)
+    // overrides RelativeDerivedYieldTermStructure
     //
-
-    @Override
-    public DayCounter dayCounter() {
-        return baseCurve.currentLink().dayCounter();
-    }
-
-    @Override
-    public Calendar calendar() {
-        return baseCurve.currentLink().calendar();
-    }
-
-    @Override
-    public int settlementDays() {
-        return baseCurve.currentLink().settlementDays();
-    }
-
-    @Override
-    public Date referenceDate() {
-        return baseCurve.currentLink().referenceDate();
-    }
 
     @Override
     public Date maxDate() {
-        // C++ v1.43 spreaddiscountcurve.hpp:142-145:
-        //   Date maxDate = this->maxDate_ != Date() ? this->maxDate_ : dates_.back();
-        //   return std::min(baseCurve_->maxDate(), maxDate);
-        final Date baseMax = baseCurve.currentLink().maxDate();
+        final Date baseMax = originalCurve.currentLink().maxDate();
         final Date localMax;
         if ( maxDate != null && !maxDate.isNull() ) {
             localMax = maxDate;
@@ -195,7 +162,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
     //
 
     public Handle< YieldTermStructure > baseCurve() {
-        return baseCurve;
+        return originalCurve;
     }
 
     //
@@ -285,12 +252,12 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
     }
 
     //
-    // overrides AbstractYieldTermStructure
+    // implements the discount factors
     //
 
     @Override
     protected double discountImpl(final double t) {
-        return baseCurve.currentLink().discount(t) * calcSpread(t);
+        return originalCurve.currentLink().discount(t) * calcSpread(t);
     }
 
     /**
@@ -316,12 +283,8 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends A
 
     @Override
     public void update() {
-        // C++ v1.42.1 InterpolatedSpreadDiscountCurve::update — only rebuild interpolation when
-        // the base curve is set, otherwise propagate the base-class TermStructure update.
-        if ( !baseCurve.empty() ) {
-            if ( dates != null && dates.length > 0 ) {
-                updateInterpolation();
-            }
+        if ( !originalCurve.empty() && dates != null && dates.length > 0 ) {
+            updateInterpolation();
         }
         super.update();
     }

@@ -40,13 +40,10 @@
 
 package org.jquantlib.termstructures.yieldcurves;
 
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.time.Calendar;
-import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 
 /**
@@ -55,15 +52,16 @@ import org.jquantlib.time.Frequency;
  * @author Ueli Hofstetter
  * @note This term structure will remain linked to the original structure, i.e., any changes in the latter will be
  * reflected in this structure as well.
+ * <p>
+ * Mirrors C++ QuantLib v1.44.1 {@code ql/termstructures/yield/forwardspreadedtermstructure.hpp:48-70}.
  * @category yieldtermstructures
  */
-public class ForwardSpreadedTermStructure extends ForwardRateStructure {
+public class ForwardSpreadedTermStructure extends RelativeDerivedZeroYieldStructure {
 
     //
     // private fields
     //
 
-    private final Handle< YieldTermStructure > originalCurve;
     private final Handle< Quote > spread;
 
     //
@@ -71,60 +69,17 @@ public class ForwardSpreadedTermStructure extends ForwardRateStructure {
     //
 
     public ForwardSpreadedTermStructure(final Handle< YieldTermStructure > h, final Handle< Quote > spread) {
-
-        this.originalCurve = h;
+        super(h);
         this.spread = spread;
-
-        this.originalCurve.addObserver(this);
         this.spread.addObserver(this);
     }
 
     //
-    // overrides TermStructure
+    // overrides ZeroYieldStructure
     //
 
     @Override
-    public DayCounter dayCounter() {
-        return originalCurve.currentLink().dayCounter();
-    }
-
-    @Override
-    public Calendar calendar() {
-        return originalCurve.currentLink().calendar();
-    }
-
-    @Override
-    public int settlementDays() {
-        return originalCurve.currentLink().settlementDays();
-    }
-
-    @Override
-    public Date referenceDate() {
-        return originalCurve.currentLink().referenceDate();
-    }
-
-    @Override
-    public Date maxDate() {
-        return originalCurve.currentLink().maxDate();
-    }
-
-    @Override
-    public double maxTime() {
-        return originalCurve.currentLink().maxTime();
-    }
-
-    //
-    // overrides ForwardRateStructure
-    //
-
-    @Override
-    protected double forwardImpl(final double t) {
-        return originalCurve.currentLink().forwardRate(t, t, Compounding.Continuous, Frequency.NoFrequency, true).rate()
-                + spread.currentLink().value();
-    }
-
-    @Override
-    public double zeroYieldImpl(final double t) {
+    protected double zeroYieldImpl(final double t) {
         return originalCurve.currentLink().zeroRate(t, Compounding.Continuous, Frequency.NoFrequency, true).rate()
                 + spread.currentLink().value();
     }
