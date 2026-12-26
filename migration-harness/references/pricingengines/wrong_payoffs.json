@@ -107,6 +107,9 @@
     },
     {
       "expected": {
+        "asset/American": 100.0,
+        "asset/Bermudan": "non-American exercise given",
+        "asset/European": "non-American exercise given",
         "cash/American": 10.0,
         "cash/Bermudan": "non-American exercise given",
         "cash/European": "non-American exercise given",
@@ -116,10 +119,10 @@
         "null/American": "non-striked payoff given",
         "null/Bermudan": "non-American exercise given",
         "null/European": "non-American exercise given",
-        "percentage/American": 2.62555550123e-312,
+        "percentage/American": "undefined K_ in AmericanPayoffAtHit",
         "percentage/Bermudan": "non-American exercise given",
         "percentage/European": "non-American exercise given",
-        "plain/American": 2.62555550123e-312,
+        "plain/American": "undefined K_ in AmericanPayoffAtHit",
         "plain/Bermudan": "non-American exercise given",
         "plain/European": "non-American exercise given"
       },
@@ -128,6 +131,9 @@
     },
     {
       "expected": {
+        "asset/American": 100.0,
+        "asset/Bermudan": "non-American exercise given",
+        "asset/European": "non-American exercise given",
         "cash/American": 10.0,
         "cash/Bermudan": "non-American exercise given",
         "cash/European": "non-American exercise given",
@@ -137,10 +143,10 @@
         "null/American": "non-striked payoff given",
         "null/Bermudan": "non-American exercise given",
         "null/European": "non-American exercise given",
-        "percentage/American": 2.62555574407e-312,
+        "percentage/American": "undefined K_ in AmericanPayoffAtHit",
         "percentage/Bermudan": "non-American exercise given",
         "percentage/European": "non-American exercise given",
-        "plain/American": 2.62555574407e-312,
+        "plain/American": "undefined K_ in AmericanPayoffAtHit",
         "plain/Bermudan": "non-American exercise given",
         "plain/European": "non-American exercise given"
       },
@@ -2672,7 +2678,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T08:51:31Z",
+  "generated_at": "2026-12-26T19:22:33Z",
   "generated_by": "wrong_payoffs_probe",
   "test_group": "pricingengines/wrong_payoffs"
 }

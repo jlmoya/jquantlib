@@ -7,6 +7,7 @@
 package org.jquantlib.testsuite.pricingengines;
 
 import static org.jquantlib.math.Constants.NULL_REAL;
+import static org.junit.Assert.assertEquals;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -82,6 +83,7 @@ import org.jquantlib.instruments.NullPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PercentageStrikePayoff;
+import org.jquantlib.instruments.AssetOrNothingPayoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.SimpleChooserOption;
 import org.jquantlib.instruments.SpreadBasketPayoff;
@@ -247,7 +249,8 @@ public class WrongPayoffsTest {
     private final FloatingTypePayoff floating = new FloatingTypePayoff(Option.Type.Call);
     private final EuropeanExercise european = new EuropeanExercise(EXPIRY);
     private final Map<String, Payoff> payoffs = Map.of("plain", call, "cash", cash, "percentage",
-            new PercentageStrikePayoff(Option.Type.Call, 1.1), "null", new NullPayoff(), "floating", floating);
+            new PercentageStrikePayoff(Option.Type.Call, 1.1), "null", new NullPayoff(), "floating", floating,
+            "asset", new AssetOrNothingPayoff(Option.Type.Call, 100.0));
     private final Map<String, Payoff> basketPayoffs = Map.of("plain", call, "null", new NullPayoff(), "min",
             new MinBasketPayoff(call), "max", new MaxBasketPayoff(call), "average", new AverageBasketPayoff(call, 2),
             "spread", new SpreadBasketPayoff(new PlainVanillaPayoff(Option.Type.Call, 5.0)), "min of cash",
@@ -589,6 +592,10 @@ public class WrongPayoffsTest {
     private void test(final String name, final Instrument instrument, final Supplier<PricingEngine> create,
             final Map<String, Payoff> kinds) {
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        final boolean digital = name.equals("AnalyticDigitalAmericanEngine") || name.equals("AnalyticDigitalAmericanKOEngine");
+        if (digital) {
+            assertEquals(18, cpp.length());
+        }
         for (final String key : cpp.keySet()) {
             final String[] payoffAndExercise = key.split("/");
             final DoubleSupplier price = () -> {
@@ -602,7 +609,11 @@ public class WrongPayoffsTest {
                 return ((Instrument.ResultsImpl) engine.getResults()).value;
             };
             final Object expected = cpp.get(key);
-            if (expected instanceof String) {
+            if (digital && (key.equals("plain/American") || key.equals("percentage/American"))) {
+                // C++ leaves K_ uninitialized for these two payoffs. Java initializes the field to zero.
+                assertEquals("undefined K_ in AmericanPayoffAtHit", expected);
+                assertEquals(name + ", " + key, 0.0, price.getAsDouble(), 0.0);
+            } else if (expected instanceof String) {
                 check.error(name + ", " + key, expected, price::getAsDouble);
             } else {
                 check.value(name + ", " + key, expected, limit(name), price);
