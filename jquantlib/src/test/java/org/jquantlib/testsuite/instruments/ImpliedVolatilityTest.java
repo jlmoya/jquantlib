@@ -42,6 +42,7 @@ import org.jquantlib.experimental.exoticoptions.SoftBarrierOption;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
@@ -138,6 +139,31 @@ public class ImpliedVolatilityTest {
             }
         }
         assertEquals(String.join("\n", failures), 0, failures.size());
+    }
+
+    @Test
+    public void discreteDividendOptionUsesVanillaEngines() {
+        for ( final String style : List.of("bermudan", "american", "european") ) {
+            final Exercise exercise = switch ( style ) {
+                case "bermudan" -> new BermudanExercise(new Date[] {in(4), MATURITY});
+                case "american" -> new AmericanExercise(TODAY, MATURITY);
+                default -> new EuropeanExercise(MATURITY);
+            };
+            for ( final String side : List.of("call", "put") ) {
+                for ( final String variant : List.of("", "accuracy", "limits", "none") ) {
+                    final String key = "vanilla_dividends/" + side + "/" + style
+                            + (variant.isEmpty() ? "" : "/" + variant);
+                    final ReferenceReader.Case entry = reference.getCase(key);
+                    final double expected = ((JSONObject) entry.expectedRaw()).getDouble("volatility");
+                    final boolean empty = variant.equals("none");
+                    final DividendVanillaOption option = new DividendVanillaOption(side.equals("call") ? CALL : PUT,
+                            exercise, empty ? List.of() : List.of(in(2), in(7)), empty ? List.of() : List.of(1.5, 2.0));
+                    final double target = entry.inputs().getDouble("target");
+                    assertEquals(key, expected, of(option, empty ? "" : variant, target), 1.0e-12 * expected);
+                    assertEquals(key, expected, withDividends(option, variant, target), 1.0e-12 * expected);
+                }
+            }
+        }
     }
 
     /** @param name kind / payoff or barrier / exercise [ / variant of the call ] */
