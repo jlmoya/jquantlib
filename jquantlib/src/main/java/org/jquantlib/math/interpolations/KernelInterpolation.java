@@ -54,7 +54,6 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * <p>A failure is reported if {@code ||M*alpha - y||_inf >= epsilon}
  * (default {@code 1e-7}).
  *
- * @author Phase 5e.5b-CFC-d-59 port
  */
 public class KernelInterpolation extends AbstractInterpolation {
 

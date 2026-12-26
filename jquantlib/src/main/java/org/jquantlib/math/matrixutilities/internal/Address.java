@@ -143,19 +143,6 @@ public interface Address {
          * </pre>
          */
         FORTRAN,
-
-        //        /**
-        //         * Tells if rows and columns must be transposed.
-        //         * <p>
-        //         * This feature is particularly important in 2 situations:
-        //         * <li>Implement Matrix transposition in constant time by simply changing the address mapping as opposed
-        //         * to performing an actual transposition of all elements, possibly employing very expensive copy of elements;</li>
-        //         * <li>Increase performance when a Matrix is mostly used as a set of column arrays. As columns are mapped
-        //         * internally as rows, the processor will show better performance due to memory caching of adjacent elements</li>
-        //         * <p>
-        //         * <b>NOT IMPLEMENTED YET</b>
-        //         */
-        //        TRANSPOSE
     }
 
     //

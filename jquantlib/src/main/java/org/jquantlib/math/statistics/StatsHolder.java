@@ -30,7 +30,6 @@ package org.jquantlib.math.statistics;
  * {@code standardDeviation()}, matching the C++ struct exactly. Used to wrap
  * precomputed statistics for the GaussianStatistics template machinery.
  *
- * <p>Phase 2 L1-D port.
  */
 public class StatsHolder {
 

@@ -40,7 +40,6 @@ import org.jquantlib.math.Ops;
  * <p>Java erases the template; pass any {@link GaussianQuadrature} to this
  * generic class to produce the equivalent integrator.
  *
- * <p>Phase 2 L1-D port.
  *
  * @param <Q> the concrete {@link GaussianQuadrature} subtype
  */

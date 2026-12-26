@@ -24,7 +24,7 @@ package org.jquantlib.math.integrals;
  * </pre>
  * with weight function {@code w(x) = 1}.
  *
- * <p>Phase 4a.5 A.5.1 port of {@code QuantLib::GaussLegendreIntegration}
+ * <p>Port of {@code QuantLib::GaussLegendreIntegration}
  * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
@@ -38,8 +38,7 @@ package org.jquantlib.math.integrals;
  * <p>The summation order — highest abscissa first — is preserved by
  * inheriting {@link GaussianQuadrature#op(org.jquantlib.math.Ops.DoubleOp)}.
  *
- * <p>Required by Phase 4a A.5.2 ({@code AnalyticHestonEngine} integration
- * scheme {@code gaussLegendre}) and other downstream consumers.
+ * <p>Used by the {@code gaussLegendre} integration scheme of {@code AnalyticHestonEngine}.
  */
 public final class GaussLegendreIntegration extends GaussianQuadrature {
 

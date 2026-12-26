@@ -21,7 +21,7 @@
 
 /*! \file gmres.hpp
     \brief Generalized minimal residual method
-    Ported from QuantLib v1.42.1 — Phase 2l Track A.
+    Ported from QuantLib v1.42.1.
 
     References:
     Saad, Yousef. 1996, Iterative methods for sparse linear systems,

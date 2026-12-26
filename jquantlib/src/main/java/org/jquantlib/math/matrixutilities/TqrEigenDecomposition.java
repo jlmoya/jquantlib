@@ -47,11 +47,6 @@ import java.util.Comparator;
  * {@code ql/math/matrixutilities/tqreigendecomposition.{hpp,cpp}} (pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
- * <p>Lifted from its former home as a private inner class inside
- * {@link org.jquantlib.math.integrals.GaussianQuadrature} (Phase 2j.5 Track C.1) to this public class (Phase 2k Track
- * C.1) so that it can be reused by arbitrary consumers (Gaussian1D engines, basket generators, custom smile models, …)
- * without depending on the integrals package.
- *
  * <p>References:
  * <ul>
  *   <li>Wilkinson & Reinsch, "Linear Algebra", Handbook for Automatic

@@ -55,7 +55,6 @@ import java.util.Arrays;
  * <p>Ported from QuantLib v1.42.1 source-of-truth boost {@code compressed_matrix}
  * usage in {@code ql/math/matrixutilities/sparsematrix.hpp}.
  *
- * <p>Phase 5b.5 — JQuantLib migration.
  */
 public class SparseMatrix {
 

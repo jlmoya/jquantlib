@@ -52,7 +52,6 @@ import org.jquantlib.math.matrixutilities.Array;
  * Hagan/West method. Other settings smooth the resulting curve and (with
  * {@code forcePositive}) avoid negative interpolated values.
  *
- * @author Phase 1 closure (A7-B-562)
  */
 public class ConvexMonotoneInterpolation extends AbstractInterpolation {
 

@@ -50,7 +50,6 @@ import org.jquantlib.math.matrixutilities.Array;
  * <p>For a uniform grid this degenerates to the standard composite Simpson's
  * 1/3 rule: per pair the weight pattern reduces to {@code h/3 * (f0 + 4 f1 + f2)}.
  *
- * @author Phase 5h.5-RND-b port
  */
 public class DiscreteSimpsonIntegral {
 

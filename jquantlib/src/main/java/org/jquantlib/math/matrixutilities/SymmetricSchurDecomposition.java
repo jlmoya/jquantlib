@@ -170,7 +170,7 @@ public class SymmetricSchurDecomposition {
             throw new LibraryException("Too many iterations (" + maxIterations + ") reached");
         }
 
-        // Phase 5e.5b-CFC-d-27 align: C++ symmetricschurdecomposition.cpp:115-138
+        // C++ symmetricschurdecomposition.cpp:115-138
         // performs an (eigenvalue, eigenvector) sort in descending eigenvalue order,
         // then normalizes each eigenvector's sign so the first row entry is non-negative.
         // Without this step, Java's PseudoSqrt(Spectral) returns columns in a different

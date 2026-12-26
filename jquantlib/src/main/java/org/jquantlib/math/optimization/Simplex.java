@@ -108,11 +108,8 @@ public class Simplex extends OptimizationMethod {
      * the reflection/expansion/contraction logic. Java emulates this with a single-element {@code double[]} since
      * primitives are pass-by-value.
      *
-     * <p>Aligned with v1.42.1 in Phase 2d WI-3 — prior Java port took
-     * {@code double factor} by value, silently losing the {@code *= 0.5} (constraint-shrink loop) and {@code *= 2.0}
-     * (post-shrink restore) mutations. The lost mutations broke the caller's {@code factor == -1.0} /
-     * {@code |factor| > EPS} checks, allowing the simplex to drift into NaN territory on cost functions with narrow
-     * valid domains (e.g., SABR's {@code alpha > 0} validation).
+     * <p>As in v1.42.1, the caller observes changes to the extrapolation factor. The constraint loop
+     * halves the factor until the trial point is feasible, then restores one doubling.
      */
     public double extrapolate(final Problem P, final int iHighest, final double[] factor) {
 

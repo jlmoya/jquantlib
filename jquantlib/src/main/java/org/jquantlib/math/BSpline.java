@@ -50,7 +50,6 @@ import org.jquantlib.QL;
  *              + N_{i+1,p-1}(x) * (x_{i+p} - x) / (x_{i+p} - x_{i+1})
  * </pre>
  *
- * <p>Phase 5e.5b-CFC-d-91.
  */
 public final class BSpline {
 

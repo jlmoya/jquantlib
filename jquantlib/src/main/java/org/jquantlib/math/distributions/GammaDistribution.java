@@ -104,7 +104,7 @@ public class GammaDistribution implements Ops.DoubleOp {
             // we must return 1 - h * exp(...) to get P(a,x). C++ v1.42.1
             // gammadistribution.cpp line 56 is correct; previous JQuantLib
             // code dropped the leading 1.0 -, returning Q(a,x) instead of
-            // P(a,x) and breaking monotonicity at x = a + 1. Phase 5h.5-RND
+            // P(a,x) and breaking monotonicity at x = a + 1.
             // align: needed by SquareRootProcessRNDCalculator.stationary_*.
             double b = x + 1.0 - a;
             double c = Constants.QL_MAX_REAL;

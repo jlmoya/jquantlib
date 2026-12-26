@@ -22,8 +22,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Complex-valued {@code expm1} and {@code log1p} — accuracy-preserving companions to the scalar
  * {@link Math#expm1(double)} / {@link Math#log1p(double)} for arguments close to zero.
  *
- * <p>Line-by-line port of QuantLib v1.42.1 {@code ql/math/expm1.{hpp,cpp}}
- * (Phase 5e.5b-CFC-d-43).
+ * <p>Line-by-line port of QuantLib v1.42.1 {@code ql/math/expm1.{hpp,cpp}}.
  *
  * <p>For small {@code |z|} (heuristic: {@code |z| < 1} for {@code expm1};
  * {@code |Re(z)| < 0.5 && |Im(z)| < 0.5} for {@code log1p}) the routines use catastrophic-cancellation-free

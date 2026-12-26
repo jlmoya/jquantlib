@@ -32,7 +32,6 @@ import org.jquantlib.math.Complex;
  * provided as a documented, named adapter for callers porting C++ code that
  * references the {@code detail::OdeFctWrapper} symbol directly.
  *
- * <p>Phase 2 L1-D port.
  */
 public final class OdeFctWrapper {
 

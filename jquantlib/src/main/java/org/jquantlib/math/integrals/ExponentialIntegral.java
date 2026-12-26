@@ -52,7 +52,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * {@link #Ci} match the C++ reference to within {@code 1e-15} relative across
  * the {@code [0, 50]} regime exercised by AnalyticHestonEngine AsymptoticChF.
  *
- * @author Phase 5e.5b-CFC-d-136 port
  */
 public final class ExponentialIntegral {
 
