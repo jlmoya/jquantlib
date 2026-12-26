@@ -15,6 +15,7 @@
 #include <ql/pricingengines/swap/discretizedswap.hpp>
 #include <ql/pricingengines/swaption/g2swaptionengine.hpp>
 #include <ql/pricingengines/swaption/gaussian1djamshidianswaptionengine.hpp>
+#include <ql/pricingengines/swaption/gaussian1dswaptionengine.hpp>
 #include <ql/pricingengines/swaption/jamshidianswaptionengine.hpp>
 #include <ql/pricingengines/swaption/treeswaptionengine.hpp>
 #include <ql/settings.hpp>
@@ -73,6 +74,7 @@ int main() {
         const auto tree = ext::make_shared<TreeSwaptionEngine>(hullWhite, 40);
         const auto jamshidian = ext::make_shared<JamshidianSwaptionEngine>(hullWhite);
         const auto gaussian = ext::make_shared<Gaussian1dJamshidianSwaptionEngine>(gsr);
+        const auto integral = ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 32, 5.0);
         add(side + "tree european", [&] { return price(0.002, constant, european, tree); });
         add(side + "tree bermudan", [&] { return price(0.002, constant, bermudan, tree); });
         add(side + "tree with the same nominals", [&] { return price(0.0, sameForAll, bermudan, tree); });
@@ -83,6 +85,10 @@ int main() {
         add(side + "gaussian jamshidian", [&] { return price(0.0, constant, european, gaussian); });
         add(side + "gaussian jamshidian with spread", [&] { return price(0.002, constant, european, gaussian); });
         add(side + "gaussian jamshidian amortizing", [&] { return price(0.0, amortizing, european, gaussian); });
+        add(side + "gaussian integral", [&] { return price(0.002, constant, bermudan, integral); });
+        add(side + "gaussian integral with the same nominals",
+            [&] { return price(0.0, sameForAll, bermudan, integral); });
+        add(side + "gaussian integral amortizing", [&] { return price(0.0, amortizing, bermudan, integral); });
         add(side + "g2", [&] {
             return price(0.002, constant, european,
                          ext::make_shared<G2SwaptionEngine>(
@@ -94,6 +100,15 @@ int main() {
                              ext::make_shared<G2>(curve, 0.05, 0.008, 0.1, 0.006, -0.5), 6.0, 64));
         });
     }
+    const auto g2 = [&](const ext::shared_ptr<G2>& model, Real range, Size intervals) {
+        Swaption swaption(swap(Swap::Payer, 0.0, constant), european);
+        swaption.setPricingEngine(ext::make_shared<G2SwaptionEngine>(model, range, intervals));
+        return swaption.NPV();
+    };
+    const auto model = ext::make_shared<G2>(curve, 0.05, 0.008, 0.1, 0.006, -0.5);
+    add("g2 without model", [&] { return g2(ext::shared_ptr<G2>(), 6.0, 64); });
+    add("g2 with a negative range", [&] { return g2(model, -6.0, 64); });
+    add("g2 without intervals", [&] { return g2(model, 6.0, 0); });
     add("discretized swap without nominal", [&] {
         VanillaSwap s(Swap::Payer, 1.0e6, annual, 0.031, thirty360, semiannual,
                       ext::make_shared<Euribor6M>(curve), 0.0, Actual360());

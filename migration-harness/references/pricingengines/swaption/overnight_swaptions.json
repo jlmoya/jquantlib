@@ -51,6 +51,21 @@
       "name": "payer/gaussian jamshidian amortizing"
     },
     {
+      "expected": 23627.73856799309,
+      "inputs": {},
+      "name": "payer/gaussian integral"
+    },
+    {
+      "expected": 19634.047336192973,
+      "inputs": {},
+      "name": "payer/gaussian integral with the same nominals"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "payer/gaussian integral amortizing"
+    },
+    {
       "expected": 14831.61779824081,
       "inputs": {},
       "name": "payer/g2"
@@ -111,6 +126,21 @@
       "name": "receiver/gaussian jamshidian amortizing"
     },
     {
+      "expected": 14525.214341896173,
+      "inputs": {},
+      "name": "receiver/gaussian integral"
+    },
+    {
+      "expected": 18678.045219198404,
+      "inputs": {},
+      "name": "receiver/gaussian integral with the same nominals"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "receiver/gaussian integral amortizing"
+    },
+    {
       "expected": 8168.352956117932,
       "inputs": {},
       "name": "receiver/g2"
@@ -121,6 +151,21 @@
       "name": "receiver/g2 amortizing"
     },
     {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "g2 without model"
+    },
+    {
+      "expected": -10030.77157426522,
+      "inputs": {},
+      "name": "g2 with a negative range"
+    },
+    {
+      "expected": "at least 1 interval needed, 0 given",
+      "inputs": {},
+      "name": "g2 without intervals"
+    },
+    {
       "expected": "non-constant nominals are not supported yet",
       "inputs": {},
       "name": "discretized swap without nominal"
@@ -128,7 +173,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T17:24:12Z",
+  "generated_at": "2026-12-26T01:39:24Z",
   "generated_by": "overnight_swaptions_probe",
   "test_group": "pricingengines/swaption/overnight_swaptions"
 }

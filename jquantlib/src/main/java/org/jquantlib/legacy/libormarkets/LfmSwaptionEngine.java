@@ -15,6 +15,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.*;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
+import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
@@ -59,8 +60,7 @@ public class LfmSwaptionEngine extends Swaption.EngineImpl {
 
         final double basisPoint = 1.0e-4;
 
-        // Mirror C++ swap->setPricingEngine + spread/leg-BPS read-out.
-        final VanillaSwap swap = arguments.swap;
+        final UnderlyingSwap swap = new UnderlyingSwap(arguments);
         swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
@@ -72,14 +72,8 @@ public class LfmSwaptionEngine extends Swaption.EngineImpl {
         final Date referenceDate = volatility.referenceDate();
         final DayCounter dayCounter = volatility.dayCounter();
 
-        // C++ reads arguments_.exercise->date(0) and arguments_.fixedPayDates.
-        // The Java Swaption.ArgumentsImpl carries the underlying swap reference
-        // (`arguments.swap`) plus the exercise; we read fixed-leg dates off
-        // the swap's fixed leg directly to mirror the C++ behaviour.
         final Date exerciseDate = arguments.exercise.date(0);
         final Leg fixedLeg = swap.fixedLeg();
-        QL.require(fixedLeg != null && !fixedLeg.isEmpty(), "swap with empty fixed leg passed to LfmSwaptionEngine");
-
         final Date lastFixedPayDate = fixedLeg.get(fixedLeg.size() - 1).date();
         final Date firstFixedResetDate = ((FixedRateCoupon) fixedLeg.get(0)).accrualStartDate();
 
