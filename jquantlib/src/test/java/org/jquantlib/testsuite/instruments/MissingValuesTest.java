@@ -1,8 +1,15 @@
 package org.jquantlib.testsuite.instruments;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CappedFlooredOvernightIndexedCoupon;
+import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.FloatingRateCouponPricer;
+import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.OvernightIndexedCoupon;
+import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.cashflow.SimpleCashFlow;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
@@ -13,6 +20,7 @@ import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.instruments.CPISwap;
@@ -225,6 +233,30 @@ public class MissingValuesTest {
             b.settlementDays = 3;
             check.error(what + " of the option", cpp.get(what), b::validate);
         }
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void couponPricer() {
+        final JSONObject cpp = expected("coupon pricer");
+        final Date end = new Date(16, Month.May, 2016);
+        final OvernightIndexedCoupon overnight = new OvernightIndexedCoupon(end, 100.0,
+                new Date(16, Month.November, 2015), end, new Estr(curve));
+        final CappedFlooredOvernightIndexedCoupon capped = new CappedFlooredOvernightIndexedCoupon(overnight, 0.04,
+                0.01);
+        for (final String what : List.of("none", "none, by setCouponPricer")) {
+            check.error(what, cpp.get(what), switch (what) {
+            case "none" -> () -> capped.setPricer(null);
+            default -> () -> {
+                final Leg leg = new Leg();
+                leg.add(capped);
+                PricerSetter.setCouponPricer(leg, (FloatingRateCouponPricer) null);
+            };
+            });
+        }
+        // these two are accepted
+        overnight.setPricer(null);
+        capped.setPricer(new CompoundingOvernightIndexedCouponPricer());
         check.assertNoDifference();
     }
 }

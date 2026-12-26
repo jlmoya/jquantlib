@@ -256,7 +256,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
 
     @Override
     public void setPricer(final FloatingRateCouponPricer pricer) {
-        QL.require(pricer == null || pricer instanceof OvernightIndexedCouponPricer,
+        QL.require(pricer instanceof OvernightIndexedCouponPricer,
                 "The pricer is required to be an instance of OvernightIndexedCouponPricer");
         super.setPricer(pricer);
     }
