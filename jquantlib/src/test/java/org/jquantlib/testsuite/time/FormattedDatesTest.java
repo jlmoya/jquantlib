@@ -11,6 +11,7 @@ public class FormattedDatesTest {
     @Test
     public void formattedDates() {
         final ReferenceReader ref = ReferenceReader.load("time/formatted_dates");
+        assertEquals(233, ref.caseNames().size());
         final ReferenceCheck check = new ReferenceCheck();
         for ( final String name : ref.caseNames() ) {
             final ReferenceReader.Case entry = ref.getCase(name);
@@ -21,6 +22,18 @@ public class FormattedDatesTest {
             } else {
                 check.error(name, entry.expectedRaw(), () -> DateParser.parseFormatted(input, format));
             }
+        }
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void malformedUtf16IsNotASeparator() {
+        final ReferenceReader ref = ReferenceReader.load("time/formatted_dates");
+        final Object failure = ref.getCase("not-a-date-time").expectedRaw();
+        final ReferenceCheck check = new ReferenceCheck();
+        for ( final String surrogate : new String[] { "\uD800", "\uDC00" } ) {
+            check.error("input", failure, () -> DateParser.parseFormatted("2015" + surrogate + "09", "%Y-%m"));
+            check.error("format", failure, () -> DateParser.parseFormatted("2015-09", "%Y" + surrogate + "%m"));
         }
         check.assertNoDifference();
     }
