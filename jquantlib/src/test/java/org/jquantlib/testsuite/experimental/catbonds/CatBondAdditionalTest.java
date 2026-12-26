@@ -66,8 +66,7 @@ import org.junit.Test;
  * {@code testEventSetForNoEvents},
  * {@code testCatBondInDoomScenario},
  * {@code testCatBondWithDoomOnceInTenYears},
- * {@code testCatBondWithProportionalNotional} (Java rename for one of
- * the proportional-notional C++ cases).
+ * {@code testCatBondWithDoomOnceInTenYearsProportional}.
  *
  * <p>This companion file holds the 3 missing cases:
  * <ul>
