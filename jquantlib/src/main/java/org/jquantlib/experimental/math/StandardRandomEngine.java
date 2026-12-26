@@ -6,7 +6,6 @@
  */
 package org.jquantlib.experimental.math;
 
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.transcendental.JQuantMath;
 
@@ -48,7 +47,7 @@ public class StandardRandomEngine {
         return (low + nextInt32() * TWO_POW_32) / (TWO_POW_32 * TWO_POW_32);
     }
 
-    /** {@code std::uniform_int_distribution} on [low, high]; an empty range gives any 64 bits. */
+    /** {@code std::uniform_int_distribution} on [low, high]; bounds are unsigned Size values. */
     public long uniformInt(final long low, final long high) {
         final long range = high - low + 1;
         if ( range == 1 ) {
@@ -59,7 +58,16 @@ public class StandardRandomEngine {
         }
         final int bits = 64 - Long.numberOfLeadingZeros(range - 1);
         if ( bits > 32 ) {
-            throw new LibraryException("ranges above 2^32 are not supported");
+            // libc++ independent_bits_engine takes the shorter group first for odd widths.
+            final int upperBits = bits / 2;
+            final int lowerBits = bits - upperBits;
+            final long upperMask = (1L << upperBits) - 1;
+            final long lowerMask = (1L << lowerBits) - 1;
+            long candidate;
+            do {
+                candidate = ((nextInt32() & upperMask) << lowerBits) | (nextInt32() & lowerMask);
+            } while ( Long.compareUnsigned(candidate, range) >= 0 );
+            return candidate + low;
         }
         long u;
         do {
