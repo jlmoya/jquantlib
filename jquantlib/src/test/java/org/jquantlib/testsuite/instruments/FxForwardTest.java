@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.instruments;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -122,7 +121,8 @@ public class FxForwardTest {
                 vars.maturityDate, true); // sell USD
 
         assertEquals(nominal, fwd.sourceNominal(), 0.0);
-        assertTight(nominal * forwardRate, fwd.targetNominal(), 1.0e-6 * Math.abs(nominal * forwardRate));
+        assertEquals(nominal * forwardRate, fwd.targetNominal(),
+                1.0e-6 * Math.abs(nominal * forwardRate));
         assertTrue(fwd.sourceCurrency().equals(vars.usd));
         assertTrue(fwd.targetCurrency().equals(vars.sgd));
     }
@@ -230,12 +230,13 @@ public class FxForwardTest {
         final double expectedFairRate = spotFx * dfUsd / dfSgd;
 
         final double calculatedFairRate = fwd.fairForwardRate();
-        assertTight(expectedFairRate, calculatedFairRate, 1.0e-6 * Math.abs(expectedFairRate));
+        assertEquals(expectedFairRate, calculatedFairRate,
+                1.0e-6 * Math.abs(expectedFairRate));
 
         final FxForward atmFwd = new FxForward(usdNominal, vars.usd, vars.sgd, calculatedFairRate,
                 vars.maturityDate, true);
         atmFwd.setPricingEngine(engine);
-        assertTight(0.0, atmFwd.NPV(), 1.0e-4);
+        assertEquals(0.0, atmFwd.NPV(), 1.0e-4);
     }
 
 
@@ -269,7 +270,7 @@ public class FxForwardTest {
         fwd.setPricingEngine(engine);
 
         final double npv = fwd.NPV();
-        assertTight("ATM forward NPV should be ~0", 0.0, npv, 1.0e-4);
+        assertEquals("ATM forward NPV should be ~0", 0.0, npv, 1.0e-4);
     }
 
 
@@ -297,7 +298,7 @@ public class FxForwardTest {
         final double npvLong = longUsd.NPV();
         final double npvShort = shortUsd.NPV();
 
-        assertTight(npvLong, -npvShort, 1.0e-6 * Math.abs(npvShort));
+        assertEquals(npvLong, -npvShort, 1.0e-6 * Math.abs(npvShort));
     }
 
 
@@ -388,7 +389,7 @@ public class FxForwardTest {
         final double dfSource = ((Double) add.get("sourceCurrencyDiscountFactor")).doubleValue();
         final double dfTarget = ((Double) add.get("targetCurrencyDiscountFactor")).doubleValue();
 
-        assertTight(1.35, spotFx, 1.0e-6 * 1.35);
+        assertEquals(1.35, spotFx, 1.0e-6 * 1.35);
         assertTrue("0 < dfSource < 1", dfSource > 0.0 && dfSource < 1.0);
         assertTrue("0 < dfTarget < 1", dfTarget > 0.0 && dfTarget < 1.0);
     }

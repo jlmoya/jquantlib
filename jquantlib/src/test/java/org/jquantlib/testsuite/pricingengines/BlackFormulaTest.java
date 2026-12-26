@@ -488,9 +488,13 @@ public class BlackFormulaTest {
             final double expected = c.sign() * (c.forward - c.strike) > 0.0 ? 1.0 : 0.0;
             for (final double stdDev : new double[] { tinyStdDev, 0.0 }) {
                 final String what = c + ", standard deviation " + stdDev;
-                assertTight("Black cash, " + what, expected, BlackFormula.blackFormulaCashItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
-                assertTight("Black asset, " + what, expected, BlackFormula.blackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
-                assertTight("Bachelier asset, " + what, expected, BlackFormula.bachelierBlackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertEquals("Black cash, " + what, expected,
+                        BlackFormula.blackFormulaCashItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertEquals("Black asset, " + what, expected,
+                        BlackFormula.blackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertEquals("Bachelier asset, " + what, expected,
+                        BlackFormula.bachelierBlackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev),
+                        1.0e-12);
             }
         }
     }

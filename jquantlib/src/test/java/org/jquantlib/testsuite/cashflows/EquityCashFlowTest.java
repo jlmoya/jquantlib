@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -183,8 +182,9 @@ public class EquityCashFlowTest {
         final double expectedAmount = (quantoForward / indexStart - 1.0) * vars.notional;
 
         final double actualAmount = cf.amount();
-        assertTight("could not replicate equity quanto correction"
-                        + " (includeDividend=" + includeDividend + ", bumpData=" + bumpData + ")", expectedAmount, actualAmount, TOL);
+        assertEquals("could not replicate equity quanto correction"
+                        + " (includeDividend=" + includeDividend + ", bumpData=" + bumpData + ")",
+                expectedAmount, actualAmount, TOL);
     }
 
     @Test
@@ -198,7 +198,8 @@ public class EquityCashFlowTest {
 
         final double expectedAmount = (indexEnd / indexStart - 1.0) * vars.notional;
         final double actualAmount = cf.amount();
-        assertTight("could not replicate simple equity quanto cash flow", expectedAmount, actualAmount, TOL);
+        assertEquals("could not replicate simple equity quanto cash flow",
+                expectedAmount, actualAmount, TOL);
     }
 
     @Test

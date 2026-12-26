@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.model.equity;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -989,7 +988,7 @@ public class HestonModelTest {
 
         final double tol = 1e-7;
         for (double t = 0.01; t < 41.0; t += t) {
-            assertTight("first cumulant, t=" + t, numericalCumulant(cosEngine, t, 1, 1e-5, 5), cosEngine.c1(t), tol);
+            assertEquals("first cumulant, t=" + t, numericalCumulant(cosEngine, t, 1, 1e-5, 5), cosEngine.c1(t), tol);
             assertEquals("second cumulant, t=" + t, numericalCumulant(cosEngine, t, 2, 1e-2, 5), cosEngine.c2(t), tol);
             assertEquals("third cumulant, t=" + t, numericalCumulant(cosEngine, t, 3, 5e-3, 7), cosEngine.c3(t), tol);
             assertEquals("fourth cumulant, t=" + t, numericalCumulant(cosEngine, t, 4, 5e-2, 9), cosEngine.c4(t),
@@ -1029,7 +1028,7 @@ public class HestonModelTest {
         final VanillaOption europeanOption = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, 200),
                 new EuropeanExercise(new Date(23, Month.August, 2022)));
 
-        assertTight(0.0, npv(europeanOption, new COSHestonEngine(model)), 1e-7);
+        assertEquals(0.0, npv(europeanOption, new COSHestonEngine(model)), 1e-7);
     }
 
     @Test
@@ -1049,7 +1048,7 @@ public class HestonModelTest {
             for (final double j : t) {
                 final Complex c = cosEngine.chF(i, j);
                 final Complex a = analyticEngine.chF(Complex.real(i), j);
-                assertTight("u=" + i + ", t=" + j + ": " + c + ", " + a, 0.0, a.sub(c).abs(), 100 * QL_EPSILON);
+                assertEquals("u=" + i + ", t=" + j + ": " + c + ", " + a, 0.0, a.sub(c).abs(), 100 * QL_EPSILON);
             }
         }
     }
@@ -1242,7 +1241,7 @@ public class HestonModelTest {
                     final Complex z = new Complex(0, phi).exp().mul(r);
                     final Complex a = analyticEngine.chF(z, t);
                     final Complex b = ptdHestonEngine.chF(z, t);
-                    assertTight("z=" + z + ", t=" + t + ": " + a + ", " + b, 0.0, a.sub(b).abs(), 100 * QL_EPSILON);
+                    assertEquals("z=" + z + ", t=" + t + ": " + a + ", " + b, 0.0, a.sub(b).abs(), 100 * QL_EPSILON);
                 }
             }
         }
@@ -1279,7 +1278,7 @@ public class HestonModelTest {
         final double calculatedAndersenPiterbarg = npv(option,
                 new AnalyticPTDHestonEngine(ptdModel, AnalyticPTDHestonEngine.ComplexLogFormula.AndersenPiterbarg,
                         Integration.discreteTrapezoid(128), 1e-12));
-        assertTight("Andersen-Piterbarg", calculatedGatheral, calculatedAndersenPiterbarg, 1e-10);
+        assertEquals("Andersen-Piterbarg", calculatedGatheral, calculatedAndersenPiterbarg, 1e-10);
 
         final var firstPathGen = pathGenerator(rTS, qTS, 100.0, v0, 0.30, new TimeGrid(pTimes[0], 6), 1234);
         final MersenneTwisterUniformRng urng = new MersenneTwisterUniformRng(5678);
@@ -1397,7 +1396,7 @@ public class HestonModelTest {
 
         final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, s0),
                 new EuropeanExercise(maturityDate));
-        assertTight("npv", 17.43851162589377, npv(option, ptdHestonEngine), 1e-9);
+        assertEquals("npv", 17.43851162589377, npv(option, ptdHestonEngine), 1e-9);
     }
 
     @Test
@@ -1419,7 +1418,7 @@ public class HestonModelTest {
 
         final Complex expectedChF = new Complex(0.990463578538352651, 2.60693475987521132e-12);
         final Complex calculatedChF = new AnalyticHestonEngine(model).chF(new Complex(0.55, -0.5), t);
-        assertTight("characteristic function " + calculatedChF, 0.0, expectedChF.sub(calculatedChF).abs(), 1e-12);
+        assertEquals("characteristic function " + calculatedChF, 0.0, expectedChF.sub(calculatedChF).abs(), 1e-12);
 
         final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, 120.0),
                 new EuropeanExercise(maturityDate));
@@ -1566,8 +1565,10 @@ public class HestonModelTest {
 
                 final double reference = referenceValues[idx];
                 final double intrinsic = (fwd - strike) * df;
-                assertTight("call, moneyness " + moneyness[j] + ", " + maturity, fwd < strike ? reference : intrinsic + reference, call, 1e-8);
-                assertTight("put, moneyness " + moneyness[j] + ", " + maturity, fwd > strike ? reference : reference - intrinsic, put, 1e-8);
+                assertEquals("call, moneyness " + moneyness[j] + ", " + maturity,
+                        fwd < strike ? reference : intrinsic + reference, call, 1e-8);
+                assertEquals("put, moneyness " + moneyness[j] + ", " + maturity,
+                        fwd > strike ? reference : reference - intrinsic, put, 1e-8);
             }
         }
     }
@@ -1577,14 +1578,14 @@ public class HestonModelTest {
         final Ops.DoubleOp square = x -> x * x;
         final Integration integration = Integration.gaussLobatto(1e-12, 1e-12);
 
-        assertTight(1 / 3., integration.calculate(1.0, square, 1.0), 1e-10);
+        assertEquals(1 / 3., integration.calculate(1.0, square, 1.0), 1e-10);
 
         final int[] callCounter = { 0 };
         final DoubleSupplier maxBound = () -> {
             ++callCounter[0];
             return 1.0;
         };
-        assertTight(1 / 3., integration.calculate(1.0, square, maxBound), 1e-10);
+        assertEquals(1 / 3., integration.calculate(1.0, square, maxBound), 1e-10);
         assertTrue("the upper limit is not used", callCounter[0] > 0);
     }
 

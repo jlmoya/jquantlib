@@ -276,7 +276,7 @@ public class VppTest {
         }
 
         option.setPricingEngine(new DynProgVPPIntrinsicValueEngine(FUEL_PRICES, POWER_PRICES, fuelCostAddon, rTS));
-        assertTight("intrinsic value", 2056.04, option.NPV(), 0.1);
+        assertEquals("intrinsic value", 2056.04, option.NPV(), 0.1);
 
         option.setPricingEngine(new FdSimpleKlugeExtOUVPPEngine(process, rTS,
                 new FdSimpleKlugeExtOUVPPEngine.Shape(fuelShape), new FdSimpleKlugeExtOUVPPEngine.Shape(powerShape),
@@ -495,7 +495,8 @@ public class VppTest {
         final double tol = 1.0e-12;
         for (int i = 0; i < n; ++i) {
             final double expected = d0.get(i) + d1.get(i) + mix.get(i);
-            assertTight("mismatch at i=" + i, expected, full.get(i), tol);
+            assertTight("mismatch at i=" + i,
+                    expected, full.get(i), tol);
         }
 
         final Array splitOther = op.solveSplitting(2, r, 0.1);

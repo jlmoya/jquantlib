@@ -14,7 +14,6 @@
  */
 package org.jquantlib.testsuite.experimental.callablebonds;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
@@ -187,7 +186,7 @@ public class CallableBondTest {
             final Callability first = cases[i][0];
             final double expected = first.price().amount()
                     * vars.discountFromSettlement(first.date(), bond.settlementDate());
-            assertTight("case " + (i + 1), expected, bond.settlementValue(), 1.0e-2);
+            assertEquals("case " + (i + 1), expected, bond.settlementValue(), 1.0e-2);
         }
     }
 
@@ -249,8 +248,8 @@ public class CallableBondTest {
             final CallableFixedRateBond bond2 = vars.fixedBond(100.0, schedule, 0.05, callabilities);
             bond1.setPricingEngine(vars.treeEngine());
             bond2.setPricingEngine(vars.treeEngine());
-            assertTight("zero-coupon bond, " + at, zeroCouponBond.cleanPrice(), bond1.cleanPrice(), 1.0e-4);
-            assertTight("fixed-rate bond, " + at, couponBond.cleanPrice(), bond2.cleanPrice(), 1.0e-4);
+            assertEquals("zero-coupon bond, " + at, zeroCouponBond.cleanPrice(), bond1.cleanPrice(), 1.0e-4);
+            assertEquals("fixed-rate bond, " + at, couponBond.cleanPrice(), bond2.cleanPrice(), 1.0e-4);
         }
     }
 
@@ -386,7 +385,8 @@ public class CallableBondTest {
                     1.0e-8, 200, 1.0e-4, 1.0);
             bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
                     new Handle<Quote>(new SimpleQuote(volatility)), vars.termStructure));
-            assertTight(type + " price", 78.50, type == Callability.Price.Type.Dirty ? bond.dirtyPrice() : bond.cleanPrice(), 1.0e-4);
+            assertEquals(type + " price", 78.50,
+                    type == Callability.Price.Type.Dirty ? bond.dirtyPrice() : bond.cleanPrice(), 1.0e-4);
         }
     }
 
@@ -400,7 +400,8 @@ public class CallableBondTest {
                 schedule(exercise(Callability.Type.Call, strike, callabilityDate)));
         bond.setPricingEngine(new BlackCallableFixedRateBondEngine(
                 new Handle<Quote>(new SimpleQuote(1.0e-10)), vars.termStructure));
-        assertTight("price", strike * vars.discountFromSettlement(callabilityDate, bond.settlementDate()), bond.cleanPrice(), 1.0e-8);
+        assertEquals("price", strike * vars.discountFromSettlement(callabilityDate, bond.settlementDate()),
+                bond.cleanPrice(), 1.0e-8);
         final ReferenceCheck check = new ReferenceCheck();
         check.value("price", expected("testBlackEngineDeepInTheMoney").get("calculated_cleanPrice"),
                 bond::cleanPrice);
@@ -524,8 +525,8 @@ public class CallableBondTest {
         // C++ gives the tolerance in percent
         final double expectedDuration = (down - up) / (2.0 * dirty * shift);
         final double expectedConvexity = (down + up - 2.0 * dirty) / (dirty * shift * shift);
-        assertTight("duration", expectedDuration, duration, 1.0e-6 * Math.abs(expectedDuration));
-        assertTight("convexity", expectedConvexity, convexity, 1.0e-6 * Math.abs(expectedConvexity));
+        assertEquals("duration", expectedDuration, duration, 1.0e-6 * Math.abs(expectedDuration));
+        assertEquals("convexity", expectedConvexity, convexity, 1.0e-6 * Math.abs(expectedConvexity));
         assertTrue("not per unit of the clean price",
                 Math.abs(duration - (down - up) / (2.0 * clean * shift)) > 0.01);
     }

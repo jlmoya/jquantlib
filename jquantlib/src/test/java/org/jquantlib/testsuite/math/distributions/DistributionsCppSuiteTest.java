@@ -21,7 +21,6 @@
  */
 package org.jquantlib.testsuite.math.distributions;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -274,9 +273,9 @@ public class DistributionsCppSuiteTest {
                 0.99, 0.999, 1.0 - 1.0e-4, 1.0 - 1.0e-6, 1.0 - 1.0e-9, 1.0 - 1.0e-12 }) {
             final double cauchy = p < 0.5 ? -1.0 / Math.tan(Math.PI * p)
                     : p > 0.5 ? 1.0 / Math.tan(Math.PI * (1.0 - p)) : 0.0;
-            assertTight("p " + p, cauchy, inverseCauchy.op(p), 1.0e-10 * Math.max(1.0, Math.abs(cauchy)));
+            assertEquals("p " + p, cauchy, inverseCauchy.op(p), 1.0e-10 * Math.max(1.0, Math.abs(cauchy)));
             final double student2 = (2.0 * p - 1.0) / Math.sqrt(2.0 * p * (1.0 - p));
-            assertTight("p " + p, student2, inverseStudent2.op(p), 1.0e-12 * Math.max(1.0, Math.abs(student2)));
+            assertEquals("p " + p, student2, inverseStudent2.op(p), 1.0e-12 * Math.max(1.0, Math.abs(student2)));
         }
 
         final InverseCumulativeStudent inverse = new InverseCumulativeStudent(4);
@@ -338,11 +337,11 @@ public class DistributionsCppSuiteTest {
         final double tolerance = 1.0e-10;
         for (final double x : points) {
             for (final double y : points) {
-                assertTight(univariate.op(Math.min(x, y)), positive.op(x, y), tolerance);
-                assertTight(x < -y ? 0.0 : univariate.op(x) - univariate.op(-y), negative.op(x, y), tolerance);
+                assertEquals(univariate.op(Math.min(x, y)), positive.op(x, y), tolerance);
+                assertEquals(x < -y ? 0.0 : univariate.op(x) - univariate.op(-y), negative.op(x, y), tolerance);
             }
         }
-        assertTight(symmetric.op(-1.25, 0.75), symmetric.op(0.75, -1.25), tolerance);
+        assertEquals(symmetric.op(-1.25, 0.75), symmetric.op(0.75, -1.25), tolerance);
         final double epsilon = 1.0e-7;
         assertEquals(positive.op(1.0, 1.0 - epsilon), positive.op(1.0, 1.0 + epsilon), 1.0e-6);
         assertEquals(negative.op(1.0, -1.0 + 2.0 * epsilon), negative.op(1.0, -1.0 + epsilon), 1.0e-6);

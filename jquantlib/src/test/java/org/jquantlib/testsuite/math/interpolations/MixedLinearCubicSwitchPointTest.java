@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -95,7 +94,7 @@ public class MixedLinearCubicSwitchPointTest {
                 new MixedLinearCubicInterpolation.MixedLinearCubicNaturalSpline(x, y, n - 1);
 
         for ( int i = 0; i < n; ++i ) {
-            assertTight("failed to reproduce knot " + i, y.get(i), f.op(x.get(i)), 1.0e-12);
+            assertEquals("failed to reproduce knot " + i, y.get(i), f.op(x.get(i)), 1.0e-12);
         }
     }
 }

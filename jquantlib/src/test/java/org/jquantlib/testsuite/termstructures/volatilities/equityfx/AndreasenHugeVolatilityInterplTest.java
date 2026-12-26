@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.termstructures.volatilities.equityfx;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -520,7 +519,7 @@ public class AndreasenHugeVolatilityInterplTest {
         assertEquals(modToday, volatilityAdapter.referenceDate());
         assertEquals(modToday, localVolAdapter.referenceDate());
 
-        assertTight(impliedVol, volatilityAdapter.blackVol(maturity, s0, true), 10 * tol);
+        assertEquals(impliedVol, volatilityAdapter.blackVol(maturity, s0, true), 10 * tol);
     }
 
     @Test

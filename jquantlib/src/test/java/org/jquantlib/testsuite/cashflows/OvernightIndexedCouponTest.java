@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertThrows;
@@ -1657,8 +1656,8 @@ public class OvernightIndexedCouponTest {
         assertTrue(coupon.tradingExCoupon(exCouponDate));
         assertEquals(-0.0445, coupon.accruedAmount(new Date(27, Month.March, 2027)), 1e-5);
         assertEquals(-0.01134, coupon.accruedAmount(new Date(30, Month.March, 2027)), 1e-5);
-        assertTight(0.0, coupon.accruedAmount(new Date(31, Month.March, 2027)), 1e-12);
-        assertTight(0.0, coupon.accruedAmount(new Date(1, Month.April, 2027)), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(new Date(31, Month.March, 2027)), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(new Date(1, Month.April, 2027)), 1e-12);
     }
 
     @Test
@@ -1673,7 +1672,7 @@ public class OvernightIndexedCouponTest {
                 new Date(31, Month.March, 2027), new Date(2, Month.April, 2027), 100.0, new Date(), new Date(),
                 exCouponDate);
         assertTrue(coupon.tradingExCoupon(exCouponDate));
-        assertTight(0.0, coupon.accruedAmount(exCouponDate), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(exCouponDate), 1e-12);
     }
 
     @Test
@@ -1686,10 +1685,10 @@ public class OvernightIndexedCouponTest {
                 new Date(21, Month.April, 2026), new Date(23, Month.April, 2026), 10000000.0,
                 new Date(18, Month.April, 2025), new Date(20, Month.April, 2026), new Date());
         assertTrue(vars.sofr.fixingCalendar().isHoliday(coupon.rateComputationStartDate()));
-        assertTight(0.0, coupon.accruedAmount(vars.today), 1e-12);
-        assertTight(0.0, coupon.accruedAmount(coupon.accrualStartDate()), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(vars.today), 1e-12);
+        assertEquals(0.0, coupon.accruedAmount(coupon.accrualStartDate()), 1e-12);
         final double accrued = ((1.0 + vars.sofr.fixing(new Date(17, Month.April, 2025)) * 3.0 / 360.0)
                 * (1.0 + vars.sofr.fixing(new Date(21, Month.April, 2025)) / 360.0) - 1.0) / 4.0 * coupon.nominal();
-        assertTight(accrued, coupon.accruedAmount(coupon.accrualStartDate().add(1)), 1e-8);
+        assertEquals(accrued, coupon.accruedAmount(coupon.accrualStartDate().add(1)), 1e-8);
     }
 }

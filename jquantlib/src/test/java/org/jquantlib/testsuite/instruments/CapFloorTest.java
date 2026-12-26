@@ -217,7 +217,7 @@ public class CapFloorTest {
 
                         final String what =
                                 length + "Y, cap " + capRate + ", floor " + floorRate + ", volatility " + vol;
-                        assertTight("collar, " + what, cap.NPV() - floor.NPV(), collar.NPV(), 1e-10);
+                        assertEquals("collar, " + what, cap.NPV() - floor.NPV(), collar.NPV(), 1e-10);
 
                         // C++ gets here only after a failure of the check above
                         for (final CapFloor whole : new CapFloor[] { cap, floor, collar }) {
@@ -227,7 +227,8 @@ public class CapFloorTest {
                                 optionlet.setPricingEngine(makeEngine(vol));
                                 sum += optionlet.NPV();
                             }
-                            assertTight("sum of the optionlets of the " + whole.type() + ", " + what, whole.NPV(), sum, 1e-10);
+                            assertTight("sum of the optionlets of the " + whole.type() + ", " + what, whole.NPV(),
+                                    sum, 1e-10);
                         }
                     }
                 }
@@ -246,7 +247,8 @@ public class CapFloorTest {
                     final Leg leg = makeLeg(startDate, length);
                     final double cap = makeCapFloor(CapFloor.Type.Cap, leg, strike, vol).NPV();
                     final double floor = makeCapFloor(CapFloor.Type.Floor, leg, strike, vol).NPV();
-                    assertTight("put/call parity, " + length + "Y at " + strike + ", volatility " + vol, makeSwap(makeSchedule(startDate, length), strike).NPV(), cap - floor, 1.0e-10);
+                    assertEquals("put/call parity, " + length + "Y at " + strike + ", volatility " + vol,
+                            makeSwap(makeSchedule(startDate, length), strike).NPV(), cap - floor, 1.0e-10);
                 }
             }
         }
@@ -265,7 +267,7 @@ public class CapFloorTest {
                     final YieldTermStructure curve = termStructure.currentLink();
                     final double cap = makeCapFloor(CapFloor.Type.Cap, leg, strike, vol).atmRate(curve);
                     final double floor = makeCapFloor(CapFloor.Type.Floor, leg, strike, vol).atmRate(curve);
-                    assertTight("ATM rate of the floor, " + length + "Y", cap, floor, 1.0e-10);
+                    assertEquals("ATM rate of the floor, " + length + "Y", cap, floor, 1.0e-10);
                     assertEquals("swap at the ATM rate, " + length + "Y", 0.0, makeSwap(schedule, floor).NPV(),
                             1.0e-10);
                 }
@@ -309,7 +311,8 @@ public class CapFloorTest {
                             if (Math.abs(implVol - v) > tolerance) {
                                 // the difference might not matter
                                 capfloor.setPricingEngine(makeEngine(implVol));
-                                assertTight("implied vol " + implVol + ", " + what, value, capfloor.NPV(), tolerance);
+                                assertEquals("implied vol " + implVol + ", " + what, value, capfloor.NPV(),
+                                        tolerance);
                             }
                         }
                     }
@@ -333,13 +336,13 @@ public class CapFloorTest {
         QL.info("Testing Black cap/floor price against cached values...");
 
         CapFloor[] options = cachedCapFloor();
-        assertTight("cap, par coupons", 6.87570026732, options[0].NPV(), 1.0e-11);
+        assertEquals("cap, par coupons", 6.87570026732, options[0].NPV(), 1.0e-11);
         assertEquals("floor, par coupons", 2.65812927959, options[1].NPV(), 1.0e-11);
 
         IborCoupon.Settings.getInstance().createIndexedCoupons();
         options = cachedCapFloor();
-        assertTight("cap, indexed coupons", 6.87630307745, options[0].NPV(), 1.0e-11);
-        assertTight("floor, indexed coupons", 2.65796764715, options[1].NPV(), 1.0e-11);
+        assertEquals("cap, indexed coupons", 6.87630307745, options[0].NPV(), 1.0e-11);
+        assertEquals("floor, indexed coupons", 2.65796764715, options[1].NPV(), 1.0e-11);
     }
 
     @Test

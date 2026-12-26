@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.Settings;
@@ -149,7 +148,7 @@ public class OvernightIndexedFundingRateHelperTest {
         }
         final double expectedMargin = (100.0 * discountCurve.discount(expectedInitial)
                 - 100.0 * discountCurve.discount(expectedFinal) - overnightNpv) / annuity;
-        assertTight(expectedMargin, helper.impliedQuote(), 1.0e-13);
+        assertEquals(expectedMargin, helper.impliedQuote(), 1.0e-13);
     }
 
     @Test
