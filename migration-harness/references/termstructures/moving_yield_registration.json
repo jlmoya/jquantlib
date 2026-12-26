@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "error": "no calendar implementation provided",
+        "subscriptions": 0
+      },
+      "inputs": {},
+      "name": "rate"
+    },
+    {
+      "expected": {
+        "error": "no calendar implementation provided",
+        "subscriptions": 0
+      },
+      "inputs": {},
+      "name": "quote"
+    },
+    {
+      "expected": {
+        "error": "no calendar implementation provided",
+        "subscriptions": 0
+      },
+      "inputs": {},
+      "name": "empty jumps"
+    },
+    {
+      "expected": {
+        "error": "mismatch between number of jumps (0) and jump dates (1)",
+        "subscriptions": 0
+      },
+      "inputs": {},
+      "name": "mismatched jumps"
+    },
+    {
+      "expected": {
+        "reference": 42266,
+        "subscriptions": 1
+      },
+      "inputs": {},
+      "name": "accepted"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:37:08Z",
+  "generated_by": "moving_yield_registration_probe",
+  "test_group": "termstructures/moving_yield_registration"
+}

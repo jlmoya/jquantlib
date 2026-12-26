@@ -61,7 +61,6 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  */
 abstract public class AbstractYieldTermStructure extends AbstractTermStructure implements YieldTermStructure, Observer.WithSources {
 
-    // A moving curve already observes the evaluation date in the constructor of AbstractTermStructure.
     private Observer.Sources sources;
 
     @Override
@@ -161,8 +160,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
      * @note TermStructure#TermStructure() documentation for issues regarding constructors.
      */
     protected AbstractYieldTermStructure(final int settlementDays, final Calendar cal, final DayCounter dc) {
-        super(settlementDays, cal, dc);
-        super.referenceDate(); // refuses a missing calendar at once
+        this(settlementDays, cal, dc, null, null);
     }
 
     /**
@@ -191,8 +189,12 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     /** See {@link #AbstractYieldTermStructure(Date, Calendar, DayCounter, Handle[], Date[])}. */
     protected AbstractYieldTermStructure(final int settlementDays, final Calendar cal, final DayCounter dc,
             final Handle< Quote >[] jumps, final Date[] jumpDates) {
-        super(settlementDays, cal, dc);
+        super(settlementDays, cal, dc, false);
+        // C++ unwinds the subscription on failure (v1.44.1, observable.hpp:232-235).
+        // Validate the calendar even without jumps, as in yieldtermstructure.cpp:48-56.
+        super.referenceDate();
         initializeJumps(jumps, jumpDates);
+        observeEvaluationDate();
     }
 
     @SuppressWarnings( "unchecked" )
