@@ -20,6 +20,7 @@ import java.util.List;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface.Extrapolation;
@@ -135,7 +136,7 @@ public class FixedLocalVolSurfaceTest {
         strikes.get(1)[1] = 120.0;
         vols.set(0, 1, 0.3);
         vols.set(1, 1, 0.2);
-        s.setLinearInterpolation();
+        s.setInterpolation(new Linear());
 
         assertEquals(80.0, s.minStrike(), 0.0);
         assertEquals(120.0, s.maxStrike(), 0.0);

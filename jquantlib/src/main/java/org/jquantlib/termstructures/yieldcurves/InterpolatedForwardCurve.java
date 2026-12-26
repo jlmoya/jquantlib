@@ -251,6 +251,11 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
         return data;
     }
 
+    /** A copy of the instantaneous forward rates of the nodes. */
+    public double[] forwards() {
+        return data.clone();
+    }
+
     @Override
     public Interpolator interpolator() {
         return interpolator;

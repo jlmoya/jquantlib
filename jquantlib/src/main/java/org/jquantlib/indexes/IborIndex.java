@@ -222,6 +222,11 @@ public class IborIndex extends InterestRateIndex {
         return (disc1 / disc2 - 1.0) / t;
     }
 
+    /** The curve used to forecast fixings. */
+    public Handle< YieldTermStructure > forwardingTermStructure() {
+        return termStructure;
+    }
+
     @Override
     public Handle< YieldTermStructure > termStructure() {
         return termStructure;

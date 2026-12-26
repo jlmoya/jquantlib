@@ -261,6 +261,11 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         return data;
     }
 
+    /** A copy of the discount factors of the nodes. */
+    public double[] discounts() {
+        return data.clone();
+    }
+
     @Override
     public Interpolator interpolator() {
         return interpolator;

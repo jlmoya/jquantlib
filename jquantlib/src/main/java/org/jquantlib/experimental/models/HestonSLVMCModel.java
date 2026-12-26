@@ -25,6 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.equity.HestonModel;
@@ -255,7 +256,7 @@ public class HestonSLVMCModel extends LazyObject {
 
                 s = e;
             }
-            leverageFunction.setLinearInterpolation();
+            leverageFunction.setInterpolation(new Linear());
         }
     }
 }

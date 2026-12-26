@@ -234,6 +234,11 @@ public class InterpolatedSimpleZeroCurve< I extends Interpolator > extends Abstr
         return data;
     }
 
+    /** A copy of the simple zero rates of the nodes. */
+    public double[] zeroRates() {
+        return data.clone();
+    }
+
     @Override
     public Interpolator interpolator() {
         return interpolator;

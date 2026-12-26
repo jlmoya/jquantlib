@@ -108,6 +108,11 @@ public class BMAIndex extends InterestRateIndex {
         return fixingCalendar.isBusinessDay(fixingDate);
     }
 
+    /** The curve used to forecast fixings. */
+    public Handle< YieldTermStructure > forwardingTermStructure() {
+        return termStructure;
+    }
+
     @Override
     public Handle< YieldTermStructure > termStructure() {
         return termStructure;

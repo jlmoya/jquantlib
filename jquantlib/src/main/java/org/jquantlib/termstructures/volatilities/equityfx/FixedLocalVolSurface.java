@@ -25,7 +25,8 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
-import org.jquantlib.math.interpolations.LinearInterpolation;
+import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.LocalVolTermStructure;
@@ -44,7 +45,7 @@ import java.util.List;
  *
  * <p>The volatility is interpolated between the strikes of a time slice and linearly between two slices. Between two
  * slices, {@link Extrapolation} controls the values outside the strikes. The surface shares the matrix with its
- * caller; call {@link #setLinearInterpolation()} after changing it.
+ * caller; call {@link #setInterpolation(Interpolator)} after changing it.
  */
 public class FixedLocalVolSurface extends LocalVolTermStructure {
 
@@ -87,7 +88,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -134,7 +135,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -178,7 +179,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -217,24 +218,19 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
     }
 
     /**
-     * Build the linear interpolation of every time slice from the present strikes and volatilities. Port of C++
-     * {@code setInterpolation<Linear>()}.
+     * Interpolates every time slice again, from the present strikes and volatilities, and tells the observers
+     * (fixedlocalvolsurface.hpp:73-81).
      */
-    public final void setLinearInterpolation() {
+    public final void setInterpolation(final Interpolator interpolator) {
         for ( int j = 0; j < times_.size(); ++j ) {
-            final double[] xs = strikes_.get(j);
-            final Array xa = new Array(xs.length);
-            for ( int k = 0; k < xs.length; ++k ) {
-                xa.set(k, xs[k]);
+            final double[] strikes = strikes_.get(j);
+            final Array vols = new Array(strikes.length);
+            for ( int k = 0; k < strikes.length; ++k ) {
+                vols.set(k, localVolMatrix_.get(k, j));
             }
-            // Pull the j-th column from the matrix
-            final Array ya = new Array(xs.length);
-            for ( int k = 0; k < xs.length; ++k ) {
-                ya.set(k, localVolMatrix_.get(k, j));
-            }
-            final LinearInterpolation lin = new LinearInterpolation(xa, ya);
-            lin.update();
-            localVolInterpol_.set(j, lin);
+            final Interpolation interpolation = interpolator.interpolate(new Array(strikes.clone()), vols);
+            interpolation.update();
+            localVolInterpol_.set(j, interpolation);
         }
         notifyObservers();
     }

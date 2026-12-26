@@ -272,6 +272,11 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
         return data;
     }
 
+    /** A copy of the continuous zero rates of the nodes. */
+    public double[] zeroRates() {
+        return data.clone();
+    }
+
     @Override
     public Interpolator interpolator() {
         return interpolator;

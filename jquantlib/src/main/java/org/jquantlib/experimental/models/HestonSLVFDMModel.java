@@ -27,6 +27,7 @@ import org.jquantlib.experimental.models.HestonSLVFokkerPlanckFdmParams.GreensFc
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -543,7 +544,7 @@ public class HestonSLVFDMModel extends LazyObject {
                     final double l = (scale >= 0.0) ? localVolValue * Math.sqrt(scale) : 1.0;
                     L.set(j, i, CppMath.min(50.0, CppMath.max(0.001, l)));
                 }
-                leverageFct.setLinearInterpolation();
+                leverageFct.setInterpolation(new Linear());
 
                 // Boundary extrapolation (constant clamp).
                 final double sLowerBound = Math.max(x.get(0),
@@ -559,7 +560,7 @@ public class HestonSLVFDMModel extends LazyObject {
                         L.set(j, i, upperL);
                     }
                 }
-                leverageFct.setLinearInterpolation();
+                leverageFct.setInterpolation(new Linear());
 
                 pn = p.clone();
                 fdmScheme.setStep(dt);

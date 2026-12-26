@@ -221,10 +221,12 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         latestReference = referenceDate.clone();
     }
 
+    @Override
     public Date[] jumpDates() {
         return Dates.copy(jumpDates);
     }
 
+    @Override
     public /*@Time*/ double[] jumpTimes() {
         return jumpTimes.clone();
     }
