@@ -39,7 +39,6 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>Faithful port of QuantLib v1.42.1 {@code NelsonSiegelFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
- * <p>Phase 5d.5-ZCS+FB.
  *
  * <p>References: Nelson, C. and A. Siegel (1985), "Parsimonious modeling of
  * yield curves for US Treasury bills." NBER Working Paper Series, no 1594.

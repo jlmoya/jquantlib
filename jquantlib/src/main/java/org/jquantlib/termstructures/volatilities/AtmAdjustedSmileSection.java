@@ -63,8 +63,6 @@ import org.jquantlib.time.Date;
  * forward to the underlying source so this wrapper introduces no new
  * numerical computation; it is a coordinate-translation layer only.
  *
- * <p>L2-C Phase 2 forward closure (audit ID
- * {@code AtmAdjustedSmileSection}).
  */
 public class AtmAdjustedSmileSection extends SmileSection {
 

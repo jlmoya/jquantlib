@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
  *  <li>{@code smileSectionImpl} wraps the base smile in a
- *      {@link SpreadedSmileSection} (ported in Phase 5g.5b). Mirrors
+ *      {@link SpreadedSmileSection}. Mirrors
  *      C++ v1.42.1 SpreadedOptionletVolatility::smileSectionImpl.</li>
  *  <li>Java cannot multi-inherit; we extend {@link OptionletVolatilityStructure}
  *      and forward all inspector methods to {@code baseVol_} so that

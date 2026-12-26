@@ -42,7 +42,6 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}). The C++ implementation calls
  * {@code BernsteinPolynomial::get(i,n,t)} which for the diagonal case (i==n) reduces to t^i, written here directly.
  *
- * <p>Phase 5d.5-ZCS+FB.
  */
 public class SimplePolynomialFitting extends FittingMethod {
 

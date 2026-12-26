@@ -48,7 +48,6 @@ import java.util.List;
  * <p>Mirrors C++ QuantLib v1.42.1 {@code KahaleSmileSection}
  * (kahalesmilesection.hpp/.cpp). Shifted-lognormal input only; Normal input sections are rejected at construction.
  *
- * <p>Phase 2j WI-4.0c.
  *
  * @author JQuantLib migration contributors
  */
@@ -178,11 +177,7 @@ public class KahaleSmileSection extends SmileSection {
         return source_.optionPrice(strike, type, discount);
     }
 
-    // NOTE: the previous private digitalOptionPrice helper was removed when
-    // SmileSection gained a public digitalOptionPrice (Phase 2j.5 Track C.3
-    // alignment). The base implementation is identical for KahaleSmileSection
-    // (forced ShiftedLognormal, shift() == source_.shift()), so callers now use
-    // the inherited surface.
+    // The inherited digitalOptionPrice uses ShiftedLognormal with the source smile shift.
 
     @Override
     protected double volatilityImpl(final double strike) {

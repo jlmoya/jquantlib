@@ -80,7 +80,7 @@ public abstract class SmileSection implements Observer, Observable {
      * @see Observable
      * @see DefaultObservable
      */
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
     protected double exerciseTime_;

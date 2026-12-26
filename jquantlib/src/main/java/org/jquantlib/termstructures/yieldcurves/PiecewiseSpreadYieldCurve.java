@@ -49,7 +49,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  *
  * @param <I> interpolator factory type
  * @param <B> bootstrap algorithm
- * @author JQuantLib migration contributors (Phase 1.4 closure)
+ * @author JQuantLib migration contributors
  */
 public class PiecewiseSpreadYieldCurve< I extends Interpolator, B extends Bootstrap >
         extends PiecewiseYieldCurve< SpreadBootstrapTraits, I, B > {

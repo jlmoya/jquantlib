@@ -151,16 +151,14 @@ public class Discount implements Traits {
         // Discount::maxValueAfter (bootstraptraits.hpp lines 94-102). C++
         // does NOT branch on validData here — it always returns
         // data[i-1] * exp(+maxRate * dt). This permits discount factors
-        // above 1 (negative rates) within a sane bound, fixing Phase 3g
-        // testIsdaCalculatorReconcile* root cause and unblocking spline
-        // bootstrap convergence (Brent root-bracketing).
+        // above 1 for negative rates while bounding the bootstrap search interval.
         final double dt = times[i] - times[i - 1];
         return data[i - 1] * JQuantMath.exp(maxRate * dt);
     }
 
     @Override
     public void updateGuess(final double[] data, final double value, final int i) {
-        // Phase 3e: align to v1.42.1 — C++ Discount::updateGuess sets only
+        // align to v1.42.1 — C++ Discount::updateGuess sets only
         // data[i]; the Java port had Arrays.fill which clobbered all earlier
         // bootstrapped points each iteration, breaking PiecewiseYieldCurve
         // bootstrap on multi-helper inputs.

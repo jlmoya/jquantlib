@@ -294,7 +294,7 @@ public class GlobalBootstrap< Curve extends PiecewiseYieldCurve > implements Boo
      * Read-only accessor for the term-structure this bootstrap operates on. Used by
      * {@link MultiCurveBootstrap} to re-arm the curve's {@code calculated} flag during the
      * LM iteration when observer chains cascade through {@link MultiCurve#update()} and
-     * inadvertently invalidate the bootstrap state. Phase 1.3 closure (D5-A-MCSpread).
+     * inadvertently invalidate the bootstrap state.
      */
     public Curve ts() {
         return ts;

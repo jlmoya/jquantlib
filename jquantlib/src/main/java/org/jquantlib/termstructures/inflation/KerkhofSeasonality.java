@@ -50,7 +50,7 @@ import org.jquantlib.util.Pair;
  * <p>Mirrors C++ {@code QuantLib::KerkhofSeasonality} at v1.42.1
  * (termstructures/inflation/seasonality.{hpp,cpp}).
  *
- * @author JQuantLib migration team (Phase 2q C.2)
+ * @author JQuantLib migration team
  */
 public class KerkhofSeasonality extends MultiplicativePriceSeasonality {
 

@@ -188,7 +188,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     protected InterpolatedDiscountCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // Phase 3e: align to v1.42.1 — C++ passes the supplied Calendar to the
+        // align to v1.42.1 — C++ passes the supplied Calendar to the
         // base curve so AbstractTermStructure.advance(...) works. Earlier
         // Java port passed `new Calendar()` (impl == null), causing NPE in
         // any callsite that uses settlementDays+calendar instead of an
