@@ -82,7 +82,6 @@ import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
@@ -616,7 +615,7 @@ public class InflationCapFloorTest {
 
         final double expected = vars.makeYoYCapFloor(InflationCapFloor.Type.Cap,
                 vars.makeYoYLeg(vars.evaluationDate, 2), 0.0295, 0.02, 0).NPV();
-        assertTight(expected, moved, 1.0e-10 * expected);
+        assertEquals(expected, moved, 1.0e-10 * expected);
     }
 
     @Test

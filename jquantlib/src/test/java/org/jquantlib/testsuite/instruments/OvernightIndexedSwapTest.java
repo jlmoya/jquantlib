@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.instruments;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -284,7 +283,8 @@ public class OvernightIndexedSwapTest {
             for (final double spread : SPREADS) {
                 final String what = length + ", spread " + spread;
                 final double fairRate = vars.makeSwap(length, 0.0, spread, false).fairRate();
-                assertTight("fair rates: " + what, fairRate, vars.makeSwap(length, 0.0, spread, true).fairRate(), 1.0e-10);
+                assertEquals("fair rates: " + what, fairRate, vars.makeSwap(length, 0.0, spread, true).fairRate(),
+                        1.0e-10);
                 final OvernightIndexedSwap swap = vars.makeSwap(length, fairRate, spread, false);
                 assertEquals("implied rate, non telescopic: " + what, 0.0, swap.NPV(), 1.0e-10);
                 assertEquals("implied rate, telescopic: " + what, 0.0,
@@ -300,7 +300,8 @@ public class OvernightIndexedSwapTest {
             for (final double rate : new double[] { 0.04, 0.05, 0.06, 0.07 }) {
                 final String what = length + ", rate " + rate;
                 final double fairSpread = vars.makeSwap(length, rate, 0.0, false).fairSpread();
-                assertTight("fair spreads: " + what, fairSpread, vars.makeSwap(length, rate, 0.0, true).fairSpread(), 1.0e-10);
+                assertEquals("fair spreads: " + what, fairSpread, vars.makeSwap(length, rate, 0.0, true).fairSpread(),
+                        1.0e-10);
                 assertEquals("implied spread, non telescopic: " + what, 0.0,
                         vars.makeSwap(length, rate, fairSpread, false).NPV(), 1.0e-10);
                 assertEquals("implied spread, telescopic: " + what, 0.0,
@@ -418,7 +419,10 @@ public class OvernightIndexedSwapTest {
 
         for (final Period length : LENGTHS) {
             for (final double spread : SPREADS) {
-                assertTight("telescopic value dates: " + length + ", spread " + spread, vars.makeSwap(length, 0.0, spread, false, effectiveDate, 0, RateAveraging.Type.Compound).NPV(), vars.makeSwap(length, 0.0, spread, true, effectiveDate, 0, RateAveraging.Type.Compound).NPV(), 1.0e-10);
+                assertEquals("telescopic value dates: " + length + ", spread " + spread,
+                        vars.makeSwap(length, 0.0, spread, false, effectiveDate, 0, RateAveraging.Type.Compound).NPV(),
+                        vars.makeSwap(length, 0.0, spread, true, effectiveDate, 0, RateAveraging.Type.Compound).NPV(),
+                        1.0e-10);
             }
         }
     }
@@ -688,8 +692,8 @@ public class OvernightIndexedSwapTest {
         converted.setPricingEngine(engine);
         simpleSource.setPricingEngine(engine);
         simpleConverted.setPricingEngine(engine);
-        assertTight(source.NPV(), converted.NPV(), 1.0e-12);
-        assertTight(simpleSource.NPV(), simpleConverted.NPV(), 1.0e-12);
+        assertEquals(source.NPV(), converted.NPV(), 1.0e-12);
+        assertEquals(simpleSource.NPV(), simpleConverted.NPV(), 1.0e-12);
     }
 
     @Test
@@ -731,7 +735,9 @@ public class OvernightIndexedSwapTest {
             final Coupon rounded = (Coupon) roundedSwap.overnightLeg().get(i);
             final Coupon plain = (Coupon) plainSwap.overnightLeg().get(i);
             assertEquals("the projected rate is not affected by the rounding", plain.rate(), rounded.rate(), 1.0e-15);
-            assertTight("the amount is that of the rounded rate", rounded.nominal() * round.operator(rounded.rate()) * rounded.accrualPeriod(), rounded.amount(), 1.0e-10);
+            assertEquals("the amount is that of the rounded rate",
+                    rounded.nominal() * round.operator(rounded.rate()) * rounded.accrualPeriod(), rounded.amount(),
+                    1.0e-10);
             anyRoundingApplied |= rounded.amount() != plain.amount();
         }
         assertTrue("rounding precision was not propagated to the overnight leg", anyRoundingApplied);
@@ -740,7 +746,7 @@ public class OvernightIndexedSwapTest {
         for (final CashFlow cf : roundedSwap.overnightLeg()) {
             expectedNPV += cf.amount() * vars.estrTermStructure.currentLink().discount(cf.date());
         }
-        assertTight("overnight-leg NPV", expectedNPV, roundedSwap.overnightLegNPV(), 1.0e-10);
+        assertEquals("overnight-leg NPV", expectedNPV, roundedSwap.overnightLegNPV(), 1.0e-10);
 
         final OvernightIndexedSwap atmSwap = vars.makeSwap(length, Constants.NULL_REAL, 0.0, false, vars.settlement,
                 0, compound, precision);

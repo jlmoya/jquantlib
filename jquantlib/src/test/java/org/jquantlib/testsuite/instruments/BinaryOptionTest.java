@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.instruments;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -270,7 +269,7 @@ public class BinaryOptionTest {
 
             final BarrierOption opt = new BarrierOption(v.barrierType, v.barrier, 0.0, payoff, amExercise);
             opt.setPricingEngine(engine);
-            assertTight(v.barrierType + " " + v.barrier + ", " + v.type + " " + v.strike + ", q " + v.q + ", r " + v.r
+            assertEquals(v.barrierType + " " + v.barrier + ", " + v.type + " " + v.strike + ", q " + v.q + ", r " + v.r
                     + ", volatility " + v.v, v.result, opt.NPV(), v.tol);
         }
     }

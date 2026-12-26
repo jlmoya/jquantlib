@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.model.marketmodels;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -230,10 +229,12 @@ public class SwapForwardMappingsTest {
             final double expSwapRate    = exp.getDouble("swapRate");
             final double expSwapAnnuity = exp.getDouble("swapAnnuity");
 
-            assertTight("swapRate start=" + startIndex, expSwapRate, swapRate, 1.0e-12);
+            assertEquals("swapRate start=" + startIndex,
+                    expSwapRate, swapRate, 1.0e-12);
             assertEquals("swapAnnuity start=" + startIndex,
                     expSwapAnnuity, swapAnnuity, 1.0e-12);
-            assertTight("impliedVol start=" + startIndex, expImpliedVol, impliedVol, 1.0e-12);
+            assertEquals("impliedVol start=" + startIndex,
+                    expImpliedVol, impliedVol, 1.0e-12);
 
             final int[] numeraires = new int[N];
             Arrays.fill(numeraires, N);

@@ -39,7 +39,6 @@
 
 package org.jquantlib.testsuite.experimental.fx;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -153,7 +152,7 @@ public class MtMCrossCurrencyBasisSwapTest {
 
     /** {@code QL_CHECK_CLOSE}, whose tolerance is in percent. */
     private static void close(final double expected, final double actual, final double percent) {
-        assertTight(expected, actual, percent / 100.0 * Math.min(Math.abs(expected), Math.abs(actual)));
+        assertEquals(expected, actual, percent / 100.0 * Math.min(Math.abs(expected), Math.abs(actual)));
     }
 
     /** The base leg is paid. */
@@ -386,13 +385,13 @@ public class MtMCrossCurrencyBasisSwapTest {
         // without a settlement date the engine takes the same one from the reset convention of the swap
         swap.setPricingEngine(new DiscountingMtMCrossCurrencyBasisSwapEngine(USD, usdCurve, EUR, eurCurve,
                 quote(spotFx), null, new Date(), new Date(), spotFxSettleDate));
-        assertTight(automaticallyDatedNpv, swap.NPV(), 1.0e-10 * NOMINAL);
+        assertEquals(automaticallyDatedNpv, swap.NPV(), 1.0e-10 * NOMINAL);
 
         // the equivalent rate that settles on the reference date gives the same result
         final double referenceDateFx = spotFx * usd.discount(spotFxSettleDate) / eur.discount(spotFxSettleDate);
         swap.setPricingEngine(new DiscountingMtMCrossCurrencyBasisSwapEngine(USD, usdCurve, EUR, eurCurve,
                 quote(referenceDateFx), null, new Date(), new Date(), today));
-        assertTight(automaticallyDatedNpv, swap.NPV(), 1.0e-10 * NOMINAL);
+        assertEquals(automaticallyDatedNpv, swap.NPV(), 1.0e-10 * NOMINAL);
     }
 
     @Test
@@ -519,7 +518,7 @@ public class MtMCrossCurrencyBasisSwapTest {
         final int exchangeCount = resetExchanges(leg).size();
         assertEquals("unexpected cash-flow type on the resettable leg", leg.size(), coupons.size() + exchangeCount);
         assertEquals(coupons.size() + 1, exchangeCount);
-        assertTight(legNpv, npv, 1.0e-8 * NOMINAL);
+        assertEquals(legNpv, npv, 1.0e-8 * NOMINAL);
     }
 
     @Test
@@ -550,13 +549,13 @@ public class MtMCrossCurrencyBasisSwapTest {
         final MtMCrossCurrencyBasisSwap settlementSwap = m.swap(sch, 15.0e-4);
         settlementSwap.setPricingEngine(m.engine(settlementFx, new Date(), fxSettlementDate));
         final double tolerance = 1.0e-10 * NOMINAL;
-        assertTight(referenceNpv, settlementSwap.NPV(), tolerance);
+        assertEquals(referenceNpv, settlementSwap.NPV(), tolerance);
 
         final Date npvDate = cal.advance(m.today, new Period(9, TimeUnit.Months));
         final MtMCrossCurrencyBasisSwap forwardNpvSwap = m.swap(sch, 15.0e-4);
         forwardNpvSwap.setPricingEngine(m.engine(m.spotFx, npvDate, new Date()));
         final double domesticNpvDateDiscount = usd.discount(npvDate);
-        assertTight(referenceNpv, forwardNpvSwap.NPV() * domesticNpvDateDiscount, tolerance);
+        assertEquals(referenceNpv, forwardNpvSwap.NPV() * domesticNpvDateDiscount, tolerance);
         close(domesticNpvDateDiscount, forwardNpvSwap.npvDateDiscount(), 1.0e-10);
     }
 
@@ -593,7 +592,7 @@ public class MtMCrossCurrencyBasisSwapTest {
                 m.usdIndex, 0.0, 1.0, NOMINAL * realisedFx, EUR, sch, m.eurIndex, eurBasis, 1.0);
         ref.setPricingEngine(new DiscountingConstNotionalCrossCurrencySwapEngine(USD, m.usdCurve, EUR, m.eurCurve,
                 quote(m.spotFx)));
-        assertTight(ref.NPV(), mtm.NPV(), 1.0e-6 * NOMINAL);
+        assertEquals(ref.NPV(), mtm.NPV(), 1.0e-6 * NOMINAL);
     }
 
     @Test
@@ -617,7 +616,7 @@ public class MtMCrossCurrencyBasisSwapTest {
                 m.eurIndex, basis, 1.0, realizedUsdNotional, USD, sch, m.usdIndex, 0.0, 1.0);
         ref.setPricingEngine(new DiscountingConstNotionalCrossCurrencySwapEngine(USD, m.usdCurve, EUR, m.eurCurve,
                 quote(marketFx)));
-        assertTight(ref.NPV(), mtm.NPV(), 1.0e-6 * realizedUsdNotional);
+        assertEquals(ref.NPV(), mtm.NPV(), 1.0e-6 * realizedUsdNotional);
     }
 
     @Test
@@ -645,7 +644,7 @@ public class MtMCrossCurrencyBasisSwapTest {
                 USD, sch, m.usdIndex, 0.0, 1.0, jpyNotional, JPY, sch, jpyIndex, basis, 1.0);
         ref.setPricingEngine(new DiscountingConstNotionalCrossCurrencySwapEngine(JPY, jpyCurve, USD, m.usdCurve,
                 quote(marketFx)));
-        assertTight(ref.NPV(), mtm.NPV(), 1.0e-6 * jpyNotional);
+        assertEquals(ref.NPV(), mtm.NPV(), 1.0e-6 * jpyNotional);
     }
 
     @Test
@@ -673,7 +672,7 @@ public class MtMCrossCurrencyBasisSwapTest {
                 usdIndex, 0.0, 1.0, NOMINAL * realisedFx, EUR, sch, eurIndex, eurBasis, 1.0);
         ref.setPricingEngine(new DiscountingConstNotionalCrossCurrencySwapEngine(USD, m.usdCurve, EUR, m.eurCurve,
                 quote(m.spotFx)));
-        assertTight(ref.NPV(), mtm.NPV(), 1.0e-6 * NOMINAL);
+        assertEquals(ref.NPV(), mtm.NPV(), 1.0e-6 * NOMINAL);
 
         // only the overnight fixings known so far count for the accrued amount
         final FxResetCoupon mtmCoupon = resetCoupons(mtm.resettingLeg()).get(0);

@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -1163,8 +1162,9 @@ public class FdmLinearOpTest {
 
         final double[] x = { Math.log(x0), v0, r0 };
         final FdmNdimSolver solverNd = new FdmNdimSolver(desc, FdmSchemeDesc.Hundsdorfer(), linearOp);
-        assertTight("NPV of the n-dimensional solver", solverCalc, solverNd.interpolateAt(x), 1.0e-4);
-        assertTight("theta of the n-dimensional solver", solver3d.thetaAt(x[0], x[1], x[2]), solverNd.thetaAt(x), 1.0e-4);
+        assertEquals("NPV of the n-dimensional solver", solverCalc, solverNd.interpolateAt(x), 1.0e-4);
+        assertEquals("theta of the n-dimensional solver", solver3d.thetaAt(x[0], x[1], x[2]),
+                solverNd.thetaAt(x), 1.0e-4);
 
         // C++ gives the Monte Carlo price as a number too, and never runs the engine it sets
         assertEquals("Monte Carlo price", 4.73, directCalc, 3 * 0.025);

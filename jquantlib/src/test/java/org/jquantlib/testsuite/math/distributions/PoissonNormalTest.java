@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -56,7 +55,7 @@ public class PoissonNormalTest {
                     logHelper = logHelper + Math.log(mean) - Math.log(i);
                     expected = Math.exp(logHelper);
                 }
-                assertTight("pdf(" + mean + ")(" + i + ")", expected, pdf.op(i), 1.0e-13);
+                assertEquals("pdf(" + mean + ")(" + i + ")", expected, pdf.op(i), 1.0e-13);
             }
         }
     }

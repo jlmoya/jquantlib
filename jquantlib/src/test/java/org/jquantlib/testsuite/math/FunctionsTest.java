@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.math;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
@@ -135,11 +134,11 @@ public class FunctionsTest {
         assertEquals(0.0, exponential.op(0.0), 0.0);
         // C++ has 1e-5 percent
         assertEquals(1.0 - Math.exp(-0.5), exponential.op(0.5), 1.0e-7 * exponential.op(0.5));
-        assertTight(1.0 - Math.exp(-2.0), exponential.op(2.0), 1.0e-7 * exponential.op(2.0));
+        assertEquals(1.0 - Math.exp(-2.0), exponential.op(2.0), 1.0e-7 * exponential.op(2.0));
 
         final CumulativeGammaDistribution shapeTwo = new CumulativeGammaDistribution(2.0);
         assertEquals(1.0 - 2.0 * Math.exp(-1.0), shapeTwo.op(1.0), 1.0e-7 * shapeTwo.op(1.0));
-        assertTight(1.0 - 5.0 * Math.exp(-4.0), shapeTwo.op(4.0), 1.0e-7 * shapeTwo.op(4.0));
+        assertEquals(1.0 - 5.0 * Math.exp(-4.0), shapeTwo.op(4.0), 1.0e-7 * shapeTwo.op(4.0));
 
         assertEquals("invalid parameter for gamma distribution",
                 assertThrows(LibraryException.class, () -> new CumulativeGammaDistribution(0.0)).getMessage());
@@ -293,7 +292,7 @@ public class FunctionsTest {
         for (final double[] i : r) {
             final String at = "order " + i[0] + ", argument " + i[1];
             assertEquals(at, i[2], ModifiedBesselFunction.i(i[0], i[1]), 5e4 * Constants.QL_EPSILON * i[2]);
-            assertTight(at, i[3], ModifiedBesselFunction.k(i[0], i[1]), 5e4 * Constants.QL_EPSILON * i[3]);
+            assertEquals(at, i[3], ModifiedBesselFunction.k(i[0], i[1]), 5e4 * Constants.QL_EPSILON * i[3]);
         }
     }
 

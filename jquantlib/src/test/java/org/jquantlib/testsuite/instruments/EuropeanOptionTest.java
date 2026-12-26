@@ -40,7 +40,6 @@
 
 package org.jquantlib.testsuite.instruments;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertThrows;
@@ -1237,7 +1236,7 @@ public class EuropeanOptionTest {
         option.setPricingEngine(new AnalyticEuropeanEngine(process));
         final double expected = option.NPV();
         option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, steps));
-        assertTight(expected, option.NPV(), 1.0e-6 * expected);
+        assertEquals(expected, option.NPV(), 1.0e-6 * expected);
 
         // the up probability of Joshi is an asymptotic series, which diverges this far from the money
         option.setPricingEngine(new BinomialVanillaEngine<>(Joshi4.class, process, steps));
@@ -1289,7 +1288,7 @@ public class EuropeanOptionTest {
         option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, 801));
         final VanillaOption reference = new VanillaOption(payoff, exercise);
         reference.setPricingEngine(new AnalyticEuropeanEngine(process));
-        assertTight(reference.NPV(), option.NPV(), 1.0e-10 * reference.NPV());
+        assertEquals(reference.NPV(), option.NPV(), 1.0e-10 * reference.NPV());
 
         assertRefused("delta not provided", option::delta);
         assertRefused("gamma not provided", option::gamma);

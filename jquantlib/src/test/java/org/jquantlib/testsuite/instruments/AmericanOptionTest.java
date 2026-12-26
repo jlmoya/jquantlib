@@ -52,7 +52,6 @@
 
 package org.jquantlib.testsuite.instruments;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -340,7 +339,7 @@ public class AmericanOptionTest {
                     reference.setPricingEngine(new AnalyticEuropeanEngine(market.process));
                     final VanillaOption option = new VanillaOption(payoff, new AmericanExercise(today, maturity));
                     option.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(market.process));
-                    assertTight("spot " + s + ", q " + q + ", r " + r, reference.NPV(), option.NPV(), 1.0e-6);
+                    assertEquals("spot " + s + ", q " + q + ", r " + r, reference.NPV(), option.NPV(), 1.0e-6);
                 }
             }
         }
@@ -906,10 +905,10 @@ public class AmericanOptionTest {
 
         final VanillaOption europeanPut = new VanillaOption(putPayoff, new EuropeanExercise(exDate));
         europeanPut.setPricingEngine(new AnalyticEuropeanEngine(stochProcess));
-        assertTight(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
+        assertEquals(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
 
         putOption.setPricingEngine(new JuQuadraticApproximationEngine(stochProcess));
-        assertTight(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
+        assertEquals(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
 
         // also verify with a call and positive dividends
         final StrikedTypePayoff callPayoff = new PlainVanillaPayoff(Option.Type.Call, 40.0);
@@ -2183,6 +2182,6 @@ public class AmericanOptionTest {
 
     private static void assertCloseAbs(final String name, final double expected, final double actual,
             final double tol) {
-        assertTight(name, expected, actual, tol);
+        assertEquals(name, expected, actual, tol);
     }
 }

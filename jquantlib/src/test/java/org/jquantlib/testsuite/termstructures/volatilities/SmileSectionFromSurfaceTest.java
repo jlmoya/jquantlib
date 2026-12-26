@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.termstructures.volatilities;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
@@ -95,7 +94,8 @@ public class SmileSectionFromSurfaceTest {
         final SmileSection smile = constVol.smileSection(maturity);
 
         for ( final double strike : new double[] { 80.0, 100.0, 120.0 } ) {
-            assertTight("adapter must reproduce the flat vol at strike " + strike, flatVol, smile.volatility(strike), TOLERANCE);
+            assertEquals("adapter must reproduce the flat vol at strike " + strike, flatVol,
+                    smile.volatility(strike), TOLERANCE);
         }
     }
 
@@ -139,7 +139,8 @@ public class SmileSectionFromSurfaceTest {
                 surface.smileSection(d2));
 
         for ( int i = 0; i < strikes.length; ++i ) {
-            assertTight("stored section must reproduce its own vol at strike " + strikes[i], vols1[i], surface.smileSection(d1).volatility(strikes[i]), TOLERANCE);
+            assertEquals("stored section must reproduce its own vol at strike " + strikes[i], vols1[i],
+                    surface.smileSection(d1).volatility(strikes[i]), TOLERANCE);
         }
 
         // Between stored tenors there is no section to hand back, so the adapter takes over and reads the surface's
@@ -147,7 +148,8 @@ public class SmileSectionFromSurfaceTest {
         final Date between = TODAY.add(new Period(9, TimeUnit.Months));
         final SmileSection interpolated = surface.smileSection(between);
         for ( final double strike : strikes ) {
-            assertTight("adapter must agree with the surface at strike " + strike, surface.blackVol(between, strike, true), interpolated.volatility(strike), TOLERANCE);
+            assertEquals("adapter must agree with the surface at strike " + strike,
+                    surface.blackVol(between, strike, true), interpolated.volatility(strike), TOLERANCE);
         }
     }
 }

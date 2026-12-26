@@ -26,7 +26,6 @@
 */
 package org.jquantlib.testsuite.pricingengines;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -88,13 +87,15 @@ public class BlackCalculatorTest {
             final BlackCalculator calc = new BlackCalculator(payoff, forward, stdDev, discount);
             final double v = calc.value();
 
-            assertTight("BlackCalculator basic value (" + type + " K=" + strike + ")", refValue, v, tol);
+            assertEquals("BlackCalculator basic value (" + type + " K=" + strike + ")",
+                    refValue, v, tol);
 
             // Zero volatility ⇒ intrinsic value (discounted).
             if (stdDev == 0.0) {
                 final double intrinsic = discount * Math.max(0.0,
                         type == Option.Type.Call ? forward - strike : strike - forward);
-                assertTight("BlackCalculator zero-vol intrinsic (" + type + ")", intrinsic, v, tol);
+                assertEquals("BlackCalculator zero-vol intrinsic (" + type + ")",
+                        intrinsic, v, tol);
             }
 
             // Non-negative.
@@ -126,7 +127,7 @@ public class BlackCalculatorTest {
 
         final double lhs = call - put;
         final double rhs = discount * (forward - strike);
-        assertTight("Black put-call parity", rhs, lhs, tolerance);
+        assertEquals("Black put-call parity", rhs, lhs, tolerance);
     }
 
     /**
@@ -142,14 +143,15 @@ public class BlackCalculatorTest {
         {
             final BlackCalculator calc = new BlackCalculator(
                     new PlainVanillaPayoff(Option.Type.Call, 100.0), 100.0, 0.0, 1.0);
-            assertTight("zero-vol ATM call value", 0.0, calc.value(), tolerance);
+            assertEquals("zero-vol ATM call value", 0.0, calc.value(), tolerance);
         }
 
         // Very high volatility.
         {
             final BlackCalculator calc = new BlackCalculator(
                     new PlainVanillaPayoff(Option.Type.Call, 100.0), 100.0, 2.0, 1.0);
-            assertTight("high-vol ATM call value", 68.268949213708595, calc.value(), tolerance);
+            assertEquals("high-vol ATM call value",
+                    68.268949213708595, calc.value(), tolerance);
         }
 
         // Deep ITM call should be at least intrinsic.
@@ -369,22 +371,22 @@ public class BlackCalculatorTest {
         final BlackCalculator calc = new BlackCalculator(
                 new PlainVanillaPayoff(Option.Type.Call, strike), forward, stdDev, discount);
 
-        assertTight("call deltaForward", refDeltaFwd, calc.deltaForward(), tolerance);
-        assertTight("call delta", refDelta, calc.delta(spot), tolerance);
-        assertTight("call gammaForward", refGammaFwd, calc.gammaForward(), tolerance);
-        assertTight("call gamma", refGamma, calc.gamma(spot), tolerance);
-        assertTight("call theta", refTheta, calc.theta(spot, maturity), tolerance);
-        assertTight("call vega", refVega, calc.vega(maturity), tolerance);
-        assertTight("call rho", refRho, calc.rho(maturity), tolerance);
-        assertTight("call elasticityForward", refElasticityFwd, calc.elasticityForward(), tolerance);
-        assertTight("call elasticity", refElasticity, calc.elasticity(spot), tolerance);
-        assertTight("call itmCashProb", refItmCashProb, calc.itmCashProbability(), tolerance);
-        assertTight("call itmAssetProb", refItmAssetProb, calc.itmAssetProbability(), tolerance);
-        assertTight("call dividendRho", refDividendRho, calc.dividendRho(maturity), tolerance);
-        assertTight("call strikeSensitivity", refStrikeSensitivity, calc.strikeSensitivity(), tolerance);
-        assertTight("call strikeGamma", refStrikeGamma, calc.strikeGamma(), tolerance);
+        assertEquals("call deltaForward",       refDeltaFwd,         calc.deltaForward(),         tolerance);
+        assertEquals("call delta",              refDelta,            calc.delta(spot),            tolerance);
+        assertEquals("call gammaForward",       refGammaFwd,         calc.gammaForward(),         tolerance);
+        assertEquals("call gamma",              refGamma,            calc.gamma(spot),            tolerance);
+        assertEquals("call theta",              refTheta,            calc.theta(spot, maturity),  tolerance);
+        assertEquals("call vega",               refVega,             calc.vega(maturity),         tolerance);
+        assertEquals("call rho",                refRho,              calc.rho(maturity),          tolerance);
+        assertEquals("call elasticityForward",  refElasticityFwd,    calc.elasticityForward(),    tolerance);
+        assertEquals("call elasticity",         refElasticity,       calc.elasticity(spot),       tolerance);
+        assertEquals("call itmCashProb",        refItmCashProb,      calc.itmCashProbability(),   tolerance);
+        assertEquals("call itmAssetProb",       refItmAssetProb,     calc.itmAssetProbability(),  tolerance);
+        assertEquals("call dividendRho",        refDividendRho,      calc.dividendRho(maturity),  tolerance);
+        assertEquals("call strikeSensitivity",  refStrikeSensitivity, calc.strikeSensitivity(),   tolerance);
+        assertEquals("call strikeGamma",        refStrikeGamma,      calc.strikeGamma(),          tolerance);
         // C++ uses spot=spot for vanna; matches blackcalculator.cpp:151.
-        assertTight("call vanna", refVanna, calc.vanna(spot, maturity), tolerance);
-        assertTight("call volga", refVolga, calc.volga(maturity), tolerance);
+        assertEquals("call vanna",              refVanna,            calc.vanna(spot, maturity),  tolerance);
+        assertEquals("call volga",              refVolga,            calc.volga(maturity),        tolerance);
     }
 }

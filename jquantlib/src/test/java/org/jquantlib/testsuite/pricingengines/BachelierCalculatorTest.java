@@ -26,7 +26,6 @@
 */
 package org.jquantlib.testsuite.pricingengines;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -97,22 +96,24 @@ public class BachelierCalculatorTest {
                     payoff, forward, stdDev, discount);
             final double value2 = calc2.value();
 
-            assertTight("BachelierCalculator constructor mismatch (" + type
+            assertEquals("BachelierCalculator constructor mismatch (" + type
                     + " K=" + strike + ")", value1, value2, tol);
 
-            assertTight("BachelierCalculator basic value (" + type + " K=" + strike + ")", refValue, value1, tol);
+            assertEquals("BachelierCalculator basic value (" + type + " K=" + strike + ")",
+                    refValue, value1, tol);
 
             // Cross-check vs the static Bachelier formula.
             final double vStatic = BlackFormula.bachelierBlackFormula(
                     type, strike, forward, stdDev, discount);
-            assertTight("BachelierCalculator vs static formula (" + type
+            assertEquals("BachelierCalculator vs static formula (" + type
                     + " K=" + strike + ")", vStatic, value1, tol);
 
             // Zero volatility ⇒ intrinsic value.
             if (stdDev == 0.0) {
                 final double intrinsic = discount * Math.max(0.0,
                         type == Option.Type.Call ? forward - strike : strike - forward);
-                assertTight("BachelierCalculator zero-vol intrinsic (" + type + ")", intrinsic, value1, tol);
+                assertEquals("BachelierCalculator zero-vol intrinsic (" + type + ")",
+                        intrinsic, value1, tol);
             }
 
             // Non-negative.
@@ -159,22 +160,22 @@ public class BachelierCalculatorTest {
         final BachelierCalculator calc = new BachelierCalculator(
                 Option.Type.Call, strike, forward, stdDev, discount);
 
-        assertTight("Bachelier deltaForward", refDeltaFwd, calc.deltaForward(), tolerance);
-        assertTight("Bachelier delta", refDelta, calc.delta(spot), tolerance);
-        assertTight("Bachelier gammaForward", refGammaFwd, calc.gammaForward(), tolerance);
-        assertTight("Bachelier gamma", refGamma, calc.gamma(spot), tolerance);
-        assertTight("Bachelier theta", refTheta, calc.theta(spot, maturity), tolerance);
-        assertTight("Bachelier vega", refVega, calc.vega(maturity), tolerance);
-        assertTight("Bachelier rho", refRho, calc.rho(maturity), tolerance);
-        assertTight("Bachelier elasticity", refElasticity, calc.elasticity(spot), tolerance);
-        assertTight("Bachelier elasticityFwd", refElasticityFwd, calc.elasticityForward(), tolerance);
-        assertTight("Bachelier itmCashProb", refItmCashProb, calc.itmCashProbability(), tolerance);
-        assertTight("Bachelier itmAssetProb", refItmAssetProb, calc.itmAssetProbability(), tolerance);
-        assertTight("Bachelier dividendRho", refDividendRho, calc.dividendRho(maturity), tolerance);
-        assertTight("Bachelier strikeSensitivity", refStrikeSensitivity, calc.strikeSensitivity(), tolerance);
-        assertTight("Bachelier strikeGamma", refStrikeGamma, calc.strikeGamma(), tolerance);
-        assertTight("Bachelier vanna", refVanna, calc.vanna(maturity), tolerance);
-        assertTight("Bachelier volga", refVolga, calc.volga(maturity), tolerance);
+        assertEquals("Bachelier deltaForward",     refDeltaFwd,           calc.deltaForward(),         tolerance);
+        assertEquals("Bachelier delta",            refDelta,              calc.delta(spot),            tolerance);
+        assertEquals("Bachelier gammaForward",     refGammaFwd,           calc.gammaForward(),         tolerance);
+        assertEquals("Bachelier gamma",            refGamma,              calc.gamma(spot),            tolerance);
+        assertEquals("Bachelier theta",            refTheta,              calc.theta(spot, maturity),  tolerance);
+        assertEquals("Bachelier vega",             refVega,               calc.vega(maturity),         tolerance);
+        assertEquals("Bachelier rho",              refRho,                calc.rho(maturity),          tolerance);
+        assertEquals("Bachelier elasticity",       refElasticity,         calc.elasticity(spot),       tolerance);
+        assertEquals("Bachelier elasticityFwd",    refElasticityFwd,      calc.elasticityForward(),    tolerance);
+        assertEquals("Bachelier itmCashProb",      refItmCashProb,        calc.itmCashProbability(),   tolerance);
+        assertEquals("Bachelier itmAssetProb",     refItmAssetProb,       calc.itmAssetProbability(),  tolerance);
+        assertEquals("Bachelier dividendRho",      refDividendRho,        calc.dividendRho(maturity),  tolerance);
+        assertEquals("Bachelier strikeSensitivity",refStrikeSensitivity,  calc.strikeSensitivity(),    tolerance);
+        assertEquals("Bachelier strikeGamma",      refStrikeGamma,        calc.strikeGamma(),          tolerance);
+        assertEquals("Bachelier vanna",            refVanna,              calc.vanna(maturity),        tolerance);
+        assertEquals("Bachelier volga",            refVolga,              calc.volga(maturity),        tolerance);
     }
 
     /**
@@ -198,15 +199,17 @@ public class BachelierCalculatorTest {
 
         final double lhs = callCalc.value() - putCalc.value();
         final double rhs = discount * (forward - strike);
-        assertTight("Bachelier put-call parity", rhs, lhs, tolerance);
+        assertEquals("Bachelier put-call parity", rhs, lhs, tolerance);
 
         // Cross-check vs the static Bachelier formula.
         final double callStatic = BlackFormula.bachelierBlackFormula(
                 Option.Type.Call, strike, forward, stdDev, discount);
         final double putStatic = BlackFormula.bachelierBlackFormula(
                 Option.Type.Put, strike, forward, stdDev, discount);
-        assertTight("Bachelier call vs static formula", callStatic, callCalc.value(), tolerance);
-        assertTight("Bachelier put vs static formula", putStatic, putCalc.value(), tolerance);
+        assertEquals("Bachelier call vs static formula",
+                callStatic, callCalc.value(), tolerance);
+        assertEquals("Bachelier put vs static formula",
+                putStatic, putCalc.value(), tolerance);
     }
 
     /**
@@ -224,14 +227,14 @@ public class BachelierCalculatorTest {
         {
             final BachelierCalculator calc = new BachelierCalculator(
                     Option.Type.Call, 100.0, 100.0, 0.0, 1.0);
-            assertTight("Zero-vol ATM call", 0.0, calc.value(), tolerance);
+            assertEquals("Zero-vol ATM call", 0.0, calc.value(), tolerance);
         }
 
         // Very high volatility.
         {
             final BachelierCalculator calc = new BachelierCalculator(
                     Option.Type.Call, 100.0, 100.0, 200.0, 1.0);
-            assertTight("Very high vol", 79.788456080286537, calc.value(), tolerance);
+            assertEquals("Very high vol", 79.788456080286537, calc.value(), tolerance);
         }
 
         // Negative strike (valid in Bachelier model). Value should be at
@@ -269,7 +272,8 @@ public class BachelierCalculatorTest {
         {
             final BachelierCalculator calc = new BachelierCalculator(
                     Option.Type.Call, 150.0, 100.0, 20.0, 1.0);
-            assertTight("Deep OTM call", 0.040082743582562863, calc.value(), tolerance);
+            assertEquals("Deep OTM call", 0.040082743582562863,
+                    calc.value(), tolerance);
         }
     }
 
@@ -326,14 +330,14 @@ public class BachelierCalculatorTest {
         final double vegaFwdUp = calcUp.vega(maturity);
         final double vegaFwdDown = calcDown.vega(maturity);
         final double vannaFD = (vegaFwdUp - vegaFwdDown) / (2.0 * bump);
-        assertTight("Bachelier vanna finite-diff", vanna, vannaFD, tolerance);
+        assertEquals("Bachelier vanna finite-diff", vanna, vannaFD, tolerance);
 
         // Volga = dVega/dVol via finite differences.
         final double volga = calc.volga(maturity);
         final double vegaVolUp = calcVolUp.vega(maturity);
         final double vegaVolDown = calcVolDown.vega(maturity);
         final double volgaFD = (vegaVolUp - vegaVolDown) / (2.0 * bump);
-        assertTight("Bachelier volga finite-diff", volga, volgaFD, tolerance);
+        assertEquals("Bachelier volga finite-diff", volga, volgaFD, tolerance);
     }
 
     /**
@@ -360,7 +364,8 @@ public class BachelierCalculatorTest {
         final NormalDistribution n = new NormalDistribution();
 
         final double analytical = discount * ((forward - strike) * N.op(d) + stdDev * n.op(d));
-        assertTight("Bachelier vs analytical formula", analytical, calculated, tolerance);
+        assertEquals("Bachelier vs analytical formula",
+                analytical, calculated, tolerance);
     }
 
     /**
@@ -421,15 +426,16 @@ public class BachelierCalculatorTest {
             assertTrue(desc + " dividendRho not finite", Double.isFinite(dividendRho));
 
             // Gamma, vega, vanna, volga must all be exactly zero.
-            assertTight(desc + " gammaForward should be 0", 0.0, gammaForward, tolerance);
-            assertTight(desc + " gamma should be 0", 0.0, gamma, tolerance);
-            assertTight(desc + " vega should be 0", 0.0, vega, tolerance);
-            assertTight(desc + " vanna should be 0", 0.0, calc.vanna(maturity), tolerance);
-            assertTight(desc + " volga should be 0", 0.0, calc.volga(maturity), tolerance);
+            assertEquals(desc + " gammaForward should be 0", 0.0, gammaForward, tolerance);
+            assertEquals(desc + " gamma should be 0", 0.0, gamma, tolerance);
+            assertEquals(desc + " vega should be 0", 0.0, vega, tolerance);
+            assertEquals(desc + " vanna should be 0", 0.0, calc.vanna(maturity), tolerance);
+            assertEquals(desc + " volga should be 0", 0.0, calc.volga(maturity), tolerance);
 
             // Clearly-ITM call ⇒ deltaForward ≈ 1.
             if (strike < forward - 5.0 && type == Option.Type.Call) {
-                assertTight(desc + " ITM call deltaForward should be ~1", 1.0, deltaForward, 0.01);
+                assertEquals(desc + " ITM call deltaForward should be ~1",
+                        1.0, deltaForward, 0.01);
             }
             // Clearly-OTM call ⇒ deltaForward ≈ 0.
             if (strike > forward + 5.0 && type == Option.Type.Call) {
@@ -457,7 +463,8 @@ public class BachelierCalculatorTest {
                 expectedProb = (forward < strike) ? 1.0
                         : (forward == strike ? 0.5 : 0.0);
             }
-            assertTight(desc + " itmCashProb incorrect", expectedProb, itmCashProb, tolerance);
+            assertEquals(desc + " itmCashProb incorrect",
+                    expectedProb, itmCashProb, tolerance);
         }
     }
 

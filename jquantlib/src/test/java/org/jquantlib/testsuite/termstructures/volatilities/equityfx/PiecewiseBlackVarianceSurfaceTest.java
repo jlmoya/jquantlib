@@ -29,7 +29,6 @@
 */
 package org.jquantlib.testsuite.termstructures.volatilities.equityfx;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -106,7 +105,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         for (int i = 0; i < dates.length; ++i) {
             final double expected = sections[i].variance(strike);
             final double calculated = surface.blackVariance(dates[i], strike);
-            assertTight("failed to reprice at tenor " + i, expected, calculated, tol);
+            assertEquals("failed to reprice at tenor " + i,
+                    expected, calculated, tol);
         }
     }
 
@@ -142,13 +142,15 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double tMidActual = dc.yearFraction(today, dMid);
         final double alpha = (tMidActual - t1) / (t2 - t1);
         final double expectedVar = var1 + (var2 - var1) * alpha;
-        assertTight("failed to interpolate at midpoint", expectedVar, surface.blackVariance(dMid, strike), 1.0e-12);
+        assertEquals("failed to interpolate at midpoint",
+                expectedVar, surface.blackVariance(dMid, strike), 1.0e-12);
 
         // before the first tenor (interpolation from (0,0))
         final Date dEarly = period(today, 1, TimeUnit.Months);
         final double tEarly = dc.yearFraction(today, dEarly);
         final double expectedEarly = var1 * tEarly / t1;
-        assertTight("failed to interpolate before first tenor", expectedEarly, surface.blackVariance(dEarly, strike), 1.0e-12);
+        assertEquals("failed to interpolate before first tenor",
+                expectedEarly, surface.blackVariance(dEarly, strike), 1.0e-12);
     }
 
     @Test
@@ -173,7 +175,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double t = dc.yearFraction(today, d1);
         final double expectedVol = Math.sqrt(var / t);
         final double calculatedVol = surface.blackVol(d1, strike);
-        assertTight("blackVol inconsistent with blackVariance", expectedVol, calculatedVol, 1.0e-12);
+        assertEquals("blackVol inconsistent with blackVariance",
+                expectedVol, calculatedVol, 1.0e-12);
     }
 
     @Test
@@ -204,10 +207,12 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final Date dBeyond = period(today, 2, TimeUnit.Years);
         final double tBeyond = dc.yearFraction(today, dBeyond);
         final double expectedVar = var2 * tBeyond / t2;
-        assertTight("flat-vol extrapolation failed", expectedVar, surface.blackVariance(dBeyond, strike, true), 1.0e-12);
+        assertEquals("flat-vol extrapolation failed",
+                expectedVar, surface.blackVariance(dBeyond, strike, true), 1.0e-12);
 
         // vol must be constant beyond last tenor
-        assertTight("flat-vol extrapolation: vol not constant", vol2, surface.blackVol(dBeyond, strike, true), 1.0e-12);
+        assertEquals("flat-vol extrapolation: vol not constant",
+                vol2, surface.blackVol(dBeyond, strike, true), 1.0e-12);
     }
 
     /** {@code testObserver} — Java port of v1.42.1
@@ -299,7 +304,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         for (final double strike : strikes) {
             final double expected = section.variance(strike);
             final double calculated = surface.blackVariance(d1, strike);
-            assertTight("strike-dependent repricing failed at strike " + strike, expected, calculated, tol);
+            assertEquals("strike-dependent repricing failed at strike " + strike,
+                    expected, calculated, tol);
         }
 
         final double var80 = surface.blackVariance(d1, 80.0);
@@ -356,7 +362,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
             final double var2 = section2.variance(strike);
             final double expected = var1 + (var2 - var1) * alpha;
             final double calculated = surface.blackVariance(dMid, strike);
-            assertTight("multi-tenor smile interpolation failed at strike " + strike, expected, calculated, tol);
+            assertEquals("multi-tenor smile interpolation failed at strike " + strike,
+                    expected, calculated, tol);
         }
 
         // skew shape preserved at the midpoint
@@ -424,8 +431,9 @@ public class PiecewiseBlackVarianceSurfaceTest {
                 final double v = blackVols.get(i, j);
                 final double expectedVar = v * v * t;
                 final double calculated = surface.blackVariance(dates[j], strikes[i]);
-                assertTight("makeFromGrid failed to reprice at date " + dates[j]
-                        + ", strike " + strikes[i], expectedVar, calculated, tol);
+                assertEquals("makeFromGrid failed to reprice at date " + dates[j]
+                        + ", strike " + strikes[i],
+                        expectedVar, calculated, tol);
             }
         }
 
@@ -441,7 +449,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double t1 = dc.yearFraction(today, d1);
         final double vol90 = 0.5 * (blackVols.get(0, 0) + blackVols.get(1, 0));
         final double expectedVar90 = vol90 * vol90 * t1;
-        assertTight("makeFromGrid: between-strike interpolation failed", expectedVar90, surface.blackVariance(d1, 90.0), tol);
+        assertEquals("makeFromGrid: between-strike interpolation failed",
+                expectedVar90, surface.blackVariance(d1, 90.0), tol);
 
         // between-tenor interpolation at K=100
         final double t2 = dc.yearFraction(today, d2);
@@ -451,7 +460,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double var1_100 = blackVols.get(1, 0) * blackVols.get(1, 0) * t1;
         final double var2_100 = blackVols.get(1, 1) * blackVols.get(1, 1) * t2;
         final double expectedVarMid = var1_100 + (var2_100 - var1_100) * alpha;
-        assertTight("makeFromGrid: between-tenor interpolation failed", expectedVarMid, surface.blackVariance(dMid, 100.0), tol);
+        assertEquals("makeFromGrid: between-tenor interpolation failed",
+                expectedVarMid, surface.blackVariance(dMid, 100.0), tol);
     }
 
     @Test
@@ -651,19 +661,22 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double tol = 1.0e-12;
 
         // exact at tenor
-        assertTight("single tenor: failed at exact tenor", var1, surface.blackVariance(d1, strike), tol);
+        assertEquals("single tenor: failed at exact tenor",
+                var1, surface.blackVariance(d1, strike), tol);
 
         // before tenor: linear from (0,0)
         final Date dEarly = period(today, 3, TimeUnit.Months);
         final double tEarly = dc.yearFraction(today, dEarly);
         final double expectedEarly = var1 * tEarly / t1;
-        assertTight("single tenor: failed before tenor", expectedEarly, surface.blackVariance(dEarly, strike), tol);
+        assertEquals("single tenor: failed before tenor",
+                expectedEarly, surface.blackVariance(dEarly, strike), tol);
 
         // after tenor: flat vol extrapolation
         final Date dLate = period(today, 2, TimeUnit.Years);
         final double tLate = dc.yearFraction(today, dLate);
         final double expectedLate = var1 * tLate / t1;
-        assertTight("single tenor: failed after tenor", expectedLate, surface.blackVariance(dLate, strike, true), tol);
+        assertEquals("single tenor: failed after tenor",
+                expectedLate, surface.blackVariance(dLate, strike, true), tol);
     }
 
     @Test
@@ -708,12 +721,14 @@ public class PiecewiseBlackVarianceSurfaceTest {
         for (final double i : strikes1) {
             final double expected = section1.variance(i);
             final double calculated = surface.blackVariance(d1, i);
-            assertTight("ragged grid: failed at tenor 1 strike " + i, expected, calculated, tol);
+            assertEquals("ragged grid: failed at tenor 1 strike " + i,
+                    expected, calculated, tol);
         }
         for (final double i : strikes2) {
             final double expected = section2.variance(i);
             final double calculated = surface.blackVariance(d2, i);
-            assertTight("ragged grid: failed at tenor 2 strike " + i, expected, calculated, tol);
+            assertEquals("ragged grid: failed at tenor 2 strike " + i,
+                    expected, calculated, tol);
         }
 
         // strike 75 is inside section 2 [70..130] but outside section 1 [80..120]
@@ -737,7 +752,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         final double var1 = section1.variance(offStrike);
         final double var2 = section2.variance(offStrike);
         final double expected = var1 + (var2 - var1) * alpha;
-        assertTight("ragged grid: interpolation at off-grid strike", expected, surface.blackVariance(dMid, offStrike), tol);
+        assertEquals("ragged grid: interpolation at off-grid strike",
+                expected, surface.blackVariance(dMid, offStrike), tol);
 
         // calendar arbitrage check (now extrapolation enabled)
         final double[] testStrikes = { 70.0, 80.0, 90.0, 100.0, 110.0, 120.0, 130.0 };
@@ -781,7 +797,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
             final TimeUnit unit = TimeUnit.values()[t[1]];
             final Date d = period(today, t[0], unit);
             final double calculated = surface.blackVol(d, strike, true);
-            assertTight("single-section vol mismatch at " + t[0] + " " + unit, vol, calculated, tol);
+            assertEquals("single-section vol mismatch at " + t[0] + " " + unit,
+                    vol, calculated, tol);
         }
     }
 
@@ -825,8 +842,9 @@ public class PiecewiseBlackVarianceSurfaceTest {
             for (final double strike : strikes) {
                 final double expected = sabrSurface.blackVol(expiry, strike, true);
                 final double calculated = adapter.blackVol(expiry, strike);
-                assertTight("SABR equivalence failed: tenor=" + tarr[0]
-                        + " " + unit + ", strike=" + strike, expected, calculated, tol);
+                assertEquals("SABR equivalence failed: tenor=" + tarr[0]
+                        + " " + unit + ", strike=" + strike,
+                        expected, calculated, tol);
             }
         }
     }
@@ -855,7 +873,8 @@ public class PiecewiseBlackVarianceSurfaceTest {
         for (final double strike : strikes) {
             final double fromSmile = sviSmile.volatility(strike);
             final double fromSurface = surface.blackVol(expiry, strike);
-            assertTight("SVI smile/surface mismatch at strike " + strike, fromSmile, fromSurface, tol);
+            assertEquals("SVI smile/surface mismatch at strike " + strike,
+                    fromSmile, fromSurface, tol);
         }
 
         // Non-flat surface

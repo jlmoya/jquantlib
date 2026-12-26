@@ -5,7 +5,6 @@
 */
 package org.jquantlib.testsuite.termstructures.credit;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -97,17 +96,20 @@ public class DefaultProbabilityCurvesTest {
             final double pEnd = flatHazardRate.defaultProbability(endDate);
             final double pBetweenComputed = flatHazardRate.defaultProbability(startDate, endDate);
             final double pBetween = pEnd - pStart;
-            assertTight("p(d1,d2) at iteration " + i, pBetween, pBetweenComputed, tolerance);
+            assertEquals("p(d1,d2) at iteration " + i,
+                    pBetween, pBetweenComputed, tolerance);
 
             final double t2 = dayCounter.yearFraction(today, endDate);
             final double timeProbability = flatHazardRate.defaultProbability(t2);
             final double dateProbability = flatHazardRate.defaultProbability(endDate);
-            assertTight("single-time probability vs single-date probability " + i, dateProbability, timeProbability, tolerance);
+            assertEquals("single-time probability vs single-date probability " + i,
+                    dateProbability, timeProbability, tolerance);
 
             final double t1 = dayCounter.yearFraction(today, startDate);
             final double timeProbability2 = flatHazardRate.defaultProbability(t1, t2);
             final double dateProbability2 = flatHazardRate.defaultProbability(startDate, endDate);
-            assertTight("double-time probability vs double-date probability " + i, dateProbability2, timeProbability2, tolerance);
+            assertEquals("double-time probability vs double-date probability " + i,
+                    dateProbability2, timeProbability2, tolerance);
         }
     }
 
@@ -134,7 +136,8 @@ public class DefaultProbabilityCurvesTest {
             final double t = dayCounter.yearFraction(startDate, endDate);
             final double probability = 1.0 - Math.exp(-hazardRate * t);
             final double computedProbability = flatHazardRate.defaultProbability(t);
-            assertTight("Failed to reproduce probability for flat hazard rate at year " + (i + 1), probability, computedProbability, tolerance);
+            assertEquals("Failed to reproduce probability for flat hazard rate at year " + (i + 1),
+                    probability, computedProbability, tolerance);
         }
     }
 

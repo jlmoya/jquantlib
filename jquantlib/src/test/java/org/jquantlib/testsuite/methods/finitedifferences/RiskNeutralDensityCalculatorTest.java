@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -105,7 +104,9 @@ public class RiskNeutralDensityCalculatorTest {
             for (final double strike : new double[] { 75.0, 100.0, 150.0 }) {
                 final String at = " t=" + t + " K=" + strike;
                 final double xs = Math.log(strike);
-                assertTight("cdf" + at, new BlackCalculator(Option.Type.Put, strike, fwd, stdDev, df).strikeSensitivity() / df, bsm.cdf(xs, t), tol);
+                assertEquals("cdf" + at,
+                        new BlackCalculator(Option.Type.Put, strike, fwd, stdDev, df).strikeSensitivity() / df,
+                        bsm.cdf(xs, t), tol);
 
                 final double h = strike * Math.sqrt(Constants.QL_EPSILON);
                 final double up = new BlackCalculator(Option.Type.Put, strike + h, fwd, stdDev, df).strikeSensitivity();
@@ -247,14 +248,15 @@ public class RiskNeutralDensityCalculatorTest {
                         new GaussLobattoIntegral(10000, 0.01 * tol).op(x -> rnd.pdf(x, t), 0.0, v);
                 assertEquals("cdf" + at, expected, cdf, tol);
                 if (expected < 1.0 - 1.0e-6 && expected > 1.0e-6) {
-                    assertTight("round trip" + at, v, rnd.invcdf(cdf, t), tol);
+                    assertEquals("round trip" + at, v, rnd.invcdf(cdf, t), tol);
                 }
-                assertTight("stationary pdf" + at, rnd.stationary_pdf(v), rnd.pdf(v, tInfty), tol);
-                assertTight("stationary cdf" + at, rnd.stationary_cdf(v), rnd.cdf(v, tInfty), tol);
+                assertEquals("stationary pdf" + at, rnd.stationary_pdf(v), rnd.pdf(v, tInfty), tol);
+                assertEquals("stationary cdf" + at, rnd.stationary_cdf(v), rnd.cdf(v, tInfty), tol);
             }
 
             for (double q = 1.0e-5; q < 1.0; q += 0.001) {
-                assertTight("stationary invcdf v0=" + p[0] + " q=" + q, rnd.stationary_invcdf(q), rnd.invcdf(q, tInfty), tol);
+                assertEquals("stationary invcdf v0=" + p[0] + " q=" + q, rnd.stationary_invcdf(q),
+                        rnd.invcdf(q, tInfty), tol);
             }
         }
     }
@@ -465,7 +467,7 @@ public class RiskNeutralDensityCalculatorTest {
             final double k = Math.exp(x);
             final double expected = smile.digitalOptionPrice(k, Option.Type.Put, 1.0, Math.abs(k) * 2.0e-6);
             assertTrue(expected > 0.0);
-            assertTight("offset " + offset, 1.0, rnd.cdf(x, t) / expected, 1.0e-6);
+            assertEquals("offset " + offset, 1.0, rnd.cdf(x, t) / expected, 1.0e-6);
         }
     }
 }

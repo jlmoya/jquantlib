@@ -67,6 +67,18 @@ public class NthOrderDerivativeOpTest {
 
     private static final double TOL = 1e-12;
 
+    // nthorderderivativeop.cpp checks the stencil coefficients with close_enough.
+    private static void assertClose(final String label, final double expected, final double actual) {
+        assertEquals(label, expected, actual, TOL);
+        if (!org.jquantlib.math.Closeness.isCloseEnough(expected, actual)) {
+            throw new AssertionError(label + ": expected " + expected + ", got " + actual);
+        }
+    }
+
+    private static void assertClose(final double expected, final double actual) {
+        assertClose("stencil coefficient", expected, actual);
+    }
+
     @Test
     public void testSparseMatrixApply() {
         // Java port of C++ testSparseMatrixApply.
@@ -82,11 +94,11 @@ public class NthOrderDerivativeOpTest {
         final Array x = new Array(xData);
 
         final Array y = SparseMatrix.prod(sm, x);
-        assertTight("y[0]", 0.0, y.get(0), TOL);
-        assertEquals("y[1]", 9.0, y.get(1), TOL);   // 3.0 * 3.0
-        assertTight("y[2]", 0.0, y.get(2), TOL);
-        assertTight("y[3]", 0.0, y.get(3), TOL);
-        assertTight("y[4]", 0.0, y.get(4), TOL);
+        assertClose("y[0]", 0.0, y.get(0));
+        assertClose("y[1]", 9.0, y.get(1));   // 3.0 * 3.0
+        assertClose("y[2]", 0.0, y.get(2));
+        assertClose("y[3]", 0.0, y.get(3));
+        assertClose("y[4]", 0.0, y.get(4));
     }
 
     @Test
@@ -106,7 +118,7 @@ public class NthOrderDerivativeOpTest {
         final Array y = op.apply(x);
 
         for (int i = 0; i < x.size(); ++i) {
-            assertEquals("y[" + i + "]", 1.0 / dx, y.get(i), TOL);
+            assertClose("y[" + i + "]", 1.0 / dx, y.get(i));
         }
     }
 
@@ -118,28 +130,28 @@ public class NthOrderDerivativeOpTest {
                 new FdmMesherComposite(new Uniform1dMesher(0.0, 1.0, 6))).toSparseMatrix();
 
         // Interior central row.
-        assertTight(0.0, m.get(2, 0), TOL);
-        assertEquals(-0.5 * ddx,  m.get(2, 1), TOL);
+        assertClose(0.0,         m.get(2, 0));
+        assertClose(-0.5 * ddx,  m.get(2, 1));
         assertTrue("m(2,2) ~ 0 (structural)", Math.abs(m.get(2, 2)) < 42 * 2.2204460492503131e-16);
-        assertEquals( 0.5 * ddx,  m.get(2, 3), TOL);
-        assertTight(0.0, m.get(2, 4), TOL);
-        assertTight(0.0, m.get(2, 5), TOL);
+        assertClose( 0.5 * ddx,  m.get(2, 3));
+        assertClose(0.0,         m.get(2, 4));
+        assertClose(0.0,         m.get(2, 5));
 
         // Forward-biased boundary row.
-        assertEquals(-1.5 * ddx,  m.get(0, 0), TOL);
-        assertEquals( 2.0 * ddx,  m.get(0, 1), TOL);
-        assertEquals(-0.5 * ddx,  m.get(0, 2), TOL);
-        assertTight(0.0, m.get(0, 3), TOL);
-        assertTight(0.0, m.get(0, 4), TOL);
-        assertTight(0.0, m.get(0, 5), TOL);
+        assertClose(-1.5 * ddx,  m.get(0, 0));
+        assertClose( 2.0 * ddx,  m.get(0, 1));
+        assertClose(-0.5 * ddx,  m.get(0, 2));
+        assertClose(0.0,         m.get(0, 3));
+        assertClose(0.0,         m.get(0, 4));
+        assertClose(0.0,         m.get(0, 5));
 
         // Backward-biased boundary row.
-        assertTight(0.0, m.get(5, 0), TOL);
-        assertTight(0.0, m.get(5, 1), TOL);
-        assertTight(0.0, m.get(5, 2), TOL);
-        assertEquals( 0.5 * ddx,  m.get(5, 3), TOL);
-        assertEquals(-2.0 * ddx,  m.get(5, 4), TOL);
-        assertEquals( 1.5 * ddx,  m.get(5, 5), TOL);
+        assertClose(0.0,         m.get(5, 0));
+        assertClose(0.0,         m.get(5, 1));
+        assertClose(0.0,         m.get(5, 2));
+        assertClose( 0.5 * ddx,  m.get(5, 3));
+        assertClose(-2.0 * ddx,  m.get(5, 4));
+        assertClose( 1.5 * ddx,  m.get(5, 5));
     }
 
     @Test
@@ -149,44 +161,44 @@ public class NthOrderDerivativeOpTest {
             new NthOrderDerivativeOp(0, 1, 5,
                 new FdmMesherComposite(new Uniform1dMesher(0.0, 2.0, 6))).toSparseMatrix();
 
-        assertTight(1.0 / 12.0 * ddx, m.get(2, 0), TOL);
-        assertEquals(-2.0 /  3.0 * ddx, m.get(2, 1), TOL);
+        assertClose( 1.0 / 12.0 * ddx, m.get(2, 0));
+        assertClose(-2.0 /  3.0 * ddx, m.get(2, 1));
         assertTrue("m(2,2) ~ 0", Math.abs(m.get(2, 2)) < 42 * 2.2204460492503131e-16);
-        assertEquals( 2.0 /  3.0 * ddx, m.get(2, 3), TOL);
-        assertTight(-1.0 / 12.0 * ddx, m.get(2, 4), TOL);
-        assertTight(0.0, m.get(2, 5), TOL);
+        assertClose( 2.0 /  3.0 * ddx, m.get(2, 3));
+        assertClose(-1.0 / 12.0 * ddx, m.get(2, 4));
+        assertClose(0.0,               m.get(2, 5));
 
         // Forward-biased boundary.
-        assertEquals(-25.0 / 12.0 * ddx, m.get(0, 0), TOL);
-        assertEquals(  4.0       * ddx, m.get(0, 1), TOL);
-        assertEquals( -3.0       * ddx, m.get(0, 2), TOL);
-        assertEquals(  4.0 /  3.0 * ddx, m.get(0, 3), TOL);
-        assertTight(-0.25       * ddx, m.get(0, 4), TOL);
-        assertTight(0.0, m.get(0, 5), TOL);
+        assertClose(-25.0 / 12.0 * ddx, m.get(0, 0));
+        assertClose(  4.0       * ddx, m.get(0, 1));
+        assertClose( -3.0       * ddx, m.get(0, 2));
+        assertClose(  4.0 /  3.0 * ddx, m.get(0, 3));
+        assertClose(-0.25       * ddx, m.get(0, 4));
+        assertClose(0.0,                m.get(0, 5));
 
         // Slid-toward-edge row 1.
-        assertTight(-0.25         * ddx, m.get(1, 0), TOL);
-        assertEquals(-5.0 /  6.0   * ddx, m.get(1, 1), TOL);
-        assertEquals( 3.0 /  2.0   * ddx, m.get(1, 2), TOL);
-        assertEquals(-0.5          * ddx, m.get(1, 3), TOL);
-        assertTight(1.0 / 12.0   * ddx, m.get(1, 4), TOL);
-        assertTight(0.0, m.get(1, 5), TOL);
+        assertClose(-0.25         * ddx, m.get(1, 0));
+        assertClose(-5.0 /  6.0   * ddx, m.get(1, 1));
+        assertClose( 3.0 /  2.0   * ddx, m.get(1, 2));
+        assertClose(-0.5          * ddx, m.get(1, 3));
+        assertClose( 1.0 / 12.0   * ddx, m.get(1, 4));
+        assertClose(0.0,                  m.get(1, 5));
 
         // Slid row 4 (mirror of row 1).
-        assertTight(0.25         * ddx, m.get(4, 5), TOL);
-        assertEquals( 5.0 /  6.0   * ddx, m.get(4, 4), TOL);
-        assertEquals(-3.0 /  2.0   * ddx, m.get(4, 3), TOL);
-        assertEquals( 0.5          * ddx, m.get(4, 2), TOL);
-        assertTight(-1.0 / 12.0   * ddx, m.get(4, 1), TOL);
-        assertTight(0.0, m.get(4, 0), TOL);
+        assertClose( 0.25         * ddx, m.get(4, 5));
+        assertClose( 5.0 /  6.0   * ddx, m.get(4, 4));
+        assertClose(-3.0 /  2.0   * ddx, m.get(4, 3));
+        assertClose( 0.5          * ddx, m.get(4, 2));
+        assertClose(-1.0 / 12.0   * ddx, m.get(4, 1));
+        assertClose(0.0,                  m.get(4, 0));
 
         // Backward-biased boundary (mirror of row 0).
-        assertTight(0.0, m.get(5, 0), TOL);
-        assertTight(0.25       * ddx, m.get(5, 1), TOL);
-        assertEquals(-4.0 /  3.0 * ddx, m.get(5, 2), TOL);
-        assertEquals( 3.0       * ddx, m.get(5, 3), TOL);
-        assertEquals(-4.0       * ddx, m.get(5, 4), TOL);
-        assertEquals(25.0 / 12.0 * ddx, m.get(5, 5), TOL);
+        assertClose(0.0,                m.get(5, 0));
+        assertClose( 0.25       * ddx, m.get(5, 1));
+        assertClose(-4.0 /  3.0 * ddx, m.get(5, 2));
+        assertClose( 3.0       * ddx, m.get(5, 3));
+        assertClose(-4.0       * ddx, m.get(5, 4));
+        assertClose(25.0 / 12.0 * ddx, m.get(5, 5));
     }
 
     @Test
@@ -196,25 +208,25 @@ public class NthOrderDerivativeOpTest {
             new NthOrderDerivativeOp(0, 1, 2,
                 new FdmMesherComposite(new Uniform1dMesher(0.0, 0.6, 4))).toSparseMatrix();
 
-        assertEquals(-ddx, m.get(0, 0), TOL);
-        assertEquals( ddx, m.get(0, 1), TOL);
-        assertTight(0.0, m.get(0, 2), TOL);
-        assertTight(0.0, m.get(0, 3), TOL);
+        assertClose(-ddx, m.get(0, 0));
+        assertClose( ddx, m.get(0, 1));
+        assertClose(0.0,  m.get(0, 2));
+        assertClose(0.0,  m.get(0, 3));
 
-        assertEquals(-ddx, m.get(1, 0), TOL);
-        assertEquals( ddx, m.get(1, 1), TOL);
-        assertTight(0.0, m.get(1, 2), TOL);
-        assertTight(0.0, m.get(1, 3), TOL);
+        assertClose(-ddx, m.get(1, 0));
+        assertClose( ddx, m.get(1, 1));
+        assertClose(0.0,  m.get(1, 2));
+        assertClose(0.0,  m.get(1, 3));
 
-        assertTight(0.0, m.get(2, 0), TOL);
-        assertEquals(-ddx, m.get(2, 1), TOL);
-        assertEquals( ddx, m.get(2, 2), TOL);
-        assertTight(0.0, m.get(2, 3), TOL);
+        assertClose(0.0,  m.get(2, 0));
+        assertClose(-ddx, m.get(2, 1));
+        assertClose( ddx, m.get(2, 2));
+        assertClose(0.0,  m.get(2, 3));
 
-        assertTight(0.0, m.get(3, 0), TOL);
-        assertTight(0.0, m.get(3, 1), TOL);
-        assertEquals(-ddx, m.get(3, 2), TOL);
-        assertEquals( ddx, m.get(3, 3), TOL);
+        assertClose(0.0,  m.get(3, 0));
+        assertClose(0.0,  m.get(3, 1));
+        assertClose(-ddx, m.get(3, 2));
+        assertClose( ddx, m.get(3, 3));
     }
 
     @Test
@@ -224,25 +236,25 @@ public class NthOrderDerivativeOpTest {
             new NthOrderDerivativeOp(0, 1, 4,
                 new FdmMesherComposite(new Uniform1dMesher(0.0, 0.6, 4))).toSparseMatrix();
 
-        assertEquals(-11.0 / 6.0 * ddx, m.get(0, 0), TOL);
-        assertEquals( 3.0       * ddx, m.get(0, 1), TOL);
-        assertEquals(-1.5       * ddx, m.get(0, 2), TOL);
-        assertEquals( 1.0 / 3.0 * ddx, m.get(2, 3), TOL);
+        assertClose(-11.0 / 6.0 * ddx, m.get(0, 0));
+        assertClose( 3.0       * ddx, m.get(0, 1));
+        assertClose(-1.5       * ddx, m.get(0, 2));
+        assertClose( 1.0 / 3.0 * ddx, m.get(2, 3));
 
-        assertEquals(-1.0 / 3.0 * ddx, m.get(1, 0), TOL);
-        assertEquals(-0.5       * ddx, m.get(1, 1), TOL);
-        assertEquals( ddx,            m.get(1, 2), TOL);
-        assertTight(-1.0 / 6.0 * ddx, m.get(1, 3), TOL);
+        assertClose(-1.0 / 3.0 * ddx, m.get(1, 0));
+        assertClose(-0.5       * ddx, m.get(1, 1));
+        assertClose( ddx,            m.get(1, 2));
+        assertClose(-1.0 / 6.0 * ddx, m.get(1, 3));
 
-        assertTight(1.0 / 6.0 * ddx, m.get(2, 0), TOL);
-        assertEquals(-ddx,            m.get(2, 1), TOL);
-        assertEquals( 0.5       * ddx, m.get(2, 2), TOL);
-        assertEquals( 1.0 / 3.0 * ddx, m.get(2, 3), TOL);
+        assertClose( 1.0 / 6.0 * ddx, m.get(2, 0));
+        assertClose(-ddx,            m.get(2, 1));
+        assertClose( 0.5       * ddx, m.get(2, 2));
+        assertClose( 1.0 / 3.0 * ddx, m.get(2, 3));
 
-        assertEquals(-1.0 / 3.0 * ddx, m.get(3, 0), TOL);
-        assertEquals( 1.5       * ddx, m.get(3, 1), TOL);
-        assertEquals(-3.0       * ddx, m.get(3, 2), TOL);
-        assertEquals(11.0 / 6.0 * ddx, m.get(3, 3), TOL);
+        assertClose(-1.0 / 3.0 * ddx, m.get(3, 0));
+        assertClose( 1.5       * ddx, m.get(3, 1));
+        assertClose(-3.0       * ddx, m.get(3, 2));
+        assertClose(11.0 / 6.0 * ddx, m.get(3, 3));
     }
 
     @Test
@@ -270,23 +282,23 @@ public class NthOrderDerivativeOpTest {
             switch (ix) {
               case 0:
                 assertEquals(-ddx, m.get(i, i),             TOL);
-                assertEquals( ddx, m.get(i, i +     xGrid), TOL);
+                assertClose( ddx, m.get(i, i +     xGrid));
                 if (i + 2 * xGrid < n) {
-                    assertTight(0.0, m.get(i, i + 2 * xGrid), TOL);
+                    assertClose( 0.0, m.get(i, i + 2 * xGrid));
                 }
                 break;
               case 1:
-                assertEquals(-ddx, m.get(i, i -     xGrid), TOL);
+                assertClose(-ddx, m.get(i, i -     xGrid));
                 assertEquals( ddx, m.get(i, i),             TOL);
                 if (i + 2 * xGrid < n) {
-                    assertEquals( 0.0, m.get(i, i + 2 * xGrid), TOL);
+                    assertClose( 0.0, m.get(i, i + 2 * xGrid));
                 }
                 break;
               case 2:
                 if (i - 2 * xGrid >= 0) {
-                    assertTight(0.0, m.get(i, i - 2 * xGrid), TOL);
+                    assertClose( 0.0, m.get(i, i - 2 * xGrid));
                 }
-                assertEquals(-ddx, m.get(i, i -     xGrid), TOL);
+                assertClose(-ddx, m.get(i, i -     xGrid));
                 assertEquals( ddx, m.get(i, i),             TOL);
                 break;
               default:
@@ -302,25 +314,25 @@ public class NthOrderDerivativeOpTest {
             new NthOrderDerivativeOp(0, 2, 3,
                 new FdmMesherComposite(new Predefined1dMesher(xValues))).toSparseMatrix();
 
-        assertEquals( 8.0 / 3.0, m.get(0, 0), TOL);
-        assertEquals(-4.0,       m.get(0, 1), TOL);
-        assertEquals( 4.0 / 3.0, m.get(0, 2), TOL);
-        assertTight(0.0, m.get(0, 3), TOL);
+        assertClose( 8.0 / 3.0, m.get(0, 0));
+        assertClose(-4.0,       m.get(0, 1));
+        assertClose( 4.0 / 3.0, m.get(0, 2));
+        assertClose( 0.0,       m.get(0, 3));
 
-        assertEquals( 8.0 / 3.0, m.get(1, 0), TOL);
-        assertEquals(-4.0,       m.get(1, 1), TOL);
-        assertEquals( 4.0 / 3.0, m.get(1, 2), TOL);
-        assertTight(0.0, m.get(1, 3), TOL);
+        assertClose( 8.0 / 3.0, m.get(1, 0));
+        assertClose(-4.0,       m.get(1, 1));
+        assertClose( 4.0 / 3.0, m.get(1, 2));
+        assertClose( 0.0,       m.get(1, 3));
 
-        assertTight(0.0, m.get(2, 0), TOL);
-        assertTight(2.0 / 3.0, m.get(2, 1), TOL);
-        assertEquals(-1.0,       m.get(2, 2), TOL);
-        assertTight(1.0 / 3.0, m.get(2, 3), TOL);
+        assertClose( 0.0,       m.get(2, 0));
+        assertClose( 2.0 / 3.0, m.get(2, 1));
+        assertClose(-1.0,       m.get(2, 2));
+        assertClose( 1.0 / 3.0, m.get(2, 3));
 
-        assertTight(0.0, m.get(3, 0), TOL);
-        assertTight(2.0 / 3.0, m.get(3, 1), TOL);
-        assertEquals(-1.0,       m.get(3, 2), TOL);
-        assertTight(1.0 / 3.0, m.get(3, 3), TOL);
+        assertClose( 0.0,       m.get(3, 0));
+        assertClose( 2.0 / 3.0, m.get(3, 1));
+        assertClose(-1.0,       m.get(3, 2));
+        assertClose( 1.0 / 3.0, m.get(3, 3));
     }
 
     @Test
@@ -330,35 +342,35 @@ public class NthOrderDerivativeOpTest {
             new NthOrderDerivativeOp(0, 2, 4,
                 new FdmMesherComposite(new Predefined1dMesher(xValues))).toSparseMatrix();
 
-        assertEquals( 88.0 / 21.0, m.get(0, 0), TOL);
-        assertEquals(-140.0 / 21.0, m.get(0, 1), TOL);
-        assertEquals( 56.0 / 21.0, m.get(0, 2), TOL);
-        assertTight(-4.0 / 21.0, m.get(0, 3), TOL);
-        assertTight(0.0, m.get(0, 4), TOL);
+        assertClose( 88.0 / 21.0, m.get(0, 0));
+        assertClose(-140.0 / 21.0, m.get(0, 1));
+        assertClose( 56.0 / 21.0, m.get(0, 2));
+        assertClose(-4.0 / 21.0,   m.get(0, 3));
+        assertClose( 0.0,          m.get(0, 4));
 
-        assertEquals( 64.0 / 21.0,  m.get(1, 0), TOL);
-        assertEquals(-98.0 / 21.0,  m.get(1, 1), TOL);
-        assertEquals( 35.0 / 21.0,  m.get(1, 2), TOL);
-        assertTight(-1.0 / 21.0, m.get(1, 3), TOL);
-        assertTight(0.0, m.get(1, 4), TOL);
+        assertClose( 64.0 / 21.0,  m.get(1, 0));
+        assertClose(-98.0 / 21.0,  m.get(1, 1));
+        assertClose( 35.0 / 21.0,  m.get(1, 2));
+        assertClose(-1.0 / 21.0,   m.get(1, 3));
+        assertClose( 0.0,          m.get(1, 4));
 
-        assertTight(16.0 / 21.0, m.get(2, 0), TOL);
-        assertTight(-2.0 /  3.0, m.get(2, 1), TOL);
-        assertTight(-1.0 /  3.0, m.get(2, 2), TOL);
-        assertTight(5.0 / 21.0, m.get(2, 3), TOL);
-        assertTight(0.0, m.get(2, 4), TOL);
+        assertClose( 16.0 / 21.0,  m.get(2, 0));
+        assertClose(-2.0 /  3.0,   m.get(2, 1));
+        assertClose(-1.0 /  3.0,   m.get(2, 2));
+        assertClose( 5.0 / 21.0,   m.get(2, 3));
+        assertClose( 0.0,          m.get(2, 4));
 
-        assertTight(0.0, m.get(3, 0), TOL);
-        assertTight(4.0 / 21.0, m.get(3, 1), TOL);
-        assertTight(-1.0 /  6.0, m.get(3, 2), TOL);
-        assertTight(-1.0 / 12.0, m.get(3, 3), TOL);
-        assertTight(5.0 / 84.0, m.get(3, 4), TOL);
+        assertClose( 0.0,          m.get(3, 0));
+        assertClose( 4.0 / 21.0,   m.get(3, 1));
+        assertClose(-1.0 /  6.0,   m.get(3, 2));
+        assertClose(-1.0 / 12.0,   m.get(3, 3));
+        assertClose( 5.0 / 84.0,   m.get(3, 4));
 
-        assertTight(0.0, m.get(4, 0), TOL);
-        assertTight(-20.0 / 21.0, m.get(4, 1), TOL);
-        assertEquals( 11.0 /  6.0,  m.get(4, 2), TOL);
-        assertEquals(-13.0 / 12.0,  m.get(4, 3), TOL);
-        assertTight(17.0 / 84.0, m.get(4, 4), TOL);
+        assertClose( 0.0,          m.get(4, 0));
+        assertClose(-20.0 / 21.0,  m.get(4, 1));
+        assertClose( 11.0 /  6.0,  m.get(4, 2));
+        assertClose(-13.0 / 12.0,  m.get(4, 3));
+        assertClose( 17.0 / 84.0,  m.get(4, 4));
     }
 
     @Test
@@ -368,10 +380,10 @@ public class NthOrderDerivativeOpTest {
                 new FdmMesherComposite(new Uniform1dMesher(0.0, 0.6, 4))).toSparseMatrix();
 
         for (int i = 0; i < 4; ++i) {
-            assertEquals("m(" + i + ",0)", -125.0, m.get(i, 0), TOL);
-            assertEquals("m(" + i + ",1)",  375.0, m.get(i, 1), TOL);
-            assertEquals("m(" + i + ",2)", -375.0, m.get(i, 2), TOL);
-            assertEquals("m(" + i + ",3)",  125.0, m.get(i, 3), TOL);
+            assertClose("m(" + i + ",0)", -125.0, m.get(i, 0));
+            assertClose("m(" + i + ",1)",  375.0, m.get(i, 1));
+            assertClose("m(" + i + ",2)", -375.0, m.get(i, 2));
+            assertClose("m(" + i + ",3)",  125.0, m.get(i, 3));
         }
     }
 
@@ -424,7 +436,8 @@ public class NthOrderDerivativeOpTest {
         // Interior rows only (boundaries differ — upwind vs Fornberg).
         for (int i = 1; i < m.size() - 1; ++i) {
             for (int j = 0; j < m.size(); ++j) {
-                assertTight("(" + i + "," + j + ")", fm.get(i, j), dm.get(i, j), TOL);
+                assertEquals("(" + i + "," + j + ")",
+                        fm.get(i, j), dm.get(i, j), TOL);
             }
         }
     }
@@ -452,7 +465,8 @@ public class NthOrderDerivativeOpTest {
             final int idx = k * n;
             for (int i = 1; i < n - 1; ++i) {
                 for (int j = 0; j < n * mDim; ++j) {
-                    assertTight("dir0 (" + (idx + i) + "," + j + ")", fm.get(idx + i, j), dm.get(idx + i, j), TOL);
+                    assertEquals("dir0 (" + (idx + i) + "," + j + ")",
+                            fm.get(idx + i, j), dm.get(idx + i, j), TOL);
                 }
             }
         }
@@ -463,7 +477,8 @@ public class NthOrderDerivativeOpTest {
 
         for (int i = n; i < n * (mDim - 1); ++i) {
             for (int j = 0; j < n * mDim; ++j) {
-                assertTight("dir1 (" + i + "," + j + ")", fm.get(i, j), dm.get(i, j), TOL);
+                assertEquals("dir1 (" + i + "," + j + ")",
+                        fm.get(i, j), dm.get(i, j), TOL);
             }
         }
     }
@@ -495,7 +510,8 @@ public class NthOrderDerivativeOpTest {
                 for (int k = 1; k < n - 1; ++k) {
                     for (int l = 1; l < n - 1; ++l) {
                         final int kdx = k * n + l;
-                        assertTight("idx=" + idx + " kdx=" + kdx, cc.get(idx, kdx), mm.get(idx, kdx), TOL);
+                        assertEquals("idx=" + idx + " kdx=" + kdx,
+                                cc.get(idx, kdx), mm.get(idx, kdx), TOL);
                     }
                 }
             }

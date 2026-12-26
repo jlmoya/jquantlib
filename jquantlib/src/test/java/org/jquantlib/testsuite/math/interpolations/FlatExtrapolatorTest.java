@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -161,12 +160,12 @@ public class FlatExtrapolatorTest {
         }
 
         for ( final double p : new double[] { -1.0, 5.0 } ) {
-            assertTight(0.0, f.derivative(p), tolerance);
-            assertTight(0.0, f.secondDerivative(p), tolerance);
+            assertEquals(0.0, f.derivative(p), tolerance);
+            assertEquals(0.0, f.secondDerivative(p), tolerance);
         }
         for ( final double p : new double[] { 0.5, 1.5, 2.5, 3.5 } ) {
-            assertTight(cubic.derivative(p), f.derivative(p), tolerance);
-            assertTight(cubic.secondDerivative(p), f.secondDerivative(p), tolerance);
+            assertEquals(cubic.derivative(p), f.derivative(p), tolerance);
+            assertEquals(cubic.secondDerivative(p), f.secondDerivative(p), tolerance);
             assertEquals(cubic.primitive(p), f.primitive(p), tolerance);
         }
 

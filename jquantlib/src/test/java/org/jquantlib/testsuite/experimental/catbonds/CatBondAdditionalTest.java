@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.experimental.catbonds;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -279,7 +278,8 @@ public class CatBondAdditionalTest {
         final double price1    = bond1.cleanPrice();
         final double catPrice1 = catBond1.cleanPrice();
         assertEquals("plain", cachedPrice1, price1, tolerance);
-        assertTight("plain: catBond clean price must match FRN clean price", price1, catPrice1, tolerance);
+        assertEquals("plain: catBond clean price must match FRN clean price",
+                price1, catPrice1, tolerance);
 
         // ---------- different risk-free and discount curve ----------
 
@@ -312,7 +312,8 @@ public class CatBondAdditionalTest {
         final double price2    = bond2.cleanPrice();
         final double catPrice2 = catBond2.cleanPrice();
         assertEquals("different-curve", cachedPrice2, price2, tolerance);
-        assertTight("different-curve: catBond clean price must match FRN clean price", price2, catPrice2, tolerance);
+        assertEquals("different-curve: catBond clean price must match FRN clean price",
+                price2, catPrice2, tolerance);
 
         // ---------- varying spread ----------
 
@@ -344,7 +345,8 @@ public class CatBondAdditionalTest {
         final double price3    = bond3.cleanPrice();
         final double catPrice3 = catBond3.cleanPrice();
         assertEquals("spread", cachedPrice3, price3, tolerance);
-        assertTight("spread: catBond clean price must match FRN clean price", price3, catPrice3, tolerance);
+        assertEquals("spread: catBond clean price must match FRN clean price",
+                price3, catPrice3, tolerance);
     }
 
     // ------------------------------------------------------------------
@@ -453,7 +455,8 @@ public class CatBondAdditionalTest {
         final double riskFreeLossProbability = catBond.lossProbability();
         final double riskFreeExpectedLoss    = catBond.expectedLoss();
 
-        assertTight("rf lossProbability == 0", 0.0, riskFreeLossProbability, tolerance);
+        assertEquals("rf lossProbability == 0",
+                0.0, riskFreeLossProbability, tolerance);
         assertTrue("rf expectedLoss near 0: " + riskFreeExpectedLoss,
                 Math.abs(riskFreeExpectedLoss) < tolerance);
 

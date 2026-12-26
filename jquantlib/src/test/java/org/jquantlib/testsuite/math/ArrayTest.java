@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.math;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -1452,7 +1451,7 @@ public class ArrayTest {
         final Array a10 = new Array(new double[] { 0, 1, 2, 3, 4 });
         a10.transform(x -> x * x);
         for (int i = 0; i < a10.size(); ++i) {
-            assertTight("transformed element " + i, (double) i * i, a10.get(i), 1e-5);
+            assertEquals("transformed element " + i, (double) i * i, a10.get(i), 1e-5);
         }
 
         // from a list of values

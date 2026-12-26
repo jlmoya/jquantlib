@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.indexes;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -94,11 +93,13 @@ public class EquityIndexTest {
 
         final double historicalIndex = 8690.0;
         final double todaysFixing = vars.equityIndex.fixing(vars.today);
-        assertTight("today's fixing should be equal to historical index", historicalIndex, todaysFixing, TOL);
+        assertEquals("today's fixing should be equal to historical index",
+                historicalIndex, todaysFixing, TOL);
 
         final double spot = 8700.0;
         final double forecastedFixing = vars.equityIndex.fixing(vars.today, true);
-        assertTight("today's fixing forecast should be equal to spot", spot, forecastedFixing, TOL);
+        assertEquals("today's fixing forecast should be equal to spot",
+                spot, forecastedFixing, TOL);
     }
 
     @Test
@@ -107,7 +108,8 @@ public class EquityIndexTest {
 
         final double spot = 8700.0;
         final double fixing = vars.equityIndex.fixing(vars.today);
-        assertTight("today's fixing should be equal to spot when historical index not added", spot, fixing, TOL);
+        assertEquals("today's fixing should be equal to spot when historical index not added",
+                spot, fixing, TOL);
     }
 
     @Test
@@ -190,11 +192,17 @@ public class EquityIndexTest {
         final SimpleQuote newSpot = new SimpleQuote(9000.0);
         vars.spotHandle.linkTo(newSpot);
 
-        assertTight("could not re-link spot quote to new value", newSpot.value(), vars.equityIndex.spot().currentLink().value(), TOL);
+        assertEquals("could not re-link spot quote to new value",
+                newSpot.value(),
+                vars.equityIndex.spot().currentLink().value(),
+                TOL);
 
         vars.spotHandle.linkTo(vars.spot);
 
-        assertTight("could not re-link spot quote back to old value", vars.spot.value(), vars.equityIndex.spot().currentLink().value(), TOL);
+        assertEquals("could not re-link spot quote back to old value",
+                vars.spot.value(),
+                vars.equityIndex.spot().currentLink().value(),
+                TOL);
     }
 
     @Test

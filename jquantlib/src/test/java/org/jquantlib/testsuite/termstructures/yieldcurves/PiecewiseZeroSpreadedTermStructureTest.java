@@ -22,7 +22,6 @@
 
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
-import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -162,7 +161,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + spread1.value();
 
-        assertTight("flat-left interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("flat-left interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -196,7 +196,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, true).rate()
                 + spread2.value();
 
-        assertTight("flat-right interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("flat-right interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -233,7 +234,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + spread1.value();
 
-        assertTight("multi-spread linear interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("multi-spread linear interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -269,7 +271,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
         final double interpolatedZeroRate = spreadedTermStructure
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate();
 
-        assertTight("linear-interpolated zero rate (analytic slope check)", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("linear-interpolated zero rate (analytic slope check)",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -302,7 +305,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + spread1.value();
 
-        assertTight("ForwardFlat-interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("ForwardFlat-interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -337,7 +341,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + spread2.value();
 
-        assertTight("BackwardFlat-interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("BackwardFlat-interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -371,7 +376,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + spread1.value();
 
-        assertTight("default (Linear) interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("default (Linear) interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 
     @Test
@@ -484,7 +490,8 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + 0.03;
 
-        assertTight("pre-change BackwardFlat interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("pre-change BackwardFlat interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
 
         spread2.setValue(0.025);
 
@@ -494,6 +501,7 @@ public class PiecewiseZeroSpreadedTermStructureTest {
                 .zeroRate(t, vars.compounding, Frequency.Annual, false).rate()
                 + 0.025;
 
-        assertTight("post-change BackwardFlat interpolated zero rate", expectedRate, interpolatedZeroRate, TOL);
+        assertEquals("post-change BackwardFlat interpolated zero rate",
+                expectedRate, interpolatedZeroRate, TOL);
     }
 }
