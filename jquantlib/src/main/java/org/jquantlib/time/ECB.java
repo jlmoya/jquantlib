@@ -185,7 +185,7 @@ public final class ECB {
 
         final String month = MONTH_CODES[ecbDate.month().value() - 1];
         final int y = ecbDate.year() % 100;
-        return String.format("%s%02d", month, y);
+        return y < 10 ? month + "0" + y : month + y;
     }
 
     /** Next maintenance period start date following the given date. */
