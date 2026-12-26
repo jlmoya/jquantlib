@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "steps"
+    },
+    {
+      "expected": "timeStepsPerYear must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "per year"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T19:09:57Z",
+  "generated_by": "lsm_steps_probe",
+  "test_group": "pricingengines/lsm_steps"
+}

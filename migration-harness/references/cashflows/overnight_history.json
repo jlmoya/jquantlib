@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "expected": "Missing CustomHistoryON Actual/360 fixing for September 14th, 2015",
+      "inputs": {
+        "method": "Compound",
+        "offset": -2
+      },
+      "name": "Compound-2"
+    },
+    {
+      "expected": 0.019999999999971152,
+      "inputs": {
+        "method": "Compound",
+        "offset": -1
+      },
+      "name": "Compound-1"
+    },
+    {
+      "expected": 0.04000000000002224,
+      "inputs": {
+        "method": "Compound",
+        "offset": 0
+      },
+      "name": "Compound0"
+    },
+    {
+      "expected": "Missing CustomHistoryON Actual/360 fixing for September 14th, 2015",
+      "inputs": {
+        "method": "Simple",
+        "offset": -2
+      },
+      "name": "Simple-2"
+    },
+    {
+      "expected": 0.02,
+      "inputs": {
+        "method": "Simple",
+        "offset": -1
+      },
+      "name": "Simple-1"
+    },
+    {
+      "expected": 0.04,
+      "inputs": {
+        "method": "Simple",
+        "offset": 0
+      },
+      "name": "Simple0"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T19:06:05Z",
+  "generated_by": "overnight_history_probe",
+  "test_group": "cashflows/overnight_history"
+}
