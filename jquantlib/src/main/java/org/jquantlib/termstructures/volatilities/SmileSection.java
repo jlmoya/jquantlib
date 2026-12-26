@@ -47,6 +47,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.time.Date;
@@ -233,16 +234,11 @@ public abstract class SmileSection implements Observer, Observable {
     public double optionPrice(final double strike, final Option.Type type, final double discount) {
         final double atm = atmLevel();
         QL.require(atm != Constants.NULL_REAL, "smile section must provide atm level to compute option price");
-        if ( volatilityType_ == VolatilityType.ShiftedLognormal ) {
-            // Mirror C++: if strike == -shift (at lower barrier) use default stddev=0.2
-            final double stddev = Math.abs(strike + shift_) < Constants.QL_EPSILON ? 0.2 : Math.sqrt(variance(strike));
-            // When strike+shift == 0 (at-barrier), replicate C++ blackFormula inline:
-            // strike_shifted = 0 → formula returns fwd*discount for Call, 0 for Put.
-            if ( Math.abs(strike + shift_) < Constants.QL_EPSILON ) {
-                final double fwd = atm + shift_;
-                return type == Option.Type.Call ? fwd * discount : 0.0;
-            }
-            return BlackFormula.blackFormula(type, strike, atm, stddev, discount, shift_);
+        if ( volatilityType() == VolatilityType.ShiftedLognormal ) {
+            // at -shift the price does not depend on the deviation, which may be outside of the smile
+            final double stddev =
+                    Math.abs(strike + shift()) < Constants.QL_EPSILON ? 0.2 : Math.sqrt(variance(strike));
+            return BlackFormula.blackFormula(type, strike, atm, stddev, discount, shift());
         } else {
             return BlackFormula.bachelierBlackFormula(type, strike, atm, Math.sqrt(variance(strike)), discount);
         }
@@ -256,29 +252,29 @@ public abstract class SmileSection implements Observer, Observable {
     }
 
     /**
-     * Digital call/put option price computed via a centred finite difference on the call price function, mirroring C++
-     * {@code SmileSection::digitalOptionPrice}:
-     * <pre>
-     *   m  = (volatilityType == ShiftedLognormal ? -shift() : -infinity)
-     *   kl = max(strike - gap/2, m)
-     *   kr = kl + gap
-     *   D  = sign(type) * (P(kl, type) - P(kr, type)) / gap
-     * </pre>
-     * where {@code P(strike, type)} is {@link #optionPrice(double, Option.Type, double)}.
+     * Digital call or put price as a difference quotient of {@link #optionPrice(double, Option.Type, double)} around the
+     * strike, not reaching below the lowest strike of a shifted lognormal smile. C++ v1.44.1:
+     * {@code smilesection.cpp:91-104}.
      *
      * @param strike   strike rate
      * @param type     {@link Option.Type#Call} or {@link Option.Type#Put}
      * @param discount discount factor applied to the call/put leg
-     * @param gap      finite-difference gap (e.g. 1e-5)
+     * @param gap      width of the difference; one below 1e-10 of the strike is widened to that, since the digits of a
+     *                 large strike would swallow it
      * @return digital option price
      */
     public double digitalOptionPrice(final double strike, final Option.Type type, final double discount,
             final double gap) {
-        final double m = (volatilityType_ == VolatilityType.ShiftedLognormal) ? -shift_ : -Double.MAX_VALUE;
-        final double kl = Math.max(strike - 0.5 * gap, m);
-        final double kr = kl + gap;
+        final double g = CppMath.max(gap, Math.abs(strike) * 1.0e-10);
+        final double kl = CppMath.max(strike - g / 2.0, lowestStrike());
+        final double kr = kl + g;
         final double sign = (type == Option.Type.Call) ? 1.0 : -1.0;
-        return sign * (optionPrice(kl, type, discount) - optionPrice(kr, type, discount)) / gap;
+        return sign * (optionPrice(kl, type, discount) - optionPrice(kr, type, discount)) / g;
+    }
+
+    /** The lowest strike that a difference quotient can reach. */
+    private double lowestStrike() {
+        return volatilityType() == VolatilityType.ShiftedLognormal ? -shift() : -Double.MAX_VALUE;
     }
 
     //
@@ -310,19 +306,17 @@ public abstract class SmileSection implements Observer, Observable {
 
     /**
      * Risk-neutral probability density at {@code strike}, by the Breeden-Litzenberger identity applied as a centred
-     * finite difference of the digital price.
-     * <p>
-     * Mirrors C++ {@code SmileSection::density(Rate strike, Real discount = 1.0, Real gap = 1.0e-4)}
-     * ({@code ql/termstructures/volatility/smilesection.cpp}). Note the default gap here (1e-4) differs from the one
-     * {@link #digitalOptionPrice(double, Option.Type, double, double)} defaults to (1e-5), and that the same
-     * {@code gap} is passed down to the two digital prices — a port that uses a different gap diverges in the wings.
+     * finite difference of the digital price. C++ v1.44.1: {@code smilesection.cpp:106-117}.
+     *
+     * @param gap width of both differences, 1e-4 by default. As a second difference this needs more than the digital
+     *            price does: a gap below 1e-6 of the strike is widened to that.
      */
     public double density(final double strike, final double discount, final double gap) {
-        final double m = (volatilityType_ == VolatilityType.ShiftedLognormal) ? -shift_ : -Double.MAX_VALUE;
-        final double kl = Math.max(strike - gap / 2.0, m);
-        final double kr = kl + gap;
-        return (digitalOptionPrice(kl, Option.Type.Call, discount, gap)
-                - digitalOptionPrice(kr, Option.Type.Call, discount, gap)) / gap;
+        final double g = CppMath.max(gap, Math.abs(strike) * 1.0e-6);
+        final double kl = CppMath.max(strike - g / 2.0, lowestStrike());
+        final double kr = kl + g;
+        return (digitalOptionPrice(kl, Option.Type.Call, discount, g)
+                - digitalOptionPrice(kr, Option.Type.Call, discount, g)) / g;
     }
 
     /**

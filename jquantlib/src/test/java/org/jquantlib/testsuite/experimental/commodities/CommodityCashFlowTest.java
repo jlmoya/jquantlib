@@ -149,7 +149,7 @@ public class CommodityCashFlowTest {
     public void commodity_shouldBeAvailableAsAbstractType() {
         // Smoke check: confirm Commodity / EnergyCommodity classes are
         // visible to subclasses (no concrete instance needed).
-        final CommodityType ct = new CommodityType("WTI", "WTI Crude");
+        final CommodityType ct = new CommodityType("WTI Crude", "WTI");
         assertNotNull(ct);
     }
 }

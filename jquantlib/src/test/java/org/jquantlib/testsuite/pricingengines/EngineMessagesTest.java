@@ -196,6 +196,8 @@ public class EngineMessagesTest {
         cases.put("black/stdDev", () -> BlackFormula.blackFormula(c, 0.04, 0.05, -0.25));
         cases.put("black/discount", () -> BlackFormula.blackFormula(c, 0.04, 0.05, 0.25, 0.0));
         cases.put("bachelier/stdDev", () -> BlackFormula.bachelierBlackFormula(c, 0.04, 0.05, -0.25));
+        cases.put("bachelier/less than the exercise value",
+                () -> BlackFormula.bachelierBlackFormulaImpliedVol(Option.Type.Put, 0.05, 0.03, 2.0, 0.014, 0.8));
         cases.put("implied/price", () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, -0.0125));
         cases.put("implied/discount first",
                 () -> BlackFormula.blackFormulaImpliedStdDev(c, 0.04, 0.05, -0.01, -1.0));

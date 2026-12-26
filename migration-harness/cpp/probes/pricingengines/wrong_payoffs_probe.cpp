@@ -75,6 +75,7 @@ int main() {
 
     const auto call = ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0);
     const auto cash = ext::make_shared<CashOrNothingPayoff>(Option::Call, 100.0, 10.0);
+    const auto spread = ext::make_shared<SpreadBasketPayoff>(ext::make_shared<PlainVanillaPayoff>(Option::Call, 5.0));
     typedef std::vector<std::pair<std::string, ext::shared_ptr<Payoff>>> Payoffs;
     const Payoffs strikes = {{"plain", call},
                              {"cash", cash},
@@ -87,7 +88,7 @@ int main() {
                              {"min", ext::make_shared<MinBasketPayoff>(call)},
                              {"max", ext::make_shared<MaxBasketPayoff>(call)},
                              {"average", ext::make_shared<AverageBasketPayoff>(call, 2)},
-                             {"spread", ext::make_shared<SpreadBasketPayoff>(call)},
+                             {"spread", spread},
                              {"min of cash", ext::make_shared<MinBasketPayoff>(cash)},
                              {"average of cash", ext::make_shared<AverageBasketPayoff>(cash, 2)},
                              {"spread of cash", ext::make_shared<SpreadBasketPayoff>(cash)}};
@@ -497,7 +498,7 @@ int main() {
                                                     ext::shared_ptr<FdSimpleKlugeExtOUVPPEngine::Shape>(), 0.0, 2, 8, 4,
                                                     6);
          },
-         {{"plain", call}, {"spread", ext::make_shared<SpreadBasketPayoff>(call)}}, withSwing);
+         {{"plain", call}, {"spread", spread}}, withSwing);
 
     out.write();
     return 0;

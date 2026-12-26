@@ -35,8 +35,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Common base for the QD-family American engines providing the put-call parity
  * dispatch and the small-value/zero-vol edge cases. Phase 1 closure A1 port of
  * {@code QuantLib::detail::QdPutCallParityEngine}
- * (v1.42.1 ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}; pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (v1.44.1 ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}).
  */
 abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
 
@@ -90,7 +89,8 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         } else {
             throw new LibraryException("unknown option type");
         }
-        this.r.value = value;
+        // the holder can always exercise, so the value is at least the payoff
+        this.r.value = CppMath.max(value, payoff.get(S));
     }
 
     private double calculatePutWithEdgeCases(final double S, final double K, final double r,

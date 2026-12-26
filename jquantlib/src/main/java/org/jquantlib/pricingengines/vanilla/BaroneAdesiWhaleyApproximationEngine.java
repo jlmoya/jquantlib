@@ -50,6 +50,8 @@ import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.annotation.PackagePrivate;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -103,7 +105,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
     static double criticalPrice(final StrikedTypePayoff payoff, final double /*@DiscountFactor*/ riskFreeDiscount,
             final double /*@DiscountFactor*/ dividendDiscount, final double variance, final double tolerance) {
 
-        // Mirror C++ v1.42.1 baroneadesiwhaleyengine.cpp:45-48 — fail clearly for negative interest rates,
+        // Mirror C++ v1.44.1 baroneadesiwhaleyengine.cpp:47-50 — fail clearly for negative interest rates,
         // which manifest as riskFreeDiscount > 1.0 (issue #1291).
         if ( !(riskFreeDiscount <= 1.0) ) {
             throw new LibraryException(
@@ -129,6 +131,11 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             Su = payoff.strike() / (1.0 - 1.0 / qu);
             h = (bT - 2.0 * Math.sqrt(variance)) * payoff.strike() / (payoff.strike() - Su);
             Si = Su + (payoff.strike() - Su) * JQuantMath.exp(h);
+            // For a vanishing variance h diverges and the seed overflows. Su is its finite limit: the critical price
+            // tends to the strike.
+            if ( !(Si > 0.0) || !Double.isFinite(Si) ) {
+                Si = Su;
+            }
             break;
         default:
             throw new LibraryException(UNKNOWN_OPTION_TYPE); // QA:[RG]::verified
@@ -200,6 +207,21 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
                 : 2.0 / variance;
     }
 
+    /**
+     * Whether holding the option is always worth at least its exercise: C++ v1.44.1 baroneadesiwhaleyengine.cpp:175-179
+     * and juquadraticengine.cpp:83-87.
+     *
+     * <p>Exercising a call yields S - K, and holding it is worth at least S * dividendDiscount - K * riskFreeDiscount.
+     * A put is the mirror image. It has to be found here because its critical price is 0 without interest, and refused
+     * with a negative rate.
+     */
+    @PackagePrivate
+    static boolean earlyExerciseNeverOptimal(final Option.Type type, final double /*@DiscountFactor*/ riskFreeDiscount,
+            final double /*@DiscountFactor*/ dividendDiscount) {
+        return (dividendDiscount >= 1.0 && dividendDiscount >= riskFreeDiscount && type == Option.Type.Call)
+                || (riskFreeDiscount >= 1.0 && riskFreeDiscount >= dividendDiscount && type == Option.Type.Put);
+    }
+
     @Override
     public void calculate() {
         QL.require(a.exercise.type() == Exercise.Type.American, NOT_AN_AMERICAN_OPTION); // QA:[RG]::verified
@@ -220,8 +242,7 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
         final double /*@Real*/ forwardPrice = spot * dividendDiscount / riskFreeDiscount;
         final BlackCalculator black = new BlackCalculator(payoff, forwardPrice, Math.sqrt(variance), riskFreeDiscount);
 
-        if ( dividendDiscount >= 1.0 && payoff.optionType() == Option.Type.Call ) {
-            // early exercise never optimal
+        if ( earlyExerciseNeverOptimal(payoff.optionType(), riskFreeDiscount, dividendDiscount) ) {
             r.value = black.value();
             greeks.delta = black.delta(spot);
             moreGreeks.deltaForward = black.deltaForward();
@@ -246,6 +267,10 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             moreGreeks.thetaPerDay = black.thetaPerDay(spot, t);
             moreGreeks.strikeSensitivity = black.strikeSensitivity();
             moreGreeks.itmCashProbability = black.itmCashProbability();
+        } else if ( variance < Constants.QL_EPSILON ) {
+            // No time value: there is no critical price, and the American price is the European one, or the exercise
+            // value if that is larger.
+            r.value = CppMath.max(black.value(), payoff.get(spot));
         } else {
             // early exercise can be optimal
             final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();

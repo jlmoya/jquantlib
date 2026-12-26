@@ -1078,10 +1078,8 @@ public class BarrierOptionTest {
         }
     }
 
-    @Test
-    public void testPerturbative() {
-        QL.info("Testing perturbative engine for barrier options...");
-
+    /** test-suite/barrieroption.cpp:1281-1332, v1.44.1; the default number of points is 1000 and 100. */
+    private static double perturbativeBarrierOptionValue(final int order, final int npoint, final int npoint2) {
         final DayCounter dc = new Actual360();
         final Date today = new Date(16, Month.September, 2015);
         new Settings().setEvaluationDate(today);
@@ -1096,12 +1094,32 @@ public class BarrierOptionTest {
 
         final BarrierOption option = new BarrierOption(BarrierType.UpOut, 101.0, 0.0,
                 new PlainVanillaPayoff(Option.Type.Put, 101.0), new EuropeanExercise(today.add(180)));
+        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, order, false, npoint, npoint2));
+        return option.NPV();
+    }
 
-        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 0, false));
-        assertEquals("order 0", 0.897365, option.NPV(), 1.0e-6);
+    @Test
+    public void testPerturbativeOrder0() {
+        QL.info("Testing perturbative barrier engine, order 0...");
+        assertEquals(0.897365, perturbativeBarrierOptionValue(0, 1000, 100), 1.0e-6);
+    }
 
-        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 1, false));
-        assertEquals("order 1", 0.894374, option.NPV(), 1.0e-6);
+    @Test
+    public void testPerturbativeOrder1() {
+        QL.info("Testing perturbative barrier engine, order 1...");
+        assertEquals(0.894374, perturbativeBarrierOptionValue(1, 1000, 100), 1.0e-6);
+    }
+
+    @Test
+    public void testPerturbativeOrder2Fast() {
+        QL.info("Testing perturbative barrier engine, fast order 2...");
+        assertEquals(0.8943769, perturbativeBarrierOptionValue(2, 100, 10), 1.0e-6);
+    }
+
+    @Test
+    public void testPerturbativeOrder2FullResolution() {
+        QL.info("Testing perturbative barrier engine, full-resolution order 2...");
+        assertEquals(0.8943769, perturbativeBarrierOptionValue(2, 1000, 100), 1.0e-6);
     }
 
     /** Port of C++ {@code barrieroption.cpp}, {@code testImpliedVolatility}, with its tolerance for the price. */

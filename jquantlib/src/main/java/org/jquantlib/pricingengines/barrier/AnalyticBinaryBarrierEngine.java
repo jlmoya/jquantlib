@@ -33,6 +33,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.pricingengines.AmericanPayoffAtHit;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
@@ -40,7 +41,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Analytic pricing engine for American binary barrier options.
  * <p>
  * Mirrors {@code QuantLib::AnalyticBinaryBarrierEngine} from
- * {@code ql/pricingengines/barrier/analyticbinarybarrierengine.cpp} (v1.42.1).
+ * {@code ql/pricingengines/barrier/analyticbinarybarrierengine.cpp} (v1.44.1).
  * <p>
  * The formulas are taken from "The complete guide to option pricing formulas 2nd Ed", E.G. Haug, McGraw-Hill, p.176 and
  * following.
@@ -149,7 +150,7 @@ public class AnalyticBinaryBarrierEngine extends BarrierOption.EngineImpl {
         final double logSH = JQuantMath.log(spot / barrier);
         final double logHS = JQuantMath.log(barrier / spot);
         final double logH2SX = JQuantMath.log(barrier * barrier / (spot * strike));
-        final double HS2mu = JQuantMath.pow(barrier / spot, 2 * mu);
+        double HS2mu = JQuantMath.pow(barrier / spot, 2 * mu);
 
         final double eta = (barrierType == BarrierType.DownIn || barrierType == BarrierType.DownOut) ? 1.0 : -1.0;
         final double phi = (type == Option.Type.Call) ? 1.0 : -1.0;
@@ -168,6 +169,14 @@ public class AnalyticBinaryBarrierEngine extends BarrierOption.EngineImpl {
             cumX2 = f.op(x2);
             cumY1 = f.op(y1);
             cumY2 = f.op(y2);
+
+            // At small variance the power can overflow where N(y) underflows. The product is finite, so it is taken in
+            // logs.
+            if ( !Double.isFinite(HS2mu) ) {
+                cumY1 = JQuantMath.exp(2.0 * mu * logHS + AmericanPayoffAtHit.logCumulativeNormal(y1));
+                cumY2 = JQuantMath.exp(2.0 * mu * logHS + AmericanPayoffAtHit.logCumulativeNormal(y2));
+                HS2mu = 1.0;
+            }
         } else {
             cumX1 = (logSX > 0) ? 1.0 : 0.0;
             cumX2 = (logSH > 0) ? 1.0 : 0.0;

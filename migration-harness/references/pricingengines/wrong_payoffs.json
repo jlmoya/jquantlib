@@ -116,10 +116,10 @@
         "null/American": "non-striked payoff given",
         "null/Bermudan": "non-American exercise given",
         "null/European": "non-American exercise given",
-        "percentage/American": 2.505654369045e-312,
+        "percentage/American": 2.62555550123e-312,
         "percentage/Bermudan": "non-American exercise given",
         "percentage/European": "non-American exercise given",
-        "plain/American": 2.505654369045e-312,
+        "plain/American": 2.62555550123e-312,
         "plain/Bermudan": "non-American exercise given",
         "plain/European": "non-American exercise given"
       },
@@ -137,10 +137,10 @@
         "null/American": "non-striked payoff given",
         "null/Bermudan": "non-American exercise given",
         "null/European": "non-American exercise given",
-        "percentage/American": 2.1629393905e-314,
+        "percentage/American": 2.62555574407e-312,
         "percentage/Bermudan": "non-American exercise given",
         "percentage/European": "non-American exercise given",
-        "plain/American": 2.1629393905e-314,
+        "plain/American": 2.62555574407e-312,
         "plain/Bermudan": "non-American exercise given",
         "plain/European": "non-American exercise given"
       },
@@ -1447,7 +1447,7 @@
         "spread of cash/European": "non-plain payoff given",
         "spread/American": "not an European exercise",
         "spread/Bermudan": "not an European exercise",
-        "spread/European": 0.006551182309813051
+        "spread/European": 7.625273820761579
       },
       "inputs": {},
       "name": "KirkEngine"
@@ -1480,7 +1480,7 @@
         "spread of cash/European": "non-plain payoff given",
         "spread/American": "not an European exercise",
         "spread/Bermudan": "not an European exercise",
-        "spread/European": 0.0065508590823320795
+        "spread/European": 7.621906235497509
       },
       "inputs": {},
       "name": "BjerksundStenslandSpreadEngine"
@@ -1513,7 +1513,7 @@
         "spread of cash/European": "non-plain payoff given",
         "spread/American": "not an European exercise",
         "spread/Bermudan": "not an European exercise",
-        "spread/European": 0.006646538218045731
+        "spread/European": 7.62202560877878
       },
       "inputs": {},
       "name": "OperatorSplittingSpreadEngine"
@@ -1546,7 +1546,7 @@
         "spread of cash/European": "non-plain payoff given",
         "spread/American": "not a European exercise",
         "spread/Bermudan": "not a European exercise",
-        "spread/European": 0.006620087222496103
+        "spread/European": 7.624623515776462
       },
       "inputs": {},
       "name": "GaussianCopulaSpreadEngine"
@@ -1579,7 +1579,7 @@
         "spread of cash/European": "non-plain vanilla payoff given",
         "spread/American": "not an European exercise",
         "spread/Bermudan": "not an European exercise",
-        "spread/European": 0.006643443215286329
+        "spread/European": 7.622126888511332
       },
       "inputs": {},
       "name": "ChoiBasketEngine"
@@ -1612,7 +1612,7 @@
         "spread of cash/European": "non-plain vanilla payoff given",
         "spread/American": "not an European exercise",
         "spread/Bermudan": "not an European exercise",
-        "spread/European": 0.006618395333429915
+        "spread/European": 7.622121361877397
       },
       "inputs": {},
       "name": "DengLiZhouBasketEngine"
@@ -1676,9 +1676,9 @@
         "spread of cash/American": 0.016577973889293558,
         "spread of cash/Bermudan": 0.0153484079715195,
         "spread of cash/European": 0.015083908202714106,
-        "spread/American": 0.03509058443030694,
-        "spread/Bermudan": 0.03448220493887067,
-        "spread/European": 0.033653267893896194
+        "spread/American": 7.7026327631393645,
+        "spread/Bermudan": 7.69689889905739,
+        "spread/European": 7.682497780542303
       },
       "inputs": {},
       "name": "Fd2dBlackScholesVanillaEngine"
@@ -1709,9 +1709,9 @@
         "spread of cash/American": 0.022642994877084155,
         "spread of cash/Bermudan": 0.021878174919901187,
         "spread of cash/European": 0.021391164735980173,
-        "spread/American": 0.07803347448061626,
-        "spread/Bermudan": 0.07804300823503917,
-        "spread/European": 0.0774325197970104
+        "spread/American": 7.556265086323599,
+        "spread/Bermudan": 7.551745132520458,
+        "spread/European": 7.538873868840898
       },
       "inputs": {},
       "name": "FdndimBlackScholesVanillaEngine"
@@ -1742,9 +1742,9 @@
         "spread of cash/American": 0.0,
         "spread of cash/Bermudan": 0.0,
         "spread of cash/European": 0.0,
-        "spread/American": 0.0,
-        "spread/Bermudan": 0.0,
-        "spread/European": 0.0
+        "spread/American": 8.54310474035604,
+        "spread/Bermudan": 8.54310474035604,
+        "spread/European": 8.54310474035604
       },
       "inputs": {},
       "name": "MCEuropeanBasketEngine"
@@ -1775,8 +1775,8 @@
         "spread of cash/American": 0.0,
         "spread of cash/Bermudan": 0.0,
         "spread of cash/European": "wrong exercise given",
-        "spread/American": 0.0,
-        "spread/Bermudan": 0.0,
+        "spread/American": 6.9122315386164805,
+        "spread/Bermudan": 8.177225264647682,
         "spread/European": "wrong exercise given"
       },
       "inputs": {},
@@ -2627,9 +2627,9 @@
         "spread of cash/American": 1.1943396000522952,
         "spread of cash/Bermudan": 0.8183911767462897,
         "spread of cash/European": 0.4841753312600237,
-        "spread/American": 2.473368923032789,
-        "spread/Bermudan": 1.7239347441303388,
-        "spread/European": 1.0443441567961815
+        "spread/American": 14.69608676849248,
+        "spread/Bermudan": 10.41622229447086,
+        "spread/European": 6.554979329470633
       },
       "inputs": {},
       "name": "FdKlugeExtOUSpreadEngine"
@@ -2664,7 +2664,7 @@
         "spread/American": "Swing exercise supported only",
         "spread/Bermudan": "Swing exercise supported only",
         "spread/European": "Swing exercise supported only",
-        "spread/swing": 6.694234335679344
+        "spread/swing": 43.19449320662596
       },
       "inputs": {},
       "name": "FdSimpleKlugeExtOUVPPEngine"
@@ -2672,7 +2672,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T08:27:55Z",
+  "generated_at": "2026-12-26T08:51:31Z",
   "generated_by": "wrong_payoffs_probe",
   "test_group": "pricingengines/wrong_payoffs"
 }

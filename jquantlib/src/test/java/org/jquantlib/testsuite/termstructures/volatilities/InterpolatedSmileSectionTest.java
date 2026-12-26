@@ -29,15 +29,20 @@
 package org.jquantlib.testsuite.termstructures.volatilities;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.instruments.Option;
+import org.jquantlib.math.distributions.CumulativeNormalDistribution;
+import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.interpolations.factories.Cubic;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.model.VolatilityType;
+import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -225,6 +230,47 @@ public class InterpolatedSmileSectionTest {
         } catch (final RuntimeException e) {
             // expected — message should mention "sorted in ascending order"
         }
+    }
+
+    private static InterpolatedSmileSection flatAt(final double level) {
+        return new InterpolatedSmileSection(1.0, new double[] { 0.9 * level, level, 1.1 * level },
+                new double[] { 0.20, 0.20, 0.20 }, level, new Linear(), new Actual365Fixed(),
+                VolatilityType.ShiftedLognormal, 0.0, false);
+    }
+
+    /** test-suite/interpolatedsmilesection.cpp:216-251, v1.44.1. */
+    @Test
+    public void testDigitalOptionPriceAtLargeStrikes() {
+        QL.info("Testing digital option price at strikes large enough to absorb the differencing gap...");
+        final double expected = new CumulativeNormalDistribution().op(-0.5 * 0.20);
+        for (final double level : new double[] { 1.0e2, 1.0e3, 1.0e6, 1.0e11 }) {
+            assertEquals("strike " + level, expected,
+                    flatAt(level).digitalOptionPrice(level, Option.Type.Call, 1.0, 1.0e-5), 1.0e-4);
+        }
+    }
+
+    /** test-suite/interpolatedsmilesection.cpp:253-298, v1.44.1. */
+    @Test
+    public void testDensityAtLargeStrikes() {
+        QL.info("Testing smile-section density at equity index level strikes, which absorb the differencing gap...");
+        for (final double level : new double[] { 1.0e2, 2.5e3, 5.0e3, 3.8e4, 1.0e6, 1.0e11 }) {
+            final double expected = new NormalDistribution().op(-0.5 * 0.20) / (level * 0.20);
+            final double calculated = flatAt(level).density(level);
+            assertTrue("strike " + level, Double.isFinite(calculated));
+            assertEquals("strike " + level, 1.0, calculated / expected, 1.0e-3);
+        }
+    }
+
+    /** test-suite/interpolatedsmilesection.cpp:300-333, v1.44.1. */
+    @Test
+    public void testDensityHonoursExplicitGap() {
+        QL.info("Testing that smile-section density honours an explicit gap...");
+        final double level = 1.0e11;
+        final double gap = 1.0e10;
+        final double expected = (BlackFormula.blackFormula(Option.Type.Call, level - gap, level, 0.20)
+                - 2.0 * BlackFormula.blackFormula(Option.Type.Call, level, level, 0.20)
+                + BlackFormula.blackFormula(Option.Type.Call, level + gap, level, 0.20)) / (gap * gap);
+        assertEquals(1.0, flatAt(level).density(level, 1.0, gap) / expected, 1.0e-8);
     }
 
     // =====================================================================

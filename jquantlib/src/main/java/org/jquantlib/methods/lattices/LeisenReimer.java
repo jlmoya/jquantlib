@@ -26,9 +26,12 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BinomialDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Leisen & Reimer tree: multiplicative approach
@@ -51,6 +54,9 @@ public class LeisenReimer extends BinomialTree {
         final double ermqdt = JQuantMath.exp(driftPerStep + 0.5 * variance / oddSteps);
         final double d2 = (JQuantMath.log(x0 / strike) + driftPerStep * oddSteps) / Math.sqrt(variance);
         pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
+        if ( !(pu > 0.0 && pu < 1.0) ) {
+            throw new LibraryException("invalid up probability: " + number(pu));
+        }
         pd = 1.0 - pu;
         final double pdash = BinomialDistribution.PeizerPrattMethod2Inversion(d2 + Math.sqrt(variance), oddSteps);
         up = ermqdt * pdash / pu;

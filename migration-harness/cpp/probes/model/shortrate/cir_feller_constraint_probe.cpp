@@ -2,6 +2,8 @@
 // The Feller constraint sigma^2 < 2 k theta of the Cox-Ingersoll-Ross models: which parameters the constructors accept,
 // which ones the model's constraint accepts, and calibrations to swaptions with and without it.
 
+#include <algorithm>
+#include <cmath>
 #include <ql/version.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/math/optimization/levenbergmarquardt.hpp>
@@ -21,6 +23,55 @@ using namespace jqml_harness;
 
 namespace {
     json toJson(const Array& a) { return json(std::vector<Real>(a.begin(), a.end())); }
+
+    struct Calibration {
+        Array startValues, params, values;
+        Real error;
+        Integer endCriteria;
+    };
+
+    Array modelValues(const std::vector<ext::shared_ptr<BlackCalibrationHelper>>& swaptions) {
+        Array values(swaptions.size());
+        for (Size i = 0; i < values.size(); ++i)
+            values[i] = swaptions[i]->modelValue();
+        return values;
+    }
+
+    Calibration calibrate(Real vol, Real slope, bool feller, Rate rate, Rate r0) {
+        const Handle<YieldTermStructure> curve(
+            ext::make_shared<FlatForward>(Date(19, February, 2027), rate, Actual365Fixed()));
+        const auto index = ext::make_shared<Euribor6M>(curve);
+        const auto model = ext::make_shared<CoxIngersollRoss>(r0, 0.05, 0.1, 0.05, feller);
+        const auto engine = ext::make_shared<JamshidianSwaptionEngine>(model, curve);
+        std::vector<ext::shared_ptr<CalibrationHelper>> helpers;
+        std::vector<ext::shared_ptr<BlackCalibrationHelper>> swaptions;
+        for (Integer start = 1; start <= 5; ++start) {
+            const auto h = ext::make_shared<SwaptionHelper>(
+                start * Years, (6 - start) * Years,
+                Handle<Quote>(ext::make_shared<SimpleQuote>(vol * (1.0 - slope * start))), index, 1 * Years,
+                Thirty360(Thirty360::BondBasis), Actual360(), curve);
+            h->setPricingEngine(engine);
+            swaptions.push_back(h);
+            helpers.push_back(h);
+        }
+        Calibration c;
+        c.startValues = modelValues(swaptions);
+        // a wide finite-difference step, so that the last digits of the prices hardly change the derivatives
+        LevenbergMarquardt method(1.0e-6, 1.0e-13, 1.0e-13);
+        // theta and sigma are free; with k free as well the problem is close to singular
+        model->calibrate(helpers, method, EndCriteria(10000, 100, 1e-13, 1e-15, 1e-13), Constraint(), {},
+                         {false, true, false, true});
+        c.params = model->params();
+        c.values = modelValues(swaptions);
+        c.error = model->value(c.params, helpers);
+        c.endCriteria = Integer(model->endCriteria());
+        return c;
+    }
+
+    void widen(Array& change, const Array& a, const Array& b) {
+        for (Size i = 0; i < a.size(); ++i)
+            change[i] = std::max(change[i], std::fabs(a[i] - b[i]));
+    }
 }
 
 int main() {
@@ -77,43 +128,34 @@ int main() {
         return json{{"params", toJson(m.params())}, {"accepted", accepted}};
     }());
 
-    // The constraint keeps sigma below 0.1 here. With volatilities of 10% that does not matter, with 90% the
-    // unconstrained solution is above it.
-    const auto index = ext::make_shared<Euribor6M>(curve);
-    for (Real vol : {0.10, 0.90})
+    // The constraint keeps sigma below 0.1 here. With volatilities of 15% that does not matter, with 90% the
+    // unconstrained solution is above it. The low volatilities are flat: when they fall by 3% per year of the start, the
+    // least squares are so flat around their minimum that its sigma moves by 2e-8 with the last digit of an input.
+    // "change" is how far the results move when the volatility, the rate or r0 change by up to ten units in the last digit.
+    for (bool low : {true, false})
         for (bool feller : {true, false}) {
-            const auto model = ext::make_shared<CoxIngersollRoss>(0.05, 0.05, 0.1, 0.05, feller);
-            const auto engine = ext::make_shared<JamshidianSwaptionEngine>(model, curve);
-            std::vector<ext::shared_ptr<CalibrationHelper>> helpers;
-            std::vector<ext::shared_ptr<BlackCalibrationHelper>> swaptions;
-            for (Integer start = 1; start <= 5; ++start) {
-                const auto h = ext::make_shared<SwaptionHelper>(
-                    start * Years, (6 - start) * Years,
-                    Handle<Quote>(ext::make_shared<SimpleQuote>(vol * (1.0 - 0.03 * start))), index, 1 * Years,
-                    Thirty360(Thirty360::BondBasis), Actual360(), curve);
-                h->setPricingEngine(engine);
-                swaptions.push_back(h);
-                helpers.push_back(h);
+            const Real vol = low ? 0.15 : 0.90, slope = low ? 0.0 : 0.03, rate = 0.04875825, r0 = 0.05;
+            const Calibration c = calibrate(vol, slope, feller, rate, r0);
+            Array params(c.params.size(), 0.0), values(c.values.size(), 0.0);
+            Real error = 0.0;
+            for (Integer digits = -10; digits <= 10; ++digits) {
+                const Real f = 1.0 + digits * QL_EPSILON;
+                for (const Calibration& m : {calibrate(vol * f, slope, feller, rate, r0),
+                                             calibrate(vol, slope, feller, rate * f, r0),
+                                             calibrate(vol, slope, feller, rate, r0 * f)}) {
+                    widen(params, m.params, c.params);
+                    widen(values, m.values, c.values);
+                    error = std::max(error, std::fabs(m.error - c.error));
+                }
             }
-            json start_values = json::array();
-            for (const auto& h : swaptions)
-                start_values.push_back(h->modelValue());
-            // a wide finite-difference step, so that the last digits of the prices hardly change the derivatives
-            LevenbergMarquardt method(1.0e-6, 1.0e-13, 1.0e-13);
-            // theta and sigma are free; with k free as well the problem is close to singular
-            model->calibrate(helpers, method, EndCriteria(10000, 100, 1e-13, 1e-15, 1e-13), Constraint(), {},
-                             {false, true, false, true});
-            json values = json::array();
-            for (const auto& h : swaptions)
-                values.push_back(h->modelValue());
-            const Array p = model->params();
-            out.addCase(std::string("calibration/") + (vol < 0.3 ? "low" : "high") + (feller ? "/feller" : "/free"),
-                        json{{"vol", vol}, {"feller", feller}},
-                        json{{"params", toJson(p)},
-                             {"end_criteria", Integer(model->endCriteria())},
-                             {"error", model->value(p, helpers)},
-                             {"start_values", start_values},
-                             {"values", values}});
+            out.addCase(std::string("calibration/") + (low ? "low" : "high") + (feller ? "/feller" : "/free"),
+                        json{{"vol", vol}, {"slope", slope}, {"feller", feller}},
+                        json{{"params", toJson(c.params)},
+                             {"end_criteria", c.endCriteria},
+                             {"error", c.error},
+                             {"start_values", toJson(c.startValues)},
+                             {"values", toJson(c.values)},
+                             {"change", json{{"params", toJson(params)}, {"values", toJson(values)}, {"error", error}}}});
         }
     out.write();
     return 0;

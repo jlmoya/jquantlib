@@ -1,24 +1,12 @@
 // migration-harness/cpp/probes/experimental/barrieroption/perturbative_barrier_engine_probe.cpp
 //
-// Phase 5e.5b-CFC-d-312 — capture C++ PerturbativeBarrierOptionEngine
-// reference values for the testPerturbative fixture in test-suite/barrieroption.cpp.
+// PerturbativeBarrierOptionEngine of C++ v1.44.1: the market of testPerturbative* (test-suite/barrieroption.cpp:1281) and
+// variations of it, all orders, with several numbers of points; and its messages.
 //
-// Test fixture (from v1.42.1 BOOST_AUTO_TEST_CASE(testPerturbative)):
-//   S=100, q=0.02, r=0.03, today=Date::todaysDate(), Actual360
-//   BlackVarianceCurve at today+90 vol=0.105 and today+180 vol=0.11
-//   payoff=PlainVanillaPayoff(Put, strike=101), barrier=101, UpOut, rebate=0
-//   exDate=today+180
-//   Order 0 expected: 0.897365
-//   Order 1 expected: 0.894374
-//   Tolerance: 1e-6
-//
-// Note: today=Date::todaysDate() means the test is calendar-dependent in C++.
-// We pin today to a fixed date to make values reproducible across runs and
-// platforms; the engine reads only times-from-reference (Actual360 day
-// fractions), so the exact today is irrelevant when both engine and probe
-// share the same evaluationDate.
+// The evaluation date is fixed. Only times enter, so that the date itself does not matter.
 
-#include <cstdio>
+#include <string>
+#include <vector>
 #include <ql/version.hpp>
 #include "../../common.hpp"
 
@@ -31,90 +19,105 @@
 #include <ql/settings.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvariancecurve.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
-#include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/daycounters/actual360.hpp>
 
 using namespace jqml_harness;
-using namespace QuantLib;
 
 namespace {
 
-double priceOrder(unsigned order, bool zeroGamma, const Date& evalDate) {
-    Settings::instance().evaluationDate() = evalDate;
+namespace ql = QuantLib;
+using QuantLib::Real;
+using QuantLib::Size;
 
-    DayCounter dc = Actual360();
-    Real S = 100.0;
-    Real q = 0.02;
-    Real r = 0.03;
+const ql::Date TODAY(15, ql::September, 2024);
 
-    auto underlying = ext::make_shared<SimpleQuote>(S);
-    auto qTS = ext::make_shared<FlatForward>(evalDate, q, dc);
-    auto rTS = ext::make_shared<FlatForward>(evalDate, r, dc);
+struct Case {
+    std::string name;
+    Real strike, barrier, r, q;
+    int days;
+    int order;
+    bool zeroGamma;
+    Size npoint, npoint2;
+};
 
-    std::vector<Date> dates;
-    std::vector<Volatility> vols;
-    dates.push_back(evalDate + 90);  vols.push_back(0.105);
-    dates.push_back(evalDate + 180); vols.push_back(0.11);
+ql::ext::shared_ptr<ql::GeneralizedBlackScholesProcess> process(const Case& c) {
+    const ql::DayCounter dc = ql::Actual360();
+    return ql::ext::make_shared<ql::BlackScholesMertonProcess>(
+        ql::Handle<ql::Quote>(ql::ext::make_shared<ql::SimpleQuote>(100.0)),
+        ql::Handle<ql::YieldTermStructure>(ql::ext::make_shared<ql::FlatForward>(TODAY, c.q, dc)),
+        ql::Handle<ql::YieldTermStructure>(ql::ext::make_shared<ql::FlatForward>(TODAY, c.r, dc)),
+        ql::Handle<ql::BlackVolTermStructure>(ql::ext::make_shared<ql::BlackVarianceCurve>(
+            TODAY, std::vector<ql::Date>{TODAY + 90, TODAY + 180}, std::vector<Real>{0.105, 0.11}, dc)));
+}
 
-    auto volTS = ext::make_shared<BlackVarianceCurve>(evalDate, dates, vols, dc);
-
-    auto process = ext::make_shared<BlackScholesMertonProcess>(
-        Handle<Quote>(underlying),
-        Handle<YieldTermStructure>(qTS),
-        Handle<YieldTermStructure>(rTS),
-        Handle<BlackVolTermStructure>(volTS));
-
-    Real strike = 101.0;
-    Real barrier = 101.0;
-    Real rebate = 0.0;
-    Date exDate = evalDate + 180;
-
-    auto exercise = ext::make_shared<EuropeanExercise>(exDate);
-    auto payoff = ext::make_shared<PlainVanillaPayoff>(Option::Put, strike);
-
-    BarrierOption option(Barrier::UpOut, barrier, rebate, payoff, exercise);
-    auto engine = ext::make_shared<PerturbativeBarrierOptionEngine>(
-        process, order, zeroGamma);
-    option.setPricingEngine(engine);
+Real price(const Case& c, ql::Barrier::Type type = ql::Barrier::UpOut, Real rebate = 0.0,
+           ql::Option::Type optionType = ql::Option::Put) {
+    ql::BarrierOption option(type, c.barrier, rebate,
+                             ql::ext::make_shared<ql::PlainVanillaPayoff>(optionType, c.strike),
+                             ql::ext::make_shared<ql::EuropeanExercise>(TODAY + c.days));
+    option.setPricingEngine(ql::ext::make_shared<ql::PerturbativeBarrierOptionEngine>(
+        process(c), c.order, c.zeroGamma, c.npoint, c.npoint2));
     return option.NPV();
+}
+
+json inputs(const Case& c) {
+    return {{"S", 100.0}, {"q", c.q}, {"r", c.r}, {"strike", c.strike}, {"barrier", c.barrier}, {"rebate", 0.0},
+            {"vol_90", 0.105}, {"vol_180", 0.11}, {"order", c.order}, {"zeroGamma", c.zeroGamma},
+            {"barrierType", "UpOut"}, {"optionType", "Put"}, {"daysToExercise", c.days}, {"today", "2024-09-15"},
+            {"npoint", c.npoint}, {"npoint2", c.npoint2}};
+}
+
+template <class F>
+std::string message(const F& f) {
+    try {
+        f();
+    } catch (const std::exception& e) {
+        return e.what();
+    }
+    return "no message";
 }
 
 } // namespace
 
 int main() {
-    ReferenceWriter out("experimental/perturbative_barrier_engine",
-                        QL_VERSION,
-                        "perturbative_barrier_engine_probe");
+    ReferenceWriter out("experimental/perturbative_barrier_engine", QL_VERSION, "perturbative_barrier_engine_probe");
+    ql::Settings::instance().evaluationDate() = TODAY;
 
-    // Pin today so the reference is reproducible.
-    Date today(15, September, 2024);
+    const std::vector<Case> cases = {
+        {"up_out_put_strike101_barrier101_order0", 101.0, 101.0, 0.03, 0.02, 180, 0, false, 1000, 100},
+        {"up_out_put_strike101_barrier101_order1", 101.0, 101.0, 0.03, 0.02, 180, 1, false, 1000, 100},
+        {"order0_zero_gamma", 101.0, 101.0, 0.03, 0.02, 180, 0, true, 1000, 100},
+        {"order0_strike_below", 95.0, 110.0, 0.05, 0.01, 180, 0, false, 1000, 100},
+        {"order0_strike_above", 120.0, 105.0, 0.01, 0.06, 180, 0, false, 1000, 100},
+        {"order1_zero_gamma", 101.0, 101.0, 0.03, 0.02, 180, 1, true, 1000, 100},
+        {"order1_strike_below", 95.0, 110.0, 0.05, 0.01, 180, 1, false, 1000, 100},
+        {"order1_strike_above", 120.0, 105.0, 0.01, 0.06, 180, 1, false, 1000, 100},
+        {"order1_one_point", 101.0, 101.0, 0.03, 0.02, 180, 1, false, 1, 100},
+        {"order1_37_points", 101.0, 101.0, 0.03, 0.02, 180, 1, false, 37, 1},
+        {"order2_fast", 101.0, 101.0, 0.03, 0.02, 180, 2, false, 100, 10},
+        {"order2_one_point", 101.0, 101.0, 0.03, 0.02, 180, 2, false, 1, 1},
+        {"order2_zero_gamma", 101.0, 101.0, 0.03, 0.02, 180, 2, true, 11, 4},
+        {"order2_strike_below", 95.0, 110.0, 0.05, 0.01, 180, 2, false, 11, 4},
+        {"order2_strike_below_zero_gamma", 95.0, 110.0, 0.05, 0.01, 180, 2, true, 4, 11},
+        {"order2_strike_above", 120.0, 105.0, 0.01, 0.06, 180, 2, false, 11, 4},
+        {"order2_near_barrier", 105.0, 100.5, 0.03, 0.02, 180, 2, false, 11, 4},
+        {"order2_short", 101.0, 101.0, 0.03, 0.02, 30, 2, false, 11, 4},
+        {"order2_full", 101.0, 101.0, 0.03, 0.02, 180, 2, false, 1000, 100},
+    };
+    for (const Case& c : cases)
+        out.addCase(c.name, inputs(c), price(c));
 
-    // Order 0: zeroth-order term P_0 only (Black-Scholes-like)
-    double p0 = priceOrder(0, false, today);
-    out.addCase("up_out_put_strike101_barrier101_order0",
-                {{"S", 100.0}, {"q", 0.02}, {"r", 0.03},
-                 {"strike", 101.0}, {"barrier", 101.0}, {"rebate", 0.0},
-                 {"vol_90", 0.105}, {"vol_180", 0.11},
-                 {"order", 0}, {"zeroGamma", false},
-                 {"barrierType", "UpOut"}, {"optionType", "Put"},
-                 {"daysToExercise", 180},
-                 {"today", "2024-09-15"}},
-                p0);
-
-    // Order 1: P_0 + P_1
-    double p1 = priceOrder(1, false, today);
-    out.addCase("up_out_put_strike101_barrier101_order1",
-                {{"S", 100.0}, {"q", 0.02}, {"r", 0.03},
-                 {"strike", 101.0}, {"barrier", 101.0}, {"rebate", 0.0},
-                 {"vol_90", 0.105}, {"vol_180", 0.11},
-                 {"order", 1}, {"zeroGamma", false},
-                 {"barrierType", "UpOut"}, {"optionType", "Put"},
-                 {"daysToExercise", 180},
-                 {"today", "2024-09-15"}},
-                p1);
-
-    std::printf("Order 0 NPV = %.10f (C++ test expects 0.897365)\n", p0);
-    std::printf("Order 1 NPV = %.10f (C++ test expects 0.894374)\n", p1);
+    const auto with = [&](int order, Size npoint, Size npoint2) {
+        return Case{"", 101.0, 101.0, 0.03, 0.02, 180, order, false, npoint, npoint2};
+    };
+    out.addCase("messages", json::object(), {
+        {"down_out", message([&] { price(with(1, 0, 1), ql::Barrier::DownOut, 1.0); })},
+        {"rebate", message([&] { price(with(1, 0, 1), ql::Barrier::UpOut, 1.0, ql::Option::Call); })},
+        {"call", message([&] { price(with(3, 0, 1), ql::Barrier::UpOut, 0.0, ql::Option::Call); })},
+        {"order_3", message([&] { price(with(3, 0, 1)); })},
+        {"no_points", message([&] { price(with(0, 0, 1)); })},
+        {"no_points2", message([&] { price(with(0, 1, 0)); })},
+    });
 
     out.write();
     return 0;

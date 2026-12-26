@@ -14,6 +14,13 @@ import java.util.List;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.experimental.lattices.ExtendedAdditiveEQPBinomialTree;
+import org.jquantlib.experimental.lattices.ExtendedCoxRossRubinstein;
+import org.jquantlib.experimental.lattices.ExtendedJarrowRudd;
+import org.jquantlib.experimental.lattices.ExtendedJoshi4;
+import org.jquantlib.experimental.lattices.ExtendedLeisenReimer;
+import org.jquantlib.experimental.lattices.ExtendedTian;
+import org.jquantlib.experimental.lattices.ExtendedTrigeorgis;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.lattices.AdditiveEQPBinomialTree;
 import org.jquantlib.methods.lattices.CoxRossRubinstein;
@@ -44,7 +51,7 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 
 /**
- * Nodes and probabilities of the binomial trees against C++. Reference:
+ * Nodes and probabilities of the binomial trees and of the extended ones against C++. Reference:
  * {@code migration-harness/cpp/probes/methods/lattices/binomial_trees_probe.cpp}.
  */
 @RunWith(Parameterized.class)
@@ -89,6 +96,20 @@ public class BinomialTreesReferenceTest {
             return new LeisenReimer(process, end, steps, strike);
         case "Joshi4":
             return new Joshi4(process, end, steps, strike);
+        case "ExtendedJarrowRudd":
+            return new ExtendedJarrowRudd(process, end, steps, strike);
+        case "ExtendedCoxRossRubinstein":
+            return new ExtendedCoxRossRubinstein(process, end, steps, strike);
+        case "ExtendedAdditiveEQPBinomialTree":
+            return new ExtendedAdditiveEQPBinomialTree(process, end, steps, strike);
+        case "ExtendedTrigeorgis":
+            return new ExtendedTrigeorgis(process, end, steps, strike);
+        case "ExtendedTian":
+            return new ExtendedTian(process, end, steps, strike);
+        case "ExtendedLeisenReimer":
+            return new ExtendedLeisenReimer(process, end, steps, strike);
+        case "ExtendedJoshi4":
+            return new ExtendedJoshi4(process, end, steps, strike);
         default:
             throw new AssertionError("unknown tree");
         }
@@ -107,7 +128,8 @@ public class BinomialTreesReferenceTest {
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         if (cpp.has("throws")) {
-            assertThrows(LibraryException.class, () -> tree(in));
+            assertEquals(cpp.getString("throws"),
+                    assertThrows(LibraryException.class, () -> tree(in)).getMessage());
             return;
         }
         final Tree tree = tree(in);

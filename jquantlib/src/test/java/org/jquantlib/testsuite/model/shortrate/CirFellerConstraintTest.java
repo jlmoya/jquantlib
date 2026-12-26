@@ -88,7 +88,7 @@ public class CirFellerConstraintTest {
             calibrate(in, cpp);
         } else if (name.equals("constructor/no_arguments")) {
             final CoxIngersollRoss model = new CoxIngersollRoss();
-            checkArray("params", model.params(), cpp.getJSONArray("params"), 0.0);
+            checkArray("params", model.params(), cpp.getJSONArray("params"), 0.0, null);
             checkConstraint(model, in, cpp);
         } else if (cpp.getString("error").isEmpty()) {
             checkConstraint(model(in), in, cpp);
@@ -128,25 +128,27 @@ public class CirFellerConstraintTest {
         for (int start = 1; start <= 5; start++) {
             final SwaptionHelper h = new SwaptionHelper(new Period(start, TimeUnit.Years),
                     new Period(6 - start, TimeUnit.Years),
-                    new Handle<Quote>(new SimpleQuote(in.getDouble("vol") * (1.0 - 0.03 * start))), index,
+                    new Handle<Quote>(new SimpleQuote(in.getDouble("vol") * (1.0 - in.getDouble("slope") * start))), index,
                     new Period(1, TimeUnit.Years), new Thirty360(Thirty360.Convention.BondBasis), new Actual360(),
                     curve);
             h.setPricingEngine(engine);
             swaptions.add(h);
             helpers.add(h);
         }
-        checkArray("start_values", modelValues(swaptions), cpp.getJSONArray("start_values"), 1.0e-12);
+        checkArray("start_values", modelValues(swaptions), cpp.getJSONArray("start_values"), 1.0e-12, null);
         model.calibrate(helpers, new LevenbergMarquardt(1.0e-6, 1.0e-13, 1.0e-13),
                 new EndCriteria(10000, 100, 1e-13, 1e-15, 1e-13), new NoConstraint(), null,
                 new boolean[] { false, true, false, true });
 
-        // 1e-8 relative: the optimizer differentiates the prices numerically, which amplifies their last digits
-        final double tolerance = 1.0e-8;
+        // The optimizer differentiates the prices numerically, which amplifies their last digits: beyond 1e-12 is allowed
+        // how far C++ itself moves with the last digits of its inputs, as the probe measured it.
+        final JSONObject change = cpp.getJSONObject("change");
         assertEquals(cpp.getInt("end_criteria"), model.endCriteria().ordinal());
-        checkArray("params", model.params(), cpp.getJSONArray("params"), tolerance);
-        checkArray("values", modelValues(swaptions), cpp.getJSONArray("values"), tolerance);
+        checkArray("params", model.params(), cpp.getJSONArray("params"), 1.0e-12, change.getJSONArray("params"));
+        checkArray("values", modelValues(swaptions), cpp.getJSONArray("values"), 1.0e-12, change.getJSONArray("values"));
         final double error = cpp.getDouble("error");
-        assertEquals("error", error, model.value(model.params(), helpers), tolerance * error);
+        assertEquals("error", error, model.value(model.params(), helpers),
+                Math.max(1.0e-12 * error, change.getDouble("error")));
     }
 
     private static Array modelValues(final List<SwaptionHelper> swaptions) {
@@ -165,10 +167,13 @@ public class CirFellerConstraintTest {
         return result;
     }
 
-    private static void checkArray(final String what, final Array java, final JSONArray cpp, final double tolerance) {
+    /** @param change what is allowed beyond the relative tolerance, or null */
+    private static void checkArray(final String what, final Array java, final JSONArray cpp, final double tolerance,
+            final JSONArray change) {
         assertEquals(what, cpp.length(), java.size());
         for (int i = 0; i < cpp.length(); i++) {
-            assertEquals(what + " " + i, cpp.getDouble(i), java.get(i), tolerance * Math.abs(cpp.getDouble(i)));
+            assertEquals(what + " " + i, cpp.getDouble(i), java.get(i),
+                    Math.max(tolerance * Math.abs(cpp.getDouble(i)), change == null ? 0.0 : change.getDouble(i)));
         }
     }
 }

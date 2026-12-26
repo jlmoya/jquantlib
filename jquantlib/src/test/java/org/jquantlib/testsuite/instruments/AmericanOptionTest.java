@@ -53,13 +53,16 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -76,6 +79,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRng;
@@ -154,6 +158,13 @@ public class AmericanOptionTest {
 
     private static Date today() {
         return new Settings().evaluationDate().clone();
+    }
+
+    private static BlackScholesMertonProcess process(final Date today, final double spot, final double q,
+            final double r, final double vol, final DayCounter dc) {
+        final Market market = new Market(today, dc);
+        market.set(spot, q, r, vol);
+        return market.process;
     }
 
     private static VanillaOption option(final OptionData data, final Date today) {
@@ -307,6 +318,171 @@ public class AmericanOptionTest {
     public void testJuValues() {
         QL.info("Testing Ju approximation for American options...");
         checkValues(JU_VALUES, 1.0e-3, JuQuadraticApproximationEngine::new);
+    }
+
+    /** C++ americanoption.cpp:184-245: such a put is not exercised early, so it has the European value. */
+    @Test
+    public void testBaroneAdesiWhaleyValuesAtNonPositiveRate() {
+        QL.info("Testing Barone-Adesi and Whaley approximation for American puts at non-positive risk-free rates...");
+
+        final Date today = new Date(19, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final Market market = new Market(today, new Actual360());
+        final Date maturity = today.add(new Period(1, TimeUnit.Years));
+        final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Put, 100.0);
+
+        for (final double r : new double[] { 0.0, -1.0e-10, -0.05 }) {
+            for (final double q : new double[] { 0.0, 0.04 }) {
+                for (final double s : new double[] { 70.0, 85.0, 100.0, 115.0, 130.0 }) {
+                    market.set(s, q, r, 0.30);
+                    final VanillaOption reference = new VanillaOption(payoff, new EuropeanExercise(maturity));
+                    reference.setPricingEngine(new AnalyticEuropeanEngine(market.process));
+                    final VanillaOption option = new VanillaOption(payoff, new AmericanExercise(today, maturity));
+                    option.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(market.process));
+                    assertEquals("spot " + s + ", q " + q + ", r " + r, reference.NPV(), option.NPV(), 1.0e-6);
+                }
+            }
+        }
+    }
+
+    /** C++ americanoption.cpp:438-496: the value without interest is the limit of those with little interest. */
+    @Test
+    public void testJuValuesAtZeroRate() {
+        QL.info("Testing Ju approximation for American options at zero risk-free rate...");
+
+        final Date today = new Date(19, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final Market market = new Market(today, new Actual360());
+        final PricingEngine engine = new JuQuadraticApproximationEngine(market.process);
+        final Exercise exercise = new AmericanExercise(today, today.add(new Period(1, TimeUnit.Years)));
+
+        for (final Option.Type type : new Option.Type[] { Option.Type.Call, Option.Type.Put }) {
+            for (final double q : new double[] { 0.04, 0.0 }) {
+                for (final double s : new double[] { 70.0, 85.0, 100.0, 115.0, 130.0 }) {
+                    final VanillaOption option = new VanillaOption(new PlainVanillaPayoff(type, 100.0), exercise);
+                    option.setPricingEngine(engine);
+                    market.set(s, q, 0.0, 0.30);
+                    final double calculated = option.NPV();
+                    market.rRate.setValue(1.0e-10);
+                    assertEquals(type + ", spot " + s + ", q " + q, option.NPV(), calculated, 1.0e-6);
+                }
+            }
+        }
+    }
+
+    /**
+     * C++ americanoption.cpp:498-566: without time value the American price is the European one, or the exercise value
+     * if that is larger.
+     */
+    @Test
+    public void testBaroneAdesiWhaleyAndJuAtLowVolatility() {
+        QL.info("Testing Barone-Adesi-Whaley and Ju approximations at very low volatility...");
+
+        final Date today = new Date(15, Month.May, 2026);
+        new Settings().setEvaluationDate(today);
+        final Market market = new Market(today, new Actual365Fixed());
+        final Date exDate = today.add(180);
+        final double tolerance = 1.0e-6;
+        final double band = 1.0e-2;
+
+        for (final Option.Type type : new Option.Type[] { Option.Type.Put, Option.Type.Call }) {
+            for (final double s : new double[] { 80.0, 100.0, 120.0 }) {
+                for (final double v : new double[] { 1.0e-3, 5.0e-4, 0.0 }) {
+                    market.set(s, 0.02, 0.05, v);
+                    final PlainVanillaPayoff payoff = new PlainVanillaPayoff(type, 100.0);
+                    final VanillaOption european = new VanillaOption(payoff, new EuropeanExercise(exDate));
+                    european.setPricingEngine(new AnalyticEuropeanEngine(market.process));
+                    final double floor = Math.max(european.NPV(), payoff.get(s));
+
+                    for (final PricingEngine engine : new PricingEngine[] {
+                            new BaroneAdesiWhaleyApproximationEngine(market.process),
+                            new JuQuadraticApproximationEngine(market.process) }) {
+                        final VanillaOption option = new VanillaOption(payoff, new AmericanExercise(today, exDate));
+                        option.setPricingEngine(engine);
+                        final double calculated = option.NPV();
+                        assertTrue(engine.getClass().getSimpleName() + ", " + type + ", spot " + s + ", volatility "
+                                + v + ": " + calculated + ", at least " + floor,
+                                calculated >= floor - tolerance && calculated <= floor + band);
+                    }
+                }
+            }
+        }
+    }
+
+    /** An option that is deep in the money, for ten years at most. */
+    private record DeepInTheMoney(Option.Type type, double strike, double r, double q, double v, int years) {
+    }
+
+    private static void checkNotBelowExerciseValue(final DeepInTheMoney[] cases,
+            final List<Function<GeneralizedBlackScholesProcess, PricingEngine>> engines) {
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        for (final DeepInTheMoney c : cases) {
+            final BlackScholesMertonProcess process = process(today, 100.0, c.q, c.r, c.v, new Actual365Fixed());
+            final PlainVanillaPayoff payoff = new PlainVanillaPayoff(c.type, c.strike);
+            for (final Function<GeneralizedBlackScholesProcess, PricingEngine> engine : engines) {
+                final VanillaOption option = new VanillaOption(payoff,
+                        new AmericanExercise(today, today.add(new Period(c.years, TimeUnit.Years))));
+                option.setPricingEngine(engine.apply(process));
+                final double intrinsic = payoff.get(100.0);
+                final double calculated = option.NPV();
+                assertTrue(c + ": " + calculated + ", exercise value " + intrinsic, calculated >= intrinsic);
+            }
+        }
+    }
+
+    /** C++ americanoption.cpp:568-619: deep in the money the correction can be larger than the time value. */
+    @Test
+    public void testJuNotBelowExerciseValue() {
+        QL.info("Testing that the Ju approximation is never worth less than immediate exercise...");
+        checkNotBelowExerciseValue(new DeepInTheMoney[] {
+                new DeepInTheMoney(Option.Type.Call, 60.0, 0.03, 0.02, 0.10, 3),
+                new DeepInTheMoney(Option.Type.Call, 60.0, 0.06, 0.04, 0.10, 10),
+                new DeepInTheMoney(Option.Type.Put, 140.0, 0.03, 0.04, 0.03, 10) },
+                List.of(JuQuadraticApproximationEngine::new));
+    }
+
+    /**
+     * C++ americanoption.cpp:621-694: a call with q = 0 and -v^2/2 <= r < 0, and by symmetry a put with r = 0 and
+     * -v^2/2 <= q < 0, has a beta of 1 and an infinite perpetual boundary. The results are those for a slightly
+     * different carry.
+     */
+    @Test
+    public void testBjerksundStenslandAtUnitBeta() {
+        QL.info("Testing Bjerksund-Stensland where beta is one...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final Exercise exercise = new AmericanExercise(today, today.add(new Period(5, TimeUnit.Years)));
+
+        // type, r, q, r moved, q moved
+        final Object[][] cases = {
+                { Option.Type.Call, -0.005, 0.0, -0.005, 1.0e-6 },
+                { Option.Type.Put, 0.0, -0.005, 1.0e-6, -0.005 } };
+        for (final Object[] c : cases) {
+            final PlainVanillaPayoff payoff = new PlainVanillaPayoff((Option.Type) c[0], 100.0);
+            final VanillaOption option = new VanillaOption(payoff, exercise);
+            option.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                    process(today, 100.0, (Double) c[2], (Double) c[1], 0.20, new Actual365Fixed())));
+            final VanillaOption moved = new VanillaOption(payoff, exercise);
+            moved.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                    process(today, 100.0, (Double) c[4], (Double) c[3], 0.20, new Actual365Fixed())));
+
+            final Map<String, ToDoubleFunction<VanillaOption>> results = Map.of("value", VanillaOption::NPV,
+                    "delta", VanillaOption::delta, "gamma", VanillaOption::gamma, "rho", VanillaOption::rho,
+                    "dividend rho", VanillaOption::dividendRho, "vega", VanillaOption::vega);
+            results.forEach((name, result) -> {
+                final double expected = result.applyAsDouble(moved);
+                assertEquals(c[0] + ", " + name, expected, result.applyAsDouble(option),
+                        1.0e-3 * Math.max(1.0, Math.abs(expected)));
+            });
+        }
+
+        // where r is exactly -v^2/2, rounding can take the radicand of beta below zero
+        final VanillaOption kink = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, 100.0), exercise);
+        kink.setPricingEngine(new BjerksundStenslandApproximationEngine(
+                process(today, 100.0, 0.0, -0.02, 0.20, new Actual360())));
+        assertTrue(Double.isFinite(kink.NPV()));
     }
 
     @Test
@@ -696,13 +872,11 @@ public class AmericanOptionTest {
     }
 
     /**
-     * Faithful port of {@code test-suite/americanoption.cpp:2257}
+     * Faithful port of {@code test-suite/americanoption.cpp:2630}
      * {@code BOOST_AUTO_TEST_CASE(testBaroneAdesiWhaleyNegativeRates)}.
      *
-     * <p>Issue #1291: BAW crashes with a cryptic error when rates are negative. The v1.42.1 engine
-     * throws a clear {@code QL_REQUIRE} message instead. This test asserts both put-with-negative-rate
-     * and call-with-positive-dividend (rates still negative) raise an exception mentioning
-     * "negative interest rates".
+     * <p>With a negative rate a put is not exercised early if the dividend yield is not below the rate: it has the
+     * European value. A call can be exercised early, and then its critical price is refused.
      */
     @Test
     public void testBaroneAdesiWhaleyNegativeRates() {
@@ -729,27 +903,36 @@ public class AmericanOptionTest {
         final VanillaOption putOption = new VanillaOption(putPayoff, exercise);
         putOption.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(stochProcess));
 
-        try {
-            putOption.NPV();
-            fail("expected QL_REQUIRE failure for negative interest rates on put");
-        } catch (final RuntimeException e) {
-            assertTrue("error message should mention 'negative interest rates'; got: " + e.getMessage(),
-                    e.getMessage() != null && e.getMessage().contains("negative interest rates"));
-        }
+        final VanillaOption europeanPut = new VanillaOption(putPayoff, new EuropeanExercise(exDate));
+        europeanPut.setPricingEngine(new AnalyticEuropeanEngine(stochProcess));
+        assertEquals(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
+
+        putOption.setPricingEngine(new JuQuadraticApproximationEngine(stochProcess));
+        assertEquals(europeanPut.NPV(), putOption.NPV(), 1.0e-6);
 
         // also verify with a call and positive dividends
         final StrikedTypePayoff callPayoff = new PlainVanillaPayoff(Option.Type.Call, 40.0);
         qRate.setValue(0.06);
         final VanillaOption callOption = new VanillaOption(callPayoff, exercise);
         callOption.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(stochProcess));
+        assertNegativeRateRefused(callOption);
 
-        try {
-            callOption.NPV();
-            fail("expected QL_REQUIRE failure for negative interest rates on call");
-        } catch (final RuntimeException e) {
-            assertTrue("error message should mention 'negative interest rates'; got: " + e.getMessage(),
-                    e.getMessage() != null && e.getMessage().contains("negative interest rates"));
-        }
+        // with r < q <= 0 early exercise can be optimal, so this is not a European option
+        spot.setValue(100.0);
+        qRate.setValue(0.0);
+        rRate.setValue(-0.05);
+        vol.setValue(0.03);
+        final VanillaOption itmCall = new VanillaOption(new PlainVanillaPayoff(Option.Type.Call, 80.0),
+                new AmericanExercise(today, today.add(new Period(3, TimeUnit.Years))));
+        itmCall.setPricingEngine(new BaroneAdesiWhaleyApproximationEngine(stochProcess));
+        assertNegativeRateRefused(itmCall);
+        itmCall.setPricingEngine(new JuQuadraticApproximationEngine(stochProcess));
+        assertNegativeRateRefused(itmCall);
+    }
+
+    private static void assertNegativeRateRefused(final VanillaOption option) {
+        final String message = assertThrows(LibraryException.class, option::NPV).getMessage();
+        assertTrue(message, message.contains("negative interest rates"));
     }
 
     /**
@@ -1362,6 +1545,17 @@ public class AmericanOptionTest {
                 }
             }
         }
+    }
+
+    /** C++ americanoption.cpp:2074-2125: the holder can always exercise. */
+    @Test
+    public void testQdEnginesNotBelowExerciseValue() {
+        QL.info("Testing that the QD+ and QD fixed-point engines are never worth less than immediate exercise...");
+        checkNotBelowExerciseValue(new DeepInTheMoney[] {
+                new DeepInTheMoney(Option.Type.Call, 60.0, -0.10, 0.06, 0.40, 10),
+                new DeepInTheMoney(Option.Type.Call, 80.0, -0.05, 0.06, 0.20, 10),
+                new DeepInTheMoney(Option.Type.Put, 140.0, 0.06, 0.00, 0.20, 10) },
+                List.of(QdPlusAmericanEngine::new, QdFpAmericanEngine::new));
     }
 
     /**

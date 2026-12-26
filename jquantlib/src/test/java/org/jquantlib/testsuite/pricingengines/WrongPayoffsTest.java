@@ -250,8 +250,9 @@ public class WrongPayoffsTest {
             new PercentageStrikePayoff(Option.Type.Call, 1.1), "null", new NullPayoff(), "floating", floating);
     private final Map<String, Payoff> basketPayoffs = Map.of("plain", call, "null", new NullPayoff(), "min",
             new MinBasketPayoff(call), "max", new MaxBasketPayoff(call), "average", new AverageBasketPayoff(call, 2),
-            "spread", new SpreadBasketPayoff(call), "min of cash", new MinBasketPayoff(cash), "average of cash",
-            new AverageBasketPayoff(cash, 2), "spread of cash", new SpreadBasketPayoff(cash));
+            "spread", new SpreadBasketPayoff(new PlainVanillaPayoff(Option.Type.Call, 5.0)), "min of cash",
+            new MinBasketPayoff(cash), "average of cash", new AverageBasketPayoff(cash, 2), "spread of cash",
+            new SpreadBasketPayoff(cash));
     private final SwingExercise swing = new SwingExercise(new Date[] {TODAY.add(100), TODAY.add(200), EXPIRY});
     private final Map<String, Exercise> exercises = Map.of("European", european, "American",
             new AmericanExercise(TODAY, EXPIRY), "Bermudan",
@@ -604,9 +605,14 @@ public class WrongPayoffsTest {
             if (expected instanceof String) {
                 check.error(name + ", " + key, expected, price::getAsDouble);
             } else {
-                check.value(name + ", " + key, expected, price);
+                check.value(name + ", " + key, expected, limit(name), price);
             }
         }
+    }
+
+    /** C++'s own price of the copula engine moves by 4.5e-10 when the spot changes by up to 20 units in its last place. */
+    private static double limit(final String engine) {
+        return engine.equals("GaussianCopulaSpreadEngine") ? 4.5e-10 : 1.0e-12;
     }
 
     private static void setupArguments(final Instrument instrument, final PricingEngine.Arguments arguments) {

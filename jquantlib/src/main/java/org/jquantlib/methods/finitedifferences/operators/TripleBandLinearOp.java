@@ -273,7 +273,7 @@ public class TripleBandLinearOp implements FdmLinearOp {
 
     /**
      * Solve the splitting system {@code (a * this + b * I) x = r} with the Thomas algorithm walked in transposed
-     * (reverse-index) order. Java port of v1.42.1 {@code TripleBandLinearOp::solve_splitting}.
+     * (reverse-index) order. Java port of v1.44.1 {@code TripleBandLinearOp::solve_splitting}.
      */
     public Array solveSplitting(final Array r, final double a, final double b) {
         final int size = mesher.layout().size();
@@ -284,8 +284,9 @@ public class TripleBandLinearOp implements FdmLinearOp {
 
         // Thomas algorithm walked along reverseIndex.
         int rim1 = reverseIndex[0];
-        double bet = 1.0 / (a * diag[rim1] + b);
+        double bet = a * diag[rim1] + b;
         QL.require(bet != 0.0, "division by zero");
+        bet = 1.0 / bet;
         ret.set(reverseIndex[0], r.get(rim1) * bet);
 
         for ( int j = 1; j <= size - 1; ++j ) {

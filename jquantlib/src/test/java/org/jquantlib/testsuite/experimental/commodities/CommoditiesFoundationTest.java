@@ -40,7 +40,7 @@ public class CommoditiesFoundationTest {
 
     @Test
     public void commodityType_codeAndName_areExposed() {
-        final CommodityType ho = new CommodityType("HO", "Heating Oil");
+        final CommodityType ho = new CommodityType("Heating Oil", "HO");
         assertEquals("HO", ho.code());
         assertEquals("Heating Oil", ho.name());
         assertFalse(ho.empty());
@@ -56,8 +56,8 @@ public class CommoditiesFoundationTest {
     @Test
     public void commodityType_sameCode_sharesData() {
         // Mirrors C++ static map keyed by code.
-        final CommodityType a = new CommodityType("WTI", "WTI Crude Oil");
-        final CommodityType b = new CommodityType("WTI", "Different Name Ignored");
+        final CommodityType a = new CommodityType("WTI Crude Oil", "WTI");
+        final CommodityType b = new CommodityType("Different Name Ignored", "WTI");
         // both inspect the same underlying data record
         assertEquals(a.code(), b.code());
         assertEquals(a.name(), b.name());

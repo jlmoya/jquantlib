@@ -530,6 +530,10 @@ public class BlackFormula {
             x = -x;
         }
 
+        if ( cs == 0.0 ) {
+            return 0.0;
+        }
+
         final CumulativeNormalDistribution N = new CumulativeNormalDistribution();
         // Acklam's inverse is not accurate enough here
         final MaddockInverseCumulativeNormal invN = new MaddockInverseCumulativeNormal();
@@ -729,8 +733,8 @@ public class BlackFormula {
      * Black 1976 probability of being in the money (in the asset martingale measure), i.e. N(d1). This is the analytic
      * forward delta for a cash-or-nothing / asset-or-nothing payoff under the displaced-diffusion model.
      *
-     * <p>Mirrors C++ v1.42.1 {@code blackFormulaAssetItmProbability}
-     * (ql/pricingengines/blackformula.cpp:593-613).
+     * <p>Mirrors C++ v1.44.1 {@code blackFormulaAssetItmProbability}
+     * (ql/pricingengines/blackformula.cpp:601-621).
      *
      * @note Instead of volatility it uses standard deviation, i.e. volatility*sqrt(timeToMaturity)
      */
@@ -743,8 +747,8 @@ public class BlackFormula {
     /**
      * Black 1976 probability of being in the money (in the asset martingale measure), i.e. N(d1), with displacement.
      *
-     * <p>Mirrors C++ v1.42.1 {@code blackFormulaAssetItmProbability}
-     * (ql/pricingengines/blackformula.cpp:593-613).
+     * <p>Mirrors C++ v1.44.1 {@code blackFormulaAssetItmProbability}
+     * (ql/pricingengines/blackformula.cpp:601-621).
      */
     public static /*@Real*/ double blackFormulaAssetItmProbability(final Option.Type optionType,
             @Real final double strike, @Real final double forward, @StdDev final double stddev,
@@ -755,7 +759,7 @@ public class BlackFormula {
         final int sign = optionType.toInteger();
 
         if ( stddev == 0.0 ) {
-            return (forward * sign < strike * sign) ? 1.0 : 0.0;
+            return (forward * sign > strike * sign) ? 1.0 : 0.0;
         }
 
         final double fShifted = forward + displacement;
@@ -773,8 +777,8 @@ public class BlackFormula {
     // ---
 
     /**
-     * Black 1976 N(d1) for a PlainVanillaPayoff (asset martingale measure), with displacement. Mirrors C++ v1.42.1
-     * {@code blackFormulaAssetItmProbability(PlainVanillaPayoff,...)}.
+     * Black 1976 N(d1) for a PlainVanillaPayoff (asset martingale measure), with displacement. Mirrors C++ v1.44.1
+     * {@code blackFormulaAssetItmProbability(PlainVanillaPayoff,...)} (ql/pricingengines/blackformula.cpp:623-630).
      */
     public static /*@Real*/ double blackFormulaAssetItmProbability(final PlainVanillaPayoff payoff,
             @Real final double forward, @StdDev final double stddev, @Real final double displacement) {
@@ -1029,16 +1033,18 @@ public class BlackFormula {
             return price / (Math.sqrt(tte) * BACHELIER_PHI_AT_ZERO);
         }
 
-        final double timeValue = price - Math.max(theta * (forward - strike), 0.0);
+        final double intrinsicValue = CppMath.max(theta * (forward - strike), 0.0);
+        final double timeValue = price - intrinsicValue;
 
-        if ( Closeness.isCloseEnough(timeValue, 0.0) ) {
+        // The difference has the rounding error of its operands, which is far more than a comparison with 0 allows.
+        if ( Closeness.isCloseEnough(price, intrinsicValue) ) {
             return 0.0;
         }
 
         if ( !(timeValue > 0.0) ) {
             throw new LibraryException("bachelierBlackFormulaImpliedVolExact(theta=" + number(theta) + ",strike="
                     + number(strike) + ",forward=" + number(forward) + ",tte=" + number(tte) + ",price="
-                    + number(bachelierPrice) + "): option price implies negative time value (" + number(timeValue)
+                    + number(price) + "): option price implies negative time value (" + number(timeValue)
                     + ")");
         }
 
@@ -1333,9 +1339,9 @@ public class BlackFormula {
 
     /**
      * Bachelier (normal-model) in-the-money probability of the asset (forward). Mirrors C++
-     * {@code bachelierBlackFormulaAssetItmProbability} (blackformula.cpp:950-963). Used by
-     * {@code BachelierCapFloorEngine} to compute per-optionlet deltas. Returns {@code Phi(h)} with
-     * {@code h = sign*(forward-strike)/stdDev} (sign = +1 for Call, -1 for Put), or {@code max(d, 0)} when
+     * v1.44.1 {@code bachelierBlackFormulaAssetItmProbability} (blackformula.cpp:962-975). Used by
+     * {@code BachelierCapFloorEngine} to compute per-optionlet deltas. Returns {@code Phi(d/stdDev)} with
+     * {@code d = sign*(forward-strike)} (sign = +1 for Call, -1 for Put), and its limit, 1 or 0, when
      * {@code stdDev == 0.0}.
      */
     public static double bachelierBlackFormulaAssetItmProbability(final Option.Type optionType, final double strike,
@@ -1344,11 +1350,10 @@ public class BlackFormula {
         final int sign = (optionType == Option.Type.Call) ? 1 : -1;
         final double d = (forward - strike) * sign;
         if ( stdDev == 0.0 ) {
-            return Math.max(d, 0.0);
+            return d > 0.0 ? 1.0 : 0.0;
         }
-        final double h = d / stdDev;
         final CumulativeNormalDistribution phi = new CumulativeNormalDistribution();
-        return phi.op(h);
+        return phi.op(d / stdDev);
     }
 
     /** PlainVanillaPayoff overload of {@link #bachelierBlackFormulaAssetItmProbability}. */
@@ -1359,7 +1364,7 @@ public class BlackFormula {
 
     /**
      * Implied stdev approximation by Radoicic-Stefanica (RS) closed-form inversion. Mirrors C++
-     * {@code blackFormulaImpliedStdDevApproximationRS} (blackformula.cpp:269-318).
+     * v1.44.1 {@code blackFormulaImpliedStdDevApproximationRS} (blackformula.cpp:269-323).
      */
     public static double blackFormulaImpliedStdDevApproximationRS(final Option.Type type, final double kIn,
             final double fIn, final double marketValue, final double df, final double displacement) {
@@ -1384,7 +1389,7 @@ public class BlackFormula {
         final double yPlus1 = ey + 1.0;
         final double yMinus1 = ey - 1.0;
         final double B = 4.0 * (b + 1.0 / b) - 2.0 * K / F * (a + 1.0 / a) * (ey2 + 1.0 - R2);
-        final double C = (R2 - yMinus1 * yMinus1) * (yPlus1 * yPlus1 - R2) / ey2;
+        final double C = CppMath.max(0.0, (R2 - yMinus1 * yMinus1) * (yPlus1 * yPlus1 - R2) / ey2);
 
         final double beta = 2.0 * C / (B + Math.sqrt(B * B + 4.0 * A * C));
         final double gamma = -Math.PI / 2.0 * JQuantMath.log(beta);
@@ -1394,14 +1399,14 @@ public class BlackFormula {
                     ? ey * af(Math.sqrt(2.0 * y)) - 0.5
                     : 0.5 - ey * af(-Math.sqrt(2.0 * y)));
             return (marketValue <= M0)
-                    ? Math.sqrt(gamma + y) - Math.sqrt(gamma - y)
+                    ? sqrtDifference(gamma, y)
                     : Math.sqrt(gamma + y) + Math.sqrt(gamma - y);
         } else {
             final double M0 = K * df * ((type == Option.Type.Call)
                     ? 0.5 * ey - af(-Math.sqrt(-2.0 * y))
                     : af(Math.sqrt(-2.0 * y)) - 0.5 * ey);
             return (marketValue <= M0)
-                    ? Math.sqrt(gamma - y) - Math.sqrt(gamma + y)
+                    ? sqrtDifference(gamma, -y)
                     : Math.sqrt(gamma + y) + Math.sqrt(gamma - y);
         }
     }
@@ -1431,6 +1436,11 @@ public class BlackFormula {
     public static double blackFormulaImpliedStdDevApproximationRS(final PlainVanillaPayoff payoff, final double F,
             final double marketValue, final double df) {
         return blackFormulaImpliedStdDevApproximationRS(payoff, F, marketValue, df, 0.0);
+    }
+
+    /** Without time value gamma is infinite, and so are both roots. */
+    private static double sqrtDifference(final double gamma, final double y) {
+        return Double.isFinite(gamma) ? Math.sqrt(gamma + y) - Math.sqrt(gamma - y) : 0.0;
     }
 
     /** Internal helper Af(x) used by {@link #blackFormulaImpliedStdDevApproximationRS}. */

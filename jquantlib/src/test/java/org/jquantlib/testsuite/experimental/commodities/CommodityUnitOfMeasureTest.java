@@ -6,9 +6,11 @@
  */
 package org.jquantlib.testsuite.experimental.commodities;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.experimental.commodities.BarrelUnitOfMeasure;
+import org.jquantlib.experimental.commodities.CommodityType;
 import org.jquantlib.experimental.commodities.GallonUnitOfMeasure;
 import org.jquantlib.experimental.commodities.KilolitreUnitOfMeasure;
 import org.jquantlib.experimental.commodities.LitreUnitOfMeasure;
@@ -37,6 +39,14 @@ import org.junit.Test;
 public class CommodityUnitOfMeasureTest {
 
     private static final UnitOfMeasureConversion.Type DIRECT = UnitOfMeasureConversion.Type.Direct;
+
+    /** test-suite/commodityunitofmeasure.cpp:33-39, v1.44.1. */
+    @Test
+    public void testCommodityType() {
+        final CommodityType commodityType = new CommodityType("Heating Oil", "HO");
+        assertEquals("Heating Oil", commodityType.name());
+        assertEquals("HO", commodityType.code());
+    }
 
     /** Mirrors C++ {@code testDirect()}. */
     @Test

@@ -6,9 +6,11 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
@@ -226,6 +228,49 @@ public class BinaryOptionTest {
                         + " barrier=" + v.barrier
                         + " strike=" + v.strike + " s=" + v.s);
             }
+        }
+    }
+
+    /** C++ binaryoption.cpp:254-310: a power that overflows is taken in logs. */
+    @Test
+    public void testCashOrNothingLowVolatility() {
+        QL.info("Testing cash-or-nothing barrier options at low volatility...");
+
+        final Option.Type call = Option.Type.Call, put = Option.Type.Put;
+        final BinaryOptionData[] values = {
+            new BinaryOptionData(BarrierType.DownOut, 90.00, 10.00, call, 95.00, 100.00, 0.03, -0.02, 1.0, 0.003,
+                    6.797152649161316, 1e-8),
+            new BinaryOptionData(BarrierType.UpOut, 110.00, 10.00, put, 105.00, 100.00, 0.00, 0.03, 1.0, 0.001,
+                    9.704455335485082, 1e-8),
+            new BinaryOptionData(BarrierType.DownOut, 90.00, 10.00, call, 100.00, 100.00, 0.00, -0.02, 1.0, 0.001,
+                    0.0, 1e-8)
+        };
+
+        final DayCounter dc = new Actual360();
+        final Date today = new Settings().evaluationDate();
+        final SimpleQuote spot = new SimpleQuote(100.0);
+        final SimpleQuote qRate = new SimpleQuote(0.0);
+        final SimpleQuote rRate = new SimpleQuote(0.0);
+        final SimpleQuote vol = new SimpleQuote(0.0);
+        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, qRate, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, rRate, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, vol, dc)));
+        final PricingEngine engine = new AnalyticBinaryBarrierEngine(stochProcess);
+
+        for (final BinaryOptionData v : values) {
+            final StrikedTypePayoff payoff = new CashOrNothingPayoff(v.type, v.strike, v.cash);
+            final Exercise amExercise = new AmericanExercise(today, today.add(timeToDays(v.t)), true);
+
+            spot.setValue(v.s);
+            qRate.setValue(v.q);
+            rRate.setValue(v.r);
+            vol.setValue(v.v);
+
+            final BarrierOption opt = new BarrierOption(v.barrierType, v.barrier, 0.0, payoff, amExercise);
+            opt.setPricingEngine(engine);
+            assertEquals(v.barrierType + " " + v.barrier + ", " + v.type + " " + v.strike + ", q " + v.q + ", r " + v.r
+                    + ", volatility " + v.v, v.result, opt.NPV(), v.tol);
         }
     }
 }

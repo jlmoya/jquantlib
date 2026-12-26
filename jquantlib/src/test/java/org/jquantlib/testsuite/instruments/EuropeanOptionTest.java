@@ -42,6 +42,8 @@ package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -62,11 +64,14 @@ import org.jquantlib.instruments.CashOrNothingPayoff;
 import org.jquantlib.instruments.DividendVanillaOption;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.GapPayoff;
+import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Option.Type;
+import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.BicubicSpline;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -80,19 +85,24 @@ import org.jquantlib.methods.lattices.Joshi4;
 import org.jquantlib.methods.lattices.LeisenReimer;
 import org.jquantlib.methods.lattices.Tian;
 import org.jquantlib.methods.lattices.Trigeorgis;
+import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.IntegralEngine;
 import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
 import org.jquantlib.experimental.variancegamma.FFTVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.MakeFdCIRVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.BlackScholesProcess;
+import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -109,6 +119,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 
 
 /**
@@ -1197,6 +1208,93 @@ public class EuropeanOptionTest {
     }
 
 
+    private static BlackScholesMertonProcess flatProcess(final Date today, final double q, final double r,
+            final double vol, final DayCounter dc) {
+        return new BlackScholesMertonProcess(new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today.clone(), q, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today.clone(), r, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today.clone(), vol, dc)));
+    }
+
+    private static void assertRefused(final String text, final ThrowingRunnable result) {
+        final String message = assertThrows(LibraryException.class, result).getMessage();
+        assertTrue(message, message.contains(text));
+    }
+
+    /** C++ europeanoption.cpp:1243-1297. */
+    @Test
+    public void testFarOutOfTheMoneyBinomialEngines() {
+        QL.info("Testing binomial European engines far out of the money...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.01, 0.03, 0.15, new Actual365Fixed());
+        final Exercise exercise = new EuropeanExercise(today.add(1));
+        final int steps = 801;
+
+        final EuropeanOption option = new EuropeanOption(new PlainVanillaPayoff(Option.Type.Put, 500.0), exercise);
+        option.setPricingEngine(new AnalyticEuropeanEngine(process));
+        final double expected = option.NPV();
+        option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, steps));
+        assertEquals(expected, option.NPV(), 1.0e-6 * expected);
+
+        // the up probability of Joshi is an asymptotic series, which diverges this far from the money
+        option.setPricingEngine(new BinomialVanillaEngine<>(Joshi4.class, process, steps));
+        assertRefused("invalid up probability", option::NPV);
+
+        // on the other side the up probability of Leisen and Reimer rounds to one, and no down step is left
+        final EuropeanOption deepOption =
+                new EuropeanOption(new PlainVanillaPayoff(Option.Type.Call, 20.0), exercise);
+        deepOption.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, steps));
+        assertRefused("invalid up probability", deepOption::NPV);
+    }
+
+    /** C++ europeanoption.cpp:1299-1344. */
+    @Test
+    public void testLargeDriftBinomialEngines() {
+        QL.info("Testing binomial European engines with a large drift per step...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.0, 0.10, 0.02, new Actual365Fixed());
+        final EuropeanOption option = new EuropeanOption(new PlainVanillaPayoff(Option.Type.Call, 100.0),
+                new EuropeanExercise(today.add(new Period(1, TimeUnit.Years))));
+        option.setPricingEngine(new AnalyticEuropeanEngine(process));
+        final double expected = option.NPV();
+
+        // at ten steps 4 variance is below 3 drift^2, so the up step has no real solution
+        option.setPricingEngine(new BinomialVanillaEngine<>(AdditiveEQPBinomialTree.class, process, 10));
+        assertRefused("more steps are needed", option::NPV);
+
+        option.setPricingEngine(new BinomialVanillaEngine<>(AdditiveEQPBinomialTree.class, process, 501));
+        assertEquals(expected, option.NPV(), 0.02 * expected);
+    }
+
+    /**
+     * C++ europeanoption.cpp:1817-1856: the up probability is 0.99999999999999645, and the up and down factors round to
+     * the same number.
+     */
+    @Test
+    public void testBinomialGreeksWithCoincidentNodes() {
+        QL.info("Testing binomial greeks when the tree collapses to one price...");
+
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.0, 0.0, 0.01, new Actual360());
+        final PlainVanillaPayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 20.0);
+        final Exercise exercise = new EuropeanExercise(today.add(new Period(1, TimeUnit.Years)));
+
+        final VanillaOption option = new VanillaOption(payoff, exercise);
+        option.setPricingEngine(new BinomialVanillaEngine<>(LeisenReimer.class, process, 801));
+        final VanillaOption reference = new VanillaOption(payoff, exercise);
+        reference.setPricingEngine(new AnalyticEuropeanEngine(process));
+        assertEquals(reference.NPV(), option.NPV(), 1.0e-10 * reference.NPV());
+
+        assertRefused("delta not provided", option::delta);
+        assertRefused("gamma not provided", option::gamma);
+        assertRefused("theta not provided", option::theta);
+    }
+
     @Test
     public void testFdEngines() {
 
@@ -1769,6 +1867,46 @@ public class EuropeanOptionTest {
                     + "\n    calculated: " + calculated
                     + "\n    error:      " + error
                     + "\n    tolerance:  " + tolerance);
+        }
+    }
+
+    private static class CappedCallPayoff extends Payoff {
+        @Override
+        public String name() {
+            return "CappedCall";
+        }
+
+        @Override
+        public String description() {
+            return name();
+        }
+
+        @Override
+        public double get(final double price) {
+            return Math.min(Math.max(price - 100.0, 0.0), 20.0);
+        }
+    }
+
+    /** C++ europeanoption.cpp:1858-1897. */
+    @Test
+    public void testFdEnginesWithNonStrikedPayoff() {
+        QL.info("Testing FD vanilla engines with a non-striked payoff...");
+
+        final Date today = new Date(15, Month.May, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess bsProcess = flatProcess(today, 0.0, 0.03, 0.2, new Actual360());
+        final HestonModel hestonModel = new HestonModel(new HestonProcess(bsProcess.riskFreeRate(),
+                bsProcess.dividendYield(), new Handle<Quote>(new SimpleQuote(100.0)), 0.04, 1.0, 0.04, 0.5, -0.7));
+        final CoxIngersollRossProcess cirProcess = new CoxIngersollRossProcess(1.0, 0.02, 0.03, 0.03);
+
+        final OneAssetOption option = new OneAssetOption(new CappedCallPayoff(),
+                new EuropeanExercise(today.add(new Period(1, TimeUnit.Years))));
+        final PricingEngine[] engines = { new FdBlackScholesVanillaEngine(bsProcess),
+                new FdHestonVanillaEngine(hestonModel),
+                new MakeFdCIRVanillaEngine(cirProcess, bsProcess, 0.0).value() };
+        for (final PricingEngine engine : engines) {
+            option.setPricingEngine(engine);
+            assertRefused("non-striked payoff given", option::NPV);
         }
     }
 

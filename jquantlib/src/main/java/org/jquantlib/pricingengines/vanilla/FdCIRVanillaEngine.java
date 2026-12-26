@@ -37,7 +37,6 @@ import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionCo
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
-import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.CoxIngersollRossProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
@@ -146,8 +145,8 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
      * @param equityScaleFactor not used, as in C++
      */
     public FdmSolverDesc getSolverDesc(final double equityScaleFactor) {
-        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
-        QL.require(payoff != null, "non-striked payoff given");
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
+        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
         final double maturity = bsProcess.time(a.exercise.lastDate());
 
@@ -184,7 +183,8 @@ public class FdCIRVanillaEngine extends OneAssetOption.EngineImpl {
 
     @Override
     public void calculate() {
-        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
+        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
         final FdmCIRSolver solver = new FdmCIRSolver(cirProcess, bsProcess, getSolverDesc(1.5), schemeDesc, rho,
                 payoff.strike());

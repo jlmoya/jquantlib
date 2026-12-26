@@ -61,8 +61,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Cross-validates {@link PearsonSpreadEngine} and {@link GaussianCopulaSpreadEngine} — both new in C++ QuantLib v1.43
- * — against the {@code pricingengines/v143_spread_engines} probe.
+ * Cross-validates {@link PearsonSpreadEngine} and {@link GaussianCopulaSpreadEngine} against C++ v1.44.1:
+ * {@code migration-harness/cpp/probes/pricingengines/v143_spread_engines_probe.cpp}.
  * <p>
  * The probe's cases carry the whole market description (setup, correlation, option type, strike, quadrature order), so
  * the sweep below reconstructs each one rather than restating it. Five markets are covered: the two upstream flat-vol
@@ -74,30 +74,8 @@ import org.junit.Test;
  */
 public class SpreadEnginesV143Test {
 
-    /**
-     * LOOSE tier. Both engines are quadrature-based — adaptive Gauss-Lobatto for Pearson, a 64-point tensor
-     * Gauss-Hermite rule over spline-inverted marginals for the copula — so agreement is governed by the quadrature,
-     * not by the last bits of the arithmetic.
-     */
-    private static final double REL_TOL = 1.0e-8;
-    private static final double ABS_TOL = 1.0e-9;
-
-    /**
-     * The copula engine needs a larger <em>absolute</em> floor than Pearson, and for a specific reason rather than as
-     * a concession.
-     * <p>
-     * Its marginals come from {@link org.jquantlib.methods.finitedifferences.utilities.SmileSectionRNDCalculator},
-     * whose CDF grid is built from finite differences of option prices. Those differences are cancellation-limited at
-     * roughly {@code 4·C·eps/gap} — about 1e-9 absolute for the option magnitudes here. That error enters the grid,
-     * propagates through the monotone spline into each of the 4096 sampled strikes, and lands in the sum as an
-     * absolute perturbation of the same order. It does not shrink for a deep-OTM spread whose NPV is small, so a
-     * purely relative bound tightens exactly where the arithmetic is least able to deliver.
-     * <p>
-     * Measured across the reference, the disagreement is ~3e-9 absolute regardless of NPV size. A genuine porting
-     * error — wrong quadrature weights, wrong copula coupling, wrong forward — moves the NPV by percent, not by
-     * nanounits, so this floor costs nothing in discriminating power.
-     */
-    private static final double COPULA_ABS_TOL = 1.0e-8;
+    private static final double REL_TOL = 1.0e-12;
+    private static final double ABS_TOL = 1.0e-14;
 
     private static final Date TODAY = new Date(1, Month.March, 2025);
     private static final Date MATURITY = new Date(1, Month.March, 2026);
@@ -137,6 +115,17 @@ public class SpreadEnginesV143Test {
 
     private static void assertClose(final String what, final double expected, final double actual) {
         assertEquals(what, expected, actual, Math.max(ABS_TOL, REL_TOL * Math.abs(expected)));
+    }
+
+    /**
+     * A price against the one of C++. Both engines sum over a quadrature, and the marginals of the copula come from
+     * difference quotients of option prices, whose last digits are divided by a gap of 2e-6 of the strike. The reference
+     * has how far C++ itself moves when a spot changes by up to ten units in its last digit; that is allowed.
+     */
+    private static void assertPrice(final String name, final JSONObject cpp, final double actual) {
+        final double expected = cpp.getDouble("npv");
+        assertEquals(name + ": NPV", expected, actual, Math.max(cpp.optDouble("change", 0.0),
+                Math.max(ABS_TOL, REL_TOL * Math.abs(expected))));
     }
 
     //
@@ -225,7 +214,7 @@ public class SpreadEnginesV143Test {
      */
     @Test
     public void testPearsonSpreadEngine() {
-        QL.info("Testing PearsonSpreadEngine against C++ v1.43...");
+        QL.info("Testing PearsonSpreadEngine against C++ v1.44.1...");
         int checked = 0;
         for ( final String name : ref().caseNames() ) {
             if ( !name.startsWith("pearson_") || isGuardCase(name) ) {
@@ -240,7 +229,7 @@ public class SpreadEnginesV143Test {
                     in.optDouble("integration_tolerance", 1.0e-10), in.optInt("max_integration_iterations", 10000),
                     in.optDouble("n_std", 8.0)));
 
-            assertClose(name + ": NPV", out.getDouble("npv"), option.NPV());
+            assertPrice(name, out, option.NPV());
             ++checked;
         }
         assertEquals("expected the probe to carry Pearson cases", true, checked > 20);
@@ -251,7 +240,7 @@ public class SpreadEnginesV143Test {
      */
     @Test
     public void testGaussianCopulaSpreadEngine() {
-        QL.info("Testing GaussianCopulaSpreadEngine against C++ v1.43...");
+        QL.info("Testing GaussianCopulaSpreadEngine against C++ v1.44.1...");
         int checked = 0;
         for ( final String name : ref().caseNames() ) {
             if ( !name.startsWith("copula_") || isGuardCase(name) ) {
@@ -265,9 +254,7 @@ public class SpreadEnginesV143Test {
             option.setPricingEngine(new GaussianCopulaSpreadEngine(legs.p1, legs.p2, in.getDouble("correlation"),
                     in.optInt("n_points", 64)));
 
-            final double expected = out.getDouble("npv");
-            assertEquals(name + ": NPV", expected, option.NPV(),
-                    Math.max(COPULA_ABS_TOL, REL_TOL * Math.abs(expected)));
+            assertPrice(name, out, option.NPV());
             ++checked;
         }
         assertEquals("expected the probe to carry copula cases", true, checked > 20);
@@ -284,7 +271,7 @@ public class SpreadEnginesV143Test {
      */
     @Test
     public void testDerivedMarketInputs() {
-        QL.info("Testing the spread engines' derived market inputs against C++ v1.43...");
+        QL.info("Testing the spread engines' derived market inputs against C++ v1.44.1...");
         for ( final String setup : new String[] { "a", "b", "c", "d", "e" } ) {
             final JSONObject e = (JSONObject) ref().getCase(setup + "_derived_inputs").expectedRaw();
             final Legs legs = legsFor(setup);
@@ -318,7 +305,7 @@ public class SpreadEnginesV143Test {
      */
     @Test
     public void testGuards() {
-        QL.info("Testing the spread engines' argument validation against C++ v1.43...");
+        QL.info("Testing the spread engines' argument validation against C++ v1.44.1...");
         final Legs legs = legsFor("a");
 
         assertEquals("copula rejects rho > 1", expectedThrows("copula_ctor_rejects_rho_above_one"),
@@ -367,7 +354,7 @@ public class SpreadEnginesV143Test {
      */
     @Test
     public void testNoAdditionalResults() {
-        QL.info("Testing that the spread engines report no additional results, per C++ v1.43...");
+        QL.info("Testing that the spread engines report no additional results, per C++ v1.44.1...");
         final Legs legs = legsFor("a");
 
         final JSONObject pearsonExpected = (JSONObject) ref().getCase("pearson_no_extra_results").expectedRaw();
@@ -381,7 +368,7 @@ public class SpreadEnginesV143Test {
         final Legs legsB = legsFor("b");
         final BasketOption copula = spreadOption(Option.Type.Call, 3.0);
         copula.setPricingEngine(new GaussianCopulaSpreadEngine(legsB.p1, legsB.p2, 0.5));
-        assertClose("copula_no_extra_results: NPV", copulaExpected.getDouble("npv"), copula.NPV());
+        assertPrice("copula_no_extra_results", copulaExpected, copula.NPV());
         assertEquals("the copula engine must expose delta exactly as C++ does",
                 copulaExpected.getBoolean("delta_throws_not_provided"), throwsFor(copula::delta));
     }

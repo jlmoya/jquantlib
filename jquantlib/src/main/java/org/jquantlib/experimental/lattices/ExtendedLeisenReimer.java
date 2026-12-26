@@ -42,10 +42,12 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.experimental.lattices;
 
-import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BinomialDistribution;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Leisen & Reimer tree: multiplicative approach
@@ -79,7 +81,10 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
         this.oddSteps = steps % 2 != 0 ? steps : steps + 1;
         this.strike = strike;
 
-        QL.require(strike > 0.0, "strike must be positive");
+        if ( !(strike > 0.0) ) {
+            // without the space, as C++ writes it
+            throw new LibraryException("strike " + number(strike) + "must be positive");
+        }
         /*@Real*/
         final double variance = process.variance(0.0, x0, end);
 
@@ -89,6 +94,9 @@ public class ExtendedLeisenReimer extends ExtendedBinomialTree /*<T>*/ {
         final double d2 = (JQuantMath.log(x0 / strike) + driftStep(0.0) * oddSteps) / Math.sqrt(variance);
 
         pu = BinomialDistribution.PeizerPrattMethod2Inversion(d2, oddSteps);
+        if ( !(pu > 0.0 && pu < 1.0) ) {
+            throw new LibraryException("invalid up probability: " + number(pu));
+        }
         pd = 1.0 - pu;
         /*@Real*/
         final double pdash = BinomialDistribution.PeizerPrattMethod2Inversion(d2 + Math.sqrt(variance), oddSteps);

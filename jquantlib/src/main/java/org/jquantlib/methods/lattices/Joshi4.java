@@ -26,8 +26,11 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.NonNegative;
 import org.jquantlib.lang.annotation.Real;
 import org.jquantlib.lang.annotation.Time;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.StochasticProcess1D;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Joshi4 tree
@@ -50,6 +53,9 @@ public class Joshi4 extends BinomialTree {
         final double ermqdt = JQuantMath.exp(driftPerStep + 0.5 * variance / oddSteps);
         final double d2 = (JQuantMath.log(x0 / strike) + driftPerStep * oddSteps) / Math.sqrt(variance);
         pu = computeUpProb((oddSteps - 1.0) / 2.0, d2);
+        if ( !(pu > 0.0 && pu < 1.0) ) {
+            throw new LibraryException("invalid up probability: " + number(pu));
+        }
         pd = 1.0 - pu;
         final double pdash = computeUpProb((oddSteps - 1.0) / 2.0, d2 + Math.sqrt(variance));
         up = ermqdt * pdash / pu;
