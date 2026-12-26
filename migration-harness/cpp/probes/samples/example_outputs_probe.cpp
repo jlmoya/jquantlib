@@ -4,6 +4,7 @@
 
 #include <ql/quantlib.hpp>
 #include <ql/version.hpp>
+#include <algorithm>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -32,6 +33,17 @@ namespace repo {
 }
 namespace convertible_bonds {
 #include <Examples/ConvertibleBonds/ConvertibleBonds.cpp>
+}
+// The tree of 300 steps takes nearly all of the time of this example. Here no engine gets more than 50.
+namespace bermudan_swaption_50_steps {
+class TreeSwaptionEngine : public QuantLib::TreeSwaptionEngine {
+  public:
+    template <class Model>
+    TreeSwaptionEngine(const Model& model, int steps) : QuantLib::TreeSwaptionEngine(model, std::min(steps, 50)) {}
+    template <class Model>
+    TreeSwaptionEngine(const Model& model, const QuantLib::TimeGrid& grid) : QuantLib::TreeSwaptionEngine(model, grid) {}
+};
+#include <Examples/BermudanSwaption/BermudanSwaption.cpp>
 }
 #undef main
 
@@ -65,6 +77,7 @@ int main() {
     ReferenceWriter out("samples/example_outputs", QL_VERSION, "example_outputs_probe");
     record(out, "Replication", replication::example);
     record(out, "BermudanSwaption", bermudan_swaption::example);
+    record(out, "BermudanSwaption, 50 steps", bermudan_swaption_50_steps::example);
     record(out, "EquityOption", equity_option::example);
     record(out, "Bonds", bonds::example);
     record(out, "FRA", fra::example);

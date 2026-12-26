@@ -1,65 +1,54 @@
 package org.jquantlib.samples;
 
-import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
 
-import org.jquantlib.lang.iterators.Iterables;
-
-@SuppressWarnings("deprecation")
 public class AllSamples {
 
-    static public void main(final String args[]) {
-        final AllSamples samples = new AllSamples();
-        
-        samples.runCompleteSamples();
+    public static void main(final String args[]) {
+        new AllSamples().runCompleteSamples();
     }
-    
-    
-    
-    private static final Class<?> complete[] = {
-        Bonds.class,
-        Calendars.class, 
-        ConvertibleBonds.class, 
-        CoxRossWithHullWhite.class,
-        Dates.class, 
-        DiscreteHedging.class,
-        EquityOptions.class,
-        FRA.class, 
-        Processes.class,
-        Replication.class,
-        Repo.class,
-        Swap.class,
-        VolatilityTermStructures.class, 
-        YieldCurveTermStructures.class,
-    };
 
-    /** The first one stops before it prices anything, the last one opens a window. */
-    private static final Class<?> pending[] = {
-        BermudanSwaption.class, 
-        SobolChartSample.class
-    };
-    
+    private static final List<Supplier<Runnable>> COMPLETE = List.of(
+        // a small tree, so that this takes seconds and not minutes
+        () -> new BermudanSwaption(50),
+        Bonds::new,
+        Calendars::new,
+        ConvertibleBonds::new,
+        CoxRossWithHullWhite::new,
+        Dates::new,
+        DiscreteHedging::new,
+        EquityOptions::new,
+        FRA::new,
+        Processes::new,
+        Replication::new,
+        Repo::new,
+        Swap::new,
+        VolatilityTermStructures::new,
+        YieldCurveTermStructures::new
+    );
+
+    /** It opens a window. */
+    private static final List<Supplier<Runnable>> PENDING = List.of(
+        SobolChartSample::new
+    );
 
     public void runCompleteSamples() {
-        testSamples(complete);
-    }
-    
-    public void runPendingSamples() {
-        testSamples(pending);
+        run(COMPLETE);
     }
 
-    private void testSamples(final Class<?> klasses[]) {
-        for (final Class<?> klass : Iterables.unmodifiableIterable(Arrays.asList(klasses).iterator())) {
+    public void runPendingSamples() {
+        run(PENDING);
+    }
+
+    private static void run(final List<Supplier<Runnable>> samples) {
+        for (final Supplier<Runnable> supplier : samples) {
+            final Runnable sample = supplier.get();
             System.err.println();
             System.err.println("*************************************************************");
-            System.err.println("* Running " + klass.getSimpleName());
+            System.err.println("* Running " + sample.getClass().getSimpleName());
             System.err.println("*************************************************************");
-            Runnable r = null;
-            try {
-                r = (Runnable) klass.newInstance();
-                r.run();
-            } catch (final Exception e) {
-                throw new RuntimeException(e);
-            }
+            sample.run();
         }
     }
 
