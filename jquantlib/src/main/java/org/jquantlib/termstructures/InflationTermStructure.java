@@ -104,9 +104,8 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
      * ({@code termstructures/inflationtermstructure.cpp:163-188}).
      *
      * <p>For sub-annual frequencies the C++ formula is
-     * {@code startMonth = month - (month - 1) % nMonths} where {@code nMonths = 12 / frequency}. The earlier Java
-     * formula ({@code 6*(month-1)/6 + 1} / {@code 3*(month-1)/3 + 1}) was wrong: for February under Quarterly it yields
-     * {@code Feb..Apr}, but the inflation period must be the calendar quarter {@code Jan..Mar}.
+     * {@code startMonth = month - (month - 1) % nMonths} where {@code nMonths = 12 / frequency}.
+     * For instance, February belongs to the January through March quarter.
      */
     public static Pair< Date, Date > inflationPeriod(final Date date, final Frequency frequency) {
 
