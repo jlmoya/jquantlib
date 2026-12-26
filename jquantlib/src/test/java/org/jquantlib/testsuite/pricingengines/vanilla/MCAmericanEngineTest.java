@@ -139,9 +139,7 @@ public class MCAmericanEngineTest {
 
     @Test
     public void testAmericanPutGreaterThanEuropean() {
-        // American PUT > European PUT (early-exercise has positive value
-        // when r > 0). We require both: amNpv > euNpv (within 1%
-        // statistical fudge), and amNpv stays in a reasonable range.
+        // For this fixed seed the American put has a positive early-exercise premium.
         final Date today = new Date(15, Month.January, 2026);
         new org.jquantlib.Settings().setEvaluationDate(today);
 
@@ -165,9 +163,8 @@ public class MCAmericanEngineTest {
         amOpt.setPricingEngine(makeEngine(process, 8000, 42L));
         final double amNpv = amOpt.NPV();
 
-        // American put ≥ European put. Allow small statistical noise (~1%).
-        assertTrue("American put NPV (" + amNpv + ") should be >= European ("
-                + euNpv + ")", amNpv > euNpv * 0.95);
+        assertTrue("American put NPV (" + amNpv + ") should exceed European ("
+                + euNpv + ")", amNpv > euNpv);
 
         final double refAm = 2.30;
         assertEquals("C++ seeded sample", 2.3161439333275018, amNpv, 1e-12);
