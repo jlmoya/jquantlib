@@ -34,7 +34,10 @@ import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Base inflation-coupon pricer.
@@ -64,6 +67,12 @@ public abstract class InflationCouponPricer implements Observer, Observable {
     // Phase 2x A.4: WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
+    /**
+     * What this pricer watches. An observable has only weak references to its observers, but C++'s {@code Observer} has
+     * shared pointers to what it watches (patterns/observable.hpp:158, v1.44.1): a volatility that was replaced is
+     * still watched and must stay alive for that.
+     */
+    private final Set< Observable > observables_ = Collections.newSetFromMap(new IdentityHashMap<>());
     /** Payment date of the coupon being priced (initialized in {@link #initialize}). */
     protected Date paymentDate_;
 
@@ -84,6 +93,15 @@ public abstract class InflationCouponPricer implements Observer, Observable {
     public abstract double floorletRate(double effectiveFloor);
 
     public abstract void initialize(InflationCoupon coupon);
+
+    //
+    // protected methods
+    //
+
+    protected void registerWith(final Observable observable) {
+        observables_.add(observable);
+        observable.addObserver(this);
+    }
 
     //
     // implements Observer

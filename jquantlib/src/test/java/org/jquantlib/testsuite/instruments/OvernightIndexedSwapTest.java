@@ -25,6 +25,7 @@ import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.Coupon;
 import org.jquantlib.cashflow.FloatingRateCouponPricer;
+import org.jquantlib.cashflow.OvernightIndexedCoupon;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -45,6 +46,7 @@ import org.jquantlib.indexes.ibor.Sonia;
 import org.jquantlib.indexes.ibor.Swestr;
 import org.jquantlib.indexes.ibor.Tonar;
 import org.jquantlib.instruments.MakeOIS;
+import org.jquantlib.instruments.NonstandardSwap;
 import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -650,6 +652,48 @@ public class OvernightIndexedSwapTest {
                 new MakeOIS(years(3), aonia).withSettlementDays(1).withEndOfMonth(true).value();
         assertEquals(new Date(17, Month.December, 2025), swap.overnightSchedule().date(0));
         assertEquals(new Date(17, Month.December, 2026), swap.overnightSchedule().date(1));
+    }
+
+    @Test
+    public void testNonstandardSwapConversionPreservesObservationConventions() {
+        final Date today = new Date(30, Month.June, 2025);
+        new Settings().setEvaluationDate(today);
+        final Handle<YieldTermStructure> curve = new Handle<>(new FlatForward(today, 0.03, new Actual360()));
+        final OvernightIndex sofr = new Sofr(curve);
+        final Calendar calendar = sofr.fixingCalendar();
+        final Date start = calendar.advance(today, years(1));
+        final Date end = calendar.advance(start, years(2));
+        final Schedule schedule = new Schedule(start, end, months(6), calendar,
+                BusinessDayConvention.ModifiedFollowing, BusinessDayConvention.ModifiedFollowing,
+                DateGeneration.Rule.Forward, false);
+
+        final OvernightIndexedSwap source = new OvernightIndexedSwap(VanillaSwap.Type.Payer, 1.0, schedule, 0.03,
+                new Actual360(), sofr, 0.0, 2, BusinessDayConvention.Following, calendar, true,
+                RateAveraging.Type.Compound, 5, 2, true);
+        final NonstandardSwap converted = new NonstandardSwap(source);
+        final OvernightIndexedCoupon sourceCoupon = (OvernightIndexedCoupon) source.overnightLeg().get(0);
+        final OvernightIndexedCoupon convertedCoupon = (OvernightIndexedCoupon) converted.floatingLeg().get(0);
+
+        assertEquals(sourceCoupon.fixingDays(), convertedCoupon.fixingDays());
+        assertEquals(sourceCoupon.lockoutDays(), convertedCoupon.lockoutDays());
+        assertEquals(sourceCoupon.applyObservationShift(), convertedCoupon.applyObservationShift());
+        assertEquals(sourceCoupon.valueDates(), convertedCoupon.valueDates());
+        assertEquals(sourceCoupon.fixingDates(), convertedCoupon.fixingDates());
+
+        final OvernightIndexedSwap simpleSource = new OvernightIndexedSwap(VanillaSwap.Type.Payer, 1.0, schedule,
+                0.03, new Actual360(), sofr, 0.0, 2, BusinessDayConvention.Following, calendar, false,
+                RateAveraging.Type.Simple);
+        final NonstandardSwap simpleConverted = new NonstandardSwap(simpleSource);
+        assertEquals(RateAveraging.Type.Simple,
+                ((OvernightIndexedCoupon) simpleConverted.floatingLeg().get(0)).averagingMethod());
+
+        final DiscountingSwapEngine engine = new DiscountingSwapEngine(curve);
+        source.setPricingEngine(engine);
+        converted.setPricingEngine(engine);
+        simpleSource.setPricingEngine(engine);
+        simpleConverted.setPricingEngine(engine);
+        assertEquals(source.NPV(), converted.NPV(), 1.0e-12);
+        assertEquals(simpleSource.NPV(), simpleConverted.NPV(), 1.0e-12);
     }
 
     @Test

@@ -388,13 +388,13 @@ public abstract class FixedVsFloatingSwap extends Swap {
 
         if ( fairRate_ == Constants.NULL_REAL ) {
             // calculate it from other results
-            if ( legBPS[0] != Constants.NULL_REAL ) {
+            if ( legBPS[0] != Constants.NULL_REAL && legBPS[0] != 0.0 ) {
                 fairRate_ = fixedRate_ - NPV / (legBPS[0] / BASIS_POINT);
             }
         }
         if ( fairSpread_ == Constants.NULL_REAL ) {
             // ditto
-            if ( legBPS[1] != Constants.NULL_REAL ) {
+            if ( legBPS[1] != Constants.NULL_REAL && legBPS[1] != 0.0 ) {
                 fairSpread_ = spread_ - NPV / (legBPS[1] / BASIS_POINT);
             }
         }

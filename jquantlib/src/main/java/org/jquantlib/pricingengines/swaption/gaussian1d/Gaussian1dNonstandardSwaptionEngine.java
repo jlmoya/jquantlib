@@ -58,7 +58,8 @@ import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * One-factor Gaussian1d-model pricing engine for {@link NonstandardSwaption}. Mirrors C++
- * {@code ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.{hpp,cpp}}.
+ * {@code ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.{hpp,cpp}} (v1.44.1). Overnight coupons are
+ * compounded as in {@link Gaussian1dSwaptionEngine}.
  *
  * <p>The value is carried back over the exercise dates on a {@link Gaussian1dGrid}. The C++ engine is also a
  * {@code BasketGeneratingEngine}; without multiple inheritance {@code calibrationBasket} asks an inner
@@ -245,9 +246,8 @@ public class Gaussian1dNonstandardSwaptionEngine
     }
 
     // ── BasketGeneratingEngine hooks ──────────────────────────────────────────
-    // These implement the four virtual methods from C++ BasketGeneratingEngine.
-    // Promoted to package-private (from private) so that the BGE adapter inner
-    // class can access them (see calibrationBasket method below).
+    // These implement the four virtual methods from C++ BasketGeneratingEngine; the inner class in
+    // calibrationBasket below calls them.
 
     public Probabilities probabilities() {
         return probabilities_;
@@ -294,7 +294,8 @@ public class Gaussian1dNonstandardSwaptionEngine
         final List< Double > floatingCoupons = args.floatingCoupons;
         final boolean[] floatingIsRedemption = args.floatingIsRedemptionFlow;
 
-        final NonstandardSwap swap = args.swap;
+        final Gaussian1dFloatingRates floatingRates =
+                new Gaussian1dFloatingRates(model(), args.swap.floatingLeg(), args.swap.iborIndex());
 
         final Gaussian1dGrid grid = new Gaussian1dGrid(model(), stddevs_, integrationPoints_, extrapolatePayoff_,
                 flatPayoffExtrapolation_, type);
@@ -368,8 +369,7 @@ public class Gaussian1dNonstandardSwaptionEngine
                         if ( floatingIsRedemption[l] ) {
                             amount = floatingCoupons.get(l);
                         } else {
-                            final double fwd = model().forwardRate(floatingFixingDates.get(l), expiry0, zk,
-                                    swap.iborIndex());
+                            final double fwd = floatingRates.rate(l, floatingFixingDates.get(l), expiry0, zk);
                             amount =
                                     (floatingGearings.get(l) * fwd + floatingSpreads.get(l)) * floatingAccrualTimes.get(
                                             l)
@@ -459,7 +459,7 @@ public class Gaussian1dNonstandardSwaptionEngine
      * <p>Mirrors C++ {@code NonstandardSwaption::calibrationBasket()} which
      * delegates to {@code BasketGeneratingEngine::calibrationBasket()}. The four BGE abstract hooks
      * ({@code underlyingNpv}, {@code underlyingType}, {@code underlyingLastDate}, {@code initialGuess}) are satisfied
-     * by this engine's package-private helper methods. Phase 2k Track B wiring.
+     * by this engine's protected methods.
      *
      * @param exercise           exercise schedule
      * @param standardSwapBase   standard swap index for basket construction
@@ -473,7 +473,7 @@ public class Gaussian1dNonstandardSwaptionEngine
             final BasketGeneratingEngine.CalibrationBasketType basketType) {
 
         // Build an anonymous BGE subclass that routes the 4 abstract hooks
-        // back into this engine's package-private methods.
+        // back into this engine's protected methods.
         final Gaussian1dNonstandardSwaptionEngine self = this;
         final BasketGeneratingEngine bge = new BasketGeneratingEngine(model_, oas_, discountCurve_) {
             @Override
@@ -503,11 +503,14 @@ public class Gaussian1dNonstandardSwaptionEngine
      * Mirrors C++ {@code underlyingNpv(expiry, y)}. Computes the NPV of the non-standard swap cashflows conditional on
      * {@code y} at the expiry date.
      */
-    double underlyingNpv(final Date expiry, final double y) {
+    protected double underlyingNpv(final Date expiry, final double y) {
         final NonstandardSwaption.ArgumentsImpl args = (NonstandardSwaption.ArgumentsImpl) arguments_;
 
         final int fixedIdx = upperBoundIndex(args.fixedResetDates, expiry.add(-1));
         final int floatIdx = upperBoundIndex(args.floatingResetDates, expiry.add(-1));
+
+        final Gaussian1dFloatingRates floatingRates =
+                new Gaussian1dFloatingRates(model(), args.swap.floatingLeg(), args.swap.iborIndex());
 
         final double swapType = (args.type == VanillaSwap.Type.Payer) ? 1.0 : -1.0;
 
@@ -524,8 +527,7 @@ public class Gaussian1dNonstandardSwaptionEngine
         for ( int i = floatIdx; i < args.floatingCoupons.size(); i++ ) {
             final double amount;
             if ( !args.floatingIsRedemptionFlow[i] ) {
-                final double fwd = model().forwardRate(args.floatingFixingDates.get(i), expiry, y,
-                        args.swap.iborIndex());
+                final double fwd = floatingRates.rate(i, args.floatingFixingDates.get(i), expiry, y);
                 amount = (args.floatingGearings.get(i) * fwd + args.floatingSpreads.get(i))
                         * args.floatingAccrualTimes.get(i) * args.floatingNominal[i];
             } else {
@@ -546,14 +548,14 @@ public class Gaussian1dNonstandardSwaptionEngine
     /**
      * Mirrors C++ {@code underlyingType()}: returns the swap direction.
      */
-    VanillaSwap.Type underlyingType() {
+    protected VanillaSwap.Type underlyingType() {
         return ((NonstandardSwaption.ArgumentsImpl) arguments_).swap.type();
     }
 
     /**
      * Mirrors C++ {@code underlyingLastDate()}: last fixed-leg pay date.
      */
-    Date underlyingLastDate() {
+    protected Date underlyingLastDate() {
         final List< Date > dates = ((NonstandardSwaption.ArgumentsImpl) arguments_).fixedPayDates;
         return dates.get(dates.size() - 1);
     }
@@ -561,7 +563,7 @@ public class Gaussian1dNonstandardSwaptionEngine
     /**
      * Mirrors C++ {@code initialGuess(expiry)}: returns (nominalAvg, maturityTime, weightedRate).
      */
-    double[] initialGuess(final Date expiry) {
+    protected double[] initialGuess(final Date expiry) {
         final NonstandardSwaption.ArgumentsImpl args = (NonstandardSwaption.ArgumentsImpl) arguments_;
         final int fixedIdx = upperBoundIndex(args.fixedResetDates, expiry.add(-1));
 

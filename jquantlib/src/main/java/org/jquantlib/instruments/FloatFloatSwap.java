@@ -786,7 +786,7 @@ public class FloatFloatSwap extends Swap {
                 // Redemption flow — find the matching coupon pay-date
                 final Date cfDate = cf.date();
                 final int jIdx = findPayDateIndex(a.leg1PayDates, cfDate, i);
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg1IsRedemptionFlow[i] = true;
                 a.leg1Coupons.set(i, cf.amount());
                 a.leg1ResetDates.set(i, a.leg1ResetDates.get(jIdx));
@@ -833,7 +833,7 @@ public class FloatFloatSwap extends Swap {
             } else {
                 final Date cfDate = cf.date();
                 final int jIdx = findPayDateIndex(a.leg2PayDates, cfDate, i);
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg2IsRedemptionFlow[i] = true;
                 a.leg2Coupons.set(i, cf.amount());
                 a.leg2ResetDates.set(i, a.leg2ResetDates.get(jIdx));
@@ -866,13 +866,13 @@ public class FloatFloatSwap extends Swap {
 
         // Fallback: compute from BPS if not provided by engine
         if ( fairSpread1_ == NULL_REAL ) {
-            if ( legBPS != null && legBPS.length > 0 && legBPS[0] != NULL_REAL ) {
+            if ( legBPS != null && legBPS.length > 0 && legBPS[0] != NULL_REAL && legBPS[0] != 0.0 ) {
                 final double currentSpread = (spread1_.length > 0) ? spread1_[0] : 0.0;
                 fairSpread1_ = currentSpread - NPV / (legBPS[0] / basisPoint);
             }
         }
         if ( fairSpread2_ == NULL_REAL ) {
-            if ( legBPS != null && legBPS.length > 1 && legBPS[1] != NULL_REAL ) {
+            if ( legBPS != null && legBPS.length > 1 && legBPS[1] != NULL_REAL && legBPS[1] != 0.0 ) {
                 final double currentSpread = (spread2_.length > 0) ? spread2_[0] : 0.0;
                 fairSpread2_ = currentSpread - NPV / (legBPS[1] / basisPoint);
             }

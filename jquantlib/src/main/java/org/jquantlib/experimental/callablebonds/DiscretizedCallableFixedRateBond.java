@@ -100,6 +100,17 @@ public class DiscretizedCallableFixedRateBond extends DiscretizedAsset {
             adjustedCallabilityPrices_.set(i, adjustedCallabilityPrices_.get(i) * arguments_.faceAmount / 100.0);
             callabilityTimes_.add(callabilityTime);
         }
+
+        // A right on the day of a coupon is not snapped itself, but another one snapped to that day puts the coupon
+        // before all rights of the day.
+        for ( int i = 0; i < callabilityTimes_.size(); i++ ) {
+            for ( int j = 0; j < couponTimes_.size(); j++ ) {
+                if ( couponAdjustments_[j] == CouponAdjustment.pre
+                        && args.callabilityDates.get(i).equals(args.couponDates.get(j)) ) {
+                    adjustedCallabilityPrices_.set(i, adjustedCallabilityPrices_.get(i) + args.couponAmounts.get(j));
+                }
+            }
+        }
     }
 
     private static double calcDiscountFactorInclSpread(final YieldTermStructure ts, final Date date,

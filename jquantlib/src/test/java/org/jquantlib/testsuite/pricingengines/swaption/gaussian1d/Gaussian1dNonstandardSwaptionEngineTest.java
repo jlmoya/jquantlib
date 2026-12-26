@@ -31,7 +31,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -58,9 +57,8 @@ import org.junit.Test;
  * two swap types (payer/receiver), and three notional profiles (flat, amortizing,
  * accreting). Fixed rates span ITM/ATM/OTM bands.
  *
- * <p>Tier: {@link Tolerance#loose} (abs 1e-8 + rel 1e-8) — A19 justification:
- * same Gaussian quadrature integration engine as {@link Gaussian1dSwaptionEngine};
- * accumulated {@code gaussianShiftedPolynomialIntegral} errors dominate at ~1e-9.
+ * <p>Tolerance: 1e-9, relative above one, for a nominal of 100. The payoff at the end of the grid is so large
+ * that the values of C++ move by up to 6.8e-10 when its erf changes by the last bit.
  * Single {@code @Test} with collect-all-failures pattern.
  */
 public class Gaussian1dNonstandardSwaptionEngineTest {
@@ -106,9 +104,8 @@ public class Gaussian1dNonstandardSwaptionEngineTest {
             try {
                 final double npv = priceCase(cal, idx, dc, fixedDc, gsr, in);
                 final double cpp = exp.getDouble("npv");
-                // A19: Gaussian quadrature integration engine — LOOSE tier required
-                if (!Tolerance.loose(npv, cpp)) {
-                    failures.add(name + ": LOOSE mismatch java=" + npv
+                if (!(Math.abs(npv - cpp) <= 1e-9 * Math.max(1.0, Math.abs(cpp)))) {
+                    failures.add(name + ": mismatch java=" + npv
                             + " cpp=" + cpp
                             + " (diff=" + Math.abs(npv - cpp) + ")");
                 }

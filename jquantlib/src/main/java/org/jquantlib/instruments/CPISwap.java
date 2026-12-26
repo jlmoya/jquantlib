@@ -340,10 +340,10 @@ public class CPISwap extends Swap {
             fairSpread_ = Constants.NULL_REAL;
         }
 
-        if ( fairRate_ == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL ) {
+        if ( fairRate_ == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL && legBPS[0] != 0.0 ) {
             fairRate_ = fixedRate_ - NPV / (legBPS[0] / basisPoint);
         }
-        if ( fairSpread_ == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL ) {
+        if ( fairSpread_ == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL && legBPS[1] != 0.0 ) {
             fairSpread_ = spread_ - NPV / (legBPS[1] / basisPoint);
         }
     }

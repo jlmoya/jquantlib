@@ -252,10 +252,11 @@ public class CallableBond extends Bond {
         final double P = cleanPriceOAS(oas, engineTS, dayCounter, compounding, frequency);
         final double Ppp = cleanPriceOAS(oas + bump, engineTS, dayCounter, compounding, frequency);
         final double Pmm = cleanPriceOAS(oas - bump, engineTS, dayCounter, compounding, frequency);
-        if ( P == 0.0 ) {
+        final double dirtyP = P + accruedAmount();
+        if ( dirtyP == 0.0 ) {
             return 0.0;
         }
-        return (Pmm - Ppp) / (2.0 * P * bump);
+        return (Pmm - Ppp) / (2.0 * dirtyP * bump);
     }
 
     public double effectiveDuration(final double oas, final Handle< YieldTermStructure > engineTS,
@@ -272,10 +273,11 @@ public class CallableBond extends Bond {
         final double P = cleanPriceOAS(oas, engineTS, dayCounter, compounding, frequency);
         final double Ppp = cleanPriceOAS(oas + bump, engineTS, dayCounter, compounding, frequency);
         final double Pmm = cleanPriceOAS(oas - bump, engineTS, dayCounter, compounding, frequency);
-        if ( P == 0.0 ) {
+        final double dirtyP = P + accruedAmount();
+        if ( dirtyP == 0.0 ) {
             return 0.0;
         }
-        return (Ppp + Pmm - 2.0 * P) / (P * bump * bump);
+        return (Ppp + Pmm - 2.0 * P) / (bump * bump * dirtyP);
     }
 
     public double effectiveConvexity(final double oas, final Handle< YieldTermStructure > engineTS,

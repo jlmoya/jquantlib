@@ -36,7 +36,6 @@ package org.jquantlib.pricingengines.swaption.gaussian1d;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
-import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Settlement;
@@ -56,14 +55,18 @@ import java.util.List;
 /**
  * One-factor Gaussian1d-model swaption engine (standard).
  * <p>
- * Java port of C++ QuantLib v1.42.1 {@code ql/pricingengines/swaption/gaussian1dswaptionengine.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-2.1.
+ * C++ parity: {@code ql/pricingengines/swaption/gaussian1dswaptionengine.{hpp,cpp}} (v1.44.1).
  *
  * <p>Backward-induction integration on a Gaussian1d state grid: at each
  * exercise date the conditional continuation value is interpolated with a natural cubic spline (Lagrange end
  * conditions) and then convolved with the conditional Gaussian transition density via
  * {@link Gaussian1dModel#gaussianShiftedPolynomialIntegral}. The exercise value at each grid point is the
  * (sign-adjusted) net swap NPV divided by the model numeraire, evaluated at that state.
+ *
+ * <p>The coupons of an overnight leg are compounded with one ratio of zero bonds over the period on which they observe
+ * their fixings. This is exact for compounded coupons, also with a lookback and an observation shift. A lookback without
+ * observation shift and a lockout are approximated: the value is that without them. So is an average of the fixings.
+ * Payments after the end of a period are discounted from their own date, without a convexity adjustment.
  *
  * <p>The loops over the grid run one after the other; C++ can share them among threads with OpenMP.
  *
@@ -287,7 +290,8 @@ public class Gaussian1dSwaptionEngine
 
         final int nFixed = args.fixedCoupons.size();
         final int nFloat = args.floatingCoupons.size();
-        final IborIndex iborIdx = swap.iborIndex();
+        final Gaussian1dFloatingRates floatingRates =
+                new Gaussian1dFloatingRates(model(), swap.floatingLeg(), swap.iborIndex());
 
         // ── State-grid arrays ──
         final Gaussian1dGrid grid = new Gaussian1dGrid(model(), stddevs_, integrationPoints_, extrapolatePayoff_,
@@ -345,7 +349,7 @@ public class Gaussian1dSwaptionEngine
                     // Floating-leg NPV at state z[k].
                     double floatingLegNpv = 0.0;
                     for ( int l = k1; l < nFloat; l++ ) {
-                        final double fwd = model().forwardRate(args.floatingFixingDates.get(l), expiry0, zk, iborIdx);
+                        final double fwd = floatingRates.rate(l, args.floatingFixingDates.get(l), expiry0, zk);
                         floatingLegNpv += nominal * args.floatingAccrualTimes.get(l)
                                 * (args.floatingSpreads.get(l) + fwd)
                                 * model().zerobond(args.floatingPayDates.get(l), expiry0, zk, discountCurve_);

@@ -47,6 +47,7 @@ import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.instruments.CPISwap;
 import org.jquantlib.instruments.ZeroCouponInflationSwap;
 import org.jquantlib.instruments.bonds.CPIBond;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -76,6 +77,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 /** Port of {@code test-suite/inflationcpiswap.cpp}. */
 public class CPISwapTest {
@@ -301,5 +305,45 @@ public class CPISwapTest {
         bond.setPricingEngine(new DiscountingBondEngine(common.nominalTS));
 
         assertEquals(swap.legNPV(0), bond.NPV(), 1e-5);
+    }
+
+    /** A swap of one payment on each leg, neither of which has a basis point value. */
+    private static CPISwap onePayment(final CommonVars common, final double nominal, final Date endDate) {
+        final Calendar calendar = new UnitedKingdom();
+        final BusinessDayConvention paymentConvention = BusinessDayConvention.ModifiedFollowing;
+        final Period observationLag = new Period(2, TimeUnit.Months);
+        final CPI.InterpolationType interpolation = CPI.InterpolationType.Flat;
+        final Schedule oneDate = new Schedule(List.of(endDate), calendar, paymentConvention);
+        final double baseCPI = CPI.laggedFixing(common.ii, common.evaluationDate, observationLag, interpolation);
+        final CPISwap swap = new CPISwap(CPISwap.Type.Payer, nominal, true, 0.0, new DayCounter(), oneDate,
+                paymentConvention, 0, null, 0.1, baseCPI, new DayCounter(), oneDate, paymentConvention,
+                observationLag, common.ii, interpolation);
+        swap.setPricingEngine(new DiscountingSwapEngine(common.nominalTS));
+        return swap;
+    }
+
+    private static void assertNoFairRateAndSpread(final CPISwap swap) {
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairRate).getMessage());
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairSpread).getMessage());
+    }
+
+    @Test
+    public void testZeroBpsFairRateAndSpread() {
+        final CPISwap swap = onePayment(new CommonVars(), 0.0, new Date(25, Month.November, 2059));
+
+        assertFalse(swap.isExpired());
+        assertEquals(0.0, swap.legBPS(0), 0.0);
+        assertEquals(0.0, swap.legBPS(1), 0.0);
+        assertNoFairRateAndSpread(swap);
+    }
+
+    @Test
+    public void testExpiredSwapFairRateAndSpread() {
+        final Date endDate = new Date(25, Month.November, 2059);
+        final CPISwap swap = onePayment(new CommonVars(), 1000000.0, endDate);
+        new Settings().setEvaluationDate(endDate.add(new Period(1, TimeUnit.Years)));
+
+        assertTrue(swap.isExpired());
+        assertNoFairRateAndSpread(swap);
     }
 }

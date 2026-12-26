@@ -334,6 +334,32 @@ public class CallableBondTest {
     }
 
     @Test
+    public void testUnexercisableCallability() {
+        final Vars vars = new Vars(new Date(3, Month.June, 2004), 3).curve(0.032);
+        final Schedule schedule = vars.schedule();
+        final PricingEngine engine = vars.treeEngine();
+        final Date couponDate = schedule.date(8);
+
+        for (final Callability.Type type : new Callability.Type[] { Callability.Type.Call, Callability.Type.Put }) {
+            final boolean call = type == Callability.Type.Call;
+            final Callability onCouponDate = exercise(type, call ? 100.0 : 110.0, couponDate);
+            final CallableFixedRateBond expected = vars.fixedBond(10000.0, schedule, 0.05, schedule(onCouponDate));
+            expected.setPricingEngine(engine);
+
+            for (int days = 1; days <= 7; ++days) {
+                final Callability unreachable = new Callability(
+                        new Callability.Price(call ? 200.0 : 0.0, Callability.Price.Type.Dirty), type,
+                        couponDate.sub(days));
+                final CallableFixedRateBond bond =
+                        vars.fixedBond(10000.0, schedule, 0.05, schedule(unreachable, onCouponDate));
+                bond.setPricingEngine(engine);
+                assertEquals("unexercisable " + type + " on " + unreachable.date(), expected.cleanPrice(),
+                        bond.cleanPrice(), 1.0e-10);
+            }
+        }
+    }
+
+    @Test
     public void testBlackEngine() {
         final Vars vars = new Vars(new Date(20, Month.September, 2022), 3).curve(0.03);
         final CallableZeroCouponBond bond =
@@ -455,5 +481,53 @@ public class CallableBondTest {
             minOas = Math.min(minOas, oas);
         }
         assertTrue("OAS between " + minOas + " and " + maxOas, maxOas - minOas <= 50.0);
+    }
+
+    @Test
+    public void testEffectiveDurationAndConvexity() {
+        final Date settlementDate = new Date(30, Month.November, 2023);
+        new Settings().setEvaluationDate(settlementDate);
+        final Date effectiveDate = new Date(20, Month.May, 2021);
+        final Date maturityDate = new Date(1, Month.June, 2029);
+        final BusinessDayConvention unadjusted = BusinessDayConvention.Unadjusted;
+        final Calendar calendar = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
+        final DayCounter dayCount = new Thirty360(Thirty360.Convention.ISDA);
+        final Schedule schedule = new Schedule(effectiveDate, maturityDate, new Period(6, TimeUnit.Months), calendar,
+                unadjusted, unadjusted, DateGeneration.Rule.Backward, true, new Date(1, Month.December, 2021));
+        final Callability.Type call = Callability.Type.Call;
+        final CallableFixedRateBond bond = new CallableFixedRateBond(2, 100.0, schedule, new double[] { 0.04875 },
+                dayCount, unadjusted, 100.0, effectiveDate,
+                schedule(exercise(call, 102.438, new Date(1, Month.June, 2024)),
+                        exercise(call, 101.219, new Date(1, Month.June, 2025)),
+                        exercise(call, 100.0, new Date(1, Month.June, 2026)),
+                        exercise(call, 100.0, new Date(1, Month.June, 2029))));
+        final Handle<YieldTermStructure> flatRate =
+                new Handle<YieldTermStructure>(new FlatForward(2, calendar, 0.05, dayCount));
+        final int gridSteps = (int) (maturityDate.sub(settlementDate) / 30);
+        bond.setPricingEngine(
+                new TreeCallableFixedRateBondEngine(new HullWhite(flatRate, 0.03, 0.012), gridSteps));
+
+        final Compounding compounded = Compounding.Compounded;
+        final Frequency semiannual = Frequency.Semiannual;
+        final double oas = bond.OAS(70.926, flatRate, dayCount, compounded, semiannual, settlementDate);
+        final double shift = 0.001;
+        final double duration = bond.effectiveDuration(oas, flatRate, dayCount, compounded, semiannual, shift);
+        final double convexity = bond.effectiveConvexity(oas, flatRate, dayCount, compounded, semiannual, shift);
+
+        final double accrued = bond.accruedAmount(settlementDate);
+        final double clean = bond.cleanPriceOAS(oas, flatRate, dayCount, compounded, semiannual, settlementDate);
+        final double dirty = clean + accrued;
+        final double up = accrued
+                + bond.cleanPriceOAS(oas + shift, flatRate, dayCount, compounded, semiannual, settlementDate);
+        final double down = accrued
+                + bond.cleanPriceOAS(oas - shift, flatRate, dayCount, compounded, semiannual, settlementDate);
+
+        // C++ gives the tolerance in percent
+        final double expectedDuration = (down - up) / (2.0 * dirty * shift);
+        final double expectedConvexity = (down + up - 2.0 * dirty) / (dirty * shift * shift);
+        assertEquals("duration", expectedDuration, duration, 1.0e-6 * Math.abs(expectedDuration));
+        assertEquals("convexity", expectedConvexity, convexity, 1.0e-6 * Math.abs(expectedConvexity));
+        assertTrue("not per unit of the clean price",
+                Math.abs(duration - (down - up) / (2.0 * clean * shift)) > 0.01);
     }
 }

@@ -55,6 +55,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.termstructures.inflation.GlobalBootstrap;
+import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.InterpolatedZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
@@ -83,6 +84,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -907,6 +909,61 @@ public class InflationTest {
 
         // Clean up UKRPI fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
+
+    /** The swap of the two tests below: five years from 13 August 2007, on a year-on-year curve of 3%. */
+    private static YearOnYearInflationSwap yoySwap(final double nominal, final Date maturity) {
+        final Calendar calendar = new UnitedKingdom();
+        final Date evaluationDate = calendar.adjust(new Date(13, Month.August, 2007));
+        new Settings().setEvaluationDate(evaluationDate);
+
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+        final UKRPI rpi = new UKRPI();
+        InflationCommonVars.addCanonicalUkRpiFixings(rpi, 31);
+
+        final YieldTermStructure nominalTS = InflationCommonVars.nominalTermStructure();
+        final DayCounter dc = new Thirty360(Thirty360.Convention.BondBasis);
+        final var curve = new InterpolatedYoYInflationCurve<>(Linear.class, evaluationDate,
+                new Date[] { evaluationDate, maturity }, new double[] { 0.03, 0.03 },
+                new YoYInflationIndex(rpi).frequency(), dc);
+        curve.enableExtrapolation();
+        final YoYInflationIndex index =
+                new YoYInflationIndex(rpi, new Handle<YoYInflationTermStructure>(curve));
+
+        final Schedule schedule = new MakeSchedule().from(nominalTS.referenceDate()).to(maturity)
+                .withConvention(BusinessDayConvention.Unadjusted).withCalendar(calendar)
+                .withTenor(new Period(1, TimeUnit.Years)).backwards().schedule();
+        final YearOnYearInflationSwap swap = new YearOnYearInflationSwap(YearOnYearInflationSwap.Type.Payer, nominal,
+                schedule, 0.03, dc, schedule, index, new Period(2, TimeUnit.Months), CPI.InterpolationType.Flat, 0.0,
+                dc, new UnitedKingdom());
+        swap.setPricingEngine(new DiscountingSwapEngine(new Handle<YieldTermStructure>(nominalTS)));
+        return swap;
+    }
+
+    private static void assertNoFairRateAndSpread(final YearOnYearInflationSwap swap) {
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairRate).getMessage());
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairSpread).getMessage());
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
+
+    @Test
+    public void testZeroBpsYoYInflationSwapFairRateAndSpread() {
+        final YearOnYearInflationSwap swap = yoySwap(0.0, new Date(13, Month.August, 2012));
+
+        assertFalse(swap.isExpired());
+        assertEquals(0.0, swap.legBPS(0), 0.0);
+        assertEquals(0.0, swap.legBPS(1), 0.0);
+        assertNoFairRateAndSpread(swap);
+    }
+
+    @Test
+    public void testExpiredYoYInflationSwapFairRateAndSpread() {
+        final Date maturity = new Date(13, Month.August, 2012);
+        final YearOnYearInflationSwap swap = yoySwap(1000000.0, maturity);
+        new Settings().setEvaluationDate(maturity.add(new Period(1, TimeUnit.Years)));
+
+        assertTrue(swap.isExpired());
+        assertNoFairRateAndSpread(swap);
     }
 
     // ===================================================================

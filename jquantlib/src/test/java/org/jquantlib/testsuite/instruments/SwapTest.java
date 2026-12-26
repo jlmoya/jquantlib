@@ -23,7 +23,9 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -45,6 +47,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -82,7 +85,7 @@ public class SwapTest {
         final Date today;
         final Date settlement;
         final VanillaSwap.Type type = VanillaSwap.Type.Payer;
-        final double nominal = 100.0;
+        double nominal = 100.0;
         final Calendar calendar;
         final BusinessDayConvention fixedConvention =
                 BusinessDayConvention.Unadjusted;
@@ -792,6 +795,38 @@ public class SwapTest {
             assertEquals(expectedStart, new MakeVanillaSwap(new Period(5, TimeUnit.Years), index).withFixedRate(0.03)
                     .withSettlementDays(2).withSettlementCalendar(settlementCalendar).value().startDate());
             assertNotEquals(index.fixingCalendar().advance(today, 2, TimeUnit.Days), expectedStart);
+        } finally {
+            new Settings().setEvaluationDate(saved);
+        }
+    }
+
+    private static void assertNoFairRateAndSpread(final VanillaSwap swap) {
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairRate).getMessage());
+        assertEquals("result not available", assertThrows(LibraryException.class, swap::fairSpread).getMessage());
+    }
+
+    @Test
+    public void testZeroBpsFairRateAndSpread() {
+        final CommonVars vars = new CommonVars();
+        vars.nominal = 0.0;
+        final VanillaSwap swap = vars.makeSwap(10, 0.0, 0.0);
+
+        assertFalse(swap.isExpired());
+        assertEquals(0.0, swap.legBPS(0), 0.0);
+        assertEquals(0.0, swap.legBPS(1), 0.0);
+        assertNoFairRateAndSpread(swap);
+    }
+
+    @Test
+    public void testExpiredSwapFairRateAndSpread() {
+        final Date saved = new Settings().evaluationDate().clone();
+        try {
+            final CommonVars vars = new CommonVars();
+            final VanillaSwap swap = vars.makeSwap(10, 0.0, 0.0);
+            new Settings().setEvaluationDate(vars.settlement.add(new Period(20, TimeUnit.Years)));
+
+            assertTrue(swap.isExpired());
+            assertNoFairRateAndSpread(swap);
         } finally {
             new Settings().setEvaluationDate(saved);
         }

@@ -47,12 +47,14 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.*;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
 
@@ -82,6 +84,14 @@ public class NonstandardSwap extends Swap {
     private final boolean singleSpreadAndGearing_;
     private final DayCounter floatingDayCount_;
     private final BusinessDayConvention paymentConvention_;
+    private final int paymentLag_;
+    private final Calendar paymentCalendar_;
+    // the conventions of overnight coupons; only a swap made from an overnight-indexed one has others than these
+    private boolean telescopicValueDates_ = false;
+    private RateAveraging.Type averagingMethod_ = RateAveraging.Type.Compound;
+    private int lookbackDays_ = Constants.NULL_NATURAL;
+    private int lockoutDays_ = 0;
+    private boolean applyObservationShift_ = false;
     private final boolean intermediateCapitalExchange_;
     private final boolean finalCapitalExchange_;
     // Mutable because intermediateCapitalExchange / finalCapitalExchange insert
@@ -97,8 +107,9 @@ public class NonstandardSwap extends Swap {
     // ── Constructor with scalar gearing and spread ───────────────────────────
 
     /**
-     * Construct a NonstandardSwap from a swap with constant nominals. The floating leg has Ibor coupons, whatever it has
-     * in the given swap.
+     * Construct a NonstandardSwap from a swap with constant nominals. On an overnight index the floating leg has overnight
+     * coupons with the conventions of the given swap, except that their rates are not rounded; otherwise it has Ibor
+     * coupons, whatever it has in the given swap.
      */
     public NonstandardSwap(final FixedVsFloatingSwap fromVanilla) {
         super(2);
@@ -124,8 +135,17 @@ public class NonstandardSwap extends Swap {
         this.singleSpreadAndGearing_ = true;
         this.floatingDayCount_ = fromVanilla.floatingDayCount();
         this.paymentConvention_ = fromVanilla.paymentConvention();
+        this.paymentLag_ = fromVanilla.paymentLag();
+        this.paymentCalendar_ = fromVanilla.paymentCalendar();
         this.intermediateCapitalExchange_ = false;
         this.finalCapitalExchange_ = false;
+        if ( fromVanilla instanceof final OvernightIndexedSwap ois ) {
+            this.telescopicValueDates_ = ois.telescopicValueDates();
+            this.averagingMethod_ = ois.averagingMethod();
+            this.lookbackDays_ = ois.lookbackDays();
+            this.lockoutDays_ = ois.lockoutDays();
+            this.applyObservationShift_ = ois.applyObservationShift();
+        }
         init();
     }
 
@@ -145,14 +165,40 @@ public class NonstandardSwap extends Swap {
 
     // ── Constructor with vector gearings and spreads ─────────────────────────
 
-    /**
-     * Overload with explicit paymentConvention (null means use floatingSchedule's).
-     */
     public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
             final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
             final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
             final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
             final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, finalCapitalExchange,
+                paymentConvention, 0);
+    }
+
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
+            final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention,
+            final int paymentLag) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, finalCapitalExchange,
+                paymentConvention, paymentLag, new Calendar());
+    }
+
+    /**
+     * The given gearing and spread are those of all floating coupons.
+     *
+     * @param paymentConvention the convention for payment dates; {@code null} means the convention of the floating
+     *                          schedule
+     * @param paymentCalendar   the calendar of the payment dates; {@code null} or empty means those of the schedules
+     */
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double gearing, final double spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
+            final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention,
+            final int paymentLag, final Calendar paymentCalendar) {
         super(2);
         this.type_ = type;
         this.fixedNominal_ = fixedNominal.clone();
@@ -172,6 +218,8 @@ public class NonstandardSwap extends Swap {
         this.paymentConvention_ = (paymentConvention != null)
                 ? paymentConvention
                 : floatingSchedule.businessDayConvention();
+        this.paymentLag_ = paymentLag;
+        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
         this.intermediateCapitalExchange_ = intermediateCapitalExchange;
         this.finalCapitalExchange_ = finalCapitalExchange;
         init();
@@ -208,14 +256,40 @@ public class NonstandardSwap extends Swap {
 
     // ── Inspectors ──────────────────────────────────────────────────────────
 
-    /**
-     * Full vector overload with capital-exchange flags and explicit convention.
-     */
     public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
             final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
             final Schedule floatingSchedule, final IborIndex iborIndex, final double[] gearing, final double[] spread,
             final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
             final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, finalCapitalExchange,
+                paymentConvention, 0);
+    }
+
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double[] gearing, final double[] spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
+            final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention,
+            final int paymentLag) {
+        this(type, fixedNominal, floatingNominal, fixedSchedule, fixedRate, fixedDayCount, floatingSchedule, iborIndex,
+                gearing, spread, floatingDayCount, intermediateCapitalExchange, finalCapitalExchange,
+                paymentConvention, paymentLag, new Calendar());
+    }
+
+    /**
+     * Each floating coupon has its own gearing and spread.
+     *
+     * @param paymentConvention the convention for payment dates; {@code null} means the convention of the floating
+     *                          schedule
+     * @param paymentCalendar   the calendar of the payment dates; {@code null} or empty means those of the schedules
+     */
+    public NonstandardSwap(final VanillaSwap.Type type, final double[] fixedNominal, final double[] floatingNominal,
+            final Schedule fixedSchedule, final double[] fixedRate, final DayCounter fixedDayCount,
+            final Schedule floatingSchedule, final IborIndex iborIndex, final double[] gearing, final double[] spread,
+            final DayCounter floatingDayCount, final boolean intermediateCapitalExchange,
+            final boolean finalCapitalExchange, final BusinessDayConvention paymentConvention,
+            final int paymentLag, final Calendar paymentCalendar) {
         super(2);
         this.type_ = type;
         this.fixedNominal_ = fixedNominal.clone();
@@ -232,6 +306,8 @@ public class NonstandardSwap extends Swap {
         this.paymentConvention_ = (paymentConvention != null)
                 ? paymentConvention
                 : floatingSchedule.businessDayConvention();
+        this.paymentLag_ = paymentLag;
+        this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
         this.intermediateCapitalExchange_ = intermediateCapitalExchange;
         this.finalCapitalExchange_ = finalCapitalExchange;
         init();
@@ -264,6 +340,10 @@ public class NonstandardSwap extends Swap {
         result[index] = value;
         System.arraycopy(arr, index, result, index + 1, arr.length - index);
         return result;
+    }
+
+    private static List< Double > list(final double[] values) {
+        return Arrays.stream(values).boxed().toList();
     }
 
     /** Append {@code value} to the end of {@code arr}. */
@@ -354,6 +434,15 @@ public class NonstandardSwap extends Swap {
         return paymentConvention_;
     }
 
+    public int paymentLag() {
+        return paymentLag_;
+    }
+
+    /** The payment calendar given at construction; empty if the calendars of the schedules apply. */
+    public Calendar paymentCalendar() {
+        return paymentCalendar_;
+    }
+
     /** Fixed leg (legs_[0]). Mirrors C++ {@code NonstandardSwap::fixedLeg()}. */
     public Leg fixedLeg() {
         return legs.get(0);
@@ -416,7 +505,7 @@ public class NonstandardSwap extends Swap {
                         break;
                     }
                 }
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 arguments.fixedIsRedemptionFlow[i] = true;
                 arguments.fixedCoupons.set(i, cf.amount());
                 arguments.fixedResetDates.set(i, arguments.fixedResetDates.get(jIdx));
@@ -438,7 +527,7 @@ public class NonstandardSwap extends Swap {
 
         for ( int i = 0; i < nFloat; i++ ) {
             final CashFlow cf = floatingCoupons.get(i);
-            if (cf instanceof IborCoupon coupon) {
+            if ( cf instanceof final FloatingRateCoupon coupon ) {
                 arguments.floatingResetDates.set(i, coupon.accrualStartDate());
                 arguments.floatingPayDates.set(i, coupon.date());
                 arguments.floatingFixingDates.set(i, coupon.fixingDate());
@@ -460,7 +549,7 @@ public class NonstandardSwap extends Swap {
                         break;
                     }
                 }
-                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + " has no corresponding coupon");
+                QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 arguments.floatingIsRedemptionFlow[i] = true;
                 arguments.floatingCoupons.set(i, cf.amount());
                 arguments.floatingResetDates.set(i, arguments.floatingResetDates.get(jIdx));
@@ -512,12 +601,24 @@ public class NonstandardSwap extends Swap {
 
         // Build the fixed leg
         final Leg fixedLeg = new FixedRateLeg(fixedSchedule_, fixedDayCount_).withNotionals(fixedNominal_)
-                .withCouponRates(fixedRate_).withPaymentAdjustment(paymentConvention_).Leg();
+                .withCouponRates(fixedRate_).withPaymentAdjustment(paymentConvention_).withPaymentLag(paymentLag_)
+                .withPaymentCalendar(paymentCalendar_.empty() ? fixedSchedule_.calendar() : paymentCalendar_).Leg();
 
         // Build the floating leg
-        final Leg floatingLeg = new IborLeg(floatingSchedule_, iborIndex_).withNotionals(new Array(floatingNominal_))
-                .withPaymentDayCounter(floatingDayCount_).withPaymentAdjustment(paymentConvention_)
-                .withSpreads(new Array(spread_)).withGearings(new Array(gearing_)).Leg();
+        final Leg floatingLeg;
+        if ( iborIndex_ instanceof final OvernightIndex overnightIndex ) {
+            floatingLeg = new OvernightLeg(floatingSchedule_, overnightIndex).withNotionals(list(floatingNominal_))
+                    .withPaymentDayCounter(floatingDayCount_).withPaymentAdjustment(paymentConvention_)
+                    .withPaymentLag(paymentLag_).withPaymentCalendar(paymentCalendar_).withSpreads(list(spread_))
+                    .withGearings(list(gearing_)).withTelescopicValueDates(telescopicValueDates_)
+                    .withAveragingMethod(averagingMethod_).withLookbackDays(lookbackDays_)
+                    .withLockoutDays(lockoutDays_).withObservationShift(applyObservationShift_).leg();
+        } else {
+            floatingLeg = new IborLeg(floatingSchedule_, iborIndex_).withNotionals(new Array(floatingNominal_))
+                    .withPaymentDayCounter(floatingDayCount_).withPaymentAdjustment(paymentConvention_)
+                    .withPaymentLag(paymentLag_).withPaymentCalendar(paymentCalendar_)
+                    .withSpreads(new Array(spread_)).withGearings(new Array(gearing_)).Leg();
+        }
 
         // ── intermediateCapitalExchange ───────────────────────────────────────
         if ( intermediateCapitalExchange_ ) {

@@ -517,4 +517,20 @@ public class SwaptionAdditionalTest {
         assertEquals("explicit date should override calendar",
                 explicitDate, explicitSwaption.exercise().dates().get(0));
     }
+
+    /** Port of C++ {@code swaption.cpp::testMakeSwaptionFixingDateNominal}. */
+    @Test
+    public void testMakeSwaptionFixingDateNominal() {
+        final Date today = new Date(9, Month.October, 2015);
+        new Settings().setEvaluationDate(today);
+        final Handle<YieldTermStructure> termStructure =
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.05, new Actual365Fixed()));
+        final EuriborSwapIsdaFixA swapIndex =
+                new EuriborSwapIsdaFixA(new Period(5, TimeUnit.Years), termStructure);
+        final Date fixingDate = swapIndex.fixingCalendar().advance(today, new Period(1, TimeUnit.Years));
+
+        assertEquals(1.0, new MakeSwaption(swapIndex, fixingDate, 0.05).value().underlying().nominal(), 0.0);
+        assertEquals(1234.0, new MakeSwaption(swapIndex, fixingDate, 0.05).withNominal(1234.0).value().underlying()
+                .nominal(), 0.0);
+    }
 }
