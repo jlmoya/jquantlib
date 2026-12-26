@@ -1,11 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for YoYOptionletHelper against C++ v1.42.1 via
- migration-harness/references/experimental/inflation/yoy_optionlet_helper.json
- (Phase 2s Track B).
-
- This source code is released under the BSD License.
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;
@@ -54,7 +49,7 @@ import static org.junit.Assert.fail;
  *
  * <p>Tier rationale: cap/floor implied-quote NPV under a constant vol
  * surface is identical math to {@code InflationCapFloorEnginesTest} →
- * LOOSE per design §4.2.
+ * TIGHT per design §4.2.
  */
 public class YoYOptionletHelperTest {
 
@@ -166,7 +161,7 @@ public class YoYOptionletHelperTest {
                 continue;
             }
 
-            if (!Tolerance.loose(actualIQ, expIQ)) {
+            if (!Tolerance.tight(actualIQ, expIQ)) {
                 mismatches.add(String.format(
                         "%s: expected=%.17e actual=%.17e diff=%.3e",
                         name, expIQ, actualIQ, Math.abs(actualIQ - expIQ)));

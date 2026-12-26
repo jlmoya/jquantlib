@@ -265,7 +265,6 @@ public class EquityIndexTest {
 
         // Hold a strong reference to the observer so the WeakReference inside
         // Index doesn't garbage-collect it before the notification fires
-        // (Phase 2x A.4 contract — see Index.delegatedObservable docstring).
         final boolean[] flag = new boolean[]{false};
         final org.jquantlib.util.Observer obs = new org.jquantlib.util.Observer() {
             @Override

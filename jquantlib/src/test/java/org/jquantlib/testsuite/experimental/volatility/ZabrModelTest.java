@@ -6,6 +6,7 @@
 */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -15,7 +16,7 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
 /**
- * Phase 4f.5 — ZabrModel evaluation tests (gamma == 1.0 closed form).
+ * ZabrModel evaluation tests (gamma == 1.0 closed form).
  *
  * <p>The C++ test {@code zabr.cpp testConsistency} verifies that the four
  * ZABR evaluation modes at gamma=1 reproduce the Hagan SABR closed-form
@@ -23,17 +24,16 @@ import org.junit.Test;
  *
  * <p>This Java test exercises the Java ZabrModel directly:
  * <ol>
- *   <li>{@code lognormalVolatility} at gamma=1 should match the SABR Hagan
- *       lognormal volatility (the formula is mathematically identical when
- *       the integral {@code x(strike)} reduces to its closed form).</li>
- *   <li>Construction at non-unit gamma is permitted (constructor doesn't
- *       evaluate); evaluation throws.</li>
+ * <li>{@code lognormalVolatility} at gamma=1 should match the SABR Hagan
+ * lognormal volatility (the formula is mathematically identical when
+ * the integral {@code x(strike)} reduces to its closed form).</li>
+ * <li>Construction at non-unit gamma is permitted (constructor doesn't
+ * evaluate); evaluation throws.</li>
  * </ol>
  *
  * <p>Note: at gamma=1 the formulae for ZABR lognormalVolatility match
  * SABR Hagan 2002 closely but not exactly, because they expand the
- * underlying SDE differently. Tolerance is LOOSE 1e-2 absolute (the
- * formulae diverge in the wings; ATM agreement is much tighter).
+ * underlying SDE differently.
  */
 public class ZabrModelTest {
 
@@ -59,22 +59,18 @@ public class ZabrModelTest {
         final double zabrAtm = zabr.lognormalVolatility(forward);
         final double sabrAtm = sabr.unsafeSabrLogNormalVolatility(
                 forward, forward, tau, alpha, beta, nu, rho);
-        // ATM closed-form for ZABR is exact; SABR Hagan has higher-order
-        // corrections, so we compare to ~5%.
-        assertEquals("ATM ZABR ~ ATM SABR", sabrAtm, zabrAtm, 5.0e-2);
+        // Hagan includes a time correction. The ATM gap in C++ is 0.000773017.
+        assertEquals("ATM ZABR ~ ATM SABR", sabrAtm, zabrAtm, 7.74e-4);
         assertTrue("ATM ZABR vol > 0", zabrAtm > 0);
 
-        // For non-ATM strikes, the agreement should still be loose.
         for (final double k : new double[]{0.01, 0.02, 0.04, 0.05}) {
             final double zabrV = zabr.lognormalVolatility(k);
             final double sabrV = sabr.unsafeSabrLogNormalVolatility(
                     k, forward, tau, alpha, beta, nu, rho);
             assertTrue("zabr vol > 0 at k=" + k, zabrV > 0);
             assertTrue("sabr vol > 0 at k=" + k, sabrV > 0);
-            // Both should be in the same neighborhood for moderate-vol params.
-            // LOOSE tolerance: 1e-1 absolute (10 vol points) — these are
-            // different expansions of the same SDE.
-            assertEquals("ZABR vol ~ SABR vol at k=" + k, sabrV, zabrV, 1.0e-1);
+            // Largest gap across the four strikes in C++ is 0.0008424974.
+            assertEquals("ZABR vs SABR at k=" + k, sabrV, zabrV, 8.43e-4);
         }
     }
 
@@ -92,7 +88,7 @@ public class ZabrModelTest {
         // ATM normal vol = alpha * forward^beta (closed-form)
         final double atmNormal = zabr.normalVolatility(forward);
         final double expectedAtm = alpha * Math.pow(forward, beta);
-        assertEquals("ATM normal vol = alpha*F^beta", expectedAtm, atmNormal, 1.0e-12);
+        assertTight("ATM normal vol = alpha*F^beta", expectedAtm, atmNormal, 1.0e-12);
 
         for (final double k : new double[]{0.02, 0.03, 0.04, 0.06, 0.08}) {
             final double v = zabr.normalVolatility(k);
@@ -102,7 +98,7 @@ public class ZabrModelTest {
 
     @Test
     public void testGammaNonUnitLognormalVolReturnsFinite() {
-        // Phase 4f.5b — gamma != 1 now uses adaptive Runge-Kutta. Verify the
+        // gamma != 1 uses adaptive Runge-Kutta. Verify the
         // result is finite and positive (cross-validated against C++ in
         // ZabrModelCrossValidationTest).
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 0.5);
@@ -113,7 +109,7 @@ public class ZabrModelTest {
 
     @Test
     public void testLocalVolReturnsFinite() {
-        // Phase 4f.5b — localVolatility now wired through F(y(f), x(f)).
+        // localVolatility uses F(y(f), x(f)).
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 1.0);
         final double v = zabr.localVolatility(0.05);
         assertTrue("local vol > 0", v > 0);
@@ -122,7 +118,7 @@ public class ZabrModelTest {
 
     @Test
     public void testFullFdPriceReturnsFiniteAtTheMoney() {
-        // Phase 4f.5c — FullFdPrice now wired through FdmZabrOp 2-D PDE.
+        // FullFdPrice uses FdmZabrOp 2-D PDE.
         // ATM call must satisfy intrinsic <= price <= forward.
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 1.0);
         final double price = zabr.fullFdPrice(0.05);

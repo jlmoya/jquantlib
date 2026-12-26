@@ -3,7 +3,7 @@
 
  This source code is release under the BSD License.
 
- This file ports v1.42.1 test-suite/marketmodel.cpp tests (Phase 1 closure A2-D-545).
+ This file ports v1.42.1 test-suite/marketmodel.cpp tests
 
  The reference QuantLib is licensed under the QuantLib license; this Java
  port is licensed under the BSD License.
@@ -965,7 +965,6 @@ public class MarketModelTest {
                     : MarketModelTestSetup.todaysForwards.length;
 
             final double fixedRate = 0.04;
-
 
             final MultiStepSwap payerSwap = new MultiStepSwap(MarketModelTestSetup.rateTimes,
                     MarketModelTestSetup.accruals, MarketModelTestSetup.accruals,
@@ -2230,13 +2229,7 @@ public class MarketModelTest {
                                         evolver, capsDeflated, marketModel, vegaBumps, initialNumeraireValue);
                         innerEngine.multiplePathValues(values, errors, pathsToDoSimulation);
 
-                        // engine-vs-engine mean agreement (C++ cpp:3340 strict tol=1E-8).
-                        // Fixed in Phase1-closure-A5-D-fix-561: the OUTER engine's elementary-vega
-                        // computation had a transposed inner-index (r/k swapped) so the Jacobian
-                        // contraction summed over the wrong axis of the all-elements Jacobian
-                        // (B[k][r][f] instead of B[r][k][f]). C++ pathwiseaccountingengine.cpp:1076
-                        // is sum_r V_[nextIndex][r] * jacobiansThisPaths_[j][r][k][f] — the outer
-                        // index of B is the rate-being-differentiated, not the elementary-vega rate.
+                        // Reference: pathwiseaccountingengine.cpp.
                         final double tol = 1.0e-8;
                         int numberMeanFailures = 0;
                         double maxDiff = 0.0;

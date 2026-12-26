@@ -37,25 +37,26 @@ import org.junit.Test;
 
 /**
  * Smoke tests for {@link org.jquantlib.indexes.YoYInflationIndex#fixing} past-path
- * when {@code ratio_=false} (Phase 2r L0 A.3).
+ * when {@code ratio_=false}.
  *
- * <p>Verifies C++ v1.42.1 alignment: for genuine YoY indices ({@code ratio=false})
+ * <p>Verifies C++ v1.44.1 alignment: for genuine YoY indices ({@code ratio=false})
  * the past-fixing path returns the stored YoY rate directly from the time series,
  * rather than applying the ratio formula {@code pastFixing / previousFixing - 1}.
  *
  * <h3>Setup</h3>
  * <ul>
- *   <li>evalDate = 2007-08-13 (well after the fixing period)</li>
- *   <li>YYUKRPI with {@code ratio=false}, {@code interpolated=false}</li>
- *   <li>availabilityLag = 2 Months → todayMinusLag = 2007-06-13</li>
- *   <li>inflationPeriod(2007-06-13, Monthly) = [2007-06-01, 2007-06-30]</li>
- *   <li>todayMinusLag (boundary) = 2007-07-01</li>
- *   <li>Any fixingDate before 2007-07-01 routes to the past-fixing path</li>
- *   <li>Test date: 2007-01-15 → period = [2007-01-01, 2007-01-31]</li>
- *   <li>Stored YoY rate for Jan 2007: 0.0250</li>
+ * <li>evalDate = 2007-08-13 (well after the fixing period)</li>
+ * <li>YYUKRPI with {@code ratio=false}, {@code interpolated=false}</li>
+ * <li>availabilityLag = 2 Months → todayMinusLag = 2007-06-13</li>
+ * <li>inflationPeriod(2007-06-13, Monthly) = [2007-06-01, 2007-06-30]</li>
+ * <li>todayMinusLag (boundary) = 2007-07-01</li>
+ * <li>Any fixingDate before 2007-07-01 routes to the past-fixing path</li>
+ * <li>Test date: 2007-01-15 → period = [2007-01-01, 2007-01-31]</li>
+ * <li>Stored YoY rate for Jan 2007: 0.0250</li>
  * </ul>
  *
  * <h3>Tolerance</h3>
+ *
  * <p>Exact: stored rate 0.0250 should be returned bit-exactly (no arithmetic).
  */
 public class YoYInflationIndexFixingTest {

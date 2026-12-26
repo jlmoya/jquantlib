@@ -26,27 +26,25 @@ import org.junit.Test;
 /**
  * Design-intent contract test for the four cashflow pricers whose
  * cap / floor / swapletPrice operations are intentionally unimplemented per
- * C++ QuantLib v1.42.1.
+ * C++ QuantLib v1.44.1.
  *
  * <p>Mirrors the {@code QL_FAIL("...not implemented" / "not available")} stubs
  * in:
  * <ul>
- *   <li>{@code ql/cashflows/overnightindexedcouponpricer.hpp:113-117} —
- *       {@code CompoundingOvernightIndexedCouponPricer}</li>
- *   <li>{@code ql/cashflows/overnightindexedcouponpricer.hpp:155-159} —
- *       {@code ArithmeticAveragedOvernightIndexedCouponPricer}</li>
- *   <li>{@code ql/cashflows/multipleresetscoupon.cpp:102-120} —
- *       {@code MultipleResetsPricer}</li>
- *   <li>{@code ql/cashflows/rangeaccrual.cpp:154-168} —
- *       {@code RangeAccrualPricer}</li>
+ * <li>{@code ql/cashflows/overnightindexedcouponpricer.hpp:113-117}
+ * {@code CompoundingOvernightIndexedCouponPricer}</li>
+ * <li>{@code ql/cashflows/overnightindexedcouponpricer.hpp:155-159}
+ * {@code ArithmeticAveragedOvernightIndexedCouponPricer}</li>
+ * <li>{@code ql/cashflows/multipleresetscoupon.cpp:102-120}
+ * {@code MultipleResetsPricer}</li>
+ * <li>{@code ql/cashflows/rangeaccrual.cpp:154-168}
+ * {@code RangeAccrualPricer}</li>
  * </ul>
  *
  * <p>The intent: these are aggregate-rate / digital-range pricers; per-fixing
  * caplet and floorlet pricing is delegated to dedicated Black-formula pricers
  * (e.g. {@link org.jquantlib.cashflow.BlackCompoundingOvernightIndexedCouponPricer}).
  * This test pins the contract so future contributors can see the rationale.
- *
- * @author JQuantLib migration team (Phase 3-C)
  */
 public class CouponPricerCapFloorDesignIntentTest {
 

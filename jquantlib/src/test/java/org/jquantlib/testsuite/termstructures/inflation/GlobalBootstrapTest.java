@@ -55,22 +55,18 @@ import org.junit.Test;
  * Smoke tests for the {@link GlobalBootstrap} strategy on
  * {@link PiecewiseZeroInflationCurve}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code GlobalBootstrap<Curve>} template
- * specialized for inflation curves (Phase 2v L0 A.2). The tests:
+ * <p>Java port of QuantLib v1.44.1 {@code GlobalBootstrap<Curve>} template
+ * specialized for inflation curves. The tests:
  * <ol>
- *   <li>Build a UK RPI piecewise zero-inflation curve via the iterative
- *       bootstrap (default).</li>
- *   <li>Build the same curve via {@link GlobalBootstrap}.</li>
- *   <li>Verify both produce equivalent pillar data (LOOSE 1e-6 — global LM
- *       converges to the same fixed point as iterative Brent within solver
- *       tolerance).</li>
- *   <li>Verify {@code helper.impliedQuote()} round-trips with the global
- *       bootstrap.</li>
+ * <li>Build a UK RPI piecewise zero-inflation curve via the iterative
+ * bootstrap (default).</li>
+ * <li>Build the same curve via {@link GlobalBootstrap}.</li>
+ * <li>Compare the two sets of pillar values.</li>
+ * <li>Verify {@code helper.impliedQuote()} round-trips with the global
+ * bootstrap.</li>
  * </ol>
  *
- * <p>Tier: LOOSE — both bootstraps target the same fixed point but use
- * different solvers (Brent + FDNewton vs. Levenberg-Marquardt), so equivalence
- * holds at solver-tolerance level only.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class GlobalBootstrapTest {
 
@@ -103,7 +99,7 @@ public class GlobalBootstrapTest {
         final UKRPI ukRpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ukRpi, 31);
 
-        // 4 synthetic ZCIIS quotes (1Y/2Y/5Y/10Y) — same as the Phase 2p
+        // 4 synthetic ZCIIS quotes (1Y/2Y/5Y/10Y) — same as the
         // PiecewiseZeroInflationCurveTest.
         final double[] quoteRates = { 0.0250, 0.0290, 0.0330, 0.0360 };
         final Period[] tenors = {
@@ -141,13 +137,10 @@ public class GlobalBootstrapTest {
         curveGlobal.enableExtrapolation();
         final double[] dataGlobal = curveGlobal.data();
 
-        // Compare pillar data — both bootstraps converge on the same fixed
-        // point; LOOSE tier (the LM optimizer terminates earlier than Brent's
-        // bracketing solve). 1e-5 abs is comfortable for inflation rates ~3%.
         assertEquals("pillar count mismatch", dataIter.length, dataGlobal.length);
         for (int i = 0; i < dataIter.length; ++i) {
             assertEquals("pillar[" + i + "] mismatch (iter vs global)",
-                    dataIter[i], dataGlobal[i], 1.0e-5);
+                    dataIter[i], dataGlobal[i], 1.0e-14);
         }
 
         // Each helper.quoteError() should be at the LM accuracy level (1e-6

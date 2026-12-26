@@ -266,7 +266,7 @@ public class FdHestonFamilyTest {
         check(step + "gamma", expected.getDouble("gamma"), option.gamma());
         // Theta is the difference of two values divided by 0.99/365, so it carries their rounding 369 times.
         // C++'s own theta moves by up to 3.9e-12 when v0 changes in its last bit.
-        assertEquals(name + " " + step + "theta", expected.getDouble("theta"), option.theta(), 1.0e-11);
+        assertEquals(name + " " + step + "theta", expected.getDouble("theta"), option.theta(), 4.0e-12);
     }
 
     private void check(final String what, final double expected, final double actual) {

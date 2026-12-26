@@ -116,7 +116,7 @@ public class ReportedFailuresTest {
                     in.getDouble("forward"), expected.getDouble("price"), in.getDouble("discount"),
                     in.getDouble("displacement"), Constants.NULL_REAL, 1.0e-12);
             assertTrue("standard deviation " + stdDev + ", C++ " + expected.getDouble("std_dev"),
-                    Tolerance.loose(stdDev, expected.getDouble("std_dev")));
+                    Tolerance.tight(stdDev, expected.getDouble("std_dev")));
         }
     }
 
@@ -196,7 +196,7 @@ public class ReportedFailuresTest {
             for (int j = 0; j < expected.getJSONArray(i).length(); j++) {
                 final double cpp = expected.getJSONArray(i).getDouble(j);
                 final double java = stripper.optionletVolatilities(i).get(j);
-                assertTrue("volatility " + i + ", " + j + ": " + java + ", C++ " + cpp, Tolerance.loose(java, cpp));
+                assertTrue("volatility " + i + ", " + j + ": " + java + ", C++ " + cpp, Tolerance.tight(java, cpp));
             }
         }
     }

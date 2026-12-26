@@ -28,12 +28,7 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Autocovariance;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/autocovariances.cpp (Phase 5a).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods. Bodies filled in
- * Phase 5e.5b-CFC-d-77 once {@link Autocovariance} was ported.
- */
+/** Java port of QuantLib v1.44.1 test-suite/autocovariances.cpp. */
 public class AutocovariancesTest {
 
     public AutocovariancesTest() {

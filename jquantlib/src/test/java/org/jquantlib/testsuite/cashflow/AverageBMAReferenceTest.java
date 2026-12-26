@@ -243,8 +243,8 @@ public class AverageBMAReferenceTest {
             final Date d = new Date(nodes.getJSONObject(i).getLong("date"));
             check.value("discount at " + d, nodes.getJSONObject(i).get("discount"), () -> fitted.discount(d));
         }
-        // 1e-10: the bootstrap stops when a discount is known to 1e-12, and the first quote moves 30 times as much
-        check.values("fitted quotes", cpp.get("fitted_quotes"), 1e-10, () -> {
+
+        check.values("fitted quotes", cpp.get("fitted_quotes"), () -> {
             final double[] quotes = new double[helpers.length];
             for (int i = 0; i < quotes.length; i++) {
                 quotes[i] = helpers[i].impliedQuote();

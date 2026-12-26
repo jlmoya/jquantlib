@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3h Track B.1.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -22,9 +22,9 @@ import org.jquantlib.testsuite.util.Tolerance;
 import org.junit.Test;
 
 /**
- * Unit tests for the marketmodels correlations family (Phase 3h Track B.1).
+ * Unit tests for the marketmodels correlations family.
  *
- * Cross-validates against C++ v1.42.1
+ * Cross-validates against C++ v1.44.1
  * {@code ql/models/marketmodels/correlations/expcorrelations.cpp} +
  * {@code timehomogeneousforwardcorrelation.cpp}: the formulas are simple
  * closed-form so we cross-check against the algebraic definition and against

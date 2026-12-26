@@ -35,8 +35,6 @@ import org.junit.Test;
 
 /**
  * Java port of {@code test-suite/binaryoption.cpp} v1.42.1
- * (Phase Body-Fill-2; AnalyticBinaryBarrierEngine + CashOrNothingPayoff
- * + AssetOrNothingPayoff are all available in JQuantLib).
  *
  * <p>Exercises one-touch cash-or-nothing-at-hit and asset-or-nothing-at-hit
  * barrier options against the Haug 2007 reference table (Option pricing

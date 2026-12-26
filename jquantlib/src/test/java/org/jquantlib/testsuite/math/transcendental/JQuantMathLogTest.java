@@ -9,14 +9,6 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Phase 2i.6 WI-1 — bit-exact validation of {@link JQuantMath#log(double)}
- * against CORE-MATH cr_log via the probe at
- * {@code migration-harness/references/math/transcendental/log.json}.
- *
- * <p>Collect-all-failures pattern (per Phase 2i WI-1.1 review): iterate
- * every probe case before reporting; on failure show count + first 5.
- */
 public class JQuantMathLogTest {
 
     @Test

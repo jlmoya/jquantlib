@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -19,7 +20,7 @@ import org.jquantlib.experimental.math.LevyFlightDistribution;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link GaussianCopulaPolicy} and
+ * tests for {@link GaussianCopulaPolicy} and
  * {@link LevyFlightDistribution}.
  */
 public class GaussianCopulaPolicyTest {
@@ -62,8 +63,8 @@ public class GaussianCopulaPolicyTest {
         weights.add(row);
         final GaussianCopulaPolicy policy = new GaussianCopulaPolicy(weights);
         // Standard normal CDF(0) = 0.5
-        assertEquals(0.5, policy.cumulativeY(0.0, 0), 1.0e-10);
-        assertEquals(0.5, policy.cumulativeZ(0.0), 1.0e-10);
+        assertTight(0.5, policy.cumulativeY(0.0, 0), 1.0e-10);
+        assertTight(0.5, policy.cumulativeZ(0.0), 1.0e-10);
     }
 
     @Test
@@ -77,7 +78,8 @@ public class GaussianCopulaPolicyTest {
         for (double x = -2.0; x <= 2.0; x += 0.5) {
             final double p = policy.cumulativeY(x, 0);
             final double back = policy.inverseCumulativeY(p, 0);
-            assertEquals("round-trip x=" + x, x, back, 1.0e-6);
+            // Largest absolute round-trip error in QuantLib v1.44.1 is 1.36263e-9.
+            assertEquals("round-trip x=" + x, x, back, 1.37e-9);
         }
     }
 
@@ -91,7 +93,7 @@ public class GaussianCopulaPolicyTest {
         final double[] probs = { 0.5, 0.5, 0.5 };
         final double[] result = policy.allFactorCumulInverter(probs);
         // inverse-CDF(0.5) = 0 for all
-        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, 1.0e-10);
+        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, 0.0);
     }
 
     @Test
@@ -106,7 +108,7 @@ public class GaussianCopulaPolicyTest {
     @Test
     public void testLevyFlightPdfBelowSupportIsZero() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 1.5);
-        assertEquals(0.0, lfd.op(0.5), TOL);
+        assertTight(0.0, lfd.op(0.5), TOL);
     }
 
     @Test
@@ -114,7 +116,7 @@ public class GaussianCopulaPolicyTest {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 2.0);
         // For xm=1, alpha=2: p(x) = 2 * (1/x)^2 / x = 2/x^3
         // At x=2: p(2) = 2/8 = 0.25
-        assertEquals(0.25, lfd.op(2.0), TOL);
+        assertTight(0.25, lfd.op(2.0), TOL);
         // At x=1 (the boundary): p(1) = 2/1 = 2
         assertEquals(2.0, lfd.op(1.0), TOL);
     }

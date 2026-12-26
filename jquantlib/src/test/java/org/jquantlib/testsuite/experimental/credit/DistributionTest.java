@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -45,9 +46,9 @@ public class DistributionTest {
         // dx is uniform 0.1 (last cell may be tweaked to match domain exactly).
         assertEquals(0.1, d.dx(0), 1.0e-15);
         // Last cell is right-closed at xmax.
-        assertEquals(0.9, d.x(9), 1.0e-12);
+        assertTight(0.9, d.x(9), 1.0e-12);
         // Last dx is computed to match the domain exactly (xmax - x[size-1]).
-        assertEquals(0.1, d.dx(9), 1.0e-12);
+        assertTight(0.1, d.dx(9), 1.0e-12);
     }
 
     @Test
@@ -114,7 +115,7 @@ public class DistributionTest {
         }
         // confidenceLevel(0.5) returns first x[i]+dx[i] with cumulative > 0.5.
         // After cumulative(5) = 0.6 > 0.5, return x(5)+dx(5) = 0.5 + 0.1 = 0.6.
-        assertEquals(0.6, d.confidenceLevel(0.5), 1.0e-12);
+        assertTight(0.6, d.confidenceLevel(0.5), 1.0e-12);
     }
 
     @Test
@@ -124,7 +125,7 @@ public class DistributionTest {
             d.addDensity(i, 1.0);
         }
         // E[X] for uniform on [0,1] ≈ 0.5 (midpoint approx).
-        assertEquals(0.5, d.expectedValue(), 1.0e-12);
+        assertTight(0.5, d.expectedValue(), 1.0e-12);
     }
 
     @Test
@@ -302,6 +303,6 @@ public class DistributionTest {
         // recursively cumulativeExcessProbability[i] = excessProbability[i-1]*dx[i-1] + ...
         // Since count=0, density=0, so excess[i]=1.0 for all i, and cumExcess[i] = i*dx.
         // cumulativeExcessProbability(0.1,0.5) = cumExcess[5] - cumExcess[1] = 5*0.1 - 1*0.1 = 0.4.
-        assertEquals(0.4, d.cumulativeExcessProbability(0.1, 0.5), 1.0e-12);
+        assertTight(0.4, d.cumulativeExcessProbability(0.1, 0.5), 1.0e-12);
     }
 }

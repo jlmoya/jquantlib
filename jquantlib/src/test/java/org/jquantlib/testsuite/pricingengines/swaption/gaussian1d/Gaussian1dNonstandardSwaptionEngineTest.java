@@ -45,20 +45,17 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track A.3 fingerprint test for {@link Gaussian1dNonstandardSwaptionEngine}.
- *
  * <p>Cross-validates {@code NonstandardSwaption.NPV()} across a 92-cell grid of
  * European non-standard swaptions priced under a vol-step Gsr Gaussian1d model
  * against {@code migration-harness/cpp/probes/pricingengines/swaption/
- * gaussian1d_nonstandard_swaption_engine_probe.cpp} (oracle: C++ QuantLib v1.42.1).
+ * gaussian1d_nonstandard_swaption_engine_probe.cpp} (oracle: C++ QuantLib v1.44.1).
  *
  * <p>The grid covers two engine variants (default 64-pt/7sd, high-density 128-pt/7sd),
  * five exercise-tenor combinations (1Y/3Y, 1Y/5Y, 2Y/3Y, 2Y/5Y, 5Y/3Y, 5Y/5Y),
  * two swap types (payer/receiver), and three notional profiles (flat, amortizing,
  * accreting). Fixed rates span ITM/ATM/OTM bands.
  *
- * <p>Tolerance: 1e-9, relative above one, for a nominal of 100. The payoff at the end of the grid is so large
- * that the values of C++ move by up to 6.8e-10 when its erf changes by the last bit.
+ * <p>On Linux and macOS the C++ prices differ by at most 2.40e-10 relative above one and absolute below.
  * Single {@code @Test} with collect-all-failures pattern.
  */
 public class Gaussian1dNonstandardSwaptionEngineTest {
@@ -104,7 +101,7 @@ public class Gaussian1dNonstandardSwaptionEngineTest {
             try {
                 final double npv = priceCase(cal, idx, dc, fixedDc, gsr, in);
                 final double cpp = exp.getDouble("npv");
-                if (!(Math.abs(npv - cpp) <= 1e-9 * Math.max(1.0, Math.abs(cpp)))) {
+                if (!(Math.abs(npv - cpp) <= 2.5e-10 * Math.max(1.0, Math.abs(cpp)))) {
                     failures.add(name + ": mismatch java=" + npv
                             + " cpp=" + cpp
                             + " (diff=" + Math.abs(npv - cpp) + ")");

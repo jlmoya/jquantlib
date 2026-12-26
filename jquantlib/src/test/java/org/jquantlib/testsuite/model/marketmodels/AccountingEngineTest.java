@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3h Track B.8.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -127,10 +127,8 @@ public class AccountingEngineTest {
         assertEquals(0.0, stats.variance().get(0), 1.0e-20);
     }
 
-    // -----------------------------------------------------------------------
     // Test fixtures: minimal mock evolver and product. Full evolvers land in
-    // Phase 3i; this exercises just the AccountingEngine bookkeeping logic.
-    // -----------------------------------------------------------------------
+    // ; this exercises just the AccountingEngine bookkeeping logic.
 
     /**
      * Minimal product paying a fixed amount at a fixed cashflow-time index on

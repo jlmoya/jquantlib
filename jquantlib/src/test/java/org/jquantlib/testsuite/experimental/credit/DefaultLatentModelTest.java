@@ -33,6 +33,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.json.JSONArray;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -41,8 +42,7 @@ import static org.junit.Assert.assertTrue;
  * against C++ v1.42.1 references in
  * {@code migration-harness/references/credit-loss-models/default_prob_latent.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-12 abs / 1e-14 rel near zero) — analytic
- * cumulative-normal evaluations.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class DefaultLatentModelTest {
 
@@ -88,7 +88,7 @@ public class DefaultLatentModelTest {
             }
             final double expected = c.expectedDouble();
             final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-            if (Math.abs(actual - expected) > TIGHT) {
+            if (Math.abs(actual - expected) > 1.0e-14) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -121,7 +121,7 @@ public class DefaultLatentModelTest {
             }
             final double expected = c.expectedDouble();
             final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-            if (Math.abs(actual - expected) > TIGHT) {
+            if (Math.abs(actual - expected) > 1.0e-14) {
                 failures.add(name + " expected=" + expected + " actual=" + actual
                         + " diff=" + Math.abs(actual - expected));
             }
@@ -146,7 +146,7 @@ public class DefaultLatentModelTest {
         }
         final double expected = c.expectedDouble();
         final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-        assertEquals(expected, actual, TIGHT);
+        assertTight(expected, actual, TIGHT);
     }
 
     /**

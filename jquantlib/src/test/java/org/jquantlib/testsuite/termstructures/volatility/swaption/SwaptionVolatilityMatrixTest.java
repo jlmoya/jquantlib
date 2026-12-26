@@ -8,6 +8,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatility.swaption;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -37,21 +38,14 @@ import org.junit.Test;
 
 /**
  * Cross-validation tests for {@link SwaptionVolatilityMatrix} against C++
- * QuantLib v1.42.1 reference data
+ * QuantLib v1.44.1 reference data
  * ({@code migration-harness/references/termstructures/volatility/swaption_vol_matrix.json}).
  *
  * <p>Three scenario groups (matching the C++ probe):
  * <ul>
- *  <li>A: 3x3 matrix, no flat extrapolation, ShiftedLognormal/no shifts</li>
- *  <li>B: 4x4 matrix, flat extrapolation, with shifts</li>
- *  <li>C: optionDates-based ctor</li>
- * </ul>
- *
- * <p>Tolerance tiers (per Phase 1 design §7):
- * <ul>
- *  <li>TIGHT (1e-12 rel) for node lookups (must reproduce input vols exactly,
- *      modulo bilinear node-pickup which is exact at corners)</li>
- *  <li>LOOSE (1e-8 rel) for bilinear interior interpolation</li>
+ * <li>A: 3x3 matrix, no flat extrapolation, ShiftedLognormal/no shifts</li>
+ * <li>B: 4x4 matrix, flat extrapolation, with shifts</li>
+ * <li>C: optionDates-based ctor</li>
  * </ul>
  */
 public class SwaptionVolatilityMatrixTest {
@@ -164,7 +158,7 @@ public class SwaptionVolatilityMatrixTest {
         if (Math.abs(expected) < ABS_NEAR_ZERO) {
             assertEquals(expected, actual, ABS_NEAR_ZERO);
         } else {
-            assertEquals(expected, actual, Math.abs(expected) * rel);
+            assertTight(expected, actual, Math.abs(expected) * rel);
         }
     }
 
@@ -269,7 +263,7 @@ public class SwaptionVolatilityMatrixTest {
     @Test
     public void testB_flatExtrapolation() {
         final SwaptionVolatilityMatrix svm = buildB();
-        // Past last point — clamps to last value (LOOSE: bilinear corner pickup).
+        // Past last point — clamps to last value.
         final double tFar = svm.optionTimes()[3] + 5.0;
         final double sFar = svm.swapLengths()[3] + 5.0;
         assertCloseRel(expectedDouble("B_vol_extrap_far"),

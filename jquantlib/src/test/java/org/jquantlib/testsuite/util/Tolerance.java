@@ -2,10 +2,6 @@
 package org.jquantlib.testsuite.util;
 
 /**
- * Tolerance tiers for Phase 1 cross-validation checks, per
- * docs/migration/phase1-design.md §4.2. Use the static helpers from JUnit
- * tests to assert Java-vs-C++ agreement.
- *
  * <p>All comparisons use the additive hybrid form
  * {@code |a - b| < abs_tol + rel_tol * |cpp|}, which is continuous across
  * the near-zero regime and matches the canonical scientific-computing
@@ -14,10 +10,10 @@ package org.jquantlib.testsuite.util;
  *
  * <p>Tiers:
  * <ul>
- *   <li>{@link #exact} — integer/date arithmetic, calendar logic. Bit-exact.</li>
- *   <li>{@link #tight} — closed-form formulas. abs 1e-14 + rel 1e-12.</li>
- *   <li>{@link #loose} — Monte Carlo, numerical integration, root-finding,
- *       PDE solvers. abs 1e-8 + rel 1e-8.</li>
+ * <li>{@link #exact} — integer/date arithmetic, calendar logic. Bit-exact.</li>
+ * <li>{@link #tight} — closed-form formulas. abs 1e-14 + rel 1e-12.</li>
+ * <li>{@link #loose} — Monte Carlo, numerical integration, root-finding,
+ * PDE solvers. abs 1e-8 + rel 1e-8.</li>
  * </ul>
  *
  * <p>Per-test exceptions are permitted via {@link #within} but must be
@@ -47,6 +43,17 @@ public final class Tolerance {
     public static boolean tight(double javaValue, double cppValue) {
         return Math.abs(javaValue - cppValue)
                 < TIGHT_ABS + TIGHT_REL * Math.abs(cppValue);
+    }
+
+    /** Keep the original absolute bound when it is stricter at this particular reference value. */
+    public static void assertTight(final String message, final double expected, final double actual,
+                                   final double absoluteBound) {
+        org.junit.Assert.assertEquals(message, expected, actual,
+                Math.min(absoluteBound, TIGHT_ABS + TIGHT_REL * Math.abs(expected)));
+    }
+
+    public static void assertTight(final double expected, final double actual, final double absoluteBound) {
+        assertTight(null, expected, actual, absoluteBound);
     }
 
     /** Loose tier: absolute 1e-8 + relative 1e-8 (hybrid). */

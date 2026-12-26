@@ -93,18 +93,17 @@ import static org.junit.Assert.fail;
 
 /**
  * Port of the C++ test suite {@code inflationcapflooredcoupon.cpp}
- * (Phase 2t D.5-B, 784 LOC).
  *
  * <p>Mirrors {@code InflationCapFlooredCouponTests} from
  * {@code migration-harness/cpp/quantlib/test-suite/inflationcapflooredcoupon.cpp}:
  * <ul>
- *   <li>{@code testDecomposition}: collared coupon = capped + floored
- *       decomposition checked for gearing=1 and arbitrary (gearing, spread)
- *       combinations using YoY inflation cap/floor instruments with three
- *       coupon pricers (Black, UnitDisplaced Black, Bachelier).</li>
- *   <li>{@code testInstrumentEquality}: capped/floored coupon == swap(0) -/+
- *       cap/floor across an 8 x 7 x 5 (= 280) grid for 3 pricers (= 840
- *       sub-cases).</li>
+ * <li>{@code testDecomposition}: collared coupon = capped + floored
+ * decomposition checked for gearing=1 and arbitrary (gearing, spread)
+ * combinations using YoY inflation cap/floor instruments with three
+ * coupon pricers (Black, UnitDisplaced Black, Bachelier).</li>
+ * <li>{@code testInstrumentEquality}: capped/floored coupon == swap(0) -/+
+ * cap/floor across an 8 x 7 x 5 (= 280) grid for 3 pricers (= 840
+ * sub-cases).</li>
  * </ul>
  *
  * <p>Tier: TIGHT — payoff identities at 1e-10 (decomposition) and 1e-6

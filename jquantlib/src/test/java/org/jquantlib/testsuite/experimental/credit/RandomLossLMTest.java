@@ -42,13 +42,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/**
- * Phase 4m.7c WI-5 kernel test for {@link RandomLossLM}. End-to-end MC
- * simulation against a tiny basket with stochastic recoveries; uses Sobol
- * sequences with a fixed seed for determinism.
- *
- * <p>Tolerance tier: LOOSE (5e-2 / 5%) — Monte-Carlo at N=500.
- */
 public class RandomLossLMTest {
 
     private static final long SEED = 42;
@@ -171,12 +164,12 @@ public class RandomLossLMTest {
         for (int i = 0; i < avg.length; ++i) {
             avg[i] /= events[i];
         }
+        final double[] cpp = {0.399953125, 0.402640625, 0.3992421875};
         for (int i = 0; i < avg.length; ++i) {
-            // Allow generous slack — conditional RR is biased relative to
-            // unconditional; checking it lies in (0, 1) and within 0.4 ± 0.30.
             assertTrue("avg recovery in (0,1)", avg[i] > 0.0 && avg[i] < 1.0);
-            assertEquals("avg recovery near unconditional 0.4",
-                    0.40, avg[i], 0.30);
+            assertEquals("seeded recovery " + i, cpp[i], avg[i], 0.0);
+            // The largest deviation from unconditional recovery in C++ is 0.002640625.
+            assertEquals("avg recovery near unconditional 0.4", 0.40, avg[i], 0.002641);
         }
     }
 

@@ -43,11 +43,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Port of QuantLib v1.42.1 test-suite/perpetualfutures.cpp (177 LOC).
- *
- * <p>Phase 5e.5b-CFC-d-192: testPerpetualFuturesValues bodied
- * ({@code PerpetualFutures} + {@code DiscountingPerpetualFuturesEngine} ported
- * under {@code org.jquantlib.experimental.futures}).
+ * Port of QuantLib v1.44.1 test-suite/perpetualfutures.cpp (177 LOC).
  *
  * <p>Exercises the analytic value of perpetual futures across
  * {Linear, Inverse} payoff types and {FundingWithPreviousSpot,

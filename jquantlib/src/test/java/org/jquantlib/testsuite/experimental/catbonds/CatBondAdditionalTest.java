@@ -59,7 +59,7 @@ import org.junit.Test;
  * Port of the cases of {@code test-suite/catbonds.cpp} that are not in
  * {@link CatBondTest}.
  *
- * <p>{@link CatBondTest} (Phase 4 experimental port) already covers 6
+ * <p>{@link CatBondTest}  already covers 6
  * of the 9 cases:
  * {@code testEventSetForWholeYears},
  * {@code testEventSetForIrregularPeriods},
@@ -67,20 +67,6 @@ import org.junit.Test;
  * {@code testCatBondInDoomScenario},
  * {@code testCatBondWithDoomOnceInTenYears},
  * {@code testCatBondWithDoomOnceInTenYearsProportional}.
- *
- * <p>This companion file holds the 3 missing cases:
- * <ul>
- *   <li>{@code testBetaRisk} — beta-distributed catastrophe loss
- *       severity (body-filled Phase 5e.5b-CFC-d-300 after the
- *       deterministic-seed {@link BetaRisk} ctor landed);
- *   <li>{@code testRiskFreeAgainstFloatingRateBond} — sanity check that
- *       a risk-free CAT bond converges to a {@link
- *       org.jquantlib.instruments.bonds.FloatingRateBond} when loss
- *       probability is zero (body-filled Phase 5e.5b-CFC-d-242);
- *   <li>{@code testCatBondWithGeneratedEventsProportional} — generated
- *       (vs historical) event set with proportional notional risk
- *       (body-filled Phase 5e.5b-CFC-d-242).
- * </ul>
  *
  * <p>Source: {@code test-suite/catbonds.cpp} v1.42.1 @ {@code 099987f0ca}.
  */

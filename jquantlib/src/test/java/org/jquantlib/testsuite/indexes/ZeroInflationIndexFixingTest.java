@@ -37,9 +37,8 @@ import org.junit.Test;
 
 /**
  * Smoke tests for {@link org.jquantlib.indexes.ZeroInflationIndex#lastFixingDate()}
- * (Phase 2u L0 A.2).
  *
- * <p>Mirrors C++ v1.42.1 {@code ZeroInflationIndex::lastFixingDate()}
+ * <p>Mirrors C++ v1.44.1 {@code ZeroInflationIndex::lastFixingDate()}
  * ({@code ql/indexes/inflationindex.cpp:190-194}): returns the first day of the
  * inflation period corresponding to the last stored fixing date.
  */

@@ -32,12 +32,12 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.json.JSONObject;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 
 /**
- * Phase 5h.5-Bates-c cross-validation of {@link JumpDiffusionEngine}
+ * cross-validation of {@link JumpDiffusionEngine}
  * (Merton 1976 jump-diffusion analytic engine) + {@link Merton76Process}
- * against C++ QuantLib v1.42.1 reference NPVs.
+ * against C++ QuantLib v1.44.1 reference NPVs.
  *
  * <p>Reference data: {@code migration-harness/references/jump-diffusion/
  * jump_diffusion_engine.json} (10 cases — 3 Bates-c maturities + 7 Haug
@@ -50,8 +50,6 @@ import static org.junit.Assert.assertEquals;
  * cases ({@code relativeAccuracy = 1e-4}) deliberately permit a
  * {@code 1e-2} per-case absolute floor — the engine's own truncation
  * criterion bounds the error.
- *
- * @author Phase 5h.5-Bates-c port
  */
 public class JumpDiffusionEngineCrossValidationTest {
 
@@ -149,7 +147,7 @@ public class JumpDiffusionEngineCrossValidationTest {
             // accumulated FP noise across the ~lambda*t=2..10 terms
             // truncated at 1e-10 relative.
             final double tol = 1.0e-9;
-            assertEquals(name + " NPV", expected, calculated, tol);
+            assertTight(name + " NPV", expected, calculated, tol);
         }
     }
 
@@ -180,7 +178,7 @@ public class JumpDiffusionEngineCrossValidationTest {
             // both sides truncate the Poisson sum identically once the
             // last contribution falls below relativeAccuracy.
             final double tol = 1.0e-9;
-            assertEquals(name + " NPV", expected, calculated, tol);
+            assertTight(name + " NPV", expected, calculated, tol);
         }
     }
 }

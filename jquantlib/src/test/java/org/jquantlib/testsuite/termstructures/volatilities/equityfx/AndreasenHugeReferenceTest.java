@@ -75,22 +75,22 @@ public class AndreasenHugeReferenceTest {
                 final double time = ((Number) t).doubleValue();
                 final double strike = ((Number) k).doubleValue();
                 final String name = reference.name() + ", t " + time + ", strike " + strike;
-                assertLoose(name + ", call", expected.getJSONArray("call").getDouble(n),
+                assertClose(name + ", call", expected.getJSONArray("call").getDouble(n),
                         ah.optionPrice(time, strike, Option.Type.Call));
-                assertLoose(name + ", put", expected.getJSONArray("put").getDouble(n),
+                assertClose(name + ", put", expected.getJSONArray("put").getDouble(n),
                         ah.optionPrice(time, strike, Option.Type.Put));
-                assertLoose(name + ", local volatility", expected.getJSONArray("localVol").getDouble(n),
+                assertClose(name + ", local volatility", expected.getJSONArray("localVol").getDouble(n),
                         ah.localVol(time, strike));
                 ++n;
             }
         }
         final double[] error = ah.calibrationError();
-        assertLoose(reference.name() + ", maximum error", expected.getDouble("maxError"), error[1]);
-        assertLoose(reference.name() + ", average error", expected.getDouble("avgError"), error[2]);
+        assertClose(reference.name() + ", maximum error", expected.getDouble("maxError"), error[1]);
+        assertClose(reference.name() + ", average error", expected.getDouble("avgError"), error[2]);
     }
 
-    private static void assertLoose(final String message, final double expected, final double calculated) {
-        assertTrue(message + ": " + expected + ", " + calculated, Tolerance.loose(calculated, expected));
+    private static void assertClose(final String message, final double expected, final double calculated) {
+        assertTrue(message + ": " + expected + ", " + calculated, Tolerance.tight(calculated, expected));
     }
 
     @Test

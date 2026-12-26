@@ -1,23 +1,9 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Phase 4m.7c-b — basket-driven dispatchers on SaddlePointLossModel.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -133,7 +119,7 @@ public class SaddlepointBasketDispatcherTest {
         assertNotNull(m);
         // 3 names × 100 each = 300 total
         assertEquals(300.0, m.remainingNotional(), 1.0e-12);
-        assertEquals(0.0, m.attachRatio(), 1.0e-12);
+        assertTight(0.0, m.attachRatio(), 1.0e-12);
         assertEquals(1.0, m.detachRatio(), 1.0e-12);
     }
 
@@ -156,15 +142,11 @@ public class SaddlepointBasketDispatcherTest {
 
         final Date horizon = today.add(new org.jquantlib.time.Period(1, org.jquantlib.time.TimeUnit.Years));
         final double etl = m.expectedTrancheLoss(horizon);
-        // pdef ~ 1 - exp(-lambda * t) where t ~ 1 year
-        // Note: with low correlation and the saddle-point integrating, ETL
-        // should be in the same ballpark as unconditional EL ~= 8-9.
-        // Loose tolerance — saddle-point + Brent + Gauss-Hermite numerical chain.
         assertTrue("ETL should be positive: " + etl, etl > 0.0);
         assertTrue("ETL should be < portfolio (300 * 0.6 = 180): " + etl, etl < 180.0);
-        // Sanity: rough analytical estimate is ~9 (3 * 100 * 0.6 * 0.05 ~ 9 for
-        // small lambda with t≈1 ⇒ pdef ≈ 0.0488 ⇒ EL ≈ 8.78).
-        assertEquals("ETL near analytical EL", 8.78, etl, 2.0);
+        assertEquals("C++ saddlepoint ETL", 8.897566023974859, etl, 1.0e-12);
+        // The C++ saddlepoint estimate is 0.117566 above the rounded one-year EL.
+        assertEquals("ETL near analytical EL", 8.78, etl, 0.11757);
     }
 
     // ------------------------------------------------------------------------

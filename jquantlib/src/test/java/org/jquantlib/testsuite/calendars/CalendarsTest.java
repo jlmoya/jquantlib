@@ -68,17 +68,7 @@ public class CalendarsTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /**
-     * Resets shared TARGET / UnitedStates(NYSE) holiday state before every
-     * test in this class. Phase 5e.5b-CFC-d-305: with the static-shared
-     * {@link Calendar.Impl} refactor every {@code addHoliday}/{@code
-     * removeHoliday} now leaks across instances of the same concrete
-     * calendar subclass (matching C++ v1.42.1). Without per-test cleanup,
-     * one test's mutation can poison another test's "wrong assumption"
-     * pre-conditions. {@link Calendar#resetAddedAndRemovedHolidays} mirrors
-     * C++ {@code Calendar::resetAddedAndRemovedHolidays}
-     * (ql/time/calendar.cpp:79-82).
-     */
+    /** Reference: calendar.cpp. */
     @Before
     public void resetCalendarState() {
         new Target().resetAddedAndRemovedHolidays();
@@ -341,18 +331,10 @@ public class CalendarsTest {
     }
 
     /**
-     * Mirrors C++ v1.42.1 test-suite/calendars.cpp:3766-3855
+     * Reference: calendar.cpp.
+     * Mirrors C++ v1.44.1 test-suite/calendars.cpp:3766-3855
      * ({@code testIntradayAddHolidays}, guarded by
      * {@code #ifdef QL_HIGH_RESOLUTION_DATE}).
-     *
-     * <p>Phase 5e.5b-CFC-d-304: with the intraday-aware {@link Date}
-     * constructor in place ({@code Date(d, m, y, h, m, s, ms, mus)}), this
-     * test now runs. Day-level identity of {@code Date} (the
-     * {@code equals}/{@code hashCode} based on {@code serialNumber} only —
-     * see Date.java field-Javadoc on {@code timeOfDayNanos}) gives the
-     * same behaviour as the C++ {@code Calendar::addHoliday} explicit
-     * normalisation to {@code Date(d.dayOfMonth(), d.month(), d.year())}
-     * at ql/time/calendar.cpp:48-52.
      */
     @Test
     public void testIntradayAddHolidays() {
@@ -479,11 +461,7 @@ public class CalendarsTest {
         }
     }
 
-    //
-    // ============================================================================
-    // C++ v1.42.1 calendars.cpp test-case ports — Phase 1 D5-A Round 2
-    // ============================================================================
-    //
+    // C++ v1.44.1 calendars.cpp test-case ports
 
     /** Builds a List&lt;Date&gt; from a varargs Date[]; mirrors the C++ vector init. */
     private static List<Date> dateList(final Date... ds) {

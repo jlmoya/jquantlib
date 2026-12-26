@@ -14,9 +14,7 @@ import org.jquantlib.experimental.math.LevyFlightDistribution;
 import org.jquantlib.experimental.math.StandardRandomEngine;
 import org.junit.Test;
 
-/**
- * Phase 4k tests for {@link IsotropicRandomWalk}.
- */
+/** tests for {@link IsotropicRandomWalk}. */
 public class IsotropicRandomWalkTest {
 
     @Test

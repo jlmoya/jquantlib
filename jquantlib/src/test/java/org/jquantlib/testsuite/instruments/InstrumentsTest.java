@@ -80,24 +80,8 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Mirrors {@code test-suite/instruments.cpp} (QuantLib v1.42.1).
- *
- * <h2>Phase1-cert-D5-C-R4 + Phase1-closure-A3-E-v2-557</h2>
- * <ul>
- *   <li>{@code testObservable} — present below.</li>
- *   <li>{@code testCompositeWhenShiftingDates} — RE-ENABLED in this revision.
- *       The earlier BLOCKED note (Phase 1 closure A1-553-part2) suspected a
- *       Java observer-chain quirk, but a probe showed the chain works correctly
- *       <em>provided</em> term structures are built via the floating-reference
- *       (settlement-days) constructor — which registers with
- *       {@link org.jquantlib.Settings} per
- *       {@link org.jquantlib.termstructures.AbstractTermStructure}. Using
- *       {@link org.jquantlib.testsuite.util.Utilities#flatRate(double, org.jquantlib.daycounters.DayCounter)}
- *       and {@link org.jquantlib.testsuite.util.Utilities#flatVol(double, org.jquantlib.daycounters.DayCounter)}
- *       mirrors {@code flatRate(0.0, dc)} / {@code flatVol(0.1, dc)} in
- *       {@code test-suite/utilities.cpp} (settlement-days form). No production
- *       fix was required.</li>
- * </ul>
+ * The cases of test-suite/instruments.cpp. A curve constructed with settlement days observes the
+ * evaluation date through Settings, as do flatRate and flatVol in test-suite/utilities.cpp.
  */
 public class InstrumentsTest {
 
@@ -148,7 +132,6 @@ public class InstrumentsTest {
     public void testObservable() {
 
         QL.info("Testing observability of instruments...");
-
 
         final SimpleQuote me1 = new SimpleQuote(0.0);
         final RelinkableHandle<Quote>  h = new RelinkableHandle<Quote>(me1);

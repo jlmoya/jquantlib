@@ -1,13 +1,10 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Java port test for Phase 3d L1 IsdaCdsEngine — sanity / smoke tests that
- exercise the engine end-to-end without depending on Markit-exact numerical
- reconciliation (which lives in CreditDefaultSwapTest::testIsda*).
-*/
+ */
 
 package org.jquantlib.testsuite.pricingengines.credit;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -35,7 +32,7 @@ import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 
 /**
- * Phase 3d L1 sanity tests for {@link IsdaCdsEngine}.
+ * sanity tests for {@link IsdaCdsEngine}.
  *
  * <p>The numerically rigorous Markit-reconciliation tests live in
  * {@code CreditDefaultSwapTest::testIsda*}. This class adds three quick smoke
@@ -43,12 +40,12 @@ import org.junit.Test;
  * any external probe / reference file:
  *
  * <ol>
- *   <li>{@link #testEnginePricesNonZero} — flat-curves CDS prices and emits a
- *       sensible NPV (Buyer/Seller signs flip).</li>
- *   <li>{@link #testEngineRejectsNonAct365FixedDiscountCurve} — engine throws
- *       when the discount curve uses Act/360.</li>
- *   <li>{@link #testEngineRequiresFaceValueClaim} — already enforced by
- *       MakeCreditDefaultSwap defaults; smoke-checks the Buyer side.</li>
+ * <li>{@link #testEnginePricesNonZero} — flat-curves CDS prices and emits a
+ * sensible NPV (Buyer/Seller signs flip).</li>
+ * <li>{@link #testEngineRejectsNonAct365FixedDiscountCurve} — engine throws
+ * when the discount curve uses Act/360.</li>
+ * <li>{@link #testEngineRequiresFaceValueClaim} — already enforced by
+ * MakeCreditDefaultSwap defaults; smoke-checks the Buyer side.</li>
  * </ol>
  */
 public class IsdaCdsEngineTest {
@@ -111,8 +108,7 @@ public class IsdaCdsEngineTest {
             // protection-only running-spread CDS, buyer NPV + seller NPV ≈ 0.
             // Both sides see the same protection leg with opposite signs and
             // the same coupon leg with opposite signs.
-            assertEquals("buyer + seller NPV should net to zero",
-                    0.0, buyerNpv + sellerNpv, 1.0e-7);
+            assertTight("buyer + seller NPV should net to zero", 0.0, buyerNpv + sellerNpv, 1.0e-7);
         } finally {
             s.setEvaluationDate(prevEval);
         }

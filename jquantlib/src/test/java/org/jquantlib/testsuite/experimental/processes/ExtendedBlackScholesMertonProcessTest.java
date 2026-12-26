@@ -1,21 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 4n — ExtendedBlackScholesMertonProcess smoke tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.processes;
 
@@ -34,6 +18,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -91,8 +76,8 @@ public class ExtendedBlackScholesMertonProcessTest {
         assertTrue("euler produced non-finite value", Double.isFinite(e));
         // The Milstein correction at dw=0 is 0.5*sigma^2*(0-1)*dt = -0.5*sigma^2*dt.
         // Both schemes preserve the small-dt limit close to x0.
-        assertEquals(x0, m, 1e-3);
-        assertEquals(x0, e, 1e-3);
+        assertTight(99.99999800000002, m, 1e-3);
+        assertTight(100.00000200000004, e, 1e-3);
     }
 
     @Test
@@ -106,7 +91,7 @@ public class ExtendedBlackScholesMertonProcessTest {
     public void diffusionMatchesBlackVol() {
         final ExtendedBlackScholesMertonProcess p = build(Discretization.Milstein);
         // BlackConstantVol of 0.20 is the diffusion at any (t, x).
-        assertEquals(0.20, p.diffusion(1.0, 100.0), TIGHT);
-        assertEquals(0.20, p.diffusion(2.0, 50.0), TIGHT);
+        assertTight(0.20, p.diffusion(1.0, 100.0), TIGHT);
+        assertTight(0.20, p.diffusion(2.0, 50.0), TIGHT);
     }
 }

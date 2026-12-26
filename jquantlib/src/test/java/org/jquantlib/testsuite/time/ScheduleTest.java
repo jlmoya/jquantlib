@@ -59,7 +59,6 @@ public class ScheduleTest {
         this.startDate = new Date(20, Month.August, 2007);
     }
 
-
     @Test
     public void testSchedule() {
         final Calendar calendar = new Target();
@@ -119,15 +118,6 @@ public class ScheduleTest {
      * Characterization test for the post-BDC dedup behavior in
      * Schedule.java's Backward and Forward date-generation loops
      * (mirrors C++ schedule.cpp:229-233 / :326-330).
-     *
-     * <p>Without the dedup, a 1-day tenor on a business calendar generates
-     * one entry per calendar day; consecutive non-business days then
-     * collapse onto the same adjusted date during post-loop BDC
-     * application — leaving silent duplicates that inflate the schedule
-     * by ~50%. The OvernightIndexedCoupon Schedule(start, end, 1*Day,
-     * fixingCal, Following) construction is the first Java consumer of
-     * this code path; the bug surfaced through Phase 5e.5b-CFC-c BlackON
-     * cap/floor tests with a 6.7e-7 cap-rate drift.
      *
      * <p>Pinned scenario: SOFR calendar (Java's Sofr class uses GOVERNMENTBOND substitute), July 1 2035 (Sun) → Oct 1 2035
      * (Tue), 1-day tenor, Following BDC, Backward generation. C++ at
@@ -198,15 +188,13 @@ public class ScheduleTest {
         }
     }
 
-    //
-    // C++ test-suite/schedule.cpp v1.42.1 ports (Phase 1 certification D5-A)
+    // C++ test-suite/schedule.cpp v1.42.1 ports
     //
     // Faithful 1:1 ports of the 28 BOOST_AUTO_TEST_CASE entries from
     // migration-harness/cpp/quantlib/test-suite/schedule.cpp pinned at
     // 099987f0ca2c11c505dc4348cdb9ce01a598e1e5. Helper {@link #checkDates}
     // mirrors C++ {@code check_dates(const Schedule&, const std::vector<Date>&)}
     // at schedule.cpp:44-57.
-    //
 
     private static void checkDates(final Schedule s, final List<Date> expected) {
         if (s.size() != expected.size()) {
@@ -234,8 +222,7 @@ public class ScheduleTest {
                 .schedule();
 
         // The schedule should skip Saturday 21st and Sunday 22nd.
-        // Previously, it would adjust them to Friday 20th, resulting
-        // in three copies of the same date.
+        // Adjusting both dates to Friday would duplicate the 20th.
         final List<Date> expected = Arrays.asList(
                 new Date(17, Month.January, 2012),
                 new Date(18, Month.January, 2012),

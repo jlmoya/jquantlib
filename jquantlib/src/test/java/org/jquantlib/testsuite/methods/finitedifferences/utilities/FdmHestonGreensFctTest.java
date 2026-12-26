@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-SLV-b — FdmHestonGreensFct cross-validation tests.
-
- This source code is release under the BSD License.
- See LICENSE.TXT in the project root for licence terms.
  */
 package org.jquantlib.testsuite.methods.finitedifferences.utilities;
 

@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for AnalyticCapFloorEngine NPV cross-validation (Phase 2f WI-1).
  */
 package org.jquantlib.testsuite.pricingengines.capfloor;
 
@@ -43,8 +42,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2f WI-1 fingerprint test for {@link AnalyticCapFloorEngine}.
- *
  * <p>Cross-validates a 5Y Euribor3M cap struck at 5% under HullWhite
  * (a=0.1, sigma=0.01) against a C++ probe-generated reference.
  *

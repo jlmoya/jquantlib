@@ -35,15 +35,13 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5i.5-MGR — JQuantLib port of {@code AnalyticAmericanMargrabeEngine}
- * cross-validated against C++ QuantLib v1.42.1 reference values.
+ * JQuantLib port of {@code AnalyticAmericanMargrabeEngine}
+ * cross-validated against C++ QuantLib v1.44.1 reference values.
  *
  * <p>References live in
  * {@code migration-harness/references/pricingengines/exchange/analytic_american_margrabe_engine.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-9 abs / 1e-10 rel for NPV) — the inner
- * BjerksundStensland engine produces stable values; the only sources of
- * drift are platform-libm exp/log/pow used in the closed-form expansions.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class AnalyticAmericanMargrabeEngineTest {
 
@@ -99,11 +97,9 @@ public class AnalyticAmericanMargrabeEngineTest {
 
         final double npv = option.NPV();
         final double expectedNpv = ex.getDouble("npv");
-        // TIGHT (1e-10 rel; absolute 1e-9 floor for tiny prices). Bjerksund-
-        // Stensland uses Hermite cubic root + closed-form expansions, well-
-        // conditioned for these grids.
+
         final double err = Math.abs(npv - expectedNpv);
-        final double bound = Math.max(1e-9, 1e-10 * Math.max(1.0, Math.abs(expectedNpv)));
+        final double bound = Math.max(1.0e-14, 1.0e-12 * Math.abs(expectedNpv));
         assertTrue("NPV " + name + ": expected=" + expectedNpv + " actual=" + npv
                 + " err=" + err + " bound=" + bound,
                 err < bound);

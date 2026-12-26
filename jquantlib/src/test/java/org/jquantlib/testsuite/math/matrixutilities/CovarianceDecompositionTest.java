@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Unit tests for CovarianceDecomposition (Phase 3i Commit 1).
- Verifies decomposition of small symmetric covariance matrices to TIGHT
- tolerance (rel 1e-12, abs 1e-14). Reference values are analytic.
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 

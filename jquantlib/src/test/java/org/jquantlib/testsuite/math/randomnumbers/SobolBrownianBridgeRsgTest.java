@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 5e.5b-CFC-d-163.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -14,6 +14,7 @@
  */
 package org.jquantlib.testsuite.math.randomnumbers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
@@ -31,8 +32,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-163 — {@link SobolBrownianBridgeRsg} cross-validation.
- *
  * <p>Mirrors the structural and statistical contract of the C++
  * {@code SobolBrownianBridgeRsg} (v1.42.1
  * {@code ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}}). Reference
@@ -43,9 +42,9 @@ import org.junit.Test;
  *
  * <p>Three configurations are exercised:
  * <ul>
- *   <li>{@code f=2, s=4, Diagonal, seed=0, Jaeckel}</li>
- *   <li>{@code f=2, s=4, Factors,  seed=42, Jaeckel}</li>
- *   <li>{@code f=3, s=8, Steps,    seed=12345, Jaeckel}</li>
+ * <li>{@code f=2, s=4, Diagonal, seed=0, Jaeckel}</li>
+ * <li>{@code f=2, s=4, Factors,  seed=42, Jaeckel}</li>
+ * <li>{@code f=3, s=8, Steps,    seed=12345, Jaeckel}</li>
  * </ul>
  *
  * <p>Tolerance: tight tier (1e-12 rel / 1e-14 abs). Empirically Java matches
@@ -55,7 +54,6 @@ import org.junit.Test;
  */
 public class SobolBrownianBridgeRsgTest {
 
-    /** Tight tier tolerance per CLAUDE.md (1e-12 rel / 1e-14 abs near zero). */
     private static final double TOL = 1.0e-12;
 
     public SobolBrownianBridgeRsgTest() {
@@ -194,6 +192,8 @@ public class SobolBrownianBridgeRsgTest {
         final double variance = sumSq / n - mean * mean;
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.10);
+        assertEquals("C++ sample mean", -0.00012775408455520027, mean, 1e-14);
+        assertEquals("C++ sample variance", 0.99820570468118719, variance, 1e-12);
     }
 
     /** The default arguments: diagonal ordering, seed 0 and the direction integers JoeKuoD7. */
@@ -232,7 +232,7 @@ public class SobolBrownianBridgeRsgTest {
             final double[] got = s.value();
             assertEquals("sequence " + k + " length", expectedDim, got.length);
             for (int i = 0; i < expectedDim; ++i) {
-                assertEquals("seq[" + k + "][" + i + "]", expected[k][i], got[i], TOL);
+                assertTight("seq[" + k + "][" + i + "]", expected[k][i], got[i], TOL);
             }
         }
     }

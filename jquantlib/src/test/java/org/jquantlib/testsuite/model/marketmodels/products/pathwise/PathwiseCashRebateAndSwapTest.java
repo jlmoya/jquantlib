@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C tests.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -19,6 +19,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.products.pathwise;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct;
@@ -32,7 +33,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for the simpler pathwise products (Phase 3k Track C C.1, C.3, C.4).
+ * Tests for the simpler pathwise products.
  *
  * <p>Verifies the {@code amount[]} vector entries (payoff at index 0,
  * derivatives at indices ≥ 1) against analytic expressions derived directly
@@ -90,8 +91,8 @@ public class PathwiseCashRebateAndSwapTest {
             Assert.assertEquals((step + 1) * 10.0, flows[1][0].amount[0], TOL);
             // derivatives all zero
             for (int k = 1; k <= 4; ++k) {
-                Assert.assertEquals(0.0, flows[0][0].amount[k], TOL);
-                Assert.assertEquals(0.0, flows[1][0].amount[k], TOL);
+                assertTight(0.0, flows[0][0].amount[k], TOL);
+                assertTight(0.0, flows[1][0].amount[k], TOL);
             }
         }
     }
@@ -122,11 +123,11 @@ public class PathwiseCashRebateAndSwapTest {
             Assert.assertEquals(step + 1, flows[0][0].timeIndex);
             // amount[0] = (libor - strike) * accrual = (forwards[step] - 0.04) * 0.5
             final double expected = (forwards[step] - 0.04) * 0.5;
-            Assert.assertEquals(expected, flows[0][0].amount[0], TOL);
+            assertTight(expected, flows[0][0].amount[0], TOL);
             // derivative w.r.t. forward[step] = accrual = 0.5; rest zero
             for (int k = 1; k <= 4; ++k) {
                 final double expDeriv = (k == step + 1) ? 0.5 : 0.0;
-                Assert.assertEquals(expDeriv, flows[0][0].amount[k], TOL);
+                assertTight(expDeriv, flows[0][0].amount[k], TOL);
             }
         }
     }
@@ -151,10 +152,10 @@ public class PathwiseCashRebateAndSwapTest {
         product.reset();
         product.nextTimeStep(cs, nFlows, flows);
         // amount[0] = -(0.05 - 0.04)*0.5 = -0.005
-        Assert.assertEquals(-0.005, flows[0][0].amount[0], TOL);
+        assertTight(-0.005, flows[0][0].amount[0], TOL);
         // derivative w.r.t. forward[0] = -0.5
-        Assert.assertEquals(-0.5, flows[0][0].amount[1], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[2], TOL);
+        assertTight(-0.5, flows[0][0].amount[1], TOL);
+        assertTight(0.0, flows[0][0].amount[2], TOL);
     }
 
     @Test
@@ -185,10 +186,10 @@ public class PathwiseCashRebateAndSwapTest {
         product.nextTimeStep(cs, nFlows, flows);
         Assert.assertEquals(1, nFlows[0]);
         Assert.assertEquals(0, flows[0][0].timeIndex);
-        Assert.assertEquals(0.0005, flows[0][0].amount[0], TOL);
+        assertTight(0.0005, flows[0][0].amount[0], TOL);
         Assert.assertEquals(1.5, flows[0][0].amount[1], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[2], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[3], TOL);
+        assertTight(0.0, flows[0][0].amount[2], TOL);
+        assertTight(0.0, flows[0][0].amount[3], TOL);
     }
 
     @Test
@@ -219,9 +220,9 @@ public class PathwiseCashRebateAndSwapTest {
 
         product.reset();
         product.nextTimeStep(cs, nFlows, flows);
-        Assert.assertEquals(-0.04, flows[0][0].amount[0], TOL);
-        Assert.assertEquals(-0.5, flows[0][0].amount[1], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[2], TOL);
+        assertTight(-0.04, flows[0][0].amount[0], TOL);
+        assertTight(-0.5, flows[0][0].amount[1], TOL);
+        assertTight(0.0, flows[0][0].amount[2], TOL);
     }
 
     @Test

@@ -194,7 +194,7 @@ public class EngineNamedResultsTest {
             } else if (cpp.get(key) instanceof JSONArray values) {
                 check.values(what, values, relative, () -> (double[]) result);
             } else {
-                check.value(what, cpp.get(key), relative, () -> ((Number) result).doubleValue());
+                check.value(what, cpp.get(key), () -> ((Number) result).doubleValue());
             }
         }
     }

@@ -39,28 +39,15 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase Body-Fill-5 port of {@code test-suite/partialtimebarrieroption.cpp}
- * v1.42.1 (328 LOC, 3 cases).
+ * Tests from {@code test-suite/partialtimebarrieroption.cpp}
+ * v1.44.1 (328 LOC, 3 cases).
  *
  * <p>Exercises the partial-time barrier option (Heynen-Kat 1994):
  * call analytic engine values, put analytic engine values, and put-call
  * symmetry across barrier types.
  *
- * <p><strong>Body-fills (Phase Body-Fill-5):</strong>
- * <ul>
- *   <li>{@link #testAnalyticEngine()} — 20 reference cases (call, DownOut,
- *       EndB1) across spot / strike / cover-event-date grids.
- *   <li>{@link #testAnalyticEnginePutOption()} — 20 reference cases
- *       (put, UpOut, EndB1).
- *   <li>{@link #testPutCallSymmetry()} — Phase 5e.5b-CFC-d Round-3
- *       un-ignore: the C++ test uses only {@code PartialBarrier::EndB1}
- *       (which Java has as {@link PartialBarrier#EndB1}). 10 cases
- *       cross-validating Bjerksund-Stensland-style put-call symmetry across
- *       DownOut/UpOut pairings.
- * </ul>
- *
- * <p>Source: {@code test-suite/partialtimebarrieroption.cpp} v1.42.1
- * @ {@code 099987f0ca}.
+ * <p>Source: {@code test-suite/partialtimebarrieroption.cpp} v1.44.1
+ *.
  */
 public class PartialTimeBarrierOptionTest {
 
@@ -275,17 +262,12 @@ public class PartialTimeBarrierOptionTest {
 
     /**
      * Port of C++ {@code partialtimebarrieroption.cpp::testPutCallSymmetry}
-     * (lines 230-324, v1.42.1).
+     * (lines 230-324, v1.44.1).
      *
      * <p>Cross-validates the partial-time barrier put-call symmetry
      * relation P = (Kp/S) * C, where Kp is the put strike, S the spot,
      * and C the symmetric-pair call NPV. Uses {@link PartialBarrier#EndB1}
      * (the only enum value the C++ test exercises).
-     *
-     * <p>Phase 5e.5b-CFC-d Round-3 un-ignore: the original
-     * {@code REASON_SYMMETRY} reason text was inaccurate — Java's
-     * {@link PartialBarrier} has all three values (Start, EndB1, EndB2),
-     * and the C++ test only exercises {@code EndB1}.
      */
     @Test
     public void testPutCallSymmetry() {

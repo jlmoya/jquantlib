@@ -256,9 +256,8 @@ public class MultipleResetsCouponSmokeTest {
      * carries an absolute scale of ~1e-11 for tight relative).
      */
     private static void check(final String label, final double java, final double cpp) {
-        // |a-b| < 1e-9 + 1e-9*|cpp| handles both rate-scale (~0.03) and
-        // amount-scale (~1.5e4) values uniformly.
-        if (!Tolerance.within(java, cpp, 1.0e-9, "TIGHT for cashflow rates and amounts")) {
+
+        if (!Tolerance.tight(java, cpp)) {
             fail(label + ": java=" + java + " cpp=" + cpp
                  + " diff=" + (java - cpp));
         }

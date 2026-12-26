@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k L0.1-L0.4.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -26,7 +26,7 @@ import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct;
 import org.junit.Test;
 
 /**
- * Phase 3k L0 — smoke tests for Monte Carlo prereqs:
+ * smoke tests for Monte Carlo prereqs:
  * L0.1 ExerciseStrategy, L0.2 NodeData, L0.3 ParametricExercise +
  * GenericEarlyExercise, L0.4 MarketModelPathwiseMultiProduct.
  *

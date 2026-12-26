@@ -41,14 +41,7 @@ import org.jquantlib.util.Observer;
 import org.json.JSONObject;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.44.1 test-suite/settings.cpp.
- *
- * <p>Phase 5 META design D1: the Java {@link Settings} class is a
- * ThreadLocal-backed singleton (not the C++ {@code Settings::instance()}
- * model). Functional notification semantics are still exercised via the
- * {@code DateProxy} observable returned by {@link Settings#evaluationDate()}.
- */
+/** Java port of QuantLib v1.44.1 test-suite/settings.cpp. */
 public class SettingsTest {
 
     public SettingsTest() {

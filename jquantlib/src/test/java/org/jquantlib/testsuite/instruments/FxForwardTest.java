@@ -33,9 +33,6 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-69 port of {@code test-suite/fxforward.cpp} v1.42.1
- * (455 LOC, 13 cases).
- *
  * <p>Exercises {@link org.jquantlib.instruments.FxForward} and
  * {@link org.jquantlib.pricingengines.forward.DiscountingFxForwardEngine}:
  * construction (notional / contracted-rate variants), expiry handling,
@@ -87,7 +84,6 @@ public class FxForwardTest {
         return new FlatForward(today, new Handle<Quote>(new SimpleQuote(rate)), dc);
     }
 
-
     // ── 1. testFxForwardConstruction ────────────────────────────────────
     @Test
     public void testFxForwardConstruction() {
@@ -108,7 +104,6 @@ public class FxForwardTest {
         assertEquals(false, fwd1.isExpired());
     }
 
-
     // ── 2. testFxForwardConstructionWithRate ────────────────────────────
     @Test
     public void testFxForwardConstructionWithRate() {
@@ -126,7 +121,6 @@ public class FxForwardTest {
         assertTrue(fwd.sourceCurrency().equals(vars.usd));
         assertTrue(fwd.targetCurrency().equals(vars.sgd));
     }
-
 
     // ── 3. testContractedForwardRate ────────────────────────────────────
     @Test
@@ -163,7 +157,6 @@ public class FxForwardTest {
                 Math.abs(contractedRate - fairRate) > 1.0e-12);
     }
 
-
     // ── 4. testFxForwardExpiry ──────────────────────────────────────────
     @Test
     public void testFxForwardExpiry() {
@@ -175,7 +168,6 @@ public class FxForwardTest {
 
         assertEquals(true, expiredFwd.isExpired());
     }
-
 
     // ── 5. testDiscountingFxForwardEngine ───────────────────────────────
     @Test
@@ -198,7 +190,6 @@ public class FxForwardTest {
         final double fairRate = fwd.fairForwardRate();
         assertTrue("fair forward rate must be positive", fairRate > 0.0);
     }
-
 
     // ── 6. testFairForwardRate ──────────────────────────────────────────
     @Test
@@ -239,7 +230,6 @@ public class FxForwardTest {
         assertEquals(0.0, atmFwd.NPV(), 1.0e-4);
     }
 
-
     // ── 7. testAtTheMoney ───────────────────────────────────────────────
     @Test
     public void testAtTheMoney() {
@@ -273,7 +263,6 @@ public class FxForwardTest {
         assertEquals("ATM forward NPV should be ~0", 0.0, npv, 1.0e-4);
     }
 
-
     // ── 8. testPositionDirection ────────────────────────────────────────
     @Test
     public void testPositionDirection() {
@@ -300,7 +289,6 @@ public class FxForwardTest {
 
         assertEquals(npvLong, -npvShort, 1.0e-6 * Math.abs(npvShort));
     }
-
 
     // ── 9. testIRCurveSensitivity ───────────────────────────────────────
     @Test
@@ -334,7 +322,6 @@ public class FxForwardTest {
         assertTrue("NPV must fall when SGD rate rises", npvSgdUp < npvBase);
     }
 
-
     // ── 10. testSpotFxSensitivity ───────────────────────────────────────
     @Test
     public void testSpotFxSensitivity() {
@@ -362,7 +349,6 @@ public class FxForwardTest {
         assertTrue("higher spot → NPV ↓ (SGD worth less in USD)", npvSpotUp < npvBase);
         assertTrue("lower spot → NPV ↑ (SGD worth more in USD)", npvSpotDown > npvBase);
     }
-
 
     // ── 11. testAdditionalResults ───────────────────────────────────────
     @Test
@@ -394,7 +380,6 @@ public class FxForwardTest {
         assertTrue("0 < dfTarget < 1", dfTarget > 0.0 && dfTarget < 1.0);
     }
 
-
     // ── 12. testSettlementDays ──────────────────────────────────────────
     @Test
     public void testSettlementDays() {
@@ -423,7 +408,6 @@ public class FxForwardTest {
         assertEquals(2, spotFwd.settlementDays());
         assertEquals(vars.today.add(2), spotFwd.settlementDate());
     }
-
 
     // ── 13. testSettlementDaysWithCalendar ──────────────────────────────
     @Test

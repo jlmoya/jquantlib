@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.methods.montecarlo;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -33,11 +34,8 @@ import org.jquantlib.methods.montecarlo.Sample;
 import org.junit.Test;
 
 /**
- * Java port of the structural integration tests for
- * {@code QuantLib::MonteCarloModel} (Phase 5h.5-MC-INFRA WI-5).
- *
  * <p>These tests use a synthetic non-{@code Path} payload (a boxed
- * {@code Double}) so they are independent of the path-generator port —
+ * {@code Double}) so they are independent of the path-generator port
  * they exercise the addSamples / accumulator / antithetic / control-variate
  * branches directly.
  */
@@ -97,7 +95,7 @@ public class MonteCarloModelTest {
                 new Statistics(), true);
         mc.addSamples(7);
         assertEquals(7, mc.sampleAccumulator().samples());
-        assertEquals(0.0, mc.sampleAccumulator().mean(), 1e-12);
+        assertTight(0.0, mc.sampleAccumulator().mean(), 1e-12);
     }
 
     @Test

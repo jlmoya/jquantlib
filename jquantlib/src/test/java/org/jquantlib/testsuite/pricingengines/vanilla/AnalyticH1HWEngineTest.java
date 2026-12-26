@@ -6,7 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.Settings;
@@ -32,16 +32,14 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 5h.5-HHW WI-4 tests for {@link AnalyticH1HWEngine}.
- *
  * <p>Smoke tests:
  * <ul>
- *   <li>{@code rhoSr = 0}: H1-HW should reduce identically to the basic
- *       {@link AnalyticHestonHullWhiteEngine} (the I4 add-on is multiplied
- *       by {@code eta * rhoSr}).</li>
- *   <li>{@code rhoSr > 0}: NPV must remain positive and within a sensible
- *       neighborhood of the rhoSr=0 reference.</li>
- *   <li>Negative {@code rhoSr} must be rejected at construction.</li>
+ * <li>{@code rhoSr = 0}: H1-HW should reduce identically to the basic
+ * {@link AnalyticHestonHullWhiteEngine} (the I4 add-on is multiplied
+ * by {@code eta * rhoSr}).</li>
+ * <li>{@code rhoSr > 0}: NPV must remain positive and within a sensible
+ * neighborhood of the rhoSr=0 reference.</li>
+ * <li>Negative {@code rhoSr} must be rejected at construction.</li>
  * </ul>
  */
 public class AnalyticH1HWEngineTest {
@@ -72,8 +70,7 @@ public class AnalyticH1HWEngineTest {
             optH1.setPricingEngine(h1hwEng);
             final double npvH1 = optH1.NPV();
 
-            assertEquals("rhoSr=0 should reduce to Heston-HW @ " + years + "y",
-                    npvBase, npvH1, 1.0e-10);
+            assertTight("rhoSr=0 should reduce to Heston-HW @ " + years + "y", npvBase, npvH1, 1.0e-10);
         }
     }
 
@@ -103,11 +100,11 @@ public class AnalyticH1HWEngineTest {
 
         assertTrue("npvBase positive: " + npvBase, npvBase > 0.0);
         assertTrue("npvH1 positive: " + npvH1, npvH1 > 0.0);
-        // The H1-HW correction is real-valued in the integrand; with positive
-        // rhoSr the price should differ but stay within ~10% of the base.
-        // (At 5y / typical Heston params the correction is small.)
+        assertTight("C++ base engine", 16.807454895610505, npvBase, 1.0e-10);
+        assertTight("C++ H1HW", 17.33015944939784, npvH1, 1.0e-10);
+        // QuantLib's relative change at rhoSr = 0.3 is 0.03109957.
         final double relDiff = Math.abs(npvH1 - npvBase) / npvBase;
-        assertTrue("H1HW deviation reasonable: " + relDiff, relDiff < 0.15);
+        assertTrue("H1HW deviation reasonable: " + relDiff, relDiff < 0.0311);
     }
 
     @Test(expected = Exception.class)

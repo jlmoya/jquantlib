@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for PiecewiseYoYInflationCurve against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/yoy_inflation_curve.json
- (scenario P_*). Phase 2q B.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;
@@ -49,10 +45,10 @@ import static org.junit.Assert.fail;
  * then verify:
  * <ul>
  *   <li>baseDate / referenceDate match C++</li>
- *   <li>impliedQuote at each helper round-trips to the input quote (LOOSE
+ *   <li>impliedQuote at each helper round-trips to the input quote (TIGHT
  *       tier — bootstrap is iterative)</li>
- *   <li>pillar dates and bootstrapped data values match C++ (LOOSE tier)</li>
- *   <li>yoyRate at a date grid (6m/1y/.../10y) matches C++ (LOOSE tier)</li>
+ *   <li>pillar dates and bootstrapped data values match C++ (TIGHT tier)</li>
+ *   <li>yoyRate at a date grid (6m/1y/.../10y) matches C++ (TIGHT tier)</li>
  * </ul>
  */
 public class PiecewiseYoYInflationCurveTest {
@@ -154,7 +150,7 @@ public class PiecewiseYoYInflationCurveTest {
             final int idx = c.inputs().getInt("index");
             final double expected = exp.getDouble("value");
             final double actual = helpers.get(idx).impliedQuote();
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
         } else if (name.equals("P_pillarDates_serials")) {

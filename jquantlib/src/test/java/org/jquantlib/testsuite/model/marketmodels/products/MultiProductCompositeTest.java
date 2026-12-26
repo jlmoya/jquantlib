@@ -1,5 +1,5 @@
 /*
-Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k A.4-A.6.
+Copyright (C) 2026 Jose Moya.
 
 This source code is release under the BSD License.
 
@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.products;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -97,7 +98,7 @@ public class MultiProductCompositeTest {
         for (int i = 0; i < 4; ++i) {
             assertEquals(1, nCF[i]);
             final double expected = (forwardRates[i] - strikes[i]) * accruals[i];
-            assertEquals(expected, cf[i][0].amount, TOL);
+            assertTight(expected, cf[i][0].amount, TOL);
         }
         // last 4 products are optionlets: only positive payoffs emit
         // i=4 (rate=0.04, strike=0.045) → 0; i=5 (0.045) → 0;
@@ -105,9 +106,9 @@ public class MultiProductCompositeTest {
         assertEquals(0, nCF[4]);
         assertEquals(0, nCF[5]);
         assertEquals(1, nCF[6]);
-        assertEquals(0.0025, cf[6][0].amount, TOL);
+        assertTight(0.0025, cf[6][0].amount, TOL);
         assertEquals(1, nCF[7]);
-        assertEquals(0.005, cf[7][0].amount, TOL);
+        assertTight(0.005, cf[7][0].amount, TOL);
     }
 
     @Test
@@ -139,7 +140,7 @@ public class MultiProductCompositeTest {
         assertEquals(4, nCF[0]);
         for (int i = 0; i < 4; ++i) {
             final double expected = (forwardRates[i] - strikes[i]) * accruals[i];
-            assertEquals(expected, cf[0][i].amount, TOL);
+            assertTight(expected, cf[0][i].amount, TOL);
         }
     }
 

@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.5-B.6.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -21,6 +21,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.callability;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -32,9 +33,7 @@ import org.jquantlib.model.marketmodels.callability.NothingExerciseValue;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.5-B.6 — exercise value implementations.
- */
+/** B.6 — exercise value implementations. */
 public class NothingAndBermudanTest {
 
     private static final double TOL = 1.0e-12;
@@ -57,7 +56,7 @@ public class NothingAndBermudanTest {
         for (int i = 0; i < 4; i++) {
             ev.nextStep(cs);
             final MarketModelMultiProduct.CashFlow cf = ev.value(cs);
-            assertEquals(0.0, cf.amount, TOL);
+            assertTight(0.0, cf.amount, TOL);
             assertEquals(i, cf.timeIndex);
         }
     }
@@ -79,7 +78,7 @@ public class NothingAndBermudanTest {
         ev.nextStep(cs);
         final NothingExerciseValue copy = ev.clone();
         assertEquals(ev.numberOfExercises(), copy.numberOfExercises());
-        assertEquals(ev.value(cs).amount, copy.value(cs).amount, TOL);
+        assertTight(ev.value(cs).amount, copy.value(cs).amount, TOL);
     }
 
     @Test
@@ -103,7 +102,7 @@ public class NothingAndBermudanTest {
         ev.reset();
         ev.nextStep(cs);
         // at strike, payoff is exactly 0, so value = annuity * 0 = 0
-        assertEquals(0.0, ev.value(cs).amount, TOL);
+        assertTight(0.0, ev.value(cs).amount, TOL);
     }
 
     @Test
@@ -131,7 +130,7 @@ public class NothingAndBermudanTest {
 
         // Verify exact: cf.amount == annuity(0,0) * 0.01
         final double expected = cs.coterminalSwapAnnuity(0, 0) * 0.01;
-        assertEquals(expected, cf.amount, TOL);
+        assertTight(expected, cf.amount, TOL);
     }
 
     @Test

@@ -34,6 +34,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -80,8 +81,8 @@ public class RangeAccrualFloatersCouponTest {
         final Date endDate = new Date(15, Month.July, 2026);
         final RangeAccrualFloatersCoupon c = makeCoupon(startDate, endDate, 0.03, 0.07);
 
-        assertEquals(0.03, c.lowerTrigger(), TOL);
-        assertEquals(0.07, c.upperTrigger(), TOL);
+        assertTight(0.03, c.lowerTrigger(), TOL);
+        assertTight(0.07, c.upperTrigger(), TOL);
 
         // Schedule: April 15 -> May 15 -> June 15 -> July 15 (4 dates),
         // observationDates strips first + last -> 2 entries (May 15 + June 15).

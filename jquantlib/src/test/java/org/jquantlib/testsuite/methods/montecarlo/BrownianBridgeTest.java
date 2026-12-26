@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.methods.montecarlo;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -169,10 +170,7 @@ public class BrownianBridgeTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-275b body-fill of C++
-     * {@code test-suite/brownianbridge.cpp::testPathGeneration} (lines
-     * 166-244).
-     *
+     * Reference: brownianbridge.cpp.
      * <p>Cross-validates that {@link PathGenerator} with
      * {@code brownianBridge=true} produces the same first/second moments
      * (mean, covariance) as {@code brownianBridge=false} when both are
@@ -180,12 +178,6 @@ public class BrownianBridgeTest {
      * generator. The check confirms that the BrownianBridge transform is
      * variance-preserving — re-ordering the Sobol dimensions does not
      * change the distribution of the path values.
-     *
-     * <p>All required infrastructure is in Java: {@link PathGenerator}
-     * (Phase 5h.5-MC-INFRA WI-3), {@link SequenceStatistics},
-     * {@link BlackScholesMertonProcess}, {@link FlatForward},
-     * {@link BlackConstantVol}, {@link InverseCumulativeRsg},
-     * {@link SobolRsg}, {@link InverseCumulativeNormal}.
      *
      * <p>Tolerances mirror C++ ({@code meanTolerance=3.0e-5},
      * {@code covTolerance=3.0e-3}). Sample count matches C++ (131071).
@@ -322,7 +314,7 @@ public class BrownianBridgeTest {
 
     //
     // -------------------------------------------------------------------
-    // Phase MC-extras additions: probe-driven bit-exact cross-validation
+    // Bit-exact checks against the probe
     // of BrownianBridge::transform against C++ v1.42.1 references.
     // -------------------------------------------------------------------
     //
@@ -346,7 +338,7 @@ public class BrownianBridgeTest {
                                           final double[] actual) {
         assertEquals(label + ".length", expected.length, actual.length);
         for (int i = 0; i < expected.length; ++i) {
-            assertEquals(label + "[" + i + "]", expected[i], actual[i], TIGHT);
+            assertTight(label + "[" + i + "]", expected[i], actual[i], TIGHT);
         }
     }
 
@@ -434,7 +426,7 @@ public class BrownianBridgeTest {
 
     @Test
     public void testInspectorsExposed() {
-        // Phase MC-extras WI-5 alignment with C++ inspectors.
+
         final BrownianBridge bb = new BrownianBridge(4);
         assertTrue("bridgeIndex non-null", bb.bridgeIndex() != null);
         assertTrue("leftIndex non-null", bb.leftIndex() != null);

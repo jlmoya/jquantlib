@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -27,7 +28,7 @@ import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link FlatVol} — Phase 3j A.1.
+ * Smoke tests for {@link FlatVol}.
  *
  * <p>For a flat-vol model with rate times {@code [t_0=0,...,t_n]}, evolution
  * times equal to {@code [t_0,...,t_{n-1}]} (default) and constant per-rate
@@ -99,8 +100,7 @@ public class FlatVolTest {
             for (int i = k; i < 3; ++i) {
                 for (int j = i; j < 3; ++j) {
                     final double expected = dt * vol * vol * corr0.get(i, j);
-                    assertEquals("step " + k + " cov[" + i + "][" + j + "]",
-                            expected, cov.get(i, j), 1e-12);
+                    assertTight("step " + k + " cov[" + i + "][" + j + "]", expected, cov.get(i, j), 1e-12);
                 }
             }
         }

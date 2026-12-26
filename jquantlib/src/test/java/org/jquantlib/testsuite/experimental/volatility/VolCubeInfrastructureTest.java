@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -61,15 +62,10 @@ import org.junit.Test;
  *       and overrides the {@code calibrateCell} / {@code buildSmileSection}
  *       hooks of the base class.</li>
  * </ul>
- *
- * <p>Tolerances: TIGHT (1e-12) at exact grid points where the formula has
- * no calibration noise; LOOSE (1e-3) where the calibration converges
- * iteratively and small ULP differences are expected vs C++ msvc-double.
  */
 public class VolCubeInfrastructureTest {
 
     private static final double TIGHT = 1e-12;
-    private static final double LOOSE = 1.0e-3;
 
     // -------------------------------------------------------------------
     // ExtendedBlackVarianceSurface
@@ -102,7 +98,7 @@ public class VolCubeInfrastructureTest {
             for ( int i = 0; i < strikes.length; ++i ) {
                 final double expected = t * sigma[i][j] * sigma[i][j];
                 final double actual = s.blackVariance(dates[j], strikes[i]);
-                assertEquals("variance at (i=" + i + ", j=" + j + ")", expected, actual, TIGHT);
+                assertTight("variance at (i=" + i + ", j=" + j + ")", expected, actual, TIGHT);
             }
         }
 
@@ -136,12 +132,12 @@ public class VolCubeInfrastructureTest {
         // K=50 < minStrike → clamped to minStrike (90).
         final double v50 = s.blackVariance(dates[0], 50.0, true);
         final double v90 = s.blackVariance(dates[0], 90.0, true);
-        assertEquals("constant lower extrap clamps to minStrike", v90, v50, TIGHT);
+        assertTight("constant lower extrap clamps to minStrike", v90, v50, TIGHT);
 
         // K=200 > maxStrike → clamped to maxStrike (110).
         final double v200 = s.blackVariance(dates[0], 200.0, true);
         final double v110 = s.blackVariance(dates[0], 110.0, true);
-        assertEquals("constant upper extrap clamps to maxStrike", v110, v200, TIGHT);
+        assertTight("constant upper extrap clamps to maxStrike", v110, v200, TIGHT);
     }
 
     // -------------------------------------------------------------------
@@ -183,13 +179,11 @@ public class VolCubeInfrastructureTest {
             final Date d = curve.optionDates().get(i);
             final double actual = curve.atmVol(d, true);
             final double expected = vols.get(i).currentLink().value();
-            assertEquals("vol at tenor " + tenors.get(i), expected, actual, TIGHT);
+            assertTight("vol at tenor " + tenors.get(i), expected, actual, TIGHT);
         }
 
         // a + d >= 0 invariant on the calibrated parameters
         assertTrue("a + d >= 0 (Abcd admissibility)", curve.a() + curve.d() >= -TIGHT);
-        // calibration should converge somewhat (rms is finite and below the
-        // worst-case grid variance — loose bound, just sanity).
         assertTrue("rmsError finite", Double.isFinite(curve.rmsError()));
         assertTrue("maxError finite", Double.isFinite(curve.maxError()));
         // maxDate matches the last tenor.

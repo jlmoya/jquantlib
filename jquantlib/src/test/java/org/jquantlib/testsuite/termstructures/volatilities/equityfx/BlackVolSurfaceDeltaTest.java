@@ -57,20 +57,12 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/blackvolsurfacedelta.cpp.
- *
- * <p>Body-filled in Phase 5e.5b-CFC-d-68 after porting
- * {@link BlackVolatilitySurfaceDelta} and
- * {@link BlackVolTimeExtrapolation}. Tolerances match the C++ source:
- * {@code 1e-12} for the constant-vol test and {@code 1e-8} for the
- * non-constant, time-extrapolation and smile-interpolation tests.
+ * Java port of QuantLib v1.44.1 test-suite/blackvolsurfacedelta.cpp.
  *
  * <p>Boost's {@code BOOST_CHECK_CLOSE(a,b,p)} compares
  * {@code |a-b|/max(|a|,|b|) <= p/100}; we therefore compare with relative
  * tolerances {@code 1e-14} (for the {@code 1e-12} percent cases) and
- * {@code 1e-10} (for the {@code 1e-8} percent cases) — modulo loose-tier
- * rules in CLAUDE.md these are within the project's TIGHT band, the same
- * tolerances the C++ test enforces.
+ * {@code 1e-10} (for the {@code 1e-8} percent cases).
  */
 public class BlackVolSurfaceDeltaTest {
 

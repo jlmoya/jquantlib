@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ import org.jquantlib.termstructures.volatility.AbcdFunction;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link AbcdVol} — Phase 3j A.2.
+ * Smoke tests for {@link AbcdVol}.
  *
  * <p>The per-step covariance is
  * {@code Cov_k[i][j] = k_i*k_j * AbcdFunction.covariance(t_{k-1},t_k,T_i,T_j) * corr[i][j]}.
@@ -84,8 +85,7 @@ public class AbcdVolTest {
                 for (int j = i; j < 3; ++j) {
                     final double expected = abcd.covariance(t1, t2, rateTimes[i], rateTimes[j])
                             * corr0.get(i, j);
-                    assertEquals("step " + k + " cov[" + i + "][" + j + "]",
-                            expected, cov.get(i, j), 1e-12);
+                    assertTight("step " + k + " cov[" + i + "][" + j + "]", expected, cov.get(i, j), 1e-12);
                 }
             }
         }
@@ -130,8 +130,7 @@ public class AbcdVolTest {
                     final double expected = (cutOff > t1)
                             ? (cutOff - t1) * v * v * corr0.get(i, j)
                             : 0.0;
-                    assertEquals("step " + k + " cov[" + i + "][" + j + "]",
-                            expected, cov.get(i, j), 1e-10);
+                    assertTight("step " + k + " cov[" + i + "][" + j + "]", expected, cov.get(i, j), 1e-10);
                 }
             }
         }

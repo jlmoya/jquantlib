@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.13.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -42,7 +42,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
 /**
- * Phase 3k B.13 — CollectNodeData.
+ * CollectNodeData.
  *
  * <p>Functional / structural test using a deterministic stub evolver that
  * advances through evolution steps holding a constant curve state. The test

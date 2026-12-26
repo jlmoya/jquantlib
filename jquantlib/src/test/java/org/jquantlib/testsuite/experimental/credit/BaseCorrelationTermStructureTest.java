@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -35,17 +36,16 @@ import org.junit.Test;
  * Cross-validation tests for {@link BaseCorrelationTermStructure} +
  * {@link BilinearBaseCorrelationTermStructure} +
  * {@link BicubicBaseCorrelationTermStructure} against
- * QuantLib v1.42.1 via
+ * QuantLib v1.44.1 via
  * migration-harness/references/experimental/credit-base-corr/base_correlation_term_structure.json
- * (Phase 4m.7c-c).
  *
  * <p>Tier rationale:
  * <ul>
- *   <li>Grid-point evaluation: TIGHT (1e-12 abs) — interpolator returns
- *       the input matrix value at knot intersections.</li>
- *   <li>Interior interpolation: TIGHT (1e-12 abs) — bilinear/bicubic eval
- *       on snapshotted matrix; output shouldn't drift from C++.</li>
- *   <li>correlationSize / settlement-day metadata: EXACT.</li>
+ * <li>Grid-point evaluation: TIGHT (1e-12 abs) — interpolator returns
+ * the input matrix value at knot intersections.</li>
+ * <li>Interior interpolation: TIGHT (1e-12 abs) — bilinear/bicubic eval
+ * on snapshotted matrix; output shouldn't drift from C++.</li>
+ * <li>correlationSize / settlement-day metadata: EXACT.</li>
  * </ul>
  */
 public class BaseCorrelationTermStructureTest {
@@ -116,7 +116,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_4.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_4.get(i), true);
                 final double expected = ref.getCase("bilinear_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bilinear grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bilinear grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -133,7 +133,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_4.get(0) + LOSSES_4.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bilinear_interior_half").expectedDouble();
-        assertEquals("bilinear interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bilinear interior half", expected, got, TIGHT_INTERIOR);
     }
 
     @Test
@@ -165,7 +165,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_4.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_4.get(i), true);
                 final double expected = ref.getCase("bicubic_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bicubic grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bicubic grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -182,7 +182,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_4.get(0) + LOSSES_4.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bicubic_interior_half").expectedDouble();
-        assertEquals("bicubic interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bicubic interior half", expected, got, TIGHT_INTERIOR);
     }
 
     // -------------------------------------------------------------------
@@ -201,7 +201,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_2.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_2.get(i), true);
                 final double expected = ref.getCase("bilinear2x2_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bilinear2x2 grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bilinear2x2 grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -218,7 +218,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_2.get(0) + LOSSES_2.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bilinear2x2_interior_half").expectedDouble();
-        assertEquals("bilinear2x2 interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bilinear2x2 interior half", expected, got, TIGHT_INTERIOR);
     }
 
     // -------------------------------------------------------------------
@@ -243,18 +243,18 @@ public class BaseCorrelationTermStructureTest {
         final BaseCorrelationTermStructure ts = new BilinearBaseCorrelationTermStructure(
                 SETTLEMENT_DAYS, CAL, BDC, TENORS_2, LOSSES_2, hs, DC);
 
-        // Hold strong references to the quote (Phase 2x A.4 weak-ref discipline).
+        // Hold strong references to the quote.
         // Otherwise the WeakReferenceObservable could drop the linkage.
         @SuppressWarnings("unused")
         final SimpleQuote keepAlive = q00;
 
         final Date d12 = CAL.advance(AS_OF, TENORS_2.get(0), BDC);
         // Initial value matches input.
-        assertEquals(0.40, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
+        assertTight(0.40, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
 
         // Bump the quote and re-evaluate; updateMatrix re-snapshots the live values.
         q00.setValue(0.55);
         ts.updateMatrix();
-        assertEquals(0.55, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
+        assertTight(0.55, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
     }
 }

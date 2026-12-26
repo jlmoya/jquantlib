@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 2 L4-A.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -13,12 +13,12 @@ import org.jquantlib.model.equity.HestonModel;
 import org.junit.Test;
 
 /**
- * Phase 2 L4-A — tests for {@link HestonModel.FellerConstraint}.
+ * tests for {@link HestonModel.FellerConstraint}.
  *
  * <p>Validates the Feller condition {@code 2*kappa*theta > sigma^2} (with {@code sigma >= 0}),
- * mirroring C++ v1.42.1 {@code HestonModel::FellerConstraint::Impl::test}:
+ * mirroring C++ v1.44.1 {@code HestonModel::FellerConstraint::Impl::test}:
  * <pre>
- *   return (sigma >= 0.0 && sigma*sigma &lt; 2.0*kappa*theta);
+ * return (sigma >= 0.0 && sigma*sigma &lt; 2.0*kappa*theta);
  * </pre>
  *
  * <p>The constraint parameter layout is the same as the CalibratedModel arguments_ array used

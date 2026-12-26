@@ -8,6 +8,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatility.capfloor;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
@@ -40,12 +41,6 @@ import org.junit.Test;
  *  <li>curve_A: 6-tenor curve, cubic spline w/ natural BC</li>
  *  <li>surf_B:  4x4 surface, bilinear over (option-time, strike)</li>
  * </ul>
- *
- * <p>Tolerance tiers:
- * <ul>
- *  <li>TIGHT (1e-12 rel) for at-node lookups (must reproduce input exactly)</li>
- *  <li>LOOSE (1e-8 rel) for interior interpolation</li>
- * </ul>
  */
 public class CapFloorTermVolTest {
 
@@ -73,7 +68,7 @@ public class CapFloorTermVolTest {
         if (Math.abs(expected) < ABS_NEAR_ZERO) {
             assertEquals(expected, actual, ABS_NEAR_ZERO);
         } else {
-            assertEquals(expected, actual, Math.abs(expected) * rel);
+            assertTight(expected, actual, Math.abs(expected) * rel);
         }
     }
 

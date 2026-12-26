@@ -34,14 +34,12 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-112 port of {@code test-suite/fdcev.cpp} v1.42.1.
- *
  * <p>Both tests body-filled — exercises:
  * <ul>
- *   <li>{@code testLocalMartingale} — CEV process martingale property
- *       via PDF integral (Gauss-Lobatto) and Monte-Carlo Euler sim.</li>
- *   <li>{@code testFdmCevOp} — FdmCEVOp + FdCEVVanillaEngine convergence
- *       vs AnalyticCEVEngine for NPV and finite-difference delta.</li>
+ * <li>{@code testLocalMartingale} — CEV process martingale property
+ * via PDF integral (Gauss-Lobatto) and Monte-Carlo Euler sim.</li>
+ * <li>{@code testFdmCevOp} — FdmCEVOp + FdCEVVanillaEngine convergence
+ * vs AnalyticCEVEngine for NPV and finite-difference delta.</li>
  * </ul>
  *
  * <p>Source: {@code test-suite/fdcev.cpp} v1.42.1 @ {@code 099987f0ca}.

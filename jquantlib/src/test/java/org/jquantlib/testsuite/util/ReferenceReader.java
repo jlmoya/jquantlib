@@ -15,10 +15,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Reads reference JSON emitted by migration-harness probes in the schema
- * defined by docs/migration/phase1-design.md §5.4. Used from JUnit tests as
- * the source of cross-validation expected values.
- *
  * <p>Resolves paths relative to the repo root's {@code migration-harness/}
  * directory by walking up from the current working directory until it finds
  * a directory that contains a {@code migration-harness} child. Maven runs

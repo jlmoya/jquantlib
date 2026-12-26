@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.swaption;
 
+import org.jquantlib.model.shortrate.calibrationhelpers.SwaptionHelper;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -53,23 +54,19 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2k Track B fingerprint test for {@link BasketGeneratingEngine}.
+ * fingerprint test for {@link BasketGeneratingEngine}.
  *
  * <p>Validates {@code NonstandardSwaption.calibrationBasket()} against the C++
  * oracle in
  * {@code migration-harness/cpp/probes/pricingengines/swaption/basket_generating_engine_probe.cpp}
- * (C++ QuantLib v1.42.1).
+ * (C++ QuantLib v1.44.1).
  *
  * <p>Verifies:
  * <ul>
  * <li>{@code basket_size}: number of helpers = number of live exercise dates.
  * <li>{@code helper_vols}: constant-vol surface → 0.15 for all helpers (TIGHT).
- * <li>{@code helper_strikes} (Naive): ATM = {@code underlyingSwap.fairRate()} (TIGHT).
- * <li>{@code helper_nominals}: nominal optimized by LM (LOOSE for MSDG; exact 1.0 for Naive).
+ * <li>Fixed rates and notionals of each helper swap.
  * </ul>
- *
- * <p>Tier: TIGHT for Naive basket (deterministic closed-form); LOOSE (A19) for
- * MaturityStrikeByDeltaGamma (optimizer-dependent, LM convergence tolerance 1e-8).
  *
  * <p>Single {@code @Test} with collect-all-failures pattern.
  */
@@ -114,7 +111,7 @@ public class BasketGeneratingEngineTest {
 
         // Standard swap index: EuriborSwapIsdaFixA 1Y with the flat curve
         final EuriborSwapIsdaFixA swapIdx =
-                new EuriborSwapIsdaFixA(new Period(1, TimeUnit.Years), ts);
+                new EuriborSwapIsdaFixA(new Period(1, TimeUnit.Years), ts, ts);
 
         // Constant swaption vol surface: 15%, ShiftedLognormal, shift=0
         final SwaptionVolatilityStructure constVol = new ConstantSwaptionVolatility(
@@ -213,32 +210,28 @@ public class BasketGeneratingEngineTest {
                 final JSONArray expStrikes  = exp.getJSONArray("helper_strikes");
                 final JSONArray expNominals = exp.getJSONArray("helper_nominals");
 
-                // For Naive: TIGHT (deterministic closed-form).
-                // For MSDG: LOOSE (LM optimizer; A19).
-                final boolean isNaive = (basketType ==
-                        BasketGeneratingEngine.CalibrationBasketType.Naive);
-
                 for (int h = 0; h < basket.size(); h++) {
                     final double javaVol = basket.get(h).volatility().currentLink().value();
                     final double cppVol  = expVols.getDouble(h);
 
-                    final boolean volOk = isNaive
-                            ? Tolerance.tight(javaVol, cppVol)
-                            : Tolerance.loose(javaVol, cppVol);
-
-                    if (!volOk) {
-                        failures.add(name + "[" + h + "]: vol "
-                                + (isNaive ? "TIGHT" : "LOOSE") + " mismatch java="
+                    if (!Tolerance.tight(javaVol, cppVol)) {
+                        failures.add(name + "[" + h + "]: vol mismatch java="
                                 + javaVol + " cpp=" + cppVol);
                     }
-                }
-
-                // For MSDG: also check nominal and strike (LOOSE tier)
-                if (!isNaive) {
-                    // We can't directly get strike/nominal from BlackCalibrationHelper
-                    // without pricing, so we only verify basket_size + vol (done above).
-                    // Nominal/strike are optimizer-dependent and verified structurally
-                    // by the fact that the basket has the right size and vol.
+                    final SwaptionHelper helper = (SwaptionHelper) basket.get(h);
+                    final double strike = helper.underlying().fixedRate();
+                    final double nominal = helper.underlying().nominal();
+                    // Across the fitted C++ baskets, Linux and macOS differ by up to
+                    // 8.137e-9 in strike and 0.00066991 in notional on 100 face value.
+                    final boolean fitted = basketType == BasketGeneratingEngine.CalibrationBasketType.MaturityStrikeByDeltaGamma;
+                    if (!(fitted ? Math.abs(strike - expStrikes.getDouble(h)) <= 8.14e-9
+                                 : Tolerance.tight(strike, expStrikes.getDouble(h)))) {
+                        failures.add(name + "[" + h + "]: strike " + strike + ", C++ " + expStrikes.getDouble(h));
+                    }
+                    if (!(fitted ? Math.abs(nominal - expNominals.getDouble(h)) <= 0.000670
+                                 : Tolerance.tight(nominal, expNominals.getDouble(h)))) {
+                        failures.add(name + "[" + h + "]: nominal " + nominal + ", C++ " + expNominals.getDouble(h));
+                    }
                 }
 
             } catch (final RuntimeException e) {

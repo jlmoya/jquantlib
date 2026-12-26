@@ -1,12 +1,10 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 1.1 Round 1
- — D5-E worktree, SMM calibration closure.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
  This file is a faithful Java port of v1.42.1
  test-suite/marketmodel_smmcapletcalibration.cpp
- @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -53,7 +51,6 @@ import org.junit.Test;
 /**
  * Faithful Java port of v1.42.1
  * {@code test-suite/marketmodel_smmcapletcalibration.cpp}
- * @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
  */
 public class CTSMMCapletOriginalCalibrationTest {
 

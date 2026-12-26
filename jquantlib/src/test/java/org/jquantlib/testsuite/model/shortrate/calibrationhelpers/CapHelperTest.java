@@ -1,7 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for CapHelper performCalculations / fairRate path (Phase 2d WI-1)
- and CapHelper modelValue / blackPrice (Phase 2e WI-2).
  */
 package org.jquantlib.testsuite.model.shortrate.calibrationhelpers;
 
@@ -50,22 +48,12 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2d WI-1 (scoped) fingerprint test for CapHelper.
- *
  * <p>Cross-validates the swap-implied {@code fairRate} intermediate that
  * {@link CapHelper#performCalculations()} computes in lines 91-144 of
  * caphelper.cpp v1.42.1 against a C++ probe-generated reference. Also
  * asserts that the helper constructs and {@code calculate()} runs
  * without throwing (the only structural invariants reachable in this
  * commit).
- *
- * <p><strong>Phase 2e WI-2 retrofit</strong> — the
- * {@code modelValue_and_blackPrice_matchCpp} test additionally
- * cross-validates {@link CapHelper#modelValue()} and
- * {@link CapHelper#blackPrice(double)} against
- * {@code model_value_and_black_price} in the same probe, now that
- * {@code BlackCapFloorEngine} is real and {@code CapFloor.NPV()}
- * dispatches through the engine.
  *
  * <p><strong>Tolerance tier</strong> — tight (1e-12 rel + 1e-14 abs).
  * Closed-form arithmetic on swap NPV (DiscountingSwapEngine accumulates
@@ -161,11 +149,6 @@ public class CapHelperTest {
         assertEquals("fixed leg period count must match C++",
                 exp.getInt("n_fixed_periods"), fixedLeg.size());
 
-        // ---- Structural assertions on CapHelper itself ----
-        // Same fixture; CapHelper is expected to construct and run
-        // performCalculations() without throwing (the WI-1 unstub
-        // promise). The internal fairRate is private, so we assert it
-        // indirectly via the parallel swap above.
         final Handle<Quote> vol = new Handle<Quote>(new SimpleQuote(0.20));
         final CapHelper helper = new CapHelper(
                 length, vol, idx, fixedLegFrequency, fixedLegDayCounter,
@@ -174,14 +157,6 @@ public class CapHelperTest {
         helper.marketValue();
     }
 
-    /**
-     * Phase 2e WI-2 retrofit: BlackCapFloorEngine is now real,
-     * CapFloor.NPV() wired to engine. tight tier (1e-12 rel + 1e-14 abs);
-     * closed-form Black-76 sum over optionlets — DiscountingSwapEngine
-     * fairRate path stays bit-equal between Java/C++ for these inputs;
-     * the Black formula adds CumulativeNormalDistribution evaluations
-     * which are deterministic functions of strike/forward/stddev.
-     */
     @Test
     public void modelValue_and_blackPrice_matchCpp() {
         final ReferenceReader reader = ReferenceReader.load(
@@ -240,13 +215,6 @@ public class CapHelperTest {
         }
     }
 
-    /**
-     * Phase 2f WI-1 retrofit: build the helper with VolatilityType.Normal
-     * and a BachelierCapFloorEngine. Cross-validates {@code modelValue()}
-     * (engine-driven) and {@code blackPrice(sigma)} (transient
-     * BachelierCapFloorEngine inside the helper). Tight tier — closed-form
-     * Bachelier sum over optionlets, deterministic schedule arithmetic.
-     */
     @Test
     public void normalVol_modelValue_and_bachelierPrice_matchCpp() {
         final ReferenceReader reader = ReferenceReader.load(

@@ -1,21 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 4n — FdmExpExtOUInnerValueCalculator smoke tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.finitedifferences;
 
@@ -34,6 +18,7 @@ import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -60,7 +45,7 @@ public class FdmExpExtOUInnerValueCalculatorTest {
 
         // Direct evaluation: grid location 0 = log(50), so payoff = max(50 - 100, 0) = 0
         final FdmLinearOpIterator iter = mc.layout().begin();
-        assertEquals(0.0, calc.innerValue(iter, 0.0), TIGHT);
+        assertTight(0.0, calc.innerValue(iter, 0.0), TIGHT);
     }
 
     @Test
@@ -92,6 +77,6 @@ public class FdmExpExtOUInnerValueCalculatorTest {
         final FdmExpExtOUInnerValueCalculator calc = new FdmExpExtOUInnerValueCalculator(
                 call, mc);
         final FdmLinearOpIterator iter = mc.layout().begin();
-        assertEquals(calc.innerValue(iter, 0.0), calc.avgInnerValue(iter, 0.0), TIGHT);
+        assertTight(calc.innerValue(iter, 0.0), calc.avgInnerValue(iter, 0.0), TIGHT);
     }
 }

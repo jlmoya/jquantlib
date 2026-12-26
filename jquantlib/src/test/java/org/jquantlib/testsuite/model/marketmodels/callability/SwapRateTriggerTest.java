@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.9.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -30,9 +30,7 @@ import org.jquantlib.model.marketmodels.callability.SwapRateTrigger;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.9 — SwapRateTrigger ExerciseStrategy.
- */
+/** SwapRateTrigger ExerciseStrategy. */
 public class SwapRateTriggerTest {
 
     @Test

@@ -52,10 +52,10 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 3-D regression: every LIBOR-family index used to build a no-arg
+ * regression: every LIBOR-family index used to build a no-arg
  * default constructor by wrapping an anonymous {@code AbstractYieldTermStructure}
  * whose {@code discountImpl(double)} and {@code maxDate()} both threw
- * {@link UnsupportedOperationException}. That diverged from C++ v1.42.1
+ * {@link UnsupportedOperationException}. That diverged from C++ v1.44.1
  * which uses {@code Handle<YieldTermStructure>{}} — i.e. an empty handle.
  *
  * <p>This test verifies that constructing every Libor variant with no
@@ -73,9 +73,7 @@ public class LiborNoArgConstructorTest {
     /** Tenor-based LIBOR no-arg constructors must yield an empty forecasting handle. */
     @Test
     public void testTenorLiborsConstructEmptyHandle() {
-        // Each constructor previously threw UnsupportedOperationException when
-        // the embedded dummy term structure was queried. After Phase 3-D the
-        // handle is just empty (Libor.termStructure().empty() == true).
+
         assertNotNull(new USDLibor(T3M));
         assertNotNull(new GBPLibor(T3M));
         assertNotNull(new JPYLibor(T3M));
@@ -104,8 +102,8 @@ public class LiborNoArgConstructorTest {
 
         assertNotNull(new USDLiborON());
         assertNotNull(new GBPLiborON());
-        // Java's CADLiborON has a divergent (Period)-taking constructor —
-        // separate alignment from this Phase 3-D UOE cleanup. Use the
+        // Java's CADLiborON has a divergent (Period)-taking constructor
+        // separate alignment from this  UOE cleanup. Use the
         // Period overload to exercise the empty-handle path.
         assertNotNull(new CADLiborON());
 

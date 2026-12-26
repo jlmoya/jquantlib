@@ -19,6 +19,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -72,8 +73,7 @@ import org.junit.Test;
  *   <li><b>Default-time inversion</b>: the time {@code t} solving
  *       {@code dts.defaultProbability(t) = p}, found with the same Brent setup
  *       ({@code lower=0, upper=tmax, guess=tmax/2, step=1}) the model uses
- *       inside {@code nextSequence()}. TIGHT (root accuracy 1e-8 ⇒ assert to
- *       1e-7).</li>
+ *       inside {@code nextSequence()}. TIGHT.</li>
  * </ol>
  *
  * <p>Together these fully determine the default time produced for a given
@@ -99,7 +99,7 @@ public class GaussianRandomDefaultModelTest {
         final double y = a * m + Math.sqrt(1.0 - a * a) * z;
         final double actual = PHI.op(y);
         final double expected = REF.getCase("condprob_" + name).expectedDouble();
-        if (Math.abs(actual - expected) > Math.max(TIGHT, TIGHT * Math.abs(expected))) {
+        if (Math.abs(actual - expected) > Math.max(1.0e-14, TIGHT * Math.abs(expected))) {
             failures.add("condprob_" + name + " expected=" + expected + " actual=" + actual);
         }
     }
@@ -141,14 +141,14 @@ public class GaussianRandomDefaultModelTest {
             final Ops.DoubleOp root = t -> dts.defaultProbability(t, true) - p;
             final double t = brent.solve(root, accuracy, tmax / 2.0, 1.0);
             final double expected = REF.getCase("invtime_" + tg[0]).expectedDouble();
-            if (Math.abs(t - expected) > TIGHT) {
+            if (Math.abs(t - expected) > 1.0e-14) {
                 f.add("invtime_" + tg[0] + " expected=" + expected + " actual=" + t);
             }
         }
         // default probability at tmax (the early-exit guard in nextSequence).
         final double dpExpected = REF.getCase("defprob_at_tmax").expectedDouble();
         final double dpActual = dts.defaultProbability(tmax, true);
-        assertEquals("defprob_at_tmax", dpExpected, dpActual, TIGHT);
+        assertTight("defprob_at_tmax", dpExpected, dpActual, TIGHT);
 
         assertTrue("Failures:\n" + String.join("\n", f), f.isEmpty());
     }

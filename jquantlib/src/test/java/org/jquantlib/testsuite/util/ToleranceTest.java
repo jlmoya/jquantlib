@@ -7,6 +7,21 @@ import static org.junit.Assert.assertTrue;
 public class ToleranceTest {
 
     @Test
+    public void tightAssertionAcceptsRounding() {
+        Tolerance.assertTight(1.0, 1.0 + 1e-13, 1e-8);
+    }
+
+    @Test(expected = AssertionError.class)
+    public void tightAssertionRejectsLooseError() {
+        Tolerance.assertTight("price", 1.0, 1.0 + 1e-10, 1e-8);
+    }
+
+    @Test(expected = AssertionError.class)
+    public void tightAssertionKeepsSmallerAbsoluteBound() {
+        Tolerance.assertTight(1e6, 1e6 + 1e-8, 1e-10);
+    }
+
+    @Test
     public void tightAcceptsTinyRelativeError() {
         assertTrue(Tolerance.tight(1.0 + 1e-13, 1.0));
         assertTrue(Tolerance.tight(1.0 - 1e-13, 1.0));

@@ -36,18 +36,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
-/**
- * BlackKarasinski tests:
- * <ul>
- *   <li>{@code parameterAccessors_routeThroughArguments} — Phase 2b WI-3
- *       reflection test that {@code aParam()} / {@code sigmaParam()} return
- *       the live {@code arguments_[i]} instances.</li>
- *   <li>{@code treeFingerprint_matchesCpp} — fingerprint
- *       cross-validating the {@code tree(grid)} calibration
- *       against C++ v1.42.1 reference values (tight tier post Phase 2g
- *       WI-1 Brent.solveImpl alignment; see inline justification).</li>
- * </ul>
- */
 public class BlackKarasinskiCalibrationTest {
 
     @Test
@@ -109,18 +97,12 @@ public class BlackKarasinskiCalibrationTest {
 
         final TimeGrid grid = new TimeGrid(in.getDouble("grid_end"), in.getInt("grid_steps"));
         final Lattice lattice = model.tree(grid);
-        assertNotNull("tree(grid) must not return null after WI-5 unstub", lattice);
+        assertNotNull("tree(grid) must not return null", lattice);
         final TreeLattice1D tree = (TreeLattice1D) lattice;
 
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final JSONArray samples = exp.getJSONArray("samples");
-        // Phase 2g WI-1: tight tier promotion (was LOOSE per Phase 2c WI-5
-        // due to pre-fix Brent.solveImpl Java/C++ pre-loop init divergence
-        // — that ~1.7e-11 residual on exp(-phi*dt) discount values came
-        // from per-step phi searches converging to slightly different
-        // points within the 1e-7 Brent tolerance). Phase 2g WI-1 aligned
-        // Java Brent with C++ brent.hpp, eliminating the divergence; the
-        // tree now matches C++ at tight tier.
+
         for (int k = 0; k < samples.length(); k++) {
             final JSONObject s = samples.getJSONObject(k);
             final int i = s.getInt("i");

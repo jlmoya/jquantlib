@@ -347,9 +347,9 @@ public class FdHestonTest {
     /**
      * {@code testFdmHestonAmerican} — American Put on Heston model.
      * Mirrors C++ test-suite/fdheston.cpp lines 398-447 verbatim.
-     * <p>
+     *
      * Uses {@code rho=-0.8} which is now allowed via the
-     * {@code BoundaryConstraint(-1,1)} on rho (Phase 2o A.1 align).
+     * {@code BoundaryConstraint(-1,1)} on rho.
      * The American exercise step condition is wired through the existing
      * {@link org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite#vanillaComposite
      * vanillaComposite} factory in {@link FdHestonVanillaEngine#getSolverDesc}.
@@ -836,20 +836,21 @@ public class FdHestonTest {
      * {@code testSpuriousOscillations} — verifies which ADI schemes produce
      * spurious oscillations on a low-vol Heston PDE for an ATM European
      * call. Mirrors C++ test-suite/fdheston.cpp lines 870-944.
+     *
      * <p>
      * Expected oscillation behaviour by scheme (from C++ source):
      * <ul>
-     *   <li>oscillates: Craig-Sneyd, Hundsdorfer, Mod. Hundsdorfer, Douglas, Crank-Nicolson</li>
-     *   <li>smooth:      Implicit Euler, TR-BDF2</li>
+     * <li>oscillates: Craig-Sneyd, Hundsdorfer, Mod. Hundsdorfer, Douglas, Crank-Nicolson</li>
+     * <li>smooth:      Implicit Euler, TR-BDF2</li>
      * </ul>
      * Detection: max gamma-difference in [99..101] step-0.1 above 0.01 ⇒ oscillating.
-     * <p>
-     * <strong>Phase 4n.5d — body-filled (active):</strong>
-     * {@link FdmHestonSolver#gammaAt(double, double)} now uses the analytic
+     *
+     * <strong>body-filled (active):</strong>
+     * {@link FdmHestonSolver#gammaAt(double, double)} uses the analytic
      * monotonic-cubic spline second derivative via
      * {@link org.jquantlib.methods.finitedifferences.solvers.Fdm2DimSolver#derivativeXX}
      * — the C++ formula
-     * {@code (derivativeXX(log s, v) - derivativeX(log s, v))/s²} —
+     * {@code (derivativeXX(log s, v) - derivativeX(log s, v))/s²}
      * mirroring {@code FdmHestonSolver::gammaAt} verbatim.
      */
     @Test

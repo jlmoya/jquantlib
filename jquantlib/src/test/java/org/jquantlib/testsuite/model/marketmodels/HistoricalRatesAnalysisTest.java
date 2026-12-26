@@ -1,12 +1,13 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/model/marketmodels/HistoricalRatesAnalysisTest.java
 //
-// Phase 2 L4-B+C — smoke-test HistoricalRatesAnalysis port.
+// Historical rates for the sample fixings.
 //
 // Verifies the algorithm wiring against a synthetic 5-day fixing series.
 // Cross-validates by computing the relative differences by hand and comparing
 // against SequenceStatistics.mean()/samples() output.
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -90,8 +91,7 @@ public class HistoricalRatesAnalysisTest {
         }
         final double expectedMean = sum / (fixings.length - 1);
         final Array meanArr = stats.mean();
-        assertEquals("mean[0] should match hand-computed mean of relative diffs", expectedMean, meanArr.get(0),
-                1.0e-12);
+        assertTight("mean[0] should match hand-computed mean of relative diffs", expectedMean, meanArr.get(0), 1.0e-12);
 
         // No skips expected.
         assertTrue("no dates should be skipped", hra.skippedDates().isEmpty());

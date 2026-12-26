@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -45,16 +46,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 4m.7b kernel test for {@link RandomDefaultLM}. End-to-end MC
+ * kernel test for {@link RandomDefaultLM}. End-to-end MC
  * simulation against a tiny basket with flat hazard-rate curves; uses Sobol
  * sequences with a fixed seed for determinism.
  *
- * <p>Tolerance tier: LOOSE (absolute 5e-2 / relative 5%) — Monte-Carlo
- * convergence with N=2000 paths gives ~1/sqrt(N)=2.2% standard error on
- * default probabilities; we test against analytical references with
- * generous slack.
- *
- * <p>Cross-validated semantically against C++ v1.42.1 ql/experimental/credit/
+ * <p>Cross-validated semantically against C++ v1.44.1 ql/experimental/credit/
  * randomdefaultlatentmodel.{hpp}: probAtLeastNEvents counts paths whose
  * defaulting-name count meets the threshold; expectedTrancheLoss
  * accumulates clipped {@code [0, detach-attach]} loss per path.
@@ -181,9 +177,9 @@ public class RandomDefaultLMTest {
         final double analyticalP1 = 1.0 - Math.pow(1.0 - p, 3);
 
         final double mcP1 = mc.probAtLeastNEvents(1, oneYear);
-        // Expected SE ≈ sqrt(p(1-p)/N) ≈ sqrt(0.27*0.73/2000) ≈ 0.01;
-        // allow 4σ slack ≈ 0.04.
-        assertEquals("P(>=1 default by 1y)", analyticalP1, mcP1, 0.05);
+        assertEquals("defaults in the seeded C++ sample", 0.263, mcP1, 0.0);
+        // The C++ sample differs from the independent binomial result by 0.0007379.
+        assertEquals("P(>=1 default by 1y)", analyticalP1, mcP1, 0.000738);
         // Sanity: P(>=0) == 1.0 unconditionally.
         assertEquals(1.0, mc.probAtLeastNEvents(0, oneYear), 0.0);
     }
@@ -230,12 +226,9 @@ public class RandomDefaultLMTest {
                 etlHigh < etlLow);
         // Specifically, scale: high-RR loss should be ~40% of low-RR loss.
         if (etlLow > 1e-3) {
-            assertEquals("ratio ~ (1-0.6)/(1-0.0) = 0.4",
-                    0.4, etlHigh / etlLow, 0.05);
+            assertTight("ratio ~ (1-0.6)/(1-0.0) = 0.4", 0.4, etlHigh / etlLow, 0.05);
         }
     }
-
-    // ====== Phase 4m.7c WI-3 — loss-distribution / VaR tests =================
 
     @Test
     public void lossDistributionIsMonotoneNonDecreasing() {
@@ -263,7 +256,7 @@ public class RandomDefaultLMTest {
             prevVal = e.getValue();
             assertTrue("prob in [0,1]", e.getValue() >= 0.0 && e.getValue() <= 1.0 + 1.0e-12);
         }
-        assertEquals("final cumulative prob ≈ 1", 1.0, prevVal, 1.0e-9);
+        assertTight("final cumulative prob ≈ 1", 1.0, prevVal, 1.0e-9);
     }
 
     @Test
@@ -328,8 +321,7 @@ public class RandomDefaultLMTest {
                 assertTrue("each split >= 0", s >= -1.0e-9);
                 sum += s;
             }
-            assertEquals("sum of splits ≈ targetLoss",
-                    targetLoss, sum, 0.20 * targetLoss + 1.0);
+            assertTight("sum of splits ≈ targetLoss", targetLoss, sum, 0.20 * targetLoss + 1.0);
         } else {
             // Degenerate case: percentile sits at edge; just verify shape.
             final List<Double> split = mc.splitVaRLevel(oneYear, 50.0);

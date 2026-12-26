@@ -54,7 +54,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <em>Implied volatility in oil markets</em>,
  * <a href="http://www.researchgate.net/publication/46493859_Implied_volatility_in_oil_markets">researchgate</a>.
  *
- * @author Phase Production-Audit
  */
 public class DumasParametricVolSurface extends BlackVolatilityTermStructure {
 

@@ -305,7 +305,7 @@ public class CreditDefaultSwapStructuralTest {
             cds.impliedHazardRate(0.0, null, dc);
             fail("expected exception with null discount curve");
         } catch (final UnsupportedOperationException uoe) {
-            fail("impliedHazardRate should now be wired (Phase 3b Track B), not UOE");
+            fail("impliedHazardRate must be implemented");
         } catch (final RuntimeException expected) {
             // pass — engine rejects null discount curve
         }
@@ -314,12 +314,12 @@ public class CreditDefaultSwapStructuralTest {
             cds.conventionalSpread(0.4, null, dc);
             fail("expected exception with null discount curve");
         } catch (final UnsupportedOperationException uoe) {
-            fail("conventionalSpread should now be wired (Phase 3b Track B), not UOE");
+            fail("conventionalSpread must be implemented");
         } catch (final RuntimeException expected) {
             // pass — engine rejects null discount curve
         }
 
-        // Phase 3d L1 — ISDA branch wires IsdaCdsEngine. With a null discount
+        // ISDA branch wires IsdaCdsEngine. With a null discount
         // curve handle the engine throws "no discount term structure set"
         // (LibraryException), no longer UnsupportedOperationException.
         try {
@@ -327,7 +327,7 @@ public class CreditDefaultSwapStructuralTest {
                     CreditDefaultSwap.PricingModel.ISDA);
             fail("expected exception with null discount curve");
         } catch (final UnsupportedOperationException uoe) {
-            fail("ISDA branch should now be wired (Phase 3d L1), not UOE");
+            fail("ISDA branch must be implemented");
         } catch (final RuntimeException expected) {
             // pass — engine rejects null discount curve
         }

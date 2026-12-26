@@ -1,8 +1,5 @@
+// Reference: gaussian1djamshidianswaptionengine_probe.cpp.
 // jquantlib/src/test/java/org/jquantlib/testsuite/pricingengines/swaption/gaussian1d/Gaussian1dJamshidianSwaptionEngineTest.java
-//
-// Phase 2j WI-3.1 — Gaussian1dJamshidianSwaptionEngine cross-validation
-// against migration-harness/references/pricingengines/swaption/gaussian1djamshidianswaptionengine.json
-// (oracle: C++ QuantLib v1.42.1, gaussian1djamshidianswaptionengine_probe.cpp).
 //
 // Tolerance tier: TIGHT (rel 1e-12, abs 1e-14).
 package org.jquantlib.testsuite.pricingengines.swaption.gaussian1d;
@@ -45,19 +42,16 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j WI-3.1 cross-validation test for
- * {@link Gaussian1dJamshidianSwaptionEngine}.
- *
  * <p>Single {@code @Test} with collect-all-failures pattern.
  * Tolerance tier: {@link Tolerance#tight}.
  *
  * <p>Fixture:
  * <pre>
- *   eval = 2026-01-15
- *   yts  = FlatForward(5%, Continuous/Annual, Actual365Fixed)
- *   cal  = TARGET
- *   GSR  = volStepDates=[eval+2Y, eval+5Y], vols=[0.0070,0.0080,0.0085], rev=0.02
- *   index = Euribor3M
+ * eval = 2026-01-15
+ * yts  = FlatForward(5%, Continuous/Annual, Actual365Fixed)
+ * cal  = TARGET
+ * GSR  = volStepDates=[eval+2Y, eval+5Y], vols=[0.0070,0.0080,0.0085], rev=0.02
+ * index = Euribor3M
  * </pre>
  * Ten cases: payer/receiver x {5y5y ATM, 1y5y ATM, 2y10y ATM, 5y5y ITM, 5y5y OTM}.
  */

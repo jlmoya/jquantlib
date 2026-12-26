@@ -66,8 +66,7 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/cms_normal.cpp (Phase 5e.5b-CFC-d-246).
- *
+ * Reference: cms_normal.cpp.
  * <p>3 BOOST_AUTO_TEST_CASE methods exercising
  * {@link org.jquantlib.cashflow.CmsCoupon} pricing under a normal
  * (Bachelier) {@link SwaptionVolatilityMatrix}, mirroring the trio in
@@ -75,13 +74,6 @@ import org.junit.Test;
  * branches in {@link org.jquantlib.cashflow.HaganPricer},
  * {@link AnalyticHaganPricer}, {@link NumericHaganPricer} and
  * {@link org.jquantlib.cashflow.MarketQuotedOptionPricer} are exercised here.
- *
- * <p>Phase 5e.5b-CFC-d-275: testCmsSwap + testParity body-filled using
- * existing {@link MakeCms} (already used by {@link CmsTest#testCmsSwap}) and
- * the just-landed {@link SabrSwaptionVolatilityCube} +
- * {@link InterpolatedSwaptionVolatilityCube} (SABR Normal-vol kernel from
- * CFC-d-263). testParity iterates {atmVol, SabrVolCube1, SabrVolCube2} per
- * C++ cms_normal.cpp:403-404.
  */
 public class CmsNormalTest {
 
@@ -95,10 +87,6 @@ public class CmsNormalTest {
      * pricer pairs are shared across tests. Unlike {@link CmsTest}, no
      * LinearTsrPricer slot — C++ cms_normal.cpp only iterates the 4
      * {@link GFunctionFactory.YieldCurveModel} variants.
-     *
-     * <p>Phase 5e.5b-CFC-d-275: SABR + Interpolated vol cubes built and
-     * exposed via {@link #sabrVolCube1} / {@link #sabrVolCube2}, mirroring
-     * C++ cms_normal.cpp:104-250.
      */
     private static final class CommonVars {
 
@@ -482,16 +470,9 @@ public class CmsNormalTest {
      * floorlet ({@code floor = strike}) sharing the same CMS swap index,
      * then verifies the put-call identity
      * <pre>
-     *   caplet + floorlet == swaplet + N * accrual * strike * discount
+     * caplet + floorlet == swaplet + N * accrual * strike * discount
      * </pre>
      * to a {@code 4e-5} tolerance (mirrors C++ cms_normal.cpp:472).
-     *
-     * <p>Iterates the assertion over three vol surfaces
-     * {@code {atmVol, SabrVolCube1, SabrVolCube2}}. The SABR cube uses
-     * {@link SabrSwaptionVolatilityCube} (CFC-d-263 SABR Normal-vol
-     * kernel) and the interpolated cube uses
-     * {@link InterpolatedSwaptionVolatilityCube} (bilinear over the
-     * strike-spread grid).
      */
     @Test
     public void testParity() {

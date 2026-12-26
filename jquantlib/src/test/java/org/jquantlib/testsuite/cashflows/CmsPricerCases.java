@@ -6,7 +6,7 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 import java.util.function.BiFunction;
@@ -118,7 +118,7 @@ final class CmsPricerCases {
     }
 
     private static void check(final String what, final double cpp, final double java, final double tolerance) {
-        assertEquals(what, cpp, java, Math.max(1e-14, tolerance * Math.abs(cpp)));
+        assertTight(what, cpp, java, Math.max(1e-14, tolerance * Math.abs(cpp)));
     }
 
     /** What every pricer needs. */

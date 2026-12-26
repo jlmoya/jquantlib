@@ -87,11 +87,9 @@ import org.junit.Test;
 
 public class BarrierOptionTest {
 
-
     public BarrierOptionTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
-
 
     @Test
     public void testHaugValues() {
@@ -183,7 +181,6 @@ public class BarrierOptionTest {
                 new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 100, 100.0, 0.04, 0.08, 0.50, 0.30, 4.4226, 1.0e-4),
                 new NewBarrierOptionData(BarrierType.UpIn, 105.0, 3.0, Option.Type.Put, european, 110, 100.0, 0.04, 0.08, 0.50, 0.30, 8.3686, 1.0e-4),
 
-
                 // Options with american exercise: values computed with 400 steps of Haug's VBA code (handles only out
                 // options)
                 new NewBarrierOptionData(BarrierType.DownOut, 95.0, 0.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 10.4655, 1.0e-4),
@@ -205,7 +202,6 @@ public class BarrierOptionTest {
                 new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 1.4763, 1.0e-4),
                 new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3001, 1.0e-4),
                 new NewBarrierOptionData(BarrierType.UpOut, 105.0, 0.0, Option.Type.Put, american, 110, 100.0, 0.04, 0.08, 0.50, 0.25, 10.0000, 1.0e-4),
-
 
                 // some american in-options - results (roughly) verified with other numerical methods
                 new NewBarrierOptionData(BarrierType.DownIn, 95.0, 3.0, Option.Type.Call, american, 90, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7615, 1.0e-4),
@@ -421,7 +417,6 @@ public class BarrierOptionTest {
                     new Handle<YieldTermStructure>(rTS),
                     new Handle<BlackVolTermStructure>(volTS));
             final PricingEngine engine = new AnalyticBarrierEngine(stochProcess);
-
 
             final BarrierOption barrierCallOption = new BarrierOption(value.barrierType(), value.barrier(), rebate, callPayoff, exercise);
             barrierCallOption.setPricingEngine(engine);
@@ -681,7 +676,6 @@ public class BarrierOptionTest {
         }
     }
 
-
     private int timeToDays(/*@Time*/ final double t) {
         return (int) (t*360+0.5);
     }
@@ -689,7 +683,6 @@ public class BarrierOptionTest {
     private int timeToDaysAct365(/*@Time*/ final double t) {
         return (int) (t*365+0.5);
     }
-
 
     private void REPORT_FAILURE(final String greekName, final BarrierType barrierType,
             final double barrier, final double rebate, final StrikedTypePayoff payoff,
@@ -717,16 +710,13 @@ public class BarrierOptionTest {
     private record LowVolatilityCase(double strike, Option.Type optionType, double barrier, BarrierType barrierType,
             double rebate, double r, double q, double expected) { }
 
-
     private record NewBarrierOptionData(BarrierType barrierType, double barrier, double rebate,
                                         Option.Type type, Exercise.Type exType, double strike,
                                         double s, double q, double r, double t,
                                         double v, double result, double tol) {}
 
-
     private record BarrierOptionData(BarrierType barrierType, double volatility, double strike,
                                      double barrier, double callValue, double putValue) {}
-
 
     /** Row of FX-option Vanna/Volga reference values from v1.42.1 test-suite/barrieroption.cpp:130-146. */
     private record BarrierFxOptionData(BarrierType barrierType, double barrier, double rebate,
@@ -735,16 +725,7 @@ public class BarrierOptionTest {
                                        double vol25Put, double volAtm, double vol25Call,
                                        double v, double result, double tol) {}
 
-    /**
-     * Java port of v1.42.1 {@code test-suite/barrieroption.cpp:testLowVolatility} (line 1185).
-     * <p>
-     * Validates that the analytic barrier engine returns the deterministic payoff (within 0.5)
-     * when vol is collapsed to 1e-7 (i.e. the lognormal degenerates to its forward). At very low
-     * vol the helper {@code powHS = pow(HS, 2*mu)} can become {@code +inf} while N(.) can become
-     * {@code 0}, producing {@code 0*inf = NaN} in C++. v1.42.1 added explicit
-     * {@code N==0 ? 0 : powHS*N} guards in {@code C/D/E/F} (mirrored in Java since
-     * Phase1-closure-A2-C-555-escrow-naninf).
-     */
+    /** Java port of v1.42.1 {@code test-suite/barrieroption.cpp:testLowVolatility} (line 1185). */
     @Test
     public void testLowVolatility() {
         QL.info("Testing barrier options with low volatility value...");

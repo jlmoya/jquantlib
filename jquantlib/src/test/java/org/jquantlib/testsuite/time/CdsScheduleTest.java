@@ -28,11 +28,11 @@ import org.junit.Test;
  * / {@link DateGeneration.Rule#OldCDS} schedule generation and the related
  * {@link Schedule#previousTwentieth} / {@link Schedule#nextTwentieth} helpers.
  *
- * <p>Expected dates were captured from QuantLib v1.42.1 via the C++ probe
+ * <p>Expected dates were captured from QuantLib v1.44.1 via the C++ probe
  * {@code migration-harness/cpp/probes/time/cds_schedule_probe.cpp}; the JSON
  * reference lives at {@code migration-harness/references/time/cds_schedule.json}.
  *
- * <p>Phase 3c L0 A.1.
+ * <p>.
  */
 public class CdsScheduleTest {
 

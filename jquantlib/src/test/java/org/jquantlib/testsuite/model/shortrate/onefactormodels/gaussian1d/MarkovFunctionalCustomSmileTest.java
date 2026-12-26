@@ -1,4 +1,4 @@
-// Phase 2k Track C.2 — CustomSmileFactory inner class + MF CustomSmile branch wiring
+
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
 import static org.junit.Assert.fail;
@@ -35,11 +35,11 @@ import org.junit.Test;
  * the CustomSmile branch of {@code validate()} + {@code updateSmiles()} +
  * {@code updateNumeraireTabulation()} executes without error.
  *
- * <p>This is a structural/integration test (no C++ cross-validation oracle —
+ * <p>This is a structural/integration test (no C++ cross-validation oracle
  * CustomSmile is caller-supplied). Collect-all-failures pattern; TIGHT tier
  * where numerical values are checked.
  *
- * <p>Phase 2k Track C.2.
+ * <p>.2.
  */
 public class MarkovFunctionalCustomSmileTest {
 

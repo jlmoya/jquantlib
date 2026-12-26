@@ -77,46 +77,44 @@ public class InverseCumulativeNormalTest {
                 {0.9, 1.2815515655446004},
                 {0.99, 2.3263478740408412}};
 
-
         final Settings settings = new Settings();
 
-        //FIXME: obtain original value :: this is a thread safety problem :(
         final boolean oldHighPrecision = settings.isRefineHighPrecisionUsingHalleysMethod();
 
-        settings.setRefineHighPrecisionUsingHalleysMethod(false);
-        InverseCumulativeNormal icn;
+        try {
+            settings.setRefineHighPrecisionUsingHalleysMethod(false);
+            InverseCumulativeNormal icn;
 
-        //test the normal values
-        icn = new InverseCumulativeNormal();
-        for (final double[] normalTestvalue : normal_testvalues) {
-            final double x_position = normalTestvalue[0];
-            final double tolerance = 1.0e-15;//(Math.abs(x_position)<3.01) ? 1.0e-15: 1.0e-10;
+            //test the normal values
+            icn = new InverseCumulativeNormal();
+            for (final double[] normalTestvalue : normal_testvalues) {
+                final double x_position = normalTestvalue[0];
+                final double tolerance = 1.0e-15;
 
-            final double normal_expected = normalTestvalue[1];
-            final double computed_normal = icn.op(x_position);
-            if (Math.abs(normal_expected-computed_normal)>tolerance) {
-                fail("x_position " + x_position + " normal_expected: " + normal_expected + " normal_computed: " + normal_expected);
+                final double normal_expected = normalTestvalue[1];
+                final double computed_normal = icn.op(x_position);
+                if (Math.abs(normal_expected-computed_normal)>tolerance) {
+                    fail("x_position " + x_position + " normal_expected: " + normal_expected + " normal_computed: " + computed_normal);
+                }
             }
-        }
 
+            //test the normal values using high machine precision Halley's method
+            settings.setRefineHighPrecisionUsingHalleysMethod(true);
+            icn = new InverseCumulativeNormal();
+            for (final double[] precisionTestvalue : precision_testvalues) {
+                final double x_position = precisionTestvalue[0];
+                final double tolerance = 1.0e-15;
 
-        //test the normal values using high machine precision Halley's method
-        settings.setRefineHighPrecisionUsingHalleysMethod(true);
-        icn = new InverseCumulativeNormal();
-        for (final double[] precisionTestvalue : precision_testvalues) {
-            final double x_position = precisionTestvalue[0];
-            final double tolerance = 1.0e-15;//(Math.abs(x_position)<3.01) ? 1.0e-15: 1.0e-10;
+                final double precision_expected = precisionTestvalue[1];
+                final double computed_precision = icn.op(x_position);
 
-            final double precision_expected = precisionTestvalue[1];
-            final double computed_precision = icn.op(x_position);
-
-            if (Math.abs(precision_expected-computed_precision)>tolerance) {
-                fail("x_position " + x_position + " precision_expected: " + precision_expected + " precision_computed: " + computed_precision);
+                if (Math.abs(precision_expected-computed_precision)>tolerance) {
+                    fail("x_position " + x_position + " precision_expected: " + precision_expected + " precision_computed: " + computed_precision);
+                }
             }
+        } finally {
+            settings.setRefineHighPrecisionUsingHalleysMethod(oldHighPrecision);
         }
-
-        //FIXME: back to original value :: this is a thread safety problem :(
-        settings.setRefineHighPrecisionUsingHalleysMethod(oldHighPrecision);
     }
 
     /** The largest numbers stand for the infinite results at the probabilities 0 and 1. */

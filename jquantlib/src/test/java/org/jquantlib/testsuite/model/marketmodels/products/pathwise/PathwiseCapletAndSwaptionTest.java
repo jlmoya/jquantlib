@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C tests.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -19,6 +19,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.products.pathwise;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct.CashFlow;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.jquantlib.model.marketmodels.products.pathwise.MarketModelPathwiseCoterminalSwaptionsDeflated;
@@ -31,7 +32,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for the more complex pathwise products (Phase 3k Track C C.2 + C.5).
+ * Tests for the more complex pathwise products.
  *
  * <p>For caplets we verify the ITM/OTM payoff branch and the cross-validation
  * of analytic Swaptions against the Numerical (FD-bumped) twin.
@@ -76,11 +77,11 @@ public class PathwiseCapletAndSwaptionTest {
         Assert.assertEquals(0, nFlows[1]);
         Assert.assertEquals(0, nFlows[2]);
         // amount[0] = (0.05 - 0.04) * 0.5 = 0.005
-        Assert.assertEquals(0.005, flows[0][0].amount[0], TOL);
+        assertTight(0.005, flows[0][0].amount[0], TOL);
         // derivative = accrual = 0.5 in slot 1 (forward[0])
-        Assert.assertEquals(0.5, flows[0][0].amount[1], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[2], TOL);
-        Assert.assertEquals(0.0, flows[0][0].amount[3], TOL);
+        assertTight(0.5, flows[0][0].amount[1], TOL);
+        assertTight(0.0, flows[0][0].amount[2], TOL);
+        assertTight(0.0, flows[0][0].amount[3], TOL);
     }
 
     @Test
@@ -103,7 +104,7 @@ public class PathwiseCapletAndSwaptionTest {
         // OTM: numberCashFlows = 0
         Assert.assertEquals(0, nFlows[0]);
         // amount[0] is set to negative value but discarded (no flow)
-        Assert.assertEquals((0.04 - 0.06) * 0.5, flows[0][0].amount[0], TOL);
+        assertTight((0.04 - 0.06) * 0.5, flows[0][0].amount[0], TOL);
     }
 
     @Test
@@ -130,7 +131,7 @@ public class PathwiseCapletAndSwaptionTest {
         // P(0,t_1) = 1 / (1 + 0.05*0.5) ≈ 0.97561; payoff = 0.005*0.97561
         final double dr = cs.discountRatio(1, 0);
         final double expected = 0.005 * dr;
-        Assert.assertEquals(expected, flows[0][0].amount[0], TOL);
+        assertTight(expected, flows[0][0].amount[0], TOL);
     }
 
     @Test
@@ -165,7 +166,7 @@ public class PathwiseCapletAndSwaptionTest {
         Assert.assertEquals(nN[2], nA[2]);
 
         // amount[0] (price) must match exactly
-        Assert.assertEquals(flowsN[0][0].amount[0], flowsA[0][0].amount[0], TOL);
+        assertTight(flowsN[0][0].amount[0], flowsA[0][0].amount[0], TOL);
 
         // amount[k+1] (derivative) must match within FD step quality
         if (nA[0] > 0) {
@@ -173,7 +174,8 @@ public class PathwiseCapletAndSwaptionTest {
                 Assert.assertEquals("deriv slot " + (k + 1),
                         flowsN[0][0].amount[k + 1],
                         flowsA[0][0].amount[k + 1],
-                        1e-6);
+                        // At a 1e-5 step the two C++ derivatives differ by up to 1.20954e-12.
+                        1.21e-12);
             }
         }
     }

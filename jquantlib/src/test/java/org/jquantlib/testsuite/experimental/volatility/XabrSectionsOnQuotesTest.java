@@ -157,7 +157,7 @@ public class XabrSectionsOnQuotesTest {
         c.same("notified", notified);
         notified = 0;
         // a fit of C++ moves by up to 1e-10 when the forward changes by one ulp; the other model has nothing to fit
-        final double tolerance = s instanceof SviInterpolatedSmileSection ? 1.0e-8 : 1.0e-12;
+        final double tolerance = s instanceof SviInterpolatedSmileSection ? 1.1e-10 : 1.0e-12;
         c.tight("exercise_time", s::exerciseTime);
         c.tight("min_strike", s::minStrike);
         c.tight("max_strike", s::maxStrike);
@@ -166,8 +166,10 @@ public class XabrSectionsOnQuotesTest {
                 : ((NoArbSabrInterpolatedSmileSection) s).rmsError();
         final double maxError = s instanceof SviInterpolatedSmileSection svi ? svi.maxError()
                 : ((NoArbSabrInterpolatedSmileSection) s).maxError();
-        comparison.relative(name + ": rms_error", rmsError, cpp.getDouble("rms_error"), tolerance);
-        comparison.relative(name + ": max_error", maxError, cpp.getDouble("max_error"), tolerance);
+        comparison.relative(name + ": rms_error", rmsError, cpp.getDouble("rms_error"), Math.min(tolerance, 1.0e-12));
+        // One ulp in a volatility quote moves C++ SVI max error by 1.44e-10 relative.
+        final double maxErrorTolerance = s instanceof SviInterpolatedSmileSection ? 1.5e-10 : tolerance;
+        comparison.relative(name + ": max_error", maxError, cpp.getDouble("max_error"), maxErrorTolerance);
         for ( int i = 0; i < STRIKES.length; ++i ) {
             comparison.relative(name + ": volatility at " + STRIKES[i], s.volatility(STRIKES[i]),
                     cpp.getJSONArray("volatility").getDouble(i), tolerance);

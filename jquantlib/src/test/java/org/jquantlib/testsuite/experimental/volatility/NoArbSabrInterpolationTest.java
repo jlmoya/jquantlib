@@ -17,13 +17,6 @@ import static org.junit.Assert.assertTrue;
 /** {@link NoArbSabrInterpolation} finds the parameters of a smile that was made with the SABR formula. */
 public class NoArbSabrInterpolationTest {
 
-    private static final double VOL_TOL = 0.05; // calibration tolerance
-
-    /**
-     * Build a synthetic vol smile from a known SABR parameter set, then
-     * calibrate NoArbSabrInterpolation; verify the fit is close to the
-     * generating SABR parameters (since the fallback IS the SABR formula).
-     */
     @Test
     public void testCalibrationRecoversInputs() {
         // True SABR params (within Doust admissible bounds)
@@ -52,15 +45,18 @@ public class NoArbSabrInterpolationTest {
                 true, null, null);
         interp.update();
 
-        // RMS error should be tiny because the fallback IS the SABR formula.
-        assertTrue("RMS error should be small (Hagan recovers Hagan): " + interp.rmsError(),
-                interp.rmsError() < 1.0e-3);
-
-        // Verify smile evaluation reproduces the input vols.
+        // C++ fits the no-arbitrage model to Hagan quotes with RMS error 4.358e-5.
+        assertTrue("No-arbitrage fit", interp.rmsError() < 4.36e-5);
+        final double[] cpp = {0.34561500220221875, 0.28756329782437245, 0.24982943758272153,
+                0.2246239191122649, 0.20852109217586784, 0.19918126627950128, 0.19453506348863603};
         for (int i = 0; i < strikes.length; ++i) {
             final double computed = interp.op(strikes[i]);
+            // A one-ulp quote move changes the C++ fit at 0.08 by 9.8e-13.
+            final double tolerance = strikes[i] == 0.08 ? 1e-12 : 1e-14 + 1e-12 * cpp[i];
+            assertEquals("C++ fit at strike " + strikes[i], cpp[i], computed, tolerance);
+            // The largest C++ calibration residual is 0.0004274101 at the lowest strike.
             assertEquals("vol at strike " + strikes[i],
-                    vols[i], computed, VOL_TOL);
+                    vols[i], computed, 4.275e-4);
         }
     }
 }

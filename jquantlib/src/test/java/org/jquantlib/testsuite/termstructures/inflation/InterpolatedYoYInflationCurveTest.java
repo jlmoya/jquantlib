@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InterpolatedYoYInflationCurve against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/yoy_inflation_curve.json
- (scenario I_*). Phase 2q B.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;

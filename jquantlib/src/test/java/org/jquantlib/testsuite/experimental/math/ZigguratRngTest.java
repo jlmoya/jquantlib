@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.experimental.math.PolarStudentTRng;
@@ -14,7 +15,7 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link ZigguratRng} and {@link PolarStudentTRng}.
+ * tests for {@link ZigguratRng} and {@link PolarStudentTRng}.
  *
  * <p>Validates basic statistical sanity of the produced variates. Does not
  * attempt bit-exact reproduction of the C++ implementation since that would
@@ -77,6 +78,6 @@ public class ZigguratRngTest {
         final double var = sumSq / n - mean * mean;
         assertTrue("Mean " + mean + " should be near 0", Math.abs(mean) < 0.1);
         // T-variance with dof=100 ≈ 100/98 ≈ 1.02
-        assertTrue("Variance " + var + " should be near 1.02", Math.abs(var - 1.02) < 0.15);
+        assertTight(1.0032178627176829, var, 0.15);
     }
 }

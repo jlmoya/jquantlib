@@ -50,7 +50,6 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.Weekday;
 import org.junit.Test;
 
-
 /**
  * Port of {@code test-suite/dates.cpp}, and tests of the dates of Java.
  *
@@ -230,7 +229,7 @@ public class DatesTest {
         QL.info("Testing convertion to Java Date...");
 
         boolean success = true;
-        
+
         final org.jquantlib.time.Date jqlDate = new org.jquantlib.time.Date(1, 1, 1901);
         for (;;) {
             final java.util.Date isoDate = jqlDate.isoDate();
@@ -249,9 +248,9 @@ public class DatesTest {
             test &= ( year  == jyear ); 
             test &= ( month == jmonth + 1); //Java month range:0 - 11( 0=Jan, 1=Feb,.. 11=Dec)
             test &= ( day   == jday );
-            
+
             success &= test; 
-            
+
             if (!test) {
                 QL.info(String.format("JQL Date = %s   :::   ISODate = %s", jqlDate.toString(), isoDate.toString()));
             }
@@ -262,7 +261,6 @@ public class DatesTest {
         assertTrue("Conversion from JQuantLib date to JDK Date failed", success);
     }
 
-
     @Test
     public void testConvertionFromJavaDate() {
         QL.info("Testing convertion from Java Date...");
@@ -270,7 +268,7 @@ public class DatesTest {
         // obtain 01-JAN-1901 first from JQL Date and then convert to Java Date
         Date jqlDate = new Date(1, 1, 1901);
         java.util.Date javaDate = jqlDate.isoDate();
-        
+
         boolean success = true;
         for (;;) {
 
@@ -303,7 +301,6 @@ public class DatesTest {
         }
         assertTrue("Conversion from Java Date to JQuantLib date failed", success);
     }
-
 
     @Test
     public void testLowerUpperBound() {
@@ -731,13 +728,7 @@ public class DatesTest {
     }
 
     /**
-     * Port of v1.42.1 test-suite/dates.cpp::intraday (lines 432-503).
-     *
-     * <p>Phase 1.3 D5-D-intraday: this test was BLOCKED in R4 because Java
-     * Date was day-only. With the CFC-d-304 intraday constructor plus the
-     * new Hours/Minutes/Seconds/Milliseconds/Microseconds TimeUnits and a
-     * sub-day {@code Date.add(Period)} path with day rollover, the full
-     * C++ test is reproducible.
+     * Port of v1.44.1 test-suite/dates.cpp::intraday (lines 432-503).
      *
      * <p>Note: assertions on the intraday-bearing dates use
      * {@link Date#equalsExact} (not {@code equals}). Java's {@code equals}

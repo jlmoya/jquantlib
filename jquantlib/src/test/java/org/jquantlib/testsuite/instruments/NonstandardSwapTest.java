@@ -1,11 +1,9 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/instruments/NonstandardSwapTest.java
 //
-// Phase 2j.5 Track A.1 — NonstandardSwap cross-validation test.
-//
 // Mirrors the fixture in
-//   migration-harness/cpp/probes/instruments/nonstandard_swap_probe.cpp
+// migration-harness/cpp/probes/instruments/nonstandard_swap_probe.cpp
 // and validates all 19 cases at TIGHT tier (abs 1e-14 + rel 1e-12).
-// NPV fingerprints come from C++ QuantLib v1.42.1 (DiscountingSwapEngine).
+// NPV fingerprints come from C++ QuantLib v1.44.1 (DiscountingSwapEngine).
 // No transcendental functions are involved (pure arithmetic discount factor
 // products), so TIGHT is achievable.
 //
@@ -51,11 +49,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track A.1 fingerprint test for {@link NonstandardSwap}.
- *
  * <p>Validates {@code legNPV(0)}, {@code legNPV(1)}, {@code NPV()},
  * {@code fixedLeg().size()}, and {@code floatingLeg().size()} for all 19
- * reference cases against C++ QuantLib v1.42.1 oracle values.
+ * reference cases against C++ QuantLib v1.44.1 oracle values.
  *
  * <p>Tier: TIGHT (abs {@value Tolerance#TIGHT_ABS} + rel
  * {@value Tolerance#TIGHT_REL}). NonstandardSwap NPV is pure arithmetic
@@ -329,7 +325,6 @@ public class NonstandardSwapTest {
             fail(sb.toString());
         }
     }
-
 
     // ── Private helpers ───────────────────────────────────────────────────────
 

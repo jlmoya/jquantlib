@@ -15,7 +15,7 @@
  */
 package org.jquantlib.testsuite.math.optimization;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.math.matrixutilities.Array;
@@ -61,8 +61,8 @@ public class GoldsteinLineSearchTest {
         final SteepestDescent sd = new SteepestDescent(new GoldsteinLineSearch());
         sd.minimize(problem, end);
         final Array sol = problem.currentValue();
-        assertEquals(2.0, sol.get(0), 1e-4);
-        assertEquals(3.0, sol.get(1), 1e-4);
+        assertTight(2.0, sol.get(0), 1e-4);
+        assertTight(3.0, sol.get(1), 1e-4);
         assertTrue("function value should be ~0 at minimum",
                 problem.functionValue() < 1e-6);
     }

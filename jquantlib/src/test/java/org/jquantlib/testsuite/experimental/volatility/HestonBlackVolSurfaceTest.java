@@ -22,17 +22,17 @@ import org.jquantlib.time.Month;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase Production-Audit tests for {@link HestonBlackVolSurface}.
+ * Tests for {@link HestonBlackVolSurface}.
  *
  * <p>Cross-validated against C++ QuantLib v1.42.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/experimental/volatility/heston_black_vol_surface.json}.
  *
- * @author Phase Production-Audit
  */
 public class HestonBlackVolSurfaceTest {
 
@@ -94,8 +94,7 @@ public class HestonBlackVolSurfaceTest {
                 final double bv = s.blackVol(t, K, true);
                 final double bvar = s.blackVariance(t, K, true);
                 final double expected = bv * bv * t;
-                assertEquals("variance=vol^2*t at t=" + t + " K=" + K,
-                        expected, bvar, 1e-12);
+                assertTight("variance=vol^2*t at t=" + t + " K=" + K, expected, bvar, 1e-12);
             }
         }
     }

@@ -31,17 +31,15 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 5h.5-RND tests for {@link AnalyticPDFHestonEngine}.
+ * tests for {@link AnalyticPDFHestonEngine}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 via the migration harness;
+ * <p>Cross-validated against C++ QuantLib v1.44.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/pricingengines/vanilla/analytic_pdf_heston_engine.json}.
  *
  * <p>Setup mirrors C++ test-suite/hestonmodel.cpp testAnalyticPDFHestonEngine
  * (S0=100, v0=0.1, kappa=4.0, theta=0.05, sigma=1.0, rho=-0.5, r=0.07,
  * q=0.185, settlement=2014-01-05, maturity=2014-07-05).
- *
- * @author Phase 5h.5-RND port
  */
 public class AnalyticPDFHestonEngineTest {
 

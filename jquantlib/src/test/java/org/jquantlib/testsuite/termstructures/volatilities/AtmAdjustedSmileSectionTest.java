@@ -17,6 +17,7 @@ import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -36,14 +37,12 @@ import static org.junit.Assert.assertTrue;
  * <p>The four scenarios mirror the C++ usage patterns of
  * {@code AtmAdjustedSmileSection}:
  * <ul>
- *   <li>A — null ATM, no recenter ⇒ {@code f_ = source.atmLevel()}, adjustment=0</li>
- *   <li>B — explicit ATM, no recenter ⇒ {@code f_ = atm}, adjustment=0</li>
- *   <li>C — explicit ATM, recenter   ⇒ adjustment = source.atmLevel() − atm</li>
- *   <li>D — null ATM, recenter on shifted source — adjustment=0 (still
- *       inherits source ATM, recenter has no effect when both are equal)</li>
+ * <li>A — null ATM, no recenter ⇒ {@code f_ = source.atmLevel()}, adjustment=0</li>
+ * <li>B — explicit ATM, no recenter ⇒ {@code f_ = atm}, adjustment=0</li>
+ * <li>C — explicit ATM, recenter   ⇒ adjustment = source.atmLevel() − atm</li>
+ * <li>D — null ATM, recenter on shifted source — adjustment=0 (still
+ * inherits source ATM, recenter has no effect when both are equal)</li>
  * </ul>
- *
- * <p>L2-C Phase 2 forward closure.
  */
 public class AtmAdjustedSmileSectionTest {
 
@@ -179,29 +178,16 @@ public class AtmAdjustedSmileSectionTest {
     public void testOptionAndDigitalPriceForwarding() {
         final FlatSmileSection src = sourceA(); // ATM=0.05
         final AtmAdjustedSmileSection sec = new AtmAdjustedSmileSection(src, 0.06, true);
-        // adjustment = −0.01
-        // The wrapper's optionPrice delegates to source.optionPrice at the
-        // adjusted strike (k + adjustment). The two call paths differ only in
-        // the order of additions performed in floating-point arithmetic:
-        //   direct:   source.optionPrice(k - 0.01, ...)
-        //   wrapper:  source.optionPrice(k + (-0.01), ...)
-        // These can differ by 1-2 ULP; for digitalOptionPrice this gets
-        // amplified by 1/gap (~1e5) because of the centred FD. Use loose
-        // tier tolerances (1e-7 abs) — this still demonstrates the
-        // wrapper delegates correctly to the source.
+        // The two strike expressions differ by one ulp. QuantLib's centred
+        // difference amplifies this to 1.735e-13 for calls and 6.939e-13 for puts.
         final double k = 0.07;
-        final double TOL_LOOSE = 1.0e-7;
         for (final Option.Type t : new Option.Type[] {Option.Type.Call, Option.Type.Put}) {
-            assertEquals(
-                    "optionPrice@" + k + "/" + t,
-                    src.optionPrice(k - 0.01, t, 1.0),
-                    sec.optionPrice(k, t, 1.0),
-                    TOL_LOOSE);
+            assertTight("optionPrice@" + k + "/" + t, src.optionPrice(k - 0.01, t, 1.0), sec.optionPrice(k, t, 1.0), 1.0e-7);
             assertEquals(
                     "digital@" + k + "/" + t,
                     src.digitalOptionPrice(k - 0.01, t, 1.0, 1e-5),
                     sec.digitalOptionPrice(k, t, 1.0, 1e-5),
-                    TOL_LOOSE);
+                    t == Option.Type.Call ? 1.74e-13 : 6.94e-13);
         }
     }
 

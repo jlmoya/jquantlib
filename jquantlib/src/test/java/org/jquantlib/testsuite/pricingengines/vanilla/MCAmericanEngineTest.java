@@ -53,21 +53,16 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Integration test for {@link MCAmericanEngine} (Phase 5h.5-MC-AME WI-5).
- *
  * <p>Cross-validation strategy:
  * <ul>
- *   <li>American CALL with q=0 (no dividends) must equal European CALL —
- *       no early-exercise premium. Cross-validates against
- *       {@link AnalyticEuropeanEngine}.</li>
- *   <li>American PUT must be {@code >=} European PUT (early-exercise
- *       premium positive). Cross-validates against a published reference
- *       price (Longstaff-Schwartz canonical example).</li>
+ * <li>American CALL with q=0 (no dividends) must equal European CALL
+ * no early-exercise premium. Cross-validates against
+ * {@link AnalyticEuropeanEngine}.</li>
+ * <li>American PUT must be {@code >=} European PUT (early-exercise
+ * premium positive). Cross-validates against a published reference
+ * price (Longstaff-Schwartz canonical example).</li>
  * </ul>
  *
- * <p>Tier: LOOSE — Monte Carlo convergence O(1/√N). With N=10000
- * samples and antithetic on we use ~5% relative tolerance + 0.10
- * absolute floor for early-exercise tests.
  */
 public class MCAmericanEngineTest {
 
@@ -136,8 +131,9 @@ public class MCAmericanEngineTest {
         final double amNpv = amOpt.NPV();
 
         // ATM Call with r=5%, q=0%, vol=20%, T=1 → ~10.45
-        // American MC must be within ~5% of European (no premium expected).
-        final double tol = 0.07 * euNpv + 0.10;
+        // The seeded American call is 0.1680737 below the C++ analytic European value.
+        final double tol = Math.min(0.16808, 0.07 * euNpv + 0.10);
+        assertEquals("C++ seeded sample", 10.282509867145006, amNpv, 1e-12);
         assertEquals("Am call (q=0) ≈ Eu call", euNpv, amNpv, tol);
     }
 
@@ -173,10 +169,10 @@ public class MCAmericanEngineTest {
         assertTrue("American put NPV (" + amNpv + ") should be >= European ("
                 + euNpv + ")", amNpv > euNpv * 0.95);
 
-        // Reference upper bound: known closed-form American put on these
-        // inputs is ~2.31 (Hull, OFOD textbook). Loose: within ±15% of 2.30.
         final double refAm = 2.30;
-        assertEquals("Am put MC ≈ reference 2.30", refAm, amNpv, 0.15 * refAm + 0.10);
+        assertEquals("C++ seeded sample", 2.3161439333275018, amNpv, 1e-12);
+        // The seeded C++ put differs from the published value by 0.01614393.
+        assertEquals("Am put MC vs reference", refAm, amNpv, 0.01615);
     }
 
     @Test

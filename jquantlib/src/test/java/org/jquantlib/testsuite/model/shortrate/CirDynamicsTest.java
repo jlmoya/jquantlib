@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.model.shortrate;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -145,6 +146,6 @@ public class CirDynamicsTest {
 
     /** 1e-11: the fitted forward rate is a difference of discounts over 1e-4 years, so one ulp becomes 1e-12. */
     private static void checkFitted(final String what, final double java, final JSONObject cpp) {
-        assertEquals(what, cpp.getDouble(what), java, 1.0e-11);
+        assertTight(what, cpp.getDouble(what), java, 1.0e-11);
     }
 }

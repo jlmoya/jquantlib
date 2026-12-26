@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -65,7 +66,7 @@ public class SpotRecoveryLatentModelTest {
                             copula, LatentModel.IntegrationType.GaussianQuadrature);
 
             final double actual = model.expCondRecoveryInvPinvRR(invP, invRR, 0, m);
-            assertEquals(caseName, c.expectedDouble(), actual, TIGHT);
+            assertTight(caseName, c.expectedDouble(), actual, TIGHT);
         }
     }
 
@@ -83,10 +84,10 @@ public class SpotRecoveryLatentModelTest {
         assertEquals(4, m.numNames());
         assertEquals(8, m.size());
         assertEquals(1.0, m.modelA(), TIGHT);
-        assertEquals(0.4, m.recoveries()[0], TIGHT);
+        assertTight(0.4, m.recoveries()[0], TIGHT);
         // Cross-idiosyncratic factor for single-factor 0.3/0.3:
         // = 0.3^2 * 0.3^2 = 0.09 * 0.09 = 0.0081
-        assertEquals(0.0081, m.crossIdiosyncFactor(0), TIGHT);
+        assertTight(0.0081, m.crossIdiosyncFactor(0), TIGHT);
     }
 
     @Test
@@ -111,8 +112,7 @@ public class SpotRecoveryLatentModelTest {
         final double rr = model.expCondRecoveryInvPinvRR(invP, invRR, 0, mkt);
         final double expected = pdef * (1.0 - rr);
         final double actual = model.conditionalExpLossRRInv(invP, invRR, 0, mkt);
-        assertEquals("E[L|m] = pdef * (1 - E[RR|m])",
-                expected, actual, TIGHT);
+        assertTight("E[L|m] = pdef * (1 - E[RR|m])", expected, actual, TIGHT);
     }
 
     @Test

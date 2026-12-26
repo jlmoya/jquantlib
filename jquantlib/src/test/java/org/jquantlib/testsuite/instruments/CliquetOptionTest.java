@@ -38,7 +38,7 @@ import org.jquantlib.time.Period;
 import org.junit.Test;
 
 /**
- * Phase 5k port of {@code test-suite/cliquetoption.cpp} v1.42.1
+ * port of {@code test-suite/cliquetoption.cpp} v1.42.1
  * (356 LOC, 4 cases).
  *
  * <p>Exercises the cliquet (ratchet) option: analytic forward-start
@@ -46,7 +46,7 @@ import org.junit.Test;
  * Greeks via MC performance engine, and end-to-end MC performance
  * pricing (one path per reset period).
  *
- * <p><strong>Phase 4h.5c: full sweeps for testGreeks (648 cases),
+ * <p><strong>full sweeps for testGreeks (648 cases),
  * testPerformanceGreeks (648 cases) and testMcPerformance (256 cases)
  * are bodied.</strong>
  *

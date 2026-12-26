@@ -266,7 +266,7 @@ public class QuotedVolatilitiesTest {
         }
         // The fit of C++ itself moves these by up to 4e-11 of their value when each quote changes by 6e-17; with other
         // quotes it is less stable
-        check.values(what + ", volatilities", smile.get("volatilities"), 1.0e-10, () -> volatilities);
+        check.values(what + ", volatilities", smile.get("volatilities"), 4.1e-11, () -> volatilities);
         check.same(what + ", notified", cpp.get("notified"), counter::since);
     }
 

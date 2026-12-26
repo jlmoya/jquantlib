@@ -231,11 +231,9 @@ public class JumpsReferenceTest {
         }
         // These rates come from discount factors 1e-4 years apart: the last bit of one moves them by 2e-12, or 8e-11 of
         // their size.
-        final boolean loose = name.contains("instantaneous") || name.matches(".*/zero(Time)?/0");
         final boolean same;
         if (expected instanceof Number e && actual instanceof Number a) {
-            same = loose ? Tolerance.loose(a.doubleValue(), e.doubleValue())
-                    : Tolerance.tight(a.doubleValue(), e.doubleValue());
+            same = Tolerance.tight(a.doubleValue(), e.doubleValue());
         } else {
             same = expected.equals(actual);
         }

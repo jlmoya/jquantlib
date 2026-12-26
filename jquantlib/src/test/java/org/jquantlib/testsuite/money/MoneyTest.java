@@ -38,7 +38,6 @@ import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Test;
 
-//FIXME: http://bugs.jquantlib.org/view.php?id=474
 public class MoneyTest {
 
     public MoneyTest() {
@@ -123,7 +122,6 @@ public class MoneyTest {
                 - usd.value() * EUR_GBP / EUR_USD / 5.0
                 + gbp.value() * eur.value() / (usd.value() / EUR_USD), GBP));
     }
-
 
     /**
      * Faithful port of test-suite/money.cpp testComparisons.

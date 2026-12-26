@@ -37,7 +37,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.ReferenceReader;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
@@ -110,13 +109,6 @@ public class BinomialVanillaEngineReferenceTest {
             run.run();
     }
 
-    private boolean close(final String result, final double java, final double cpp) {
-        if (name.startsWith("ExtendedTian/") && result.equals("theta"))
-            return Tolerance.within(java, cpp, 1.0e-11,
-                    "the tree loses digits in q * q + 2 * q - 3, and the three terms of theta cancel again");
-        return Tolerance.tight(java, cpp);
-    }
-
     @Test
     public void matchesCpp() throws ClassNotFoundException {
         new Settings().setEvaluationDate(TODAY);
@@ -140,7 +132,7 @@ public class BinomialVanillaEngineReferenceTest {
             option.setPricingEngine(new BinomialVanillaEngine<Tree>(tree(in.getString("tree")),
                     process(in.getDouble("spot"), in.getDouble("q"), in.getDouble("r"), in.getDouble("vol")),
                     in.getInt("steps")));
-            OptionResults.check(cpp, option, this::close);
+            OptionResults.check(cpp, option);
         }
     }
 }

@@ -11,9 +11,7 @@ import static org.junit.Assert.assertEquals;
 import org.jquantlib.experimental.math.PiecewiseFunction;
 import org.junit.Test;
 
-/**
- * Phase 4k tests for {@link PiecewiseFunction}.
- */
+/** tests for {@link PiecewiseFunction}. */
 public class PiecewiseFunctionTest {
 
     private static final double TOL = 1.0e-12;

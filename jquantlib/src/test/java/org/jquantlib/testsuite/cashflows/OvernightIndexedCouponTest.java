@@ -506,11 +506,6 @@ public class OvernightIndexedCouponTest {
         checkOis("coupon amount", pastCoupon.amount(), expectedAmount, 1e-8);
     }
 
-    /**
-     * Mirror of C++ {@code testPastSpreadedCouponRate} (cpp:346-367).
-     * Un-ignored in Phase 5e.5b-CFC-d-182 — daily-spread compounding is
-     * implemented in {@link CompoundingOvernightIndexedCouponPricer#compute}.
-     */
     @Test
     public void testPastSpreadedCouponRate() {
         QL.info("Testing rate for past overnight-indexed coupon with compounded spread...");
@@ -1035,10 +1030,7 @@ public class OvernightIndexedCouponTest {
         cappedCoupon.setPricer(pricer);
 
         rate = cappedCoupon.rate();
-        // All three expectations in this test were re-baselined by C++ v1.43
-        // (test-suite/overnightindexedcoupon.cpp:793-814, previously 0.036604717 /
-        // 0.042502070 / 0.039340869): the underlying swaplet rate moved when the
-        // compounding pricer changed its annualisation denominator.
+        // overnightindexedcoupon.cpp annualises the underlying swaplet rate over the accrual period.
         double expectedRate = 0.036862168;
         if (rate > cap + 1e-8) {
             fail("Capped Rate: rate=" + rate + " > cap=" + cap);
@@ -1117,8 +1109,6 @@ public class OvernightIndexedCouponTest {
         cappedCoupon.setPricer(pricer);
 
         rate = cappedCoupon.rate();
-        // Re-baselined by C++ v1.43 (test-suite/overnightindexedcoupon.cpp:841-862,
-        // previously 0.036488300 / 0.042362746 / 0.039281553).
         double expectedRate = 0.036745802;
         if (rate > cap + 1e-8) {
             fail("Capped Rate: rate=" + rate + " > cap=" + cap);
@@ -1376,17 +1366,12 @@ public class OvernightIndexedCouponTest {
     }
 
     /**
+     * Reference: oiscoupon_lockout_legnpv_probe.cpp.
      * Mirror of C++ {@code testOvernightLegNPV}
      * (overnightindexedcoupon.cpp:1018-1036). Builds a quarterly SOFR leg with
      * {@code lockoutDays=3} and {@code telescopicValueDates=true}, then sums
      * {@code cf.amount() * discount(cf.date())} over a flat 0.15% / Act-360
-     * discount curve and compares to the cached NPV captured from C++ v1.42.1.
-     *
-     * <p>Expected NPV {@code 34883.949669756257} matches the C++ hardcoded
-     * value verbatim and was reproduced by
-     * {@code migration-harness/cpp/probes/cashflows/oiscoupon_lockout_legnpv_probe.cpp};
-     * see {@code migration-harness/references/cashflows/oiscoupon_lockout_legnpv.json}
-     * (Phase 5e.5b-CFC-d-241).
+     * discount curve and compares to the cached NPV captured from C++ v1.44.1.
      */
     @Test
     public void testOvernightLegNPV() {

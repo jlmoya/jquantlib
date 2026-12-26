@@ -24,13 +24,11 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 5h.5-RND tests for {@link HestonRNDCalculator}.
+ * tests for {@link HestonRNDCalculator}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 via the migration harness;
+ * <p>Cross-validated against C++ QuantLib v1.44.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/methods/finitedifferences/utilities/heston_rnd_calculator.json}.
- *
- * @author Phase 5h.5-RND port
  */
 public class HestonRNDCalculatorTest {
 

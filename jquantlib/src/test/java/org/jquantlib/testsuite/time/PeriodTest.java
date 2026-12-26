@@ -53,13 +53,9 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
-
 /**
+ * Reference: period.cpp.
  * Tests for {@link org.jquantlib.time.Period}.
- *
- * Includes Phase 1-cert D5-A-R3 ports of v1.42.1 test-suite/period.cpp:
- * testYearsMonthsAlgebra, testWeeksDaysAlgebra, testOperators,
- * testConvertToYears, testConvertToMonths, testConvertToWeeks, testNormalization.
  */
 public class PeriodTest {
 
@@ -107,13 +103,7 @@ public class PeriodTest {
 
 	    }
 
-    /**
-     * Port of v1.42.1 test-suite/period.cpp::testYearsMonthsAlgebra (lines 31-82).
-     * Verifies division, addition (in-place), and length/units invariants
-     * for years/months periods. C++ uses arithmetic equality (Months↔Years);
-     * Java mirrors via {@link Period#eq(Period)} which now has the same
-     * unit-conversion specialization (CFC-d-318).
-     */
+    /** Reference: period.cpp. */
     @Test
     public void testYearsMonthsAlgebra() {
         QL.info("Testing period algebra on years/months...");

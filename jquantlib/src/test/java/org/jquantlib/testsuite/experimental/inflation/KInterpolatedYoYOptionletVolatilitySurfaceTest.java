@@ -1,20 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- This source code is released under the BSD License.
-
- Smoke tests for KInterpolatedYoYOptionletVolatilitySurface — Phase 2s
- Track B.
-
- The full integration test (constructing with a real
- YoYCapFloorTermPriceSurface and running the stripper) requires Phase 2s
- Track C's term-price surface to land. Until that integration is wired,
- these tests verify:
-
-   - The class compiles and inherits YoYOptionletVolatilitySurface
-   - The constructor pulls frequency/interpolated flag from the surface
-   - Construction wires through to YoYOptionletStripper.initialize(...)
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;

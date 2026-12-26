@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for AtmSmileSection against QuantLib v1.42.1 via
- migration-harness/references/termstructures/volatility/atm_smile_section.json.
- Phase 2j.5 Track C.2.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
 import org.jquantlib.math.Constants;

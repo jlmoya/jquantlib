@@ -13,10 +13,11 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 4f smoke tests for {@link SABRVolTermStructure}.
+ * smoke tests for {@link SABRVolTermStructure}.
  *
  * <p>Cross-checks the analytic SABR closed form (Hagan) wrapped by the
  * term-structure shell.
@@ -45,8 +46,7 @@ public class SABRVolTermStructureTest {
         // Reference: direct Sabr formula using the same parameters.
         final double expected = new Sabr().sabrVolatility(strike, strike, t, alpha, beta, gamma, rho);
 
-        assertEquals("SABRVolTermStructure should match analytic SABR formula",
-                expected, vol, TOL);
+        assertTight("SABRVolTermStructure should match analytic SABR formula", expected, vol, TOL);
     }
 
     /** Range bounds: minStrike == 0, maxStrike == Double.MAX_VALUE. */

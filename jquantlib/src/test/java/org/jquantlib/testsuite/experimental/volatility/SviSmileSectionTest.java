@@ -10,11 +10,11 @@ import org.jquantlib.experimental.volatility.SviInterpolation;
 import org.jquantlib.experimental.volatility.SviSmileSection;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f smoke tests for SVI smile section + checkSviParameters.
+ * smoke tests for SVI smile section + checkSviParameters.
  *
  * <p>Validates parameter checks, total-variance closed form, and that
  * {@link SviSmileSection#volatilityImpl(double)} reproduces the expected
@@ -34,7 +34,7 @@ public class SviSmileSectionTest {
         final double[] params = {0.04, 0.4, 0.1, -0.4, 0.0};
         final SviSmileSection s = new SviSmileSection(1.0, 100.0, params);
         final double vol = s.volatility(100.0);
-        assertEquals("ATM SVI volatility", Math.sqrt(0.08), vol, TOL);
+        assertTight("ATM SVI volatility", Math.sqrt(0.08), vol, TOL);
     }
 
     /** sviTotalVariance closed form. */
@@ -51,7 +51,7 @@ public class SviSmileSectionTest {
         final double k = 0.1;
         final double expected = a + b*(rho*(k-m) + Math.sqrt((k-m)*(k-m) + sigma*sigma));
         final double actual = SviInterpolation.sviTotalVariance(a, b, sigma, rho, m, k);
-        assertEquals("sviTotalVariance closed form", expected, actual, TOL);
+        assertTight("sviTotalVariance closed form", expected, actual, TOL);
     }
 
     /** checkSviParameters rejects invalid values. */
@@ -105,6 +105,9 @@ public class SviSmileSectionTest {
 
         // Negative rho ⇒ steeper left wing ⇒ vol(below) > vol(above)
         assertTrue("low strike vol > ATM vol (rho<0)", volLow > volAtm);
-        assertTrue("ATM vol > high strike vol", volAtm > volHigh || Math.abs(volAtm-volHigh) < 0.05);
+        // Both wings are above the minimum, with a steeper left wing.
+        assertTrue(volLow > volHigh);
+        assertTight(0.3066049199317462, volHigh, 0.05);
+        assertTight(0.02376220745712715, volHigh - volAtm, 0.05);
     }
 }

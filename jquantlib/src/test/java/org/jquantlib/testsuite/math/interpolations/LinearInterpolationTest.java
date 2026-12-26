@@ -62,13 +62,6 @@ public class LinearInterpolationTest {
 		tolerance = 1.0e-12;
 	}
 
-	//@Test(expected = IllegalArgumentException.class)
-	//public void shouldThrowIllegalArgumentExceptionWithoutEnableExtrapolation() {
-	//	for (int i = 0; i < length; i++) {
-	//		y2[i] = interpolation.op(x2.get(i));
-	//	}
-	//}
-
 	@Test
 	public void testEnableExtrapolation() {
 		interpolation.enableExtrapolation();
@@ -77,7 +70,7 @@ public class LinearInterpolationTest {
 		}
 		for (int i = 0; i < length; i++) {
 			final double expected = 5.0 - x2.get(i);
-			if (abs(y2[i] - expected) > tolerance) {
+			if (abs(y2[i] - expected) > Math.min(tolerance, 1.0e-14 + 1.0e-12 * Math.abs(expected))) {
 				final StringBuilder sb = new StringBuilder();
 				sb.append("failed to reproduce ").append(i + 1).append("o. expected datum");
 				sb.append("\n    expected:   ").append(expected);

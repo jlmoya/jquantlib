@@ -1,7 +1,7 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
  Java port of QuantLib v1.42.1 test-suite/defaultprobabilitycurves.cpp.
- Phase 3a L2 + Phase 3b Track B re-enable.
+  +  re-enable.
 */
 package org.jquantlib.testsuite.termstructures.credit;
 
@@ -145,9 +145,7 @@ public class DefaultProbabilityCurvesTest {
         }
     }
 
-    //
-    // CDS-spread bootstrap consistency — Phase 3b Track B
-    //
+    // CDS-spread bootstrap consistency
 
     /**
      * Equivalent of C++ {@code testBootstrapFromSpread<T,I>} where
@@ -526,7 +524,7 @@ public class DefaultProbabilityCurvesTest {
             final Actual360 dayCounter = new Actual360();
             // Last-period day counter — wired through SpreadCdsHelper into the
             // generated CDS leg via FixedRateLeg.withLastPeriodDayCounter
-            // (Phase 3d L0 A.2). Uses Actual360(true) ("Actual/360 (inc)")
+            // Uses Actual360(true) ("Actual/360 (inc)")
             // matching C++ test exactly.
             final Actual360 lastPeriodDayCounter = new Actual360(true);
 

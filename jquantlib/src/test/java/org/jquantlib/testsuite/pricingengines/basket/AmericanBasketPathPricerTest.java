@@ -28,16 +28,14 @@ import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
 /**
- * Structural tests for {@link AmericanBasketPathPricer} (Phase 4i.5b WI-1).
- *
  * <p>Validates:
  * <ul>
- *   <li>{@code state(path,t)} returns {@code [S_i[t]/strike, ...]}
- *       (scaling by reciprocal of strike since base is StrikedTypePayoff)</li>
- *   <li>{@code operator(path,t)} returns the unscaled basket payoff</li>
- *   <li>{@code basisSystem()} returns multipath basis + payoff functional</li>
- *   <li>Polynomial-type guard rejects Legendre / Chebyshev families</li>
- *   <li>Non-basket payoff guard fires</li>
+ * <li>{@code state(path,t)} returns {@code [S_i[t]/strike, ...]}
+ * (scaling by reciprocal of strike since base is StrikedTypePayoff)</li>
+ * <li>{@code operator(path,t)} returns the unscaled basket payoff</li>
+ * <li>{@code basisSystem()} returns multipath basis + payoff functional</li>
+ * <li>Polynomial-type guard rejects Legendre / Chebyshev families</li>
+ * <li>Non-basket payoff guard fires</li>
  * </ul>
  */
 public class AmericanBasketPathPricerTest {
@@ -54,7 +52,6 @@ public class AmericanBasketPathPricerTest {
         }
         return new MultiPath(components);
     }
-
 
     @Test
     public void testStateScalesByReciprocalStrike() {

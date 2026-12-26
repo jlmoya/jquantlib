@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.methods.finitedifferences.utilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -185,10 +186,8 @@ public class SmileSectionRNDCalculatorTest {
             final double fwd = in.getDouble("forward");
             final double s = Math.exp(x);
 
-            assertEquals(name + ": pdf", out.getDouble("pdf"), rnd.pdf(x, t),
-                    Math.max(ABS_TOL, pdfBound(fwd, s)));
-            assertEquals(name + ": cdf", out.getDouble("cdf"), rnd.cdf(x, t),
-                    Math.max(ABS_TOL, cdfBound(fwd, s)));
+            assertTight(name + ": pdf", out.getDouble("pdf"), rnd.pdf(x, t), Math.max(ABS_TOL, pdfBound(fwd, s)));
+            assertTight(name + ": cdf", out.getDouble("cdf"), rnd.cdf(x, t), Math.max(ABS_TOL, cdfBound(fwd, s)));
             ++checked;
         }
         assertTrue("expected pdf/cdf cases in the reference", checked >= 40);
@@ -245,9 +244,8 @@ public class SmileSectionRNDCalculatorTest {
             for ( final String end : new String[] { "min", "max" } ) {
                 final double q = rnd.invcdf(end.equals("min") ? tiny : 1.0 - tiny);
                 final double tol = Math.max(ABS_TOL, out.getDouble("change_at_p_" + end));
-                assertEquals(name + ": invcdf at p " + end, out.getDouble("invcdf_at_p_" + end), q, tol);
-                assertEquals(name + ": strike at p " + end, out.getDouble("strike_at_p_" + end), Math.exp(q),
-                        Math.exp(q) * tol);
+                assertTight(name + ": invcdf at p " + end, out.getDouble("invcdf_at_p_" + end), q, tol);
+                assertTight(name + ": strike at p " + end, out.getDouble("strike_at_p_" + end), Math.exp(q), Math.exp(q) * tol);
             }
             ++checked;
         }
@@ -277,13 +275,13 @@ public class SmileSectionRNDCalculatorTest {
             final double pdfTol = Math.max(ABS_TOL, pdfBound(fwd, s));
             final double cdfTol = Math.max(ABS_TOL, cdfBound(fwd, s));
 
-            assertEquals(name + ": pdf 1-arg", out.getDouble("pdf_1arg"), rnd.pdf(x), pdfTol);
-            assertEquals(name + ": pdf 2-arg", out.getDouble("pdf_2arg"), rnd.pdf(x, t), pdfTol);
-            assertEquals(name + ": cdf 1-arg", out.getDouble("cdf_1arg"), rnd.cdf(x), cdfTol);
-            assertEquals(name + ": cdf 2-arg", out.getDouble("cdf_2arg"), rnd.cdf(x, t), cdfTol);
+            assertTight(name + ": pdf 1-arg", out.getDouble("pdf_1arg"), rnd.pdf(x), pdfTol);
+            assertTight(name + ": pdf 2-arg", out.getDouble("pdf_2arg"), rnd.pdf(x, t), pdfTol);
+            assertTight(name + ": cdf 1-arg", out.getDouble("cdf_1arg"), rnd.cdf(x), cdfTol);
+            assertTight(name + ": cdf 2-arg", out.getDouble("cdf_2arg"), rnd.cdf(x, t), cdfTol);
             final double invTol = Math.max(ABS_TOL, out.getDouble("invcdf_change"));
-            assertEquals(name + ": invcdf 1-arg", out.getDouble("invcdf_1arg"), rnd.invcdf(p), invTol);
-            assertEquals(name + ": invcdf 2-arg", out.getDouble("invcdf_2arg"), rnd.invcdf(p, t), invTol);
+            assertTight(name + ": invcdf 1-arg", out.getDouble("invcdf_1arg"), rnd.invcdf(p), invTol);
+            assertTight(name + ": invcdf 2-arg", out.getDouble("invcdf_2arg"), rnd.invcdf(p, t), invTol);
 
             // The two overloads must agree with each other exactly — that is the actual claim of this case, and it is
             // unaffected by how well either agrees with C++.
@@ -322,10 +320,10 @@ public class SmileSectionRNDCalculatorTest {
             final double pdfTol = Math.max(ABS_TOL, pdfBound(fwd, s));
             final double cdfTol = Math.max(ABS_TOL, cdfBound(fwd, s));
 
-            assertEquals(name + ": pdf grid a", out.getDouble("pdf_grid_a"), a.pdf(x, t), pdfTol);
-            assertEquals(name + ": pdf grid b", out.getDouble("pdf_grid_b"), b.pdf(x, t), pdfTol);
-            assertEquals(name + ": cdf grid a", out.getDouble("cdf_grid_a"), a.cdf(x, t), cdfTol);
-            assertEquals(name + ": cdf grid b", out.getDouble("cdf_grid_b"), b.cdf(x, t), cdfTol);
+            assertTight(name + ": pdf grid a", out.getDouble("pdf_grid_a"), a.pdf(x, t), pdfTol);
+            assertTight(name + ": pdf grid b", out.getDouble("pdf_grid_b"), b.pdf(x, t), pdfTol);
+            assertTight(name + ": cdf grid a", out.getDouble("cdf_grid_a"), a.cdf(x, t), cdfTol);
+            assertTight(name + ": cdf grid b", out.getDouble("cdf_grid_b"), b.cdf(x, t), cdfTol);
 
             // The real claim of this case: the grid parameters must not touch pdf/cdf at all. Asserted exactly,
             // between two calculators built with wildly different grids.
@@ -360,18 +358,18 @@ public class SmileSectionRNDCalculatorTest {
             if ( key.equals("invcdf_wrapped") || key.equals("invcdf_direct") ) {
                 final double p = in.getDouble("p");
                 final double tol = Math.max(ABS_TOL, out.getDouble("invcdf_change"));
-                assertEquals(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.invcdf(p), tol);
-                assertEquals(name + ": " + key + " (direct)", out.getDouble(key), direct.invcdf(p), tol);
+                assertTight(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.invcdf(p), tol);
+                assertTight(name + ": " + key + " (direct)", out.getDouble(key), direct.invcdf(p), tol);
             } else if ( key.startsWith("cdf") ) {
                 final double x = in.getDouble("x");
                 final double tol = Math.max(ABS_TOL, cdfBound(fwd, Math.exp(x)));
-                assertEquals(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.cdf(x), tol);
-                assertEquals(name + ": " + key + " (direct)", out.getDouble(key), direct.cdf(x), tol);
+                assertTight(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.cdf(x), tol);
+                assertTight(name + ": " + key + " (direct)", out.getDouble(key), direct.cdf(x), tol);
             } else if ( key.startsWith("pdf") ) {
                 final double x = in.getDouble("x");
                 final double tol = Math.max(ABS_TOL, pdfBound(fwd, Math.exp(x)));
-                assertEquals(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.pdf(x), tol);
-                assertEquals(name + ": " + key + " (direct)", out.getDouble(key), direct.pdf(x), tol);
+                assertTight(name + ": " + key + " (wrapped)", out.getDouble(key), wrapped.pdf(x), tol);
+                assertTight(name + ": " + key + " (direct)", out.getDouble(key), direct.pdf(x), tol);
             }
 
             // Whatever the agreement with C++, wrapping must reproduce the direct construction exactly — that is the

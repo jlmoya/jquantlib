@@ -38,7 +38,7 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Faithful port of {@code test-suite/zerocouponswap.cpp} v1.42.1 (311 LOC,
+ * Faithful port of {@code test-suite/zerocouponswap.cpp} v1.44.1 (311 LOC,
  * 6 cases).
  *
  * <p>Exercises the {@link ZeroCouponSwap} instrument end-to-end against
@@ -48,11 +48,8 @@ import org.junit.Test;
  * separately-built {@link MultipleResetsCoupon} amount), so no
  * cross-validation probe is required.
  *
- * <p>Phase Body-Fill (2026-05-14) — un-ignores all 6 cases. Companion
- * smoke tests live in {@link ZeroCouponSwapBasicTest}.
  *
- * <p>Source: {@code test-suite/zerocouponswap.cpp} v1.42.1 @
- * {@code 099987f0ca}.
+ * <p>Source: {@code test-suite/zerocouponswap.cpp} v1.44.1.
  */
 public class ZeroCouponSwapTest {
 

@@ -6,7 +6,6 @@
  */
 package org.jquantlib.testsuite.pricingengines.exchange;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.json.JSONObject;
@@ -36,15 +35,13 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5i.5-MGR — JQuantLib port of {@code AnalyticEuropeanMargrabeEngine}
- * cross-validated against C++ QuantLib v1.42.1 reference values.
+ * JQuantLib port of {@code AnalyticEuropeanMargrabeEngine}
+ * cross-validated against C++ QuantLib v1.44.1 reference values.
  *
  * <p>References live in
  * {@code migration-harness/references/pricingengines/exchange/analytic_european_margrabe_engine.json}.
  *
- * <p>Tolerance tier: TIGHT (1e-9 abs / 1e-12 rel for NPV; 1e-9 abs for greeks)
- * — analytic closed-form, two GBS processes, exercises platform-libm exp/log
- * once (no integration), so very tight agreement is expected.
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class AnalyticEuropeanMargrabeEngineTest {
 
@@ -101,29 +98,28 @@ public class AnalyticEuropeanMargrabeEngineTest {
 
         final double npv = option.NPV();
         final double expectedNpv = ex.getDouble("npv");
-        assertEqualsRel("NPV " + name, expectedNpv, npv, 1e-12, 1e-10);
+        assertEqualsRel("NPV " + name, expectedNpv, npv);
 
         final double delta1 = option.delta1();
-        assertEqualsRel("delta1 " + name, ex.getDouble("delta1"), delta1, 1e-12, 1e-10);
+        assertEqualsRel("delta1 " + name, ex.getDouble("delta1"), delta1);
 
         final double delta2 = option.delta2();
-        assertEqualsRel("delta2 " + name, ex.getDouble("delta2"), delta2, 1e-12, 1e-10);
+        assertEqualsRel("delta2 " + name, ex.getDouble("delta2"), delta2);
 
         final double gamma1 = option.gamma1();
-        assertEqualsRel("gamma1 " + name, ex.getDouble("gamma1"), gamma1, 1e-12, 1e-10);
+        assertEqualsRel("gamma1 " + name, ex.getDouble("gamma1"), gamma1);
 
         final double gamma2 = option.gamma2();
-        assertEqualsRel("gamma2 " + name, ex.getDouble("gamma2"), gamma2, 1e-12, 1e-10);
+        assertEqualsRel("gamma2 " + name, ex.getDouble("gamma2"), gamma2);
 
         final double theta = option.theta();
-        assertEqualsRel("theta " + name, ex.getDouble("theta"), theta, 1e-12, 1e-10);
+        assertEqualsRel("theta " + name, ex.getDouble("theta"), theta);
     }
 
     private static void assertEqualsRel(final String label, final double expected,
-                                        final double actual, final double relTol,
-                                        final double absTol) {
+                                        final double actual) {
         final double err = Math.abs(actual - expected);
-        final double bound = Math.max(absTol, relTol * Math.max(1.0, Math.abs(expected)));
+        final double bound = Math.max(1.0e-14, 1.0e-12 * Math.abs(expected));
         assertTrue(label + ": expected=" + expected + " actual=" + actual
                 + " err=" + err + " bound=" + bound,
                 err < bound);

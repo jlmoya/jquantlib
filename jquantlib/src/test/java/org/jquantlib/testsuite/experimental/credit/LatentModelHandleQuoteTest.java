@@ -1,23 +1,9 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Phase 4m.7c-b — Handle<Quote> reactive constructor for LatentModel.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -37,7 +23,7 @@ import org.jquantlib.util.Observer;
 import org.junit.Test;
 
 /**
- * Phase 4m.7c-b unit tests for {@link LatentModel}'s reactive single-factor
+ * unit tests for {@link LatentModel}'s reactive single-factor
  * {@code Handle<Quote>} constructor and the corresponding observer wiring.
  *
  * <p>Cross-validation strategy: tests verify the quote-driven idiosyncratic
@@ -77,12 +63,11 @@ public class LatentModelHandleQuoteTest {
         assertEquals(1, m.numFactors());
         // factorWeights[i].get(0) should be √rho
         for (int i = 0; i < 5; ++i) {
-            assertEquals("factor weight at " + i,
-                    Math.sqrt(rho), m.factorWeights().get(i).get(0), 1.0e-12);
+            assertTight("factor weight at " + i, Math.sqrt(rho), m.factorWeights().get(i).get(0), 1.0e-12);
         }
         // idiosyncratic: √(1 − rho)
         for (final double f : m.idiosyncFctrs()) {
-            assertEquals("idiosync factor", Math.sqrt(1.0 - rho), f, 1.0e-12);
+            assertTight("idiosync factor", Math.sqrt(1.0 - rho), f, 1.0e-12);
         }
     }
 
@@ -97,18 +82,17 @@ public class LatentModelHandleQuoteTest {
                 h, 4, seedCopula, gaussianFactory());
 
         // Initial: idiosync = √(1 − 0.20) = √0.80 ≈ 0.8944
-        assertEquals(Math.sqrt(0.80), m.idiosyncFctrs()[0], 1.0e-12);
+        assertTight(Math.sqrt(0.80), m.idiosyncFctrs()[0], 1.0e-12);
 
         // Tick the quote.
         final double rhoNew = 0.50;
         q.setValue(rhoNew);
 
         // After update: idiosync = √(1 − 0.50) = √0.50 ≈ 0.7071
-        assertEquals(Math.sqrt(0.50), m.idiosyncFctrs()[0], 1.0e-12);
+        assertTight(Math.sqrt(0.50), m.idiosyncFctrs()[0], 1.0e-12);
         // and factor weights should be √0.50.
         for (int i = 0; i < 4; ++i) {
-            assertEquals("factor weight after tick at " + i,
-                    Math.sqrt(rhoNew), m.factorWeights().get(i).get(0), 1.0e-12);
+            assertTight("factor weight after tick at " + i, Math.sqrt(rhoNew), m.factorWeights().get(i).get(0), 1.0e-12);
         }
     }
 
@@ -171,7 +155,7 @@ public class LatentModelHandleQuoteTest {
                 h, 2, seedCopula, gaussianFactory());
 
         assertNotNull(m.cachedMktFactor());
-        assertEquals(0.25, m.cachedMktFactor().currentLink().value(), 1.0e-12);
+        assertTight(0.25, m.cachedMktFactor().currentLink().value(), 1.0e-12);
     }
 
     @Test

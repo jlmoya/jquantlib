@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for GsrProcessCore + GsrProcess against
- QuantLib v1.42.1 via migration-harness/references/processes/gsr_process.json.
- Phase 2j WI-1.2.
-*/
+ */
 package org.jquantlib.testsuite.processes.gsr;
 
 import org.jquantlib.processes.gsr.GsrProcess;

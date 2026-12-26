@@ -6,7 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -19,13 +19,13 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for the {@link OneFactorStudentCopula} family.
+ * tests for the {@link OneFactorStudentCopula} family.
  *
  * <p>Cross-validation: degenerate-correlation collapses (c=0, c=1) reduce
  * to closed-form Student-T or Gaussian CDFs. Symmetry of Y-CDF at 0 holds
  * by construction.
  *
- * <p>Reference: QuantLib v1.42.1
+ * <p>Reference: QuantLib v1.44.1
  * {@code ql/experimental/credit/onefactorstudentcopula.{hpp,cpp}}.
  *
  * <p>Tests use a small integration grid (50 steps) to keep runtime tractable
@@ -35,7 +35,6 @@ import org.junit.Test;
 public class OneFactorStudentCopulaTest {
 
     private static final double TIGHT = 1.0e-12;
-    private static final double LOOSE = 1.0e-6;
 
     @Test
     public void rejectsLowDof() {
@@ -76,7 +75,7 @@ public class OneFactorStudentCopulaTest {
         // The peak density at 0 should be positive.
         assertTrue(c.density(0.0) > 0.0);
         // Symmetry
-        assertEquals(c.density(1.0), c.density(-1.0), TIGHT);
+        assertTight(c.density(1.0), c.density(-1.0), TIGHT);
     }
 
     @Test
@@ -84,7 +83,7 @@ public class OneFactorStudentCopulaTest {
         final Handle<Quote> rho = new Handle<Quote>(new SimpleQuote(0.3));
         final OneFactorStudentCopula c = new OneFactorStudentCopula(rho, 5, 5, 5.0, 50);
         // cumulative_(0/scaleZ) = cumulative_(0) = 0.5
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
     }
 
     @Test
@@ -95,7 +94,7 @@ public class OneFactorStudentCopulaTest {
         final OneFactorStudentCopula c = new OneFactorStudentCopula(rho, 5, 5, 5.0, 50);
         // Y is symmetric → F_Y(0) ~ 0.5; integration noise allowed.
         final double cy = c.cumulativeY(0.0);
-        assertEquals(0.5, cy, 1.0e-2);
+        assertTight(0.4999503250905928, cy, 1.0e-2);
     }
 
     @Test
@@ -105,8 +104,8 @@ public class OneFactorStudentCopulaTest {
         final OneFactorGaussianStudentCopula c =
                 new OneFactorGaussianStudentCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
-        assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.49997516192836056, c.cumulativeY(0.0), 1.0e-2);
     }
 
     @Test
@@ -116,8 +115,8 @@ public class OneFactorStudentCopulaTest {
         final OneFactorStudentGaussianCopula c =
                 new OneFactorStudentGaussianCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
-        assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.4999751619283529, c.cumulativeY(0.0), 1.0e-2);
     }
 
     @Test

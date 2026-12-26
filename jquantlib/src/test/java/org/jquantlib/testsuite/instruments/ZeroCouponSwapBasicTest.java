@@ -41,15 +41,15 @@ import org.junit.Test;
  * <p>Mirrors the pricing-invariant subset of C++
  * {@code test-suite/zerocouponswap.cpp} (v1.42.1):
  * <ul>
- *   <li>{@code testFixedPaymentFromRate}: fixed payment derived from rate
- *       matches {@code N * ((1 + R)^T - 1)} (analytic, TIGHT 1e-10).</li>
- *   <li>{@code testArgumentsValidation}: negative nominal and reversed
- *       start/end raise.</li>
- *   <li>{@code testExpectedCashFlowsInLegs}: fixed leg has 1 cashflow at
- *       paymentDate, floating leg has 1 MultipleResetsCoupon at paymentDate.</li>
+ * <li>{@code testFixedPaymentFromRate}: fixed payment derived from rate
+ * matches {@code N * ((1 + R)^T - 1)} (analytic, TIGHT 1e-10).</li>
+ * <li>{@code testArgumentsValidation}: negative nominal and reversed
+ * start/end raise.</li>
+ * <li>{@code testExpectedCashFlowsInLegs}: fixed leg has 1 cashflow at
+ * paymentDate, floating leg has 1 MultipleResetsCoupon at paymentDate.</li>
  * </ul>
  *
- * <p>Phase 5d.5-ZCS+FB. The full {@code ZeroCouponSwapTest} (in the same
+ * <p>+FB. The full {@code ZeroCouponSwapTest} (in the same
  * package) was un-Ignore'd in a later phase and runs alongside this
  * structural smoke test.
  */

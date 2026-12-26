@@ -35,8 +35,6 @@ import org.junit.Test;
  * ({@code ql/instruments/payoffs.cpp:197-224}).
  *
  * <p>Tolerance: exact (1e-14 relative) — pure arithmetic comparisons.
- *
- * @author JQuantLib migration team (Phase 2 L3-A)
  */
 public class Phase2L3ASuperFundSharePayoffTest {
 

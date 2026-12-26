@@ -40,17 +40,15 @@ import org.junit.Test;
  * ({@code ql/instruments/stickyratchet.cpp:26-38}):
  *
  * <pre>{@code
- *   swaplet    = gearing3*forward + spread3
- *   effStrike1 = gearing1*initialValue1 + spread1
- *   effStrike2 = gearing2*initialValue2 + spread2
- *   effStrike3 = type1*type2 * max(type2*(swaplet-effStrike2), 0)
- *   price      = accrualFactor * (swaplet
- *                  - type1 * max(type1*(swaplet-effStrike1), effStrike3))
+ * swaplet    = gearing3*forward + spread3
+ * effStrike1 = gearing1*initialValue1 + spread1
+ * effStrike2 = gearing2*initialValue2 + spread2
+ * effStrike3 = type1*type2 * max(type2*(swaplet-effStrike2), 0)
+ * price      = accrualFactor * (swaplet
+ * - type1 * max(type1*(swaplet-effStrike1), effStrike3))
  * }</pre>
  *
  * <p>Tolerance: exact (1e-14 relative) — closed-form arithmetic, no iterative root-finding.
- *
- * @author JQuantLib migration team (Phase 2 L3-A)
  */
 public class Phase2L3AStickyRatchetPayoffTest {
 

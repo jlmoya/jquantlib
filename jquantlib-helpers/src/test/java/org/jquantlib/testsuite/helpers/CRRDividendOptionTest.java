@@ -34,13 +34,11 @@ public class CRRDividendOptionTest implements Runnable {
     final private List<Date> divDates;
     final private List<Double> divAmounts;
 
-
     public static void main(final String[] args) {
         new CRRDividendOptionTest().run();
     }
 
     private final boolean quiet = false;
-
 
     public CRRDividendOptionTest() {
         this.calendar = new Target();
@@ -66,7 +64,6 @@ public class CRRDividendOptionTest implements Runnable {
         }
     }
 
-
     public void run() {
         testEuropeanDividendOption();
         testAmericanDividendOption();
@@ -90,11 +87,8 @@ public class CRRDividendOptionTest implements Runnable {
         final double delta  = option.delta();
         final double gamma  = option.gamma();
         final double theta  = option.theta();
-        final double vega   = option.vega(); //TODO
-        final double rho    = option.rho();  //TODO
-
-        // market price: simply guess something 10% higher than theoretical
-        // final double ivol = option.impliedVolatility(value*1.10);
+        final double vega   = option.vega();
+        final double rho    = option.rho();
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
@@ -103,7 +97,6 @@ public class CRRDividendOptionTest implements Runnable {
             QL.info(String.format("theta       = %13.9f", theta));
             QL.info(String.format("vega        = %13.9f", vega));
             QL.info(String.format("rho         = %13.9f", rho));
-            // QL.info(String.format("implied vol = %13.9f", ivol));
         }
     }
 
@@ -125,11 +118,8 @@ public class CRRDividendOptionTest implements Runnable {
         final double delta = option.delta();
         final double gamma = option.gamma();
         final double theta = option.theta();
-        final double vega  = option.vega(); //TODO
-        final double rho   = option.rho();  //TODO
-
-        // market price: simply guess something 10% higher than theoretical
-        //FIXME final double ivol = option.impliedVolatility(value*1.10);
+        final double vega  = option.vega();
+        final double rho   = option.rho();
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));
@@ -138,7 +128,6 @@ public class CRRDividendOptionTest implements Runnable {
             QL.info(String.format("theta       = %13.9f", theta));
             QL.info(String.format("vega        = %13.9f", vega));
             QL.info(String.format("rho         = %13.9f", rho));
-            // QL.info(String.format("implied vol = %13.9f", ivol));
         }
     }
 

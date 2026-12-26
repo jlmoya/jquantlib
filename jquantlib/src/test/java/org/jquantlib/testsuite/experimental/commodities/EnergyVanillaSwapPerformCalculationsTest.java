@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.commodities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -37,10 +38,12 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o.5 — coverage for {@link EnergyVanillaSwap#performCalculations()}.
+ * coverage for {@link EnergyVanillaSwap#performCalculations()}.
+ *
  * <p>
- * Cross-validates against the literal arithmetic in C++ v1.42.1
+ * Cross-validates against the literal arithmetic in C++ v1.44.1
  * {@code energyvanillaswap.cpp}.
+ *
  * <p>
  * The test setup uses {@link NullCalendar} (every day is a business day),
  * USD/BBL = base currency / base UoM (so all UoM and FX factors collapse
@@ -124,16 +127,16 @@ public class EnergyVanillaSwapPerformCalculationsTest {
         //   uDelta = 21,300 + (-19,500) = 1,800.
         //   No secondary costs -> NPV = 1,800.
         final double npv = evs.NPV();
-        assertEquals(1_800.0, npv, TIGHT * 1_800.0);
+        assertTight(1_800.0, npv, TIGHT * 1_800.0);
 
         // Inspect the cashflow.
         assertEquals(1, evs.paymentCashFlows().size());
         final CommodityCashFlow cf = evs.paymentCashFlows().get(
                 new Date(19, Month.January, 2026));
         assertNotNull(cf);
-        assertEquals(1_800.0, cf.undiscountedAmount().value(), TIGHT * 1_800.0);
-        assertEquals(1_800.0, cf.discountedAmount().value(), TIGHT * 1_800.0);
-        assertEquals(1.0, cf.discountFactor(), 1e-9);
+        assertTight(1_800.0, cf.undiscountedAmount().value(), TIGHT * 1_800.0);
+        assertTight(1_800.0, cf.discountedAmount().value(), TIGHT * 1_800.0);
+        assertTight(1.0, cf.discountFactor(), 1e-9);
 
         // Verify dailyPositions populated for all 3 days.
         assertEquals(3, evs.dailyPositions().size());
@@ -187,7 +190,7 @@ public class EnergyVanillaSwapPerformCalculationsTest {
                 flatZero(eval), flatZero(eval), flatZero(eval));
 
         assertEquals(0, evs.payReceive());
-        assertEquals(-1_800.0, evs.NPV(), TIGHT * 1_800.0);
+        assertTight(-1_800.0, evs.NPV(), TIGHT * 1_800.0);
     }
 
     @Test
@@ -234,7 +237,7 @@ public class EnergyVanillaSwapPerformCalculationsTest {
         // payReceive_=1, dailyAvgQty = 100/1 = 100, fixed=65, floating=70.
         // payLegVal = -65*100 = -6500, receiveLegVal = 70*100 = 7000.
         // uDelta = 500. discountFactor = 1.0 (skipped branch). NPV = 500.
-        assertEquals(500.0, evs.NPV(), TIGHT * 500.0);
+        assertTight(500.0, evs.NPV(), TIGHT * 500.0);
         final CommodityCashFlow cf = evs.paymentCashFlows().get(
                 new Date(16, Month.January, 2026));
         assertEquals(1.0, cf.discountFactor(), EXACT);

@@ -42,24 +42,17 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2 L3-C fingerprint test for
+ * fingerprint test for
  * {@link org.jquantlib.pricingengines.swaption.G2SwaptionEngine}.
  *
  * <p>Cross-validates {@code Swaption.NPV()} for a 5Y x 5Y ATM payer
  * swaption priced via the G2++ analytic-integral engine against the
- * existing C++ v1.42.1 reference produced by the
+ * existing C++ v1.44.1 reference produced by the
  * {@code model/shortrate/twofactormodels/g2_probe::testSwaptionIntegral}
  * block. The expected value lives in
  * {@code migration-harness/references/model/shortrate/twofactormodels/g2.json}
  * under the {@code g2_swaption_integral_fingerprint} case
  * ({@code swaption_integral} field).
- *
- * <p><strong>Tolerance tier — tight</strong> (abs {@code 1e-14} + rel
- * {@code 1e-12}). G2.swaption invokes {@code SegmentIntegral} over an inner
- * {@code Brent} solver; the Phase 2g WI-1 Brent fix already locked both
- * to bit-faithful C++ agreement. The engine itself adds only a spread
- * correction (zero on this ATM fixture) and a {@code DiscountingSwapEngine}
- * rebind, both of which are deterministic.
  */
 public class G2SwaptionEngineTest {
 

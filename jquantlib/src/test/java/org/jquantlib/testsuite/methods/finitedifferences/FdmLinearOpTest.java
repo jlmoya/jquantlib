@@ -415,20 +415,9 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testDerivativeWeightsOnNonUniformGrids} — Java port of v1.42.1
+    /**
+     * {@code testDerivativeWeightsOnNonUniformGrids} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testDerivativeWeightsOnNonUniformGrids}.
-     *
-     * <p>Phase Body-Fill-2: {@link org.jquantlib.methods.finitedifferences.operators.NumericalDifferentiation}
-     * is now ported (Phase 5b.5b commit 9c74e058), unblocking this test. Compares
-     * analytic stencil weights from FirstDerivativeOp / SecondDerivativeOp against
-     * NumericalDifferentiation.weights() for both interior nodes (3-point
-     * stencils) and boundary nodes (2-point stencils).
-     *
-     * <p>Phase 5e.5b-CFC-d-157: un-ignored. Added a native
-     * {@code TripleBandLinearOp.toSparseMatrix()} override that writes only
-     * the three bands (~3 * size entries) directly into CSR storage, instead
-     * of going through the default {@code toMatrix()} dense path. The 50x25x31
-     * test grid now fits in &lt;100 MB instead of ~12 GB.
      */
     @Test
     public void testDerivativeWeightsOnNonUniformGrids() {
@@ -565,15 +554,9 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testFdmHestonBarrier} — Java port of v1.42.1
+    /**
+     * {@code testFdmHestonBarrier} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testFdmHestonBarrier}.
-     *
-     * <p>Phase 5e.5b-CFC-d-56: body-filled. Builds a 200x100 uniform
-     * log-spot/variance grid, applies an upper Dirichlet boundary at
-     * {@code log(135) ≈ 4.905275} (knock-out barrier), and rolls back 50
-     * Hundsdorfer steps from t=1.0 to t=0. The barrier knock-out is enforced
-     * via {@link org.jquantlib.methods.finitedifferences.utilities.FdmTimeDepDirichletBoundary}
-     * (constant 0.0) on the Upper boundary of dim 0 (log-spot).
      *
      * <p>Tolerance: tier-tight {@code 1e-6} (C++ verbatim).
      */
@@ -702,13 +685,9 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testFdmHestonAmerican} — Java port of v1.42.1
+    /**
+     * {@code testFdmHestonAmerican} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testFdmHestonAmerican}.
-     *
-     * <p>Phase 5e.5b-CFC-d-56: body-filled. 200x100 grid, log-spot in
-     * {@code [3.8, log(220)]} x variance in {@code [0, 1]}, American put with
-     * strike 100, Hundsdorfer ADI 50 steps, {@link org.jquantlib.methods.finitedifferences.stepconditions.FdmAmericanStepCondition}
-     * applied each step. No boundary conditions (matches C++ default).
      *
      * <p>Tolerance: tier-tight {@code 1e-6} (C++ verbatim).
      */
@@ -811,16 +790,9 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testFdmHestonExpress} — Java port of v1.42.1
+    /**
+     * {@code testFdmHestonExpress} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testFdmHestonExpress}.
-     *
-     * <p>Phase 5e.5b-CFC-d-239: body-filled.  Prices a 1-year express
-     * certificate under the Heston model with two semi-annual observation
-     * dates and a single 6-month dividend.  The certificate redeems early
-     * at 108 if the underlying is above the 100 trigger on an observation
-     * date; otherwise it pays a vanilla terminal payoff
-     * ({@code (s >= 100) ? 108 : 100} minus a down-and-in put with
-     * strike 100, barrier 75).
      *
      * <p>The local helper classes from the C++ test are reproduced here:
      * {@link ExpressPayoff} (test-local — non-vanilla payoff) and
@@ -1214,10 +1186,7 @@ public class FdmLinearOpTest {
         assertEquals("Monte Carlo price", 4.73, directCalc, 3 * 0.025);
     }
 
-    /** {@code testBiCGstab} — BiCGStab + ILU on a small SparseMatrix system.
-     * Phase 5b.5 ports SparseMatrix + SparseILUPreconditioner; BiCGStab and
-     * GMRES were already ported in Phase 2l.  Mirrors C++ fdmlinearop.cpp:1199.
-     */
+    /** Reference: fdmlinearop.cpp. */
     @Test
     public void testBiCGstab() {
         final int n = 41, m = 21;
@@ -1330,26 +1299,9 @@ public class FdmLinearOpTest {
         return a;
     }
 
-    /** {@code testCrankNicolsonWithDamping} — Java port of v1.42.1
+    /**
+     * {@code testCrankNicolsonWithDamping} — Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testCrankNicolsonWithDamping}.
-     *
-     * <p>Phase 5e.5b-CFC-d-157: body-filled. Prices a European
-     * cash-or-nothing put (digital, strike=100, cash=10, maturity=0.75y,
-     * vol=35%, r=q=6%) two ways:
-     * <ul>
-     *   <li><strong>Analytic reference:</strong> {@link org.jquantlib.pricingengines.AnalyticEuropeanEngine}
-     *       on a {@link org.jquantlib.processes.BlackScholesMertonProcess}
-     *       — produces the closed-form Black-Scholes price + gamma.</li>
-     *   <li><strong>FD path:</strong> 1D log-space mesher with
-     *       {@link org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher},
-     *       {@link org.jquantlib.methods.finitedifferences.operators.FdmBlackScholesOp},
-     *       and a {@link org.jquantlib.methods.finitedifferences.solvers.FdmBackwardSolver}
-     *       run with 25 Douglas (theta=0.5) steps prefixed by 3 implicit-Euler
-     *       damping steps to absorb the digital's discontinuous payoff. Spot value
-     *       and gamma are interpolated via {@link org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation}
-     *       (gamma = (spline.secondDerivative - spline.derivative) / S^2 to convert
-     *       from log-space).</li>
-     * </ul>
      *
      * <p>Tolerance: relative {@code 2e-3} (C++ verbatim) on both PV and gamma.
      */
@@ -1459,9 +1411,8 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** Sparse matrix tests — Phase 5b.5 ports SparseMatrix (CSR form,
-     * boost-compat semantics).  C++ test in fdmlinearop.cpp:1380.
-     *
+    /**
+     * Reference: fdmlinearop.cpp.
      * <p>Builds {@code nMatrices} sparse matrices, fills them with random
      * additions, and verifies that summing them via {@code add} matches the
      * cumulative single-target accumulation.  This corresponds exactly to
@@ -1577,15 +1528,9 @@ public class FdmLinearOpTest {
                 tol * expectedTrapezoid);
     }
 
-    /** {@code testHighInterestRateBlackScholesMesher} — Java port of
+    /**
+     * {@code testHighInterestRateBlackScholesMesher} — Java port of
      * v1.42.1 {@code test-suite/fdmlinearop.cpp::testHighInterestRateBlackScholesMesher}.
-     *
-     * <p>Phase 5e.5b-CFC-d-157: body-filled. Validates the
-     * {@link org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher}
-     * boundary computation in a high-r (21%) scenario where the forward
-     * drift dominates volatility: the upper bound is determined by
-     * {@code S / discountR * discountQ * exp(z * sigma * sqrt(T))} rather
-     * than by the spot * {@code exp(z * sigma * sqrt(T))}.
      *
      * <p>Tolerance: relative {@code 1e-7} (C++ verbatim).
      */
@@ -1658,15 +1603,10 @@ public class FdmLinearOpTest {
         }
     }
 
-    /** {@code testLowVolatilityHighDiscreteDividendBlackScholesMesher} —
+    /**
+     * {@code testLowVolatilityHighDiscreteDividendBlackScholesMesher}
      * Java port of v1.42.1
      * {@code test-suite/fdmlinearop.cpp::testLowVolatilityHighDiscreteDividendBlackScholesMesher}.
-     *
-     * <p>Phase 5e.5b-CFC-d-157: body-filled. Exercises the dividend-aware
-     * forward-propagation path of
-     * {@link org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher}
-     * at zero vol with two discrete cash dividends (10 then 5). The grid
-     * boundaries collapse onto the forward path because {@code sigmaSqrtT == 0}.
      *
      * <p>Tolerance: relative {@code 1e5 * QL_EPSILON} (C++ verbatim).
      */

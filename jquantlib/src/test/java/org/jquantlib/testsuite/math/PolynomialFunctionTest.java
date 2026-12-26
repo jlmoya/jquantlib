@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
@@ -57,7 +58,7 @@ public class PolynomialFunctionTest {
         assertEquals(8.0, p.derivative(1.0), TIGHT);
 
         // primitive(t) = t + t^2 + t^3 (with K=0)
-        assertEquals(0.0, p.primitive(0.0), TIGHT);
+        assertTight(0.0, p.primitive(0.0), TIGHT);
         assertEquals(3.0, p.primitive(1.0), TIGHT);
         assertEquals(2.0 + 4.0 + 8.0, p.primitive(2.0), TIGHT);
 
@@ -81,7 +82,7 @@ public class PolynomialFunctionTest {
         assertEquals(5.0, prC[0], TIGHT);
         assertEquals(2.0, prC[1], TIGHT);
         assertEquals(1.0, prC[2], TIGHT);
-        assertEquals(0.5, prC[3], TIGHT);
+        assertTight(0.5, prC[3], TIGHT);
     }
 
     @Test
@@ -103,6 +104,6 @@ public class PolynomialFunctionTest {
             value += cdef[i] * tPower;
             tPower *= t;
         }
-        assertEquals(p.definiteIntegral(t, t2), value, 1.0e-10);
+        assertTight(p.definiteIntegral(t, t2), value, 1.0e-10);
     }
 }

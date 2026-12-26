@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — FdmLocalVolFwdOp tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
@@ -34,7 +22,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -44,15 +32,13 @@ import static org.junit.Assert.assertTrue;
  * the (1D) Black-Scholes Fokker-Planck operator on log-spot. On an
  * interior cell of a uniform mesh with spacing {@code h}:
  * <pre>
- *   v       = sigma^2
- *   conv    = -r + q + 0.5*v
- *   diff    = 0.5*v
- *   diag[i] = -2*diff/h^2 + 0          = -v/h^2
- *   lower[i]=  diff/h^2 - conv/(2h)
- *   upper[i]=  diff/h^2 + conv/(2h)
+ * v       = sigma^2
+ * conv    = -r + q + 0.5*v
+ * diff    = 0.5*v
+ * diag[i] = -2*diff/h^2 + 0          = -v/h^2
+ * lower[i]=  diff/h^2 - conv/(2h)
+ * upper[i]=  diff/h^2 + conv/(2h)
  * </pre>
- *
- * @author Phase 5h.5-RND-b
  */
 public class FdmLocalVolFwdOpTest {
 
@@ -108,9 +94,9 @@ public class FdmLocalVolFwdOpTest {
         final double expLower = diff / (h * h) - conv / (2.0 * h);
         final double expUpper = diff / (h * h) + conv / (2.0 * h);
 
-        assertEquals("diag",  expDiag,  M.get(i, i),     LOOSE);
-        assertEquals("lower", expLower, M.get(i, i - 1), LOOSE);
-        assertEquals("upper", expUpper, M.get(i, i + 1), LOOSE);
+        assertTight("diag", expDiag, M.get(i, i), LOOSE);
+        assertTight("lower", expLower, M.get(i, i - 1), LOOSE);
+        assertTight("upper", expUpper, M.get(i, i + 1), LOOSE);
     }
 
     @Test
@@ -139,7 +125,7 @@ public class FdmLocalVolFwdOpTest {
         final Array zero = new Array(n).fill(0.0);
         final Array out  = op.apply(zero);
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, out.get(i), TIGHT);
+            assertTight(0.0, out.get(i), TIGHT);
         }
     }
 
@@ -166,7 +152,7 @@ public class FdmLocalVolFwdOpTest {
         // direction 1 (inactive — only direction 0 is the local-vol direction)
         final Array out = op.applyDirection(1, r);
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, out.get(i), TIGHT);
+            assertTight(0.0, out.get(i), TIGHT);
         }
         assertTrue(op.size() == 1);
     }

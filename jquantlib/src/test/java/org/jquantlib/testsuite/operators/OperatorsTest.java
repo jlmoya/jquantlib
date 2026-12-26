@@ -35,7 +35,7 @@ import org.jquantlib.testsuite.util.Utilities;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/operators.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/operators.cpp.
  *
  * <p>2 BOOST_AUTO_TEST_CASE methods. {@code testTridiagonal} exercises
  * applyTo + solveFor inverse property (and SOR alternate form, which is

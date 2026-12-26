@@ -51,7 +51,7 @@ import org.jquantlib.util.Pair;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/stats.cpp (Phase 2 L6-A).
+ * Java port of QuantLib v1.44.1 test-suite/stats.cpp.
  *
  * <p>Mirrors the four C++ {@code BOOST_AUTO_TEST_CASE} entries one-to-one:
  * {@code testStatistics}, {@code testSequenceStatistics},
@@ -59,14 +59,14 @@ import org.junit.Test;
  *
  * <p>Java mapping notes:
  * <ul>
- *   <li>C++ {@code Statistics} (= {@code GenericRiskStatistics<GaussianStatistics>})
- *       maps to Java {@link RiskStatistics}.</li>
- *   <li>Java {@link GenericSequenceStatistics} has no generic type parameter
- *       (it always composes the standard moments tool); the C++ template
- *       distinction between {@code SequenceStatistics<IncrementalStatistics>}
- *       and {@code SequenceStatistics<Statistics>} therefore collapses, and
- *       the Java {@code testSequenceStatistics} exercises the single
- *       implementation once.</li>
+ * <li>C++ {@code Statistics} (= {@code GenericRiskStatistics<GaussianStatistics>})
+ * maps to Java {@link RiskStatistics}.</li>
+ * <li>Java {@link GenericSequenceStatistics} has no generic type parameter
+ * (it always composes the standard moments tool); the C++ template
+ * distinction between {@code SequenceStatistics<IncrementalStatistics>}
+ * and {@code SequenceStatistics<Statistics>} therefore collapses, and
+ * the Java {@code testSequenceStatistics} exercises the single
+ * implementation once.</li>
  * </ul>
  *
  * @author Richard Gomes
@@ -120,8 +120,6 @@ public class StatisticsTest {
             stat.add(x, w);
         }
 
-        // Cached values verified bit-exact against the C++ boost::accumulator
-        // reference (cross-validated Phase 5e.5b-CFC-d-220).
         assertEquals("samples", 500000, stat.samples());
         assertClose("weightSum",         2.5003623600676749e+05, stat.weightSum());
         assertClose("mean",              4.9122325964293845e-01, stat.mean());
@@ -254,7 +252,7 @@ public class StatisticsTest {
 
     private static void assertClose(final String name, final double expected, final double actual) {
         // C++ test uses close_enough(actual, expected) at default 42 ULPs.
-        // Java mirror: tight relative 1e-12, absolute floor 1e-14 (Phase 1
+        // Java mirror: tight relative 1e-12, absolute floor 1e-14 (
         // tolerance tier 'tight').
         final double tol = Math.max(1.0e-14, 1.0e-12 * Math.abs(expected));
         final double diff = Math.abs(expected - actual);

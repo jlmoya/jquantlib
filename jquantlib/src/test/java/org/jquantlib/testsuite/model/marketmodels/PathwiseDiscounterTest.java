@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C C.6 test.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -26,7 +26,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for {@link MarketModelPathwiseDiscounter} (Phase 3k C.6).
+ * Tests for {@link MarketModelPathwiseDiscounter}.
  *
  * <p>Verifies factor[0] is positive, decreasing as paymentTime advances, and
  * derivatives have the correct sign (negative — discount factor decreases as

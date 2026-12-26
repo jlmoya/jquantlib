@@ -43,14 +43,15 @@ public class RegularisedIncompleteBetaTest {
 
 		final RegularisedIncompleteBeta beta = new RegularisedIncompleteBeta();
 
-		// FIXME Is 1.0e-6 accuracy ok?
-		final double[][] values = { {30, 5, 0.7, 0.0116578},
-							  {30, 5, 0.94, 0.94936},
-							  {30, 5, 0.96, 0.989182},
-							  {10, 16, 0.2, 0.0173319},
-							  {16, 10, 0.8, 0.982668},
-							  { 4,  2, 0.89, 0.903488},
-							  { 4,  2, 0.42, 0.103308}};
+
+		// QuantLib v1.44.1 values at the published input points.
+		final double[][] values = { {30, 5, 0.7,0.01165784266393113},
+							  {30, 5, 0.94,0.9493595612921928},
+							  {30, 5, 0.96,0.9891821881264227},
+							  {10, 16, 0.2,0.017331869542093932},
+							  {16, 10, 0.8,0.982668130457906},
+							  { 4,  2, 0.89,0.9034882704000002},
+							  { 4,  2, 0.42,0.10330830719999988}};
 
 		for (final double[] value : values) {
 			final double a = value[0];
@@ -58,7 +59,7 @@ public class RegularisedIncompleteBetaTest {
 			final double x = value[2];
 			final double expected = value[3];
 			final double realised = beta.evaluate(x, a, b);
-			if (Math.abs(expected-realised)>1.0e-6)
+			if (Math.abs(expected-realised)>1.0e-14 + 1.0e-12 * Math.abs(expected))
 				fail("x: " + x + " expected: " + expected + " realised: " + realised);
 		}
 	}

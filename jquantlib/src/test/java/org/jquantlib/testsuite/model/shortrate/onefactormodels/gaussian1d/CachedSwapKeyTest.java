@@ -1,10 +1,10 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/model/shortrate/onefactormodels/gaussian1d/CachedSwapKeyTest.java
 //
-// Phase 2 L4-B+C — verify CachedSwapKey equality semantics.
+// +C — verify CachedSwapKey equality semantics.
 //
 // Cross-check that two distinct SwapIndex instances with the same name compare
 // equal under CachedSwapKey, matching the C++ struct's
-//   index->name() == o.index->name()
+// index->name() == o.index->name()
 // semantics (gaussian1dmodel.hpp line 161 @ v1.42.1).
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 

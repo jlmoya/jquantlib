@@ -26,10 +26,11 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j tests for {@link GBSMRNDCalculator}.
+ * tests for {@link GBSMRNDCalculator}.
  *
  * <p>For flat constant-vol BS model the CDF should match the lognormal CDF
  * analytically: P(S_T <= k) = N( [ln(k/F) / (vol*sqrt(T))] - vol*sqrt(T)/2 )
@@ -37,8 +38,6 @@ import static org.junit.Assert.*;
  *
  * <p>Reference: closed-form lognormal CDF. Tolerance: tight {@code 1e-5}
  * (finite-difference CDF approximation).
- *
- * @author Phase 4j port
  */
 public class GBSMRNDCalculatorTest {
 
@@ -83,8 +82,7 @@ public class GBSMRNDCalculatorTest {
 
             final double calculated = calc.cdf(k, t);
 
-            assertEquals("CDF at k=" + k + " should match lognormal",
-                    expected, calculated, tol);
+            assertTight("CDF at k=" + k + " should match lognormal", expected, calculated, tol);
         }
     }
 
@@ -118,8 +116,7 @@ public class GBSMRNDCalculatorTest {
             final double q = calc.cdf(k, t);
             if (q > 1e-7 && q < 1 - 1e-7) {
                 final double kBack = calc.invcdf(q, t);
-                assertEquals("invCDF(cdf(k)) round-trip for k=" + k,
-                        k, kBack, tol * k);
+                assertTight("invCDF(cdf(k)) round-trip for k=" + k, k, kBack, tol * k);
             }
         }
     }

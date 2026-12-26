@@ -22,7 +22,7 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
-import static org.junit.Assert.assertEquals;
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.interpolations.CubicInterpolation;
@@ -64,7 +64,7 @@ public class LogMixedLinearCubicTest {
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
         for (final double t : PROBES) {
-            assertEquals(direct.op(t), factory.op(t), TIGHT);
+            assertTight(direct.op(t), factory.op(t), TIGHT);
         }
     }
 
@@ -72,7 +72,7 @@ public class LogMixedLinearCubicTest {
     public void testInterpolatesAtKnots() {
         final LogMixedLinearCubicNaturalSpline factory = new LogMixedLinearCubicNaturalSpline(X, Y, N_SWITCH);
         for (int i = 0; i < X.size(); ++i) {
-            assertEquals(Y.get(i), factory.op(X.get(i)), TIGHT);
+            assertTight(Y.get(i), factory.op(X.get(i)), TIGHT);
         }
     }
 
@@ -85,7 +85,7 @@ public class LogMixedLinearCubicTest {
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0).interpolate(X, Y);
         for (final double t : PROBES) {
-            assertEquals(direct.op(t), built.op(t), TIGHT);
+            assertTight(direct.op(t), built.op(t), TIGHT);
         }
     }
 
@@ -97,7 +97,7 @@ public class LogMixedLinearCubicTest {
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                 CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0).interpolate(X, Y);
         for (final double t : PROBES) {
-            assertEquals(direct.op(t), built.op(t), TIGHT);
+            assertTight(direct.op(t), built.op(t), TIGHT);
         }
     }
 }

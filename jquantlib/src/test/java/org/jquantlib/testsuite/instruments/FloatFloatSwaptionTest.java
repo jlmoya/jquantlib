@@ -1,9 +1,7 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/instruments/FloatFloatSwaptionTest.java
 //
-// Phase 2j.5 Track B.2 — FloatFloatSwaption structural cross-validation test.
-//
 // Mirrors the fixture in
-//   migration-harness/cpp/probes/instruments/floatfloat_swaption_probe.cpp
+// migration-harness/cpp/probes/instruments/floatfloat_swaption_probe.cpp
 // and validates all 14 reference cases.
 //
 // Structural fields (enums, integers, booleans, dates) are checked at EXACT
@@ -50,14 +48,12 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track B.2 fingerprint test for {@link FloatFloatSwaption}.
- *
  * <p>Validates all structural properties:
  * {@code settlementType()}, {@code settlementMethod()}, {@code type()},
  * {@code underlyingSwap()} (non-null), {@code exercise()} date,
  * {@code isExpired()}, {@code leg1().size()}, {@code leg2().size()}.
  *
- * <p>Tier: EXACT (all fields are enum ordinals, booleans, or integers —
+ * <p>Tier: EXACT (all fields are enum ordinals, booleans, or integers
  * no floating-point arithmetic involved).
  */
 public class FloatFloatSwaptionTest {
@@ -279,7 +275,6 @@ public class FloatFloatSwaptionTest {
             fail(sb.toString());
         }
     }
-
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 

@@ -42,20 +42,10 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2e WI-3 fingerprint test for {@link TreeSwaptionEngine}.
- *
  * <p>Cross-validates {@code Swaption.NPV()} on a 5Y x 5Y ATM payer swaption
  * priced under a HullWhite (a=0.1, sigma=0.01) tree (100 steps) against the
- * C++ v1.42.1 probe (see
+ * C++ v1.44.1 probe (see
  * {@code migration-harness/cpp/probes/pricingengines/swaption/treeswaptionengine_probe.cpp}).
- *
- * <p><strong>Tolerance tier — tight</strong> (abs 1e-14 + rel 1e-12)
- * post Phase 2g WI-1 Brent.solveImpl alignment. Tree-based pricing
- * depends on the model's tree construction, including the Brent solver
- * in {@code TermStructureFittingParameter} for term-structure-consistent
- * models. Phase 2g WI-1 aligned Java Brent with C++ v1.42.1 brent.hpp,
- * eliminating the Phase 2c WI-5 BK tree precedent's solver-noise-floor
- * justification for loose tier.
  */
 public class TreeSwaptionEngineTest {
 
@@ -132,8 +122,6 @@ public class TreeSwaptionEngineTest {
         swaption.setPricingEngine(new TreeSwaptionEngine(hw, timeSteps, ts));
         final double npv = swaption.NPV();
 
-        // ---- Cross-validate ----
-        // Phase 2g WI-1: tight tier (abs 1e-14 + rel 1e-12) post-Brent fix.
         final double expNpv = exp.getDouble("swaption_npv_hw_tree");
         if (Math.abs(npv - expNpv) > TIGHT_ABS_TOL
                 && Math.abs((npv - expNpv) / expNpv) > TIGHT_REL_TOL) {

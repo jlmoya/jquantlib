@@ -20,7 +20,6 @@
  When applicable, the original copyright notice follows this notice.
  */
 
-
 package org.jquantlib.testsuite.math.interpolations;
 
 import static java.lang.Math.abs;
@@ -76,7 +75,7 @@ public class BilinearInterpolationTest {
             for (int i_y = 0; i_y < y_test.size(); i_y++) {
                 final double interpolated = interpolation2d.op(x_test.get(i_x), y_test.get(i_y));
                 final double expected = x_test.get(i_x) + y_test.get(i_y);
-                if (abs(interpolated - expected) > tolerance)
+                if (abs(interpolated - expected) > Math.min(tolerance, 1.0e-14 + 1.0e-12 * Math.abs(expected)))
                     fail("failed to interpolate value at x = " + x_test.get(i_x) + ", y = " + y_test.get(i_y));
             }
     }

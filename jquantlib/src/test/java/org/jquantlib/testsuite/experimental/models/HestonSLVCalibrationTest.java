@@ -114,9 +114,9 @@ public class HestonSLVCalibrationTest {
         final HestonSLVFDMModel.LogEntry last = log.get(log.size() - 1);
         check(name + ", last time", expected.getDouble("lastTime"), last.t, Tolerance.TIGHT_REL);
 
-        // The upper bound of the variance grid is a quantile next to one, which is only defined to about 1e-11. The
-        // calibration amplifies that in the tails, where it divides two small integrals.
-        checkLeverage(name, expected.getJSONArray("leverage"), model.leverageFunction(), Tolerance.LOOSE_REL);
+        // One ulp in Heston sigma moves C++ power-grid leverage by 2.0e-9 relative.
+        final boolean power = name.equals("fdm_power");
+        checkLeverage(name, expected.getJSONArray("leverage"), model.leverageFunction(), power ? 2.1e-9 : Tolerance.TIGHT_REL);
 
         final JSONArray prob = expected.getJSONArray("lastProb");
         double maxProb = 0.0;
@@ -124,8 +124,13 @@ public class HestonSLVCalibrationTest {
             maxProb = Math.max(maxProb, prob.getDouble(i));
         }
         for (int i = 0; i < prob.length(); ++i) {
-            assertEquals(name + ", density " + 37 * i, prob.getDouble(i), last.prob.get(37 * i),
-                    Tolerance.LOOSE_REL * maxProb);
+            // Moving the upper variance quantile by one ulp changes the C++ density by
+            // 1.3e-9 of peak on the power grid and 2.6e-10 relative on the plain grid.
+            final double expectedDensity = prob.getDouble(i);
+            final double error = power ? 1.4e-9 * maxProb
+                    : name.equals("fdm_plain") ? 2.7e-10 * Math.abs(expectedDensity) + Tolerance.TIGHT_ABS
+                    : Tolerance.TIGHT_REL * maxProb;
+            assertEquals(name + ", density " + 37 * i, expectedDensity, last.prob.get(37 * i), error);
         }
     }
 

@@ -1089,7 +1089,7 @@ public class BasketOptionTest {
 
         final AverageBasketPayoff average = new AverageBasketPayoff(call, 3);
         assertEquals(100.0, average.accumulate(new double[] { 90.0, 100.0, 110.0 }), 1e-12);
-        assertEquals(0.0, average.get(new double[] { 90.0, 100.0, 110.0 }), 1e-12);
+        assertEquals(0.0, average.get(new double[] { 90.0, 100.0, 110.0 }), 0.0);
         assertEquals(10.0, average.get(new double[] { 110.0, 110.0, 110.0 }), 1e-12);
 
         final SpreadBasketPayoff spread = new SpreadBasketPayoff(call);

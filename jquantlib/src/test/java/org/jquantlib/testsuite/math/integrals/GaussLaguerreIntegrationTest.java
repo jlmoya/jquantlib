@@ -90,13 +90,13 @@ public class GaussLaguerreIntegrationTest {
             final double m1 = q.op(weighted(1));
             // ∫₀^∞ x² * e^{-x} dx = 2 = 2!
             final double m2 = q.op(weighted(2));
-            if (Math.abs(m0 - 1.0) > 1e-9) {
+            if (Math.abs(m0 - 1.0) > 1e-12) {
                 fail("n=" + n + " moment 0: expected 1.0 got " + m0);
             }
-            if (Math.abs(m1 - 1.0) > 1e-9) {
+            if (Math.abs(m1 - 1.0) > 1e-12) {
                 fail("n=" + n + " moment 1: expected 1.0 got " + m1);
             }
-            if (Math.abs(m2 - 2.0) > 1e-9) {
+            if (Math.abs(m2 - 2.0) > 1e-12) {
                 fail("n=" + n + " moment 2: expected 2.0 got " + m2);
             }
         }

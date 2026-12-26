@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 2 L4-A.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -22,7 +22,7 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
 import org.junit.Test;
 
 /**
- * Phase 2 L4-A — {@link Burley2020SobolBrownianGenerator} + factory tests.
+ * {@link Burley2020SobolBrownianGenerator} + factory tests.
  *
  * <p>Cross-validation strategy: the algorithm is the same as
  * {@code SobolBrownianGenerator} but with {@link Burley2020SobolRsg} as the uniform source.
@@ -197,6 +197,8 @@ public class Burley2020SobolBrownianGeneratorTest {
         final double variance = sumSq / n - mean * mean;
         assertEquals("sample mean ≈ 0", 0.0, mean, 0.05);
         assertEquals("sample variance ≈ 1", 1.0, variance, 0.20);
+        assertEquals("C++ sample mean", 0.00014604740407827679, mean, 1e-14);
+        assertEquals("C++ sample variance", 1.0004110284185015, variance, 1e-12);
     }
 
     // --- Helpers ---

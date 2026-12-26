@@ -37,22 +37,13 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2e WI-3 fingerprint test for {@link SwaptionHelper}.
- *
  * <p>Cross-validates the helper's {@code marketValue()} / {@code blackPrice(vol)}
  * / {@code modelValue()} on a 5Y x 5Y ATM swaption built from a Period
  * (5Y maturity, 5Y length, vol=20%, ATM strike from the curve) under a
  * HullWhite (a=0.1, sigma=0.01) tree (100 steps). C++ probe at
  * {@code migration-harness/cpp/probes/model/shortrate/calibrationhelpers/swaptionhelper_probe.cpp}.
- *
- * <p><strong>Tolerance tier — TIGHT</strong> for {@code marketValue} and
- * {@code blackPrice(vol)} (closed-form Black76); <strong>LOOSE</strong> for
- * {@code modelValue} (HW tree pricing — Brent-solver-noise floor; same
- * precedent as {@link org.jquantlib.testsuite.pricingengines.swaption.TreeSwaptionEngineTest}).
  */
 public class SwaptionHelperTest {
-
-    private static final double LOOSE_TOL = 1.0e-8;
 
     @Test
     public void atm5y5yHwTree_helperMatchesCpp() {
@@ -110,9 +101,7 @@ public class SwaptionHelperTest {
             fail("blackPrice(vol): exp=" + expBlackPriceAtVol
                     + " got=" + blackPriceAtVol);
         }
-        // Loose tier for modelValue — HW tree.
-        if (Math.abs(modelValue - expModelValue) > LOOSE_TOL
-                && Math.abs((modelValue - expModelValue) / expModelValue) > LOOSE_TOL) {
+        if (!Tolerance.tight(modelValue, expModelValue)) {
             fail("modelValue (HW tree): exp=" + expModelValue + " got=" + modelValue);
         }
     }
