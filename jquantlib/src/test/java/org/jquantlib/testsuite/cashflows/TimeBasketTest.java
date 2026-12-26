@@ -36,9 +36,9 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Deterministic tests for {@link TimeBasket}, ported from C++ QuantLib v1.42.1 ql/cashflows/timebasket.hpp/cpp.
+ * Deterministic tests for {@link TimeBasket} against QuantLib v1.44.1 ql/cashflows/timebasket.hpp/cpp.
  *
- * <p>All expected values are derived by hand-tracing the C++
+ * <p>The serial-number examples below trace the C++
  * {@code TimeBasket::rebin} algorithm (timebasket.cpp:36-74) over serial-numbered dates, so day-count distances are
  * exact integers and the linear-interpolation weights are exact. EXACT tier — no tolerance beyond IEEE-754 round-off
  * (which is none here; all weights are halves and the inputs are exactly representable).
@@ -82,6 +82,28 @@ public class TimeBasketTest {
         assertEquals(3.0, tb.get(D300), 0.0);
         // Absent date → 0.0, mirroring std::map<Date,Real>::operator[] value-init.
         assertEquals(0.0, tb.get(D150), 0.0);
+    }
+
+    @Test
+    public void testMissingLookupInsertsZero() {
+        // QuantLib v1.44.1 timebasket.hpp:45-48,76-79 exposes map subscript and find separately.
+        final TimeBasket basket = new TimeBasket();
+        final Date date = new Date(29, 1, 2025);
+        assertFalse(basket.hasDate(date));
+        assertTrue(basket.isEmpty());
+
+        assertEquals(0.0, basket.get(date), 0.0);
+        assertEquals(1, basket.size());
+        assertTrue(basket.hasDate(date));
+
+        final Date original = date.clone();
+        date.addAssign(1);
+        assertTrue(basket.hasDate(original));
+        assertFalse(basket.hasDate(date));
+        basket.set(original, 4.0);
+        assertEquals(4.0, basket.get(original), 0.0);
+        assertEquals(1, basket.size());
+        assertTrue(basket.hasDate(original));
     }
 
     @Test

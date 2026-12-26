@@ -95,12 +95,11 @@ public class TimeBasket {
     }
 
     /**
-     * Element access. Mirror of C++ {@code using super::operator[]} read side: returns the stored value, or {@code 0.0}
-     * if the date is absent (C++ {@code std::map::operator[]} value-initialises {@code Real} to 0.0).
+     * Returns the stored value, inserting {@code 0.0} for a missing date as in QuantLib v1.44.1
+     * {@code timebasket.hpp:45-48}. Use {@link #hasDate(Date)} to check membership without inserting.
      */
     public double get(final Date d) {
-        final Double v = map_.get(d);
-        return (v == null) ? 0.0 : v.doubleValue();
+        return map_.computeIfAbsent(d, key -> 0.0);
     }
 
     /** Element assignment. Mirror of C++ {@code using super::operator[]} write side. */
