@@ -46,8 +46,6 @@ public class GaussLegendreIntegrator extends Integrator {
 
     public GaussLegendreIntegrator(final int n) {
         // C++: Integrator(Null<Real>(), n)
-        // Here Null<Real>() maps to NULL_REAL (Double.MAX_VALUE), matching the
-        // Constants convention used elsewhere in this codebase.
         super(Constants.NULL_REAL, n);
         this.integration_ = new GaussLegendreIntegration(n);
     }

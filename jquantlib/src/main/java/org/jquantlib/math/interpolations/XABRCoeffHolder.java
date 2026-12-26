@@ -39,7 +39,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * does via {@code Model()}).
  *
  * <p>Sentinel handling mirrors the C++ contract: a parameter equal to
- * {@link Constants#NULL_REAL} (i.e. {@code Double.MAX_VALUE}, the QuantLib "Null&lt;Real&gt;") is treated as "not
+ * {@link Constants#NULL_REAL} (the QuantLib "Null&lt;Real&gt;") is treated as "not
  * supplied", which means the corresponding {@code paramIsFixed} flag is forced to {@code false} so that
  * {@link XABRSpecs#defaultValues(double[], boolean[], double, double, double[])} can populate it.
  *
@@ -88,8 +88,7 @@ public abstract class XABRCoeffHolder< S extends XABRSpecs > {
         this.params_ = params.clone();
         this.paramIsFixed_ = new boolean[specs.dimension()];
         // C++ sets paramIsFixed_[i] only when params[i] != Null<Real>
-        // (xabrinterpolation.hpp lines 71-74). The Null<Real> sentinel is
-        // QuantLib's Double.MAX_VALUE, exposed here as Constants.NULL_REAL.
+        // (xabrinterpolation.hpp lines 71-74).
         for ( int i = 0; i < params.length; ++i ) {
             if ( params[i] != Constants.NULL_REAL ) {
                 this.paramIsFixed_[i] = paramIsFixed[i];

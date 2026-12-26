@@ -52,7 +52,7 @@ public class DiscreteTrapezoidIntegrator extends Integrator {
      */
     public DiscreteTrapezoidIntegrator(final int evaluations) {
         // C++ passes Null<Real>() as absoluteAccuracy. The Java Integrator
-        // base class enforces accuracy > QL_EPSILON; NULL_REAL (Double.MAX_VALUE)
+        // base class enforces accuracy > QL_EPSILON; NULL_REAL
         // trivially satisfies that, and the discrete trapezoid rule does not
         // use absoluteAccuracy at all (fixed-budget).
         super(Constants.NULL_REAL, evaluations);

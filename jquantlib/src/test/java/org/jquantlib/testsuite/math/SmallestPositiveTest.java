@@ -14,7 +14,8 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * {@code DBL_MIN} is the smallest normal number, not the smallest subnormal one like {@code Double.MIN_VALUE}.
+ * {@code DBL_MIN} is the smallest normal number, not the smallest subnormal one like {@code Double.MIN_VALUE}. A
+ * missing number is the largest {@code float}, so it differs from {@code QL_MAX_REAL}.
  * Reference: {@code migration-harness/cpp/probes/math/smallest_positive_probe.cpp}.
  */
 public class SmallestPositiveTest {
