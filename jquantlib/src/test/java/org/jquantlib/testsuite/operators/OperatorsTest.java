@@ -63,8 +63,9 @@ public class OperatorsTest {
 
         final Array intermediate = T.applyTo(original);
 
-        // Single-arg solveFor(rhs) — must invert applyTo exactly.
-        Array result = T.solveFor(intermediate);
+        // the right hand side and the result may be the same array
+        final Array result = intermediate.clone();
+        T.solveFor(result, result);
         for (int i = 0; i < n; ++i) {
             if (result.get(i) != original.get(i)) {
                 fail("\n applyTo + solveFor does not equal identity:"
