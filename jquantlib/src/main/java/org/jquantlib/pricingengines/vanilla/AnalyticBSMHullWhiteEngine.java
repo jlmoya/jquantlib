@@ -39,7 +39,7 @@ import org.jquantlib.time.Date;
 /**
  * Analytic European-option pricer including stochastic interest rates (Black-Scholes equity + Hull-White short-rate).
  *
- * <p>Phase 5h.5-HHW WI-2 port of {@code QuantLib::AnalyticBSMHullWhiteEngine}
+ * <p>Port of {@code QuantLib::AnalyticBSMHullWhiteEngine}
  * (v1.42.1 ql/pricingengines/vanilla/analyticbsmhullwhiteengine.{hpp,cpp}). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

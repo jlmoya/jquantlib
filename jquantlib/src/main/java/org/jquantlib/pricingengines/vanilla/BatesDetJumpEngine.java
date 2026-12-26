@@ -24,7 +24,7 @@ import org.jquantlib.model.equity.BatesDetJumpModel;
 /**
  * BatesEngine variant for jump-diffusion with deterministic jump intensity.
  *
- * <p>Phase 5h.5-Bates port of QuantLib v1.42.1
+ * <p>Port of QuantLib v1.42.1
  * {@code ql/pricingengines/vanilla/batesengine.{hpp,cpp}} {@code BatesDetJumpEngine}.
  *
  * <p>The deterministic-intensity addOn term scales the BatesEngine addOn

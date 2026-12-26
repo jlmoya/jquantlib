@@ -62,7 +62,6 @@ import org.jquantlib.time.Date;
  * {@code xGrid = yGrid = 100, tGrid = 50, dampingSteps = 0,
  *  scheme = Hundsdorfer, localVol = false}.
  *
- * @author Phase 5e.5b-CFC-d port
  */
 public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
 

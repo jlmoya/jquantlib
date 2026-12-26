@@ -46,7 +46,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  * <p>Strike and forward are both shifted by 1.0 before the standard Black
  * formula. Mirrors the C++ explicit-shift form: {@code blackFormula(type, strike+1.0, forward+1.0, stdDev, d)}.
  *
- * @author JQuantLib migration team (Phase 2r C.2)
+ * @author JQuantLib migration team
  */
 public class YoYInflationUnitDisplacedBlackCapFloorEngine extends InflationCapFloorEngine {
 

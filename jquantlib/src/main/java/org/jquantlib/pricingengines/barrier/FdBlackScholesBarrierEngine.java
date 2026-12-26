@@ -64,7 +64,6 @@ import java.util.List;
  * {@code V_vanilla} comes from {@link FdBlackScholesVanillaEngine} and
  * {@code V_rebate} from {@link FdBlackScholesRebateEngine}.
  *
- * @author Phase 1-closure A2-C-555 port
  */
 public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
 

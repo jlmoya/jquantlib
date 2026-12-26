@@ -52,7 +52,7 @@ import java.util.List;
  * Longstaff-Schwartz Monte Carlo engine for early-exercise options.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/mclongstaffschwartzengine.hpp} (Phase 5h.5-MC-AME WI-4). Pinned commit
+ * ql/pricingengines/mclongstaffschwartzengine.hpp}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>References: Francis Longstaff, Eduardo Schwartz, 2001.

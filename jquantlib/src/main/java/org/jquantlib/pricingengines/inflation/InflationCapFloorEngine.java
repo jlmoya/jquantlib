@@ -54,7 +54,7 @@ import org.jquantlib.time.TimeUnit;
  * <p>The inflation index passed in must be linked to a
  * {@link YoYInflationTermStructure}, used to forecast the per-coupon YoY forward rates.
  *
- * @author JQuantLib migration team (Phase 2r C.2)
+ * @author JQuantLib migration team
  */
 public abstract class InflationCapFloorEngine extends InflationCapFloor.Engine {
 

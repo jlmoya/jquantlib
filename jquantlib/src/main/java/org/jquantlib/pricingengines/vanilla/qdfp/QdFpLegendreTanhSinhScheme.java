@@ -23,7 +23,7 @@ import org.jquantlib.math.integrals.TanhSinhIntegral;
 /**
  * Hybrid Legendre / tanh-sinh {@code (l,m,n)-eps} scheme.
  *
- * <p>Phase 1 closure A1 port of {@code QuantLib::QdFpLegendreTanhSinhScheme}
+ * <p>Port of {@code QuantLib::QdFpLegendreTanhSinhScheme}
  * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned
  * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *

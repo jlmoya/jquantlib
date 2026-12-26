@@ -56,7 +56,6 @@ import org.jquantlib.time.Date;
  * Used internally by {@link FdBlackScholesBarrierEngine} to value the rebate cash-flow leg of
  * an in-barrier (down-in / up-in) option.
  *
- * @author Phase 1-closure A2-C-555 port
  */
 public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
 

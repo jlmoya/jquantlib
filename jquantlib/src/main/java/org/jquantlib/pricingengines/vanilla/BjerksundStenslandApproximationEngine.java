@@ -70,7 +70,6 @@ import org.jquantlib.time.TimeUnit;
  * and put-call symmetry Greek correction.
  *
  * @author Richard Gomes (original)
- * @author Phase 1 closure A2-B-546 — Spanderen 2023 rewrite
  */
 public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineImpl {
 

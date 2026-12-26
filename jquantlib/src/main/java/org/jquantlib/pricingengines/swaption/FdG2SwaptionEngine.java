@@ -76,7 +76,6 @@ import java.util.Map;
  * {@code dampingSteps = 0}, {@code invEps = 1e-5}, scheme =
  * {@code FdmSchemeDesc::Hundsdorfer()}.
  *
- * @author Phase 2h WI-3 port
  * @see G2
  * @see FdmG2Solver
  * @see FdmAffineModelSwapInnerValue

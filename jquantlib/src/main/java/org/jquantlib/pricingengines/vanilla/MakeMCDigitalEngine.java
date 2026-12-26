@@ -26,7 +26,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Fluent builder for {@link MCDigitalEngine}.
  *
  * <p>Java port of QuantLib v1.42.1 {@code MakeMCDigitalEngine}
- * (ql/pricingengines/vanilla/mcdigitalengine.hpp). Phase 2 L3-D port.
+ * (ql/pricingengines/vanilla/mcdigitalengine.hpp).
  *
  * @see MCDigitalEngine
  */

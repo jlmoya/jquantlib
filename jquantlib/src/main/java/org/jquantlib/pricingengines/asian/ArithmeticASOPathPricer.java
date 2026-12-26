@@ -32,7 +32,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Path pricer for discrete arithmetic-average-strike Asian payoffs.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/asian/mc_discr_arith_av_strike.{hpp,cpp}} {@code ArithmeticASOPathPricer} (Phase 5e.5b-CFC-d-243).
+ * ql/pricingengines/asian/mc_discr_arith_av_strike.{hpp,cpp}} {@code ArithmeticASOPathPricer}.
  *
  * <p>The strike of the {@link PlainVanillaPayoff} is the arithmetic
  * average of the path's fixing values (optionally seeded by a {@code runningSum} from past fixings); the payoff is then

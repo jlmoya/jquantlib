@@ -34,7 +34,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 
 /**
  * Common base for the QD-family American engines providing the put-call parity
- * dispatch and the small-value/zero-vol edge cases. Phase 1 closure A1 port of
+ * dispatch and the small-value/zero-vol edge cases. Port of
  * {@code QuantLib::detail::QdPutCallParityEngine}
  * (v1.44.1 ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}).
  */

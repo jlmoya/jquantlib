@@ -24,10 +24,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/inflation/inflationcapfloorengines.hpp}
- * {@code YoYInflationCapFloorEngine} (Phase 2 L3-D). The Java port previously named this base
- * {@link InflationCapFloorEngine} (file name {@code InflationCapFloorEngine.java}) to align with the C++ file name; this
- * top-level alias matches the C++ class identifier so call sites that look up {@code YoYInflationCapFloorEngine} resolve
- * correctly.
+ * {@code YoYInflationCapFloorEngine}.
  *
  * <p>Cannot be instantiated directly — subclass via
  * {@link YoYInflationBlackCapFloorEngine}, {@link YoYInflationUnitDisplacedBlackCapFloorEngine}, or

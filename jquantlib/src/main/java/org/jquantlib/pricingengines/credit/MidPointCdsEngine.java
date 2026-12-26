@@ -65,9 +65,8 @@ import org.jquantlib.time.Date;
  *       respective denominators are zero).</li>
  * </ol>
  *
- * <p><b>Phase 3b Track B</b> — first concrete CDS pricing engine. The
+ * <p><b>CDS pricing</b>. The
  * {@code IsdaCdsEngine} and {@code IntegralCdsEngine} variants ship with
- * Phase 3c.
  *
  * @category pricingengines.credit
  */

@@ -42,7 +42,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * High performance / high precision American option engine based on a
  * fixed-point iteration over the exercise boundary.
  *
- * <p>Phase 1 closure A1 port of {@code QuantLib::QdFpAmericanEngine}
+ * <p>Port of {@code QuantLib::QdFpAmericanEngine}
  * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned
  * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
