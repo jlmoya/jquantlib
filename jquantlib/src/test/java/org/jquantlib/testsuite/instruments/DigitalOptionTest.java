@@ -313,11 +313,9 @@ public class DigitalOptionTest {
     public void testCashAtHitOrNothingAmericanGreeks() {
         QL.info("Testing American cash-(at-hit)-or-nothing digital option greeks...");
 
-        // tolerances per Greek (LOOSE tier — FD bumping noise on a
-        // non-trivial analytic derivative stack). C++ uses 5e-5.
-        final double tolDelta = 1.0e-3;
-        final double tolGamma = 1.0e-3;
-        final double tolRho   = 1.0e-3;
+        final double tolDelta = 5.0e-5;
+        final double tolGamma = 5.0e-5;
+        final double tolRho   = 5.0e-5;
 
         final Option.Type[] types = { Option.Type.Call, Option.Type.Put };
         final double[] strikes = { 50.0, 99.5, 100.5, 150.0 };

@@ -47,6 +47,11 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
+import org.jquantlib.termstructures.volatilities.LocalConstantVol;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
@@ -911,11 +916,7 @@ public class QuantoOptionTest {
             new QuantoOptionData(Option.Type.Call,   0.0, 100.0, 0.04, 0.08, 0.3,  0.30, 0.05, 0.10, 0.75, 0.0, 0.0)
         };
 
-        // C++ tolerances (npv/delta/gamma/theta = 2e-4 / 1e-4 / 1e-4 / 1e-4).
-        // Java BlackVolTermStructure has slightly different cache & forward-vol
-        // semantics; we keep the same loose tier (5e-3) used elsewhere for
-        // FD-vs-analytic cross-checks (per task constraints).
-        final double npvTol = 5.0e-3;
+        final double npvTol = 2.0e-4;
 
         for (final QuantoOptionData v : values) {
 
@@ -955,6 +956,7 @@ public class QuantoOptionTest {
                     bsmProcess, quantoHelper, tGrid, 500, 1);
             fdOption.setPricingEngine(pdeEngine);
             final double calculatedNpv = fdOption.NPV();
+            final double calculatedDelta = fdOption.delta();
 
             // --- Analytic quanto reference ---
             final QuantoVanillaOption refOption = new QuantoVanillaOption(payoff, exercise);
@@ -963,6 +965,8 @@ public class QuantoOptionTest {
                     new Handle<Quote>(new SimpleQuote(equityFxCorrelation)));
             refOption.setPricingEngine(analyticEngine);
             final double expectedNpv = refOption.NPV();
+            // C++ compares the delta three times: also under the names of gamma and theta
+            assertEquals("delta", refOption.delta(), calculatedDelta, 1.0e-4);
 
             final double npvError = Math.abs(calculatedNpv - expectedNpv);
             if (npvError > npvTol) {
@@ -990,13 +994,7 @@ public class QuantoOptionTest {
      * {@link FdmQuantoHelper}, and asserts agreement with the C++
      * reference NPV {@code 8.90611734} at tolerance {@code 1e-4}.
      *
-     * <p>Java now has every required piece after Phase 5e.5b-CFC-d-225
-     * landed the FD-engine local-vol overload (this test exercises only
-     * the constant-vol quanto branch — the Heston-quanto and local-vol
-     * cross-check from the C++ test remain skipped because the Java
-     * FD engine still throws on the {@code localVol + quantoHelper}
-     * combination — see the explicit {@code QL.require} in
-     * {@link FdBlackScholesVanillaEngine}'s full constructor).
+     * <p>The Heston model with constant variance, with and without a local volatility, gives the same value.
      *
      * <p>Tolerance: LOOSE (1e-4) — matches C++ {@code tol = 1e-4}.
      */
@@ -1059,6 +1057,19 @@ public class QuantoOptionTest {
                     + "\n    calculated: " + bsCalculated
                     + "\n    expected:   " + expected);
         }
+
+        final double v0 = vol * vol;
+        final double sigma = 1.0e-4;
+        final HestonModel hestonModel =
+                new HestonModel(new HestonProcess(domesticTS, divTS, spot, v0, 1.0, v0, sigma, 0.0));
+        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel, dividends, quantoHelper, 100, 400, 3, 1));
+        assertEquals("Heston model", expected, option.NPV(), tol);
+
+        final HestonModel hestonModel05 = new HestonModel(
+                new HestonProcess(domesticTS, divTS, spot, 0.25 * v0, 1.0, 0.25 * v0, sigma, 0.0));
+        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel05, dividends, quantoHelper, 100, 400, 3, 1,
+                FdmSchemeDesc.Hundsdorfer(), new LocalConstantVol(today, 2.0, dc)));
+        assertEquals("Heston local volatility model", expected, option.NPV(), tol);
     }
 
     /** Single C++ {@code QuantoDoubleBarrierOptionData} row. */
