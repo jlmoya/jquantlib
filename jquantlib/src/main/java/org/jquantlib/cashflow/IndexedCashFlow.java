@@ -33,7 +33,6 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.indexes.Index;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -59,14 +58,13 @@ public class IndexedCashFlow extends CashFlow {
     // protected fields
     //
 
-    // kept in a field because the index holds its observers weakly
-    private final Observer indexObserver_ = this::notifyObservers;
     private final double notional_;
     private final Index index_;
     private final Date baseDate_;
     private final Date fixingDate_;
     private final Date paymentDate_;
     private final boolean growthOnly_;
+    private double amount_;
 
     //
     // public constructors
@@ -86,7 +84,7 @@ public class IndexedCashFlow extends CashFlow {
         this.fixingDate_ = fixingDate.clone();
         this.paymentDate_ = paymentDate.clone();
         this.growthOnly_ = growthOnly;
-        index_.addObserver(indexObserver_);
+        index_.addObserver(this);
     }
 
     //
@@ -127,15 +125,15 @@ public class IndexedCashFlow extends CashFlow {
 
     @Override
     public double amount() {
-        // C++ stores `amount_` lazily via LazyObject.calculate(), but the
-        // Java port follows the existing Coupon-family convention of
-        // recomputing on demand (no LazyObject membership).
+        calculate();
+        return amount_;
+    }
+
+    @Override
+    protected void performCalculations() {
         final double i0 = baseFixing();
         final double i1 = indexFixing();
-        if ( growthOnly_ ) {
-            return notional() * (i1 / i0 - 1.0);
-        }
-        return notional() * (i1 / i0);
+        amount_ = notional() * (growthOnly_ ? i1 / i0 - 1.0 : i1 / i0);
     }
 
     //

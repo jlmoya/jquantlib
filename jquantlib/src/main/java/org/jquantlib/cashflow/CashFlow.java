@@ -24,13 +24,49 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.Settings;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
 /**
+ * Base class for cash flows.
+ * <p>
+ * As in C++, a cash flow is a {@link LazyObject} as well as an {@link Event}; Java has one base class only, so it holds
+ * one. A flow whose amount or rate calls {@link #calculate()} keeps the result until something that it observes changes,
+ * and passes on the first change after a calculation only. A flow that never calls it, such as a fixed amount, passes on
+ * nothing.
+ *
  * @author Srinivas Hasti
  */
-public abstract class CashFlow extends Event implements Comparable< CashFlow > {
+public abstract class CashFlow extends Event implements Observer, Comparable< CashFlow > {
+
+    private final Calculation calculation;
+
+    protected CashFlow() {
+        this(new Calculation());
+    }
+
+    private CashFlow(final Calculation calculation) {
+        super(calculation);
+        this.calculation = calculation;
+        calculation.flow = this;
+    }
+
+    /** The {@link LazyObject} of a cash flow. It has the observers of the flow. */
+    private static final class Calculation extends LazyObject {
+
+        private CashFlow flow;
+
+        @Override
+        protected void performCalculations() {
+            flow.performCalculations();
+        }
+
+        private void run() {
+            calculate();
+        }
+    }
 
     //
     // public abstract methods
@@ -114,27 +150,70 @@ public abstract class CashFlow extends Event implements Comparable< CashFlow > {
     }
 
     //
-    // implements Comparable
+    // implements Observer
     //
 
     @Override
+    public void update() {
+        calculation.update();
+    }
+
+    //
+    // the interface of LazyObject
+    //
+
+    /** Works out what the flow keeps, if it is not known; see {@link LazyObject#calculate()}. */
+    protected final void calculate() {
+        calculation.run();
+    }
+
+    /** What {@link #calculate()} works out. A flow that keeps nothing does not override it. */
+    protected void performCalculations() {
+    }
+
+    /** See {@link LazyObject#isCalculated()}. */
+    public final boolean isCalculated() {
+        return calculation.isCalculated();
+    }
+
+    /** See {@link LazyObject#setCalculated(boolean)}. */
+    public final void setCalculated(final boolean calculated) {
+        calculation.setCalculated(calculated);
+    }
+
+    /** See {@link LazyObject#recalculate()}. */
+    public final void recalculate() {
+        calculation.recalculate();
+    }
+
+    /** See {@link LazyObject#freeze()}. */
+    public final void freeze() {
+        calculation.freeze();
+    }
+
+    /** See {@link LazyObject#unfreeze()}. */
+    public final void unfreeze() {
+        calculation.unfreeze();
+    }
+
+    /** See {@link LazyObject#alwaysForwardNotifications()}. */
+    public void alwaysForwardNotifications() {
+        calculation.alwaysForwardNotifications();
+    }
+
+    /** See {@link LazyObject#forwardFirstNotificationOnly()}. */
+    public final void forwardFirstNotificationOnly() {
+        calculation.forwardFirstNotificationOnly();
+    }
+
+    //
+    // implements Comparable
+    //
+
+    /** The date alone decides, as in C++; no amount is calculated. */
+    @Override
     public int compareTo(final CashFlow c2) {
-        if ( date().lt(c2.date()) ) {
-            return -1;
-        }
-
-        if ( date().equals(c2.date()) ) {
-            try {
-                if ( amount() < c2.amount() ) {
-                    return -1;
-                }
-            } catch ( final Exception e ) {
-                return -1;
-            }
-            return 0;
-        }
-
-        return 1;
+        return date().compareTo(c2.date());
     }
 
     //

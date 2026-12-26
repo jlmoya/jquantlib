@@ -30,6 +30,8 @@ public class IndexedCashFlowObserverTest {
         final IborIndex index = new Euribor(new Period(3, TimeUnit.Months));
         final IndexedCashFlow flow = new IndexedCashFlow(100.0, index, new Date(5, Month.January, 2026),
                 new Date(5, Month.January, 2027), new Date(7, Month.January, 2027));
+        // it would not pass on a change before its amount was asked for
+        flow.alwaysForwardNotifications();
         final AtomicInteger notifications = new AtomicInteger();
         final Observer observer = notifications::incrementAndGet;
         flow.addObserver(observer);

@@ -31,7 +31,6 @@ package org.jquantlib.cashflow;
 
 import org.jquantlib.indexes.EquityIndex;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -43,19 +42,15 @@ import org.jquantlib.util.Visitor;
  * when {@code growthOnly=false} (bond-style). When a {@link EquityCashFlowPricer} is attached, the {@link #amount()}
  * delegates to {@code notional * pricer.price()}, allowing non-trivial valuations such as quanto-corrected returns.
  *
+ * <p>As in C++ only the plain index ratio is kept. An amount that comes from a pricer is worked out each time, and the
+ * flow then passes on no change to its observers.
+ *
  * <p>Mirrors C++ {@code QuantLib::EquityCashFlow} at v1.42.1
  * ({@code ql/cashflows/equitycashflow.{hpp,cpp}}).
  *
  * @author JQuantLib migration team (Phase 5d.5-EQ)
  */
 public class EquityCashFlow extends IndexedCashFlow {
-
-    private final Observer notifier_ = new Observer() {
-        @Override
-        public void update() {
-            notifyObservers();
-        }
-    };
 
     //
     // public constructors
@@ -93,17 +88,14 @@ public class EquityCashFlow extends IndexedCashFlow {
     //
 
     public void setPricer(final EquityCashFlowPricer pricer) {
-        // C++ unregisterWith / registerWith — Java uses observer add/delete.
-        // Hold the registration via a simple Observer wrapper so the pricer's
-        // notifications propagate to this cashflow.
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(notifier_);
+            pricer_.deleteObserver(this);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(notifier_);
+            pricer_.addObserver(this);
         }
-        notifyObservers();
+        update();
     }
 
     //

@@ -39,6 +39,7 @@ import org.jquantlib.util.Visitor;
 public class FixedRateCoupon extends Coupon {
 
     private final InterestRate rate;
+    private double amount;
 
     //
     // constructors
@@ -140,7 +141,13 @@ public class FixedRateCoupon extends Coupon {
 
     @Override
     public double amount() {
-        return nominal() * (rate.compoundFactor(accrualStartDate_, accrualEndDate_, refPeriodStart_, refPeriodEnd_)
+        calculate();
+        return amount;
+    }
+
+    @Override
+    protected void performCalculations() {
+        amount = nominal() * (rate.compoundFactor(accrualStartDate_, accrualEndDate_, refPeriodStart_, refPeriodEnd_)
                 - 1.0);
     }
 
