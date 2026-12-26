@@ -73,10 +73,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Cross-validates the constant-notional cross-currency swap family introduced in C++ QuantLib v1.43 —
+ * Cross-validates the constant-notional cross-currency swap family against C++ —
  * {@link ConstNotionalCrossCurrencySwap}, {@link ConstNotionalCrossCurrencyBasisSwap},
  * {@link ConstNotionalCrossCurrencyFixedVsFloatingSwap} and
- * {@link DiscountingConstNotionalCrossCurrencySwapEngine} — against the {@code instruments/v143_xccy_swaps} probe.
+ * {@link DiscountingConstNotionalCrossCurrencySwapEngine} — with the {@code instruments/v143_xccy_swaps} probe.
  * <p>
  * Every input is built explicitly from literal discount-factor tables and inline index definitions, matching the probe
  * exactly, so a failure localises to the swap or engine rather than to some index or curve definition shared with
@@ -90,10 +90,8 @@ import org.junit.Test;
  */
 public class ConstNotionalCrossCurrencySwapTest {
 
-    /** Relative tolerance. LOOSE tier: these are 5Y swaps on 125M notionals discounted through interpolated curves. */
-    private static final double REL_TOL = 1.0e-8;
-    /** Absolute tolerance for quantities that legitimately pass through zero. */
-    private static final double ABS_TOL = 1.0e-8;
+    private static final double REL_TOL = 1.0e-12;
+    private static final double ABS_TOL = 1.0e-14;
 
     private static final Date TODAY = new Date(11, Month.September, 2018);
     private static final double USD_NOMINAL = 125_000_000.0;
@@ -322,7 +320,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testFixedVsFixed() {
-        QL.info("Testing fixed/fixed cross-currency swap against C++ v1.43...");
+        QL.info("Testing fixed/fixed cross-currency swap against C++...");
         final ConstNotionalCrossCurrencySwap swap = makeFixFix();
         swap.setPricingEngine(engine(new Date(), new Date()));
         checkSwap("fix_fix", swap);
@@ -330,7 +328,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testFixedVsFixedWithForwardFxSettlement() {
-        QL.info("Testing the engine's forward-FX adjustment against C++ v1.43...");
+        QL.info("Testing the engine's forward-FX adjustment against C++...");
         final ConstNotionalCrossCurrencySwap swap = makeFixFix();
         swap.setPricingEngine(engine(new Date(), new Date(11, Month.September, 2019)));
         checkSwap("fix_fix_fwd_fx_settle", swap);
@@ -338,7 +336,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testFixedVsFixedWithForwardNpvDate() {
-        QL.info("Testing a forward NPV date against C++ v1.43...");
+        QL.info("Testing a forward NPV date against C++...");
         final ConstNotionalCrossCurrencySwap swap = makeFixFix();
         swap.setPricingEngine(engine(new Date(11, Month.March, 2019), new Date()));
         checkSwap("fix_fix_forward_npv_date", swap);
@@ -346,7 +344,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testBasisSwapWithIborLegs() {
-        QL.info("Testing the IBOR cross-currency basis swap against C++ v1.43...");
+        QL.info("Testing the IBOR cross-currency basis swap against C++...");
         final ConstNotionalCrossCurrencyBasisSwap swap = makeBasis(false);
         swap.setPricingEngine(engine(new Date(), new Date()));
         checkSwap("basis_ibor", swap);
@@ -358,7 +356,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testBasisSwapWithOvernightLegs() {
-        QL.info("Testing the overnight cross-currency basis swap against C++ v1.43...");
+        QL.info("Testing the overnight cross-currency basis swap against C++...");
         final ConstNotionalCrossCurrencyBasisSwap swap = makeBasis(true);
         swap.setPricingEngine(engine(new Date(), new Date()));
         checkSwap("basis_overnight_compound_spread", swap);
@@ -370,7 +368,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testFixedVsFloatingPayer() {
-        QL.info("Testing the payer fixed-vs-floating cross-currency swap against C++ v1.43...");
+        QL.info("Testing the payer fixed-vs-floating cross-currency swap against C++...");
         final ConstNotionalCrossCurrencyFixedVsFloatingSwap swap = makeFixFloat(VanillaSwap.Type.Payer);
         swap.setPricingEngine(engine(new Date(), new Date()));
         checkSwap("fixed_vs_floating_payer", swap);
@@ -382,7 +380,7 @@ public class ConstNotionalCrossCurrencySwapTest {
 
     @Test
     public void testFixedVsFloatingReceiver() {
-        QL.info("Testing the receiver fixed-vs-floating cross-currency swap against C++ v1.43...");
+        QL.info("Testing the receiver fixed-vs-floating cross-currency swap against C++...");
         final ConstNotionalCrossCurrencyFixedVsFloatingSwap swap = makeFixFloat(VanillaSwap.Type.Receiver);
         swap.setPricingEngine(engine(new Date(), new Date()));
         checkSwap("fixed_vs_floating_receiver", swap);

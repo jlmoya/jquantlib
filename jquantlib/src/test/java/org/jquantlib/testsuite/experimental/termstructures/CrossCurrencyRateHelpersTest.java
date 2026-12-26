@@ -455,9 +455,8 @@ public class CrossCurrencyRateHelpersTest {
                     .withPaymentCalendar(cal).Leg();
 
             final CashFlows cf = CashFlows.getInstance();
-            final Date initialPaymentDate = cal.advance(cf.startDate(fixedLeg), paymentLag, TimeUnit.Days, bdc, false);
-            final Date finalPaymentDate =
-                    cal.advance(cf.maturityDate(fixedLeg), paymentLag, TimeUnit.Days, bdc, false);
+            final Date initialPaymentDate = cf.startDate(fixedLeg);
+            final Date finalPaymentDate = cf.maturityDate(fixedLeg);
             for (final Leg leg : List.of(fixedLeg, floatLeg)) {
                 leg.add(0, new SimpleCashFlow(-1.0, initialPaymentDate));
                 leg.add(new SimpleCashFlow(1.0, finalPaymentDate));
