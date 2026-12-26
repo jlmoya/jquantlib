@@ -58,14 +58,6 @@ public class FixedRateCoupon extends Coupon {
                 new Date());
     }
 
-    /** @deprecated the payment date comes first */
-    @Deprecated
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final double rate, final DayCounter dayCounter,
-            final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart,
-            final Date refPeriodEnd) {
-        this(paymentDate, nominal, rate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd);
-    }
-
     /** @param exCouponDate the null date if the coupon has none */
     public FixedRateCoupon(final Date paymentDate, final double nominal, final double rate, final DayCounter dayCounter,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart, final Date refPeriodEnd,

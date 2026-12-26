@@ -82,16 +82,6 @@ public class YoYInflationCoupon extends InflationCoupon {
         this.spread_ = spread;
     }
 
-    /** @deprecated the payment date comes first */
-    @Deprecated
-    public YoYInflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
-            final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
-            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
-            final double spread, final Date refPeriodStart, final Date refPeriodEnd) {
-        this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
-                gearing, spread, refPeriodStart, refPeriodEnd);
-    }
-
     public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
