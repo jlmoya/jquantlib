@@ -118,7 +118,7 @@ public class Gaussian1dVolTest {
                 final double strike = in.getDouble("strike");
                 checkOptionPrice("option_call", smile.optionPrice(strike, Option.Type.Call), cpp);
                 checkOptionPrice("option_put", smile.optionPrice(strike, Option.Type.Put), cpp);
-                checkVolatility(smile.volatility(strike), cpp);
+                checkVolatility(smile.volatility(strike), strike, cpp);
             }
             case "default" -> {
                 final Handle<YieldTermStructure> indexCurve = switch (in.getString("curve")) {
@@ -133,7 +133,7 @@ public class Gaussian1dVolTest {
                 check("time", smile.exerciseTime(), cpp);
                 check("option_call", smile.optionPrice(strike, Option.Type.Call), cpp);
                 check("option_put_09", smile.optionPrice(strike, Option.Type.Put, 0.9), cpp);
-                checkVolatility(smile.volatility(strike), cpp);
+                checkVolatility(smile.volatility(strike), strike, cpp);
             }
             case "swvol" -> {
                 final Gaussian1dSwaptionVolatility surface = new Gaussian1dSwaptionVolatility(
@@ -141,8 +141,8 @@ public class Gaussian1dVolTest {
                         new Actual365Fixed(), engine());
                 final Date expiry = twoYears.fixingCalendar()
                         .adjust(TODAY.add(years(in.getInt("expiry_period_years"))));
-                checkVolatility(
-                        surface.volatility(expiry, years(in.getInt("tenor_years")), in.getDouble("strike"), true), cpp);
+                final double strike = in.getDouble("strike");
+                checkVolatility(surface.volatility(expiry, years(in.getInt("tenor_years")), strike, true), strike, cpp);
             }
             case "surface" -> {
                 final SwapIndex base = index(in.getString("index"), years(2), curve);
@@ -152,7 +152,7 @@ public class Gaussian1dVolTest {
                 final double length = in.getDouble("length");
                 final double strike = in.getDouble("strike");
                 final double vol = surface.volatility(time, length, strike, true);
-                checkVolatility(vol, cpp);
+                check("vol", vol, cpp);
                 assertEquals(vol, surface.volatility(new Date(cpp.getLong("fixing")),
                         new Period(cpp.getInt("months"), TimeUnit.Months), strike, true), 0.0);
                 assertEquals(vol * vol * time, surface.blackVariance(time, length, strike, true), 0.0);
@@ -177,9 +177,10 @@ public class Gaussian1dVolTest {
         assertEquals(what, expected, java, Math.max(1.0e-14, 1.0e-12 * Math.abs(expected)));
     }
 
-    private static void checkVolatility(final double java, final JSONObject cpp) {
-        // C++ implied volatilities differ by 1.38e-10 relative between Linux and macOS.
+    private static void checkVolatility(final double java, final double strike, final JSONObject cpp) {
+        // At strikes of 4% and above C++ implied vols differ by up to 1.38e-10 relative across Linux and macOS.
+        final double relative = strike >= 0.04 ? 1.4e-10 : 1e-12;
         final double expected = cpp.getDouble("vol");
-        assertEquals("vol", expected, java, 1.0e-14 + 1.4e-10 * Math.abs(expected));
+        assertEquals("vol", expected, java, Math.max(1e-14, relative * Math.abs(expected)));
     }
 }
