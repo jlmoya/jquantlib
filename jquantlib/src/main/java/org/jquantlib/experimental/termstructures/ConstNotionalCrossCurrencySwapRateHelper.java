@@ -144,25 +144,25 @@ public class ConstNotionalCrossCurrencySwapRateHelper extends CrossCurrencySwapR
             final Frequency floatPaymentFrequency, final StubIndexSelection floatStubIndexSelection) {
 
         super(fixedRate, tenor, fixingDays, calendar, convention, endOfMonth, collateralCurve, paymentLag);
-        beginConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            QL.require(floatIndex != null, "floating index required");
 
-        QL.require(floatIndex != null, "floating index required");
+            fixedFrequency_ = fixedFrequency;
+            fixedDayCount_ = fixedDayCount;
+            floatIndex_ = floatIndex;
+            collateralOnFixedLeg_ = collateralOnFixedLeg;
+            useIndexedCoupons_ = useIndexedCoupons;
+            floatPaymentFrequency_ = normalizedPaymentFrequency(floatPaymentFrequency);
+            floatStubIndexSelection_ = floatStubIndexSelection;
 
-        fixedFrequency_ = fixedFrequency;
-        fixedDayCount_ = fixedDayCount;
-        floatIndex_ = floatIndex;
-        collateralOnFixedLeg_ = collateralOnFixedLeg;
-        useIndexedCoupons_ = useIndexedCoupons;
-        floatPaymentFrequency_ = normalizedPaymentFrequency(floatPaymentFrequency);
-        floatStubIndexSelection_ = floatStubIndexSelection;
+            floatIndex_.addObserver(this);
+            for ( final IborIndex candidate : floatStubIndexSelection_.indices() ) {
+                candidate.addObserver(this);
+            }
 
-        floatIndex_.addObserver(this);
-        for ( final IborIndex candidate : floatStubIndexSelection_.indices() ) {
-            candidate.addObserver(this);
+            initializeDates();
+            construction.complete();
         }
-
-        initializeDates();
-        endConstruction();
     }
 
     // -------------------------------------------------------------------------

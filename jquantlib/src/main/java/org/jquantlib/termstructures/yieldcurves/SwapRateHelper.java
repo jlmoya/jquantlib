@@ -216,26 +216,28 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
             final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
         super(rate);
-        beginConstruction();
-        this.tenor = tenor;
-        this.startDate = new Date();
-        this.endDate = new Date();
-        this.settlementDays = settlementDays;
-        this.fwdStart = fwdStart;
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
-        this.spread = spread;
-        this.discountHandle = discountingCurve;
-        this.pillarChoice = pillar;
-        this.endOfMonth = endOfMonth;
-        this.useIndexedCoupons = useIndexedCoupons;
-        this.floatConvention = floatConvention;
-        this.couponPricer = couponPricer;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction(() -> swap) ) {
+            this.tenor = tenor;
+            this.startDate = new Date();
+            this.endDate = new Date();
+            this.settlementDays = settlementDays;
+            this.fwdStart = fwdStart;
+            this.calendar = calendar;
+            this.fixedConvention = fixedConvention;
+            this.fixedFrequency = fixedFrequency;
+            this.fixedDayCount = fixedDayCount;
+            this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
+            construction.trackIndex(this.iborIndex, iborIndex, termStructureHandle);
+            this.spread = spread;
+            this.discountHandle = discountingCurve;
+            this.pillarChoice = pillar;
+            this.endOfMonth = endOfMonth;
+            this.useIndexedCoupons = useIndexedCoupons;
+            this.floatConvention = floatConvention;
+            this.couponPricer = couponPricer;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     public SwapRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate,
@@ -264,28 +266,30 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             final Date customPillarDate, final boolean endOfMonth, final Boolean useIndexedCoupons,
             final BusinessDayConvention floatConvention, final FloatingRateCouponPricer couponPricer) {
         super(rate, false);
-        beginConstruction();
-        QL.require(fixedFrequency != Frequency.Once,
-                "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
-        this.tenor = new Period();
-        this.startDate = Dates.copy(startDate);
-        this.endDate = Dates.copy(endDate);
-        this.settlementDays = null;
-        this.fwdStart = new Period(0, TimeUnit.Days);
-        this.calendar = calendar;
-        this.fixedConvention = fixedConvention;
-        this.fixedFrequency = fixedFrequency;
-        this.fixedDayCount = fixedDayCount;
-        this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
-        this.spread = spread;
-        this.discountHandle = discountingCurve;
-        this.pillarChoice = pillar;
-        this.endOfMonth = endOfMonth;
-        this.useIndexedCoupons = useIndexedCoupons;
-        this.floatConvention = floatConvention;
-        this.couponPricer = couponPricer;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction(() -> swap) ) {
+            QL.require(fixedFrequency != Frequency.Once,
+                    "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
+            this.tenor = new Period();
+            this.startDate = Dates.copy(startDate);
+            this.endDate = Dates.copy(endDate);
+            this.settlementDays = null;
+            this.fwdStart = new Period(0, TimeUnit.Days);
+            this.calendar = calendar;
+            this.fixedConvention = fixedConvention;
+            this.fixedFrequency = fixedFrequency;
+            this.fixedDayCount = fixedDayCount;
+            this.iborIndex = iborIndex.clone(termStructureHandle).currentLink();
+            construction.trackIndex(this.iborIndex, iborIndex, termStructureHandle);
+            this.spread = spread;
+            this.discountHandle = discountingCurve;
+            this.pillarChoice = pillar;
+            this.endOfMonth = endOfMonth;
+            this.useIndexedCoupons = useIndexedCoupons;
+            this.floatConvention = floatConvention;
+            this.couponPricer = couponPricer;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     private void initialize(final Date customPillarDate) {

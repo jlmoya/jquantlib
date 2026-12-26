@@ -122,41 +122,44 @@ public class OvernightOvernightBasisSwapRateHelper extends RelativeDateRateHelpe
             final DateGeneration.Rule rule) {
 
         super(basis);
-        beginConstruction();
-        tenor_ = tenor;
-        settlementDays_ = settlementDays;
-        calendar_ = calendar;
-        convention_ = convention;
-        endOfMonth_ = endOfMonth;
-        discountHandle_ = discountHandle;
-        bootstrapBaseCurve_ = bootstrapBaseCurve;
-        paymentLag_ = paymentLag;
-        paymentFrequency_ = paymentFrequency;
-        baseAveragingMethod_ = baseAveragingMethod;
-        otherAveragingMethod_ = otherAveragingMethod;
-        telescopicValueDates_ = telescopicValueDates;
-        rule_ = rule;
+        try ( final var construction = new HelperConstruction() ) {
+            tenor_ = tenor;
+            settlementDays_ = settlementDays;
+            calendar_ = calendar;
+            convention_ = convention;
+            endOfMonth_ = endOfMonth;
+            discountHandle_ = discountHandle;
+            bootstrapBaseCurve_ = bootstrapBaseCurve;
+            paymentLag_ = paymentLag;
+            paymentFrequency_ = paymentFrequency;
+            baseAveragingMethod_ = baseAveragingMethod;
+            otherAveragingMethod_ = otherAveragingMethod;
+            telescopicValueDates_ = telescopicValueDates;
+            rule_ = rule;
 
-        QL.require(baseIndex != null, "null base overnight index");
-        QL.require(otherIndex != null, "null other overnight index");
+            QL.require(baseIndex != null, "null base overnight index");
+            QL.require(otherIndex != null, "null other overnight index");
 
-        // Clone the index whose forecast curve we want to bootstrap
-        if ( bootstrapBaseCurve_ ) {
-            baseIndex_ = (OvernightIndex) baseIndex.clone(termStructureHandle_).currentLink();
-            termStructureHandle_.deleteObserver(baseIndex_); // it would interfere with the bootstrap
-            otherIndex_ = otherIndex;
-        } else {
-            baseIndex_ = baseIndex;
-            otherIndex_ = (OvernightIndex) otherIndex.clone(termStructureHandle_).currentLink();
-            termStructureHandle_.deleteObserver(otherIndex_);
+            // Clone the index whose forecast curve we want to bootstrap
+            if ( bootstrapBaseCurve_ ) {
+                baseIndex_ = (OvernightIndex) baseIndex.clone(termStructureHandle_).currentLink();
+                construction.trackIndex(baseIndex_, baseIndex, termStructureHandle_);
+                termStructureHandle_.deleteObserver(baseIndex_); // it would interfere with the bootstrap
+                otherIndex_ = otherIndex;
+            } else {
+                baseIndex_ = baseIndex;
+                otherIndex_ = (OvernightIndex) otherIndex.clone(termStructureHandle_).currentLink();
+                construction.trackIndex(otherIndex_, otherIndex, termStructureHandle_);
+                termStructureHandle_.deleteObserver(otherIndex_);
+            }
+
+            baseIndex_.addObserver(this);
+            otherIndex_.addObserver(this);
+            discountHandle_.addObserver(this);
+
+            initializeDates();
+            construction.complete();
         }
-
-        baseIndex_.addObserver(this);
-        otherIndex_.addObserver(this);
-        discountHandle_.addObserver(this);
-
-        initializeDates();
-        endConstruction();
     }
 
     @Override

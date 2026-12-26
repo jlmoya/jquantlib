@@ -97,19 +97,20 @@ public abstract class CrossCurrencySwapRateHelperBase extends RelativeDateRateHe
             final boolean paymentLagOnNotionalExchanges) {
 
         super(quote);
-        beginConstruction();
-        tenor_ = tenor;
-        fixingDays_ = fixingDays;
-        calendar_ = calendar;
-        convention_ = convention;
-        endOfMonth_ = endOfMonth;
-        paymentLag_ = paymentLag;
-        paymentLagOnNotionalExchanges_ = paymentLagOnNotionalExchanges;
-        collateralHandle_ = collateralCurve;
+        try ( final var construction = new HelperConstruction() ) {
+            tenor_ = tenor;
+            fixingDays_ = fixingDays;
+            calendar_ = calendar;
+            convention_ = convention;
+            endOfMonth_ = endOfMonth;
+            paymentLag_ = paymentLag;
+            paymentLagOnNotionalExchanges_ = paymentLagOnNotionalExchanges;
+            collateralHandle_ = collateralCurve;
 
-        // the handle, not its current link: the link may be empty now, or change later
-        collateralHandle_.addObserver(this);
-        endConstruction();
+            // the handle, not its current link: the link may be empty now, or change later
+            collateralHandle_.addObserver(this);
+            construction.complete();
+        }
     }
 
     // -------------------------------------------------------------------------

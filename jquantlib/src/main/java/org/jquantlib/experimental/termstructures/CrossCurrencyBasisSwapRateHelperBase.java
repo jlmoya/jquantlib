@@ -92,30 +92,30 @@ public abstract class CrossCurrencyBasisSwapRateHelperBase extends CrossCurrency
 
         super(basis, tenor, fixingDays, calendar, convention, endOfMonth, collateralCurve, paymentLag,
                 paymentLagOnNotionalExchanges);
-        beginConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            baseCcyIdx_ = baseCurrencyIndex;
+            quoteCcyIdx_ = quoteCurrencyIndex;
+            isFxBaseCurrencyCollateralCurrency_ = isFxBaseCurrencyCollateralCurrency;
+            isBasisOnFxBaseCurrencyLeg_ = isBasisOnFxBaseCurrencyLeg;
+            paymentFrequency_ = normalizedPaymentFrequency(paymentFrequency);
+            quoteCcyPaymentFrequency_ = normalizedPaymentFrequency(quoteCurrencyPaymentFrequency);
+            useIndexedCoupons_ = useIndexedCoupons;
+            baseStubIndexSelection_ = baseStubIndexSelection;
+            quoteStubIndexSelection_ = quoteStubIndexSelection;
 
-        baseCcyIdx_ = baseCurrencyIndex;
-        quoteCcyIdx_ = quoteCurrencyIndex;
-        isFxBaseCurrencyCollateralCurrency_ = isFxBaseCurrencyCollateralCurrency;
-        isBasisOnFxBaseCurrencyLeg_ = isBasisOnFxBaseCurrencyLeg;
-        paymentFrequency_ = normalizedPaymentFrequency(paymentFrequency);
-        quoteCcyPaymentFrequency_ = normalizedPaymentFrequency(quoteCurrencyPaymentFrequency);
-        useIndexedCoupons_ = useIndexedCoupons;
-        baseStubIndexSelection_ = baseStubIndexSelection;
-        quoteStubIndexSelection_ = quoteStubIndexSelection;
+            baseCcyIdx_.addObserver(this);
+            quoteCcyIdx_.addObserver(this);
+            for ( final IborIndex candidate : baseStubIndexSelection_.indices() ) {
+                candidate.addObserver(this);
+            }
+            for ( final IborIndex candidate : quoteStubIndexSelection_.indices() ) {
+                candidate.addObserver(this);
+            }
 
-        baseCcyIdx_.addObserver(this);
-        quoteCcyIdx_.addObserver(this);
-        for ( final IborIndex candidate : baseStubIndexSelection_.indices() ) {
-            candidate.addObserver(this);
+            // not initializeDates(): the fields of the derived class are not set yet
+            initializeLegs();
+            construction.complete();
         }
-        for ( final IborIndex candidate : quoteStubIndexSelection_.indices() ) {
-            candidate.addObserver(this);
-        }
-
-        // not initializeDates(): the fields of the derived class are not set yet
-        initializeLegs();
-        endConstruction();
     }
 
     // -------------------------------------------------------------------------

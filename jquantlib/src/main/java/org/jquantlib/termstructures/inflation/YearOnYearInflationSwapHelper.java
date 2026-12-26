@@ -128,76 +128,78 @@ public class YearOnYearInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final Handle< YieldTermStructure > nominalTermStructure, final Pillar.Choice pillar,
             final Date customPillarDate) {
         super(quote, startDate.isNull());
-        beginConstruction();
-        // The cloned index also observes the date. Let it deliver the roll first, as in
-        // the v1.44.1 YYEUHICP case. Only the first update rebuilds the schedule
-        // (bootstraphelper.hpp:145-150), so this preserves the nested failure path.
-        if ( updateDates ) {
-            new Settings().evaluationDate().deleteObserver(this);
-        }
-        this.swapObsLag = swapObsLag;
-        this.startDate = startDate.clone();
-        this.maturity = endDate.clone();
-        this.calendar = calendar;
-        this.paymentConvention = paymentConvention;
-        this.dayCounter = dayCounter;
-        this.interpolation = interpolation;
-        this.pillarChoice = pillar;
-        this.nominalTermStructure = nominalTermStructure;
-        this.yii = yii.clone(termStructureHandle);
-        // changes of fixings matter, but those of the curve would interfere with its bootstrap
-        termStructureHandle.deleteObserver(this.yii);
+        try ( final var construction = new HelperConstruction() ) {
+            // The cloned index also observes the date. Let it deliver the roll first, as in
+            // the v1.44.1 YYEUHICP case. Only the first update rebuilds the schedule
+            // (bootstraphelper.hpp:145-150), so this preserves the nested failure path.
+            if ( updateDates ) {
+                new Settings().evaluationDate().deleteObserver(this);
+            }
+            this.swapObsLag = swapObsLag;
+            this.startDate = startDate.clone();
+            this.maturity = endDate.clone();
+            this.calendar = calendar;
+            this.paymentConvention = paymentConvention;
+            this.dayCounter = dayCounter;
+            this.interpolation = interpolation;
+            this.pillarChoice = pillar;
+            this.nominalTermStructure = nominalTermStructure;
+            this.yii = yii.clone(termStructureHandle);
+            construction.trackIndex(this.yii, yii, termStructureHandle);
+            // changes of fixings matter, but those of the curve would interfere with its bootstrap
+            termStructureHandle.deleteObserver(this.yii);
 
-        final Pair< Date, Date > fixingPeriod = InflationTermStructure.inflationPeriod(maturity.sub(swapObsLag),
-                this.yii.frequency());
-        this.earliestDate = fixingPeriod.first();
-        final boolean interpolated = interpolation == CPI.InterpolationType.Linear
-                || interpolation == CPI.InterpolationType.AsIndex && this.yii.interpolated();
-        if ( interpolated ) {
-            this.latestDate = fixingPeriod.second().add(1);
-            switch ( pillarChoice ) {
-            case MaturityDate:
-                this.pillarDate = latestDate;
-                break;
-            case LastRelevantDate: {
-                // the start date decides, so that all helpers that share it take the same side
-                final Date weightDate = this.startDate.isNull() ? maturity : this.startDate;
-                final Pair< Date, Date > weightPeriod = InflationTermStructure.inflationPeriod(weightDate,
-                        this.yii.frequency());
-                final double dp = weightPeriod.second().add(1).sub(weightPeriod.first());
-                final double dt = weightDate.sub(weightPeriod.first());
-                if ( dt / dp <= 0.5 ) {
-                    this.pillarDate = fixingPeriod.first();
+            final Pair< Date, Date > fixingPeriod = InflationTermStructure.inflationPeriod(maturity.sub(swapObsLag),
+                    this.yii.frequency());
+            this.earliestDate = fixingPeriod.first();
+            final boolean interpolated = interpolation == CPI.InterpolationType.Linear
+                    || interpolation == CPI.InterpolationType.AsIndex && this.yii.interpolated();
+            if ( interpolated ) {
+                this.latestDate = fixingPeriod.second().add(1);
+                switch ( pillarChoice ) {
+                case MaturityDate:
+                    this.pillarDate = latestDate;
+                    break;
+                case LastRelevantDate: {
+                    // the start date decides, so that all helpers that share it take the same side
+                    final Date weightDate = this.startDate.isNull() ? maturity : this.startDate;
+                    final Pair< Date, Date > weightPeriod = InflationTermStructure.inflationPeriod(weightDate,
+                            this.yii.frequency());
+                    final double dp = weightPeriod.second().add(1).sub(weightPeriod.first());
+                    final double dt = weightDate.sub(weightPeriod.first());
+                    if ( dt / dp <= 0.5 ) {
+                        this.pillarDate = fixingPeriod.first();
+                    }
+                    break;
                 }
-                break;
+                case CustomDate:
+                    this.pillarDate = customPillarDate.clone();
+                    QL.require(pillarDate.ge(earliestDate), "pillar date (" + pillarDate
+                            + ") must be later than or equal to the instrument's earliest date (" + earliestDate + ")");
+                    QL.require(pillarDate.le(latestDate), "pillar date (" + pillarDate
+                            + ") must be before or equal to the instrument's latest relevant date (" + latestDate + ")");
+                    break;
+                default:
+                    throw new LibraryException("unknown Pillar::Choice(" + pillarChoice + ")");
+                }
+                final Period pShift = new Period(this.yii.frequency());
+                QL.require(swapObsLag.sub(pShift).ge(this.yii.availabilityLag()),
+                        "inconsistency between swap observation lag " + swapObsLag + ", index period " + pShift
+                                + " and index availability " + this.yii.availabilityLag()
+                                + ": need (obsLag-index period) >= availLag");
+            } else {
+                // only the left node matters
+                this.latestDate = fixingPeriod.first();
             }
-            case CustomDate:
-                this.pillarDate = customPillarDate.clone();
-                QL.require(pillarDate.ge(earliestDate), "pillar date (" + pillarDate
-                        + ") must be later than or equal to the instrument's earliest date (" + earliestDate + ")");
-                QL.require(pillarDate.le(latestDate), "pillar date (" + pillarDate
-                        + ") must be before or equal to the instrument's latest relevant date (" + latestDate + ")");
-                break;
-            default:
-                throw new LibraryException("unknown Pillar::Choice(" + pillarChoice + ")");
-            }
-            final Period pShift = new Period(this.yii.frequency());
-            QL.require(swapObsLag.sub(pShift).ge(this.yii.availabilityLag()),
-                    "inconsistency between swap observation lag " + swapObsLag + ", index period " + pShift
-                            + " and index availability " + this.yii.availabilityLag()
-                            + ": need (obsLag-index period) >= availLag");
-        } else {
-            // only the left node matters
-            this.latestDate = fixingPeriod.first();
-        }
 
-        this.yii.addObserver(this);
-        this.nominalTermStructure.addObserver(this);
-        initializeDates();
-        if ( updateDates ) {
-            new Settings().evaluationDate().addObserver(this);
+            this.yii.addObserver(this);
+            this.nominalTermStructure.addObserver(this);
+            initializeDates();
+            if ( updateDates ) {
+                new Settings().evaluationDate().addObserver(this);
+            }
+            construction.complete();
         }
-        endConstruction();
     }
 
     //

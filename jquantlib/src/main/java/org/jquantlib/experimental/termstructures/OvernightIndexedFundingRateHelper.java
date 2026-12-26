@@ -128,23 +128,24 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
             final DayCounter paymentDayCounter, final int paymentLag, final boolean telescopicValueDates,
             final DateGeneration.Rule rule, final Pillar.Choice pillar, final Date customPillarDate) {
         super(margin);
-        beginConstruction();
-        tenor_ = tenor;
-        settlementDays_ = settlementDays;
-        startDate_ = new Date();
-        endDate_ = new Date();
-        calendar_ = calendar;
-        convention_ = convention;
-        endOfMonth_ = endOfMonth;
-        overnightIndex_ = overnightIndex;
-        paymentTenor_ = paymentTenor;
-        paymentDayCounter_ = paymentDayCounter;
-        paymentLag_ = paymentLag;
-        telescopicValueDates_ = telescopicValueDates;
-        rule_ = rule;
-        pillarChoice_ = pillar;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            tenor_ = tenor;
+            settlementDays_ = settlementDays;
+            startDate_ = new Date();
+            endDate_ = new Date();
+            calendar_ = calendar;
+            convention_ = convention;
+            endOfMonth_ = endOfMonth;
+            overnightIndex_ = overnightIndex;
+            paymentTenor_ = paymentTenor;
+            paymentDayCounter_ = paymentDayCounter;
+            paymentLag_ = paymentLag;
+            telescopicValueDates_ = telescopicValueDates;
+            rule_ = rule;
+            pillarChoice_ = pillar;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     /** Without payment lag, with the pillar at the last relevant date. */
@@ -175,23 +176,24 @@ public class OvernightIndexedFundingRateHelper extends RelativeDateRateHelper {
             final int paymentLag, final boolean telescopicValueDates, final DateGeneration.Rule rule,
             final Pillar.Choice pillar, final Date customPillarDate) {
         super(margin, false);
-        beginConstruction();
-        tenor_ = new Period();
-        settlementDays_ = Constants.NULL_NATURAL;
-        startDate_ = startDate.clone();
-        endDate_ = endDate.clone();
-        calendar_ = calendar;
-        convention_ = convention;
-        endOfMonth_ = endOfMonth;
-        overnightIndex_ = overnightIndex;
-        paymentTenor_ = paymentTenor;
-        paymentDayCounter_ = paymentDayCounter;
-        paymentLag_ = paymentLag;
-        telescopicValueDates_ = telescopicValueDates;
-        rule_ = rule;
-        pillarChoice_ = pillar;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            tenor_ = new Period();
+            settlementDays_ = Constants.NULL_NATURAL;
+            startDate_ = startDate.clone();
+            endDate_ = endDate.clone();
+            calendar_ = calendar;
+            convention_ = convention;
+            endOfMonth_ = endOfMonth;
+            overnightIndex_ = overnightIndex;
+            paymentTenor_ = paymentTenor;
+            paymentDayCounter_ = paymentDayCounter;
+            paymentLag_ = paymentLag;
+            telescopicValueDates_ = telescopicValueDates;
+            rule_ = rule;
+            pillarChoice_ = pillar;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     private void initialize(final Date customPillarDate) {
