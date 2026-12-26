@@ -37,6 +37,7 @@ package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.OvernightIndexedCoupon;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndexedSwapIndex;
 import org.jquantlib.indexes.SwapIndex;
@@ -340,6 +341,47 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
 
         return (zerobond(valueDate, referenceDate, y, yts) - zerobond(endDate, referenceDate, y, yts)) / (dcf
                 * zerobond(endDate, referenceDate, y, yts));
+    }
+
+    public final double compoundedRate(final OvernightIndexedCoupon coupon) {
+        return compoundedRate(coupon, new Date());
+    }
+
+    public final double compoundedRate(final OvernightIndexedCoupon coupon, final Date referenceDate) {
+        return compoundedRate(coupon, referenceDate, 0.0);
+    }
+
+    public final double compoundedRate(final OvernightIndexedCoupon coupon, final Date referenceDate, final double y) {
+        return compoundedRate(coupon, referenceDate, y, new Handle< YieldTermStructure >());
+    }
+
+    /**
+     * The rate of an overnight coupon, compounded over the period on which it observes its fixings: one ratio of zero
+     * bonds, so an average of the fixings, a lockout and a lookback without observation shift are not taken into
+     * account. The part of the period that lies before the reference date is compounded with the curve of today. The
+     * gearing and the spread of the coupon are not in the rate.
+     * <p>
+     * C++ parity: {@code Gaussian1dModel::compoundedRate} (gaussian1dmodel.cpp:55-80, v1.44.1).
+     *
+     * @param referenceDate the date on which the rate is seen; {@code null} or the null date is that of the curve
+     * @param y             state of the model on that date
+     * @param yts           the curve that the fixings are forecast on; the curve of the model if empty
+     */
+    public final double compoundedRate(final OvernightIndexedCoupon coupon, final Date referenceDate, final double y,
+            final Handle< YieldTermStructure > yts) {
+
+        calculate();
+
+        final boolean observationShift = coupon.applyObservationShift() && coupon.fixingDays() > 0;
+        final List< Date > rateDates = observationShift ? coupon.valueDates() : coupon.interestDates();
+        final Date rateStart = rateDates.getFirst();
+        final Date rateEnd = rateDates.getLast();
+        final double rateAccrualTime = coupon.index().dayCounter().yearFraction(rateStart, rateEnd);
+        final YieldTermStructure projectionCurve = (yts.empty() ? termStructure_ : yts).currentLink();
+        final double compounding = referenceDate != null && rateStart.lt(referenceDate)
+                ? projectionCurve.discount(rateStart, true) / projectionCurve.discount(referenceDate, true)
+                : zerobond(rateStart, referenceDate, y, yts);
+        return (compounding / zerobond(rateEnd, referenceDate, y, yts) - 1.0) / rateAccrualTime;
     }
 
     //
