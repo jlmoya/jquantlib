@@ -117,6 +117,13 @@ def differences(old, new, path=""):
         yield path, None
 
 
+def case_differences(old, new):
+    if ("cases" in old) != ("cases" in new):
+        yield "/cases", None
+    elif "cases" in old:
+        yield from differences(old["cases"], new["cases"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pattern", nargs="?", default="", help="part of a probe name")
@@ -164,7 +171,7 @@ def main():
         old = target.read_text() if target.exists() else None
         if old is not None and strip_timestamp(old) == strip_timestamp(text):
             continue
-        found = [] if old is None else list(differences(json.loads(old).get("cases"), json.loads(text).get("cases")))
+        found = [] if old is None else list(case_differences(json.loads(old), json.loads(text)))
         numbers = [d for d in found if d[1] is not None]
         worst = max(numbers, key=lambda d: d[1], default=None)
         note = "new" if old is None else f"{len(found)} values"

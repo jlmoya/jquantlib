@@ -7,10 +7,23 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from regenerate import differences, run_probe
+from regenerate import case_differences, differences, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
+    def test_missing_cases_differ_from_explicit_null_or_empty_cases(self):
+        for document in ({"cases": None}, {"cases": []}):
+            self.assertEqual(list(case_differences({}, document)), [("/cases", None)])
+            self.assertEqual(list(case_differences(document, {})), [("/cases", None)])
+        self.assertEqual(list(case_differences({}, {"generated_at": "later"})), [])
+
+    def test_missing_null_field_in_repeated_rows_keeps_its_index(self):
+        row = {"name": "flat"}
+        before = {"cases": [{"name": "fits", "values": [dict(row, max_error=None), row]}]}
+        after = {"cases": [{"name": "fits", "values": [row, dict(row, max_error=None)]}]}
+        self.assertEqual(list(case_differences(before, after)),
+                         [("/fits/values[0]/max_error", None), ("/fits/values[1]/max_error", None)])
+
     def test_zero_sign_is_a_change_without_a_numeric_distance(self):
         for zero in (0.0, 0):
             self.assertEqual(list(differences(-0.0, zero)), [("", None)])
