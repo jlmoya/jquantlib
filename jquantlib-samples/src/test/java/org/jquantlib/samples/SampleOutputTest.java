@@ -64,6 +64,11 @@ public class SampleOutputTest {
     }
 
     @Test
+    public void bonds() throws IOException {
+        sameLines("Bonds", new Bonds());
+    }
+
+    @Test
     public void equityOption() throws IOException {
         sameLines("EquityOption", new EquityOptions());
     }
