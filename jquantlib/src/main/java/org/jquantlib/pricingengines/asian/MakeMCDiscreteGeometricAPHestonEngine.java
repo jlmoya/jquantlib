@@ -19,10 +19,12 @@
 package org.jquantlib.pricingengines.asian;
 
 import org.jquantlib.QL;
+import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.processes.StochasticProcess;
 
 /**
  * Fluent builder for {@link MCDiscreteGeometricAPHestonEngine}.
@@ -34,7 +36,7 @@ public class MakeMCDiscreteGeometricAPHestonEngine {
     private static final String NO_ERROR_ESTIMATE =
             "chosen random generator policy does not allow an error estimate";
 
-    private final HestonProcess process_;
+    private final StochasticProcess process_;
     private boolean antithetic_ = false;
     private int samples_ = McSimulation.NULL_SAMPLES;
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
@@ -45,6 +47,10 @@ public class MakeMCDiscreteGeometricAPHestonEngine {
     private boolean lowDiscrepancy_ = false;
 
     public MakeMCDiscreteGeometricAPHestonEngine(final HestonProcess process) {
+        this.process_ = process;
+    }
+
+    public MakeMCDiscreteGeometricAPHestonEngine(final HestonStochasticLocalVolProcess process) {
         this.process_ = process;
     }
 

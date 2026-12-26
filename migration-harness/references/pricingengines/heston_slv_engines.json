@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "expected": [
+        4.4457746542439125,
+        0.438794327063676
+      ],
+      "inputs": {
+        "mixing": 1.0,
+        "sigma": 0.3
+      },
+      "name": "Asian, sigma 0.300000, mixing 1.000000"
+    },
+    {
+      "expected": [
+        4.557171588808762,
+        0.4644888356848347
+      ],
+      "inputs": {
+        "mixing": 0.6,
+        "sigma": 0.3
+      },
+      "name": "Asian, sigma 0.300000, mixing 0.600000"
+    },
+    {
+      "expected": [
+        3.3631728377892176,
+        0.32734115327399843
+      ],
+      "inputs": {
+        "mixing": 1.0,
+        "sigma": 1.2
+      },
+      "name": "Asian, sigma 1.200000, mixing 1.000000"
+    },
+    {
+      "expected": [
+        4.005216997965203,
+        0.37758659609500894
+      ],
+      "inputs": {
+        "mixing": 0.6,
+        "sigma": 1.2
+      },
+      "name": "Asian, sigma 1.200000, mixing 0.600000"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:31:16Z",
+  "generated_by": "heston_slv_engines_probe",
+  "test_group": "pricingengines/heston_slv_engines"
+}

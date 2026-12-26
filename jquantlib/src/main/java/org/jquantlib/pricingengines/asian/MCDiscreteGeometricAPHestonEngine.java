@@ -22,10 +22,11 @@
 
 package org.jquantlib.pricingengines.asian;
 
-import org.jquantlib.math.Constants;
 import org.jquantlib.QL;
+import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
@@ -33,14 +34,14 @@ import org.jquantlib.methods.montecarlo.MultiPathGenerator;
 import org.jquantlib.methods.montecarlo.PathPricer;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.HestonProcess;
+import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.time.TimeGrid;
 
 /**
  * Heston Monte Carlo pricing engine for discrete geometric average-price Asian options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/asian/mc_discr_geom_av_price_heston.{hpp,cpp}} {@code MCDiscreteGeometricAPHestonEngine} (Phase
- * 5e.5b-CFC-d-114).
+ * <p>QuantLib v1.44.1, {@code ql/pricingengines/asian/mc_discr_geom_av_price_heston.hpp:46-69,161-168}.
+ * The process supplies both the paths and the risk-free discount curve.
  *
  * @author JQuantLib
  */
@@ -74,6 +75,49 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
     public MCDiscreteGeometricAPHestonEngine(final HestonProcess process, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int timeSteps, final int timeStepsPerYear, final boolean lowDiscrepancy) {
+        this((StochasticProcess) process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed,
+                timeSteps, timeStepsPerYear, lowDiscrepancy);
+    }
+
+    /** Uses pseudo-random numbers. */
+    public MCDiscreteGeometricAPHestonEngine(final HestonStochasticLocalVolProcess process,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed,
+            final int timeSteps, final int timeStepsPerYear) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
+                timeStepsPerYear, false);
+    }
+
+    public MCDiscreteGeometricAPHestonEngine(final HestonStochasticLocalVolProcess process,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, Constants.NULL_NATURAL,
+                Constants.NULL_NATURAL);
+    }
+
+    public MCDiscreteGeometricAPHestonEngine(final HestonStochasticLocalVolProcess process,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed,
+            final int timeSteps) {
+        this(process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
+                Constants.NULL_NATURAL);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *                       numbers
+     */
+    public MCDiscreteGeometricAPHestonEngine(final HestonStochasticLocalVolProcess process,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed,
+            final int timeSteps, final int timeStepsPerYear, final boolean lowDiscrepancy) {
+        this((StochasticProcess) process, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed,
+                timeSteps, timeStepsPerYear, lowDiscrepancy);
+    }
+
+    MCDiscreteGeometricAPHestonEngine(final StochasticProcess process, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int timeSteps, final int timeStepsPerYear, final boolean lowDiscrepancy) {
         super(process,
                 /* brownianBridge */ false, antitheticVariate,
                 /* controlVariate */ false, requiredSamples, requiredTolerance, maxSamples, seed, timeSteps,
@@ -88,7 +132,8 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
         final DiscreteAveragingAsianOption.ArgumentsImpl a = (DiscreteAveragingAsianOption.ArgumentsImpl) arguments_;
         final PlainVanillaPayoff payoff = plainVanillaPayoff();
 
-        final HestonProcess process = (HestonProcess) process_;
+        final var riskFreeRate = process_ instanceof HestonProcess heston
+                ? heston.riskFreeRate() : ((HestonStochasticLocalVolProcess) process_).riskFreeRate();
 
         final TimeGrid grid = timeGrid();
         final Array mandatory = grid.mandatoryTimes();
@@ -97,7 +142,7 @@ public class MCDiscreteGeometricAPHestonEngine extends MCDiscreteAveragingAsianE
             fixingIndexes[i] = grid.closestIndex(mandatory.get(i));
         }
 
-        final double discount = process.riskFreeRate().currentLink().discount(a.exercise.lastDate());
+        final double discount = riskFreeRate.currentLink().discount(a.exercise.lastDate());
         return new GeometricAPOHestonPathPricer(payoff.optionType(), payoff.strike(), discount, fixingIndexes,
                 a.runningAccumulator, a.pastFixings);
     }
