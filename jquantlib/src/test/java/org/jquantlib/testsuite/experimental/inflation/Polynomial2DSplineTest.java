@@ -22,10 +22,14 @@
 
 package org.jquantlib.testsuite.experimental.inflation;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.experimental.inflation.Polynomial2DSpline;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.interpolations.Interpolation2D;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -202,7 +206,7 @@ public class Polynomial2DSplineTest {
     public void factoryProducesSameResults() {
         // The Polynomial factory should produce an identical interpolation.
         final Polynomial2DSpline.Polynomial factory = new Polynomial2DSpline.Polynomial();
-        final org.jquantlib.math.interpolations.Interpolation2D interp =
+        final Interpolation2D interp =
                 factory.interpolate(VX, VY, MZ);
         interp.enableExtrapolation();
 
@@ -211,6 +215,76 @@ public class Polynomial2DSplineTest {
         final double java = interp.op(VX.get(1), VY.get(1), true);
         assertTrue("Polynomial factory value at grid (x1,y1) should be tight vs C++ reference",
                 Tolerance.tight(java, cpp));
+    }
+
+    @Test
+    public void repeatedUpdatesFailOnEvaluationOnly() {
+        final Array axis = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = linearGrid(4);
+        final Polynomial2DSpline spline = new Polynomial2DSpline(axis, axis, z);
+        final Interpolation2D independent = new Polynomial2DSpline.Polynomial().interpolate(axis, axis, z);
+        assertEquals(3.0, spline.op(1, 1), 0.0);
+
+        for (int update = 1; update <= 3; ++update) {
+            spline.update();
+            assertSizeMismatch(spline);
+            assertEquals("size mismatch of the interpolation data",
+                    assertThrows(LibraryException.class, () -> spline.op(-1, 1, true)).getMessage());
+            assertEquals("interpolation range is [0, 3] x [0, 3]: extrapolation at (-1, 1) not allowed",
+                    assertThrows(LibraryException.class, () -> spline.op(-1, 1)).getMessage());
+            assertEquals(update == 1 ? 3.0 : 13.0, independent.op(1, 1), 0.0);
+            z.set(1, 1, 13.0);
+        }
+    }
+
+    @Test
+    public void columnPolynomialsReadTheOriginalGridWithTheirOwnCoefficients() {
+        final Array x = new Array(new double[]{0, 1, 2, 3});
+        final Array y = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = linearGrid(4);
+        final Polynomial2DSpline original = new Polynomial2DSpline(x, y, z);
+        z.set(1, 1, 13.0);
+        final Polynomial2DSpline fresh = new Polynomial2DSpline(x, y, z);
+        assertEquals(14.0, original.op(1, 1.5), 0.0);
+        assertEquals(9.625, fresh.op(1, 1.5), 0.0);
+
+        x.set(1, 1.25);
+        y.set(1, 1.25);
+        assertEquals(14.0, original.op(1.25, 1.75), 0.0);
+    }
+
+    @Test
+    public void updateAppendsColumnsUntilTheSectionMatchesTheXAxis() {
+        final Array axis = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = linearGrid(2);
+        final Polynomial2DSpline spline = new Polynomial2DSpline(axis, axis, z);
+        assertSizeMismatch(spline);
+
+        // QuantLib v1.44.1 polynomial2Dspline.hpp:47-65 checks the accumulated width at evaluation.
+        z.set(1, 1, 13.0);
+        spline.update();
+        assertEquals(14.0, spline.op(1, 1.5), 0.0);
+        assertTrue(Tolerance.tight(spline.op(3, 1.5), 9.625000000000002));
+        z.set(1, 1, 23.0);
+        assertEquals(24.0, spline.op(1, 1.5), 0.0);
+        assertEquals(19.625, spline.op(3, 1.5), 0.0);
+        spline.update();
+        assertSizeMismatch(spline);
+    }
+
+    private static Matrix linearGrid(final int columns) {
+        final Matrix z = new Matrix(4, columns);
+        for (int j = 0; j < z.rows(); ++j) {
+            for (int i = 0; i < columns; ++i) {
+                z.set(j, i, i + 2 * j);
+            }
+        }
+        return z;
+    }
+
+    private static void assertSizeMismatch(final Interpolation2D spline) {
+        assertEquals("size mismatch of the interpolation data",
+                assertThrows(LibraryException.class, () -> spline.op(1, 1)).getMessage());
     }
 
     // -------------------------------------------------------------------------
