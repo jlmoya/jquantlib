@@ -86,18 +86,12 @@ import java.util.List;
  * <li>{@link #initialGuess(Date)} — initial optimizer guess (nominal, maturity, rate).
  * </ul>
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ obtains a {@code shared_ptr<Gaussian1dModel>} from the handle
- *     via {@code *onefactormodel_}. Java passes the model directly.
- * </ul>
- *
  * @see org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dNonstandardSwaptionEngine
  * @see org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dFloatFloatSwaptionEngine
  */
 public abstract class BasketGeneratingEngine {
 
-    protected final Gaussian1dModel onefactormodel_;
+    protected final Handle< Gaussian1dModel > onefactormodel_;
 
     // ── protected fields (mirrors C++ private fields — accessible to subclasses) ──
     protected final Handle< Quote > oas_;
@@ -106,6 +100,12 @@ public abstract class BasketGeneratingEngine {
      * Protected constructor (mirrors C++ protected ctor from {@code shared_ptr<Gaussian1dModel>}).
      */
     protected BasketGeneratingEngine(final Gaussian1dModel model, final Handle< Quote > oas,
+            final Handle< YieldTermStructure > discountCurve) {
+        this(new Handle< Gaussian1dModel >(model), oas, discountCurve);
+    }
+
+    /** With a model that can be exchanged. */
+    protected BasketGeneratingEngine(final Handle< Gaussian1dModel > model, final Handle< Quote > oas,
             final Handle< YieldTermStructure > discountCurve) {
         this.onefactormodel_ = model;
         this.oas_ = (oas != null) ? oas : new Handle< Quote >();
@@ -219,19 +219,19 @@ public abstract class BasketGeneratingEngine {
                 if ( oas_.empty() ) {
                     zSpreadDsc = 1.0;
                 } else {
-                    final double yf = onefactormodel_.termStructure().currentLink().dayCounter()
+                    final double yf = onefactormodel_.currentLink().termStructure().currentLink().dayCounter()
                             .yearFraction(expiry, rebateDate);
                     zSpreadDsc = JQuantMath.exp(-oas_.currentLink().value() * yf);
                 }
 
                 // NPV at y = -h, 0, +h
                 final double npvm =
-                        underlyingNpv(expiry, -h) + rebate * onefactormodel_.zerobond(rebateDate, expiry, -h,
+                        underlyingNpv(expiry, -h) + rebate * onefactormodel_.currentLink().zerobond(rebateDate, expiry, -h,
                                 discountCurve_) * zSpreadDsc;
                 final double npv =
-                        underlyingNpv(expiry, 0.0) + rebate * onefactormodel_.zerobond(rebateDate, expiry, 0.0,
+                        underlyingNpv(expiry, 0.0) + rebate * onefactormodel_.currentLink().zerobond(rebateDate, expiry, 0.0,
                                 discountCurve_) * zSpreadDsc;
-                final double npvp = underlyingNpv(expiry, h) + rebate * onefactormodel_.zerobond(rebateDate, expiry, h,
+                final double npvp = underlyingNpv(expiry, h) + rebate * onefactormodel_.currentLink().zerobond(rebateDate, expiry, h,
                         discountCurve_) * zSpreadDsc;
 
                 final double delta = (npvp - npvm) / (2.0 * h);
@@ -245,7 +245,7 @@ public abstract class BasketGeneratingEngine {
                         .yearFraction(expiry, Date.maxDate().add(-365));
 
                 // Build MatchHelper cost function
-                final MatchHelper matchHelper = new MatchHelper(underlyingType(), npv, delta, gamma, onefactormodel_,
+                final MatchHelper matchHelper = new MatchHelper(underlyingType(), npv, delta, gamma, onefactormodel_.currentLink(),
                         standardSwapBase, expiry, maxMaturity, h);
 
                 // Initial guess [nominal, maturity, rate]

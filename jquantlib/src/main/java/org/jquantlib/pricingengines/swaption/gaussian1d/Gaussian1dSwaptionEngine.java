@@ -46,6 +46,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -64,25 +65,7 @@ import java.util.List;
  * {@link Gaussian1dModel#gaussianShiftedPolynomialIntegral}. The exercise value at each grid point is the
  * (sign-adjusted) net swap NPV divided by the model numeraire, evaluated at that state.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>The C++ engine extends
- *     {@code GenericModelEngine<Gaussian1dModel, Swaption::arguments,
- *     Swaption::results>} which carries the model handle, observer wiring and
- *     refresh contract. The Java {@link Gaussian1dModel} hierarchy does not
- *     yet expose a {@code GenericModelEngine} mirror, so this class extends
- *     {@link Swaption.EngineImpl} (the existing Java base for swaption
- *     engines) and stores the model + discount-curve handles directly,
- *     mirroring {@link
- *     org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine}.
- * <li>The C++ engine accepts both {@code shared_ptr<Gaussian1dModel>} and
- *     {@code Handle<Gaussian1dModel>} via overloaded ctors. Java collapses to
- *     the single direct-reference form (Java has no "handle of model"
- *     pattern in current use).
- * <li>OpenMP parallelism around the inner state-grid loop is omitted (no
- *     analogue exists in the JQuantLib engine layer). The serial loop matches
- *     the C++ semantics exactly.
- * </ul>
+ * <p>The loops over the grid run one after the other; C++ can share them among threads with OpenMP.
  *
  * <p><strong>Settlement contract.</strong> Mirrors C++:
  * {@link Settlement.Method#ParYieldCurve} (cash settled) is rejected.
@@ -91,9 +74,9 @@ import java.util.List;
  * @see Gaussian1dModel
  * @see Swaption
  */
-public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
+public class Gaussian1dSwaptionEngine
+        extends GenericModelEngine< Gaussian1dModel, Swaption.Arguments, Swaption.Results > {
 
-    private final Gaussian1dModel model_;
     private final int integrationPoints_;
     private final double stddevs_;
     private final boolean extrapolatePayoff_;
@@ -105,6 +88,10 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
      * Probabilities.None.
      */
     public Gaussian1dSwaptionEngine(final Gaussian1dModel model) {
+        this(model, 64, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model) {
         this(model, 64, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
     }
 
@@ -123,8 +110,20 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         this(model, integrationPoints, stddevs, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
     }
 
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs) {
+        this(model, integrationPoints, stddevs, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
     /** Common five-arg form (defaults discountCurve and probabilities). */
     public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
+            final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation,
+                new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs,
             final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation) {
         this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation,
                 new Handle< YieldTermStructure >(), Probabilities.None);
@@ -138,13 +137,28 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                 Probabilities.None);
     }
 
-    /** Full ctor — mirrors C++ shared_ptr constructor. */
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs,
+            final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< YieldTermStructure > discountCurve) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, discountCurve,
+                Probabilities.None);
+    }
+
+    /** Full constructor. */
     public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
             final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
             final Handle< YieldTermStructure > discountCurve, final Probabilities probabilities) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
+        this(new Handle< Gaussian1dModel >(model), integrationPoints, stddevs, extrapolatePayoff,
+                flatPayoffExtrapolation, discountCurve, probabilities);
+    }
+
+    /** With a model that can be exchanged. */
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs,
+            final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< YieldTermStructure > discountCurve, final Probabilities probabilities) {
+        super(model, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
         this.integrationPoints_ = integrationPoints;
         this.stddevs_ = stddevs;
         this.extrapolatePayoff_ = extrapolatePayoff;
@@ -152,7 +166,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         this.discountCurve_ = (discountCurve != null) ? discountCurve : new Handle< YieldTermStructure >();
         this.probabilities_ = probabilities;
 
-        this.model_.addObserver(this);
         if ( !this.discountCurve_.empty() ) {
             this.discountCurve_.addObserver(this);
         }
@@ -162,7 +175,18 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         this(model, integrationPoints, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
     }
 
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< YieldTermStructure >(), Probabilities.None);
+    }
+
     public Gaussian1dSwaptionEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
+            final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< YieldTermStructure >(),
+                Probabilities.None);
+    }
+
+    public Gaussian1dSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs,
             final boolean extrapolatePayoff) {
         this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< YieldTermStructure >(),
                 Probabilities.None);
@@ -189,10 +213,6 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
     //   Accessors
     // ──────────────────────────────────────────────────────────────────────
     //
-
-    public Gaussian1dModel model() {
-        return model_;
-    }
 
     public int integrationPoints() {
         return integrationPoints_;
@@ -243,7 +263,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final double nominal = args.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
-        final Date settlement = model_.termStructure().currentLink().referenceDate();
+        final Date settlement = model().termStructure().currentLink().referenceDate();
 
         // ── Expired? ──
         final Exercise exercise = args.exercise;
@@ -270,7 +290,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
         final IborIndex iborIdx = swap.iborIndex();
 
         // ── State-grid arrays ──
-        final Gaussian1dGrid grid = new Gaussian1dGrid(model_, stddevs_, integrationPoints_, extrapolatePayoff_,
+        final Gaussian1dGrid grid = new Gaussian1dGrid(model(), stddevs_, integrationPoints_, extrapolatePayoff_,
                 flatPayoffExtrapolation_, type);
         final int gridSize = grid.size();
         final double[] npv0 = new double[gridSize];
@@ -290,7 +310,7 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
             } else {
                 expiry0 = exerciseDates.get(idx);
             }
-            expiry0Time = Math.max(model_.termStructure().currentLink().timeFromReference(expiry0), 0.0);
+            expiry0Time = Math.max(model().termStructure().currentLink().timeFromReference(expiry0), 0.0);
 
             // upper_bound(fixedDates / floatDates, expiry0 - 1)
             final Date justBefore = expiry0.add(-1);
@@ -325,24 +345,24 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
                     // Floating-leg NPV at state z[k].
                     double floatingLegNpv = 0.0;
                     for ( int l = k1; l < nFloat; l++ ) {
-                        final double fwd = model_.forwardRate(args.floatingFixingDates.get(l), expiry0, zk, iborIdx);
+                        final double fwd = model().forwardRate(args.floatingFixingDates.get(l), expiry0, zk, iborIdx);
                         floatingLegNpv += nominal * args.floatingAccrualTimes.get(l)
                                 * (args.floatingSpreads.get(l) + fwd)
-                                * model_.zerobond(args.floatingPayDates.get(l), expiry0, zk, discountCurve_);
+                                * model().zerobond(args.floatingPayDates.get(l), expiry0, zk, discountCurve_);
                     }
                     // Fixed-leg NPV at state z[k].
                     double fixedLegNpv = 0.0;
                     for ( int l = j1; l < nFixed; l++ ) {
                         fixedLegNpv += args.fixedCoupons.get(l)
-                                * model_.zerobond(args.fixedPayDates.get(l), expiry0, zk, discountCurve_);
+                                * model().zerobond(args.fixedPayDates.get(l), expiry0, zk, discountCurve_);
                     }
                     final double exerciseValue =
-                            (type == Option.Type.Call ? 1.0 : -1.0) * (floatingLegNpv - fixedLegNpv) / model_.numeraire(
-                                    expiry0Time, zk, discountCurve_);
+                            (type == Option.Type.Call ? 1.0 : -1.0) * (floatingLegNpv - fixedLegNpv)
+                                    / model().numeraire(expiry0Time, zk, discountCurve_);
 
                     if ( withProbabilities ) {
                         final double exercised = probabilities_ == Probabilities.Naive ? 1.0
-                                : 1.0 / (model_.zerobond(expiry0Time, 0.0, 0.0, discountCurve_) * model_.numeraire(
+                                : 1.0 / (model().zerobond(expiry0Time, 0.0, 0.0, discountCurve_) * model().numeraire(
                                         expiry0Time, zk, discountCurve_));
                         if ( idx == exerciseDates.size() - 1 ) {
                             npvp0[npvp0.length - 1][k] = exercised;
@@ -373,13 +393,13 @@ public class Gaussian1dSwaptionEngine extends Swaption.EngineImpl {
 
         } while ( --idx >= minIdxAlive - 1 );
 
-        results.value = npv1[0] * model_.numeraire(0.0, 0.0, discountCurve_);
+        results.value = npv1[0] * model().numeraire(0.0, 0.0, discountCurve_);
 
         if ( withProbabilities ) {
             final double[] prob = new double[npvp1.length];
             for ( int m = 0; m < prob.length; m++ ) {
                 prob[m] = npvp1[m][0] * (probabilities_ == Probabilities.Naive ? 1.0
-                        : model_.numeraire(0.0, 0.0, discountCurve_));
+                        : model().numeraire(0.0, 0.0, discountCurve_));
             }
             results.additionalResults().put("probabilities", prob);
         }

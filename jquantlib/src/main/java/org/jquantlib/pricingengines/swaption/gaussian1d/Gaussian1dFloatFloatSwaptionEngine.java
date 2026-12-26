@@ -48,6 +48,7 @@ import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.pricingengines.swaption.BasketGeneratingEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -67,9 +68,9 @@ import java.util.*;
  *
  * @see Gaussian1dNonstandardSwaptionEngine
  */
-public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.EngineImpl {
+public class Gaussian1dFloatFloatSwaptionEngine
+        extends GenericModelEngine< Gaussian1dModel, FloatFloatSwaption.Arguments, FloatFloatSwaption.Results > {
 
-    private final Gaussian1dModel model_;
     private final int integrationPoints_;
     private final double stddevs_;
     private final boolean extrapolatePayoff_;
@@ -90,8 +91,19 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 Probabilities.None);
     }
 
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model) {
+        this(model, 64, 7.0, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(), false,
+                Probabilities.None);
+    }
+
     /** Common ctor: integration pts + stddevs only. */
     public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs) {
+        this(model, integrationPoints, stddevs, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(),
+                false, Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
             final double stddevs) {
         this(model, integrationPoints, stddevs, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(),
                 false, Probabilities.None);
@@ -104,16 +116,29 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 new Handle< YieldTermStructure >(), false, Probabilities.None);
     }
 
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, new Handle< Quote >(),
+                new Handle< YieldTermStructure >(), false, Probabilities.None);
+    }
+
     // ── accessors ─────────────────────────────────────────────────────────────
 
-    /** Full constructor. Mirrors both C++ shared_ptr and Handle ctors. */
+    /** Full constructor. */
     public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
             final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
             final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve,
             final boolean includeTodaysExercise, final Probabilities probabilities) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
+        this(new Handle< Gaussian1dModel >(model), integrationPoints, stddevs, extrapolatePayoff,
+                flatPayoffExtrapolation, oas, discountCurve, includeTodaysExercise, probabilities);
+    }
+
+    /** With a model that can be exchanged. */
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve,
+            final boolean includeTodaysExercise, final Probabilities probabilities) {
+        super(model, new FloatFloatSwaption.ArgumentsImpl(), new FloatFloatSwaption.ResultsImpl());
         this.integrationPoints_ = integrationPoints;
         this.stddevs_ = stddevs;
         this.extrapolatePayoff_ = extrapolatePayoff;
@@ -123,7 +148,6 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         this.includeTodaysExercise_ = includeTodaysExercise;
         this.probabilities_ = probabilities;
 
-        this.model_.addObserver(this);
         if ( !this.oas_.empty() ) {
             this.oas_.addObserver(this);
         }
@@ -137,7 +161,18 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 false, Probabilities.None);
     }
 
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints) {
+        this(model, integrationPoints, 7.0, true, false, new Handle< Quote >(), new Handle< YieldTermStructure >(),
+                false, Probabilities.None);
+    }
+
     public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< Quote >(),
+                new Handle< YieldTermStructure >(), false, Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
             final double stddevs, final boolean extrapolatePayoff) {
         this(model, integrationPoints, stddevs, extrapolatePayoff, false, new Handle< Quote >(),
                 new Handle< YieldTermStructure >(), false, Probabilities.None);
@@ -150,7 +185,21 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 new Handle< YieldTermStructure >(), false, Probabilities.None);
     }
 
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas,
+                new Handle< YieldTermStructure >(), false, Probabilities.None);
+    }
+
     public Gaussian1dFloatFloatSwaptionEngine(final Gaussian1dModel model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve, false,
+                Probabilities.None);
+    }
+
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
             final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
             final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve) {
         this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve, false,
@@ -165,8 +214,12 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 includeTodaysExercise, Probabilities.None);
     }
 
-    public Gaussian1dModel model() {
-        return model_;
+    public Gaussian1dFloatFloatSwaptionEngine(final Handle< Gaussian1dModel > model, final int integrationPoints,
+            final double stddevs, final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
+            final Handle< Quote > oas, final Handle< YieldTermStructure > discountCurve,
+            final boolean includeTodaysExercise) {
+        this(model, integrationPoints, stddevs, extrapolatePayoff, flatPayoffExtrapolation, oas, discountCurve,
+                includeTodaysExercise, Probabilities.None);
     }
 
     public int integrationPoints() {
@@ -194,7 +247,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
     // ── core npvs() — returns (optionNpv, underlyingNpv) ──────────────────────
 
     public Handle< YieldTermStructure > discountCurve() {
-        return discountCurve_.empty() ? model_.termStructure() : discountCurve_;
+        return discountCurve_.empty() ? model().termStructure() : discountCurve_;
     }
 
     public boolean includeTodaysExercise() {
@@ -218,7 +271,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dFloatFloatSwaptionEngine");
 
-        final Date settlement = model_.termStructure().currentLink().referenceDate();
+        final Date settlement = model().termStructure().currentLink().referenceDate();
 
         final List< Date > exerciseDates = args.exercise.dates();
         if ( exerciseDates.get(exerciseDates.size() - 1).le(settlement) ) {
@@ -268,7 +321,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
         final Option.Type type = (args.type == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
 
-        final Gaussian1dGrid grid = new Gaussian1dGrid(model_, stddevs_, integrationPoints_, extrapolatePayoff_,
+        final Gaussian1dGrid grid = new Gaussian1dGrid(model(), stddevs_, integrationPoints_, extrapolatePayoff_,
                 flatPayoffExtrapolation_, type);
         final int gridSize = grid.size();
         final double[] npv0 = new double[gridSize];
@@ -321,7 +374,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
             final boolean isLeg1Fixing = leg1FixSet.contains(expiry0);
             final boolean isLeg2Fixing = leg2FixSet.contains(expiry0);
 
-            event0Time = Math.max(model_.termStructure().currentLink().timeFromReference(expiry0), 0.0);
+            event0Time = Math.max(model().termStructure().currentLink().timeFromReference(expiry0), 0.0);
 
             final boolean afterExpiry = expiry0.gt(expiry);
             final int kMax = afterExpiry ? gridSize : 1;
@@ -374,16 +427,16 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                             final int j = exDates.indexOf(expiry0);
                             final Date rebateDate = rebated.rebatePaymentDate(j);
                             final double zSpreadDf = oas_.empty() ? 1.0
-                                    : JQuantMath.exp(-oas_.currentLink().value() * model_.termStructure().currentLink()
+                                    : JQuantMath.exp(-oas_.currentLink().value() * model().termStructure().currentLink()
                                             .dayCounter().yearFraction(expiry0, rebateDate));
                             // C++ discounts the rebate at the initial state, on the model's own curve
-                            exerciseValue += rebated.rebate(j) * model_.zerobond(rebateDate, expiry0, 0.0) * zSpreadDf
-                                    / model_.numeraire(event0Time, zk, discountCurve_);
+                            exerciseValue += rebated.rebate(j) * model().zerobond(rebateDate, expiry0, 0.0) * zSpreadDf
+                                    / model().numeraire(event0Time, zk, discountCurve_);
                         }
 
                         if ( withProbabilities ) {
                             final double exercised = probabilities_ == Probabilities.Naive ? 1.0
-                                    : 1.0 / (model_.zerobond(event0Time, 0.0, 0.0, discountCurve_) * model_.numeraire(
+                                    : 1.0 / (model().zerobond(event0Time, 0.0, 0.0, discountCurve_) * model().numeraire(
                                             event0Time, grid.state(k), discountCurve_));
                             if ( exIdx == alive ) {
                                 npvp0[alive][k] = exercised;
@@ -419,13 +472,13 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
             final double[] prob = new double[npvp1.length];
             for ( int m = 0; m < prob.length; m++ ) {
                 prob[m] = npvp1[m][0] * (probabilities_ == Probabilities.Naive ? 1.0
-                        : model_.numeraire(0.0, 0.0, discountCurve_));
+                        : model().numeraire(0.0, 0.0, discountCurve_));
             }
             ((Instrument.ResultsImpl) results_).additionalResults().put("probabilities", prob);
         }
 
         // Final scale by initial numeraire
-        final double num = model_.numeraire(event1Time, y, discountCurve_);
+        final double num = model().numeraire(event1Time, y, discountCurve_);
         final double sign = (type == Option.Type.Call ? 1.0 : -1.0);
         return new double[] { npv1[0] * num, npv1a[0] * num * sign };
     }
@@ -433,13 +486,13 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
     /** The rate that {@code index} fixes at {@code fixing}, seen from the state {@code y} at {@code date}. */
     private double fixingFrom(final InterestRateIndex index, final Date fixing, final Date date, final double y) {
         if ( index instanceof SwapIndex cms ) {
-            return model_.swapRate(fixing, cms.tenor(), date, y, cms);
+            return model().swapRate(fixing, cms.tenor(), date, y, cms);
         }
         if ( index instanceof SwapSpreadIndex spread ) {
             return spread.gearing1() * fixingFrom(spread.swapIndex1(), fixing, date, y)
                     + spread.gearing2() * fixingFrom(spread.swapIndex2(), fixing, date, y);
         }
-        return model_.forwardRate(fixing, date, y, (IborIndex) index);
+        return model().forwardRate(fixing, date, y, (IborIndex) index);
     }
 
     /**
@@ -478,7 +531,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
         if ( oas_.empty() ) {
             zSpreadDf = 1.0;
         } else {
-            final double yf = model_.termStructure().currentLink().dayCounter().yearFraction(expiry0, payDates.get(j));
+            final double yf = model().termStructure().currentLink().dayCounter().yearFraction(expiry0, payDates.get(j));
             zSpreadDf = JQuantMath.exp(-oas_.currentLink().value() * yf);
         }
 
@@ -500,8 +553,8 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 amount = rate * nominal[j] * accrTimes.get(j);
             }
 
-            npv0a[k] += sign * amount * model_.zerobond(payDates.get(j), expiry0, zk, discountCurve_)
-                    / model_.numeraire(event0Time, zk, discountCurve_) * zSpreadDf;
+            npv0a[k] += sign * amount * model().zerobond(payDates.get(j), expiry0, zk, discountCurve_)
+                    / model().numeraire(event0Time, zk, discountCurve_) * zSpreadDf;
 
             if ( j < fixDates.size() - 1 ) {
                 j++;
