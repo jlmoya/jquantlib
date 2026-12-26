@@ -83,6 +83,18 @@ public class AnalyticBinaryBarrierEngineTest {
             new BinaryOptionData(BarrierType.DownOut, 100.00, 15.00, Option.Type.Put,   98.00, 105.00, 0.00, 0.10, 0.5, 0.20,  0.0000, 1e-4),
             new BinaryOptionData(BarrierType.UpOut,   100.00, 15.00, Option.Type.Put,  102.00,  95.00, 0.00, 0.10, 0.5, 0.20,  3.0461, 1e-4),
             new BinaryOptionData(BarrierType.UpOut,   100.00, 15.00, Option.Type.Put,   98.00,  95.00, 0.00, 0.10, 0.5, 0.20,  3.0054, 1e-4),
+            // other values calculated with book vba
+            new BinaryOptionData(BarrierType.UpIn,    100.00, 15.00, Option.Type.Call, 102.00,  95.00, -0.14, 0.10, 0.5, 0.20,  8.6806, 1e-4),
+            new BinaryOptionData(BarrierType.UpIn,    100.00, 15.00, Option.Type.Call, 102.00,  95.00, 0.03, 0.10, 0.5, 0.20,  5.3112, 1e-4),
+            // degenerate conditions (barrier touched)
+            new BinaryOptionData(BarrierType.DownIn,  100.00, 15.00, Option.Type.Call,  98.00,  95.00, 0.00, 0.10, 0.5, 0.20,  7.4926, 1e-4),
+            new BinaryOptionData(BarrierType.UpIn,    100.00, 15.00, Option.Type.Call,  98.00, 105.00, 0.00, 0.10, 0.5, 0.20, 11.1231, 1e-4),
+            new BinaryOptionData(BarrierType.DownIn,  100.00, 15.00, Option.Type.Put,  102.00,  98.00, 0.00, 0.10, 0.5, 0.20,  7.1344, 1e-4),
+            new BinaryOptionData(BarrierType.UpIn,    100.00, 15.00, Option.Type.Put,  102.00, 101.00, 0.00, 0.10, 0.5, 0.20,  5.9299, 1e-4),
+            new BinaryOptionData(BarrierType.DownOut, 100.00, 15.00, Option.Type.Call,  98.00,  99.00, 0.00, 0.10, 0.5, 0.20,  0.0000, 1e-4),
+            new BinaryOptionData(BarrierType.UpOut,   100.00, 15.00, Option.Type.Call,  98.00, 101.00, 0.00, 0.10, 0.5, 0.20,  0.0000, 1e-4),
+            new BinaryOptionData(BarrierType.DownOut, 100.00, 15.00, Option.Type.Put,   98.00,  99.00, 0.00, 0.10, 0.5, 0.20,  0.0000, 1e-4),
+            new BinaryOptionData(BarrierType.UpOut,   100.00, 15.00, Option.Type.Put,   98.00, 101.00, 0.00, 0.10, 0.5, 0.20,  0.0000, 1e-4),
     };
 
     private static final BinaryOptionData[] ASSET_VALUES = new BinaryOptionData[] {

@@ -29,6 +29,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.asian.AnalyticContinuousGeometricAveragePriceAsianEngine;
 import org.jquantlib.pricingengines.asian.AnalyticDiscreteGeometricAveragePriceAsianEngine;
+import org.jquantlib.pricingengines.asian.ChoiAsianEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticAPEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticAPHestonEngine;
 import org.jquantlib.pricingengines.asian.MakeMCDiscreteArithmeticASEngine;
@@ -213,10 +214,45 @@ public class DiscreteAsianEnginesTest {
 
     @Test
     public void testAllFixingsInThePast() {
-        final DiscreteAveragingAsianOption option = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
-                300.0, 3, monthly(-3, -1), payoff, exercise);
-        option.setPricingEngine(arithmeticPrice().value());
-        assertThrows(PastFixingsOnly.class, option::NPV);
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(spot,
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.005, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.01, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.20, dc)));
+        final Date exerciseDate = today.add(new Period(2, TimeUnit.Weeks));
+        final Date startDate = exerciseDate.sub(new Period(1, TimeUnit.Years));
+        final List<Date> fixingDates = new ArrayList<>();
+        for (int i = 0; i < 12; ++i) {
+            fixingDates.add(startDate.add(new Period(i, TimeUnit.Months)));
+        }
+        final Exercise exercise = new EuropeanExercise(exerciseDate);
+        final int pastFixings = 12;
+        final double runningSum = pastFixings * 100.0;
+        final double runningProduct = Math.pow(100.0, pastFixings);
+
+        final DiscreteAveragingAsianOption arithmeticPrice = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, pastFixings, fixingDates, payoff, exercise);
+        arithmeticPrice.setPricingEngine(
+                new MakeMCDiscreteArithmeticAPEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption arithmeticStrike = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, pastFixings, fixingDates, payoff, exercise);
+        arithmeticStrike.setPricingEngine(
+                new MakeMCDiscreteArithmeticASEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption geometricPrice = new DiscreteAveragingAsianOption(AverageType.Geometric,
+                runningProduct, pastFixings, fixingDates, payoff, exercise);
+        geometricPrice.setPricingEngine(
+                new MakeMCDiscreteGeometricAPEngine(process).withLowDiscrepancy().withSamples(2047).value());
+        final DiscreteAveragingAsianOption choi = new DiscreteAveragingAsianOption(AverageType.Arithmetic,
+                runningSum, pastFixings, fixingDates, payoff, exercise);
+        choi.setPricingEngine(new ChoiAsianEngine(process));
+
+        // also check with the evaluation date on the last fixing
+        for (final Date evaluationDate : List.of(today, fixingDates.get(11))) {
+            new Settings().setEvaluationDate(evaluationDate);
+            assertThrows(PastFixingsOnly.class, arithmeticPrice::NPV);
+            assertThrows(PastFixingsOnly.class, arithmeticStrike::NPV);
+            assertThrows(PastFixingsOnly.class, geometricPrice::NPV);
+            assertThrows(LibraryException.class, choi::NPV);
+        }
     }
 
     /** The option takes the past dates from the evaluation date and only as many values as it needs. */

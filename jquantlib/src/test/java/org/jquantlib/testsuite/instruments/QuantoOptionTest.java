@@ -6,10 +6,12 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.cashflow.FixedDividend;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -28,6 +30,9 @@ import org.jquantlib.instruments.QuantoForwardVanillaOption;
 import org.jquantlib.instruments.QuantoVanillaOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine;
@@ -878,10 +883,6 @@ public class QuantoOptionTest {
     @Test
     public void testFDMQuantoHelper() {
         QL.info("Testing FDM quanto helper...");
-        // Java port of v1.42.1 test-suite/quantooption.cpp::testFDMQuantoHelper.
-        // Only the first half (quantoAdjustment arithmetic) is exercised here;
-        // the second half requires FdmBlackScholesMesher with FdmQuantoHelper
-        // hook, which is not yet ported (Phase 2m FD framework prereq).
 
         final DayCounter dc = new Actual360();
         final Date today = new Date(22, org.jquantlib.time.Month.April, 2019);
@@ -897,12 +898,6 @@ public class QuantoOptionTest {
 
         final YieldTermStructure domesticTS = Utilities.flatRate(today, domesticR, dc);
         final YieldTermStructure foreignTS  = Utilities.flatRate(today, foreignR, dc);
-        // Dividend term structure unused for the scalar quantoAdjustment check.
-        @SuppressWarnings("unused") final YieldTermStructure divTS =
-                Utilities.flatRate(today, q, dc);
-        // Equity vol term structure unused for the scalar quantoAdjustment check.
-        @SuppressWarnings("unused") final BlackVolTermStructure volTS =
-                Utilities.flatVol(today, vol, dc);
         final BlackVolTermStructure fxVolTS = Utilities.flatVol(today, fxVol, dc);
 
         final FdmQuantoHelper fdmQuantoHelper = new FdmQuantoHelper(
@@ -919,6 +914,29 @@ public class QuantoOptionTest {
                     + "\n    calculated: " + calculatedQuantoAdj
                     + "\n    expected:   " + expectedQuantoAdj);
         }
+
+        final double s = 100;
+        final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(s)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, q, dc)),
+                new Handle<YieldTermStructure>(domesticTS),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, vol, dc)));
+        final double maturityTime = dc.yearFraction(today, today.add(new Period(6, TimeUnit.Months)));
+        final double eps = 0.0002;
+        final double scalingFactor = 1.25;
+
+        final double[] loc = new FdmBlackScholesMesher(3, bsmProcess, maturityTime, s,
+                Double.NaN, Double.NaN, eps, scalingFactor,
+                Constants.NULL_REAL, Constants.NULL_REAL, new DividendSchedule(), fdmQuantoHelper, 0.0).locations();
+
+        final double normInvEps = new InverseCumulativeNormal().op(1 - eps);
+        final double sigmaSqrtT = vol * Math.sqrt(maturityTime);
+        final double expectedDriftRate = domesticR - (q + expectedQuantoAdj);
+        final double logFwd = Math.log(s) + expectedDriftRate * maturityTime;
+
+        assertEquals("lower grid boundary", logFwd - sigmaSqrtT * normInvEps * scalingFactor, loc[0], tol);
+        assertEquals("upper grid boundary", Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor,
+                loc[loc.length - 1], tol);
     }
 
     @Test

@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -33,7 +34,6 @@ import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.currencies.Europe.EURCurrency;
-import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.SimpleDayCounter;
@@ -482,30 +482,8 @@ public class SwapTest {
         final VanillaSwap swap = vars.makeSwap(1, 0.0, -0.001,
                 org.jquantlib.time.DateGeneration.Rule.ThirdWednesdayInclusive);
 
-        final org.jquantlib.time.Date start = swap.floatingSchedule().startDate();
-        final org.jquantlib.time.Date end = swap.floatingSchedule().endDate();
-
-        final org.jquantlib.time.Date expectedStart =
-                org.jquantlib.time.Date.nthWeekday(3,
-                        org.jquantlib.time.Weekday.Wednesday,
-                        start.month(), start.year());
-        final org.jquantlib.time.Date expectedEnd =
-                org.jquantlib.time.Date.nthWeekday(3,
-                        org.jquantlib.time.Weekday.Wednesday,
-                        end.month(), end.year());
-
-        if (start.ne(expectedStart)) {
-            fail("Wrong Start Date " + start
-                    + " (expected third Wednesday " + expectedStart + ")");
-        }
-        if (end.ne(expectedEnd)) {
-            fail("Wrong End Date " + end
-                    + " (expected third Wednesday " + expectedEnd + ")");
-        }
-        org.junit.Assert.assertEquals("start should be Wednesday",
-                org.jquantlib.time.Weekday.Wednesday, start.weekday());
-        org.junit.Assert.assertEquals("end should be Wednesday",
-                org.jquantlib.time.Weekday.Wednesday, end.weekday());
+        assertEquals(new Date(16, Month.September, 2015), swap.floatingSchedule().startDate());
+        assertEquals(new Date(21, Month.September, 2016), swap.floatingSchedule().endDate());
     }
 
     /**

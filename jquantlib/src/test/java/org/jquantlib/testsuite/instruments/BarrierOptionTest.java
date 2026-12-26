@@ -656,6 +656,9 @@ public class BarrierOptionTest {
                 + "    tolerance:        " + tolerance);
     }
 
+    private record LowVolatilityCase(double strike, Option.Type optionType, double barrier, BarrierType barrierType,
+            double rebate, double r, double q, double expected) { }
+
 
     private record NewBarrierOptionData(BarrierType barrierType, double barrier, double rebate,
                                         Option.Type type, double strike,
@@ -708,39 +711,59 @@ public class BarrierOptionTest {
         final BlackScholesMertonProcess process = new BlackScholesMertonProcess(s0, qTS, rTS, volTS);
         final PricingEngine engine = new AnalyticBarrierEngine(process);
 
-        // {strike, optionType, barrier, barrierType, rebate, r, q, expected}
-        final double[][] cases = {
-                // C++ comments retained as references
-                { 105.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 3.0 },  // put UpOut k<H
-                { 109.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 7.0 },  // put UpOut k>H
-                { 100.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // put UpOut OTM
-                { 99.0,  0, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // put knocked out k<H
-                { 105.0, 0, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // put knocked out k>H
-                { 105.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // call UpOut OTM k<H
-                { 109.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // call UpOut OTM k>H
-                { 100.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 2.0 },  // call UpOut ITM
-                { 105.0, 1, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // call knocked out k<H
+        final LowVolatilityCase[] cases = {
+                new LowVolatilityCase(105.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 3.0),  // fwd = 102, put, ITM, k < H
+                new LowVolatilityCase(109.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 7.0),  // fwd = 102, put, ITM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, put, OTM
+                new LowVolatilityCase(99.0, Option.Type.Put, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k < H
+                new LowVolatilityCase(105.0, Option.Type.Put, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, call, OTM, k < H
+                new LowVolatilityCase(109.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, call, OTM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 2.0),  // fwd = 102, call, ITM
+                new LowVolatilityCase(105.0, Option.Type.Call, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k < H
+                new LowVolatilityCase(99.0, Option.Type.Call, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k > H
+
+                new LowVolatilityCase(105.0, Option.Type.Put, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k < H
+                new LowVolatilityCase(109.0, Option.Type.Put, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k > H
+                new LowVolatilityCase(105.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 2.0),  // fwd = 103, put, ITM
+                new LowVolatilityCase(100.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, put, OTM, k < H
+                new LowVolatilityCase(102.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, put, OTM, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k < H
+                new LowVolatilityCase(109.0, Option.Type.Call, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, call, OTM
+                new LowVolatilityCase(100.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 3.0),  // fwd = 103, call, ITM, k < H
+                new LowVolatilityCase(102.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 1.0),  // fwd = 103, call, ITM, k > H
+
+                new LowVolatilityCase(91.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, put, OTM, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, put, OTM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 2.0),  // fwd = 98, put, ITM
+                new LowVolatilityCase(97.0, Option.Type.Put, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k < H
+                new LowVolatilityCase(101.0, Option.Type.Put, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k > H
+                new LowVolatilityCase(91.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 7.0),  // fwd = 98, call, ITM
+                new LowVolatilityCase(95.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 3.0),  // fwd = 98, call, ITM
+                new LowVolatilityCase(100.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, call, OTM
+                new LowVolatilityCase(95.0, Option.Type.Call, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k < H
+                new LowVolatilityCase(101.0, Option.Type.Call, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k > H
+
+                new LowVolatilityCase(91.0, Option.Type.Put, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 3.0),  // fwd = 97, put, ITM
+                new LowVolatilityCase(95.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, put, OTM, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, put, OTM, k > H
+                new LowVolatilityCase(91.0, Option.Type.Call, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k < H
+                new LowVolatilityCase(95.0, Option.Type.Call, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k > H
+                new LowVolatilityCase(98.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, call, OTM, k < H
+                new LowVolatilityCase(100.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, call, OTM, k > H
+                new LowVolatilityCase(95.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 2.0),  // fwd = 97, call, ITM
         };
 
-        for ( final double[] c : cases ) {
-            r.setValue(c[5]);
-            q.setValue(c[6]);
-            final double strike = c[0];
-            final Option.Type optionType = (c[1] == 1.0) ? Option.Type.Call : Option.Type.Put;
-            final double barrier = c[2];
-            final BarrierType barrierType = BarrierType.UpOut;  // all C++ rows are UpOut
-            final double rebate = c[4];
-            final double expected = c[7];
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(optionType, strike);
-            final Exercise exercise = new EuropeanExercise(maturity);
-            final BarrierOption option = new BarrierOption(barrierType, barrier, rebate, payoff, exercise);
+        for (final LowVolatilityCase c : cases) {
+            r.setValue(c.r());
+            q.setValue(c.q());
+            final BarrierOption option = new BarrierOption(c.barrierType(), c.barrier(), c.rebate(),
+                    new PlainVanillaPayoff(c.optionType(), c.strike()), new EuropeanExercise(maturity));
             option.setPricingEngine(engine);
-
-            final double value = option.NPV();
-            final double diff = Math.abs(value - expected);
-            assertTrue("strike=" + strike + " type=" + optionType + " barrier=" + barrier + " r=" + c[5] + " q=" + c[6]
-                    + " expected=" + expected + " calculated=" + value, !Double.isNaN(value) && diff <= 0.5);
+            assertEquals(c.toString(), c.expected(), option.NPV(), 0.5);
         }
     }
 
