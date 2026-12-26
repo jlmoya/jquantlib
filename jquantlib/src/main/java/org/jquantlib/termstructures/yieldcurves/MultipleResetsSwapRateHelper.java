@@ -21,6 +21,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.MakeMultipleResetsSwap;
 import org.jquantlib.instruments.MultipleResetsSwap;
+import org.jquantlib.instruments.SimplifyNotificationGraph;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -137,6 +138,9 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
                 .withFixedLegConvention(fixedConvention_).withFloatingLegSpread(spread_)
                 .withAveragingMethod(averagingMethod_).withDiscountingTermStructure(discountRelinkableHandle_);
         swap_ = make.value();
+
+        // The coupons observe nothing: impliedQuote() calls deepUpdate(), and the bootstrap has less to notify.
+        SimplifyNotificationGraph.simplifyNotificationGraph(swap_, true);
 
         // Port of C++ multipleresetsswaphelper.cpp:69-71:
         //   earliestDate_ = swap_->startDate();

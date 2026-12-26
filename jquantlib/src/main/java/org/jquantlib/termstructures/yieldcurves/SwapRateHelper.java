@@ -30,6 +30,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeVanillaSwap;
+import org.jquantlib.instruments.SimplifyNotificationGraph;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -330,6 +331,9 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         if ( couponPricer != null ) {
             PricerSetter.setCouponPricer(swap.floatingLeg(), couponPricer);
         }
+
+        // The coupons observe nothing: impliedQuote() calls deepUpdate(), and the bootstrap has less to notify.
+        SimplifyNotificationGraph.simplifyNotificationGraph(swap, true);
 
         this.earliestDate = swap.startDate();
         this.maturityDate = swap.maturityDate();
