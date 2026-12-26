@@ -258,4 +258,38 @@ public class TimeSeriesTest {
         assertEquals(1.0, prices.find(first).getValue().open(), 0.0);
         assertEquals(Constants.NULL_REAL, prices.find(first.add(1)).getValue().open(), 0.0);
     }
+
+    @Test
+    public void dateValuesAreCopiedOnInsertionAndLookup() {
+        final Date key = new Date(3, Month.January, 2025);
+        final Date supplied = key.add(1);
+        final TimeSeries<Date> series = new TimeSeries<>(Date.class);
+        series.put(key, supplied);
+        supplied.inc();
+        final Date afterPut = series.get(key).clone();
+        series.find(key).getValue().inc();
+        assertEquals(java.util.List.of(key.add(1), key.add(1)), java.util.List.of(afterPut, series.get(key)));
+    }
+
+    @Test
+    public void dateValuesStayIndependentThroughMapViews() {
+        final Date key = new Date(3, Month.January, 2025);
+        final TimeSeries<Date> series = new TimeSeries<>(Date.class, Map.of(key, key.add(1)));
+        final var range = series.tailMap(key, true).descendingMap();
+        range.get(key).inc();
+        range.firstEntry().getValue().inc();
+        range.values().iterator().next().inc();
+        final var entry = range.entrySet().iterator().next();
+        entry.getValue().inc();
+        assertEquals(key.add(1), series.get(key));
+
+        final Date replacement = key.add(2);
+        entry.setValue(replacement);
+        replacement.inc();
+        assertEquals(key.add(2), series.get(key));
+        final var values = range.values().iterator();
+        values.next();
+        values.remove();
+        assertEquals(0, series.size());
+    }
 }

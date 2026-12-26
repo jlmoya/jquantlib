@@ -76,13 +76,20 @@ public class Series< K, V > implements NavigableMap< K, V > {
         return classK == Date.class && key != null ? classK.cast(((Date) key).clone()) : key;
     }
 
+    // QuantLib v1.44.1 timeseries.hpp:96-110,235-242,253-259. A date stored
+    // as a datum is a value too, including when read through a map view.
+    private V copyValue(final V value) {
+        return classK == Date.class && classV == Date.class && value != null
+                ? classV.cast(((Date) value).clone()) : value;
+    }
+
     private NavigableMap< K, V > view(final NavigableMap< K, V > map) {
         return classK == Date.class ? new Series<>(classK, classV, map) : map;
     }
 
     private Entry< K, V > copyEntry(final Entry< K, V > entry) {
         return classK == Date.class && entry != null
-                ? new AbstractMap.SimpleImmutableEntry<>(copyKey(entry.getKey()), entry.getValue()) : entry;
+                ? new AbstractMap.SimpleImmutableEntry<>(copyKey(entry.getKey()), copyValue(entry.getValue())) : entry;
     }
 
     //
@@ -175,7 +182,7 @@ public class Series< K, V > implements NavigableMap< K, V > {
 
     @Override
     public V get(final Object key) {
-        return delegate.get(key);
+        return copyValue(delegate.get(key));
     }
 
     @Override
@@ -250,7 +257,7 @@ public class Series< K, V > implements NavigableMap< K, V > {
 
     @Override
     public V put(final K key, final V value) {
-        return delegate.put(copyKey(key), value);
+        return delegate.put(copyKey(key), copyValue(value));
     }
 
     @Override
@@ -295,7 +302,20 @@ public class Series< K, V > implements NavigableMap< K, V > {
 
     @Override
     public Collection< V > values() {
-        return delegate.values();
+        final Collection< V > values = delegate.values();
+        if ( classK != Date.class || classV != Date.class ) {
+            return values;
+        }
+        return new AbstractCollection<>() {
+            @Override public int size() { return values.size(); }
+            @Override public boolean contains(final Object o) { return values.contains(o); }
+            @Override public void clear() { values.clear(); }
+
+            @Override
+            public Iterator< V > iterator() {
+                return mapIterator(values.iterator(), Series.this::copyValue);
+            }
+        };
     }
 
     private static < T > Iterator< T > mapIterator(final Iterator< T > iterator,
@@ -316,8 +336,8 @@ public class Series< K, V > implements NavigableMap< K, V > {
         }
 
         @Override public K getKey() { return copyKey(entry.getKey()); }
-        @Override public V getValue() { return entry.getValue(); }
-        @Override public V setValue(final V value) { return entry.setValue(value); }
+        @Override public V getValue() { return copyValue(entry.getValue()); }
+        @Override public V setValue(final V value) { return entry.setValue(copyValue(value)); }
         @Override public boolean equals(final Object o) { return entry.equals(o); }
         @Override public int hashCode() { return entry.hashCode(); }
         @Override public String toString() { return entry.toString(); }
