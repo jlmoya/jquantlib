@@ -24,6 +24,7 @@ package org.jquantlib.testsuite.time;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.TimeZone;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.ASX;
@@ -819,6 +821,23 @@ public class DatesTest {
         final LocalDateTime beforeUtc = LocalDateTime.now(ZoneOffset.UTC).minusSeconds(1);
         final LocalDateTime utc = Date.universalDateTime().dateTime();
         assertTrue(utc.isAfter(beforeUtc) && utc.isBefore(LocalDateTime.now(ZoneOffset.UTC).plusSeconds(1)));
+    }
+
+    @Test
+    public void ecbMonthRequiresAsciiLetters() {
+        assertTrue(ECB.isECBcode("sEp25"));
+        assertFalse(ECB.isECBcode("\u017fEP25"));
+    }
+
+    @Test
+    public void ecbRejectsLongSBeforeMonthLookup() {
+        final String code = "\u017fep12";
+        final String message = code + " is not a valid ECB code";
+        final Date ref = new Date(16, Month.September, 2015);
+        assertEquals(message, assertThrows(LibraryException.class, () -> ECB.date(code, ref)).getMessage());
+        assertEquals(message, assertThrows(LibraryException.class, () -> ECB.nextCode(code)).getMessage());
+        assertEquals(message, assertThrows(LibraryException.class, () -> ECB.nextDate(code, ref)).getMessage());
+        assertEquals(message, assertThrows(LibraryException.class, () -> ECB.nextDates(code, ref)).getMessage());
     }
 
     @Test
