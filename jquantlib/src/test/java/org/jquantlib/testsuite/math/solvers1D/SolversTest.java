@@ -22,12 +22,13 @@
 
 package org.jquantlib.testsuite.math.solvers1D;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.AbstractSolver1D;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.Derivative;
 import org.jquantlib.math.distributions.SecondDerivative;
 import org.jquantlib.math.solvers1D.Bisection;
 import org.jquantlib.math.solvers1D.Brent;
@@ -40,20 +41,10 @@ import org.jquantlib.math.solvers1D.Ridder;
 import org.jquantlib.math.solvers1D.Secant;
 import org.junit.Test;
 
+import java.util.function.Function;
+
 /**
- * Java port of QuantLib v1.42.1 test-suite/solvers.cpp (Phase 5a).
- *
- * <p>Faithful per-solver tests using the C++ helper functions
- * {@code test_not_bracketed}, {@code test_bracketed}, and {@code test_solver}.
- * Each {@code test_solver} method drives 3 functions (F1, F2, F3) at 4
- * accuracy levels with both bracketed and non-bracketed seeds.
- *
- * <p>Java solvers tested: Brent, Bisection, FalsePosition, Newton, NewtonSafe,
- * FiniteDifferenceNewtonSafe, Ridder, Secant. Halley is in C++ v1.42.1 but
- * not in JQuantLib — {@link #testHalley} is annotated {@code @Ignore} as
- * Phase 5a.5 carry-forward. The C++ {@code test_last_call_with_root}
- * sub-test (verifies the solver's last function call uses the returned
- * root) is folded into each per-solver test where supported.
+ * Port of {@code test-suite/solvers.cpp}.
  */
 public class SolversTest {
 
@@ -128,7 +119,7 @@ public class SolversTest {
      */
     private static <F extends Ops.DoubleOp> void testSolver(
             final AbstractSolver1D<F> solver, final String name,
-            final F f1, final F f2, final F f3) {
+            final F f1, final F f2, final F f3, final double accuracy, final Function<Probe, F> probe) {
         // guess on the left side of the root, increasing function
         testNotBracketed(solver, name, f1, 0.5);
         testBracketed(solver, name, f1, 0.5);
@@ -143,59 +134,112 @@ public class SolversTest {
         testBracketed(solver, name, f2, 1.5);
         // edge case for finite-difference Newton-safe
         testNotBracketed(solver, name, f3, 1.00001);
+        // check that the last function call is made with the root value
+        if (accuracy != Constants.NULL_REAL) {
+            testLastCallWithRoot(solver, name, false, accuracy, probe);
+            testLastCallWithRoot(solver, name, true, accuracy, probe);
+        }
+    }
+
+    /** A parabola that remembers the argument of the last call. */
+    private static final class Probe implements SecondDerivative {
+        private final double[] last;
+        private final double previous;
+        private final double offset;
+
+        private Probe(final double[] last, final double offset) {
+            this.last = last;
+            this.previous = last[0];
+            this.offset = offset;
+        }
+
+        @Override
+        public double op(final double x) {
+            last[0] = x;
+            return previous + offset - x * x;
+        }
+
+        @Override
+        public double derivative(final double x) {
+            return 2.0 * x;
+        }
+
+        @Override
+        public double secondDerivative(final double x) {
+            return 2.0;
+        }
+    }
+
+    private static <F extends Ops.DoubleOp> void testLastCallWithRoot(final AbstractSolver1D<F> solver,
+            final String name, final boolean bracketed, final double accuracy, final Function<Probe, F> probe) {
+        final double[] mins = { 3.0, 2.25, 1.5, 1.0 };
+        final double[] maxs = { 7.0, 5.75, 4.5, 3.0 };
+        final double[] steps = { 0.2, 0.2, 0.1, 0.1 };
+        final double[] offsets = { 25.0, 11.0, 5.0, 1.0 };
+        final double[] guesses = { 4.5, 4.5, 2.5, 2.5 };
+
+        final double[] argument = { 0.0 };
+        for (int i = 0; i < 4; ++i) {
+            final F f = probe.apply(new Probe(argument, offsets[i]));
+            final double result = bracketed
+                    ? solver.solve(f, accuracy, guesses[i], mins[i], maxs[i])
+                    : solver.solve(f, accuracy, guesses[i], steps[i]);
+            assertEquals(name + (bracketed ? "" : " not") + " bracketed, index " + i, result, argument[0],
+                    2 * Constants.QL_EPSILON);
+        }
     }
 
     @Test
     public void testBrent() {
         QL.info("Testing Brent solver...");
-        testSolver(new Brent(), "Brent", F1, F2, F3);
+        testSolver(new Brent(), "Brent", F1, F2, F3, 1.0e-6, p -> p);
     }
 
     @Test
     public void testBisection() {
         QL.info("Testing bisection solver...");
-        testSolver(new Bisection(), "Bisection", F1, F2, F3);
+        testSolver(new Bisection(), "Bisection", F1, F2, F3, 1.0e-6, p -> p);
     }
 
     @Test
     public void testFalsePosition() {
         QL.info("Testing false-position solver...");
-        testSolver(new FalsePosition(), "FalsePosition", F1, F2, F3);
+        testSolver(new FalsePosition(), "FalsePosition", F1, F2, F3, 1.0e-6, p -> p);
     }
 
     @Test
     public void testNewton() {
         QL.info("Testing Newton solver...");
-        testSolver(new Newton(), "Newton", F1, F2, F3);
+        testSolver(new Newton(), "Newton", F1, F2, F3, 1.0e-12, p -> p);
     }
 
     @Test
     public void testNewtonSafe() {
         QL.info("Testing Newton-safe solver...");
-        testSolver(new NewtonSafe(), "NewtonSafe", F1, F2, F3);
+        testSolver(new NewtonSafe(), "NewtonSafe", F1, F2, F3, 1.0e-9, p -> p);
     }
 
     @Test
     public void testFiniteDifferenceNewtonSafe() {
         QL.info("Testing finite-difference Newton-safe solver...");
-        testSolver(new FiniteDifferenceNewtonSafe(), "FiniteDifferenceNewtonSafe", F1, F2, F3);
+        testSolver(new FiniteDifferenceNewtonSafe(), "FiniteDifferenceNewtonSafe", F1, F2, F3, Constants.NULL_REAL, p -> p);
     }
 
     @Test
     public void testRidder() {
         QL.info("Testing Ridder solver...");
-        testSolver(new Ridder(), "Ridder", F1, F2, F3);
+        testSolver(new Ridder(), "Ridder", F1, F2, F3, 1.0e-6, p -> p);
     }
 
     @Test
     public void testSecant() {
         QL.info("Testing secant solver...");
-        testSolver(new Secant(), "Secant", F1, F2, F3);
+        testSolver(new Secant(), "Secant", F1, F2, F3, 1.0e-6, p -> p);
     }
 
     @Test
     public void testHalley() {
         QL.info("Testing Halley solver...");
-        testSolver(new Halley(), "Halley", F1, F2, F3);
+        testSolver(new Halley(), "Halley", F1, F2, F3, 1.0e-6, p -> p);
     }
 }

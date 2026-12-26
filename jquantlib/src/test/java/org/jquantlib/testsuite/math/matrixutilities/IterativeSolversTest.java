@@ -7,15 +7,17 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.BiCGStab;
 import org.jquantlib.math.matrixutilities.GMRES;
+import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONArray;
@@ -539,16 +541,30 @@ public class IterativeSolversTest {
         }
     }
 
-    /**
-     * Name-alias for {@link #iterativeSolvers_allCases()} so the audit
-     * script's @Test-name match against
-     * {@code test-suite/matrices.cpp testIterativeSolvers} passes (Round A8-E).
-     * The Java implementation uses the collect-all-failures pattern with
-     * the legacy method name; the underlying coverage is identical. Phase1
-     * A5-C R2 audit confirmed EXISTING_EQUIVALENT.
-     */
     @Test
     public void testIterativeSolvers() {
-        iterativeSolvers_allCases();
+        final Matrix M1 = new Matrix(new double[][] { { 1.0, 0.9, 0.7 }, { 0.9, 1.0, 0.4 }, { 0.7, 0.4, 1.0 } });
+        final Matrix inverse = M1.inverse();
+        final Array b = new Array(new double[] { 1.0, 0.5, 3.0 });
+        final double relTol = 1e4 * Constants.QL_EPSILON;
+
+        assertTrue("BiCGstab", relativeError(M1, new BiCGStab(M1::mul, 3, relTol).solve(b).x, b) <= relTol);
+
+        final GMRES.Result u = new GMRES(M1::mul, 3, relTol).solve(b, b);
+        assertTrue("gmres", relativeError(M1, u.x, b) <= relTol);
+        for (final double error : u.errors) {
+            final Array x = new GMRES(M1::mul, 10, 1.01 * error).solve(b, b).x;
+            assertEquals("solution error", error, relativeError(M1, x, b), relTol);
+        }
+
+        assertTrue("gmres with exact preconditioning",
+                relativeError(M1, new GMRES(M1::mul, 1, relTol, inverse::mul).solve(b, b).x, b) <= relTol);
+        assertTrue("gmres with nonsense preconditioning",
+                relativeError(M1, new GMRES(M1::mul, 3, relTol, M1::mul).solve(b, b).x, b) <= relTol);
+    }
+
+    private static double relativeError(final Matrix m, final Array x, final Array b) {
+        final Array residual = m.mul(x).sub(b);
+        return Math.sqrt(residual.dotProduct(residual)) / Math.sqrt(b.dotProduct(b));
     }
 }
