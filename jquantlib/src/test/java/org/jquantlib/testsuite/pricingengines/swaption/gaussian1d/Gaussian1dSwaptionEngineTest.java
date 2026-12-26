@@ -89,10 +89,9 @@ public class Gaussian1dSwaptionEngineTest {
             swaption.setPricingEngine(new Gaussian1dSwaptionEngine(gsr, in.getInt("integration_points"),
                     in.getDouble("stddevs"), in.getBoolean("extrapolate_payoff"),
                     in.getBoolean("flat_payoff_extrapolation"), new Handle<>(), Probabilities.None));
-            // At the end of the grid the payoff over the 60 year numeraire is so large that C++'s own value moves by up
-            // to 6.8e-10 when its erf changes by the last bit.
+            // C++ swaption NPVs move by 2.40e-10 relative across Linux and macOS.
             final double expected = ((JSONObject) reference.getCase(name).expectedRaw()).getDouble("npv");
-            assertEquals(name, expected, swaption.NPV(), 1e-9 * expected);
+            assertEquals(name, expected, swaption.NPV(), 2.5e-10 * expected);
         }
     }
 
