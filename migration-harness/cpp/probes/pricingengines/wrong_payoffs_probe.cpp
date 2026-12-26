@@ -239,9 +239,10 @@ int main() {
                    all);
     onOneAsset("MCHestonHullWhiteEngine",
                [&] {
+                   const auto hwProcess = ext::make_shared<HullWhiteForwardProcess>(rate, 0.1, 0.01);
+                   hwProcess->setForwardMeasureTime(dc.yearFraction(today, expiry));
                    return new MCHestonHullWhiteEngine<>(
-                       ext::make_shared<HybridHestonHullWhiteProcess>(
-                           hestonProcess, ext::make_shared<HullWhiteForwardProcess>(rate, 0.1, 0.01), 0.2),
+                       ext::make_shared<HybridHestonHullWhiteProcess>(hestonProcess, hwProcess, 0.2),
                        5, none, false, false, 63, noTolerance, none, 42);
                },
                all);
