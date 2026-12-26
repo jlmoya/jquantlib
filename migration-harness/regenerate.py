@@ -43,8 +43,19 @@ def run_probe(binary, runs, timeout, root):
             return {}, "writes no reference"
         if first is None:
             first = files
-        elif {k: strip_timestamp(v) for k, v in files.items()} != {k: strip_timestamp(v) for k, v in first.items()}:
-            return first, "gives different output from one run to the next"
+        else:
+            # Keep the first changed line in the report. The working directories are temporary.
+            for path in sorted(first.keys() | files.keys()):
+                message = f"gives different output on run {i + 1} in {path}"
+                if path not in first or path not in files:
+                    return first, message + " (file set changed)"
+                before = strip_timestamp(first[path]).split("\n")
+                after = strip_timestamp(files[path]).split("\n")
+                if before != after:
+                    for number, (old, new) in enumerate(zip(before, after), 1):
+                        if old != new:
+                            return first, f"{message} at line {number}: {old[:180]!r} -> {new[:180]!r}"
+                    return first, f"{message} ({len(before)} lines -> {len(after)} lines)"
     return first, None
 
 
