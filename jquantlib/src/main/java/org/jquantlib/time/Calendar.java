@@ -335,40 +335,37 @@ public class Calendar {
 
     /**
      * Returns the set of dates artificially added to the calendar as holidays via {@link #addHoliday(Date)}. The
-     * returned set is sorted (ascending) and unmodifiable.
-     * <p>
-     * Mirrors C++ ql/time/calendar.hpp:94 / 217-221.
+     * returned set is a live, sorted, unmodifiable view (QuantLib v1.44.1 ql/time/calendar.hpp:217-221).
      */
     public Set< Date > addedHolidays() /* @ReadOnly */ {
         requireImplementation();
-        final Set< Date > shared = addedHolidaysFor(impl);
-        // Synchronize on the shared set during the snapshot copy to avoid
-        // ConcurrentModificationException if another thread is mutating it
-        // concurrently. Collections.synchronizedSet documents external
-        // synchronization for compound operations such as iteration.
-        synchronized ( shared ) {
-            return copy(shared);
-        }
+        return holidayView(addedHolidaysFor(impl));
     }
 
     /**
      * Returns the set of dates artificially removed from the calendar's holiday set via {@link #removeHoliday(Date)}.
-     * The returned set is sorted (ascending) and unmodifiable.
-     * <p>
-     * Mirrors C++ ql/time/calendar.hpp:97 / 223-227.
+     * The returned set is a live, sorted, unmodifiable view (QuantLib v1.44.1 ql/time/calendar.hpp:223-227).
      */
     public Set< Date > removedHolidays() /* @ReadOnly */ {
         requireImplementation();
-        final Set< Date > shared = removedHolidaysFor(impl);
-        synchronized ( shared ) {
-            return copy(shared);
-        }
+        return holidayView(removedHolidaysFor(impl));
     }
 
-    private static Set< Date > copy(final Set< Date > dates) {
-        final Set< Date > copy = new TreeSet<>();
-        dates.forEach(d -> copy.add(d.clone()));
-        return Collections.unmodifiableSet(copy);
+    private static Set< Date > holidayView(final Set< Date > dates) {
+        return Collections.unmodifiableSet(new AbstractSet< Date >() {
+            @Override public int size() { return dates.size(); }
+            @Override public boolean contains(final Object o) { return dates.contains(o); }
+
+            @Override
+            public Iterator< Date > iterator() {
+                // Snapshot only the iterator so callers never hold the lock or a stored date.
+                final Set< Date > sorted = new TreeSet<>();
+                synchronized ( dates ) {
+                    dates.forEach(d -> sorted.add(d.clone()));
+                }
+                return sorted.iterator();
+            }
+        });
     }
 
     /**
