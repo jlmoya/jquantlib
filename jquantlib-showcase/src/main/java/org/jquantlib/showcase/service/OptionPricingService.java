@@ -268,12 +268,12 @@ public class OptionPricingService {
                             true, true, samples, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42L);
             ctx.option().setPricingEngine(eng);
             final double npv = ctx.option().NPV();
-            String note;
-            try {
+            final String note;
+            if (sobol) { // a low-discrepancy sequence gives no error estimate
+                note = samples + " Sobol paths";
+            } else {
                 final double se = ctx.option().errorEstimate();
-                note = sobol ? samples + " Sobol paths" : "std err ±%.4f (95%% CI ±%.4f)".formatted(se, 1.96 * se);
-            } catch (final RuntimeException e) {
-                note = samples + " paths";
+                note = "std err ±%.4f (95%% CI ±%.4f)".formatted(se, 1.96 * se);
             }
             return new EngineQuote(label, "Monte Carlo", round(npv), note);
         } catch (final RuntimeException e) {
