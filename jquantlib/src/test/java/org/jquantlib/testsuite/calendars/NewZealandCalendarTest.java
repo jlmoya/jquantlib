@@ -44,12 +44,10 @@ import org.junit.Test;
  */
 public class NewZealandCalendarTest {
 
-    //TODO: private final Calendar settlement;
     private final Calendar exchange;
 
 	public NewZealandCalendarTest() {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
-	    //TODO: this.settlement = Norway.getCalendar(Poland.Market.Settlement);
 	    this.exchange   = new NewZealand();
 	}
 

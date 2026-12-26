@@ -55,8 +55,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Phase 5d additional skeleton port of {@code test-suite/catbonds.cpp}
- * v1.42.1 (665 LOC, 9 cases) — gap-fill for cases not in
+ * Port of the cases of {@code test-suite/catbonds.cpp} that are not in
  * {@link CatBondTest}.
  *
  * <p>{@link CatBondTest} (Phase 4 experimental port) already covers 6

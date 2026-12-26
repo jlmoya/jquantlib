@@ -47,9 +47,6 @@ import org.junit.Test;
  * {@code BlackCalculator}): basic values, Greeks, put-call parity, edge
  * cases, numerical derivatives, comparison vs analytical formula, zero
  * volatility Greeks, and Bachelier-vs-Black convergence.
- *
- * <p>Phase 5e.5b-CFC-d-32: {@link BachelierCalculator} ported, six
- * previously-deferred Greek-bearing cases now body-filled.
  */
 public class BachelierCalculatorTest {
 
