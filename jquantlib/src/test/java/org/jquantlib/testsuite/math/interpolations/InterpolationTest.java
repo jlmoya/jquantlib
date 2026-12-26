@@ -82,21 +82,18 @@ public class InterpolationTest {
 
         // case 1: extrapolation not allowed
         try {
-            final Array y2 = x2.clone().transform(f);
-            System.out.println(y2);
+            x2.clone().transform(f);
             throw new NotThrown();
         } catch (final NotThrown ex) {
             throw new LibraryException("failed to throw exception when trying to extrapolate");
-        } catch (final Exception ex) {
-            // as expected, we are OK.
-            System.out.println(ex);
+        } catch (final LibraryException ex) {
+            // as expected; do nothing
         }
 
         // case 2: enable extrapolation
         f.enableExtrapolation();
         final Array y2 = x2.clone().transform(f);
-        System.out.println(y2);
-        for (int i=0; i<N-1; i++) {
+        for (int i=0; i<N; i++) {
             final double expected = 5.0 - x2.get(i);
             final double calculated = y2.get(i);
             assertFalse("failed to reproduce expected datum"
@@ -180,7 +177,7 @@ public class InterpolationTest {
         }
 
         double sum = 0.0;
-        for (int i=1; i<N-1; i++) {
+        for (int i=1; i<N; i++) {
             sum += (x.get(i) - x.get(i-1)) * y.get(i);
             final double calculated = f.primitive(x.get(i));
             final double expected = sum;
@@ -438,7 +435,7 @@ public class InterpolationTest {
         // per-axis grid points. Java MultiCubicSpline takes double[][] directly.
         final double[][] grid = new double[5][];
 
-        double r = 0.15;
+        final double r = 0.15;
         for (int i = 0; i < 5; ++i) {
             grid[i] = new double[dim[i]];
             double temp = offsets[i];
@@ -446,8 +443,6 @@ public class InterpolationTest {
                 grid[i][j] = temp;
             }
         }
-
-        r = 0.01;
 
         // C++: MultiCubicSpline<5>::data_table y5(dim) — nested vector.
         // Java port uses a flat row-major (last-fastest) array.
