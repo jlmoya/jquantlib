@@ -906,17 +906,8 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             for ( int k = maxTabulated; k < this.dimensionality; k++ ) {
                 for ( int l = 1; l <= degree[k]; l++ ) {
 
-                    // C++ loops while the candidate
-                    // is EVEN and stops on the first ODD draw
-                    // ({@code } while ((di & 1UL) == 0U);}). The original Java
-                    // translation flipped the test ({@code !((di & 1) == 0)}),
-                    // i.e. it looped while ODD and stopped on EVEN — so the
-                    // random direction integer always ended up at 0 (the only
-                    // even value in {0, 1} produced by {@code (long)(u*2)} at
-                    // l=1), zeroing out the entire random-init dimension.
-                    // That made every sample component for dims >= 33 (Jaeckel)
-                    // collapse to 0.0, dragging the dim-33+ discrepancy off
-                    // the C++ pivot table.
+                    // Keep drawing until the direction integer is odd. For the first bit the only
+                    // valid choice is 1, since 0 would erase the entire direction.
                     do {
                         // u is in (0,1)
                         final double u = uniformRng.next().value().doubleValue();
