@@ -84,5 +84,19 @@ if(TARGET pow_probe)
         PROPERTIES LANGUAGE C COMPILE_FLAGS "-std=c11")
 endif()
 
+# Use the same correctly rounded functions as the elementary-function probes.
+# Disable compiler substitutions such as combining sin and cos into sincos.
+if(TARGET longer_examples_probe)
+    enable_language(C)
+    target_sources(longer_examples_probe PRIVATE
+        probes/samples/sample_math.cpp
+        probes/transcendental/coremath/exp.c
+        probes/transcendental/coremath/sin.c
+        probes/transcendental/coremath/cos.c
+        probes/transcendental/pow_shim.c)
+    target_compile_options(longer_examples_probe PRIVATE
+        -fno-builtin-exp -fno-builtin-erf -fno-builtin-sin -fno-builtin-cos -fno-builtin-pow)
+endif()
+
 message(STATUS "Migration harness: ${CMAKE_CURRENT_SOURCE_DIR}")
 message(STATUS "Probes discovered: ${PROBE_SOURCES}")
