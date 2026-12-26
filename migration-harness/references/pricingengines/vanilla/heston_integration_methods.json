@@ -179,6 +179,7 @@
         "BroadieKayaExactSchemeLaguerre": 4.874259820352621,
         "BroadieKayaExactSchemeLobatto": 4.8738518644984925,
         "BroadieKayaExactSchemeTrapezoidal": 4.86061575906083,
+        "Lobatto, moved": 1.5833556687994133e-11,
         "NonCentralChiSquareVariance": [
           4.838141153194678,
           0.18926203280978182
@@ -198,7 +199,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T06:46:15Z",
+  "generated_at": "2026-12-26T07:01:18Z",
   "generated_by": "heston_integration_methods_probe",
   "test_group": "pricingengines/vanilla/heston_integration_methods"
 }

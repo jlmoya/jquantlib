@@ -16,6 +16,8 @@
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/actualactual.hpp>
 #include <ql/version.hpp>
+#include <algorithm>
+#include <cmath>
 #include "../../common.hpp"
 
 using namespace QuantLib;
@@ -91,8 +93,8 @@ int main() {
         const Handle<Quote> s0(ext::make_shared<SimpleQuote>(100));
         VanillaOption option(ext::make_shared<PlainVanillaPayoff>(Option::Call, 200),
                              ext::make_shared<EuropeanExercise>(Date(30, March, 2017)));
-        const auto process = [&](HestonProcess::Discretization d) {
-            return ext::make_shared<HestonProcess>(zero, zero, s0, 0.16, 1.0, 0.16, 2.0, -0.8, d);
+        const auto process = [&](HestonProcess::Discretization d, Real kappa = 1.0) {
+            return ext::make_shared<HestonProcess>(zero, zero, s0, 0.16, kappa, 0.16, 2.0, -0.8, d);
         };
         json values = json::object();
         const std::vector<std::tuple<std::string, HestonProcess::Discretization, Size>> pseudo = {
@@ -111,11 +113,17 @@ int main() {
             {"BroadieKayaExactSchemeLaguerre", HestonProcess::BroadieKayaExactSchemeLaguerre},
             {"BroadieKayaExactSchemeTrapezoidal", HestonProcess::BroadieKayaExactSchemeTrapezoidal},
             {"BroadieKayaExactSchemeLobatto", HestonProcess::BroadieKayaExactSchemeLobatto}};
-        for (const auto& d : quasi) {
+        const auto exact = [&](HestonProcess::Discretization d, Real kappa) {
             option.setPricingEngine(
-                MakeMCEuropeanHestonEngine<LowDiscrepancy>(process(d.second)).withSteps(1).withSamples(1023));
-            values[d.first] = option.NPV();
-        }
+                MakeMCEuropeanHestonEngine<LowDiscrepancy>(process(d, kappa)).withSteps(1).withSamples(1023));
+            return option.NPV();
+        };
+        for (const auto& d : quasi)
+            values[d.first] = exact(d.second, 1.0);
+        // how far the Lobatto scheme moves when kappa changes in its last bit; its upper limit comes from fourth differences
+        const auto lobatto = HestonProcess::BroadieKayaExactSchemeLobatto;
+        values["Lobatto, moved"] = std::max(std::fabs(exact(lobatto, std::nextafter(1.0, 0.0)) - exact(lobatto, 1.0)),
+                                            std::fabs(exact(lobatto, std::nextafter(1.0, 2.0)) - exact(lobatto, 1.0)));
         const auto model = ext::make_shared<HestonModel>(
             ext::make_shared<HestonProcess>(zero, zero, s0, 0.16, 1.0, 0.16, 2.0, -0.8));
         option.setPricingEngine(ext::make_shared<FdHestonVanillaEngine>(model, 200, 401, 101));

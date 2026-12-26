@@ -23,14 +23,15 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ModifiedBesselFunction;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.integrals.ExponentialIntegral;
 import org.jquantlib.math.integrals.GaussLaguerreIntegration;
 import org.jquantlib.math.integrals.GaussLobattoIntegral;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Static helpers for the Heston process Fourier-inversion machinery used by the BroadieKaya exact-simulation
- * discretizations. Phase 2f WI-3 C.4-C.6 port of the anonymous-namespace functions in C++ v1.42.1
- * {@code ql/processes/hestonprocess.cpp} (lines ~112-358).
+ * discretizations. Port of the anonymous-namespace functions in C++ v1.44.1 {@code ql/processes/hestonprocess.cpp} (lines
+ * 113-291).
  *
  * <p>Public methods are static and pure (no shared state) so they can
  * be called freely from {@link HestonProcess#evolve}. The expensive {@link GaussLaguerreIntegration}{@code (128)}
@@ -41,29 +42,6 @@ public final class HestonHelpers {
 
     private static final double M_2_PI = 2.0 / Math.PI;
     private static final GaussLaguerreIntegration GAUSS_LAGUERRE = new GaussLaguerreIntegration(128);
-    private static final double[] SI_N4 = { -4.54393409816329991e-2, 1.15457225751016682e-3, -1.41018536821330254e-5,
-            9.43280809438713025e-8, -3.53201978997168357e-10, 7.08240282274875911e-13, -6.05338212010422477e-16 };
-    private static final double[] SI_D4 = { 1.01162145739225565e-2, 4.99175116169755106e-5, 1.55654986308745614e-7,
-            3.28067571055789734e-10, 4.5049097575386581e-13, 3.21107051193712168e-16, 0.0 };
-    private static final double[] SI_FN = { 7.44437068161936700618e2, 1.96396372895146869801e5,
-            2.37750310125431834034e7, 1.43073403821274636888e9, 4.33736238870432522765e10, 6.40533830574022022911e11,
-            4.20968180571076940208e12, 1.00795182980368574617e13, 4.94816688199951963482e12,
-            -4.94701168645415959931e11 };
-    private static final double[] SI_FD = { 7.46437068161927678031e2, 1.97865247031583951450e5,
-            2.41535670165126845144e7, 1.47478952192985464958e9, 4.58595115847765779830e10, 7.08501308149515401563e11,
-            5.06084464593475076774e12, 1.43468549171581016479e13, 1.11535493509914254097e13, 0.0 };
-    private static final double[] SI_GN = { 8.1359520115168615e2, 2.35239181626478200e5, 3.12557570795778731e7,
-            2.06297595146763354e9, 6.83052205423625007e10, 1.09049528450362786e12, 7.57664583257834349e12,
-            1.81004487464664575e13, 6.43291613143049485e12, -1.36517137670871689e12 };
-    private static final double[] SI_GD = { 8.19595201151451564e2, 2.40036752835578777e5, 3.26026661647090822e7,
-            2.23355543278099360e9, 7.87465017341829930e10, 1.39866710696414565e12, 1.17164723371736605e13,
-            4.01839087307656620e13, 3.99653257887490811e13, 0.0 };
-
-    // ------------------------------------------------------------------
-    // Sine integral via Padé approximation — port of C++ hestonprocess.cpp
-    // anonymous-namespace `Si(Real x)` function with the same coefficient
-    // tables. Used by the Trapezoidal BroadieKaya branch only.
-    // ------------------------------------------------------------------
 
     private HestonHelpers() {
     }
@@ -232,14 +210,14 @@ public final class HestonHelpers {
         }
         case BroadieKayaExactSchemeTrapezoidal: {
             final double h = 0.05;
-            double si = sineIntegral(0.5 * h * x);
+            double si = ExponentialIntegral.Si(0.5 * h * x);
             double s = M_2_PI * si;
             Complex f;
             int j = 0;
             do {
                 ++j;
                 final double u = h * j;
-                final double si_n = sineIntegral(x * (u + 0.5 * h));
+                final double si_n = ExponentialIntegral.Si(x * (u + 0.5 * h));
                 f = phi(process, Complex.real(u), nu_0, nu_t, dt);
                 s += M_2_PI * f.real() * (si_n - si);
                 si = si_n;
@@ -258,26 +236,5 @@ public final class HestonHelpers {
     public static double cdfNuDsMinusX(final HestonProcess process, final double x, final double nu_0,
             final double nu_t, final double dt, final HestonProcess.Discretization discretization, final double x0) {
         return cdfNuDs(process, x, nu_0, nu_t, dt, discretization) - x0;
-    }
-
-    private static double pade(final double x, final double[] num, final double[] den, final int m) {
-        double n = 0.0, d = 0.0;
-        for ( int i = m - 1; i >= 0; --i ) {
-            n = (n + num[i]) * x;
-            d = (d + den[i]) * x;
-        }
-        return (1.0 + n) / (1.0 + d);
-    }
-
-    /** Sine integral Si(x) via Padé approximation; matches C++ {@code Si} verbatim. */
-    public static double sineIntegral(final double x) {
-        if ( x <= 4.0 ) {
-            return x * pade(x * x, SI_N4, SI_D4, SI_N4.length);
-        } else {
-            final double y = 1.0 / (x * x);
-            final double f = pade(y, SI_FN, SI_FD, 10) / x;
-            final double g = y * pade(y, SI_GN, SI_GD, 10);
-            return Math.PI / 2.0 - f * JQuantMath.cos(x) - g * JQuantMath.sin(x);
-        }
     }
 }
