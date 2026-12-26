@@ -176,4 +176,38 @@ public class DatesAreValuesTest {
         assertEquals(day(), series.firstDate());
         assertEquals(day().add(2), series.lastDate());
     }
+
+    @Test
+    public void scheduleOwnsTenorAndRegularity() {
+        final Date start = new Date(3, Month.January, 2025);
+        final Date end = new Date(3, Month.July, 2025);
+        final Period month = new Period(1, TimeUnit.Months);
+        final Period supplied = new Period(1, TimeUnit.Months);
+        final MakeSchedule builder = new MakeSchedule().from(start).to(end).withTenor(supplied);
+        supplied.addAssign(month);
+        final Schedule schedule = builder.schedule();
+        schedule.tenor().addAssign(month);
+        schedule.isRegular().clear();
+        assertEquals(7, schedule.size());
+        assertEquals(month, schedule.tenor());
+        assertTrue(schedule.hasIsRegular());
+        assertEquals(6, schedule.isRegular().size());
+    }
+
+    @Test
+    public void scheduleConstructorsCopyTheSuppliedTenor() {
+        final Date start = new Date(3, Month.January, 2025);
+        final Date end = new Date(3, Month.July, 2025);
+        final Period tenor = new Period(1, TimeUnit.Months);
+        final Calendar calendar = new NullCalendar();
+        final BusinessDayConvention convention = BusinessDayConvention.Unadjusted;
+        final MakeSchedule builder = new MakeSchedule(start, end, tenor, calendar, convention);
+        final Schedule generated = new Schedule(start, end, tenor, calendar, convention, convention,
+                DateGeneration.Rule.Backward, false);
+        final Schedule explicit = new Schedule(generated.dates(), calendar, convention, convention, tenor);
+        tenor.addAssign(new Period(1, TimeUnit.Months));
+        assertEquals(7, builder.schedule().size());
+        assertEquals(new Period(1, TimeUnit.Months), generated.tenor());
+        assertEquals(new Period(1, TimeUnit.Months), explicit.tenor());
+    }
 }

@@ -101,15 +101,18 @@ public class Schedule {
         this.calendar_ = calendar;
         this.convention_ = convention;
         this.terminationDateConvention_ = terminationDateConvention;
-        this.tenor_ = tenor;
+        this.tenor_ = tenor == null ? null : tenor.clone();
         this.rule_ = rule;
         this.endOfMonth_ = tenor != null && !allowsEndOfMonth(tenor) ? Boolean.FALSE : endOfMonth;
         this.firstDate_ = new Date();
         this.nextToLastDate_ = new Date();
 
-        QL.require(this.isRegular_.isEmpty() || this.isRegular_.size() == dates.size() - 1,
-                "isRegular size (" + this.isRegular_.size() + ") must be zero or equal to the number of dates minus 1 ("
-                        + (dates.size() - 1) + ")");
+        if ( !isRegular_.isEmpty() && isRegular_.size() != dates.size() - 1 ) {
+            // QuantLib v1.44.1 schedule.cpp:70-73 subtracts one from an unsigned size.
+            throw new LibraryException("isRegular size (" + isRegular_.size()
+                    + ") must be zero or equal to the number of dates minus 1 ("
+                    + Long.toUnsignedString(dates.size() - 1L) + ")");
+        }
     }
 
     public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,
@@ -147,7 +150,7 @@ public class Schedule {
         this.dates_ = new ArrayList<>();
         this.isRegular_ = new ArrayList<>();
 
-        this.tenor_ = tenor;
+        this.tenor_ = tenor == null ? null : tenor.clone();
         this.calendar_ = calendar;
         this.convention_ = convention;
         this.terminationDateConvention_ = terminationDateConvention;
@@ -594,7 +597,7 @@ public class Schedule {
         this.endOfMonth_ = other.endOfMonth_;
         this.dates_ = new ArrayList<>(other.dates_);
         this.isRegular_ = new ArrayList<>(other.isRegular_);
-        this.tenor_ = other.tenor_;
+        this.tenor_ = other.tenor_ == null ? null : other.tenor_.clone();
         this.rule_ = other.rule_;
         this.firstDate_ = other.firstDate_;
         this.nextToLastDate_ = other.nextToLastDate_;
@@ -714,13 +717,15 @@ public class Schedule {
 
     public boolean isRegular(final int i) /* @ReadOnly */ {
         QL.require(hasIsRegular(), "full interface (isRegular) not available"); // mirrors C++ schedule.cpp
-        QL.require(i <= isRegular_.size() && i > 0,
-                "index (" + i + ") must be in [1, " + isRegular_.size() + "]");
+        if ( i <= 0 || i > isRegular_.size() ) {
+            throw new LibraryException("index (" + Long.toUnsignedString(i)
+                    + ") must be in [1, " + isRegular_.size() + "]");
+        }
         return isRegular_.get(i - 1);
     }
 
     /**
-     * Mirror of C++ {@code Schedule::isRegular()} (ql/time/schedule.hpp:170). Returns the full per-period regularity
+     * QuantLib v1.44.1 {@code Schedule::isRegular()} (ql/time/schedule.cpp:526-529). Returns a copy of the regularity
      * vector — used by the metadata-preserving
      * {@link #Schedule(List, Calendar, BusinessDayConvention, BusinessDayConvention, Period, DateGeneration.Rule,
      * boolean, List)} ctor when callers (e.g. R2048 South-African bond test) need to clone a schedule with adjusted
@@ -728,7 +733,7 @@ public class Schedule {
      */
     public List< Boolean > isRegular() /* @ReadOnly */ {
         QL.require(hasIsRegular(), "full interface (isRegular) not available");
-        return isRegular_;
+        return new ArrayList<>(isRegular_);
     }
 
     public boolean hasIsRegular() /* @ReadOnly */ {
@@ -771,7 +776,7 @@ public class Schedule {
 
     public final Period tenor() /* @ReadOnly */ {
         QL.require(hasTenor(), "full interface (tenor) not available");
-        return tenor_;
+        return tenor_.clone();
     }
 
     public BusinessDayConvention businessDayConvention() /* @ReadOnly */ {

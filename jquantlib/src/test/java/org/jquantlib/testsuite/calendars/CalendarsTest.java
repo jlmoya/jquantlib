@@ -22,6 +22,7 @@
 package org.jquantlib.testsuite.calendars;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -1530,4 +1531,26 @@ public class CalendarsTest {
         return dates;
     }
 
+    @Test
+    public void retainedHolidaySetsReflectChangesAndProtectDates() {
+        final Target calendar = new Target();
+        final var added = calendar.addedHolidays();
+        final var removed = calendar.removedHolidays();
+        final Date friday = new Date(3, Month.January, 2025);
+        final Date saturday = friday.add(1);
+        assertFalse(added.contains(friday));
+        calendar.addHoliday(friday);
+        assertTrue(added.contains(friday));
+        new Target().removeHoliday(saturday);
+        assertTrue(removed.contains(saturday));
+        added.iterator().next().inc();
+        removed.iterator().next().inc();
+        assertTrue(added.contains(friday));
+        assertTrue(removed.contains(saturday));
+        assertThrows(UnsupportedOperationException.class, added::clear);
+        assertThrows(UnsupportedOperationException.class, () -> removed.remove(saturday));
+        calendar.resetAddedAndRemovedHolidays();
+        assertTrue(added.isEmpty());
+        assertTrue(removed.isEmpty());
+    }
 }

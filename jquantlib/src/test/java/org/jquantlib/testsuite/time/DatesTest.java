@@ -820,4 +820,12 @@ public class DatesTest {
         final LocalDateTime utc = Date.universalDateTime().dateTime();
         assertTrue(utc.isAfter(beforeUtc) && utc.isBefore(LocalDateTime.now(ZoneOffset.UTC).plusSeconds(1)));
     }
+
+    @Test
+    public void ecbYearRequiresAsciiDigits() {
+        assertTrue(ECB.isECBcode("JAN25"));
+        assertFalse(ECB.isECBcode("JAN２５"));
+        assertFalse(ECB.isECBcode("JAN2５"));
+        assertFalse(ECB.isECBcode("JAN２5"));
+    }
 }

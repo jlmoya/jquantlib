@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 
 /**
  * Helper class to parse Strings to Date
@@ -46,12 +47,20 @@ public class DateParser {
      * @return Date
      */
     public static Date parseISO(final String str) {
-        QL.require(str.length() == 10 && str.charAt(4) == '-' && str.charAt(7) == '-',
+        // QuantLib v1.44.1 dataparsers.cpp:108-115 indexes bytes, including the separators.
+        QL.require(str.length() <= 10, "invalid format");
+        final String input;
+        try {
+            input = streamBytes(str);
+        } catch (final CharacterCodingException e) {
+            throw new LibraryException("invalid format", e);
+        }
+        QL.require(input.length() == 10 && input.charAt(4) == '-' && input.charAt(7) == '-',
                 "invalid format");
 
-        final int year = isoField(str, 0, 4);
-        final int month = isoField(str, 5, 7);
-        final int day = isoField(str, 8, 10);
+        final int year = isoField(input, 0, 4);
+        final int month = isoField(input, 5, 7);
+        final int day = isoField(input, 8, 10);
         return new Date(day, month, year);
     }
 

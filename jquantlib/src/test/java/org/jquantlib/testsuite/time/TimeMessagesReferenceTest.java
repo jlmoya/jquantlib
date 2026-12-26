@@ -3,6 +3,7 @@ package org.jquantlib.testsuite.time;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.ASX;
@@ -26,6 +27,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 /**
  * What the classes of dates refuse, periods read from text, and Actual/Actual (ISMA) on irregular schedules, against C++
@@ -224,5 +226,18 @@ public class TimeMessagesReferenceTest {
         refused("isma without schedule", "late reference period",
                 () -> plain.yearFraction(today, later, today.add(10), today.add(100)));
         check.assertNoDifference();
+    }
+
+    @Test
+    public void isoFieldsHaveFixedByteOffsets() {
+        assertEquals("invalid format", assertThrows(LibraryException.class,
+                () -> DateParser.parseISO("2025-1é-01")).getMessage());
+    }
+
+    @Test
+    public void periodLimitCountsUtf8Bytes() {
+        assertEquals("period string length can be at most 50", assertThrows(LibraryException.class,
+                () -> PeriodParser.parse(" ".repeat(47) + "é1D")).getMessage());
+        assertEquals(new Period(1, TimeUnit.Days), PeriodParser.parse(" ".repeat(46) + "é1D"));
     }
 }
