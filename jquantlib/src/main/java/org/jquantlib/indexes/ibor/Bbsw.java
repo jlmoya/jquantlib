@@ -48,13 +48,13 @@ import org.jquantlib.time.calendars.Australia;
 public class Bbsw extends IborIndex {
 
     public Bbsw(final Period tenor, final Handle<YieldTermStructure> h) {
+        QL.require(tenor.units() != TimeUnit.Days,
+                   "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
         super("Bbsw", tenor,
               0, // settlement days
               new AUDCurrency(), new Australia(),
               BusinessDayConvention.HalfMonthModifiedFollowing, true,
               new Actual365Fixed(), h);
-        QL.require(tenor.units() != TimeUnit.Days,
-                   "for daily tenors (" + tenor + ") dedicated DailyTenor constructor must be used");
     }
 
     public Bbsw(final Period tenor) {
