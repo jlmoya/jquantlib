@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "NaN": {
+          "resets": "NaN",
+          "resets NPV": "NaN",
+          "vanilla": "NaN",
+          "vanilla NPV": "NaN"
+        },
+        "missing": {
+          "resets": 0.01982533202551971,
+          "resets NPV": 7.632783294297951e-17,
+          "vanilla": 0.020229570422490423,
+          "vanilla NPV": 4.163336342344337e-17
+        }
+      },
+      "inputs": {},
+      "name": "fixed rate"
+    },
+    {
+      "expected": {
+        "NaN": "NaN",
+        "missing": 100.0
+      },
+      "inputs": {},
+      "name": "inflation nominal"
+    },
+    {
+      "expected": {
+        "NaN": "explicit strike already given",
+        "missing": "no error"
+      },
+      "inputs": {},
+      "name": "strike"
+    },
+    {
+      "expected": {
+        "NaN": {
+          "NPV": "NaN",
+          "error": "NaN"
+        },
+        "missing": {
+          "NPV": "NPV not provided",
+          "error": "error estimate not provided"
+        },
+        "overnight future": {
+          "NPV": 98.02247107999929,
+          "error": "error estimate not provided"
+        },
+        "overnight future with a convexity adjustment": {
+          "NPV": 97.92247107999928,
+          "error": "error estimate not provided"
+        },
+        "set to nothing": {
+          "NPV": "NPV not provided",
+          "error": "error estimate not provided"
+        },
+        "stock": {
+          "NPV": 12.5,
+          "error": "error estimate not provided"
+        },
+        "values": {
+          "NPV": 1.5,
+          "error": 0.25
+        }
+      },
+      "inputs": {},
+      "name": "results"
+    },
+    {
+      "expected": {
+        "conversion ratio": "null conversion ratio",
+        "low conversion ratio": "positive conversion ratio required: -1.25 not allowed",
+        "low redemption": "positive redemption required: -2.5 not allowed",
+        "redemption": "null redemption"
+      },
+      "inputs": {},
+      "name": "convertible bond"
+    },
+    {
+      "expected": {
+        "none": "The pricer is required to be an instance of OvernightIndexedCouponPricer",
+        "none for the underlying": "no error",
+        "none, by setCouponPricer": "pricer not compatible with capped-floored overnight indexed coupon",
+        "overnight": "no error"
+      },
+      "inputs": {},
+      "name": "coupon pricer"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T04:16:49Z",
+  "generated_by": "missing_values_probe",
+  "test_group": "instruments/missing_values"
+}

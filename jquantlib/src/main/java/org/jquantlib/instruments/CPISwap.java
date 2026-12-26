@@ -147,7 +147,7 @@ public class CPISwap extends Swap {
         QL.require(!floatSchedule_.empty(), "empty float schedule");
         QL.require(!fixedSchedule_.empty(), "empty fixed schedule");
 
-        if ( Double.isNaN(inflationNominal) || inflationNominal == Constants.NULL_REAL ) {
+        if ( inflationNominal == Constants.NULL_REAL ) {
             this.inflationNominal_ = nominal_;
         } else {
             this.inflationNominal_ = inflationNominal;

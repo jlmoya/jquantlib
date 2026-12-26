@@ -115,7 +115,7 @@ public class MakeVanillaSwap {
     private Boolean useIndexedCoupons;
 
     public MakeVanillaSwap(final Period swapTenor, final IborIndex index) {
-        this(swapTenor, index, Double.NaN, new Period(0, TimeUnit.Days));
+        this(swapTenor, index, Constants.NULL_REAL, new Period(0, TimeUnit.Days));
     }
 
     public MakeVanillaSwap(final Period swapTenor, final IborIndex index, final /*Rate*/ double fixedRate) {
@@ -270,7 +270,7 @@ public class MakeVanillaSwap {
                 ? engine
                 : new DiscountingSwapEngine(iborIndex.termStructure(), false);
 
-        if ( Double.isNaN(fixedRate) || fixedRate == Constants.NULL_REAL ) {
+        if ( fixedRate == Constants.NULL_REAL ) {
             final VanillaSwap temp = new VanillaSwap(type, 100.0, fixedSchedule, 0.0, usedFixedDayCount,
                     floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
             QL.require(engine != null || !iborIndex.termStructure().empty(),

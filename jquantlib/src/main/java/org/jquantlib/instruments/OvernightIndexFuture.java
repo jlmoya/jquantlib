@@ -80,9 +80,7 @@ public class OvernightIndexFuture extends Instrument {
 
         // Mirrors C++ overnightindexfuture.cpp:36-39 registerWith calls.
         overnightIndex_.addObserver(this);
-        if ( !convexityAdjustment_.empty() ) {
-            convexityAdjustment_.addObserver(this);
-        }
+        convexityAdjustment_.addObserver(this);
     }
 
     /**
@@ -222,7 +220,6 @@ public class OvernightIndexFuture extends Instrument {
         // own NPV (mirrors C++ overnightindexfuture.cpp:142-145).
         final double R = convexityAdjustment() + rate();
         this.NPV = 100.0 * (1.0 - R);
-        this.errorEstimate = 0.0;
     }
 
     @Override
