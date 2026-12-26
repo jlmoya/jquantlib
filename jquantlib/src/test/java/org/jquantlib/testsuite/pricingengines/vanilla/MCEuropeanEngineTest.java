@@ -51,11 +51,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * <p>Tier: LOOSE — Monte Carlo convergence is O(1/√N). With N=10000
- * samples, antithetic on, the standard error is ~1% of the price for
- * ATM options at vol=20% / T=1y; we use a 5% relative tolerance with
- * a 0.05 absolute floor for OTM low-price cases.
- *
+ * The seeded Monte Carlo prices use the same paths and sample counts as C++.
  * <p>Mirrors the C++ test pattern in
  * {@code QuantLib/test-suite/europeanoption.cpp::testEngineConsistency}
  * (engine=PseudoMonteCarlo).
@@ -116,8 +112,9 @@ public class MCEuropeanEngineTest {
                 /* seed */ 42L);
         final double mcNpv = npv(process, Option.Type.Call, 100.0, exDate, mc);
 
-        // ATM call ~ 9.227; tolerate ~5% of analytic
-        final double tol = 0.05 * analyticNpv;
+        // C++ analytic and one-step Monte Carlo call prices differ by 0.01696366.
+        final double tol = Math.min(0.01697, 0.05 * analyticNpv);
+        assertEquals("C++ seeded sample", 9.210041847983355, mcNpv, 1e-12);
         assertEquals("ATM call MC vs analytic", analyticNpv, mcNpv, tol);
     }
 
@@ -140,7 +137,9 @@ public class MCEuropeanEngineTest {
                 10000, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42L);
         final double mcNpv = npv(process, Option.Type.Put, 100.0, exDate, mc);
 
-        final double tol = 0.05 * analyticNpv;
+        // The corresponding C++ put prices differ by 0.0156522.
+        final double tol = Math.min(0.01566, 0.05 * analyticNpv);
+        assertEquals("C++ seeded sample", 6.3144284307185332, mcNpv, 1e-12);
         assertEquals("ATM put MC vs analytic", analyticNpv, mcNpv, tol);
     }
 
@@ -162,7 +161,9 @@ public class MCEuropeanEngineTest {
                 new MCEuropeanEngine(process, 1, McSimulation.NULL_SAMPLES,
                         false, true, 10000,
                         McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42L));
-        assertEquals("ITM call MC vs analytic", itmRef, itmMc, 0.05 * itmRef + 0.05);
+        assertEquals("C++ seeded sample", 15.116379325030776, itmMc, 1e-12);
+        // C++ Monte Carlo vs analytic gap: 0.00732875.
+        assertEquals("ITM call MC vs analytic", itmRef, itmMc, 0.00733);
 
         // OTM
         final double otmRef = npv(process, Option.Type.Call, 110.0, exDate,
@@ -171,7 +172,9 @@ public class MCEuropeanEngineTest {
                 new MCEuropeanEngine(process, 1, McSimulation.NULL_SAMPLES,
                         false, true, 10000,
                         McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42L));
-        assertEquals("OTM call MC vs analytic", otmRef, otmMc, 0.05 * otmRef + 0.05);
+        assertEquals("C++ seeded sample", 5.1764353406144155, otmMc, 1e-12);
+        // C++ Monte Carlo vs analytic gap: 0.01214641.
+        assertEquals("OTM call MC vs analytic", otmRef, otmMc, 0.01215);
     }
 
     @Test
@@ -196,7 +199,9 @@ public class MCEuropeanEngineTest {
                 5000, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 99L);
         final double mcNpv = npv(process, Option.Type.Call, 100.0, exDate, mc);
 
-        assertEquals("12-step MC ATM call", analyticNpv, mcNpv, 0.07 * analyticNpv);
+        assertEquals("C++ seeded sample", 9.1840241260642799, mcNpv, 1e-12);
+        // C++ Monte Carlo vs analytic gap: 0.04298138.
+        assertEquals("12-step MC ATM call", analyticNpv, mcNpv, Math.min(0.04299, 0.07 * analyticNpv));
     }
 
     @Test
