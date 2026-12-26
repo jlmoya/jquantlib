@@ -39,7 +39,7 @@ JAVA_ROOTS = [
     REPO / "jquantlib-contrib" / "src" / "main" / "java",
 ]
 
-# A class declaration the gate must see. Three forms this deliberately covers,
+# The gate covers four declaration forms,
 # each of which the original pattern silently dropped from the DENOMINATOR —
 # which is the dangerous direction of error: a name the gate never sees can
 # never be reported missing, so the gate reads 0 while the class is absent.
@@ -47,12 +47,14 @@ JAVA_ROOTS = [
 #   template <class Curve> class GlobalBootstrap final : ...   one-line template
 #   class Foo final : ...                                       'final'
 #   class QL_DEPRECATED Foo : ...                                leading macro
+#   class [[deprecated("Use Bar")]] Foo : ...                  standard attribute
 #
 # Forward declarations (`class Foo;`) stay excluded: the trailing group requires
 # ':' or '{' or end-of-line, and ';' is neither.
 CPP_DECL = re.compile(
     r"^\s*(?:template\s*<[^>\n]*>\s*)?"
     r"(?:class|struct)\s+"
+    r'(?:\[\[deprecated(?:\("[^"\n]*"\))?\]\]\s+)?'
     r"(?:[A-Z_][A-Z0-9_]*\s+)?"
     r"([A-Z][A-Za-z0-9_]*)"
     r"(?:\s+final)?\s*(?:[:{]|$)",

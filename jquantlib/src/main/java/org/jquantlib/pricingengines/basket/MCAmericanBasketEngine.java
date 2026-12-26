@@ -33,10 +33,6 @@ import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.randomnumbers.LowDiscrepancy;
-import org.jquantlib.math.randomnumbers.PseudoRandom;
-import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
-import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
@@ -53,13 +49,7 @@ import org.jquantlib.time.TimeGrid;
  * {@code QuantLib v1.42.1 ql/pricingengines/basket/mcamericanbasketengine.{hpp,cpp}} (Phase 4i.5b WI-2). Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
- * <p>The C++ template extends
- * {@code MCLongstaffSchwartzEngine<BasketOption::engine, MultiVariate, RNG>}. The Java
- * {@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine} parent is hard-bound to single-asset
- * {@link org.jquantlib.methods.montecarlo.Path}; this port therefore implements the multi-asset analog stand-alone
- * here, mirroring the structural pattern of {@link MCEuropeanBasketEngine} (composition around
- * {@link McSimulation}{@code <MultiPath>}) plus the calibration-then-pricing two-phase orchestration of
- * {@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine}.
+ * <p>Uses the production {@link MCLongstaffSchwartzEngine.Simulation} with a multi-asset path pricer.
  *
  * <p>The template argument {@code RNG} is an argument of the constructor; the calibration uses the same kind of numbers
  * as the pricing.
@@ -141,12 +131,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
             final int nCalibrationSamples, final int polynomialOrder,
             final LsmBasisSystem.PolynomialType polynomialType, final boolean lowDiscrepancy) {
         super();
-        QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
-                "no time steps provided");
-        QL.require(timeSteps == McSimulation.NULL_SAMPLES || timeStepsPerYear == McSimulation.NULL_SAMPLES,
-                "both time steps and time steps per year were provided");
-        QL.require(timeSteps != 0, "timeSteps must be positive, " + timeSteps + " not allowed");
-        QL.require(timeStepsPerYear != 0, "timeStepsPerYear must be positive, " + timeStepsPerYear + " not allowed");
+        MCLongstaffSchwartzEngine.checkTimeSteps(timeSteps, timeStepsPerYear);
 
         this.processes_ = processes;
         this.timeSteps_ = timeSteps;
@@ -194,14 +179,8 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
 
     /** Build a Gaussian-driven {@link MultiPathGenerator} for the underlying processes. */
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator(final long seed) {
-        final TimeGrid grid = timeGrid();
-        final int dimensions = processes_.factors() * (grid.size() - 1);
-        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
-                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed)
-                : PseudoRandom.makeSequenceGenerator(dimensions, seed);
-        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(processes_, grid,
-                generator, brownianBridge_);
-        return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
+        return MCLongstaffSchwartzEngine.multiPathGenerator(processes_, timeGrid(), brownianBridge_,
+                lowDiscrepancy_, seed);
     }
 
     /** Build the LSM multi-path pricer (calibration phase). Mirrors C++ {@code lsmPathPricer()}. */
@@ -224,52 +203,14 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         return new LongstaffSchwartzMultiPathPricer(this.timeGrid(), earlyPricer, process.riskFreeRate().currentLink());
     }
 
-    //
-    // PricingEngine
-    //
-
-    /**
-     * Mirrors C++ {@code MCLongstaffSchwartzEngine::calculate()}: build the pricer in calibration mode, run the
-     * calibration MC, calibrate, then run the pricing MC and write the mean / error to results.
-     */
     @Override
-    public void calculate() /* @ReadOnly */ {
-        final MultiAssetOption.ResultsImpl r = results_;
-
-        // 1) calibration phase: build a pricer in calibration mode and
-        //    drive it with N samples via a dedicated MC model.
-        this.pathPricer_ = lsmPathPricer();
-        final MonteCarloModel< MultiPath > mcModelCalibration = new MonteCarloModel< MultiPath >(
-                pathGenerator(MCLongstaffSchwartzEngine.SEED_CALIBRATION_NOT_GIVEN),
-                this.pathPricer_, new Statistics(), antitheticVariate_);
-        mcModelCalibration.addSamples(nCalibrationSamples_);
-        this.pathPricer_.calibrate();
-
-        // 2) pricing phase: standard McSimulation drives the now-calibrated
-        //    pricer to produce mean + error.
-        final MonteCarloModel.PathGeneratorAdapter< MultiPath > pricingGen = pathGenerator(seed_);
-        final LongstaffSchwartzMultiPathPricer pricer = this.pathPricer_;
-        this.simulation_ = new McSimulation< MultiPath >(antitheticVariate_, /* controlVariate */ false) {
-            @Override
-            protected PathPricer< MultiPath > pathPricer() {
-                return pricer;
-            }
-
-            @Override
-            protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
-                return pricingGen;
-            }
-
-            @Override
-            protected TimeGrid timeGrid() {
-                return MCAmericanBasketEngine.this.timeGrid();
-            }
-        };
-        this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
-        r.value = this.simulation_.sampleAccumulator().mean();
-        r.additionalResults().put("exerciseProbability", pricer.exerciseProbability());
-        if ( !lowDiscrepancy_ ) {
-            r.errorEstimate = this.simulation_.errorEstimate();
-        }
+    public void calculate() {
+        pathPricer_ = lsmPathPricer();
+        final var simulation = new MCLongstaffSchwartzEngine.Simulation<>(antitheticVariate_, false,
+                pathPricer_, () -> pathGenerator(seed_), this::timeGrid);
+        simulation_ = simulation;
+        simulation.calibrateAndPrice(pathGenerator(MCLongstaffSchwartzEngine.SEED_CALIBRATION_NOT_GIVEN),
+                antitheticVariate_, nCalibrationSamples_, requiredTolerance_, requiredSamples_, maxSamples_,
+                lowDiscrepancy_, results_);
     }
 }

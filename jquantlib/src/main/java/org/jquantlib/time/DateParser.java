@@ -44,13 +44,30 @@ public class DateParser {
         QL.require(str.length() == 10 && str.charAt(4) == '-' && str.charAt(7) == '-',
                 "invalid format");
 
-        final int year = Integer.parseInt(str.substring(0, 4));
-        final int month = Integer.parseInt(str.substring(5, 7));
-        final int day = Integer.parseInt(str.substring(8, 10));
+        final int year = isoField(str, 0, 4);
+        final int month = isoField(str, 5, 7);
+        final int day = isoField(str, 8, 10);
+        return new Date(day, month, year);
+    }
 
-        final Date date = new Date(day, month, year);
-        // QL.debug(date.isoDate().toString());
-        return date;
+    // v1.44.1 dataparsers.cpp:108-115 uses std::stoi on each fixed-width field.
+    private static int isoField(final String text, int pos, final int end) {
+        while (pos < end && (text.charAt(pos) == ' ' || (text.charAt(pos) >= '\t' && text.charAt(pos) <= '\r'))) {
+            ++pos;
+        }
+        final boolean negative = pos < end && text.charAt(pos) == '-';
+        if (negative || (pos < end && text.charAt(pos) == '+')) {
+            ++pos;
+        }
+        final int first = pos;
+        int value = 0;
+        while (pos < end && text.charAt(pos) >= '0' && text.charAt(pos) <= '9') {
+            value = 10 * value + (text.charAt(pos++) - '0');
+        }
+        if (pos == first) {
+            throw new NumberFormatException("stoi: no conversion");
+        }
+        return negative ? -value : value;
     }
 
     /**

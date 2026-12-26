@@ -31,7 +31,19 @@ package org.jquantlib.math.statistics;
  *
  * <p>Phase 2 L1-D port.
  */
-public class DoublingConvergenceSteps {
+public class DoublingConvergenceSteps implements Cloneable {
+
+    /**
+     * Copy the runtime type and configuration for {@link ConvergenceStatistics}.
+     * Subclasses with mutable reference fields should override this to detach them.
+     */
+    protected DoublingConvergenceSteps copyForConvergence() {
+        try {
+            return (DoublingConvergenceSteps) super.clone();
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     public int initialSamples() {
         return 1;

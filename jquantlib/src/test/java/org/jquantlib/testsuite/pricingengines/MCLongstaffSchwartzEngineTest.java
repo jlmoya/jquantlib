@@ -19,11 +19,15 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.MCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
+import org.jquantlib.processes.GeometricBrownianMotionProcess;
 import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import java.util.ArrayList;
 import java.util.List;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -75,6 +79,21 @@ public class MCLongstaffSchwartzEngineTest {
 
     public MCLongstaffSchwartzEngineTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
+    }
+
+    @Test
+    public void multiPathStepChecksMatchCpp() {
+        final ReferenceReader ref = ReferenceReader.load("pricingengines/lsm_steps");
+        final ReferenceCheck check = new ReferenceCheck();
+        final StochasticProcessArray process = new StochasticProcessArray(
+                List.of(new GeometricBrownianMotionProcess(100., 0.05, 0.2)), new Matrix(new double[][]{{1.}}));
+        for (final String name : ref.caseNames()) {
+            final boolean annual = name.equals("per year");
+            check.error(name, ref.getCase(name).expectedString(), () -> new MCAmericanMaxEngine(process,
+                    annual ? McSimulation.NULL_SAMPLES : 0, annual ? 0 : McSimulation.NULL_SAMPLES,
+                    false, true, false, 4096, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42L, 1024));
+        }
+        check.assertNoDifference();
     }
 
     @Test
@@ -207,6 +226,7 @@ public class MCLongstaffSchwartzEngineTest {
             underlyingQuote.setValue(underlying);
 
             final double calculated = americanMaxOption.NPV();
+            assertTrue(mc.simulation_ instanceof MCLongstaffSchwartzEngine.Simulation<?>);
             final double errorEstimate = americanMaxOption.errorEstimate();
 
             final double tol = 2.34 * errorEstimate;
