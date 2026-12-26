@@ -218,6 +218,22 @@ public class Polynomial2DSplineTest {
     }
 
     @Test
+    public void rowCountMismatchIsRejectedAtConstruction() {
+        final Array axis = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = new Matrix(3, 4).fill(1.0);
+        assertEquals("size mismatch of the interpolation data",
+                assertThrows(LibraryException.class, () -> new Polynomial2DSpline(axis, axis, z)).getMessage());
+    }
+
+    @Test
+    public void columnCountMismatchIsRejectedOnlyOnEvaluation() {
+        final Array axis = new Array(new double[]{0, 1, 2, 3});
+        final Matrix z = new Matrix(4, 3).fill(1.0);
+        final Polynomial2DSpline spline = new Polynomial2DSpline(axis, axis, z);
+        assertSizeMismatch(spline);
+    }
+
+    @Test
     public void repeatedUpdatesFailOnEvaluationOnly() {
         final Array axis = new Array(new double[]{0, 1, 2, 3});
         final Matrix z = linearGrid(4);
