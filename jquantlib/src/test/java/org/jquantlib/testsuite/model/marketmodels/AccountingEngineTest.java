@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import org.jquantlib.math.statistics.GenericSequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.AccountingEngine;
 import org.jquantlib.model.marketmodels.CurveState;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -95,7 +95,7 @@ public class AccountingEngineTest {
         final OneStepConstantEvolver evolver = new OneStepConstantEvolver(rateTimes);
 
         final AccountingEngine eng = new AccountingEngine(evolver, product, 1.0);
-        final GenericSequenceStatistics stats = new GenericSequenceStatistics(1);
+        final SequenceStatisticsInc stats = new SequenceStatisticsInc(1);
         eng.multiplePathValues(stats, 5);
 
         // Each "path" is deterministic (constant evolver), so mean = exact expected value
@@ -120,7 +120,7 @@ public class AccountingEngineTest {
         final OneStepConstantEvolver evolver = new OneStepConstantEvolver(rateTimes);
 
         final AccountingEngine eng = new AccountingEngine(evolver, product, 1.0);
-        final GenericSequenceStatistics stats = new GenericSequenceStatistics(1);
+        final SequenceStatisticsInc stats = new SequenceStatisticsInc(1);
         eng.multiplePathValues(stats, 100);
         assertEquals(100, stats.samples());
         // Variance should be 0 within FP precision (same path repeated)

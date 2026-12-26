@@ -16,7 +16,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.AccountingEngine;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
@@ -240,7 +240,7 @@ public class SwapForwardMappingsTest {
             Arrays.fill(numeraires, N);
             final LogNormalFwdRatePc evolver = new LogNormalFwdRatePc(lmm,
                     new SobolBrownianGeneratorFactory(SobolBrownianGenerator.Ordering.Diagonal), numeraires);
-            final SequenceStatistics stats = new SequenceStatistics(product.numberOfProducts());
+            final SequenceStatisticsInc stats = new SequenceStatisticsInc(product.numberOfProducts());
             new AccountingEngine(evolver, product, DISCOUNT_FACTORS[N]).multiplePathValues(stats, 32767);
 
             final double expectedSwaption = new BlackCalculator(payoff, swapRate,

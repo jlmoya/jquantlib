@@ -47,10 +47,8 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct.CashFlow;
  *
  * <p>Java mapping notes:
  * <ul>
- *   <li>C++ {@code SequenceStatisticsInc} (typedef of
- *       {@code GenericSequenceStatistics<IncrementalStatistics>}) maps to
- *       Java {@link GenericSequenceStatistics} — see design decision
- *       P3H-3 (the Java template is already incremental).</li>
+ *   <li>C++ v1.44.1 takes {@code SequenceStatisticsInc}, which keeps no
+ *       samples; the other types are allowed as well.</li>
  *   <li>C++ {@code Clone<MarketModelMultiProduct>} → Java {@code product.clone()}
  *       on construction (matches {@link AccountingEngine}).</li>
  *   <li>C++ {@code std::valarray<bool> constraintsActive_} → Java

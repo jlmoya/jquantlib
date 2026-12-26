@@ -58,13 +58,11 @@ import java.util.List;
  * convergence of the mean.
  * <p>
  * It is possible to specify the number of samples at which the mean should be stored by mean of the second template
- * parameter; the default is to store \f$ 2^{n-1} \f$ samples at the \f$ n \f$-th step. Any passed class must implement
- * the following interface:
- * <pre>
- * public int initialSamples() @ReadOnly;
- * public int nextSamples(int currentSamples) @ReadOnly;
- * </pre>
- * as well as a copy constructor.
+ * parameter; the default is to store \f$ 2^{n-1} \f$ samples at the \f$ n \f$-th step.
+ * <p>
+ * C++ v1.44.1 derives from its first template parameter; here the decorated tool is a constructor argument, and
+ * {@link #statistics()} gives it back. The sampling rule is a {@link DoublingConvergenceSteps} or a class derived from
+ * it.
  *
  * @author Ueli Hofstetter
  * @author Richard Gomes
@@ -74,7 +72,7 @@ public class ConvergenceStatistics {
 
     private static final String INCOMPATIBLE_ARRAY_SIZES = "incompatible array sizes";
 
-    private final Statistics statistics;
+    private final GenericRiskStatistics statistics;
     private final DoublingConvergenceSteps samplingRule;
     private final List< Pair< Integer, Double > > table;
     private int nextSampleSize;
@@ -84,18 +82,24 @@ public class ConvergenceStatistics {
     }
 
     public ConvergenceStatistics(final DoublingConvergenceSteps rule) {
-        this.statistics = new Statistics();
+        this(new Statistics(), rule);
+    }
+
+    public ConvergenceStatistics(final GenericRiskStatistics statistics) {
+        this(statistics, new DoublingConvergenceSteps());
+    }
+
+    /** The tool is not copied; it starts empty, as in C++. */
+    public ConvergenceStatistics(final GenericRiskStatistics statistics, final DoublingConvergenceSteps rule) {
+        this.statistics = statistics;
         this.samplingRule = rule;
         this.table = new ArrayList<>();
         reset();
     }
 
-    public int initialSamples() {
-        return 1;
-    }
-
-    public int nextSamples(final int current) {
-        return 2 * current + 1;
+    /** The decorated tool, with all samples added so far. */
+    public GenericRiskStatistics statistics() {
+        return statistics;
     }
 
     public void add(final double value) {
@@ -156,20 +160,6 @@ public class ConvergenceStatistics {
 
     public List< Pair< Integer, Double > > convergenceTable() {
         return table;
-    }
-
-    //
-    // private inner classes
-    //
-
-    private static class DoublingConvergenceSteps {
-        public int initialSamples() /*@ReadOnly*/ {
-            return 1;
-        }
-
-        public int nextSamples(final int current) /*@ReadOnly*/ {
-            return 2 * current + 1;
-        }
     }
 
 }

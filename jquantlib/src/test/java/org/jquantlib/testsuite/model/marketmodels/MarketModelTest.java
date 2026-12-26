@@ -34,7 +34,7 @@ import org.jquantlib.math.integrals.SegmentIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.ForwardForwardMappings;
 import org.jquantlib.model.marketmodels.MarketModel;
@@ -84,7 +84,6 @@ import org.jquantlib.math.optimization.Simplex;
 import org.jquantlib.methods.montecarlo.GenericEarlyExercise;
 import org.jquantlib.methods.montecarlo.GenericLongstaffSchwartzRegression;
 import org.jquantlib.methods.montecarlo.NodeData;
-import org.jquantlib.math.statistics.GenericSequenceStatistics;
 import org.jquantlib.model.marketmodels.callability.SwapBasisSystem;
 import org.jquantlib.model.marketmodels.callability.LongstaffSchwartzExerciseStrategy;
 import org.jquantlib.model.marketmodels.ConstrainedEvolver;
@@ -198,7 +197,7 @@ public class MarketModelTest {
                                 + MarketModelTestSetup.measureTypeToString(measure)
                                 + ", " + MarketModelTestSetup.evolverTypeToString(evolvers[i])
                                 + ", MT BGF";
-                        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
+                        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, product);
                         MarketModelTestSetup.checkForwardsAndOptionlets(stats, forwardStrikes,
                                 displacedPayoffs, config);
                     }
@@ -265,7 +264,7 @@ public class MarketModelTest {
                                 + MarketModelTestSetup.measureTypeToString(measure)
                                 + ", " + MarketModelTestSetup.evolverTypeToString(evolvers[i])
                                 + ", MT BGF";
-                        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
+                        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, product);
                         MarketModelTestSetup.checkNormalForwardsAndOptionlets(stats, forwardStrikes,
                                 displacedPayoffs, config);
                     }
@@ -332,7 +331,7 @@ public class MarketModelTest {
                         final MarketModelEvolver evolver = MarketModelTestSetup.makeMarketModelEvolver(
                                 marketModel, numeraires, generatorFactory, evType);
 
-                        final SequenceStatistics stats =
+                        final SequenceStatisticsInc stats =
                                 MarketModelTestSetup.simulate(evolver, productComposite);
 
                         final double[] modelVolatilities = new double[accruals.length];
@@ -390,7 +389,7 @@ public class MarketModelTest {
 
     /** Faithful port of {@code test-suite/marketmodel.cpp:464}
      *  {@code checkMultiProductCompositeResults}. */
-    private static void checkMultiProductCompositeResults(final SequenceStatistics stats,
+    private static void checkMultiProductCompositeResults(final SequenceStatisticsInc stats,
             final List<SubProductExpectedValues> subProductExpectedValues, final String config) {
         final Array results = stats.mean();
         final Array errors = stats.errorEstimate();
@@ -593,7 +592,7 @@ public class MarketModelTest {
                                 + MarketModelTestSetup.measureTypeToString(measure)
                                 + ", " + MarketModelTestSetup.evolverTypeToString(evolvers[i])
                                 + ", MT BGF";
-                        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
+                        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, product);
                         checkMultiProductCompositeResults(stats, subProductExpectedValues, config);
                     }
                 }
@@ -703,7 +702,7 @@ public class MarketModelTest {
         final MarketModelEvolver evolver = MarketModelTestSetup.makeMarketModelEvolver(originalModel,
                 theProduct.suggestedNumeraires(), generatorFactory, MarketModelTestSetup.EvolverType.Pc);
 
-        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, theProduct);
+        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, theProduct);
 
         final Array results = stats.mean();
         final Array errors = stats.errorEstimate();
@@ -744,7 +743,7 @@ public class MarketModelTest {
     // ------------------------------------------------------------------
 
     /** Port of {@code checkCallableSwap} (cpp:655-697). */
-    private static void checkCallableSwap(final SequenceStatistics stats, final String config) {
+    private static void checkCallableSwap(final SequenceStatisticsInc stats, final String config) {
         final double payerNPV = stats.mean().get(0);
         final double receiverNPV = stats.mean().get(1);
         final double bermudanNPV = stats.mean().get(2);
@@ -801,7 +800,7 @@ public class MarketModelTest {
                 + evolver;
     }
 
-    private static void checkReference(final String name, final SequenceStatistics stats, final Statistics uStats,
+    private static void checkReference(final String name, final SequenceStatisticsInc stats, final Statistics uStats,
             final double tolerance) {
         checkReference(name, "means", stats.mean(), tolerance);
         checkReference(name, "error_estimates", stats.errorEstimate(), tolerance);
@@ -893,7 +892,7 @@ public class MarketModelTest {
                         allProducts.add(callableProduct);
                         allProducts.finalizeComposite();
 
-                        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, allProducts);
+                        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, allProducts);
                         checkCallableSwap(stats, config);
 
                         // upper bound
@@ -1049,7 +1048,7 @@ public class MarketModelTest {
                     allProducts.add(callableProduct);
                     allProducts.finalizeComposite();
 
-                    final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, allProducts);
+                    final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, allProducts);
                     checkCallableSwap(stats, config);
 
                     // upper bound
@@ -1187,7 +1186,7 @@ public class MarketModelTest {
                         allProducts.add(callableProduct);
                         allProducts.finalizeComposite();
 
-                        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, allProducts);
+                        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, allProducts);
                         checkCallableSwap(stats, config);
 
                         // upper bound (cpp:1652-1685)
@@ -1263,8 +1262,8 @@ public class MarketModelTest {
                             logNormal, evolution, factors, mmType);
                     final MarketModelEvolver evolver = new LogNormalFwdRateEuler(
                             marketModel, generatorFactory, numeraires);
-                    final GenericSequenceStatistics stats =
-                            new GenericSequenceStatistics(product.numberOfProducts());
+                    final SequenceStatisticsInc stats =
+                            new SequenceStatisticsInc(product.numberOfProducts());
 
                     final int[] startIndexOfConstraint = new int[evolution.evolutionTimes().length];
                     final int[] endIndexOfConstraint = new int[evolution.evolutionTimes().length];
@@ -1319,12 +1318,12 @@ public class MarketModelTest {
                     final ConstrainedEvolver[][] constrainedEvolvers = { deltaGammaEvolvers, vegaEvolvers };
                     final double[][][] diffWeights = { deltaGammaWeights, vegaWeights };
 
-                    final GenericSequenceStatistics[][] greekStats = new GenericSequenceStatistics[2][];
-                    greekStats[0] = new GenericSequenceStatistics[2];
-                    greekStats[0][0] = new GenericSequenceStatistics(product.numberOfProducts());
-                    greekStats[0][1] = new GenericSequenceStatistics(product.numberOfProducts());
-                    greekStats[1] = new GenericSequenceStatistics[1];
-                    greekStats[1][0] = new GenericSequenceStatistics(product.numberOfProducts());
+                    final SequenceStatisticsInc[][] greekStats = new SequenceStatisticsInc[2][];
+                    greekStats[0] = new SequenceStatisticsInc[2];
+                    greekStats[0][0] = new SequenceStatisticsInc(product.numberOfProducts());
+                    greekStats[0][1] = new SequenceStatisticsInc(product.numberOfProducts());
+                    greekStats[1] = new SequenceStatisticsInc[1];
+                    greekStats[1][0] = new SequenceStatisticsInc(product.numberOfProducts());
 
                     final int initialNumeraire = evolver.numeraires()[0];
                     final double initialNumeraireValue = MarketModelTestSetup.todaysDiscounts[initialNumeraire];
@@ -1406,7 +1405,7 @@ public class MarketModelTest {
 
                         final LogNormalFwdRateEuler evolver = new LogNormalFwdRateEuler(
                                 marketModel, generatorFactory, numeraires);
-                        final SequenceStatistics stats = new SequenceStatistics(
+                        final SequenceStatisticsInc stats = new SequenceStatisticsInc(
                                 product.numberOfProducts() * (N + 1));
 
                         final double forwardBump = 1.0e-6;
@@ -2124,7 +2123,7 @@ public class MarketModelTest {
                             productToUse2 = capletsDeflated;
                         }
 
-                        final SequenceStatistics stats = new SequenceStatistics(
+                        final SequenceStatisticsInc stats = new SequenceStatisticsInc(
                                 productToUse2.numberOfProducts() * (MarketModelTestSetup.todaysForwards.length + 1));
                         final PathwiseAccountingEngine pwEngine = new PathwiseAccountingEngine(
                                 evolver, productToUse2, marketModel, initialNumeraireValue);
@@ -2567,7 +2566,7 @@ public class MarketModelTest {
                     final MarketModelEvolver evolver = new SVDDFwdRatePc(marketModel, generatorFactory,
                             volProcess, firstVolatilityFactor, volatilityFactorStep, numeraires);
 
-                    final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
+                    final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, product);
                     final Array results = stats.mean();
                     final Array errors = stats.errorEstimate();
 
