@@ -31,7 +31,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -61,11 +60,8 @@ import org.junit.Test;
  * 5Y/3Y, 5Y/5Y), two swap types (payer/receiver), two notional shapes (flat
  * and amortising), and four cap/floor variants on leg 2.
  *
- * <p>Tier: {@link Tolerance#loose} (abs 1e-8 + rel 1e-8) — A19 justification:
- * deeply-nested Gaussian-quadrature convolution (two parallel splines for
- * option NPV and underlying NPV) plus per-coupon capped/floored payoffs at
- * each event date. Same precedent as
- * {@link org.jquantlib.testsuite.pricingengines.swaption.gaussian1d.Gaussian1dNonstandardSwaptionEngineTest}.
+ * <p>Tolerance: 1e-9, relative above one, for a nominal of 100. The payoff at the end of the grid is so large
+ * that the values of C++ move by up to 1.2e-9 when its erf changes by the last bit.
  *
  * <p>Single {@code @Test} with collect-all-failures pattern.
  */
@@ -115,14 +111,13 @@ public class Gaussian1dFloatFloatSwaptionEngineTest {
                 final double cppNpv   = exp.getDouble("npv");
                 final double cppUnd   = exp.getDouble("underlyingValue");
 
-                // A19: Gaussian quadrature convolution dominates error budget.
-                if (!Tolerance.loose(javaNpv, cppNpv)) {
-                    failures.add(name + ": LOOSE NPV mismatch java=" + javaNpv
+                if (!(Math.abs(javaNpv - cppNpv) <= 1e-9 * Math.max(1.0, Math.abs(cppNpv)))) {
+                    failures.add(name + ": NPV mismatch java=" + javaNpv
                             + " cpp=" + cppNpv
                             + " (diff=" + Math.abs(javaNpv - cppNpv) + ")");
                 }
-                if (!Tolerance.loose(javaUnd, cppUnd)) {
-                    failures.add(name + ": LOOSE underlying mismatch java=" + javaUnd
+                if (!(Math.abs(javaUnd - cppUnd) <= 1e-9 * Math.max(1.0, Math.abs(cppUnd)))) {
+                    failures.add(name + ": underlying mismatch java=" + javaUnd
                             + " cpp=" + cppUnd
                             + " (diff=" + Math.abs(javaUnd - cppUnd) + ")");
                 }
