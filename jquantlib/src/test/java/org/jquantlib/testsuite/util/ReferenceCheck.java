@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.util;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -104,11 +105,25 @@ public final class ReferenceCheck {
     }
 
     private static boolean sameNumber(final Number expected, final Number actual) {
-        // Converting infinity to long saturates at a finite endpoint, and NaN converts to zero.
-        if (!Double.isFinite(expected.doubleValue()) || !Double.isFinite(actual.doubleValue())) {
-            return expected.equals(actual);
+        if (expected.equals(actual)) {
+            return true;
         }
-        return expected.longValue() == actual.longValue();
+        if (nonFinite(expected) || nonFinite(actual)) {
+            return false;
+        }
+        // longValue() would discard fractional parts and high bits of large JSON integers.
+        return exactValue(expected).compareTo(exactValue(actual)) == 0;
+    }
+
+    private static boolean nonFinite(final Number value) {
+        return (value instanceof Double || value instanceof Float) && !Double.isFinite(value.doubleValue());
+    }
+
+    private static BigDecimal exactValue(final Number value) {
+        if (value instanceof Double || value instanceof Float) {
+            return new BigDecimal(value.doubleValue());
+        }
+        return value instanceof BigDecimal decimal ? decimal : new BigDecimal(value.toString());
     }
 
     /** Dates are serial numbers in a reference, a missing one is null. */

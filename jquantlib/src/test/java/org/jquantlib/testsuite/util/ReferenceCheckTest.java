@@ -68,6 +68,19 @@ public class ReferenceCheckTest {
     }
 
     @Test
+    public void exactNumbersPreserveFractionsAndHighBits() {
+        final ReferenceCheck check = new ReferenceCheck();
+        check.same("integer", new BigDecimal("7.00"), () -> 7L);
+        check.same("binary", 7L, () -> 7.0);
+        check.assertNoDifference();
+        check.same("fraction", 7L, () -> 7.5);
+        check.same("high bit", new BigDecimal("18446744073709551617"), () -> 1L);
+        check.same("rounded", Long.MAX_VALUE, () -> (double) Long.MAX_VALUE);
+        final AssertionError error = assertThrows(AssertionError.class, check::assertNoDifference);
+        assertTrue(error.getMessage(), error.getMessage().contains("3 of 5"));
+    }
+
+    @Test
     public void finiteBoundsStillApply() {
         final ReferenceCheck check = new ReferenceCheck();
         check.value("absolute", 0.0, () -> Tolerance.TIGHT_ABS);
