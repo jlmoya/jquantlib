@@ -367,11 +367,13 @@ public class RiskStatisticsTest {
 
         final double sigma2 = 0.1 * 0.1;
         final double regret = s.regret(-100.0);
+        assertEquals("C++ Sobol sample regret", 0.0099974219197168229, regret, 1e-14);
         assertEquals(
                 "regret(-100) for N(-100, 0.1) should be ~sigma^2 = 0.01"
                         + " -- got " + regret
                         + " (pre-fix value was ~10116, off by 6 orders of magnitude)",
-                sigma2, regret, sigma2 * 1.0e-1);
+                // The C++ Sobol estimate differs from the population variance by 2.57808e-6.
+                sigma2, regret, 2.58e-6);
 
         // downsideVariance() is regret(0.0). For x ~ N(-100, 0.1) every sample
         // is below 0, so downsideVariance approximates variance + mean^2 - 0 =
