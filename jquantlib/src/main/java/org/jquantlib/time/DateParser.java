@@ -22,6 +22,11 @@
 
 package org.jquantlib.time;
 
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+
 import org.jquantlib.QL;
 
 /**
@@ -115,21 +120,36 @@ public class DateParser {
     /**
      * Parse the date fields of a Boost date_input_facet format, as in
      * QuantLib v1.44.1 ql/utilities/dataparsers.cpp:92-102.
-     * Separators consume a character and parsed weekdays do not constrain the date.
+     * Separators consume one byte and parsed weekdays do not constrain the date.
      */
     public static Date parseFormatted(final String str, final String fmt) {
-        final String input = str.stripLeading();
-        int year = 1400, month = 1, day = 1, ordinal = 0;
+        final String input;
+        final String format;
+        try {
+            input = streamBytes(str);
+            format = streamBytes(fmt);
+        } catch (final CharacterCodingException e) {
+            return failedExtraction();
+        }
         int pos = 0;
-        for ( int i = 0; i < fmt.length() && pos < input.length(); ++i ) {
-            if ( fmt.charAt(i) != '%' ) {
+        while ( pos < input.length() && (input.charAt(pos) == ' '
+                || (input.charAt(pos) >= '\t' && input.charAt(pos) <= '\r')) ) {
+            ++pos;
+        }
+        if ( pos == input.length() ) {
+            return failedExtraction();
+        }
+
+        int year = 1400, month = 1, day = 1, ordinal = 0;
+        for ( int i = 0; i < format.length() && pos < input.length(); ++i ) {
+            if ( format.charAt(i) != '%' ) {
                 ++pos;
                 continue;
             }
-            if ( ++i == fmt.length() ) {
+            if ( ++i == format.length() ) {
                 break;
             }
-            final char token = fmt.charAt(i);
+            final char token = format.charAt(i);
             switch ( token ) {
                 case '%' -> ++pos;
                 case 'a', 'A', 'b', 'B' -> {
@@ -139,13 +159,14 @@ public class DateParser {
                         case 'b' -> Names.SHORT_MONTHS;
                         default -> Names.MONTHS;
                     };
+                    final char initial = Character.toUpperCase(input.charAt(pos));
                     int index = 0;
-                    while ( index < names.length && (names[index].isEmpty()
+                    while ( index < names.length && (names[index].isEmpty() || names[index].charAt(0) != initial
                             || !input.regionMatches(true, pos, names[index], 0, names[index].length())) ) {
                         ++index;
                     }
                     if ( index == names.length ) {
-                        return failedExtraction();
+                        return matchSpecial(input, pos).date();
                     }
                     pos += names[index].length();
                     if ( token == 'b' || token == 'B' ) {
@@ -154,25 +175,50 @@ public class DateParser {
                 }
                 case 'Y', 'y', 'm', 'd', 'e', 'j' -> {
                     final int width = token == 'Y' ? 4 : token == 'j' ? 3 : 2;
-                    if ( pos + width > input.length() ) {
-                        return failedExtraction();
-                    }
+                    final int start = pos;
                     int value = 0;
-                    for ( int n = 0; n < width; ++n ) {
-                        final char digit = input.charAt(pos++);
-                        if ( token == 'e' && n == 0 && digit == ' ' ) {
-                            continue;
+                    while ( pos - start < width && pos < input.length() ) {
+                        final char digit = input.charAt(pos);
+                        if ( digit >= '0' && digit <= '9' ) {
+                            value = 10 * value + digit - '0';
+                        } else if ( token == 'e' && digit == ' ' ) {
+                            value *= 10;
+                        } else {
+                            break;
                         }
-                        if ( digit < '0' || digit > '9' ) {
-                            return failedExtraction();
-                        }
-                        value = 10 * value + digit - '0';
+                        ++pos;
                     }
+                    if ( pos - start != width ) {
+                        // Boost 1.92 format_date_parser.hpp:44-77,408-418 adds 2000
+                        // even to -1. The special-value matcher consumes a partial prefix.
+                        final SpecialMatch match = matchSpecial(input, start);
+                        if ( token != 'y' || match.name() != null ) {
+                            return match.date();
+                        }
+                        pos = Math.max(pos, match.end());
+                        value = -1;
+                    }
+                    // Boost checks each field before the next one can overwrite it.
                     switch ( token ) {
-                        case 'Y' -> year = value;
+                        case 'Y' -> {
+                            if ( value < 1400 ) {
+                                return failedExtraction();
+                            }
+                            year = value;
+                        }
                         case 'y' -> year = 2000 + value;
-                        case 'm' -> month = value;
-                        case 'd', 'e' -> day = value;
+                        case 'm' -> {
+                            if ( value < 1 || value > 12 ) {
+                                return failedExtraction();
+                            }
+                            month = value;
+                        }
+                        case 'd', 'e' -> {
+                            if ( value < 1 || value > 31 ) {
+                                return failedExtraction();
+                            }
+                            day = value;
+                        }
                         case 'j' -> {
                             if ( value < 1 || value > 366 ) {
                                 return failedExtraction();
@@ -184,23 +230,76 @@ public class DateParser {
                 default -> { /* Boost ignores unknown conversions. */ }
             }
         }
-        if ( year < 1400 || month < 1 || month > 12 || day < 1 || day > 31 ) {
+        if ( ordinal > 0 ) {
+            // Boost starts at the previous December 31, which must itself be representable.
+            if ( year == 1400 ) {
+                return failedExtraction();
+            }
+            return fromGregorian(LocalDate.of(year - 1, 12, 31), ordinal);
+        }
+        final LocalDate first = LocalDate.of(year, month, 1);
+        if ( day > first.lengthOfMonth() ) {
             return failedExtraction();
         }
-        final java.time.LocalDate first = java.time.LocalDate.of(year, ordinal > 0 ? 1 : month, 1);
-        if ( ordinal == 0 && day > first.lengthOfMonth() ) {
-            return failedExtraction();
-        }
-        final java.time.LocalDate parsed = first.plusDays((ordinal > 0 ? ordinal : day) - 1L);
-        return new Date(Date.minDate().serialNumber() + parsed.toEpochDay() - EPOCH_1901);
+        return fromGregorian(first, day - 1);
     }
 
-    private static final long EPOCH_1901 = java.time.LocalDate.of(1901, 1, 1).toEpochDay();
+    // Give every UTF-8 byte one unsigned char position. Strict encoding prevents
+    // an unpaired surrogate from becoming a literal '?' separator.
+    private static String streamBytes(final String text) throws CharacterCodingException {
+        for ( int i = 0; i < text.length(); ++i ) {
+            if ( text.charAt(i) > 127 ) {
+                return StandardCharsets.ISO_8859_1.decode(
+                        StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text))).toString();
+            }
+        }
+        return text;
+    }
+
+    private static final long EPOCH_1901 = LocalDate.of(1901, 1, 1).toEpochDay();
+
+    private static Date fromGregorian(final LocalDate base, final int days) {
+        // Date.add checks even serial zero, which the Java constructor treats as null.
+        return Date.minDate().add((int) (base.toEpochDay() - EPOCH_1901) + days);
+    }
+
+    private static final String[] SPECIAL_NAMES = {
+        "not-a-date-time", "+infinity", "-infinity", "minimum-date-time", "maximum-date-time"
+    };
+
+    // Boost 1.92 string_parse_tree.hpp:169-232 retains the longest prefix on failure.
+    private static SpecialMatch matchSpecial(final String input, final int start) {
+        int end = start;
+        for ( final String name : SPECIAL_NAMES ) {
+            int n = 0;
+            while ( n < name.length() && input.regionMatches(true, start + n, name, n, 1) ) {
+                ++n;
+            }
+            if ( n == name.length() ) {
+                return new SpecialMatch(start + n, name);
+            }
+            end = Math.max(end, start + n);
+        }
+        return new SpecialMatch(end, null);
+    }
+
+    private record SpecialMatch(int end, String name) {
+        Date date() {
+            // The pinned Boost durations narrow to day offsets 0, -1 and -2.
+            return switch ( name ) {
+                case "-infinity" -> Date.minDate();
+                case "+infinity" -> Date.minDate().add(-1);
+                case "minimum-date-time" -> fromGregorian(LocalDate.of(1400, 1, 1), 0);
+                case "maximum-date-time" -> fromGregorian(LocalDate.of(9999, 12, 31), 0);
+                case null, default -> failedExtraction();
+            };
+        }
+    }
 
     private static Date failedExtraction() {
         // Boost leaves a not-a-date-time value. Its day difference narrowed
         // to QuantLib's Integer is -2, so the Date range check reports 365.
-        return new Date(Date.minDate().serialNumber() - 2);
+        return Date.minDate().add(-2);
     }
 
     private static final class Names {
