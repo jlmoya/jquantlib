@@ -54,7 +54,7 @@ import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
-import org.jquantlib.termstructures.inflation.GlobalBootstrap;
+import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
 import org.jquantlib.termstructures.inflation.InterpolatedZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve;
@@ -1697,7 +1697,7 @@ public class InflationTest {
             try {
                 final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class,
                                 evalDate, baseDate, Frequency.Monthly, dc, helpers,
-                                1.0e-14, new GlobalBootstrap());
+                                1.0e-14, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
                 hz.linkTo(curve);
                 curve.zeroRate(evalDate.add(new Period(1, TimeUnit.Years)));
             } catch (final Exception e) {
@@ -1793,7 +1793,7 @@ public class InflationTest {
             try {
                 final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class,
                                 evalDate, baseDate, Frequency.Monthly, dc, helpers,
-                                1.0e-14, new GlobalBootstrap());
+                                1.0e-14, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
                 hz.linkTo(curve);
                 curve.zeroRate(evalDate.add(new Period(1, TimeUnit.Years)));
             } catch (final Exception e) {
@@ -1875,7 +1875,7 @@ public class InflationTest {
             try {
                 final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class,
                                 evalDate, baseDate, Frequency.Monthly, dc, helpers,
-                                1.0e-14, new GlobalBootstrap());
+                                1.0e-14, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
                 hz.linkTo(curve);
                 curve.zeroRate(evalDate.add(new Period(1, TimeUnit.Years)));
             } catch (final Exception e) {
