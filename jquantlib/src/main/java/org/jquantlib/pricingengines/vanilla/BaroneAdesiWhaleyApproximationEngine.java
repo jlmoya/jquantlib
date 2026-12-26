@@ -101,8 +101,14 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
     // implements PricingEngine
     //
 
-    @PackagePrivate
-    static double criticalPrice(final StrikedTypePayoff payoff, final double /*@DiscountFactor*/ riskFreeDiscount,
+    /** The critical price within a tolerance of 1.0e-6. */
+    public static double criticalPrice(final StrikedTypePayoff payoff, final double /*@DiscountFactor*/ riskFreeDiscount,
+            final double /*@DiscountFactor*/ dividendDiscount, final double variance) {
+        return criticalPrice(payoff, riskFreeDiscount, dividendDiscount, variance, 1.0e-6);
+    }
+
+    /** The price of the underlying from which on an early exercise is optimal. */
+    public static double criticalPrice(final StrikedTypePayoff payoff, final double /*@DiscountFactor*/ riskFreeDiscount,
             final double /*@DiscountFactor*/ dividendDiscount, final double variance, final double tolerance) {
 
         // Mirror C++ v1.44.1 baroneadesiwhaleyengine.cpp:47-50 — fail clearly for negative interest rates,
@@ -304,18 +310,6 @@ public class BaroneAdesiWhaleyApproximationEngine extends VanillaOption.EngineIm
             }
         } // end of "early exercise can be optimal"
 
-    }
-
-    //
-    // package protected methods
-    //
-    //
-
-    @Deprecated
-    private /* @Usused */ double criticalPrice(final StrikedTypePayoff payoff,
-            final double /*@DiscountFactor*/ riskFreeDiscount, final double /*@DiscountFactor*/ dividendDiscount,
-            final double variance) {
-        return criticalPrice(payoff, riskFreeDiscount, dividendDiscount, variance, 1.0e-6);
     }
 
 }
