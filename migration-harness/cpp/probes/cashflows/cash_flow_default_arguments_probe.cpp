@@ -125,6 +125,8 @@ int main() {
     {
         json j;
         const auto pair = [](const std::pair<Real, Real>& p) { return json{p.first, p.second}; };
+        j["npv/3"] = CashFlows::npv(leg, *flat, true);
+        j["bps/3"] = CashFlows::bps(leg, *flat, true);
         j["npv/4"] = CashFlows::npv(leg, *flat, true, later);
         j["bps/4"] = CashFlows::bps(leg, *flat, true, later);
         j["npvbps/2"] = pair(CashFlows::npvbps(leg, *flat));

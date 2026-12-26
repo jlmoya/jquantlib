@@ -165,6 +165,11 @@ public class CashFlows {
     }
 
     public static double npv(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows) {
+        return npv(leg, discountCurve, includeSettlementDateFlows, new Date());
+    }
+
+    public static double npv(final Leg leg, final YieldTermStructure discountCurve,
             final Boolean includeSettlementDateFlows, final Date settlementDate) {
         return npv(leg, discountCurve, includeSettlementDateFlows, settlementDate, new Date());
     }
@@ -389,6 +394,11 @@ public class CashFlows {
             }
         }
         return basisPoint_ * bps / discountCurve.discount(npvDate);
+    }
+
+    public static double bps(final Leg leg, final YieldTermStructure discountCurve,
+            final Boolean includeSettlementDateFlows) {
+        return bps(leg, discountCurve, includeSettlementDateFlows, new Date());
     }
 
     public static double bps(final Leg leg, final YieldTermStructure discountCurve,

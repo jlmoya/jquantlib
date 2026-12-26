@@ -202,6 +202,8 @@ public class CashFlowDefaultArgumentsTest {
     public void functionsOfACurve() {
         load("CashFlows, curve");
         final Leg leg = fixedLeg();
+        value("npv/3", CashFlows.npv(leg, flat, true));
+        value("bps/3", CashFlows.bps(leg, flat, true));
         value("npv/4", CashFlows.npv(leg, flat, true, later));
         value("bps/4", CashFlows.bps(leg, flat, true, later));
         values("npvbps/2", CashFlows.npvbps(leg, flat));

@@ -31,10 +31,12 @@
       "expected": {
         "atmRate/4": 0.03999999999999999,
         "atmRate/5": 0.03999999999999999,
+        "bps/3": 0.02893348968570177,
         "bps/4": 0.02397107339651772,
         "npv, spread/5": 99.94659102633054,
         "npv, spread/6": 101.96302938249492,
         "npv, spread/7": 100.38377087088733,
+        "npv/3": 104.35155722994342,
         "npv/4": 102.67211676580627,
         "npvbps/2": [
           102.33511887377904,
@@ -630,7 +632,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-26T07:40:25Z",
+  "generated_at": "2026-12-26T08:10:41Z",
   "generated_by": "cash_flow_default_arguments_probe",
   "test_group": "cashflows/cash_flow_default_arguments"
 }
