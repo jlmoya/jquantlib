@@ -103,6 +103,23 @@ public class KInterpolatedYoYOptionletVolatilitySurface< I extends Interpolator 
         performCalculations();
     }
 
+    public KInterpolatedYoYOptionletVolatilitySurface(final Class< I > classI, final int settlementDays,
+            final Calendar cal, final BusinessDayConvention bdc, final DayCounter dc, final Period lag,
+            final YoYCapFloorTermPriceSurfaceLike capFloorPrices, final InflationCapFloorEngine pricer,
+            final YoYOptionletStripper yoyOptionletStripper, final double slope, final Interpolator interpolator) {
+        this(classI, settlementDays, cal, bdc, dc, lag, capFloorPrices, pricer, yoyOptionletStripper, slope,
+                interpolator, VolatilityType.ShiftedLognormal);
+    }
+
+    public KInterpolatedYoYOptionletVolatilitySurface(final Class< I > classI, final int settlementDays,
+            final Calendar cal, final BusinessDayConvention bdc, final DayCounter dc, final Period lag,
+            final YoYCapFloorTermPriceSurfaceLike capFloorPrices, final InflationCapFloorEngine pricer,
+            final YoYOptionletStripper yoyOptionletStripper, final double slope, final Interpolator interpolator,
+            final VolatilityType volType) {
+        this(classI, settlementDays, cal, bdc, dc, lag, capFloorPrices, pricer, yoyOptionletStripper, slope,
+                interpolator, volType, 0.0);
+    }
+
     /** Convenience constructor — defaults to ShiftedLognormal/displacement=0. */
     public KInterpolatedYoYOptionletVolatilitySurface(final Class< I > classI, final int settlementDays,
             final Calendar cal, final BusinessDayConvention bdc, final DayCounter dc, final Period lag,

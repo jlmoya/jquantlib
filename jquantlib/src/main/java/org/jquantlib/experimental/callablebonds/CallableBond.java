@@ -98,6 +98,17 @@ public class CallableBond extends Bond {
         // derived classes must set cashflows_ and frequency_
     }
 
+    protected CallableBond(final int settlementDays, final Date maturityDate, final Calendar calendar,
+            final DayCounter paymentDayCounter, final double faceAmount) {
+        this(settlementDays, maturityDate, calendar, paymentDayCounter, faceAmount, new Date());
+    }
+
+    protected CallableBond(final int settlementDays, final Date maturityDate, final Calendar calendar,
+            final DayCounter paymentDayCounter, final double faceAmount, final Date issueDate) {
+        this(settlementDays, maturityDate, calendar, paymentDayCounter, faceAmount, issueDate,
+                new CallabilitySchedule());
+    }
+
     /** Convert a continuous spread to a conventional spread vs. {@code yts}. */
     private static double continuousToConv(final double oas, final Bond b, final Handle< YieldTermStructure > yts,
             final DayCounter dayCounter, final Compounding compounding, final Frequency frequency) {
@@ -181,6 +192,24 @@ public class CallableBond extends Bond {
         return continuousToConv(oas, this, engineTS, dayCounter, compounding, frequency);
     }
 
+    public double OAS(final double cleanPrice, final Handle< YieldTermStructure > engineTS, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Date settlementDate) {
+        return OAS(cleanPrice, engineTS, dayCounter, compounding, frequency, settlementDate, 1.0e-10);
+    }
+
+    public double OAS(final double cleanPrice, final Handle< YieldTermStructure > engineTS, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Date settlementDate,
+            final double accuracy) {
+        return OAS(cleanPrice, engineTS, dayCounter, compounding, frequency, settlementDate, accuracy, 100);
+    }
+
+    public double OAS(final double cleanPrice, final Handle< YieldTermStructure > engineTS, final DayCounter dayCounter,
+            final Compounding compounding, final Frequency frequency, final Date settlementDate, final double accuracy,
+            final int maxIterations) {
+        return OAS(cleanPrice, engineTS, dayCounter, compounding, frequency, settlementDate, accuracy, maxIterations,
+                0.0);
+    }
+
     /** Two-arg convenience overload: defaults match C++ defaults. */
     public double OAS(final double cleanPrice, final Handle< YieldTermStructure > engineTS, final DayCounter dayCounter,
             final Compounding compounding, final Frequency frequency) {
@@ -228,6 +257,11 @@ public class CallableBond extends Bond {
         return (Pmm - Ppp) / (2.0 * P * bump);
     }
 
+    public double effectiveDuration(final double oas, final Handle< YieldTermStructure > engineTS,
+            final DayCounter dayCounter, final Compounding compounding, final Frequency frequency) {
+        return effectiveDuration(oas, engineTS, dayCounter, compounding, frequency, 2e-4);
+    }
+
     /**
      * Calculate the effective convexity: second differential of dirty price w.r.t. a parallel shift of the yield term
      * structure divided by current dirty price.
@@ -241,6 +275,11 @@ public class CallableBond extends Bond {
             return 0.0;
         }
         return (Ppp + Pmm - 2.0 * P) / (P * bump * bump);
+    }
+
+    public double effectiveConvexity(final double oas, final Handle< YieldTermStructure > engineTS,
+            final DayCounter dayCounter, final Compounding compounding, final Frequency frequency) {
+        return effectiveConvexity(oas, engineTS, dayCounter, compounding, frequency, 2e-4);
     }
 
     /**

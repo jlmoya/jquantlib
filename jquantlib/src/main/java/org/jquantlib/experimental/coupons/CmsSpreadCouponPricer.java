@@ -81,4 +81,8 @@ public abstract class CmsSpreadCouponPricer extends FloatingRateCouponPricer {
         }
         update();
     }
+
+    public void setCorrelation() {
+        setCorrelation(new Handle< Quote >());
+    }
 }

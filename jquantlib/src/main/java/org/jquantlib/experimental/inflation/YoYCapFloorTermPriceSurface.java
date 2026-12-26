@@ -242,6 +242,10 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure
 
     public abstract double atmYoYRate(final Date d, final Period obsLag, final boolean extrapolate);
 
+    public double atmYoYRate(final Date d, final Period obsLag) {
+        return atmYoYRate(d, obsLag, true);
+    }
+
     /** Default obsLag = -1 day → uses observationLag(). */
     public double atmYoYRate(final Date d) {
         return atmYoYRate(d, new Period(-1, TimeUnit.Days), true);
@@ -280,6 +284,10 @@ public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure
 
     public double atmYoYRate(final Period d, final Period obsLag, final boolean extrapolate) {
         return atmYoYRate(yoyOptionDateFromTenor(d), obsLag, extrapolate);
+    }
+
+    public double atmYoYRate(final Period d, final Period obsLag) {
+        return atmYoYRate(d, obsLag, true);
     }
 
     public double atmYoYRate(final Period d) {
