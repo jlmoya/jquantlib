@@ -270,6 +270,10 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     /**
      * The probability to survive until a time, given survival until an earlier one and the value of the stochastic part
      * of the hazard rate then. Only a curve on top of an affine model has it.
+     *
+     * <p>The first call bootstraps the curve even with extrapolation enabled. In QuantLib v1.44.1 extrapolation can
+     * bypass the calculation in maxTime(), leaving the hazard-rate integral to read the last time of an empty
+     * vector for positive, distinct times (interpolatedaffinehazardratecurve.hpp:333). That has undefined behavior.
      */
     public double conditionalSurvivalProbability(final double tFwd, final double tgt, final double yVal,
             final boolean extrapolate) {
@@ -381,7 +385,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
         @Override
         public void observe(final DefaultProbabilityHelper helper) {
-            helper.addObserver(PiecewiseDefaultCurve.this);
+            PiecewiseDefaultCurve.this.registerWithObservables(helper);
         }
 
         @Override

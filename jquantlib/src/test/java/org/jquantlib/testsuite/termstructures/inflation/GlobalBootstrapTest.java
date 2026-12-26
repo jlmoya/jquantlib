@@ -36,7 +36,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.termstructures.InflationTermStructure;
-import org.jquantlib.termstructures.inflation.GlobalBootstrap;
+import org.jquantlib.termstructures.yieldcurves.GlobalBootstrap;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
 import org.jquantlib.testsuite.util.InflationCommonVars;
@@ -137,7 +137,7 @@ public class GlobalBootstrapTest {
                     CPI.InterpolationType.AsIndex));
         }
         final var curveGlobal = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
-                        freq, dc, helpersGlobal, 1.0e-12, new GlobalBootstrap());
+                        freq, dc, helpersGlobal, 1.0e-12, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
         curveGlobal.enableExtrapolation();
         final double[] dataGlobal = curveGlobal.data();
 
@@ -190,7 +190,7 @@ public class GlobalBootstrapTest {
                     CPI.InterpolationType.AsIndex));
 
         final var curve = new PiecewiseZeroInflationCurve<Linear>(Linear.class, refDate, baseDate,
-                        freq, dc, helpers, 1.0e-12, new GlobalBootstrap());
+                        freq, dc, helpers, 1.0e-12, new GlobalBootstrap<>(PiecewiseZeroInflationCurve.class));
         curve.enableExtrapolation();
 
         // Trigger bootstrap.

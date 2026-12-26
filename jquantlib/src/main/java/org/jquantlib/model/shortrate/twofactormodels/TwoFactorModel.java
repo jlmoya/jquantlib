@@ -78,7 +78,7 @@ public abstract class TwoFactorModel extends ShortRateModel {
     public abstract class ShortRateDynamics {
 
         private final StochasticProcess1D xProcess_, yProcess_;
-        double /* @Real */correlation_;
+        private final double /* @Real */correlation_;
 
         public ShortRateDynamics(final StochasticProcess1D xProcess, final StochasticProcess1D yProcess,
                 final double /* @Real */correlation) {
@@ -113,8 +113,8 @@ public abstract class TwoFactorModel extends ShortRateModel {
             correlation.set(0, 1, correlation_);
             correlation.set(1, 0, correlation_);
             final var processes = new ArrayList< StochasticProcess1D >();
-            processes.add(0, xProcess_);
-            processes.add(1, xProcess_);
+            processes.add(xProcess_);
+            processes.add(yProcess_);
             return (new StochasticProcessArray(processes, correlation));
         }
     }

@@ -958,16 +958,18 @@ public class MarkovFunctionalTest {
 
         final ReferenceReader ref = ReferenceReader.load(
                 "models/shortrate/onefactormodels/markov_functional_calibration");
-        // The model solves its swap rates to a given accuracy. When each input changes by its last bit, C++'s own prices
-        // move by up to 7.3e-10 with flat data, and by up to 8.9e-9 and 1.3e-8 with market data. (With an interpolated
-        // cube instead of the SABR cube 8e-8; a finer market rate accuracy does not help.)
+        // In the two C++ v1.44.1 baskets, shifting each Gaussian integral's erf by one ulp
+        // (mt19937 seeds 1-5, one direction per |x|) moves prices by 2.03e-11 and 1.28e-11
+        // relative for flat data, 6.68e-9 and 1.54e-8 for market data. Cap the latter at 1e-8.
         for (int k = 0; k < 2; k++) {
+            final double limit = "flat".equals(name) ? (k == 0 ? 2.04e-11 : 1.28e-11)
+                    : (k == 0 ? 6.69e-9 : 1e-8);
             final ReferenceReader.Case expected = ref.getCase(name + "_given_" + k);
             model.setParams(toArray(expected.inputs().getJSONArray("volatilities")));
             for (int i = 0; i < 4; i++) {
                 assertClose(failures, name + " given volatilities " + k + ", price " + i,
                         ((SwaptionHelper) helpers.get(i)).modelValue(), expected.expectedArray().getDouble(i),
-                        "flat".equals(name) ? 7.5e-10 : k == 0 ? 9e-9 : 1.3e-8, 0.0);
+                        limit, 0.0);
             }
         }
 
@@ -993,37 +995,34 @@ public class MarkovFunctionalTest {
                 failures.add(name + " instrument " + i + ": black price " + black + ", model price " + swaption.NPV());
             }
         }
-        // Where the optimizer stops depends on the last digits of the swap rates. With the market data, that is on
-        // the fifth digit of the volatilities, so only the flat case is compared. There C++'s move by up to 8.4e-10.
+        // The same one-ulp perturbation moves fitted C++ volatilities by 1.4362e-10 relative
+        // for flat data and 3.43e-5 for market data, where the price check above is more stable.
         if ("flat".equals(name)) {
             final Array expected = toArray(values.getJSONArray("volatilities"));
             for (int i = 0; i < expected.size(); i++) {
                 assertClose(failures, name + " calibrated volatility " + i, model.params().get(i), expected.get(i),
-                        8.5e-10, 0.0);
+                        1.44e-10, 0.0);
             }
         }
     }
 
-    /**
-     * The premiums in the model outputs, which the two tests above compare only with each other. The limits of the model's
-     * values are what C++'s own values move by when each input changes by its last bit.
-     */
+    /** One ulp in erf moves C++ call and put premiums by up to 6.4611e-12 and 7.6518e-14. */
     @Test
     public void testModelOutputs() {
         checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2},
-                Map.of("modelCall", 6.5e-12, "modelPut", 1e-13, "modelZerorate", 6e-14));
+                Map.of("modelCall", 6.47e-12, "modelPut", 7.66e-14));
     }
 
     /**
-     * A fit to a flat smile does not determine all SABR parameters. When each input changes by its last bit, C++'s own
-     * market premiums move by up to 3.4e-11, its vegas by 5.0e-12, its model premiums by 1.0e-8 and its model zero rates
-     * by 1.3e-8.
+     * Moving the flat rate and volatility to their adjacent doubles moves the C++ SABR fit's market
+     * premiums by 1.4384e-11 and vegas by 2.0767e-12. The one-ulp erf shifts in the calibration test
+     * move model calls, puts and zero rates by 7.4874e-9, 7.495e-9 and 9.3886e-9 respectively.
      */
     @Test
     public void testModelOutputsWithSabrSmile() {
         checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0},
-                Map.of("marketCall", 3.4e-11, "marketPut", 3.4e-11, "vega", 5e-12,
-                        "modelCall", 1e-8, "modelPut", 1e-8, "modelZerorate", 1e-8));
+                Map.of("marketCall", 1.44e-11, "marketPut", 1.44e-11, "vega", 2.08e-12,
+                        "modelCall", 7.49e-9, "modelPut", 7.50e-9, "modelZerorate", 9.39e-9));
     }
 
     private static void checkModelOutputs(final String reference, final double[] checkpoints,

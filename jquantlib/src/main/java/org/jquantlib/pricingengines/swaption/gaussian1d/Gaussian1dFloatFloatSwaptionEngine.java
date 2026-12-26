@@ -244,10 +244,13 @@ public class Gaussian1dFloatFloatSwaptionEngine
         return oas_;
     }
 
-    // ── core npvs() — returns (optionNpv, underlyingNpv) ──────────────────────
+    /** The explicit discounting curve, or the current model's curve when none was supplied. */
+    public Handle< YieldTermStructure > discountingCurve() {
+        return discountCurve_.empty() ? model().termStructure() : discountCurve_;
+    }
 
     public Handle< YieldTermStructure > discountCurve() {
-        return discountCurve_.empty() ? model().termStructure() : discountCurve_;
+        return discountingCurve();
     }
 
     public boolean includeTodaysExercise() {

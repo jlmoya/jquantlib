@@ -69,7 +69,7 @@ public final class YieldNodes implements BootstrapCurve< RateHelper > {
 
     @Override
     public void observe(final RateHelper helper) {
-        helper.addObserver(ts);
+        ts.registerWithObservables(helper);
     }
 
     @Override

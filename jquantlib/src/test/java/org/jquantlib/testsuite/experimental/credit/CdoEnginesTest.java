@@ -35,7 +35,6 @@ import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.ActualActual;
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLossModel;
@@ -140,9 +139,10 @@ public class CdoEnginesTest {
         final Handle<YieldTermStructure> curve = new Handle<>(
                 new FlatForward(asof, 0.05, new Actual360(), Compounding.Continuous));
         final Names names = new Names();
-        final DayCounter actualActual = new ActualActual(ActualActual.Convention.ISDA);
+        final FlatHazardRate defaults = new FlatHazardRate(asof, new Handle<Quote>(new SimpleQuote(0.01)),
+                new ActualActual(ActualActual.Convention.ISDA));
         for (int i = 0; i < poolSize; i++) {
-            names.add(100.0, new FlatHazardRate(asof, new Handle<Quote>(new SimpleQuote(0.01)), actualActual));
+            names.add(100.0, defaults);
         }
         final Handle<Quote> correlation = new Handle<>(new SimpleQuote(data.correlation));
         final Map<String, DefaultLossModel> models = new LinkedHashMap<>();
@@ -155,8 +155,9 @@ public class CdoEnginesTest {
             addModels(models, new ConstantLossLatentModel<>(correlation, recoveries, poolSize,
                     data.student(weights), IntegrationType.GaussianQuadrature, data::student));
         }
-        final Map<String, PricingEngine> engines = Map.of("mid_point", new MidPointCdoEngine(curve),
-                "integral", new IntegralCdoEngine(curve));
+        final Map<String, PricingEngine> engines = new LinkedHashMap<>();
+        engines.put("mid_point", new MidPointCdoEngine(curve));
+        engines.put("integral", new IntegralCdoEngine(curve));
         for (int j = 0; j < TRANCHES.length; j++) {
             final Basket basket = names.basket(asof, TRANCHES[j][0], TRANCHES[j][1]);
             final SyntheticCdo cdo = new SyntheticCdo(basket, Protection.Side.Seller, schedule, 0.0, 0.02,

@@ -40,7 +40,7 @@ public interface BootstrapCurve< H extends BootstrapHelper< ? > > {
 
     double timeFromReference(Date date);
 
-    /** Lets the curve hear of changes of the helper. */
+    /** Subscribes the curve to the sources of the helper. */
     void observe(H helper);
 
     /** Gives the curve to the helper. */

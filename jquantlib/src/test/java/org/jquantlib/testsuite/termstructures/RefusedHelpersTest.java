@@ -34,6 +34,8 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.credit.SpreadCdsHelper;
+import org.jquantlib.termstructures.credit.UpfrontCdsHelper;
 import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -43,6 +45,7 @@ import org.jquantlib.termstructures.yieldcurves.SwapRateHelper;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
@@ -73,6 +76,12 @@ public class RefusedHelpersTest {
         final Period lag = new Period(3, TimeUnit.Months);
         final Date maturity = new Date(15, Month.September, 2030);
         final Map<String, Consumer<Handle<Quote>>> r = new TreeMap<>();
+        // A standard CDS tenor must be a multiple of three months.
+        final Period oneMonth = new Period(1, TimeUnit.Months);
+        r.put("spread CDS", rate -> new SpreadCdsHelper(rate, oneMonth, 0, target, Frequency.Quarterly, following,
+                DateGeneration.Rule.CDS2015, act360, 0.4, curve));
+        r.put("upfront CDS", rate -> new UpfrontCdsHelper(rate, 0.01, oneMonth, 0, target, Frequency.Quarterly, following,
+                DateGeneration.Rule.CDS2015, act360, 0.4, curve));
         r.put("swap", rate -> new SwapRateHelper(rate, years, target, Frequency.Annual, following, act360, euribor, none,
                 new Period(0, TimeUnit.Days), new Handle<YieldTermStructure>(), null, custom, TOO_EARLY, false, null, following, null));
         r.put("overnight indexed swap", rate -> new OISRateHelper(2, years, rate, eonia, new Handle<YieldTermStructure>(), false, 0,

@@ -62,7 +62,7 @@ public class MarketModelCashRebate extends MarketModelMultiProduct {
             final Matrix amounts, final int numberOfProducts) {
         this.evolution_ = evolution;
         this.paymentTimes_ = paymentTimes.clone();
-        this.amounts_ = amounts;
+        this.amounts_ = new Matrix(amounts);
         this.numberOfProducts_ = numberOfProducts;
         Utilities.checkIncreasingTimes(this.paymentTimes_);
         QL.require(amounts_.rows() == numberOfProducts_,

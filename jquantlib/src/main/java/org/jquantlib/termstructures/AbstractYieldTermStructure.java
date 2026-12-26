@@ -47,6 +47,7 @@ import org.jquantlib.time.*;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.Month;
+import org.jquantlib.util.Observer;
 
 import static org.jquantlib.util.DataFormatters.number;
 import static org.jquantlib.util.DataFormatters.ordinal;
@@ -58,7 +59,18 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  *
  * @author Richard Gomes
  */
-abstract public class AbstractYieldTermStructure extends AbstractTermStructure implements YieldTermStructure {
+abstract public class AbstractYieldTermStructure extends AbstractTermStructure implements YieldTermStructure, Observer.WithSources {
+
+    // A moving curve already observes the evaluation date in the constructor of AbstractTermStructure.
+    private Observer.Sources sources;
+
+    @Override
+    public final synchronized Observer.Sources sources() {
+        if ( sources == null ) {
+            sources = new Observer.Sources();
+        }
+        return sources;
+    }
 
     private Handle< Quote >[] jumps = noJumps();
     private Date[] jumpDates = new Date[0];

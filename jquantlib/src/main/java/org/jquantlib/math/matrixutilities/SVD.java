@@ -62,6 +62,15 @@ public class SVD {
      */
     private final boolean transposed;
 
+    // The first argument is the scale in QuantLib v1.44.1, svd.cpp:48-55.
+    private static double hypot(final double a, final double b) {
+        if (a == 0.0) {
+            return Math.abs(b);
+        }
+        final double c = b / a;
+        return Math.abs(a) * Math.sqrt(1.0 + c * c);
+    }
+
     //
     // public constructors
     //
@@ -112,7 +121,7 @@ public class SVD {
                 // Compute 2-norm of k-th column without under/overflow.
                 s.$[s.addr.op(k)] = 0;
                 for ( int i = k; i < m; i++ ) {
-                    s.$[s.addr.op(k)] = Math.hypot(s.$[s.addr.op(k)], Awork.$[Awork.addr.op(i, k)]);
+                    s.$[s.addr.op(k)] = hypot(s.$[s.addr.op(k)], Awork.$[Awork.addr.op(i, k)]);
                 }
                 if ( s.$[s.addr.op(k)] != 0.0 ) {
                     if ( Awork.$[Awork.addr.op(k, k)] < 0.0 ) {
@@ -161,7 +170,7 @@ public class SVD {
                 // Compute 2-norm without under/overflow.
                 e[k] = 0;
                 for ( int i = k + 1; i < n; i++ ) {
-                    e[k] = Math.hypot(e[k], e[i]);
+                    e[k] = hypot(e[k], e[i]);
                 }
                 if ( e[k] != 0.0 ) {
                     if ( e[k + 1] < 0.0 ) {
@@ -342,7 +351,7 @@ public class SVD {
                 double f = e[p - 2];
                 e[p - 2] = 0.0;
                 for ( int j = p - 2; j >= k; j-- ) {
-                    double t = Math.hypot(s.$[j], f);
+                    double t = hypot(s.$[j], f);
                     final double cs = s.$[j] / t;
                     final double sn = f / t;
                     s.$[j] = t;
@@ -367,7 +376,7 @@ public class SVD {
                 double f = e[k - 1];
                 e[k - 1] = 0.0;
                 for ( int j = k; j < p; j++ ) {
-                    double t = Math.hypot(s.$[j], f);
+                    double t = hypot(s.$[j], f);
                     final double cs = s.$[j] / t;
                     final double sn = f / t;
                     s.$[j] = t;
@@ -414,7 +423,7 @@ public class SVD {
                 // Chase zeros.
 
                 for ( int j = k; j < p - 1; j++ ) {
-                    double t = Math.hypot(f, g);
+                    double t = hypot(f, g);
                     double cs = f / t;
                     double sn = g / t;
                     if ( j != k ) {
@@ -431,7 +440,7 @@ public class SVD {
                             V.$[V.addr.op(i, j)] = t;
                         }
                     }
-                    t = Math.hypot(f, g);
+                    t = hypot(f, g);
                     cs = f / t;
                     sn = g / t;
                     s.$[j] = t;
