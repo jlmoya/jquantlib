@@ -52,4 +52,15 @@ public class SequenceValuesTest {
         lattice.nextSequence();
         assertArrayEquals(new double[] { 0.20071431167889386, 0.93343478778842837 }, lattice.nextSequence(), 0.0);
     }
+
+    @Test
+    public void latticeRemaindersKeepTheSignOfTheDividend() {
+        final var lattice = new LatticeRsg(3, new double[] { -1, -5, 5 }, 4);
+        lattice.nextSequence();
+        assertArrayEquals(new double[] { -0.25, -0.25, 0.25 }, lattice.nextSequence().value, 0.0);
+        lattice.skipTo(2);
+        final double[] multiples = lattice.nextSequence().value;
+        assertEquals(Double.doubleToRawLongBits(-0.0), Double.doubleToRawLongBits(multiples[0]));
+        assertEquals(Double.doubleToRawLongBits(0.0), Double.doubleToRawLongBits(multiples[2]));
+    }
 }

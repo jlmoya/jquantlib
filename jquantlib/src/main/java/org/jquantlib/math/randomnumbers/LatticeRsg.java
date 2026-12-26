@@ -55,10 +55,8 @@ public class LatticeRsg {
     public Sample nextSequence() {
         for ( int j = 0; j < dimensionality_; ++j ) {
             final double theta = (double) i_ * z_[j] / (double) n_;
-            // C++ uses std::fmod(theta, 1.0); for theta >= 0 (always the case
-            // here since i_, z_ and N_ are non-negative) this is equivalent to
-            // theta - floor(theta).
-            sequence_.value[j] = theta - Math.floor(theta);
+            // Keep the fast positive case and preserve fmod's sign, including negative zero.
+            sequence_.value[j] = theta > 0.0 ? theta - Math.floor(theta) : theta % 1.0;
         }
         ++i_;
         return sequence_;
