@@ -5,7 +5,10 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.Settings;
+import org.jquantlib.experimental.coupons.SwapSpreadIndex;
 import org.jquantlib.indexes.Euribor;
+import org.jquantlib.indexes.EuriborSwapIsdaFixA;
+import org.jquantlib.indexes.GbpLiborSwapIsdaFix;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
@@ -13,6 +16,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.Observable;
+import org.jquantlib.util.Observer;
 import org.junit.Test;
 
 public class IndexRegistrationTest {
@@ -35,5 +39,34 @@ public class IndexRegistrationTest {
         assertTrue(settings.evaluationDate().getObservers().contains(accepted));
         assertTrue(IndexManager.getInstance().notifier(accepted.name()).getObservers().contains(accepted));
         assertTrue(curve.getObservers().contains(accepted));
+    }
+
+    @Test
+    public void rejectedSpreadDoesNotSubscribe() {
+        final Period tenor = new Period(5, TimeUnit.Years);
+        final var eur = new EuriborSwapIsdaFixA(tenor);
+        final var gbp = new GbpLiborSwapIsdaFix(tenor);
+        final var dates = settings.evaluationDate().getObservers();
+        final var first = eur.getObservers();
+        final var second = gbp.getObservers();
+        final LibraryException error = assertThrows(LibraryException.class,
+                () -> new SwapSpreadIndex("spread", eur, gbp));
+        assertEquals("index1 fixing days (2)must be equal to index2 fixing days (0)", error.getMessage());
+        assertEquals(first, eur.getObservers());
+        assertEquals(second, gbp.getObservers());
+        assertEquals(dates, settings.evaluationDate().getObservers());
+
+        final var other = new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years));
+        final var spread = new SwapSpreadIndex("spread", eur, other);
+        final int[] updates = {0};
+        final Observer counter = () -> ++updates[0];
+        spread.addObserver(counter);
+        try {
+            eur.notifyObservers();
+            other.notifyObservers();
+            assertEquals(2, updates[0]);
+        } finally {
+            spread.deleteObserver(counter);
+        }
     }
 }
