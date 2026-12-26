@@ -56,7 +56,6 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.ForwardRateAgreement;
 import org.jquantlib.instruments.Position;
 import org.jquantlib.math.interpolations.factories.LogLinear;
-import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
