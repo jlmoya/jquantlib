@@ -49,7 +49,7 @@ public abstract sealed class Dividend extends CashFlow
 
     public Dividend(final Date date) {
         super();
-        this.date = date;
+        this.date = date.clone();
     }
 
     //
@@ -73,7 +73,7 @@ public abstract sealed class Dividend extends CashFlow
 
     @Override
     public Date date() {
-        return date;
+        return date.clone();
     }
 
     //

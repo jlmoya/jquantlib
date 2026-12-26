@@ -63,7 +63,7 @@ public class SimpleCashFlow extends CashFlow {
 
     public SimpleCashFlow(final double amount, final Date paymentDate) {
         this.amount = amount;
-        this.paymentDate = paymentDate;
+        this.paymentDate = paymentDate.clone();
         QL.require(!paymentDate.isNull(), "null date SimpleCashFlow");
         QL.require(amount != Constants.NULL_REAL, "null amount SimpleCashFlow");
     }

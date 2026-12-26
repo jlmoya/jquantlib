@@ -57,12 +57,12 @@ public class Callability extends Event {
     public Callability(final Price price, final Type type, final Date date) {
         this.price = price;
         this.type = type;
-        this.date = date;
+        this.date = date.clone();
     }
 
     @Override
     public Date date() {
-        return date;
+        return date.clone();
     }
 
     public Price price() {
