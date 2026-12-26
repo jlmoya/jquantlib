@@ -90,9 +90,7 @@ public class GeneralLinearLeastSquares {
         this.residuals_ = new Array(n);
         this.standardErrors_ = new Array(m);
 
-        // Build design matrix A_{i,j} = v_j(x_i). Note: the SVD constructor
-        // destroys its input matrix in place (mirrors the JAMA algorithm),
-        // so we keep an unmodified copy of A for the residual calculation.
+        // Build design matrix A_{i,j} = v_j(x_i).
         final Matrix A = new Matrix(n, m);
         for ( int j = 0; j < m; ++j ) {
             final Ops.DoubleOp f = v.get(j);
@@ -148,16 +146,13 @@ public class GeneralLinearLeastSquares {
      *
      * <p>Mirrors C++ {@code GeneralLinearLeastSquares::calculate(...)}.
      *
-     * @param A the design matrix (n × m); destroyed in place by SVD
+     * @param A the design matrix (n × m)
      * @param y the observed values (size n)
      */
     private void solveAndPopulate(final Matrix A, final double[] y) {
         final int n = A.rows();
         final int m = A.columns();
 
-        final Matrix Aorig = A.clone();
-
-        // SVD of A (consumes A in place).
         final SVD svd = new SVD(A);
         final Matrix V = svd.V();
         final Matrix U = svd.U();
@@ -185,13 +180,12 @@ public class GeneralLinearLeastSquares {
             err_.set(j, Math.sqrt(err_.get(j)));
         }
 
-        // residuals = A * a - y (use original A; the in-place SVD trashed
-        // the working copy)
+        // residuals = A * a - y
         final Array tmp = new Array(n);
         for ( int i = 0; i < n; ++i ) {
             double s = 0.0;
             for ( int j = 0; j < m; ++j ) {
-                s += Aorig.get(i, j) * a_.get(j);
+                s += A.get(i, j) * a_.get(j);
             }
             tmp.set(i, s);
         }

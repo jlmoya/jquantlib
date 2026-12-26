@@ -474,9 +474,9 @@ public class MatricesAdditionalTest {
         m.set(1, 2, 6);
         checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 });
 
-        // C++ gives a product with as many elements as the vector, here a product has one for each row
+        assertEquals(5, m.filled1());
         final Array y = SparseMatrix.prod(m, new Array(new double[] { 1, 2, 3, 4 }));
-        assertClose("product", new Array(new double[] { 0, 18, 0, 84, 0, 0, 0, 0 }), y, 0.0);
+        assertClose("product", new Array(new double[] { 0, 18, 0, 84 }), y, 0.0);
 
         m.set(3, 2, 43);
         checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 }, new double[] { 3, 2, 43 });
@@ -484,6 +484,15 @@ public class MatricesAdditionalTest {
         m.set(7, 3, 44);
         checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 }, new double[] { 3, 2, 43 },
                 new double[] { 7, 3, 44 });
+    }
+
+    @Test
+    public void wideSparseProductKeepsInputLength() {
+        final SparseMatrix m = new SparseMatrix(4, 8);
+        m.set(3, 1, 42);
+        m.set(1, 2, 6);
+        final Array y = m.mul(new Array(new double[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
+        assertClose("product", new Array(new double[] { 0, 18, 0, 84, 0, 0, 0, 0 }), y, 0.0);
     }
 
     /** All entries in the order of the memory: row, column and value. */

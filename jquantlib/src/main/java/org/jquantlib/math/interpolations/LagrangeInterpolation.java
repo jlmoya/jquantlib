@@ -171,9 +171,6 @@ public class LagrangeInterpolation extends AbstractInterpolation {
         double value(final Array y, final double x) {
             final int n = lambda_.length;
 
-            // Check if x coincides with a node (within eps).
-            // The condition uses `<= eps` (not `< eps`) so that exact equality
-            // (e.g. x=0.0 at node 0.0, giving eps=0) is correctly handled.
             final double eps = 10.0 * Constants.QL_EPSILON * Math.abs(x);
 
             // Binary search for nearest node from below
@@ -185,9 +182,13 @@ public class LagrangeInterpolation extends AbstractInterpolation {
                 else
                     hi = mid;
             }
-            // lo is the first index with a node >= x - eps
-            if ( lo < n && vx.get(lo) - x <= eps ) {
-                return y.get(lo);
+            // QuantLib v1.44.1 lagrangeinterpolation.hpp:116-121 excludes the upper bound.
+            // Keep the exact zero node to avoid division by zero when the window collapses.
+            if ( lo < n ) {
+                final double node = vx.get(lo);
+                if ( node - x < eps || (x == 0.0 && node == 0.0) ) {
+                    return y.get(lo);
+                }
             }
 
             // Barycentric formula

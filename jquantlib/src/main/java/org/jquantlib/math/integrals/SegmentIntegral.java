@@ -81,7 +81,7 @@ public class SegmentIntegral extends Integrator {
         if ( Closeness.isCloseEnough(a, b) ) {
             return 0.0;
         }
-        final double dx = (b - a) / numberOfEvaluations(); // getNumberOfEvaluations() returns intervals_
+        final double dx = (b - a) / intervals;
         double sum = 0.5 * (f.op(a) + f.op(b));
         final double end = b - 0.5 * dx;
         for ( double x = a + dx; x < end; x += dx ) {
@@ -89,10 +89,4 @@ public class SegmentIntegral extends Integrator {
         }
         return sum * dx;
     }
-
-    @Override
-    public final int numberOfEvaluations() {
-        return intervals;
-    }
-
 }

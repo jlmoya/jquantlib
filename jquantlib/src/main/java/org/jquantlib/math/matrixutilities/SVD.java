@@ -82,12 +82,12 @@ public class SVD {
      * @return Structure to access U, S and V.
      */
     public SVD(final Matrix A) {
-        // QuantLib SVD: the JAMA/TNT-derived algorithm requires rows >= cols.
+        // QuantLib v1.44.1 svd.cpp:60-88 reduces a private copy with rows >= cols.
         // For wide matrices (rows < cols) decompose A^T instead and swap U
         // and V at access time. See svd.cpp lines 60-88.
         final Matrix Awork;
         if ( A.rows() >= A.cols() ) {
-            Awork = A;
+            Awork = new Matrix(A);
             this.transposed = false;
         } else {
             Awork = A.transpose();
@@ -98,7 +98,9 @@ public class SVD {
 
         final int nu = Math.min(m, n);
 
-        this.U = new Matrix(m, nu);
+        // Reduction leaves each Householder vector in its own column below
+        // and including the diagonal. Generate U in that same storage.
+        this.U = Awork;
         this.V = new Matrix(n, n);
         this.S = new Matrix(n, n);
         this.s = new Array(Math.min(m + 1, n));
@@ -153,15 +155,6 @@ public class SVD {
                 // subsequent calculation of the row transformation.
 
                 e[j] = Awork.$[Awork.addr.op(k, j)];
-            }
-            if ( wantu & (k < nct) ) {
-
-                // Place the transformation in U for subsequent back
-                // multiplication.
-
-                for ( int i = k; i < m; i++ ) {
-                    U.$[U.addr.op(i, k)] = Awork.$[Awork.addr.op(i, k)];
-                }
             }
             if ( k < nrt ) {
 
@@ -252,7 +245,8 @@ public class SVD {
                         U.$[U.addr.op(i, k)] = -U.$[U.addr.op(i, k)];
                     }
                     U.$[U.addr.op(k, k)] = 1.0 + U.$[U.addr.op(k, k)];
-                    for ( int i = 0; i < k - 1; i++ ) {
+                    // Discard the entire upper triangle of the work matrix.
+                    for ( int i = 0; i < k; i++ ) {
                         U.$[U.addr.op(i, k)] = 0.0;
                     }
                 } else {

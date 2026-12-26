@@ -106,7 +106,7 @@ public class LagrangeInterpolationCrossValidationTest {
             final String where = caseName + " row " + r + " x=" + q;
 
             if (row.isNull("value")) {
-                // Upstream defect, C++ v1.43 lagrangeinterpolation.hpp:114-119:
+                // Upstream defect, C++ v1.44.1 lagrangeinterpolation.hpp:116-130:
                 //     const Real eps = 10*QL_EPSILON*std::abs(x);
                 //     ... if (iter != xEnd_ && *iter - x < eps) return yBegin[...];
                 // The node-snap window is scaled by |x|, so at a node whose
@@ -115,10 +115,8 @@ public class LagrangeInterpolationCrossValidationTest {
                 // barycentric quotient where (x - x_i) == 0 divides by zero.
                 // C++ returns NaN (the probe writes it as JSON null).
                 //
-                // JQuantLib deliberately diverges here — LagrangeInterpolation
-                // ._value uses `<= eps`, which is exact at a zero node — and this
-                // asserts that divergence rather than hiding it: the interpolant
-                // must return the tabulated ordinate.
+                // JQuantLib returns the tabulated ordinate at the zero node.
+                assertEquals(where + " zero abscissa", 0.0, q, 0.0);
                 final int node = indexOf(x, q);
                 assertTrue(where + ": C++ returned NaN at a non-node, which the "
                         + "zero-abscissa explanation does not cover", node >= 0);
@@ -141,6 +139,20 @@ public class LagrangeInterpolationCrossValidationTest {
         // ever changes, the divergence above has spread and must be re-examined.
         assertEquals(caseName + ": unexpected number of upstream-NaN rows",
                 "equidistant_runge_11".equals(caseName) ? 2 : 0, nanRows);
+    }
+
+    @Test
+    public void upperNodeWindowIsOpen() {
+        // QuantLib v1.44.1 lagrangeinterpolation.hpp:116-130, just inside, on and outside the upper bound.
+        final double e = Math.ulp(1.0);
+        final double[] y = { 0, 1, 2 };
+        final double[] expected = { 1.0, 0.33333333333333326, 0.21146953405017896 };
+        for (int n = 9; n <= 11; ++n) {
+            final double[] x = { 1 - 20 * e, 1 + n * e, 1 + 20 * e };
+            final LagrangeInterpolation interp = new LagrangeInterpolation(x, y);
+            assertEquals("offset " + n, expected[n - 9], interp.op(1.0), 0.0);
+            assertEquals("updated offset " + n, expected[n - 9], interp.value(y, 1.0), 0.0);
+        }
     }
 
     private static int indexOf(final double[] x, final double q) {

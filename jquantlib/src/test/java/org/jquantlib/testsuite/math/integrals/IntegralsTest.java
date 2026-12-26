@@ -1,5 +1,6 @@
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -59,6 +60,15 @@ public class IntegralsTest {
         testSingle(I, "f(x) = 0 over [1, 1 + macheps]", new Constant(0.0), 1.0, 1.0 + Constants.QL_EPSILON, 0.0);
     }
 
+
+    @Test
+    public void segmentEvaluationCount() {
+        final SegmentIntegral integral = new SegmentIntegral(4);
+        assertEquals(0.34375, integral.op(new Square(), 0.0, 1.0), 0.0);
+        assertEquals(0, integral.numberOfEvaluations());
+        assertEquals(0.0, integral.op(new Square(), 0.0, 0.0), 0.0);
+        assertEquals(0, integral.numberOfEvaluations());
+    }
 
     @Test
     public void testSegment() {

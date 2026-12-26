@@ -294,15 +294,18 @@ public class SparseMatrix {
      * {@code ql/math/matrixutilities/sparsematrix.hpp}.
      *
      * @param x input vector of length {@code columns()}
-     * @return new array of length {@code rows()}
+     * @return an array of length {@code x.size()}, or {@code rows()} if a stored row would exceed that length
      */
     public Array mul(final Array x) {
         if ( x.size() != cols ) {
             throw new LibraryException("vectors and sparse matrices with different sizes (" + x.size() + ", " + rows
                     + "x" + cols + ") cannot be multiplied");
         }
-        final double[] y = new double[rows];
-        for ( int i = 0; i < rows; i++ ) {
+        // QuantLib v1.44.1 sparsematrix.hpp:56-67 writes filled1()-1 rows into x.size() slots.
+        // Preserve all rows when a stored entry would put that write outside the C++ array.
+        final int endRow = rows > cols ? filled1() - 1 : rows;
+        final double[] y = new double[endRow > cols ? rows : cols];
+        for ( int i = 0; i < endRow; i++ ) {
             double s = 0.0;
             final int beg = rowPtr[i];
             final int end = rowPtr[i + 1];
