@@ -132,9 +132,9 @@ int main() {
                   {{"condProbs", p}, {"lgds", lgd}},
                   pmf);
     }
-    // ---- 5-name with very high avgProb (essentially atom at N) ----------
+    // ---- 5-name recurrence near one (avgProb < 1 - QL_EPSILON) ----------
     {
-        std::vector<double> p(5, 1.0 - 1.0e-15);  // >= 1 - QL_EPSILON
+        std::vector<double> p(5, 1.0 - 1.0e-15);
         std::vector<double> lgd(5, 50.0);
         auto pmf = lossProbabilityKernel(p, lgd);
         w.addCase("binom_5_high_prob_atom_at_N",

@@ -79,7 +79,16 @@ public class BinomialLossModelTest {
 
     @Test
     public void lossProbabilityKernel_atom_at_N() {
+        // At 1 - 1e-15 the recurrence still assigns probability to fewer than N defaults.
         check("binom_5_high_prob_atom_at_N");
+    }
+
+    @Test
+    public void lossProbabilityKernel_pointMassAtN() {
+        final double p = 1.0 - Math.ulp(1.0);
+        final double[] pmf = BinomialLossModel.lossProbabilityKernel(
+                new double[] { p, p, p, p, p }, new double[] { 50, 50, 50, 50, 50 });
+        assertArrayEquals(new double[] { 0, 0, 0, 0, 0, 1 }, pmf, 0.0);
     }
 
     @Test
