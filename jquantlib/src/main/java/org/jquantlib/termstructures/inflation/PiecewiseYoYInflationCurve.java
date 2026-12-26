@@ -34,6 +34,8 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.termstructures.Bootstrap;
+import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
@@ -44,8 +46,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Piecewise year-on-year inflation term structure, bootstrapped one helper after the other when it is first used and
- * again after a change of what it observes.
+ * Piecewise year-on-year inflation term structure, bootstrapped one helper after the other (or all together, with a
+ * {@link GlobalBootstrap}) when it is first used and again after a change of what it observes.
  *
  * @param <I> interpolator type
  * @see YoYInflationTraits
@@ -53,7 +55,7 @@ import java.util.List;
  */
 public class PiecewiseYoYInflationCurve< I extends Interpolator > extends InterpolatedYoYInflationCurve< I > {
 
-    private final IterativeBootstrap bootstrap = new IterativeBootstrap();
+    private final Bootstrap< ? > bootstrap;
     private boolean calculated = false;
     private boolean calculating = false;
 
@@ -63,20 +65,20 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
 
     public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
-            final List< YearOnYearInflationSwapHelper > instruments) {
+            final List< ? extends BootstrapHelper< YoYInflationTermStructure > > instruments) {
         this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, instruments, 1.0e-12);
     }
 
     public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
-            final List< YearOnYearInflationSwapHelper > instruments, final double accuracy) {
+            final List< ? extends BootstrapHelper< YoYInflationTermStructure > > instruments, final double accuracy) {
         this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, instruments, null, accuracy);
     }
 
     public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
-            final List< YearOnYearInflationSwapHelper > instruments, final Seasonality seasonality,
-            final double accuracy) {
+            final List< ? extends BootstrapHelper< YoYInflationTermStructure > > instruments,
+            final Seasonality seasonality, final double accuracy) {
         this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, instruments, seasonality, accuracy,
                 null);
     }
@@ -87,12 +89,28 @@ public class PiecewiseYoYInflationCurve< I extends Interpolator > extends Interp
      */
     public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
             final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
-            final List< YearOnYearInflationSwapHelper > instruments, final Seasonality seasonality,
-            final double accuracy, final Interpolator interpolator) {
+            final List< ? extends BootstrapHelper< YoYInflationTermStructure > > instruments,
+            final Seasonality seasonality, final double accuracy, final Interpolator interpolator) {
+        this(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, instruments, seasonality, accuracy,
+                interpolator, null);
+    }
+
+    /**
+     * @param seasonality  null if there is none
+     * @param interpolator null for the default one of the class
+     * @param bootstrap    finds the nodes, for example a {@link GlobalBootstrap}; the curve works with a copy. Null for
+     *                     the usual one
+     */
+    public PiecewiseYoYInflationCurve(final Class< I > classI, final Date referenceDate, final Date baseDate,
+            final double baseYoYRate, final Frequency frequency, final DayCounter dayCounter,
+            final List< ? extends BootstrapHelper< YoYInflationTermStructure > > instruments,
+            final Seasonality seasonality, final double accuracy, final Interpolator interpolator,
+            final Bootstrap< ? > bootstrap) {
         super(classI, referenceDate, baseDate, baseYoYRate, frequency, dayCounter, seasonality, interpolator);
         QL.require(instruments != null, "no bootstrap helpers given");
-        bootstrap.setup(new InflationNodes<>(this, new ArrayList<>(instruments), new YoYInflationTraits(),
-                interpolator(), accuracy) {
+        this.bootstrap = bootstrap == null ? new IterativeBootstrap() : bootstrap.copy();
+        final List< BootstrapHelper< YoYInflationTermStructure > > helpers = new ArrayList<>(instruments);
+        this.bootstrap.setup(new InflationNodes<>(this, helpers, new YoYInflationTraits(), interpolator(), accuracy) {
             @Override
             public void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
                 setDates(dates);

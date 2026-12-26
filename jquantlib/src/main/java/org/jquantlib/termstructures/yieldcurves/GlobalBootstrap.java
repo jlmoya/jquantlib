@@ -55,8 +55,9 @@ import org.jquantlib.time.Date;
  *
  * <p>Java port of QuantLib v1.44.1 {@code GlobalBootstrap<Curve>} ({@code ql/termstructures/globalbootstrap.hpp:106-495}).
  * It works for a {@link PiecewiseYieldCurve} and, like {@link org.jquantlib.termstructures.IterativeBootstrap}, for each
- * {@link BootstrapCurve}, such as a {@link org.jquantlib.termstructures.credit.PiecewiseDefaultCurve}. Inflation curves
- * have {@code org.jquantlib.termstructures.inflation.GlobalBootstrap}.
+ * {@link BootstrapCurve}: a {@link org.jquantlib.termstructures.credit.PiecewiseDefaultCurve}, a
+ * {@link org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve} or a
+ * {@link org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve}.
  *
  * <h3>Algorithm</h3>
  * <ol>
