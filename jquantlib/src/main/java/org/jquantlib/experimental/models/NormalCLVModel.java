@@ -68,7 +68,7 @@ public class NormalCLVModel extends LazyObject {
 
     /**
      * @param bsProcess     Generalized Black-Scholes process
-     * @param ouProcess     Ornstein-Uhlenbeck kernel process
+     * @param ouProcess     Ornstein-Uhlenbeck kernel process, optional for distribution queries
      * @param maturityDates collocation dates (sorted ascending)
      * @param lagrangeOrder number of Gauss-Hermite quadrature points
      * @param pMax          upper quantile (pass {@link org.jquantlib.math.Constants#NULL_REAL} for none)
@@ -107,7 +107,9 @@ public class NormalCLVModel extends LazyObject {
         }
 
         bsProcess_.addObserver(this);
-        ouProcess_.addObserver(this);
+        if ( ouProcess_ != null ) {
+            ouProcess_.addObserver(this);
+        }
     }
 
     public NormalCLVModel(final GeneralizedBlackScholesProcess bsProcess, final OrnsteinUhlenbeckProcess ouProcess,
