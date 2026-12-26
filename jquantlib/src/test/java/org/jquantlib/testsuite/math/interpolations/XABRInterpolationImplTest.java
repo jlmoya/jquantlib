@@ -52,7 +52,7 @@ public class XABRInterpolationImplTest {
         assertFit("beta",  sabr.beta(),  exp.getDouble("beta"));
         assertFit("nu",    sabr.nu(),    exp.getDouble("nu"));
         assertFit("rho",   sabr.rho(),   exp.getDouble("rho"));
-        assertFit("error", sabr.rmsError(), exp.getDouble("error"));
+        assertTightFit("error", sabr.rmsError(), exp.getDouble("error"));
         assertFit("maxError", sabr.maxError(), exp.getDouble("maxError"));
         assertEquals("endCriteria",
                 exp.getString("endCriteria"), sabr.endCriteria().name());
@@ -69,12 +69,12 @@ public class XABRInterpolationImplTest {
         final SABRInterpolation sabr = build(in);
         sabr.update();
 
-        assertFit("alpha", sabr.alpha(), exp.getDouble("alpha"));
-        assertFit("beta",  sabr.beta(),  exp.getDouble("beta"));
-        assertFit("nu",    sabr.nu(),    exp.getDouble("nu"));
-        assertFit("rho",   sabr.rho(),   exp.getDouble("rho"));
-        assertFit("error", sabr.rmsError(), exp.getDouble("error"));
-        assertFit("maxError", sabr.maxError(), exp.getDouble("maxError"));
+        assertTightFit("alpha", sabr.alpha(), exp.getDouble("alpha"));
+        assertTightFit("beta",  sabr.beta(),  exp.getDouble("beta"));
+        assertTightFit("nu",    sabr.nu(),    exp.getDouble("nu"));
+        assertTightFit("rho",   sabr.rho(),   exp.getDouble("rho"));
+        assertTightFit("error", sabr.rmsError(), exp.getDouble("error"));
+        assertTightFit("maxError", sabr.maxError(), exp.getDouble("maxError"));
         assertEquals("endCriteria",
                 exp.getString("endCriteria"), sabr.endCriteria().name());
     }
@@ -105,6 +105,11 @@ public class XABRInterpolationImplTest {
                 in.getBoolean("useMaxError"),
                 in.getInt("maxGuesses"),
                 /*shift*/ 0.0);
+    }
+
+    private static void assertTightFit(final String label, final double got, final double expected) {
+        final double tight = 1e-14 + 1e-12 * Math.abs(expected);
+        assertEquals(label, expected, got, label.equals("maxError") ? Math.min(2.7e-13, tight) : tight);
     }
 
     private static void assertFit(final String label, final double got, final double expected) {
