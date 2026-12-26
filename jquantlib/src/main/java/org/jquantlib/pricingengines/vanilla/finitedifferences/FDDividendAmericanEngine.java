@@ -49,11 +49,14 @@ import java.util.List;
 /**
  * Finite-differences pricing engine for dividend American options
  *
+ * To recover the volatility used for a legacy price, pass this engine with the same grid to
+ * ImpliedVolatilityHelper.calculate. The dividend option's impliedVolatility method uses
+ * FdBlackScholesVanillaEngine, as in QuantLib 1.44.1. Its price grid differs.
+ *
  * @author Richard Gomes
  * @test the correctness of the returned greeks is tested by reproducing numerical derivatives.
  * @test the invariance of the results upon addition of null dividends is tested.
  * @bug results are not overly reliable.
- * @bug method impliedVolatility() utterly fails
  * @category vanillaengines
  */
 

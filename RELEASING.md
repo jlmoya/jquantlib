@@ -124,6 +124,11 @@ the plugin (BUILD SUCCESS); the actual upload just needs the `central` token + G
 
 ## Publishing
 
+For 1.44.1, start from the exact commit that passed both platforms. Use JDK 25.
+Confirm that `autoPublish` is still false. Check the version, tests, flattened POM,
+jars and signatures before staging. The historical checklist below describes
+earlier releases and does not certify this version.
+
 Run from a real terminal (GPG needs a TTY for the passphrase prompt):
 
 ```bash
@@ -158,7 +163,7 @@ artifacts appear on Central within minutes and sync to `search.maven.org` after 
 
 ---
 
-## Pre-flight checklist
+## Historical checklist for the first release
 
 - [x] Namespace verified — `cc.sosonline` (via the `sosonline.cc` domain)
 - [x] `central` server token in `~/.m2/settings.xml`
