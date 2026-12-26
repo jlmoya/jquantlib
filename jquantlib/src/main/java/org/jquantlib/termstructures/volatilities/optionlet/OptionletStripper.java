@@ -18,17 +18,28 @@ package org.jquantlib.termstructures.volatilities.optionlet;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.IborLeg;
+import org.jquantlib.cashflow.Leg;
+import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.model.VolatilityType;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
+import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolSurface;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,11 +47,15 @@ import java.util.List;
 /**
  * {@link StrippedOptionletBase} specialization. Concrete subclasses implement {@link #performCalculations()} to
  * populate the optionlet vols matrix.
+ * <p>
+ * The caps of an Ibor index start at the spot date and leave out the first optionlet, whose rate is already set. Those
+ * of an overnight index start at the reference date of the surface and have one optionlet for each compounded coupon,
+ * the first one included.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.44.1
  * {@code ql/termstructures/volatility/optionlet/optionletstripper.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++ v1.44.1</h3>
  * <ul>
  *  <li>{@code ext::optional<Period>} → nullable {@link Period} reference;
  *      Java's {@code null} is the optional-empty equivalent.</li>
@@ -73,11 +88,20 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
     protected final double displacement_;
     /** Nullable; mirrors C++ {@code ext::optional<Period>}. */
     protected final Period optionletFrequency_;
+    protected final int paymentLag_;
+    private final boolean isOvernightIndex_;
     protected int nOptionletTenors_;
 
     //
     // protected constructor
     //
+
+    /** Pays at the end of each accrual period. */
+    protected OptionletStripper(final CapFloorTermVolSurface termVolSurface, final IborIndex iborIndex,
+            final Handle< YieldTermStructure > discount, final VolatilityType type, final double displacement,
+            final Period optionletFrequency) {
+        this(termVolSurface, iborIndex, discount, type, displacement, optionletFrequency, 0);
+    }
 
     /**
      * @param termVolSurface     required (non-null)
@@ -87,10 +111,11 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
      * @param type               volatility type (ShiftedLognormal or Normal)
      * @param displacement       strike displacement (zero for Normal)
      * @param optionletFrequency nullable; required when iborIndex is an {@link OvernightIndex}
+     * @param paymentLag         business days between the end of an accrual period and its payment
      */
     protected OptionletStripper(final CapFloorTermVolSurface termVolSurface, final IborIndex iborIndex,
             final Handle< YieldTermStructure > discount, final VolatilityType type, final double displacement,
-            final Period optionletFrequency) {
+            final Period optionletFrequency, final int paymentLag) {
         this.termVolSurface_ = termVolSurface;
         this.iborIndex_ = iborIndex;
         this.discount_ = discount;
@@ -98,11 +123,13 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
         this.volatilityType_ = type;
         this.displacement_ = displacement;
         this.optionletFrequency_ = optionletFrequency;
+        this.paymentLag_ = paymentLag;
+        this.isOvernightIndex_ = iborIndex instanceof OvernightIndex;
 
         if ( volatilityType_ == VolatilityType.Normal ) {
             QL.require(displacement_ == 0.0, "non-null displacement is not allowed with Normal model");
         }
-        if ( iborIndex_ instanceof OvernightIndex ) {
+        if ( isOvernightIndex_ ) {
             QL.require(optionletFrequency_ != null, "an optionlet frequency is required when using an overnight index");
         }
 
@@ -119,15 +146,16 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
 
         this.optionletTenors_ = new ArrayList<>();
         this.capFloorLengths_ = new ArrayList<>();
-        optionletTenors_.add(indexTenor);
-        capFloorLengths_.add(optionletTenors_.get(optionletTenors_.size() - 1).add(indexTenor));
-        QL.require(maxCapFloorTenor.ge(capFloorLengths_.get(capFloorLengths_.size() - 1)),
+        // an optionlet starts where its cap ends for an overnight index, and one period before for the others
+        Period optionletTenor = indexTenor;
+        Period capFloorLength = isOvernightIndex_ ? indexTenor : indexTenor.add(indexTenor);
+        QL.require(maxCapFloorTenor.ge(capFloorLength),
                 "too short (" + maxCapFloorTenor + ") capfloor term vol termVolSurface");
-        Period nextCapFloorLength = capFloorLengths_.get(capFloorLengths_.size() - 1).add(indexTenor);
-        while ( nextCapFloorLength.le(maxCapFloorTenor) ) {
-            optionletTenors_.add(capFloorLengths_.get(capFloorLengths_.size() - 1));
-            capFloorLengths_.add(nextCapFloorLength);
-            nextCapFloorLength = nextCapFloorLength.add(indexTenor);
+        while ( capFloorLength.le(maxCapFloorTenor) ) {
+            optionletTenors_.add(optionletTenor);
+            capFloorLengths_.add(capFloorLength);
+            optionletTenor = optionletTenor.add(indexTenor);
+            capFloorLength = capFloorLength.add(indexTenor);
         }
         this.nOptionletTenors_ = optionletTenors_.size();
 
@@ -262,5 +290,80 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
     /** Nullable: returns the optionlet frequency (or {@code null} if unset). */
     public Period optionletFrequency() {
         return optionletFrequency_;
+    }
+
+    public int paymentLag() {
+        return paymentLag_;
+    }
+
+    protected final boolean isOvernightIndex() {
+        return isOvernightIndex_;
+    }
+
+    /** The coupons that have an optionlet in a cap or floor of this length. */
+    protected final Leg makeCapFloorLeg(final Period capFloorLength) {
+        if ( iborIndex_ instanceof final OvernightIndex overnightIndex ) {
+            final Calendar calendar = termVolSurface_.calendar();
+            final BusinessDayConvention convention = termVolSurface_.businessDayConvention();
+            final Date startDate = termVolSurface_.referenceDate().clone();
+            final Date endDate = calendar.advance(startDate, capFloorLength, convention);
+            final Schedule schedule = new Schedule(startDate, endDate, optionletFrequency_, calendar, convention,
+                    convention, DateGeneration.Rule.Forward, false);
+            return new OvernightLeg(schedule, overnightIndex)
+                    .withNotionals(1.0)
+                    .withPaymentCalendar(calendar)
+                    .withPaymentAdjustment(convention)
+                    .withPaymentLag(paymentLag_)
+                    .withCouponPricer(new CompoundingOvernightIndexedCouponPricer())
+                    .leg();
+        }
+
+        final Calendar calendar = iborIndex_.fixingCalendar();
+        final BusinessDayConvention convention = iborIndex_.businessDayConvention();
+        final Date startDate = iborIndex_.valueDate(calendar.adjust(new Settings().evaluationDate()));
+        final Schedule schedule = new Schedule(startDate, startDate.add(capFloorLength), iborIndex_.tenor(), calendar,
+                convention, convention, DateGeneration.Rule.Backward, false);
+        final Leg leg = new IborLeg(schedule, iborIndex_)
+                .withNotionals(1.0)
+                .withPaymentDayCounter(iborIndex_.dayCounter())
+                .withPaymentAdjustment(convention)
+                .withPaymentLag(paymentLag_)
+                .Leg();
+        leg.remove(0); // its rate is already set
+        if ( leg.isEmpty() ) {
+            throw new LibraryException("cap/floor length " + capFloorLength + " does not contain any optionlets");
+        }
+        return leg;
+    }
+
+    protected final Handle< OptionletVolatilityStructure > constantOptionletVolatility(
+            final Handle< Quote > volatility) {
+        return new Handle<>(new ConstantOptionletVolatility(termVolSurface_.referenceDate(),
+                termVolSurface_.calendar(), termVolSurface_.businessDayConvention(), volatility,
+                termVolSurface_.dayCounter(), volatilityType_, displacement_));
+    }
+
+    /**
+     * An engine with one volatility. Its time starts at the reference date of the surface for an overnight index, and
+     * at the evaluation date for the others.
+     */
+    protected final PricingEngine makeCapFloorQuoteEngine(final Handle< YieldTermStructure > discountCurve,
+            final Handle< Quote > volatility) {
+        if ( isOvernightIndex_ ) {
+            return makeCapFloorPricingEngine(discountCurve, constantOptionletVolatility(volatility));
+        }
+        return switch ( volatilityType_ ) {
+            case ShiftedLognormal ->
+                    new BlackCapFloorEngine(discountCurve, volatility, termVolSurface_.dayCounter(), displacement_);
+            case Normal -> new BachelierCapFloorEngine(discountCurve, volatility, termVolSurface_.dayCounter());
+        };
+    }
+
+    protected final PricingEngine makeCapFloorPricingEngine(final Handle< YieldTermStructure > discountCurve,
+            final Handle< OptionletVolatilityStructure > volatility) {
+        return switch ( volatilityType_ ) {
+            case ShiftedLognormal -> new BlackCapFloorEngine(discountCurve, volatility, displacement_);
+            case Normal -> new BachelierCapFloorEngine(discountCurve, volatility);
+        };
     }
 }

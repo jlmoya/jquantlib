@@ -6,23 +6,36 @@
  */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleBinaryOperator;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CompoundingOvernightIndexedCouponPricer;
+import org.jquantlib.cashflow.IborLeg;
+import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.OvernightLeg;
+import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.MakeCapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.model.VolatilityType;
+import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
@@ -32,19 +45,24 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolCurve;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolSurface;
+import org.jquantlib.termstructures.volatilities.optionlet.ConstantOptionletVolatility;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletStripper1;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletStripper2;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.StrippedOptionletAdapter;
+import org.jquantlib.termstructures.volatilities.optionlet.StrippedOptionletBase;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
+import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
@@ -295,10 +313,6 @@ public class OptionletStripperTest {
     @Test
     public void testFlatTermVolatilityStripping1() {
         // Mirrors C++ test-suite/optionletstripper.cpp::testFlatTermVolatilityStripping1
-        // (Phase 5g.5 smoke-test — validates the OptionletStripper1 +
-        //  StrippedOptionletAdapter port end-to-end against a flat term-vol
-        //  surface, where the round-trip must reproduce constant-vol prices
-        //  to TIGHT (1e-6) tolerance.)
         new Settings().setEvaluationDate(new Date(28, Month.October, 2013));
 
         final Calendar calendar = new Target();
@@ -339,7 +353,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
+                VolatilityType.ShiftedLognormal, 0.0,
                 false, null);
 
         final StrippedOptionletAdapter adapter = new StrippedOptionletAdapter(stripper);
@@ -407,7 +421,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
+                VolatilityType.ShiftedLognormal, 0.0,
                 false, null);
 
         final StrippedOptionletAdapter adapter = new StrippedOptionletAdapter(stripper);
@@ -478,7 +492,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 discountingYTS,
-                org.jquantlib.model.VolatilityType.Normal, 0.0,
+                VolatilityType.Normal, 0.0,
                 false, null);
 
         final StrippedOptionletAdapter adapter = new StrippedOptionletAdapter(stripper);
@@ -551,7 +565,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 discountingYTS,
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, shift,
+                VolatilityType.ShiftedLognormal, shift,
                 true, null);
 
         final StrippedOptionletAdapter adapter = new StrippedOptionletAdapter(stripper);
@@ -597,10 +611,6 @@ public class OptionletStripperTest {
      * (stripper1 + ATM term-vol curve calibration). Their stripped vols
      * must agree to TIGHT (1e-7 abs) at every (tenor, strike) — both
      * collapse back to the input flat vol when the input is flat.
-     *
-     * <p>Phase 5g.5b: OptionletStripper2 + StrippedOptionletAdapter
-     * smileSectionImpl ported in Phase 5g.5b WI-3 + WI-4; the round-trip
-     * check now succeeds.
      */
     @Test
     public void testFlatTermVolatilityStripping2() {
@@ -652,7 +662,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
+                VolatilityType.ShiftedLognormal, 0.0,
                 false, null);
 
         final StrippedOptionletAdapter adapter1 = new StrippedOptionletAdapter(stripper1);
@@ -694,8 +704,6 @@ public class OptionletStripperTest {
      * recalibrated against the matching ATM cap-vol curve). Their
      * stripped optionlet vols must agree at every (tenor, strike) to
      * TIGHT (2.5e-8 abs).
-     *
-     * <p>Phase 5g.5c.
      */
     @Test
     public void testTermVolatilityStripping2() {
@@ -723,7 +731,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 accuracy, 100,
                 new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
+                VolatilityType.ShiftedLognormal, 0.0,
                 false, null);
 
         final StrippedOptionletAdapter adapter1 = new StrippedOptionletAdapter(stripper1);
@@ -765,8 +773,6 @@ public class OptionletStripperTest {
      * forward rates implied by the linked yield curve, and must
      * recompute correctly when the curve handle is relinked to a different
      * flat forward.
-     *
-     * <p>Phase 5g.5c.
      */
     @Test
     public void testSwitchStrike() {
@@ -791,7 +797,7 @@ public class OptionletStripperTest {
                 Constants.NULL_REAL,
                 1.0e-6, 100,
                 new Handle<YieldTermStructure>(),
-                org.jquantlib.model.VolatilityType.ShiftedLognormal, 0.0,
+                VolatilityType.ShiftedLognormal, 0.0,
                 false, null);
 
         final double tolerance = 2.5e-8;
@@ -815,189 +821,379 @@ public class OptionletStripperTest {
                 error <= tolerance);
     }
 
-    /**
-     * Faithful port of C++ test-suite/optionletstripper.cpp::
-     * {@code testTermVolatilityStripping1ON} (lines 923-987).
-     *
-     * <p>SOFR overnight-index test: builds a 5Y SOFR leg, strips a 10x3
-     * normal-vol cap surface using the SOFR index with an explicit
-     * 3-month optionletFrequency, then verifies that two independent
-     * {@link StrippedOptionletAdapter} wrappers around the SAME stripper
-     * (via two BachelierCapFloorEngines) produce identical NPVs to TIGHT
-     * (2.5e-8). This is a sanity check for the OvernightIndex code path
-     * through OptionletStripper1.
-     *
-     * <p>Phase 5g.5e — body fully ported. UnitedStates.Market.FederalReserve
-     * calendar variant landed in Phase 5g.5d (commit b8dfc6ec). Phase 5g.5f
-     * production fix: {@link org.jquantlib.instruments.MakeVanillaSwap} now
-     * detects {@link org.jquantlib.indexes.OvernightIndex} and substitutes
-     * the floating-leg slot with an {@link org.jquantlib.cashflow.OvernightLeg},
-     * matching the C++ behavior where MakeVanillaSwap → VanillaSwap
-     * transparently builds OvernightIndexedCoupons when handed an
-     * OvernightIndex. Bootstrap path through MakeCapFloor →
-     * OptionletStripper1.performCalculations on a SOFR OvernightIndex now
-     * succeeds, and the Bachelier-engine round-trip identity holds.
-     */
-    @Test
-    public void testTermVolatilityStripping1ON() {
-        // CommonVarsON setup
-        final Date today = new Date(15, Month.April, 2025);
-        final Date startDate = new Date(17, Month.April, 2025);
-        final Date endDate = new Date(17, Month.April, 2030);
-        final Calendar calendar = new org.jquantlib.time.calendars.UnitedStates(
-                org.jquantlib.time.calendars.UnitedStates.Market.FederalReserve);
-        final BusinessDayConvention convention = BusinessDayConvention.ModifiedFollowing;
-        final DayCounter dc = new org.jquantlib.daycounters.Actual360();
+    // --------------------------------------------------------------
+    // Payment lag and overnight indexes
+    // --------------------------------------------------------------
 
-        new Settings().setEvaluationDate(today);
+    /** The flat 18% surface of the C++ {@code CommonVars}, or its surface with a smile, on 28 October 2013. */
+    private static final class IborMarket {
+        final Calendar calendar = new Target();
+        final DayCounter dayCounter = new Actual365Fixed();
+        final double accuracy = 1.0e-6;
+        final double tolerance = 2.5e-8;
+        final Handle<YieldTermStructure> curve;
+        final IborIndex index;
+        final List<Period> optionTenors;
+        final double[] strikes;
+        final Matrix termV;
+        final CapFloorTermVolSurface surface;
 
-        // C++: vars.tenor is default-constructed (0-length). Schedule with
-        // tenor.length() == 0 takes the DateGeneration.Zero branch — a single
-        // [start, end] period.
-        final org.jquantlib.time.Schedule schedule = new org.jquantlib.time.Schedule(
-                startDate, endDate, new Period(),
-                calendar, convention, convention,
-                org.jquantlib.time.DateGeneration.Rule.Forward, false);
-
-        // setSofrHandle — Linear-interpolated zero curve with 17 dates / rates
-        final Date[] sofrDates = new Date[] {
-            new Date(15, Month.April, 2025),
-            new Date(16, Month.April, 2025),
-            new Date(28, Month.April, 2025),
-            new Date(21, Month.May,   2025),
-            new Date(21, Month.July,  2025),
-            new Date(21, Month.October, 2025),
-            new Date(21, Month.April, 2026),
-            new Date(21, Month.April, 2027),
-            new Date(19, Month.April, 2028),
-            new Date(22, Month.April, 2030),
-            new Date(21, Month.April, 2032),
-            new Date(19, Month.April, 2035),
-            new Date(21, Month.April, 2037),
-            new Date(19, Month.April, 2040),
-            new Date(19, Month.April, 2045),
-            new Date(20, Month.April, 2050),
-            new Date(21, Month.April, 2055),
-        };
-        final double[] sofrZeroRates = new double[] {
-            3.039872 / 100.0, 3.082092 / 100.0, 3.67902  / 100.0,
-            3.791077 / 100.0, 4.147655 / 100.0, 4.498917 / 100.0,
-            4.688082 / 100.0, 4.486636 / 100.0, 4.228873 / 100.0,
-            3.949601 / 100.0, 3.814579 / 100.0, 3.731412 / 100.0,
-            3.718794 / 100.0, 3.704788 / 100.0, 3.599069 / 100.0,
-            3.401666 / 100.0, 3.221372 / 100.0,
-        };
-        // C++ uses ZeroCurve (= InterpolatedZeroCurve<Linear>). C++ also passes
-        // Actual365Fixed as the ZeroCurve dayCounter (separate from vars.dc=Actual360).
-        final Handle<YieldTermStructure> sofrCurveHandle =
-                new Handle<YieldTermStructure>(
-                        new InterpolatedZeroCurve<Linear>(
-                                Linear.class, sofrDates, sofrZeroRates,
-                                new Actual365Fixed(), calendar));
-
-        // setRealCapFloorVolSurface — 10x3 cap-vol surface for SOFR
-        final double[] strikes1ON = new double[] { 0.03, 0.035, 0.04 };
-        final List<Period> expiries = new ArrayList<>();
-        for (int i = 1; i <= 10; ++i) {
-            expiries.add(new Period(i, TimeUnit.Years));
+        IborMarket(final boolean flatVol) {
+            new Settings().setEvaluationDate(new Date(28, Month.October, 2013));
+            curve = buildFlatYTS(calendar, dayCounter);
+            index = new Euribor6M(curve);
+            if (flatVol) {
+                optionTenors = tenorsInYears(10);
+                strikes = new double[10];
+                for (int j = 0; j < strikes.length; ++j) {
+                    strikes[j] = (j + 1) / 100.0;
+                }
+                termV = new Matrix(optionTenors.size(), strikes.length);
+                termV.fill(0.18);
+            } else {
+                final CapFloorTermVolData data = makeCapFloorTermVolData();
+                optionTenors = data.optionTenors;
+                strikes = data.strikes;
+                termV = data.termV;
+            }
+            surface = surface(0);
         }
-        final double[][] rawVols = new double[][] {
-            { 12.52, 24.73, 26.8 },
-            { 15.81, 24.94, 27.95 },
-            { 18.91, 41.48, 38.94 },
-            { 21.0,  40.14, 37.17 },
-            { 22.46, 41.69, 38.96 },
-            { 23.39, 43.06, 38.48 },
-            { 23.95, 43.98, 39.61 },
-            { 24.29, 44.58, 39.51 },
-            { 24.42, 44.7,  39.09 },
-            { 24.42, 44.36, 37.41 },
-        };
-        final Matrix vols = new Matrix(expiries.size(), strikes1ON.length);
-        for (int i = 0; i < expiries.size(); ++i) {
-            for (int j = 0; j < strikes1ON.length; ++j) {
-                vols.set(i, j, rawVols[i][j] / 10000.0);
+
+        CapFloorTermVolSurface surface(final int settlementDays) {
+            return new CapFloorTermVolSurface(settlementDays, calendar, BusinessDayConvention.Following, optionTenors,
+                    strikes, termV, dayCounter);
+        }
+
+        /** The same volatility for each tenor. */
+        Handle<CapFloorTermVolCurve> atmCurve(final int settlementDays, final List<Period> tenors,
+                final double vol) {
+            return new Handle<>(new CapFloorTermVolCurve(settlementDays, calendar, BusinessDayConvention.Following,
+                    tenors, quotes(tenors.size(), vol), dayCounter));
+        }
+
+        OptionletStripper1 stripper1() {
+            return new OptionletStripper1(surface, index);
+        }
+
+        OptionletStripper1 stripper1(final int paymentLag) {
+            return new OptionletStripper1(surface, index, Constants.NULL_REAL, accuracy, 100,
+                    new Handle<YieldTermStructure>(), VolatilityType.ShiftedLognormal, 0.0, false, null, paymentLag);
+        }
+
+        /** All coupons of a cap of this length, the first one included. */
+        Leg leg(final Period length, final int paymentLag) {
+            final Date start = index.valueDate(index.fixingCalendar().adjust(new Settings().evaluationDate()));
+            final Schedule schedule = new Schedule(start, start.add(length), index.tenor(), index.fixingCalendar(),
+                    index.businessDayConvention(), index.businessDayConvention(), DateGeneration.Rule.Backward,
+                    false);
+            return new IborLeg(schedule, index)
+                    .withNotionals(1.0)
+                    .withPaymentDayCounter(index.dayCounter())
+                    .withPaymentAdjustment(index.businessDayConvention())
+                    .withPaymentLag(paymentLag)
+                    .Leg();
+        }
+    }
+
+    /** The C++ {@code CommonVarsON}: SOFR caps with three-month periods and normal volatilities. */
+    private static final class SofrMarket {
+        final Date startDate = new Date(17, Month.April, 2025);
+        final Period tenor = new Period(3, TimeUnit.Months);
+        final Calendar calendar = new UnitedStates(UnitedStates.Market.FederalReserve);
+        final BusinessDayConvention convention = BusinessDayConvention.ModifiedFollowing;
+        final DayCounter dc = new Actual360();
+        final double[] strikes = { 0.03, 0.035, 0.04 };
+        final List<Period> expiries = tenorsInYears(10);
+        final Handle<YieldTermStructure> curve;
+        final OvernightIndex index;
+        final Matrix vols = new Matrix(expiries.size(), strikes.length);
+
+        SofrMarket(final DoubleBinaryOperator vol) {
+            new Settings().setEvaluationDate(new Date(15, Month.April, 2025));
+            final Date[] dates = {
+                new Date(15, Month.April, 2025), new Date(16, Month.April, 2025), new Date(28, Month.April, 2025),
+                new Date(21, Month.May, 2025), new Date(21, Month.July, 2025), new Date(21, Month.October, 2025),
+                new Date(21, Month.April, 2026), new Date(21, Month.April, 2027), new Date(19, Month.April, 2028),
+                new Date(22, Month.April, 2030), new Date(21, Month.April, 2032), new Date(19, Month.April, 2035),
+                new Date(21, Month.April, 2037), new Date(19, Month.April, 2040), new Date(19, Month.April, 2045),
+                new Date(20, Month.April, 2050), new Date(21, Month.April, 2055)
+            };
+            final double[] zeroRates = {
+                3.039872 / 100.0, 3.082092 / 100.0, 3.67902 / 100.0, 3.791077 / 100.0, 4.147655 / 100.0,
+                4.498917 / 100.0, 4.688082 / 100.0, 4.486636 / 100.0, 4.228873 / 100.0, 3.949601 / 100.0,
+                3.814579 / 100.0, 3.731412 / 100.0, 3.718794 / 100.0, 3.704788 / 100.0, 3.599069 / 100.0,
+                3.401666 / 100.0, 3.221372 / 100.0
+            };
+            curve = new Handle<YieldTermStructure>(new InterpolatedZeroCurve<Linear>(Linear.class, dates, zeroRates,
+                    new Actual365Fixed(), calendar));
+            index = new Sofr(curve);
+            index.addFixing(new Date(15, Month.April, 2025), 3.04 / 100.0);
+            for (int i = 0; i < vols.rows(); ++i) {
+                for (int j = 0; j < vols.cols(); ++j) {
+                    vols.set(i, j, vol.applyAsDouble(i, j));
+                }
             }
         }
-        // C++: settlementDays=2, calendar, convention, expiries, strikes, vols, dc
-        final CapFloorTermVolSurface capfloorVol = new CapFloorTermVolSurface(
-                2, calendar, convention,
-                expiries, strikes1ON, vols, dc);
 
-        final org.jquantlib.indexes.OvernightIndex sofrIndex =
-                new org.jquantlib.indexes.ibor.Sofr(sofrCurveHandle);
-        sofrIndex.addFixing(new Date(15, Month.April, 2025), 3.04 / 100.0);
+        static SofrMarket of(final boolean flatVol) {
+            // a mild surface: sharp jumps can make an optionlet far out of the money slightly negative
+            final double[] skew = { 4.0, 2.0, 0.0 };
+            return new SofrMarket(flatVol
+                    ? (i, j) -> 30.0 / 10000.0
+                    : (i, j) -> (25.0 + 1.5 * (i + 1) + skew[(int) j]) / 10000.0);
+        }
 
-        final double notional = 1_000_000.0;
-        final OvernightLeg sofrLeg = new OvernightLeg(schedule, sofrIndex);
-        sofrLeg.withNotionals(notional)
-               .withPaymentAdjustment(BusinessDayConvention.ModifiedFollowing)
-               .withPaymentLag(2);
+        CapFloorTermVolSurface surface() {
+            return new CapFloorTermVolSurface(2, calendar, convention, expiries, strikes, vols, dc);
+        }
 
-        final double strikeRate = 0.04;
-        final List<Double> strikesList = new ArrayList<>();
-        strikesList.add(strikeRate);
+        Handle<CapFloorTermVolCurve> atmCurve(final List<Handle<? extends Quote>> atmVols) {
+            return new Handle<>(new CapFloorTermVolCurve(2, calendar, convention, expiries, atmVols, dc));
+        }
 
-        // C++: Cap cap(sofrLeg, strikes); Cap cap1(sofrLeg, strikes);
-        // Cap is just CapFloor(Cap, leg, strikes, vector<Rate>()).
-        // Java's CapFloor(Type, Leg, strikes, termStructure, engine) maps directly.
-        final CapFloor cap = new CapFloor(CapFloor.Type.Cap, sofrLeg.leg(),
-                strikesList, null, null);
-        final CapFloor cap1 = new CapFloor(CapFloor.Type.Cap, sofrLeg.leg(),
-                strikesList, null, null);
+        OptionletStripper1 stripper1(final boolean dontThrow, final int paymentLag) {
+            return new OptionletStripper1(surface(), index, Constants.NULL_REAL, 1.0e-6, 100, curve,
+                    VolatilityType.Normal, 0.0, dontThrow, tenor, paymentLag);
+        }
 
-        // Stripper #1: SOFR overnight + Period(3, Months) optionletFrequency.
-        final OptionletStripper1 optionletSurf = new OptionletStripper1(
-                capfloorVol, sofrIndex,
-                Constants.NULL_REAL,
-                1e-6, 100,
-                sofrCurveHandle,
-                org.jquantlib.model.VolatilityType.Normal,
-                0.0, true, new Period(3, TimeUnit.Months));
+        Leg leg(final Period length, final int paymentLag) {
+            final Date end = calendar.advance(startDate, length, convention);
+            final Schedule schedule = new Schedule(startDate, end, tenor, calendar, convention, convention,
+                    DateGeneration.Rule.Forward, false);
+            return new OvernightLeg(schedule, index)
+                    .withNotionals(1.0)
+                    .withPaymentCalendar(calendar)
+                    .withPaymentAdjustment(convention)
+                    .withPaymentLag(paymentLag)
+                    .withCouponPricer(new CompoundingOvernightIndexedCouponPricer())
+                    .leg();
+        }
+    }
 
-        final Handle<OptionletVolatilityStructure> ovsHandle =
-                new Handle<OptionletVolatilityStructure>(
-                        new StrippedOptionletAdapter(optionletSurf));
+    private static List<Period> tenorsInYears(final int count) {
+        final List<Period> result = new ArrayList<>(count);
+        for (int i = 1; i <= count; ++i) {
+            result.add(new Period(i, TimeUnit.Years));
+        }
+        return result;
+    }
 
-        // Stripper #2: 3M IborIndex SOFR (constructed but UNUSED in pricing —
-        // see C++ lines 967-970: 'ovs' wraps optionletSurf, NOT optionletSurf1).
-        final IborIndex sofr3m = new IborIndex(
-                "SOFR", new Period(3, TimeUnit.Months), 2,
-                new org.jquantlib.currencies.America.USDCurrency(),
-                calendar, convention, false, dc, sofrCurveHandle);
+    private static List<Handle<? extends Quote>> quotes(final int count, final double value) {
+        final List<Handle<? extends Quote>> result = new ArrayList<>(count);
+        for (int i = 0; i < count; ++i) {
+            result.add(new Handle<Quote>(new SimpleQuote(value)));
+        }
+        return result;
+    }
 
-        // optionletSurf1 is constructed in C++ but never plumbed into the
-        // pricing path (the second Handle wraps a fresh adapter around
-        // optionletSurf, not optionletSurf1). Mirroring exactly.
-        @SuppressWarnings("unused")
-        final OptionletStripper1 optionletSurf1 = new OptionletStripper1(
-                capfloorVol, sofr3m,
-                Constants.NULL_REAL,
-                1e-6, 100, sofrCurveHandle,
-                org.jquantlib.model.VolatilityType.Normal,
-                0.0, false, null);
+    private static Handle<OptionletVolatilityStructure> extrapolating(final StrippedOptionletBase stripper) {
+        final StrippedOptionletAdapter adapter = new StrippedOptionletAdapter(stripper);
+        adapter.enableExtrapolation();
+        return new Handle<OptionletVolatilityStructure>(adapter);
+    }
 
-        // Second adapter wraps optionletSurf again (NOT optionletSurf1) —
-        // matches C++ line 968 verbatim.
-        final Handle<OptionletVolatilityStructure> ovsHandle1 =
-                new Handle<OptionletVolatilityStructure>(
-                        new StrippedOptionletAdapter(optionletSurf));
+    private static double npv(final CapFloor.Type type, final Leg leg, final double strike,
+            final PricingEngine engine) {
+        final CapFloor cap = new CapFloor(type, leg, List.of(strike));
+        cap.setPricingEngine(engine);
+        return cap.NPV();
+    }
 
-        // Use optionlet surface for pricing
-        final BachelierCapFloorEngine engineOvs = new BachelierCapFloorEngine(
-                sofrCurveHandle, ovsHandle);
-        cap.setPricingEngine(engineOvs);
-        final BachelierCapFloorEngine engineOvs1 = new BachelierCapFloorEngine(
-                sofrCurveHandle, ovsHandle1);
-        cap1.setPricingEngine(engineOvs1);
+    private static double npv(final CapFloor.Type type, final Period length, final IborIndex index,
+            final double strike, final PricingEngine engine) {
+        return new MakeCapFloor(type, length, index, strike, new Period(0, TimeUnit.Days))
+                .withPricingEngine(engine).value().NPV();
+    }
 
-        final double tolerance = 2.5e-8;
-        final double capPrice = cap.NPV();
-        final double cap1Price = cap1.NPV();
-        final double error = Math.abs(capPrice - cap1Price);
-        assertTrue("SOFR ON cap NPV mismatch: capPrice=" + capPrice
-                + " cap1Price=" + cap1Price
-                + " error=" + error + " tol=" + tolerance,
-                error <= tolerance);
+    /** Caps outside of the stripper, paid with the same lag, have the price of the quoted volatility. */
+    private static void checkSofrOptionletStripping(final boolean flatVol, final int paymentLag) {
+        final SofrMarket vars = SofrMarket.of(flatVol);
+        final Handle<OptionletVolatilityStructure> stripped = new Handle<OptionletVolatilityStructure>(
+                new StrippedOptionletAdapter(vars.stripper1(false, paymentLag)));
+        final PricingEngine strippedVolEngine = new BachelierCapFloorEngine(vars.curve, stripped);
+
+        for (int i = 0; i < vars.expiries.size(); ++i) {
+            final Leg leg = vars.leg(vars.expiries.get(i), paymentLag);
+            for (int j = 0; j < vars.strikes.length; ++j) {
+                final Handle<OptionletVolatilityStructure> quotedVol = new Handle<OptionletVolatilityStructure>(
+                        new ConstantOptionletVolatility(vars.surface().referenceDate(), vars.calendar,
+                                vars.convention, new Handle<Quote>(new SimpleQuote(vars.vols.get(i, j))), vars.dc,
+                                VolatilityType.Normal, 0.0));
+                assertEquals("option tenor " + vars.expiries.get(i) + ", strike " + vars.strikes[j],
+                        npv(CapFloor.Type.Cap, leg, vars.strikes[j],
+                                new BachelierCapFloorEngine(vars.curve, quotedVol)),
+                        npv(CapFloor.Type.Cap, leg, vars.strikes[j], strippedVolEngine), 2.5e-8);
+            }
+        }
+    }
+
+    /** The same for an Ibor index, with legs that are made without {@link MakeCapFloor}. */
+    private static void checkIborOptionletStripping(final boolean flatVol, final int paymentLag) {
+        final IborMarket vars = new IborMarket(flatVol);
+        final PricingEngine strippedVolEngine = new BlackCapFloorEngine(vars.curve,
+                extrapolating(vars.stripper1(paymentLag)));
+
+        for (int i = 0; i < vars.optionTenors.size(); ++i) {
+            final Leg leg = vars.leg(vars.optionTenors.get(i), paymentLag);
+            for (int j = 0; j < vars.strikes.length; ++j) {
+                assertEquals("option tenor " + vars.optionTenors.get(i) + ", strike " + vars.strikes[j],
+                        npv(CapFloor.Type.Cap, leg, vars.strikes[j],
+                                new BlackCapFloorEngine(vars.curve, vars.termV.get(i, j))),
+                        npv(CapFloor.Type.Cap, leg, vars.strikes[j], strippedVolEngine), vars.tolerance);
+            }
+        }
+    }
+
+    private static void checkIborOptionletStripping2(final int paymentLag) {
+        final IborMarket vars = new IborMarket(true);
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(paymentLag),
+                vars.atmCurve(0, vars.optionTenors, 0.18));
+
+        // the flat curve and the flat surface leave nothing to adjust, so that the prices show the conventions
+        for (final double spread : stripper2.spreadsVol()) {
+            assertEquals(0.0, spread, 1.0e-12);
+        }
+
+        final PricingEngine engine = new BlackCapFloorEngine(vars.curve, extrapolating(stripper2));
+        for (int i = 0; i < vars.optionTenors.size(); ++i) {
+            final Leg leg = vars.leg(vars.optionTenors.get(i), paymentLag);
+            leg.remove(0);
+            assertEquals("option tenor " + vars.optionTenors.get(i), stripper2.atmCapFloorPrices().get(i),
+                    npv(CapFloor.Type.Cap, leg, stripper2.atmCapFloorStrikes().get(i), engine), vars.tolerance);
+        }
+    }
+
+    private static void checkSofrOptionletStripping2(final boolean flatVol, final int paymentLag) {
+        final SofrMarket vars = SofrMarket.of(flatVol);
+        final List<Handle<? extends Quote>> atmVols = new ArrayList<>();
+        for (int i = 0; i < vars.expiries.size(); ++i) {
+            atmVols.add(new Handle<Quote>(new SimpleQuote(vars.vols.get(i, 1) + (flatVol ? 0.0 : 0.0001))));
+        }
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(false, paymentLag),
+                vars.atmCurve(atmVols));
+        final PricingEngine engine = new BachelierCapFloorEngine(vars.curve, extrapolating(stripper2));
+        final List<Double> strikes = stripper2.atmCapFloorStrikes();
+
+        if (flatVol) {
+            for (final double strike : stripper2.optionletStrikes(4)) {
+                assertFalse("the adjustment of the 1Y cap was applied beyond its last optionlet",
+                        Math.abs(strike - strikes.get(0)) < 1.0e-12);
+            }
+        }
+
+        for (int i = 0; i < vars.expiries.size(); ++i) {
+            assertEquals("option tenor " + vars.expiries.get(i), stripper2.atmCapFloorPrices().get(i),
+                    npv(CapFloor.Type.Cap, vars.leg(vars.expiries.get(i), paymentLag), strikes.get(i), engine),
+                    1.0e-6);
+        }
+    }
+
+    @Test
+    public void testFlatTermVolatilityStripping1SofrPaymentLag() {
+        checkSofrOptionletStripping(true, 2);
+    }
+
+    @Test
+    public void testTermVolatilityStripping1SofrPaymentLag() {
+        checkSofrOptionletStripping(false, 2);
+    }
+
+    @Test
+    public void testFlatTermVolatilityStripping1IborPaymentLag() {
+        checkIborOptionletStripping(true, 2);
+    }
+
+    @Test
+    public void testTermVolatilityStripping1IborPaymentLag() {
+        checkIborOptionletStripping(false, 2);
+    }
+
+    /** The time of an Ibor cap starts at the evaluation date, not at the reference date of the surface. */
+    @Test
+    public void testIborReferenceDateCompatibility() {
+        final IborMarket vars = new IborMarket(true);
+        final CapFloorTermVolSurface surface = vars.surface(2);
+        final OptionletStripper1 stripper1 = new OptionletStripper1(surface, vars.index);
+
+        final SimpleQuote volQuote = new SimpleQuote();
+        final PricingEngine legacyEngine = new BlackCapFloorEngine(vars.curve, new Handle<Quote>(volQuote),
+                vars.dayCounter);
+        final Matrix capFloorPrices = stripper1.capFloorPrices();
+        Period capFloorLength = vars.index.tenor().mul(2);
+        for (int i = 0; i < capFloorPrices.rows(); ++i) {
+            for (int j = 0; j < vars.strikes.length; ++j) {
+                volQuote.setValue(surface.volatility(capFloorLength, vars.strikes[j], true));
+                final CapFloor.Type type = vars.strikes[j] < stripper1.switchStrike()
+                        ? CapFloor.Type.Floor
+                        : CapFloor.Type.Cap;
+                assertEquals(capFloorPrices.get(i, j),
+                        npv(type, capFloorLength, vars.index, vars.strikes[j], legacyEngine), 1.0e-12);
+            }
+            capFloorLength = capFloorLength.add(vars.index.tenor());
+        }
+
+        final OptionletStripper2 stripper2 = new OptionletStripper2(stripper1,
+                vars.atmCurve(2, vars.optionTenors, 0.18));
+        volQuote.setValue(0.18);
+        for (int i = 0; i < vars.optionTenors.size(); ++i) {
+            assertEquals(stripper2.atmCapFloorPrices().get(i), npv(CapFloor.Type.Cap, vars.optionTenors.get(i),
+                    vars.index, stripper2.atmCapFloorStrikes().get(i), legacyEngine), 1.0e-12);
+        }
+    }
+
+    @Test
+    public void testTermVolatilityStripping2IborPaymentLag() {
+        checkIborOptionletStripping2(2);
+    }
+
+    @Test
+    public void testFlatTermVolatilityStripping2SofrPaymentLag() {
+        checkSofrOptionletStripping2(true, 2);
+    }
+
+    @Test
+    public void testTermVolatilityStripping2SofrPaymentLag() {
+        checkSofrOptionletStripping2(false, 2);
+    }
+
+    @Test
+    public void testTermVolatilityStripping2IborFrontStub() {
+        final IborMarket vars = new IborMarket(true);
+        final List<Period> tenors = List.of(new Period(9, TimeUnit.Months), new Period(1, TimeUnit.Years));
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(),
+                vars.atmCurve(0, tenors, 0.19));
+        for (final double spread : stripper2.spreadsVol()) {
+            assertTrue(Double.isFinite(spread));
+        }
+        assertEquals(stripper2.atmCapFloorPrices().get(0),
+                npv(CapFloor.Type.Cap, tenors.get(0), vars.index, stripper2.atmCapFloorStrikes().get(0),
+                        new BlackCapFloorEngine(vars.curve, extrapolating(stripper2))),
+                vars.tolerance);
+    }
+
+    @Test
+    public void testOptionletStripper2RejectsEmptyIborCap() {
+        final IborMarket vars = new IborMarket(true);
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(), vars.atmCurve(0,
+                List.of(new Period(6, TimeUnit.Months), new Period(1, TimeUnit.Years)), 0.18));
+        assertThrows(LibraryException.class, stripper2::atmCapFloorPrices);
+    }
+
+    @Test
+    public void testOptionletStripper2ToleratesMismatchedReferenceDate() {
+        final IborMarket vars = new IborMarket(true);
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(),
+                vars.atmCurve(2, vars.optionTenors, 0.18));
+        assertEquals(vars.optionTenors.size(), stripper2.atmCapFloorPrices().size());
+    }
+
+    @Test
+    public void testOptionletStripper2AdjustsZeroBaseVolatility() {
+        final SofrMarket vars = new SofrMarket((i, j) -> 0.0);
+        final OptionletStripper2 stripper2 = new OptionletStripper2(vars.stripper1(true, 2),
+                vars.atmCurve(quotes(vars.expiries.size(), 0.05)));
+        for (final double spread : stripper2.spreadsVol()) {
+            assertTrue("spread " + spread, spread > 0.0);
+        }
     }
 }
