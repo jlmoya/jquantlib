@@ -99,7 +99,10 @@ def differences(old, new, path=""):
         else:
             for i, (a, b) in enumerate(zip(old, new)):
                 yield from differences(a, b, f"{path}[{i}]")
-    elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (old, new)):
+    elif isinstance(old, bool) or isinstance(new, bool):
+        if old is not new:
+            yield path, None
+    elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
         if old == new or all(isinstance(x, float) and math.isnan(x) for x in (old, new)):
             return
         if any(isinstance(x, float) and not math.isfinite(x) for x in (old, new)):

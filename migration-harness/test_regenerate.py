@@ -11,6 +11,15 @@ from regenerate import differences, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
+    def test_boolean_flags_are_distinct_from_numbers(self):
+        for flag, number in [(True, 1), (False, 0), (True, 1.0), (False, -0.0)]:
+            with self.subTest(flag=flag, number=number):
+                self.assertEqual(list(differences({"fails": flag}, {"fails": number})), [("/fails", None)])
+                self.assertEqual(list(differences(number, flag)), [("", None)])
+                self.assertEqual(list(differences(flag, flag)), [])
+        self.assertEqual(list(differences(False, True)), [("", None)])
+        self.assertEqual(list(differences(1, 1.0)), [])
+
     def test_large_integers_do_not_pass_through_double(self):
         huge = 10**400
         for old, new, size in [(huge, 1, 1.0), (1.0, -huge, 1.0), (huge, -huge, 2.0),
