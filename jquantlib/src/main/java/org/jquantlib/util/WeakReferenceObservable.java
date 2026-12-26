@@ -44,97 +44,80 @@ import java.lang.ref.WeakReference;
  */
 public class WeakReferenceObservable extends DefaultObservable {
 
+    private static final int FIRST_SWEEP = 16;
+
+    /** The number of observers at which the next registration first removes those that were collected. */
+    private int nextSweep = FIRST_SWEEP;
+
     public WeakReferenceObservable(final Observable observable) {
         super(observable);
     }
 
-    @Override
-    public void addObserver(final Observer referent) {
-        super.addObserver(new WeakReferenceObserver(referent));
-    }
-
     /**
-     * This method deletes the Observer passed as argument but also discards those Observers which where reclaimed by
-     * gc
+     * Without a sweep here the observers of an object that lives long and seldom changes, such as the evaluation date,
+     * would only grow. The limit follows the number of living observers, so that the sweeps cost little.
      */
     @Override
-    public void deleteObserver(final Observer observer) {
-        // Drop the matching user observer plus any GC'd weak refs in one locked,
-        // in-place pass (no live-view iterate-and-mutate, no per-call snapshot
-        // copy). Every entry is a WeakReferenceObserver — addObserver wraps them.
-        removeObserversIf(o -> {
-            final WeakReferenceObserver wro = (WeakReferenceObserver) o;
-            final Observer referent = wro.get();
-            return referent == null || referent.equals(observer);
-        });
+    public synchronized void addObserver(final Observer observer) {
+        if ( countObservers() >= nextSweep ) {
+            compact();
+            nextSweep = Math.max(FIRST_SWEEP, 2 * countObservers());
+        }
+        super.addObserver(observer);
     }
 
-    /**
-     * Phase 2x A.4: notification-time compaction. Before fanning out the notification, sweep the observer list and
-     * remove any {@link WeakReferenceObserver} whose referent has been GC'd. Without this sweep a hot notify loop
-     * (e.g., {@code Settings.setEvaluationDate} called many times per inner iteration) would visit every dead weak ref
-     * on every cycle — O(notify-cycles * dead-observer-count). The C++ ObservableSettings model has analogous lazy
-     * compaction.
-     */
-    @Override
-    public void notifyObservers() {
-        compact();
-        super.notifyObservers();
-    }
-
+    /** Removes the collected observers first. */
     @Override
     public void notifyObservers(final Object arg) {
         compact();
         super.notifyObservers(arg);
     }
 
-    /**
-     * Removes any wrapped {@link WeakReferenceObserver} whose underlying referent has already been GC'd. Idempotent and
-     * cheap when the list is small or has no dead entries.
-     */
+    /** Removes the observers that were garbage-collected. */
     public void compact() {
-        // Drop weak refs whose referent has already been GC'd, in one locked,
-        // in-place pass. Allocation-free when nothing is dead (ArrayList.removeIf
-        // mutates in place) — important because this runs on every
-        // notifyObservers().
-        removeObserversIf(o -> o instanceof WeakReferenceObserver wro && wro.get() == null);
+        removeEntriesIf(entry -> unwrap(entry) == null);
     }
 
-    private void deleteWeakReference(final WeakReferenceObserver observer) {
-        super.deleteObserver(observer);
-    }
+    //
+    // overrides DefaultObservable
+    //
 
-    /**
-     * Override of {@link DefaultObservable#unwrap(Observer)} so that deferred-update registration
-     * ({@link ObservableSettings}) stores the actual user observer rather than the wrapping
-     * {@link WeakReferenceObserver}. If the referent has been GC'd, returns {@code null} so the dead reference is
-     * skipped.
-     */
     @Override
-    protected Observer unwrap(final Observer observer) {
-        if (observer instanceof WeakReferenceObserver wro) {
-            return wro.get();
-        }
-        return observer;
+    protected Object entry(final Observer observer) {
+        return new WeakEntry(observer);
+    }
+
+    @Override
+    protected Observer unwrap(final Object entry) {
+        return ((WeakEntry) entry).get();
     }
 
     //
     // inner classes
     //
 
-    private class WeakReferenceObserver extends WeakReference< Observer > implements Observer {
+    /** Keeps its hash code, so that it is found and removed also after its observer was collected. */
+    private static final class WeakEntry extends WeakReference< Observer > {
 
-        public WeakReferenceObserver(final Observer referent) {
-            super(referent);
+        private final int hash;
+
+        private WeakEntry(final Observer observer) {
+            super(observer);
+            this.hash = System.identityHashCode(observer);
         }
 
         @Override
-        public void update() {
-            final Observer referent = get();
-            if ( referent != null )
-                referent.update();
-            else
-                deleteWeakReference(this);
+        public boolean equals(final Object other) {
+            if ( this == other ) {
+                return true;
+            }
+            final Observer observer = get();
+            return observer != null && other instanceof final WeakEntry entry && entry.refersTo(observer);
+        }
+
+        @Override
+        public int hashCode() {
+            return hash;
         }
     }
 

@@ -1,5 +1,6 @@
 // migration-harness/cpp/probes/patterns/notifications_probe.cpp
-// Who is told, and how often, when a handle is linked to another object, and when a lazy object is frozen and thawed.
+// Who is told, and how often, when a handle is linked to another object, when a lazy object is frozen and thawed, and
+// when an observer registers twice or leaves while its update waits.
 
 #include <ql/version.hpp>
 #include <ql/handle.hpp>
@@ -22,6 +23,17 @@ namespace {
         mutable int calculations = 0;
         void performCalculations() const override { ++calculations; }
         void force() { calculate(); }
+    };
+
+    // the first of a pair that is told makes the other one leave
+    class Rival : public Counter {
+      public:
+        Rival* other = nullptr;
+        ext::shared_ptr<Observable> observable;
+        void update() override {
+            Counter::update();
+            other->unregisterWith(observable);
+        }
     };
 }
 
@@ -92,6 +104,51 @@ int main() {
         lazy->recalculate();
         step();
         out.addCase("lazy", json::object(), steps);
+    }
+    {
+        const auto q = ext::make_shared<SimpleQuote>(1.0);
+        Counter twice, once;
+        json steps = json::array();
+        const auto step = [&] { steps.push_back({twice.count, once.count}); };
+        twice.registerWith(q);
+        once.registerWith(q);
+        twice.registerWith(q);
+        q->setValue(2.0);
+        step();
+        twice.unregisterWith(q);
+        q->setValue(3.0);
+        step();
+        twice.unregisterWith(q); // not there any more
+        twice.registerWith(q);
+        q->setValue(4.0);
+        step();
+        out.addCase("registeredTwice", json::object(), steps);
+    }
+    {
+        const auto q = ext::make_shared<SimpleQuote>(1.0);
+        Counter leaves, stays;
+        leaves.registerWith(q);
+        stays.registerWith(q);
+        ObservableSettings::instance().disableUpdates(true);
+        q->setValue(2.0);
+        leaves.unregisterWith(q);
+        ObservableSettings::instance().enableUpdates();
+        out.addCase("leavesWhileDeferred", json::object(), json{leaves.count, stays.count});
+    }
+    for (const bool deferred : {false, true}) {
+        const auto q = ext::make_shared<SimpleQuote>(1.0);
+        Rival a, b;
+        a.other = &b;
+        b.other = &a;
+        a.observable = b.observable = q;
+        a.registerWith(q);
+        b.registerWith(q);
+        if (deferred)
+            ObservableSettings::instance().disableUpdates(true);
+        q->setValue(2.0);
+        ObservableSettings::instance().enableUpdates();
+        out.addCase(deferred ? "leavesDuringDeferredUpdates" : "leavesDuringUpdates", json::object(),
+                    a.count + b.count);
     }
     out.write();
 }

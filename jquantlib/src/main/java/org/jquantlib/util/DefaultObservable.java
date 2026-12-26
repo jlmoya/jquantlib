@@ -25,9 +25,11 @@ package org.jquantlib.util;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 
 // --------------------------------------------------------
@@ -41,12 +43,12 @@ import java.util.function.Predicate;
  * This implementation notifies the observers in a synchronous fashion. Note that this can cause trouble if you notify
  * the observers while in a transactional context because once the notification is done it cannot be rolled back.
  *
- * <p>Thread-safety: every mutation and read of the observer list is synchronized on this instance, and
+ * <p>As in C++, whose observers are a set of pointers, an observer that registers twice is told once, and two observers
+ * that are equal are still two. They are told in the order of their registration.
+ *
+ * <p>Thread-safety: every mutation and read of the observers is synchronized on this instance, and
  * {@link #notifyObservers(Object)} dispatches over a one-shot snapshot taken under that lock. This makes the observer
- * registry safe under concurrent access (e.g. a shared {@link org.jquantlib.quotes.Quote} updated from several threads)
- * while avoiding the per-mutation array copy of the {@link java.util.concurrent.CopyOnWriteArrayList} it formerly used —
- * that copy dominated allocation during instrument pricing, where every {@code LazyObject.calculate()} re-registers
- * observers.
+ * registry safe under concurrent access (e.g. a shared {@link org.jquantlib.quotes.Quote} updated from several threads).
  *
  * @author Richard Gomes
  * @author Srinivas Hasti
@@ -66,8 +68,14 @@ public class DefaultObservable implements Observable {
     // private final fields
     //
 
-    private final List< Observer > observers;
     private final Observable observable;
+
+    //
+    // private fields
+    //
+
+    /** What {@link #entry(Observer)} makes of the observers. Most observables, such as dates, never have any. */
+    private Set< Object > entries = Collections.emptySet();
 
     //
     // public constructors
@@ -75,11 +83,6 @@ public class DefaultObservable implements Observable {
 
     public DefaultObservable(final Observable observable) {
         QL.require(observable != null, DefaultObservable.OBSERVABLE_IS_NULL);
-        // Plain ArrayList guarded by this instance's monitor (see methods below).
-        // The former CopyOnWriteArrayList copied its whole backing array on every
-        // addObserver/deleteObserver; iteration safety during dispatch is instead
-        // provided by snapshotting once per notifyObservers under the lock.
-        this.observers = new ArrayList<>();
         this.observable = observable;
     }
 
@@ -89,42 +92,39 @@ public class DefaultObservable implements Observable {
 
     @Override
     public synchronized void addObserver(final Observer observer) {
-        observers.add(observer);
+        if ( entries.isEmpty() ) {
+            entries = new LinkedHashSet<>(4);
+        }
+        entries.add(entry(observer));
     }
 
     @Override
     public synchronized int countObservers() {
-        return observers.size();
+        return entries.size();
     }
 
+    /** A copy, so that it can be iterated while observers come and go. */
     @Override
     public synchronized List< Observer > getObservers() {
-        // Defensive snapshot copy: callers (and an observer's own update()) may
-        // iterate this while the list is mutated concurrently, so hand back a
-        // stable copy — matching the snapshot semantics CopyOnWriteArrayList gave.
-        return Collections.unmodifiableList(new ArrayList<>(this.observers));
+        return entries.stream().map(this::unwrap).filter(Objects::nonNull).toList();
     }
 
     @Override
-    public synchronized void deleteObserver(final Observer observer) {
-        observers.remove(observer);
+    public void deleteObserver(final Observer observer) {
+        synchronized ( this ) {
+            entries.remove(entry(observer));
+        }
+        ObservableSettings.instance().unregisterDeferredObserver(observer);
     }
 
     @Override
     public synchronized void deleteObservers() {
-        observers.clear();
+        entries.clear();
     }
 
-    /**
-     * Removes every observer matching {@code filter} in a single in-place pass under this instance's lock. Subclasses
-     * (e.g. {@link WeakReferenceObservable}) use this to drop GC'd weak references without iterating-and-mutating a live
-     * view (which a plain {@code ArrayList} rejects with {@link java.util.ConcurrentModificationException}) and without
-     * the per-call snapshot copy that {@link #getObservers()} makes.
-     *
-     * @return {@code true} if at least one observer was removed.
-     */
-    protected synchronized boolean removeObserversIf(final Predicate<? super Observer> filter) {
-        return observers.removeIf(filter);
+    /** Removes the entries that match, see {@link #entry(Observer)}. */
+    protected synchronized void removeEntriesIf(final Predicate< Object > filter) {
+        entries.removeIf(filter);
     }
 
     @Override
@@ -141,22 +141,21 @@ public class DefaultObservable implements Observable {
         final ObservableSettings settings = ObservableSettings.instance();
         final Object[] snapshot;
         synchronized ( this ) {
-            if ( observers.isEmpty() ) {
+            if ( entries.isEmpty() ) {
                 return;
             }
             // One snapshot, taken under the lock, so a concurrent mutation — or an
             // observer that (de)registers inside its own update() — cannot perturb
-            // this dispatch pass. Same guarantee CopyOnWriteArrayList's iterator
-            // gave, but the backing array is no longer copied on every add/remove.
-            snapshot = observers.toArray();
+            // this dispatch pass.
+            snapshot = entries.toArray();
         }
         // Dispatch OUTSIDE the lock: update() runs arbitrary user code and may
         // re-enter this observable; holding the monitor across it would risk
         // deadlock and needlessly serialise unrelated work.
         if ( !settings.updatesEnabled() ) {
             if ( settings.updatesDeferred() ) {
-                for ( final Object o : snapshot ) {
-                    final Observer target = unwrap((Observer) o);
+                for ( final Object entry : snapshot ) {
+                    final Observer target = unwrap(entry);
                     if ( target != null ) {
                         settings.registerDeferredObserver(target);
                     }
@@ -165,9 +164,14 @@ public class DefaultObservable implements Observable {
             return;
         }
         Exception exception = null;
-        for ( final Object o : snapshot ) {
+        for ( final Object entry : snapshot ) {
+            final Observer target = unwrap(entry);
+            if ( target == null || !isRegistered(entry) ) {
+                // collected, or removed by an observer that was told before
+                continue;
+            }
             try {
-                wrappedNotify((Observer) o, observable, arg);
+                wrappedNotify(target, observable, arg);
             } catch ( final Exception e ) {
                 // Quite a dilemma. If we don't catch the exception,
                 // other observers will not receive the notification
@@ -189,13 +193,16 @@ public class DefaultObservable implements Observable {
     //
 
     /**
-     * Hook used by {@link #notifyObservers(Object)} when updates are deferred: subclasses that wrap observers (e.g.
-     * {@link WeakReferenceObservable} using {@link java.lang.ref.WeakReference}) override this to return the underlying
-     * observer. Default returns the argument unchanged. Returning {@code null} signals the wrapped observer is no
-     * longer reachable and should not be registered as a deferred observer.
+     * What is kept for an observer: an object that is equal to another one if both stand for the same observer.
+     * {@link WeakReferenceObservable} makes another one.
      */
-    protected Observer unwrap(final Observer observer) {
-        return observer;
+    protected Object entry(final Observer observer) {
+        return new Entry(observer);
+    }
+
+    /** The observer that an entry stands for; null if it is no longer there. */
+    protected Observer unwrap(final Object entry) {
+        return ((Entry) entry).observer();
     }
 
     /**
@@ -217,6 +224,32 @@ public class DefaultObservable implements Observable {
      */
     protected void wrappedNotify(final Observer observer, final Observable observable, final Object arg) {
         observer.update();
+    }
+
+    //
+    // private methods
+    //
+
+    private synchronized boolean isRegistered(final Object entry) {
+        return entries.contains(entry);
+    }
+
+    //
+    // package private inner classes
+    //
+
+    /** Compares observers as C++ does with their pointers. */
+    record Entry(Observer observer) {
+
+        @Override
+        public boolean equals(final Object other) {
+            return other instanceof final Entry entry && observer == entry.observer;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(observer);
+        }
     }
 
 }
