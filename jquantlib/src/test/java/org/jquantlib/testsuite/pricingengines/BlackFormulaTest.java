@@ -607,9 +607,8 @@ public class BlackFormulaTest {
                             continue;
                         }
                         final double recovered = LetsBeRational.impliedStdDev(+1.0, F, K, price);
-                        // Foundation tolerance: 5e-3 of true stddev. The
-                        // production Householder(3) port targets 2.5e-8.
-                        final double tol = 5.0e-3 * stdDev + 1.0e-8;
+                        // At the money the C++ inverse-normal round trip loses up to 5.91967e-10.
+                        final double tol = F == K ? 5.92e-10 : 1.0e-14 + 1.0e-12 * stdDev;
                         assertEquals(
                             String.format(
                                 "LBR round-trip F=%.4f K=%.4f T=%.2f sigma=%.3f price=%.6g",

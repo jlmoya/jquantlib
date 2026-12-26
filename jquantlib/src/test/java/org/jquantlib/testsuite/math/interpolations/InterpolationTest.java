@@ -1093,10 +1093,6 @@ public class InterpolationTest {
                             +"\n    error:              "+error,
                             Math.abs(error) > calibrationTolerance);
 
-                    // Cross-validate per-combo against C++ probe at per-test
-                    // 5e-8 tier (Halton+LM/Simplex fp accumulation between
-                    // Java port and C++ Boost — same justification as
-                    // SABRInterpolationTest::crossCheck).
                     final String key = methodNames[j]
                             + "_vw" + (vegaWeighted[i] ? 1 : 0)
                             + "_a" + (isAlphaFixed[k_a] ? 1 : 0)
@@ -1104,10 +1100,10 @@ public class InterpolationTest {
                             + "_n" + (isNuFixed[k_n]    ? 1 : 0)
                             + "_r" + (isRhoFixed[k_r]   ? 1 : 0);
                     final org.json.JSONObject expCombo = combos.getJSONObject(key);
-                    crossCheck(key, "alpha", calibratedAlpha, expCombo.getDouble("alpha"));
-                    crossCheck(key, "beta",  calibratedBeta,  expCombo.getDouble("beta"));
-                    crossCheck(key, "nu",    calibratedNu,    expCombo.getDouble("nu"));
-                    crossCheck(key, "rho",   calibratedRho,   expCombo.getDouble("rho"));
+                    SABRInterpolationTest.crossCheck(key, "alpha", calibratedAlpha, expCombo.getDouble("alpha"));
+                    SABRInterpolationTest.crossCheck(key, "beta",  calibratedBeta,  expCombo.getDouble("beta"));
+                    SABRInterpolationTest.crossCheck(key, "nu",    calibratedNu,    expCombo.getDouble("nu"));
+                    SABRInterpolationTest.crossCheck(key, "rho",   calibratedRho,   expCombo.getDouble("rho"));
                   }
                 }
               }
@@ -1117,16 +1113,7 @@ public class InterpolationTest {
 
     }
 
-    /** Per-test 5e-8 cross-validation; see SABRInterpolationTest::crossCheck. */
-    private static void crossCheck(final String key, final String label,
-                                   final double got, final double expected) {
-        final double tol = 5.0e-8;
-        if (!org.jquantlib.testsuite.util.Tolerance.within(got, expected, tol,
-                "Halton+LM/Simplex fp accumulation between Java port and C++ Boost")) {
-            org.junit.Assert.fail("[" + key + "] " + label + ": Java=" + got + " Cpp=" + expected
-                    + " (per-test 5e-8 tier)");
-        }
-    }
+
 
     //
     // private methods

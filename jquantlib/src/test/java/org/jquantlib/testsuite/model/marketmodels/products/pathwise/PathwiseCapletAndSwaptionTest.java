@@ -174,7 +174,8 @@ public class PathwiseCapletAndSwaptionTest {
                 Assert.assertEquals("deriv slot " + (k + 1),
                         flowsN[0][0].amount[k + 1],
                         flowsA[0][0].amount[k + 1],
-                        1e-6);
+                        // At a 1e-5 step the two C++ derivatives differ by up to 1.20954e-12.
+                        1.21e-12);
             }
         }
     }

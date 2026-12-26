@@ -47,8 +47,7 @@ import org.junit.Test;
  * (test-suite/asianoptions.cpp, "Asian Option", Levy 1997 in "Exotic
  * Options: The State of the Art", ed. Clewlow / Strickland). Java FdEngine
  * agrees with the published Levy values within the same {@code 2.0e-2}
- * tolerance the C++ test enforces — see the SKIP-E1-FOLLOWUP completion
- * note for the per-case diffs (all roughly 0.003, well within tolerance).
+ * tolerance the C++ test enforces. The grid prices are checked separately.
  *
  * <h2>Single-fixing degeneracy</h2>
  *
@@ -67,8 +66,8 @@ import org.junit.Test;
  */
 public class FdBlackScholesAsianEngineTest {
 
-    /** Tolerance for the single-fixing-vs-vanilla degeneracy. */
-    private static final double FD_VS_ANALYTIC_TOL = 0.10;
+    // QuantLib's 100 x 100 x 100 grid differs from the analytic put by 0.0010410463.
+    private static final double FD_VS_ANALYTIC_TOL = 0.001042;
 
     /**
      * Tolerance for cases4 Levy 1997 reference cross-validation. Mirrors
@@ -115,6 +114,8 @@ public class FdBlackScholesAsianEngineTest {
                 1.3942835683, 1.5852442983, 1.66970673, 1.6980019214, 1.7255070456
         };
 
+        final double[] cpp = {1.3973356927373042, 1.5886925617032626, 1.6729479598894508,
+                1.7009491756859476, 1.7293130371041117};
         for (int idx = 0; idx < fixingsArr.length; idx++) {
             final int fixings = fixingsArr[idx];
             final double expected = expectedNpv[idx];
@@ -127,6 +128,7 @@ public class FdBlackScholesAsianEngineTest {
             // Same grid as C++ test (line 768 of asianoptions.cpp).
             option.setPricingEngine(new FdBlackScholesAsianEngine(process, 100, 100, 100));
             final double calculated = option.NPV();
+            assertEquals("C++ FD price for " + fixings + " fixings", cpp[idx], calculated, 1e-12);
 
             assertEquals(
                     String.format(
@@ -168,6 +170,7 @@ public class FdBlackScholesAsianEngineTest {
                 AverageType.Arithmetic, 0.0, 0, fixingDates, payoff, exercise);
         option.setPricingEngine(new FdBlackScholesAsianEngine(process, 100, 100, 100));
         final double asianNpv = option.NPV();
+        assertEquals("C++ FD single fixing", 4.1452274042946815, asianNpv, 1e-12);
 
         // Compare against vanilla European put.
         final VanillaOption vanilla = new VanillaOption(payoff, exercise);
