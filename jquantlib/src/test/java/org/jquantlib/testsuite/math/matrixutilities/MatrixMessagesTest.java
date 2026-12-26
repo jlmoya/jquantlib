@@ -86,6 +86,10 @@ public class MatrixMessagesTest {
         final Array two = array(1.0, 2.0);
         final Matrix wide = ones(2, 3);
         final Matrix square = ones(2, 2);
+        final Matrix m = new Matrix(new double[][] {{1.0, -2.0, 3.5}, {0.25, -4.0, 6.0}});
+        final Matrix minus = m.negative();
+        matrix("unary minus", () -> minus);
+        matrix("matrix after its unary minus", () -> m);
         refused("matrix +=", () -> wide.addAssign(square));
         refused("matrix -=", () -> wide.subAssign(square));
         refused("matrix +", () -> wide.add(square));

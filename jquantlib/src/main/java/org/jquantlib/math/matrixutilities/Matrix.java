@@ -427,7 +427,7 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     //	----- ---------- ------- -------- ------
     //	+     add        Matrix  Matrix    Matrix
     //	-     sub        Matrix  Matrix    Matrix
-    //  -     negative   Matrix            this
+    //  -     negative   Matrix            Matrix
     //	*     mul        Matrix  scalar    Matrix
     //	/     div        Matrix  scalar    Matrix
     //
@@ -489,10 +489,10 @@ public class Matrix extends Cells< Address.MatrixAddress > implements Cloneable 
     /**
      * Returns the negative of <code>this</code> Matrix
      *
-     * @return this
+     * @return a new instance
      */
     public Matrix negative() {
-        return mulAssign(-1);
+        return mul(-1);
     }
 
     /**
