@@ -42,6 +42,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
@@ -54,9 +55,9 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Jamshidian decomposition swaption engine for one-factor affine short-rate models.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/pricingengines/swaption/jamshidianswaptionengine.{hpp,cpp}}.
+ * Port of C++ QuantLib v1.44.1 {@code ql/pricingengines/swaption/jamshidianswaptionengine.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++ v1.44.1</h3>
  * <ul>
  * <li>C++ {@code rStarFinder::operator()(Rate)} is exposed in Java as the
  *     {@link Ops.DoubleOp#op(double)} contract on the {@link RStarFinder}
@@ -138,7 +139,7 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         final Swaption.ArgumentsImpl args = (Swaption.ArgumentsImpl) arguments_;
         final Swaption.ResultsImpl results = (Swaption.ResultsImpl) results_;
 
-        // C++ QL_REQUIREs (jamshidianswaptionengine.cpp lines 59-72).
+        // C++ QL_REQUIREs (jamshidianswaptionengine.cpp:93-106).
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "JamshidianSwaptionEngine");
 
@@ -205,10 +206,9 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         final Option.Type w = (swap.type() == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
 
         double value = 0.0;
-        final double B = model_.discountBond(maturity, valueTime, rStar);
         for ( int i = 0; i < n; i++ ) {
             final double fixedPayTime = fixedPayTimes[i];
-            final double strike = model_.discountBond(maturity, fixedPayTime, rStar) / B;
+            final double strike = finder.discountBondRatio(i, rStar);
             // Prefer the start-delay (5-arg) overload when the model exposes
             // one (Hull-White does); fall back to the 4-arg AffineModel
             // contract otherwise.
@@ -238,36 +238,43 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
     //
 
     /**
-     * Brent cost function: returns {@code strike - sum(amounts[i] * discountBond(maturity, times[i], x) / B)} where
-     * {@code B = discountBond(maturity, valueTime, x)}. The root r* is the short rate at which the underlying coupon
-     * bond equals the strike at exercise. Mirrors C++ {@code JamshidianSwaptionEngine::rStarFinder} (cpp lines 27-55).
+     * C++ {@code JamshidianSwaptionEngine::rStarFinder} (jamshidianswaptionengine.cpp:27-89, v1.44.1): the strike less the
+     * value of the coupon bond at exercise as a function of the short rate, whose root is r*. A discount bond of an affine
+     * model is {@code A(T) exp(-B(T) r)}, so that the ratio of the bond of a payment to the one of the value time is
+     * {@code c exp(d r)}; the bonds at the rates 0 and 1 give c and d once and for all.
      */
     static final class RStarFinder implements Ops.DoubleOp {
 
-        private final OneFactorAffineModel model_;
         private final double strike_;
-        private final double maturity_;
-        private final double valueTime_;
-        private final double[] times_;
+        private final double[] discountRatios_;
+        private final double[] rateCoefficients_;
         private final double[] amounts_;
 
         RStarFinder(final OneFactorAffineModel model, final double nominal, final double maturity,
                 final double valueTime, final double[] fixedPayTimes, final double[] amounts) {
-            this.model_ = model;
             this.strike_ = nominal;
-            this.maturity_ = maturity;
-            this.valueTime_ = valueTime;
-            this.times_ = fixedPayTimes;
+            this.discountRatios_ = new double[fixedPayTimes.length];
+            this.rateCoefficients_ = new double[fixedPayTimes.length];
             this.amounts_ = amounts;
+            final double valueDiscount0 = model.discountBond(maturity, valueTime, 0.0);
+            final double valueDiscount1 = model.discountBond(maturity, valueTime, 1.0);
+            for (int i = 0; i < fixedPayTimes.length; i++) {
+                final double discount0 = model.discountBond(maturity, fixedPayTimes[i], 0.0);
+                final double discount1 = model.discountBond(maturity, fixedPayTimes[i], 1.0);
+                discountRatios_[i] = discount0 / valueDiscount0;
+                rateCoefficients_[i] = JQuantMath.log((discount1 / valueDiscount1) / discountRatios_[i]);
+            }
+        }
+
+        double discountBondRatio(final int i, final double x) {
+            return discountRatios_[i] * JQuantMath.exp(rateCoefficients_[i] * x);
         }
 
         @Override
         public double op(final double x) {
             double value = strike_;
-            final double B = model_.discountBond(maturity_, valueTime_, x);
-            for ( int i = 0; i < times_.length; i++ ) {
-                final double dbValue = model_.discountBond(maturity_, times_[i], x) / B;
-                value -= amounts_[i] * dbValue;
+            for (int i = 0; i < discountRatios_.length; i++) {
+                value -= amounts_[i] * discountBondRatio(i, x);
             }
             return value;
         }
