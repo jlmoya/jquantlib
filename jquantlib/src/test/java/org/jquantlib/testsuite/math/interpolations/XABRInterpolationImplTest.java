@@ -28,33 +28,13 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.LevenbergMarquardt;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
-import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 
-/**
- * Cross-validates {@code XABRInterpolationImpl}'s Halton multi-restart
- * loop against C++ v1.42.1 {@code xabrinterpolation.hpp} via the
- * {@code xabr_restart_loop_probe} reference. Two cases:
- *
- * <ol>
- *   <li>{@code single_iter_deterministic} — maxGuesses=1, no Halton:
- *       fingerprints the first-iteration path that runs the optimizer
- *       once from {@code XABRCoeffHolder::defaultValues}.</li>
- *   <li>{@code multi_iter_convergence} — the canonical 31-strike SABR
- *       smile with errorAccept=1e-10, maxGuesses=50: validates that
- *       the Halton restart loop recovers the true (alpha, beta, nu, rho).</li>
- * </ol>
- *
- * <p>SABRInterpolation is used as the entry point because it's the only
- * concrete XABR consumer we have wired up (the C++ side has Sabr only at
- * v1.42.1; ZABR/SVI/etc. are post-1.42 additions). The test exercises the
- * generic XABR Halton loop end-to-end via the SABRSpecs concrete model.
- */
+/** Single and repeated SABR fits using the Halton restart loop in xabrinterpolation.hpp. */
 public class XABRInterpolationImplTest {
 
     @Test
@@ -68,20 +48,12 @@ public class XABRInterpolationImplTest {
         final SABRInterpolation sabr = build(in);
         sabr.update();
 
-        // Loose tier on params and error — even the single-iteration path
-        // runs LevenbergMarquardt to convergence, and the Java port's LM
-        // accumulates floating-point error slightly differently than C++
-        // Boost's MINPACK-derived implementation. Observed delta ~2e-11
-        // (relative) in alpha; loose tier is 1e-8 abs+rel. The structural
-        // assertion is that Java reaches the SAME local minimum as C++
-        // (same end criteria, same error magnitude, same param topology),
-        // not that the bit pattern is identical.
-        assertLoose("alpha", sabr.alpha(), exp.getDouble("alpha"));
-        assertLoose("beta",  sabr.beta(),  exp.getDouble("beta"));
-        assertLoose("nu",    sabr.nu(),    exp.getDouble("nu"));
-        assertLoose("rho",   sabr.rho(),   exp.getDouble("rho"));
-        assertLoose("error", sabr.rmsError(), exp.getDouble("error"));
-        assertLoose("maxError", sabr.maxError(), exp.getDouble("maxError"));
+        assertFit("alpha", sabr.alpha(), exp.getDouble("alpha"));
+        assertFit("beta",  sabr.beta(),  exp.getDouble("beta"));
+        assertFit("nu",    sabr.nu(),    exp.getDouble("nu"));
+        assertFit("rho",   sabr.rho(),   exp.getDouble("rho"));
+        assertFit("error", sabr.rmsError(), exp.getDouble("error"));
+        assertFit("maxError", sabr.maxError(), exp.getDouble("maxError"));
         assertEquals("endCriteria",
                 exp.getString("endCriteria"), sabr.endCriteria().name());
     }
@@ -97,19 +69,12 @@ public class XABRInterpolationImplTest {
         final SABRInterpolation sabr = build(in);
         sabr.update();
 
-        // Loose tier on params — same LM-port-vs-C++-Boost noise floor as
-        // the single-iter case. Both runs converge to the SAME minimum
-        // (true alpha=0.3 etc., agreement to ~3e-11 absolute, well inside
-        // loose tier's 1e-8). The interesting structural fact is that the
-        // Halton restart loop runs long enough to BREAK OUT of the local
-        // minimum near alpha~0.299 the first iteration finds — error drops
-        // from ~5.8e-7 (single-iter) to ~1e-13 (after restarts).
-        assertLoose("alpha", sabr.alpha(), exp.getDouble("alpha"));
-        assertLoose("beta",  sabr.beta(),  exp.getDouble("beta"));
-        assertLoose("nu",    sabr.nu(),    exp.getDouble("nu"));
-        assertLoose("rho",   sabr.rho(),   exp.getDouble("rho"));
-        assertLoose("error", sabr.rmsError(), exp.getDouble("error"));
-        assertLoose("maxError", sabr.maxError(), exp.getDouble("maxError"));
+        assertFit("alpha", sabr.alpha(), exp.getDouble("alpha"));
+        assertFit("beta",  sabr.beta(),  exp.getDouble("beta"));
+        assertFit("nu",    sabr.nu(),    exp.getDouble("nu"));
+        assertFit("rho",   sabr.rho(),   exp.getDouble("rho"));
+        assertFit("error", sabr.rmsError(), exp.getDouble("error"));
+        assertFit("maxError", sabr.maxError(), exp.getDouble("maxError"));
         assertEquals("endCriteria",
                 exp.getString("endCriteria"), sabr.endCriteria().name());
     }
@@ -142,11 +107,10 @@ public class XABRInterpolationImplTest {
                 /*shift*/ 0.0);
     }
 
-    private static void assertLoose(final String label,
-                                    final double got, final double expected) {
-        if (!Tolerance.loose(got, expected)) {
-            fail(label + ": expected=" + expected + " got=" + got
-                    + " (loose tier: rel=1e-8 abs=1e-8)");
-        }
+    private static void assertFit(final String label, final double got, final double expected) {
+        // C++ restart fits differ by up to 3.591e-11 relative between Linux and macOS.
+        // One ulp in a quoted volatility moves the maximum error by 2.6e-13 absolute.
+        final double tolerance = label.equals("maxError") ? 2.7e-13 : 1e-14 + 3.6e-11 * Math.abs(expected);
+        assertEquals(label, expected, got, tolerance);
     }
 }
