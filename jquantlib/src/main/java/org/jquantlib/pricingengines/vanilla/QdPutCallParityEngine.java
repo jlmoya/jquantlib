@@ -26,6 +26,7 @@ import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -47,8 +48,7 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         this.a = (OneAssetOption.ArgumentsImpl) arguments_;
         this.r = (OneAssetOption.ResultsImpl) results_;
         this.process_ = process;
-        // C++ default-constructs a null shared_ptr in the boundary-only test paths; we must
-        // tolerate a null process when only static/boundary methods are used.
+        // the exercise boundary can be asked for without a process
         if (this.process_ != null) {
             this.process_.addObserver(this);
         }
@@ -64,6 +64,7 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
         QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
+        QL.require(process_ != null, "Boost assertion failed: px != 0");
         final double spot = process_.x0();
         QL.require(spot >= 0.0, "negative underlying given");
 
@@ -99,27 +100,7 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
             return 0.0;
         }
         if (Closeness.isClose(S, 0.0)) {
-            // Java-only guard: when T==0, dispatch in calculate() computes
-            //   rRate = -log(rfDisc) / T → -log(1)/0 = NaN
-            // and the same for qRate.  C++ silently propagates the NaN
-            // through std::exp(NaN) = NaN and std::max(K, NaN) selects K on
-            // most libcs (NaN compares unordered → max returns first arg
-            // when used with the C++ Real overload).  Java's Math.max
-            // returns NaN for any NaN operand, so we explicitly select K.
-            if (Double.isNaN(r) || Double.isNaN(q) || T <= 0.0) {
-                return K;
-            }
-            return Math.max(K, K * JQuantMath.exp(-r * T));
-        }
-        if (Double.isNaN(r) || Double.isNaN(q) || T <= 0.0) {
-            // At-maturity guard (T=0 → rRate/qRate are 0/0 = NaN).
-            // The American option at maturity equals its terminal payoff,
-            // which for the (after Put/Call-parity swap) put-equivalent
-            // representation is max(K-S, 0).  Aligns with v1.42.1
-            // test-suite/americanoption.cpp::testQdAmericanEngines
-            // at-maturity spec which assumes the engine returns the
-            // intrinsic value rather than throwing in xMax.
-            return CppMath.max(0.0, K - S);
+            return CppMath.max(K, K * JQuantMath.exp(-r * T));
         }
         if (r <= 0.0 && r <= q) {
             return CppMath.max(0.0,
@@ -127,19 +108,19 @@ abstract class QdPutCallParityEngine extends VanillaOption.EngineImpl {
                             vol * Math.sqrt(T), JQuantMath.exp(-r * T)).value());
         }
         if (Closeness.isClose(vol, 0.0)) {
-            final double npv0 = CppMath.max(0.0, K - S);
-            final double npvT = CppMath.max(0.0, K * JQuantMath.exp(-r * T) - S * JQuantMath.exp(-q * T));
+            final double npv0 = intrinsic(S, K, r, q, 0.0);
+            final double npvT = intrinsic(S, K, r, q, T);
             final double extremT = Closeness.isCloseEnough(r, q)
-                    ? Double.MAX_VALUE
+                    ? Constants.QL_MAX_REAL
                     : JQuantMath.log(r * K / (q * S)) / (r - q);
-            if (extremT > 0.0 && extremT < T) {
-                final double npvExtr = CppMath.max(0.0,
-                        K * JQuantMath.exp(-r * extremT) - S * JQuantMath.exp(-q * extremT));
-                return Math.max(Math.max(npv0, npvT), npvExtr);
-            } else {
-                return Math.max(npv0, npvT);
-            }
+            final double npv = CppMath.max(npv0, npvT);
+            return extremT > 0.0 && extremT < T ? CppMath.max(npv, intrinsic(S, K, r, q, extremT)) : npv;
         }
         return calculatePut(S, K, r, q, vol, T);
+    }
+
+    /** What the put is worth if it is exercised at {@code t} and the spot follows its forward. */
+    private static double intrinsic(final double S, final double K, final double r, final double q, final double t) {
+        return CppMath.max(0.0, K * JQuantMath.exp(-r * t) - S * JQuantMath.exp(-q * t));
     }
 }

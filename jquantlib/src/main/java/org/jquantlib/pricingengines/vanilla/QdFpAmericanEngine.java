@@ -186,7 +186,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
         final double europeanValue = new BlackCalculator(Option.Type.Put, K,
                 S * JQuantMath.exp((r - q) * T), vol * Math.sqrt(T), JQuantMath.exp(-r * T)).value();
 
-        return Math.max(europeanValue, 0.0) + CppMath.max(0.0, addOn);
+        return CppMath.max(europeanValue, 0.0) + CppMath.max(0.0, addOn);
     }
 
     /** Boundary function {@code B(tau)} closure used by the DqFp equations. */

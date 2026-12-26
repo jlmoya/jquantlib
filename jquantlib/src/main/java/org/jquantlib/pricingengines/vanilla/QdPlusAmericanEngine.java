@@ -138,7 +138,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         } else if (r < 0.0 && r <= q && q < 0.0) {
             return 0.0; // European case
         } else {
-            throw new LibraryException("internal error in QdPlusAmericanEngine.xMax");
+            throw new LibraryException("internal error");
         }
     }
 
@@ -181,7 +181,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
                 final double step = (solverType_ == SolverType.Halley)
                         ? (1.0 / (1.0 - 0.5 * lf) * fx / fPrime)
                         : ((1.0 + 0.5 * lf / (1.0 - lf)) * fx / fPrime);
-                x = Math.max(xmin, x - step);
+                x = CppMath.max(xmin, x - step);
                 resultCloseEnough = Math.abs(x - xOld) < 0.5 * eps_;
             } while (!resultCloseEnough && eval.evaluations() < maxIter_);
 
@@ -247,7 +247,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         solver.setLowerBound(eval.xmin());
 
         final double fxmin = eval.value(eval.xmin());
-        double xmaxLocal = Math.max(0.5 * (eval.xmax() + S), eval.xmax());
+        double xmaxLocal = CppMath.max(0.5 * (eval.xmax() + S), eval.xmax());
         while (eval.value(xmaxLocal) * fxmin > 0.0 && eval.evaluations() < maxIter_) {
             xmaxLocal *= 2.0;
         }
@@ -274,7 +274,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
         solver.setLowerBound(eval.xmin());
 
         final double fxmin = eval.value(eval.xmin());
-        double xmaxLocal = Math.max(0.5 * (eval.xmax() + S), eval.xmax());
+        double xmaxLocal = CppMath.max(0.5 * (eval.xmax() + S), eval.xmax());
         while (eval.value(xmaxLocal) * fxmin > 0.0 && eval.evaluations() < maxIter_) {
             xmaxLocal *= 2.0;
         }
@@ -351,7 +351,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
             this.alpha = 2.0 * dr / (sigma2 * (2.0 * lambda + omega - 1.0));
             this.beta = alpha * (ddr + lambdaPrime / (2.0 * lambda + omega - 1.0)) - lambda;
             this.xMaxV = QdPlusAmericanEngine.xMax(strike, rf, dy);
-            this.xMinV = Constants.QL_EPSILON * 1e4 * Math.min(0.5 * (strike + S), xMaxV);
+            this.xMinV = Constants.QL_EPSILON * 1e4 * CppMath.min(0.5 * (strike + S), xMaxV);
         }
 
         double xmin() { return xMinV; }
