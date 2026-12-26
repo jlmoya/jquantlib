@@ -43,14 +43,10 @@ import org.junit.Test;
  * {@code math/interpolations/zabr_interpolation} probe reference.
  * <p>
  * C++ {@code Zabr} ({@code ql/math/interpolations/zabrinterpolation.hpp:169})
- * is the ZABR member of the XABR traits-factory family. Its four siblings
- * ({@code SABR}, {@code NoArbSabr}, {@code VannaVolga}, {@code LinearFlat}) are
- * allowlisted in the coverage gate as C++-only tags; this one is ported instead
- * because JQuantLib already models the C++ {@code Interpolator} concept as a
- * real Java interface and already ports the parallel {@code Abcd} factory
- * against it.
+ * is the ZABR member of the XABR traits-factory family; for {@code SABR} and
+ * {@code NoArbSabr} see {@code SmileModelFactoriesTest}.
  * <p>
- * Porting it also closed a genuine hole. The pre-existing ZABR references pin
+ * The other ZABR references pin
  * {@code ZabrModel} — the closed-form smile — not {@code ZabrInterpolation},
  * whose XABR path adds the {@code ZabrSpecs} direct/inverse parameter
  * transformations and the least-squares calibration loop on top. Both are
