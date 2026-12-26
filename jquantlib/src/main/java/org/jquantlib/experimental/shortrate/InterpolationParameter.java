@@ -49,7 +49,7 @@ import org.jquantlib.model.Parameter;
 /**
  * Parameter that holds an {@link Interpolation} object.
  *
- * <p>Phase 4c port of {@code QuantLib::InterpolationParameter}
+ * <p>Port of {@code QuantLib::InterpolationParameter}
  * (declared at the top of v1.42.1 ql/experimental/shortrate/generalizedhullwhite.hpp).
  *
  * <p>This is the storage class for piecewise-linear (or other) parameters

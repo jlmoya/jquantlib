@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <p>Since this can create a YoY term structure it does take a YoY index.
  *
- * @author JQuantLib migration team (Phase 2s C.1)
+ * @author JQuantLib migration team
  */
 public abstract class YoYCapFloorTermPriceSurface extends AbstractTermStructure
         implements YoYCapFloorTermPriceSurfaceLike {

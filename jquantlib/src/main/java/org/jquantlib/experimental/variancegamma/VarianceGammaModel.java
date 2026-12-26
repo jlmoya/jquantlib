@@ -47,7 +47,7 @@ import org.jquantlib.model.ConstantParameter;
 /**
  * Variance Gamma model.
  *
- * <p>Phase 4c port of {@code QuantLib::VarianceGammaModel}
+ * <p>Port of {@code QuantLib::VarianceGammaModel}
  * (v1.42.1 ql/experimental/variancegamma/variancegammamodel.{hpp,cpp}).
  *
  * <p>References:

@@ -48,7 +48,6 @@ import java.util.TreeMap;
  * package-private (effectively the same access discipline) and exposes the protected query methods publicly so
  * {@link Basket} can call them across package boundaries within the same package.
  *
- * <p>Phase 4m.5.
  */
 public abstract class DefaultLossModel implements Observable, Observer {
 

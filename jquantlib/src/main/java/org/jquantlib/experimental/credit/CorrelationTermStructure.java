@@ -43,7 +43,6 @@ import org.jquantlib.time.Period;
  * dimensions; this base class doesn't commit to a particular layout (number, matrix). The {@link #correlationSize} is
  * supplied by the concrete subclass.
  *
- * <p>Phase 4m foundation.
  */
 public abstract class CorrelationTermStructure extends AbstractTermStructure {
 

@@ -49,7 +49,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Variance Gamma stochastic process.
  *
- * <p>Phase 4c port of {@code QuantLib::VarianceGammaProcess}
+ * <p>Port of {@code QuantLib::VarianceGammaProcess}
  * (v1.42.1 ql/experimental/variancegamma/variancegammaprocess.{hpp,cpp}).
  *
  * <p>This class describes the stochastic volatility process. With a

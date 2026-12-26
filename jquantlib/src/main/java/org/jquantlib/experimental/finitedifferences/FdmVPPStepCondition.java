@@ -50,7 +50,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * "down". Each subclass may multiplex this block by an extra cardinality
  * (e.g. number of remaining starts) to track an additional resource.</p>
  *
- * @author Phase 5e.5b-CFC-d-287 port
  */
 public abstract class FdmVPPStepCondition implements StepCondition<Array> {
 

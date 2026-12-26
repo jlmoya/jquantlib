@@ -37,7 +37,6 @@ import org.jquantlib.QL;
  * the atomic types, not on idiosyncrasies of derived types: see {@link #equals(Object)} below mirroring the free C++
  * {@code operator==(const DefaultType&, const DefaultType&)}.
  *
- * <p>Phase 4m foundation.
  */
 public class DefaultType {
 

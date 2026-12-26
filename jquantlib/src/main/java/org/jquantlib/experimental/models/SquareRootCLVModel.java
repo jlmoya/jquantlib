@@ -49,7 +49,6 @@ import org.jquantlib.util.LazyObject;
  * <p>References: A. Grzelak, 2016, "The CLV Framework – A Fresh Look at
  * Efficient Pricing with Smile," SSRN 2747541.
  *
- * @author Phase 4j port
  */
 public class SquareRootCLVModel extends LazyObject {
 

@@ -49,12 +49,11 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * underlying CDS. A receiver CDS option is a right to buy an underlying CDS selling protection (receiving coupon); a
  * payer is the right to buy an underlying CDS buying protection (paying coupon).
  *
- * <p><b>Java MI workaround</b>: the C++ {@code CdsOption::arguments}
+ * <p><b>Multiple inheritance in Java</b>: the C++ {@code CdsOption::arguments}
  * inherits both {@code CreditDefaultSwap::arguments} and {@code Option::arguments}. Java does not allow MI on classes,
  * so the port uses composition: {@link ArgumentsImpl} extends {@code CreditDefaultSwap.ArgumentsImpl} and adds the
  * option payload (payoff, exercise, swap, knocksOut) as additional fields.
  *
- * <p>Phase 4m.5 work-item 2.
  */
 public class CdsOption extends Option {
 

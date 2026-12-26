@@ -382,7 +382,7 @@ public class SaddlePointLossModel< P extends CopulaPolicy > extends DefaultLossM
     }
 
     // ------------------------------------------------------------------------
-    //  Phase 4m.7c WI-6 — high-order saddle-point evaluators (static kernels)
+    //  high-order saddle-point evaluators (static kernels)
     // ------------------------------------------------------------------------
 
     /**

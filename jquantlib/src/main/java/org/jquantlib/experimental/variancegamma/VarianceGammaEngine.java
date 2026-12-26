@@ -56,7 +56,7 @@ import org.jquantlib.time.Date;
 /**
  * Analytic Variance Gamma engine for European vanilla options.
  *
- * <p>Phase 4c port of {@code QuantLib::VarianceGammaEngine}
+ * <p>Port of {@code QuantLib::VarianceGammaEngine}
  * (v1.42.1 ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}).
  *
  * <p>Prices European vanilla options under the Variance Gamma process via

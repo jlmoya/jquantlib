@@ -30,7 +30,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Everest multi-path pricer.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}}::{@code EverestMultiPathPricer} (Phase 4i.5 WI-4).
+ * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}}::{@code EverestMultiPathPricer}.
  *
  * <p>The Everest payoff is {@code (1 + min(yield) + guarantee) * notional},
  * where {@code yield_j = S_j(T)/S_j(0) - 1.0} for each asset {@code j}.

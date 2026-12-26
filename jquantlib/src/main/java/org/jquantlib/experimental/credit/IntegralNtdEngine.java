@@ -48,7 +48,6 @@ import java.util.List;
  * <p>Allows for varying recoveries and heterogeneous notionals (the
  * homogeneous fast path uses {@code probAtLeastNEvents}; the heterogeneous fall-back uses {@code probsBeingNthEvent}).
  *
- * <p>Phase 4m.5 work-item 6 (NTD half).
  */
 public class IntegralNtdEngine extends GenericEngine< NthToDefault.ArgumentsImpl, NthToDefault.ResultsImpl > {
 

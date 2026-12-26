@@ -59,7 +59,7 @@ import org.jquantlib.time.Period;
  * @param <I> {@link Interpolation2D.Interpolator2D} factory class (e.g.
  *            {@link org.jquantlib.math.interpolations.factories.BicubicSpline} or
  *            {@link org.jquantlib.math.interpolations.factories.Bilinear}).
- * @author JQuantLib migration team (Phase 2s C.1)
+ * @author JQuantLib migration team
  */
 public class InterpolatedCPICapFloorTermPriceSurface< I extends Interpolation2D.Interpolator2D >
         extends CPICapFloorTermPriceSurface {

@@ -39,7 +39,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * If the rightmost point of {@code leftMesher} equals the leftmost point of {@code rightMesher}, that point is included
  * only once (the two meshes share a boundary node). Otherwise all points from both meshes are concatenated.
  *
- * @author Phase 4n WI port
  */
 public class Glued1dMesher extends Fdm1dMesher {
 

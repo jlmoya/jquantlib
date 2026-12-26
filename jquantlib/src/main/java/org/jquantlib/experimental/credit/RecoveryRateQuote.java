@@ -47,7 +47,6 @@ import java.util.Map;
  *   <li>PREFT1 = 0.15</li>
  * </ul>
  *
- * <p>Phase 4m foundation.
  */
 public class RecoveryRateQuote extends Quote {
 

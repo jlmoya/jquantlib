@@ -45,7 +45,6 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::IntegralCDOEngine}
  * ({@code ql/experimental/credit/integralcdoengine.{hpp,cpp}}).
  *
- * <p>Phase 4m.5 work-item 6 (CDO integral half).
  */
 public class IntegralCdoEngine extends GenericEngine< SyntheticCdo.ArgumentsImpl, SyntheticCdo.ResultsImpl > {
 

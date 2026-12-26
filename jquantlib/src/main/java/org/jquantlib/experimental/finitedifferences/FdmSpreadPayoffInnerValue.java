@@ -38,7 +38,6 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  * {@link BasketPayoff} to the resulting pair. Used by the FD spread-option engines (e.g.
  * {@link FdKlugeExtOUSpreadEngine}) to evaluate the spark- spread payoff on a 3D mesh.</p>
  *
- * @author Phase 5e.5b-CFC-d-164 port
  */
 public class FdmSpreadPayoffInnerValue implements FdmInnerValueCalculator {
 

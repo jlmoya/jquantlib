@@ -48,7 +48,6 @@ import org.jquantlib.pricingengines.PricingEngine;
  * are the two underlying assets) and uses an {@link AverageBasketPayoff} whose weights are {@code (1, -heatRate)} so
  * that the basket-payoff accumulator computes the spark spread.</p>
  *
- * @author Phase 5e.5b-CFC-d-164 port
  */
 public class VanillaVPPOption extends MultiAssetOption {
 

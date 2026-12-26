@@ -40,7 +40,6 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * {@code [lowerTimeBorder, upperTimeBorder]} and asset {@code x} is in {@code [lowerAssetBorder, upperAssetBorder]};
  * outside the stress region the underlying BlackVol value is returned unmodified.
  *
- * @author Phase 4n WI port
  */
 public class VegaStressedBlackScholesProcess extends GeneralizedBlackScholesProcess {
 

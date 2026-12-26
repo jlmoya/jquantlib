@@ -73,7 +73,6 @@ import org.jquantlib.time.Date;
  *   <li>the correlation matrix + Kluge integro (mixed) matrix.</li>
  * </ol>
  *
- * @author Phase 5e.5b-CFC-d-285 port
  */
 public class FdmKlugeExtOUOp implements FdmLinearOpComposite {
 

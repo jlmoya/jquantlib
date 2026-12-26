@@ -69,7 +69,6 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  *   <li>Interior interpolation: LOOSE (depends on 2D interpolator).</li>
  * </ul>
  *
- * <p>Phase 4m.7c-c.
  */
 public abstract class BaseCorrelationTermStructure extends CorrelationTermStructure {
 

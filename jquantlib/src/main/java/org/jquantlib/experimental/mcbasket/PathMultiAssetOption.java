@@ -37,7 +37,7 @@ import java.util.List;
 /**
  * Base class for path-dependent options on multiple assets.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/mcbasket/pathmultiassetoption.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

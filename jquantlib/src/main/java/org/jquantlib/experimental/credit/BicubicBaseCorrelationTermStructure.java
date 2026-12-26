@@ -41,7 +41,6 @@ import java.util.List;
  * the [-1,1] correlation domain" — bicubic splines may overshoot at the grid boundaries. Caller must verify the result
  * is admissible.
  *
- * <p>Phase 4m.7c-c.
  */
 public class BicubicBaseCorrelationTermStructure extends BaseCorrelationTermStructure {
 

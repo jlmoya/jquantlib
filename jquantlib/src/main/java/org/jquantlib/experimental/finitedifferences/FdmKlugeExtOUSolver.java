@@ -41,7 +41,6 @@ import org.jquantlib.util.LazyObject;
  * dimension is read off the mesher's layout at construction time, so the
  * dimension parameter is not needed.</p>
  *
- * @author Phase 5e.5b-CFC-d-287 port
  */
 public final class FdmKlugeExtOUSolver extends LazyObject {
 

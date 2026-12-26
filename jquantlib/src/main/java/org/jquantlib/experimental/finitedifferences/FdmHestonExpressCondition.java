@@ -36,7 +36,6 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
  * whose underlying spot {@code s = exp(location[0])} exceeds {@code triggerLevels[i]} the value is overwritten with
  * {@code redemptions[i]}, modelling early redemption when the underlying crosses the barrier on an observation date.
  *
- * @author Phase 5e.5b-CFC-d-239 port
  */
 public class FdmHestonExpressCondition implements StepCondition< Array > {
 

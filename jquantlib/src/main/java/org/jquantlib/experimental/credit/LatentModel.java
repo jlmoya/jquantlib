@@ -63,7 +63,7 @@ import java.util.function.Function;
  *       {@link #LatentModel(Handle, int, CopulaPolicy, Function)} which
  *       accepts an explicit copula-factory {@code Function} so the underlying
  *       copula can be rebuilt when the quote ticks (Java has no equivalent
- *       to C++ {@code copula_.getInitTraits()}). Phase 4m.7c-b WI-2.</li>
+ *       to C++ {@code copula_.getInitTraits()}).</li>
  *   <li>The {@code IntegrationFactory} static helper is replaced by the
  *       {@link #createLMIntegration(int, IntegrationType)} static factory
  *       method here.</li>
@@ -100,7 +100,7 @@ public class LatentModel< P extends CopulaPolicy > implements Observer, Observab
     protected P copula_;
     /**
      * Optional reactive market-correlation quote handle. Non-null only when constructed via the
-     * {@link #LatentModel(Handle, int, CopulaPolicy, Function)} single-factor reactive ctor (Phase 4m.7c-b WI-2).
+     * {@link #LatentModel(Handle, int, CopulaPolicy, Function)} single-factor reactive ctor.
      */
     protected Handle< Quote > cachedMktFactor_;
     /**
@@ -368,7 +368,7 @@ public class LatentModel< P extends CopulaPolicy > implements Observer, Observab
     }
 
     // ------------------------------------------------------------------------
-    // Observer / Observable wiring (Phase 4m.7c-b WI-2)
+    // Observer / Observable wiring
     // ------------------------------------------------------------------------
 
     /**
