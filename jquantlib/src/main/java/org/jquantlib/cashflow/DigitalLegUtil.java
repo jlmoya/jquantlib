@@ -25,8 +25,7 @@ package org.jquantlib.cashflow;
 import org.jquantlib.math.matrixutilities.Array;
 
 /**
- * Package-private vector-access helper shared by the digital leg builders ({@link DigitalCmsLeg},
- * {@link DigitalIborLeg}).
+ * Package-private vector-access helper shared by {@link FloatingDigitalLeg} and {@link AverageBMALeg}.
  * <p>
  * Mirror of C++ QuantLib v1.42.1 {@code QuantLib::detail::get(const std::vector<T>&, Size, U)}
  * (ql/utilities/vectors.hpp:32-43): if the vector is empty, the default value is returned; if {@code i} is in range, the

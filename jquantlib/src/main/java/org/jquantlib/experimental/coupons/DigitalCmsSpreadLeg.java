@@ -29,28 +29,20 @@
 
 package org.jquantlib.experimental.coupons;
 
-import org.jquantlib.QL;
 import org.jquantlib.cashflow.DigitalReplication;
-import org.jquantlib.cashflow.FixedRateCoupon;
+import org.jquantlib.cashflow.FloatingDigitalLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Position;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.BusinessDayConvention;
-import org.jquantlib.time.Calendar;
-import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
 
 /**
  * Helper class building a sequence of digital CMS-spread coupons.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code DigitalCmsSpreadLeg} (digitalcmsspreadcoupon.hpp lines 57-105 and
- * digitalcmsspreadcoupon.cpp lines 52-202).
- *
- * <p>Java port note: like {@link CmsSpreadLeg}, this avoids the reflection-
- * based {@code FloatingDigitalLeg} infrastructure (which doesn't exist in the Java port today) and constructs the
- * digital coupons directly.
+ * Port of C++ QuantLib v1.43 {@code DigitalCmsSpreadLeg} in
+ * {@code ql/experimental/coupons/digitalcmsspreadcoupon.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)
  */
@@ -88,16 +80,6 @@ public class DigitalCmsSpreadLeg {
     //
     // builder methods
     //
-
-    private static double get(final Array v, final int i, final double defaultValue) {
-        if ( v == null || v.empty() ) {
-            return defaultValue;
-        }
-        if ( i < v.size() ) {
-            return v.get(i);
-        }
-        return v.get(v.size() - 1);
-    }
 
     public DigitalCmsSpreadLeg withNotionals(final double notional) {
         notionals_ = new Array(1).fill(notional);
@@ -149,6 +131,10 @@ public class DigitalCmsSpreadLeg {
         return this;
     }
 
+    public DigitalCmsSpreadLeg inArrears() {
+        return inArrears(true);
+    }
+
     public DigitalCmsSpreadLeg inArrears(final boolean flag) {
         inArrears_ = flag;
         return this;
@@ -167,6 +153,10 @@ public class DigitalCmsSpreadLeg {
     public DigitalCmsSpreadLeg withLongCallOption(final Position position) {
         longCallOption_ = position;
         return this;
+    }
+
+    public DigitalCmsSpreadLeg withCallATM() {
+        return withCallATM(true);
     }
 
     public DigitalCmsSpreadLeg withCallATM(final boolean flag) {
@@ -199,6 +189,10 @@ public class DigitalCmsSpreadLeg {
         return this;
     }
 
+    public DigitalCmsSpreadLeg withPutATM() {
+        return withPutATM(true);
+    }
+
     public DigitalCmsSpreadLeg withPutATM(final boolean flag) {
         putATM_ = flag;
         return this;
@@ -219,73 +213,20 @@ public class DigitalCmsSpreadLeg {
         return this;
     }
 
-    //
-    // build the leg
-    //
+    public DigitalCmsSpreadLeg withNakedOption() {
+        return withNakedOption(true);
+    }
 
     public DigitalCmsSpreadLeg withNakedOption(final boolean nakedOption) {
         nakedOption_ = nakedOption;
         return this;
     }
 
-    //
-    // helpers
-    //
-
-    /**
-     * Materialise the leg.
-     * <p>
-     * Mirrors C++ {@code DigitalCmsSpreadLeg::operator Leg()}, which dispatches to
-     * {@code FloatingDigitalLeg<SwapSpreadIndex, CmsSpreadCoupon, DigitalCmsSpreadCoupon>}.
-     */
     public Leg Leg() {
-        final int n = schedule_.size() - 1;
-        QL.require(notionals_ != null && notionals_.size() <= n,
-                "too many nominals (" + notionals_.size() + "), only " + n + " required");
-        QL.require(gearings_ != null && gearings_.size() <= n,
-                "too many gearings (" + gearings_.size() + "), only " + n + " required");
-        QL.require(spreads_ != null && spreads_.size() <= n,
-                "too many spreads (" + spreads_.size() + "), only " + n + " required");
-        QL.require(callStrikes_ != null && callStrikes_.size() <= n,
-                "too many callStrikes (" + callStrikes_.size() + "), only " + n + " required");
-        QL.require(putStrikes_ != null && putStrikes_.size() <= n,
-                "too many putStrikes (" + putStrikes_.size() + "), only " + n + " required");
-
-        final Leg leg = new Leg(n);
-        final Calendar calendar = schedule_.calendar();
-        final Date lastPaymentDate = calendar.adjust(schedule_.date(n), paymentAdjustment_);
-
-        for ( int i = 0; i < n; ++i ) {
-            Date refStart = schedule_.date(i);
-            Date start = refStart;
-            Date refEnd = schedule_.date(i + 1);
-            Date end = refEnd;
-            final Date paymentDate = calendar.adjust(end, paymentAdjustment_);
-            if ( i == 0 && !schedule_.isRegular(i + 1) ) {
-                final BusinessDayConvention bdc = schedule_.businessDayConvention();
-                refStart = calendar.adjust(end.sub(schedule_.tenor()), bdc);
-            }
-            if ( i == n - 1 && !schedule_.isRegular(i + 1) ) {
-                final BusinessDayConvention bdc = schedule_.businessDayConvention();
-                refEnd = calendar.adjust(start.add(schedule_.tenor()), bdc);
-            }
-
-            final double gearing = get(gearings_, i, 1.0);
-            if ( gearing == 0.0 ) {
-                // fixed coupon
-                leg.add(new FixedRateCoupon(get(notionals_, i, 1.0), paymentDate, get(spreads_, i, 0.0),
-                        paymentDayCounter_, start, end, refStart, refEnd));
-            } else {
-                final CmsSpreadCoupon underlying = new CmsSpreadCoupon(paymentDate, get(notionals_, i, 1.0), start, end,
-                        (int) get(fixingDays_, i, index_.fixingDays()), index_, gearing, get(spreads_, i, 0.0),
-                        refStart, refEnd, paymentDayCounter_, inArrears_);
-
-                leg.add(new DigitalCmsSpreadCoupon(underlying, get(callStrikes_, i, Constants.NULL_REAL),
-                        longCallOption_, callATM_, get(callPayoffs_, i, Constants.NULL_REAL),
-                        get(putStrikes_, i, Constants.NULL_REAL), longPutOption_, putATM_,
-                        get(putPayoffs_, i, Constants.NULL_REAL), replication_, nakedOption_));
-            }
-        }
-        return leg;
+        return new FloatingDigitalLeg<>(CmsSpreadCoupon::new, DigitalCmsSpreadCoupon::new, schedule_, notionals_, index_,
+                paymentDayCounter_, paymentAdjustment_, fixingDays_, gearings_, spreads_, inArrears_, callStrikes_,
+                longCallOption_, callATM_, callPayoffs_, putStrikes_, longPutOption_, putATM_, putPayoffs_,
+                replication_, nakedOption_);
     }
+
 }
