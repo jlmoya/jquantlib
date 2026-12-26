@@ -641,6 +641,11 @@ public class LazyCashFlowsReferenceTest {
     }
 
     @Test
+    public void changesOfInflationCoupons() {
+        changes(inflationCoupons());
+    }
+
+    @Test
     public void changesOfInstruments() {
         changes(instruments());
     }
@@ -706,6 +711,34 @@ public class LazyCashFlowsReferenceTest {
         second.rate();
         digital.deepUpdate();
         outcome(name, cpp, "digital deeply updated", digital::rate);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void onePricerForTwoCappedYearOnYearCoupons() {
+        reset(false);
+        final UKRPI zero = new UKRPI();
+        zero.addFixing(new Date(1, Month.December, 2012), 240.0, true);
+        zero.addFixing(CPI_BASE, 250.0, true);
+        zero.addFixing(CPI_FIXING, 265.0, true);
+        final YoYInflationIndex index = new YoYInflationIndex(zero);
+        final CappedFlooredYoYInflationCoupon first = new CappedFlooredYoYInflationCoupon(
+                yoyCoupon(index, new Date(16, Month.March, 2013), YEAR_START), 0.03, NONE);
+        final CappedFlooredYoYInflationCoupon second =
+                new CappedFlooredYoYInflationCoupon(yoyCoupon(index, YEAR_START, YEAR_END), 0.03, NONE);
+        final BlackYoYInflationCouponPricer pricer = yoyPricer();
+        first.setPricer(pricer);
+        second.setPricer(pricer);
+        final String name = "one pricer for two capped year-on-year coupons";
+        final JSONObject cpp = expected(name);
+        outcome(name, cpp, "first", first::rate);
+        outcome(name, cpp, "second", second::rate);
+        outcome(name, cpp, "first again", first::rate);
+        outcome(name, cpp, "second again", second::rate);
+        first.update();
+        outcome(name, cpp, "first updated", first::rate);
+        first.deepUpdate();
+        outcome(name, cpp, "first deeply updated", first::rate);
         check.assertNoDifference();
     }
 

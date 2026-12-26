@@ -39,7 +39,6 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -58,7 +57,7 @@ import org.jquantlib.util.Visitor;
  *
  * @author JQuantLib migration team (Phase 2p A.2)
  */
-public abstract class InflationCoupon extends Coupon implements Observer {
+public abstract class InflationCoupon extends Coupon {
 
     //
     // protected fields
@@ -70,7 +69,7 @@ public abstract class InflationCoupon extends Coupon implements Observer {
     protected DayCounter dayCounter_;
     protected int fixingDays_;
 
-    /** Cached rate from the most recent {@link #performCalculations()} call. */
+    /** What {@link #performCalculations()} works out and {@link #rate()} returns. */
     protected double rate_;
 
     //
@@ -182,17 +181,12 @@ public abstract class InflationCoupon extends Coupon implements Observer {
 
     @Override
     public double rate() {
-        // Java port follows the existing Coupon-family convention of
-        // recomputing on demand (no LazyObject membership).
-        performCalculations();
+        calculate();
         return rate_;
     }
 
-    /**
-     * Mirrors C++ {@code performCalculations()}. Updates the cached rate via the configured pricer. Public to match
-     * LazyObject contract; not called directly by users.
-     */
-    public void performCalculations() {
+    @Override
+    protected void performCalculations() {
         QL.require(pricer_ != null, "pricer not set");
         // We know the pricer is the correct concrete type because checkPricerImpl
         // validated it on setPricer. In general pricer_ is a derived class.
@@ -205,15 +199,6 @@ public abstract class InflationCoupon extends Coupon implements Observer {
      * {@code checkPricerImpl}. Can also be done via the accept/visit mechanism in external pricer-setter classes.
      */
     protected abstract boolean checkPricerImpl(InflationCouponPricer pricer);
-
-    //
-    // implements Observer
-    //
-
-    @Override
-    public void update() {
-        notifyObservers();
-    }
 
     //
     // implements PolymorphicVisitable

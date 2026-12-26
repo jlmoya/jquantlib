@@ -294,6 +294,10 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
     // implements Observer
     //
 
+    /**
+     * Passes on every change and forgets nothing, as in C++. A coupon that wraps another one asks it for its rate. A
+     * coupon on its own keeps the first rate without cap and floor that it calculated; {@link #recalculate()} renews it.
+     */
     @Override
     public void update() {
         notifyObservers();
