@@ -22,6 +22,7 @@
 package org.jquantlib.samples;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -71,22 +72,34 @@ public class SampleOutputTest {
         sameLines("AsianOption", new AsianOptions());
     }
 
-    /**
-     * One digit is left out: the last one of the mean reversion of the Black-Karasinski model, 0.044275 in C++ and
-     * 0.044274 here. The calibration does not determine it: in C++ itself the number goes from 0.04427467 to 0.04427621
-     * when the rate of the curve changes by one to four units in the last place, and exp of the C++ library and of the
-     * port differ by one such unit for two arguments in a thousand. The volatilities and prices made with it are compared.
-     */
     @Test
     public void bermudanSwaption() throws IOException {
-        final int line = 37;
-        final List<String> expected = new ArrayList<>(linesOf("BermudanSwaption, 50 steps"));
-        final List<String> printed = new ArrayList<>(output(new BermudanSwaption(50)).lines().toList());
-        assertEquals("a = 0.044275, sigma = 0.12067", expected.get(line));
-        for ( final List<String> lines : List.of(expected, printed) ) {
-            lines.set(line, lines.get(line).replaceFirst("^a = 0\\.04427\\d,", "a,"));
+        checkBermudanSwaption("BermudanSwaption, 50 steps", new BermudanSwaption(50));
+    }
+
+    static void checkBermudanSwaption(final String example, final BermudanSwaption sample) throws IOException {
+        assertBermudanOutput(linesOf(example), output(sample).lines().toList());
+    }
+
+    @Test
+    public void bermudanRejectsOtherMeanReversionDigits() throws IOException {
+        final List<String> expected = linesOf("BermudanSwaption, 50 steps");
+        final List<String> printed = new ArrayList<>(expected);
+        for ( char digit : "012356789".toCharArray() ) {
+            printed.set(37, "a = 0.04427" + digit + ", sigma = 0.12067");
+            assertThrows(printed.get(37), AssertionError.class, () -> assertBermudanOutput(expected, printed));
         }
+    }
+
+    private static void assertBermudanOutput(final List<String> reference, final List<String> printed) {
+        // D5: in QuantLib v1.44.1 BermudanSwaption.cpp:237-245, moving the rate by 1-4 ulps moves
+        // the Black-Karasinski fit from 0.04427467 to 0.04427621. Pin each printed result separately.
+        final int line = 37;
+        assertEquals("a = 0.044275, sigma = 0.12067", reference.get(line));
+        final List<String> expected = new ArrayList<>(reference);
+        expected.set(line, "a = 0.044274, sigma = 0.12067");
         sameLines("BermudanSwaption", expected, printed);
+        assertEquals(3, printed.stream().filter(s -> s.startsWith("Payer bermudan swaption struck at ")).count());
     }
 
     @Test
