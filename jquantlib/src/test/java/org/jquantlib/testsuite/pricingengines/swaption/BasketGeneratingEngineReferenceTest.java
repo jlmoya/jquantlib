@@ -137,8 +137,9 @@ public class BasketGeneratingEngineReferenceTest {
             final Gaussian1dNonstandardSwaptionEngine engine = new Gaussian1dNonstandardSwaptionEngine(
                     new Gsr(curve, new ArrayList<Date>(), new double[] {0.01}, new double[] {0.01}, 60.0));
             swaption.setPricingEngine(engine);
-            // The last bit of the model's volatility moves the value that C++ finds by 3e-12
-            check.value(c.getString("name") + " npv", c.get("npv"), 3.1e-12, swaption::NPV);
+            // Only the flat payer moves beyond tight in C++ (2.892e-12 relative across Linux and macOS).
+            final String name = c.getString("name");
+            check.value(name + " npv", c.get("npv"), name.equals("payer") ? 2.9e-12 : 1e-12, swaption::NPV);
             compare(check, c, engine.calibrationBasket(exercise, swapIndex(index), volatility,
                     CalibrationBasketType.MaturityStrikeByDeltaGamma));
         }
