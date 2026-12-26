@@ -16,7 +16,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase Production-Audit tests for {@link CEVRNDCalculator#pdf(double, double)}.
+ * Tests for {@link CEVRNDCalculator#pdf(double, double)}.
  *
  * <p>The {@code pdf} method was missing from the JQuantLib port (only
  * {@code cdf}, {@code invcdf}, and {@code massAtZero} were ported). This
@@ -31,7 +31,6 @@ import static org.junit.Assert.assertTrue;
  * <p>Tolerance: relative {@code 1e-9} (TIGHT analytic), with absolute
  * {@code 1e-12} floor near zero.
  *
- * @author Phase Production-Audit
  */
 public class CEVRNDCalculatorPdfTest {
 

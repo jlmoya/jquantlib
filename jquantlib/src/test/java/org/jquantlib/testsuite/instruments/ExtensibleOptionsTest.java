@@ -33,12 +33,13 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Phase 5k port of {@code test-suite/extensibleoptions.cpp} v1.42.1
+ * port of {@code test-suite/extensibleoptions.cpp} v1.42.1
  * (156 LOC, 2 cases).
  *
- * <p>Phase 4h.5 partial: testAnalyticWriterExtensibleOptionEngine bodied
+ * <p> partial: testAnalyticWriterExtensibleOptionEngine bodied
  * (writer-extensible analytic engine ported).
- * <p>Phase 4h.5b: testAnalyticHolderExtensibleOptionEngine bodied
+ *
+ * <p>testAnalyticHolderExtensibleOptionEngine bodied
  * (holder-extensible analytic engine + Dr78 BVN + BlackScholesCalculator
  * ported).
  *

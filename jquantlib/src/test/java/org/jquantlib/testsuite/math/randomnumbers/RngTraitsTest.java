@@ -36,14 +36,7 @@ import org.jquantlib.math.randomnumbers.RanluxUniformRng;
 import org.junit.After;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/rngtraits.cpp (Phase 5a).
- *
- * <p>4 BOOST_AUTO_TEST_CASE methods. {@code testGaussian} is portable;
- * {@code testDefaultPoisson} / {@code testCustomPoisson} were un-ignored in
- * Phase 5e.5b-CFC-d-195 once {@link PoissonPseudoRandom} was ported;
- * {@code testRanLux} was un-ignored in Phase 5e.5b-CFC-d-77.
- */
+/** Java port of QuantLib v1.44.1 test-suite/rngtraits.cpp. */
 public class RngTraitsTest {
 
     public RngTraitsTest() {

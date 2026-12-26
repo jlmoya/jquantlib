@@ -1,7 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Smoke tests for MakeYoYInflationCapFloor (Phase 2r C.1).
-*/
+ */
 package org.jquantlib.testsuite.instruments;
 
 import org.jquantlib.Settings;

@@ -36,17 +36,12 @@ import org.jquantlib.pricingengines.BlackCalculator;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/blackcalculator.cpp (Phase 5g).
+ * Java port of QuantLib v1.44.1 test-suite/blackcalculator.cpp.
  *
  * <p>The C++ file has six test cases covering basic values, Greeks,
  * put-call parity, edge cases, numerical-derivative consistency, and
  * zero-volatility Greek behavior. All six are body-filled here against
  * the same C++ reference values.
- *
- * <p>Phase 5e.5b-CFC-d-19 (this commit): {@link BlackCalculator} now has
- * the missing {@code strikeGamma}, {@code vanna}, {@code volga} accessors
- * and finite-Greek behaviour at zero volatility, so the Greeks-Full and
- * ZeroVolatilityGreeks tests are unblocked.
  */
 public class BlackCalculatorTest {
 
@@ -234,10 +229,6 @@ public class BlackCalculatorTest {
      * Faithful port of {@code testBlackCalculatorZeroVolatilityGreeks}
      * (lines 358-481). Verifies finite-Greeks behavior at stdDev=0 across
      * ITM/ATM/OTM scenarios.
-     *
-     * <p>Un-ignored 2026-05-15 (Phase 5e.5b-CFC-d-19) once the Java
-     * {@link BlackCalculator} was ported to the v1.42.1 zero-vol code
-     * paths.
      */
     @Test
     public void testBlackCalculatorZeroVolatilityGreeks() {
@@ -334,9 +325,6 @@ public class BlackCalculatorTest {
      * Faithful port of the full {@code testBlackCalculatorGreeks} (C++
      * v1.42.1 lines 108-217). Covers every Greek including the newly
      * ported {@code strikeGamma}, {@code vanna}, {@code volga}.
-     *
-     * <p>Un-ignored 2026-05-15 (Phase 5e.5b-CFC-d-19) once the missing
-     * accessors were ported.
      */
     @Test
     public void testBlackCalculatorGreeks() {

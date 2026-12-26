@@ -31,17 +31,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.ode.AdaptiveRungeKutta;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/ode.cpp (Phase 5a).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods. The 1D real (#1), complex 1D (#2),
- * and complex vector (#4) overloads were added to {@link AdaptiveRungeKutta}
- * in Phase 5e.5b-CFC-d-187 and exercised by
- * {@link #testAdaptiveRungeKutta1dAndComplex()}; the 2D real path (#3)
- * is exercised by {@link #testAdaptiveRungeKutta()}.
- * {@code testMatrixExponential} and {@code testMatrixExponentialOfZero}
- * were un-ignored in Phase 5e.5b-CFC-d-77 once {@link Expm} was ported.
- */
+/** Java port of QuantLib v1.44.1 test-suite/ode.cpp. */
 public class OdeTest {
 
     public OdeTest() {

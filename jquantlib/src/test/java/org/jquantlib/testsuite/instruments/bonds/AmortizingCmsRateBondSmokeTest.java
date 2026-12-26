@@ -48,17 +48,17 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Construction smoke test for {@link AmortizingCmsRateBond} (Phase 2 L3-B).
+ * Construction smoke test for {@link AmortizingCmsRateBond}.
  *
  * <p>The C++ test-suite has no dedicated {@code amortizingcmsratebond}
  * cases (only the related amortizing-fixed/floating bond tests). This
  * smoke exercises the construction path of the simplest 5-arg overload
  * and asserts:
  * <ol>
- *   <li>cashflows are non-empty,</li>
- *   <li>first Coupon's nominal aligns with the supplied amortizing
- *       notionals vector,</li>
- *   <li>maturity matches the schedule end date.</li>
+ * <li>cashflows are non-empty,</li>
+ * <li>first Coupon's nominal aligns with the supplied amortizing
+ * notionals vector,</li>
+ * <li>maturity matches the schedule end date.</li>
  * </ol>
  */
 public class AmortizingCmsRateBondSmokeTest {

@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for BachelierCapFloorEngine NPV cross-validation (Phase 2f WI-1).
  */
 package org.jquantlib.testsuite.pricingengines.capfloor;
 
@@ -42,8 +41,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2f WI-1 fingerprint test for {@link BachelierCapFloorEngine}.
- *
  * <p>Cross-validates a 5Y Euribor3M cap struck at 5% under a constant
  * normal (Bachelier) volatility of 100 bp absolute.
  *

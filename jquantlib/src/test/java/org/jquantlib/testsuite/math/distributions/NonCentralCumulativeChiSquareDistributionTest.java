@@ -1,18 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- Cross-validation of the NonCentralCumulativeChiSquared* family ports
- against C++ QuantLib v1.42.1 reference values produced by the
- noncentral_chi_squared_probe. See phase2c-design §3.1 (Phase 2c WI-1).
-
- Note: v1.42.1 does not define a non-central chi-squared PDF distribution
- class. Only CDF (NonCentralCumulativeChiSquareDistribution) and inverse
- CDF (InverseNonCentralCumulativeChiSquareDistribution) are exercised.
  */
 package org.jquantlib.testsuite.math.distributions;
 
@@ -32,13 +19,7 @@ public class NonCentralCumulativeChiSquareDistributionTest {
 
     @Test
     public void cdfMatchesCpp() {
-        // Phase 2i.6 WI-2 attempted EXACT after JQuantMath.log swap at line 86.
-        // A19 fired: 27-ULP residual survives at sample (df=10, ncp=50, x=65)
-        // even with both Math.exp and Math.log now correctly-rounded.
-        // Structural source is gammaFunction_.logValue(f2+1.0) — the Lanczos
-        // logGamma approximation uses Math.log internally and its accumulated
-        // rounding is the dominant floor. Phase 2j+ candidate:
-        // JQuantMath.lgamma CORE-MATH port. Staying TIGHT.
+
         runFingerprint("cdf");
     }
 

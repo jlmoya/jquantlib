@@ -33,9 +33,8 @@ import org.junit.Test;
 /**
  * Smoke tests for {@link FiniteDifferenceNewtonSafe}.
  *
- * <p>Phase 2r L0 A.1 — verifies convergence on synthetic functions with known
- * analytic roots (matches C++ v1.42.1 QuantLib solver test suite).
- *
+ * <p>verifies convergence on synthetic functions with known
+ * analytic roots (matches C++ v1.44.1 QuantLib solver test suite).
  */
 public class FiniteDifferenceNewtonSafeTest {
 

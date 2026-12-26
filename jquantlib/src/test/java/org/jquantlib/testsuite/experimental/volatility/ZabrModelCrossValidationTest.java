@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of ZabrModel against C++ QuantLib v1.42.1 reference values
- produced by the zabr_model probe (Phase 4f.5b).
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.experimental.volatility;
 
@@ -29,22 +17,22 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Cross-validation of {@link ZabrModel} (Phase 4f.5b) against C++ v1.42.1
+ * Cross-validation of {@link ZabrModel}  against C++ v1.44.1
  * references in {@code migration-harness/references/experimental/volatility/zabr_model.json}.
  *
  * <p>Tolerance tiers:
  * <ul>
- *   <li>TIGHT (1e-9 abs / 1e-12 rel) — gamma == 1 closed-form
- *       {@code lognormalVolatility} / {@code normalVolatility}.</li>
- *   <li>LOOSE_RK (1e-6 abs / rel) — gamma != 1 paths that integrate the
- *       {@code F(y, u)} ODE via {@link org.jquantlib.math.ode.AdaptiveRungeKutta}.
- *       Integrator tolerance in C++ is set at {@code 1e-8}, so the actual
- *       residual is well below {@code 1e-7}; we use a 1e-6 envelope to absorb
- *       transcendental drift on JVM math.</li>
- *   <li>LOOSE_FD (5e-3 abs) — Dupire FD price; the 500-point mesh + Douglas
- *       scheme is identical to C++ but numerical roundoff in the
- *       step-conditioned tridiagonal solves accumulates a few ULPs per
- *       step.</li>
+ * <li>TIGHT (1e-9 abs / 1e-12 rel) — gamma == 1 closed-form
+ * {@code lognormalVolatility} / {@code normalVolatility}.</li>
+ * <li>LOOSE_RK (1e-6 abs / rel) — gamma != 1 paths that integrate the
+ * {@code F(y, u)} ODE via {@link org.jquantlib.math.ode.AdaptiveRungeKutta}.
+ * Integrator tolerance in C++ is set at {@code 1e-8}, so the actual
+ * residual is well below {@code 1e-7}; we use a 1e-6 envelope to absorb
+ * transcendental drift on JVM math.</li>
+ * <li>LOOSE_FD (5e-3 abs) — Dupire FD price; the 500-point mesh + Douglas
+ * scheme is identical to C++ but numerical roundoff in the
+ * step-conditioned tridiagonal solves accumulates a few ULPs per
+ * step.</li>
  * </ul>
  */
 public class ZabrModelCrossValidationTest {

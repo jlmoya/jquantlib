@@ -14,14 +14,14 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link MoorePenroseInverse}.
+ * tests for {@link MoorePenroseInverse}.
  *
  * <p>Tests four Moore-Penrose properties on simple square / rank-deficient
  * matrices:
  * <ol>
- *   <li>{@code A * A^+ * A = A}</li>
- *   <li>{@code A^+ * A * A^+ = A^+}</li>
- *   <li>For a square non-singular matrix the pseudo-inverse equals the inverse.</li>
+ * <li>{@code A * A^+ * A = A}</li>
+ * <li>{@code A^+ * A * A^+ = A^+}</li>
+ * <li>For a square non-singular matrix the pseudo-inverse equals the inverse.</li>
  * </ol>
  */
 public class MoorePenroseInverseTest {

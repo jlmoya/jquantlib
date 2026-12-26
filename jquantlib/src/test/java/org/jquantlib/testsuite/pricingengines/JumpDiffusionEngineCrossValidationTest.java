@@ -36,9 +36,9 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 5h.5-Bates-c cross-validation of {@link JumpDiffusionEngine}
+ * cross-validation of {@link JumpDiffusionEngine}
  * (Merton 1976 jump-diffusion analytic engine) + {@link Merton76Process}
- * against C++ QuantLib v1.42.1 reference NPVs.
+ * against C++ QuantLib v1.44.1 reference NPVs.
  *
  * <p>Reference data: {@code migration-harness/references/jump-diffusion/
  * jump_diffusion_engine.json} (10 cases — 3 Bates-c maturities + 7 Haug
@@ -51,8 +51,6 @@ import static org.junit.Assert.assertEquals;
  * cases ({@code relativeAccuracy = 1e-4}) deliberately permit a
  * {@code 1e-2} per-case absolute floor — the engine's own truncation
  * criterion bounds the error.
- *
- * @author Phase 5h.5-Bates-c port
  */
 public class JumpDiffusionEngineCrossValidationTest {
 

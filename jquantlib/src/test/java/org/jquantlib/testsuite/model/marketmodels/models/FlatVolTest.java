@@ -28,7 +28,7 @@ import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link FlatVol} — Phase 3j A.1.
+ * Smoke tests for {@link FlatVol}.
  *
  * <p>For a flat-vol model with rate times {@code [t_0=0,...,t_n]}, evolution
  * times equal to {@code [t_0,...,t_{n-1}]} (default) and constant per-rate

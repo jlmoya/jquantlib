@@ -20,7 +20,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Cross-validates all 6 Phase 2l Track C Fdm schemes against C++ v1.42.1
+ * Cross-validates all 6  Fdm schemes against C++ v1.44.1
  * reference values.
  *
  * <p>Oracle: 1D heat equation u_t = u_xx on [0, pi] with Dirichlet BCs
@@ -28,15 +28,13 @@ import org.junit.Test;
  * solution: u(x,t) = sin(x) * exp(-t). We roll back from t=T to t=0 and
  * report the L-inf error vs the exact PDE solution.
  *
- * <p>The expected values come from running the C++ QuantLib v1.42.1 probe
+ * <p>The expected values come from running the C++ QuantLib v1.44.1 probe
  * {@code migration-harness/cpp/probes/methods/finitedifferences/schemes/fdm_schemes_probe.cpp}.
  *
  * <p><strong>Tolerance tier</strong>: TIGHT (1e-12 relative) for all
  * deterministic linear-algebra schemes (C.1–C.4, C.6). LOOSE (1e-8
  * relative) for MethodOfLines (C.5) due to adaptive ODE integrator
  * internal step-size selection sensitivity to floating-point ordering.
- *
- * @author Phase 2l Track C test
  */
 public class FdmSchemesTest {
 
@@ -176,7 +174,6 @@ public class FdmSchemesTest {
     }
 
     // =========================================================================
-    // @Test — one test, collect-all-failures
     // =========================================================================
 
     @Test

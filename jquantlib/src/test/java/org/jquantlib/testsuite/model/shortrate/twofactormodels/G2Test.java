@@ -1,8 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for the Phase 2e WI-1 G2++ body port. Cross-validates the
- freshly-ported analytic + tree paths against C++ v1.42.1 reference
- values captured by g2_probe.
  */
 package org.jquantlib.testsuite.model.shortrate.twofactormodels;
 
@@ -225,7 +222,7 @@ public class G2Test {
 
         final TimeGrid grid = new TimeGrid(in.getDouble("grid_end"), in.getInt("grid_steps"));
         final Lattice lattice = model.tree(grid);
-        assertNotNull("tree(grid) must not return null after WI-1 G2 body port", lattice);
+        assertNotNull("tree(grid) must not return null", lattice);
         // TwoFactorModel.ShortRateTree extends TreeLattice2D extends
         // TreeLattice — the discount(i, index) method we need lives on
         // the TreeLattice base (Lattice itself does not expose it).

@@ -70,7 +70,7 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/digitalcoupon.cpp (Phase 5e).
+ * Java port of QuantLib v1.44.1 test-suite/digitalcoupon.cpp.
  *
  * <p>8 BOOST_AUTO_TEST_CASE methods exercising
  * {@link org.jquantlib.cashflow.DigitalCoupon} (asset-or-nothing,
@@ -78,12 +78,8 @@ import org.junit.Test;
  * {@link org.jquantlib.cashflow.DigitalReplication} pricing strategy
  * with a Black-style underlying ibor-coupon pricer.
  *
- * <h3>Phase 5e.5b-CFC-d-25 (2026-05-16)</h3>
- *
  * <p>Two structural-identity tests were body-filled:
  * {@code testCallPutParity} and {@code testReplicationType}.
- *
- * <h3>Phase 5e.5b-CFC-d-60 (2026-05-16)</h3>
  *
  * <p>The remaining 6 tests are body-filled using the already-ported
  * {@link AnalyticEuropeanEngine} (which delegates to

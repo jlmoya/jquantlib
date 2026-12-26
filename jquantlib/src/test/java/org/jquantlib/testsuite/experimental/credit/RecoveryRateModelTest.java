@@ -20,7 +20,7 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@link RecoveryRateModel} and
+ * foundation tests for {@link RecoveryRateModel} and
  * {@link ConstantRecoveryModel}.
  *
  * <p>Cross-validation: trivial constant model — value flows from the

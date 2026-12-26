@@ -12,7 +12,7 @@ import org.jquantlib.testsuite.util.ReferenceReader;
 import org.junit.Test;
 
 /**
- * Phase 2n A.0 — bit-exact validation of the package-private
+ * bit-exact validation of the package-private
  * {@code org.jquantlib.math.transcendental.Qint64} arithmetic against the
  * CORE-MATH {@code qint64_t} reference probe at
  * {@code migration-harness/references/math/transcendental/qint64.json}.

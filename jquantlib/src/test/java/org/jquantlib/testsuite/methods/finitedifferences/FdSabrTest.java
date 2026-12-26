@@ -45,35 +45,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5j port of {@code test-suite/fdsabr.cpp} v1.42.1.
- *
- * <p>Java {@code FdSabrVanillaEngine} (Phase 2m Track C) is already covered
- * by {@code FdSabrVanillaEngineTest} (NPV grid vs C++ probe, LOOSE).  This
- * Phase 5j port adds the C++ test cases that exercise the engine in
- * different ways:
- * <ul>
- *   <li>{@code testFdmSabrOp_putCallParity} — put/call parity via PDE
- *       engine (matches the parity portion of C++ {@code testFdmSabrOp}).</li>
- *   <li>{@code testFdmSabrOp_mcImpliedVol} — MC implied-vol comparison
- *       portion of C++ {@code testFdmSabrOp}.  Body-filled in Phase
- *       5e.5b-CFC-d-178 once {@code SobolBrownianBridgeRsg} and
- *       {@code RichardsonExtrapolation} were ported.</li>
- *   <li>{@code testFdmSabrCevPricing} — degenerate-vol-of-vol SABR
- *       collapses to CEV.  Body-filled in Phase 5e.5b-CFC-d-178 using
- *       the ported {@link AnalyticCEVEngine}.</li>
- *   <li>{@code testFdmSabrVsVolApproximation} — PDE vs Hagan formula.
- *       Body-filled in Phase 5e.5b-CFC-d-71 — uses ported
- *       {@code Sabr#sabrVolatility} (Hagan) and
- *       {@code VanillaOption#impliedVolatility} (analytic European)
- *       against {@code FdSabrVanillaEngine} NPVs.</li>
- *   <li>{@code testOosterleeTestCaseIV} — Chen-Oosterlee-Weide test case
- *       IV.  Body-filled in Phase 5e.5b-CFC-d-178 using ported
- *       {@link RichardsonExtrapolation} against the 9x2 reference
- *       table from the paper.</li>
- *   <li>{@code testBenchOpSabrCase} — body-filled in Phase 5e.5b-CFC-d-71
- *       using the hard-coded reference table from
- *       BENCHOP-SLV (von Sydow et al., 2018).</li>
- * </ul>
+ * port of {@code test-suite/fdsabr.cpp} v1.42.1.
  *
  * <p><strong>Tolerance tier</strong>: TIGHT 1e-4 absolute for put/call
  * parity (matches C++ {@code parityTol = 1e-4} verbatim); 2.5e-3 absolute
@@ -226,11 +198,6 @@ public class FdSabrTest {
     /**
      * {@code testFdmSabrCevPricing} — degenerate-vol-of-vol SABR
      * collapses to CEV (C++ {@code fdsabr.cpp:237-298}).
-     *
-     * <p>Phase 5e.5b-CFC-d-178 body-fill: the FD-SABR PDE engine is
-     * compared against the analytic CEV engine ({@link AnalyticCEVEngine},
-     * Phase 4n.5) with {@code nu = 1e-3} (effectively zero vol-of-vol).
-     * Tolerance 5e-5 matches C++ verbatim.
      */
     @Test
     public void testFdmSabrCevPricing() {
@@ -296,12 +263,6 @@ public class FdSabrTest {
      * Black implied vol backed out of {@code FdSabrVanillaEngine}
      * NPVs matches the Hagan-Kumar-Lesniewski-Woodward (2002) SABR
      * lognormal vol approximation to within 2.5e-3 (matches C++).
-     *
-     * <p>Phase 5e.5b-CFC-d-71 body-fill.  All required classes are now
-     * in place: {@link Sabr#sabrVolatility} (Phase 4f.5),
-     * {@link VanillaOption#impliedVolatility(double, GeneralizedBlackScholesProcess)}
-     * (already in place), and {@link FdSabrVanillaEngine}
-     * (Phase 2m Track C).
      */
     @Test
     public void testFdmSabrVsVolApproximation() {
@@ -368,12 +329,6 @@ public class FdSabrTest {
     /**
      * {@code testOosterleeTestCaseIV} — reproduces Chen-Oosterlee-Weide
      * (2017) test case IV (C++ {@code fdsabr.cpp:360-423}).
-     *
-     * <p>Phase 5e.5b-CFC-d-178 body-fill: uses the ported
-     * {@link RichardsonExtrapolation} with the unknown-order overload
-     * ({@code valueAt(t)} with explicit {@code n = 1}) to extrapolate
-     * the 2-point MC reference table from the paper down to zero step
-     * size.  Tolerance 0.00035 matches C++ verbatim.
      */
     @Test
     public void testOosterleeTestCaseIV() {
@@ -445,12 +400,10 @@ public class FdSabrTest {
     }
 
     /**
+     * Reference: fdsabr.cpp.
      * {@code testBenchOpSabrCase} — reproduces the BENCHOP-SLV
      * reference SABR call prices (von Sydow et al., 2018) using
      * the FD-SABR engine.
-     *
-     * <p>Phase 5e.5b-CFC-d-71 body-fill.  Reference values are
-     * hard-coded verbatim from C++ {@code fdsabr.cpp:452-455}.
      */
     @Test
     public void testBenchOpSabrCase() {

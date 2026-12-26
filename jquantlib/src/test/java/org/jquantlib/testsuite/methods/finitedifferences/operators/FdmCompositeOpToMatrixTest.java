@@ -54,7 +54,7 @@ import org.junit.Test;
  * Cross-validates {@code toMatrix()} behavior on the six FD composite
  * operators that previously threw
  * {@code UnsupportedOperationException("... not implemented")}. The
- * contract being verified mirrors C++ v1.42.1
+ * contract being verified mirrors C++ v1.44.1
  * {@code FdmLinearOpComposite::toMatrix()} which is
  * {@code std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))}:
  * the assembled matrix must equal the element-wise sum of
@@ -68,8 +68,6 @@ import org.junit.Test;
  * test that the throw fires with the expected message.
  *
  * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
- *
- * @author Phase 3-A toMatrix() impl
  */
 public class FdmCompositeOpToMatrixTest {
 

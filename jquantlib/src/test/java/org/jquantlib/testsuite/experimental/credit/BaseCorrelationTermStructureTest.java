@@ -36,17 +36,16 @@ import org.junit.Test;
  * Cross-validation tests for {@link BaseCorrelationTermStructure} +
  * {@link BilinearBaseCorrelationTermStructure} +
  * {@link BicubicBaseCorrelationTermStructure} against
- * QuantLib v1.42.1 via
+ * QuantLib v1.44.1 via
  * migration-harness/references/experimental/credit-base-corr/base_correlation_term_structure.json
- * (Phase 4m.7c-c).
  *
  * <p>Tier rationale:
  * <ul>
- *   <li>Grid-point evaluation: TIGHT (1e-12 abs) — interpolator returns
- *       the input matrix value at knot intersections.</li>
- *   <li>Interior interpolation: TIGHT (1e-12 abs) — bilinear/bicubic eval
- *       on snapshotted matrix; output shouldn't drift from C++.</li>
- *   <li>correlationSize / settlement-day metadata: EXACT.</li>
+ * <li>Grid-point evaluation: TIGHT (1e-12 abs) — interpolator returns
+ * the input matrix value at knot intersections.</li>
+ * <li>Interior interpolation: TIGHT (1e-12 abs) — bilinear/bicubic eval
+ * on snapshotted matrix; output shouldn't drift from C++.</li>
+ * <li>correlationSize / settlement-day metadata: EXACT.</li>
  * </ul>
  */
 public class BaseCorrelationTermStructureTest {
@@ -244,7 +243,7 @@ public class BaseCorrelationTermStructureTest {
         final BaseCorrelationTermStructure ts = new BilinearBaseCorrelationTermStructure(
                 SETTLEMENT_DAYS, CAL, BDC, TENORS_2, LOSSES_2, hs, DC);
 
-        // Hold strong references to the quote (Phase 2x A.4 weak-ref discipline).
+        // Hold strong references to the quote.
         // Otherwise the WeakReferenceObservable could drop the linkage.
         @SuppressWarnings("unused")
         final SimpleQuote keepAlive = q00;

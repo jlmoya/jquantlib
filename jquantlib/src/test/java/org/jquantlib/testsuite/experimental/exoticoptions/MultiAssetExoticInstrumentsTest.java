@@ -29,14 +29,14 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 4h smoke tests for the multi-asset exotic option instrument
+ * smoke tests for the multi-asset exotic option instrument
  * classes (HimalayaOption / EverestOption / PagodaOption).
  *
  * <p>These cover constructor wiring, payoff/exercise selection,
  * setupArguments contracts (via reflection-free engine-level
  * argument allocation), and validate() invariants.
  *
- * <p>Engine-level (NPV) tests cannot be exercised here — Phase 4h.5
+ * <p>Engine-level (NPV) tests cannot be exercised here
  * still needs to bring the multi-asset Monte Carlo infrastructure
  * (MultiPath / MultiPathGenerator / MCMultiVariateEngine /
  * StochasticProcessArray.size()-aware path pricer) across before any

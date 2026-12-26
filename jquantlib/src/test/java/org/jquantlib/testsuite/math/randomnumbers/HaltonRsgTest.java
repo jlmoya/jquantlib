@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 2d WI-3: HaltonRsg cross-validation against C++ v1.42.1.
  */
 package org.jquantlib.testsuite.math.randomnumbers;
 

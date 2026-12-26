@@ -1,11 +1,9 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/instruments/FloatFloatSwapTest.java
 //
-// Phase 2j.5 Track B.1 — FloatFloatSwap cross-validation test.
-//
 // Mirrors the fixture in
-//   migration-harness/cpp/probes/instruments/floatfloat_swap_probe.cpp
+// migration-harness/cpp/probes/instruments/floatfloat_swap_probe.cpp
 // and validates all 27 cases at TIGHT tier (abs 1e-14 + rel 1e-12).
-// NPV fingerprints come from C++ QuantLib v1.42.1 (DiscountingSwapEngine).
+// NPV fingerprints come from C++ QuantLib v1.44.1 (DiscountingSwapEngine).
 //
 // Single @Test with collect-all-failures pattern.
 
@@ -56,11 +54,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track B.1 fingerprint test for {@link FloatFloatSwap}.
- *
  * <p>Validates {@code legNPV(0)}, {@code legNPV(1)}, {@code NPV()},
  * {@code leg1().size()}, and {@code leg2().size()} for all 27 reference
- * cases against C++ QuantLib v1.42.1 oracle values.
+ * cases against C++ QuantLib v1.44.1 oracle values.
  *
  * <p>Tier: TIGHT (abs {@value Tolerance#TIGHT_ABS} + rel
  * {@value Tolerance#TIGHT_REL}). FloatFloatSwap NPV is pure arithmetic
@@ -414,9 +410,7 @@ public class FloatFloatSwapTest {
         }
     }
 
-    // -------------------------------------------------------------------
-    // v1.42.1 test-suite/floatfloatswap.cpp direct ports (Phase1-cert-D5-D-R2)
-    // -------------------------------------------------------------------
+    // v1.44.1 test-suite/floatfloatswap.cpp direct ports
 
     /**
      * Mirror of v1.42.1 {@code CommonVars} (test-suite/floatfloatswap.cpp).

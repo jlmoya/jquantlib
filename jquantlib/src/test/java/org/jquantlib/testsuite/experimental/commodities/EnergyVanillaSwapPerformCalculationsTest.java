@@ -38,10 +38,12 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o.5 — coverage for {@link EnergyVanillaSwap#performCalculations()}.
+ * coverage for {@link EnergyVanillaSwap#performCalculations()}.
+ *
  * <p>
- * Cross-validates against the literal arithmetic in C++ v1.42.1
+ * Cross-validates against the literal arithmetic in C++ v1.44.1
  * {@code energyvanillaswap.cpp}.
+ *
  * <p>
  * The test setup uses {@link NullCalendar} (every day is a business day),
  * USD/BBL = base currency / base UoM (so all UoM and FX factors collapse

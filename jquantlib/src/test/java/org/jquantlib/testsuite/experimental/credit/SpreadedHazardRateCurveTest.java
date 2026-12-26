@@ -28,13 +28,13 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@link SpreadedHazardRateCurve} and
+ * foundation tests for {@link SpreadedHazardRateCurve} and
  * {@link FactorSpreadedHazardRateCurve}.
  *
  * <p>Cross-validation: both classes are pure inline wrappers in C++:
  * <ul>
- *   <li>SpreadedHazardRateCurve: {@code original.hazardRate(t,true) + spread.value()}</li>
- *   <li>FactorSpreadedHazardRateCurve: {@code original.hazardRate(t,true) * (1+spread)}</li>
+ * <li>SpreadedHazardRateCurve: {@code original.hazardRate(t,true) + spread.value()}</li>
+ * <li>FactorSpreadedHazardRateCurve: {@code original.hazardRate(t,true) * (1+spread)}</li>
  * </ul>
  * Source: {@code ql/experimental/credit/{spreadedhazardratecurve,
  * factorspreadedhazardratecurve}.hpp} v1.42.1.

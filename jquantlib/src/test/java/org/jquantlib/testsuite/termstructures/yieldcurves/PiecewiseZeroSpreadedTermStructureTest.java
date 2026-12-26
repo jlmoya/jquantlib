@@ -51,9 +51,6 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/piecewisezerospreadedtermstructure.cpp
- * (Phase 5e.5b-CFC-d-55).
- *
  * <p>10 BOOST_AUTO_TEST_CASE methods exercising
  * {@link InterpolatedPiecewiseZeroSpreadedTermStructure} (a yield curve
  * built from a base curve plus a vector of spread quotes interpolated
@@ -67,7 +64,6 @@ public class PiecewiseZeroSpreadedTermStructureTest {
     public PiecewiseZeroSpreadedTermStructureTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
-
 
     //
     // ---- test-fixture (mirrors C++ struct CommonVars) ----
@@ -109,7 +105,6 @@ public class PiecewiseZeroSpreadedTermStructureTest {
         }
     }
 
-
     //
     // ---- helpers ----
     //
@@ -125,7 +120,6 @@ public class PiecewiseZeroSpreadedTermStructureTest {
         }
         return (Handle<Quote>[]) arr;
     }
-
 
     //
     // ---- tests ----

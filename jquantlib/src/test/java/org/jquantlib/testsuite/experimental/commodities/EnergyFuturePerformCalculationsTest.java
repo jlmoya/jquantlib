@@ -28,23 +28,25 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o.5 — coverage for {@link EnergyFuture#performCalculations()}.
+ * coverage for {@link EnergyFuture#performCalculations()}.
+ *
  * <p>
- * Cross-validates the Java port against C++ v1.42.1 {@code energyfuture.cpp}.
+ * Cross-validates the Java port against C++ v1.44.1 {@code energyfuture.cpp}.
+ *
  * <p>
  * The arithmetic in C++ is:
  * <pre>
- *   quantityUomFactor   = uomFactor(qtyUom -> baseUom) * index.lotQuantity()
- *   quantityAmount      = quantity.amount * quantityUomFactor
- *   tradePriceValue     = tradePrice.amount * priceUomFactor * priceFxFactor
- *   quotePriceValue     = quoteValue * indexUomFactor * indexFxFactor
- *   delta               = (quotePriceValue - tradePriceValue)
- *                          * quantityAmount * index.lotQuantity() * buySell
- *   NPV                 = delta - sum(secondaryCostAmounts)
+ * quantityUomFactor   = uomFactor(qtyUom -> baseUom) * index.lotQuantity()
+ * quantityAmount      = quantity.amount * quantityUomFactor
+ * tradePriceValue     = tradePrice.amount * priceUomFactor * priceFxFactor
+ * quotePriceValue     = quoteValue * indexUomFactor * indexFxFactor
+ * delta               = (quotePriceValue - tradePriceValue)
+ * * quantityAmount * index.lotQuantity() * buySell
+ * NPV                 = delta - sum(secondaryCostAmounts)
  * </pre>
  *
  * Note that lotQuantity multiplies the volume twice in C++ — once via
- * {@code quantityAmount} and once explicitly in the {@code delta} formula —
+ * {@code quantityAmount} and once explicitly in the {@code delta} formula
  * which the Java port faithfully reproduces.
  */
 public class EnergyFuturePerformCalculationsTest {

@@ -41,9 +41,10 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o.5 — coverage for {@link EnergyBasisSwap#performCalculations()}.
+ * coverage for {@link EnergyBasisSwap#performCalculations()}.
+ *
  * <p>
- * Cross-validates against the literal arithmetic in C++ v1.42.1
+ * Cross-validates against the literal arithmetic in C++ v1.44.1
  * {@code energybasisswap.cpp}. As with the vanilla-swap test we use
  * NullCalendar / USD-base / BBL-base / 0% flat-forward to keep all
  * conversion factors and discount factors at 1.0, leaving a clean

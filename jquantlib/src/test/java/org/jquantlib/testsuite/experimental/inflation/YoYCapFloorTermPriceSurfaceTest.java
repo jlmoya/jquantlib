@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InterpolatedYoYCapFloorTermPriceSurface against
- QuantLib v1.42.1 via
- migration-harness/references/experimental/inflation/yoy_cap_floor_term_price_surface.json
- (Phase 2s C.1).
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;

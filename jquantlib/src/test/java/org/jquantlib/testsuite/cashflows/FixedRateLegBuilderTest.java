@@ -1,8 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5d.5-Bonds-b — FixedRateLeg builder additions
- (withPaymentCalendar, withPaymentLag, withExCouponPeriod).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import static org.junit.Assert.assertEquals;
@@ -30,8 +28,8 @@ import org.junit.Test;
 
 /**
  * Unit tests for the new {@link FixedRateLeg} builder methods added in
- * Phase 5d.5-Bonds-b: {@code withPaymentCalendar}, {@code withPaymentLag},
- * {@code withExCouponPeriod}. Mirrors C++ v1.42.1
+ * {@code withPaymentCalendar}, {@code withPaymentLag},
+ * {@code withExCouponPeriod}. Mirrors C++ v1.44.1
  * {@code ql/cashflows/fixedratecoupon.cpp:154-174}.
  */
 public class FixedRateLegBuilderTest {
@@ -66,7 +64,7 @@ public class FixedRateLegBuilderTest {
     public void defaultPaymentCalendarMatchesScheduleCalendar() {
         // Without calling withPaymentCalendar, the leg should use the
         // schedule's calendar for payment-date adjustment — same behaviour
-        // as before the Phase 5d.5-Bonds-b change.
+        // as before the change.
         final Calendar brazil = new Brazil(Brazil.Market.SETTLEMENT);
         final Schedule sched = semiAnnualSchedule(brazil);
         final Leg leg = new FixedRateLeg(sched, new Actual360())

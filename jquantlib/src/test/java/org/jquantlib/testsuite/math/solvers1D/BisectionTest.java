@@ -35,7 +35,6 @@ import org.junit.Test;
  *
  */
 
-// TODO Make this test JUnit 4.4 conform.
 public class BisectionTest {
 
 	public BisectionTest() {

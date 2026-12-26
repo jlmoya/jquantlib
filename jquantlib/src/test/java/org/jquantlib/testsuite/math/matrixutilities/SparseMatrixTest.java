@@ -1,12 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation tests for SparseMatrix (CSR) and SparseILUPreconditioner
- (Phase 5b.5). Reference values from migration-harness QuantLib v1.42.1
- sparsematrix_probe (boost::numeric::ublas::compressed_matrix). Tolerance
- tier: TIGHT (abs 1e-14 + rel 1e-12) for prod and ILU factor entries; LOOSE
- (1e-8) for ILU(p) apply (since p<full level admits some ILU error and
- numerical accumulation through forward/back substitution).
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
@@ -26,8 +19,6 @@ import org.junit.Test;
  * Cross-validation tests for {@link SparseMatrix} and
  * {@link SparseILUPreconditioner} against
  * {@code migration-harness/references/math/matrixutilities/sparsematrix.json}.
- *
- * <p>Phase 5b.5.
  */
 public class SparseMatrixTest {
 

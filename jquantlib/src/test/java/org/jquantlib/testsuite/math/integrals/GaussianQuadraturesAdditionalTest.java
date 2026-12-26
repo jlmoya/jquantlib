@@ -79,8 +79,6 @@ public class GaussianQuadraturesAdditionalTest {
         }
     }
 
-    // Overload for GaussLaguerreIntegration (does NOT extend GaussianQuadrature
-    // in the Java port — see Phase 2j.5 Track C.1 note).
     private static void testSingle(final GaussLaguerreIntegration I, final String tag,
                                    final Ops.DoubleOp f, final double expected) {
         final double calculated = I.op(f);
@@ -435,13 +433,13 @@ public class GaussianQuadraturesAdditionalTest {
      * Test-only port of the inline C++ template specialization
      * {@code MomentBasedGaussLaguerrePolynomial<Real>} from
      * test-suite/gaussianquadratures.cpp. The Java port has no template
-     * parameter — see the Phase 4j {@link MomentBasedGaussianPolynomial}
+     * parameter — see the  {@link MomentBasedGaussianPolynomial}
      * port note for the double-precision rationale.
      *
      * <p>Moments of the weight {@code w(x) = exp(-x)} on {@code [0, infty)}:
      * <pre>
-     *   moment(0) = Gamma(1) = 1
-     *   moment(i) = Gamma(i+1) = i * moment(i-1)  for i > 0
+     * moment(0) = Gamma(1) = 1
+     * moment(i) = Gamma(i+1) = i * moment(i-1)  for i > 0
      * </pre>
      */
     private static final class MomentBasedGaussLaguerrePolynomial

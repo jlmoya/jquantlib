@@ -1,7 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for BatesEngine + BatesDetJumpEngine + BatesDoubleExpEngine +
- BatesDoubleExpDetJumpEngine (Phase 5h.5-Bates).
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 

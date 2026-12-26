@@ -251,9 +251,7 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5d.5-Bonds-b WI-5e.5-SWAP-2 — port of C++ swap.cpp:218-282
-     * (testInArrears).
-     *
+     * Reference: swap.cpp.
      * <p>Builds a 5-year EURCurrency swap on a NullCalendar with annual
      * tenor and exercises the {@link IborLeg#inArrears()} flag plus
      * {@link BlackIborCouponPricer} wiring via
@@ -336,13 +334,11 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-188 WI-5e.5-SWAP-3 — port of C++ swap.cpp:284-313
-     * (testCachedValue).
-     *
+     * Reference: swap.cpp.
      * <p>10-year payer vanilla swap priced on 17-June-2002 with a flat 5%
      * Actual/365Fixed discount curve; expected NPV {@code -5.872863313209}
      * when {@code IborCoupon::Settings::usingAtParCoupons()} is true (the
-     * C++ build default and the Java default per Phase 2x).
+     * C++ build default and the Java default per ).
      *
      * <p>Cross-validated against
      * {@code migration-harness/cpp/probes/instruments/swap_cached_value_probe.cpp},
@@ -420,8 +416,7 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-57 WI-5e.5-SWAP-4 — port of C++ swap.cpp:315-330.
-     *
+     * Reference: swap.cpp.
      * <p>Exercises the {@code ThirdWednesdayInclusive} date-generation rule
      * (added in this phase to {@link org.jquantlib.time.DateGeneration.Rule}
      * and {@link org.jquantlib.time.Schedule}) and verifies that the floating-leg
@@ -447,8 +442,7 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-57 WI-5e.5-SWAP-5 — port of C++ swap.cpp:332-374.
-     *
+     * Reference: swap.cpp.
      * <p>Verifies that after registering a {@link org.jquantlib.testsuite.util.Flag}
      * with a vanilla swap and relinking the forecasting yield-curve handle,
      * the swap observer fires. {@code DefaultObservable.notifyObservers}
@@ -512,8 +506,7 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-57 WI-5e.5-SWAP-4 — port of C++ swap.cpp:376-489.
-     *
+     * Reference: swap.cpp.
      * <p>Exercises the currency-aware fixed-tenor inference branch of
      * {@link org.jquantlib.instruments.MakeVanillaSwap} (added in this phase).
      *
@@ -673,8 +666,7 @@ public class SwapTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-57 WI-5e.5-SWAP-4 — port of C++ swap.cpp:491-539.
-     *
+     * Reference: swap.cpp.
      * <p>Verifies that {@link org.jquantlib.instruments.MakeVanillaSwap}
      * rejects the combination of {@code withSettlementDays} +
      * {@code withEffectiveDate} in either order, and that each setter

@@ -36,24 +36,13 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase Body-Fill-5 port of {@code test-suite/margrabeoption.cpp} v1.42.1
+ * Tests from {@code test-suite/margrabeoption.cpp} v1.44.1
  * (553 LOC, 3 cases).
  *
  * <p>Exercises the Margrabe two-asset exchange option (option to exchange
  * one risky asset for another), in both European and American flavours.
  *
- * <p><strong>Body-fills (Phase Body-Fill-5 + Phase 5e.5b-CFC-d-18):</strong>
- * <ul>
- *   <li>{@link #testEuroExchangeTwoAssets()} — 21 reference cases from C++
- *       (article p.52 + Excel quantity tests), tolerance 1e-3.
- *   <li>{@link #testAmericanExchangeTwoAssets()} — 4 reference cases from
- *       Bjerksund-Stensland 1993 worked example, tolerance 1.0e-2.
- *   <li>{@link #testGreeks()} — finite-difference cross-check of delta1,
- *       delta2, gamma1, gamma2, theta, rho on the analytic European
- *       Margrabe engine, tolerance 1.0e-5.
- * </ul>
- *
- * <p>Source: {@code test-suite/margrabeoption.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * <p>Source: {@code test-suite/margrabeoption.cpp} v1.44.1.
  */
 public class MargrabeOptionTest {
 
@@ -355,7 +344,7 @@ public class MargrabeOptionTest {
 
     /**
      * Port of C++ {@code margrabeoption.cpp::testGreeks} (lines 288-446
-     * in v1.42.1). For each (residualTime, qRates, rRates) combination
+     * in v1.44.1). For each (residualTime, qRates, rRates) combination
      * the analytic European Margrabe Greek (delta1, delta2, gamma1, gamma2,
      * theta, rho) returned by {@link AnalyticEuropeanMargrabeEngine} is
      * compared to a numerical finite-difference approximation. Tolerance

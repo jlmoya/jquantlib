@@ -39,7 +39,7 @@ import org.junit.Test;
  * GaussJacobiIntegration, GaussHyperbolicIntegration, GaussGegenbauer{,Polynomial}Integration,
  * GaussianQuadratureIntegrator, DiscreteSimpsonIntegrator, DiscreteTrapezoidIntegral.
  *
- * <p>Phase 2 L1-D port.
+ * <p> port.
  */
 public class L1DIntegralsTest {
 

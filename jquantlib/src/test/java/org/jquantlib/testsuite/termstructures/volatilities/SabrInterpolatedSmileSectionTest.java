@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for SabrInterpolatedSmileSection against QuantLib v1.42.1
- via migration-harness/references/termstructures/volatility/sabr_interpolated_smile_section.json.
- Phase 2k Track A.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
 import org.jquantlib.Settings;
@@ -31,7 +28,7 @@ import static org.junit.Assert.fail;
  * and can land in different local minima at the same RMS error level.
  * Structural outputs (atmLevel, minStrike, maxStrike, endCriteria) use TIGHT/exact tier.
  *
- * <p>Scenario C (shift=0.02) has negative strikes (-0.01, 0.00). Phase 2o A.2
+ * <p>Scenario C (shift=0.02) has negative strikes (-0.01, 0.00).
  * relaxed {@code BlackFormula.blackFormulaStdDevDerivative} to allow
  * {@code strike + displacement >= 0} (matching the blackFormula guard at line 118),
  * enabling Scenario C calibration to complete without throwing.
@@ -133,12 +130,6 @@ public class SabrInterpolatedSmileSectionTest {
             final JSONObject expObj = (JSONObject) c.expectedRaw();
             final double cppVal = expObj.getDouble("value");
             final double strike = expObj.has("strike") ? expObj.getDouble("strike") : Double.NaN;
-
-            // Scenario C (shift=0.02, strikes include -0.01 and 0.00) is now active.
-            // Phase 2o A.2 relaxed BlackFormula.blackFormulaStdDevDerivative to check
-            // strike+displacement >= 0 (matching line 118's pattern in blackFormula).
-            // The previously-blocking raw-strike >= 0 guard is gone; negative raw strikes
-            // with displacement=0.02 satisfy strike+displacement >= 0.
 
             double javaVal;
             try {

@@ -252,9 +252,7 @@ public class DoubleBinaryOptionTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-257 port of C++
-     * {@code test-suite/doublebinaryoption.cpp::testPdeDoubleBarrierWithAnalytical}.
-     *
+     * Reference: doublebinaryoption.cpp.
      * <p>Cross-validates the analytic Hui-series double-barrier-binary
      * engine ({@link AnalyticDoubleBarrierBinaryEngine}) against the
      * 2-factor Heston FD engine ({@link FdHestonDoubleBarrierEngine}) on a

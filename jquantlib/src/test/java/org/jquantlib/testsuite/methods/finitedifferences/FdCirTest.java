@@ -35,8 +35,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-86 port of {@code test-suite/fdcir.cpp} v1.42.1.
- *
  * <p>Exercises {@link FdCIRVanillaEngine} (Cox-Ingersoll-Ross short rate
  * combined with Black-Scholes equity dynamics) across six ADI scheme
  * variants and asserts that all converge to the same European put NPV

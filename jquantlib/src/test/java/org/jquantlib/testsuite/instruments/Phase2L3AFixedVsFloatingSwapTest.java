@@ -55,8 +55,6 @@ import org.junit.Test;
  * <p>We use a minimal concrete subclass {@link StubFixedVsFloatingSwap} that leaves the
  * floating leg empty (it's not exercised here) — these tests only cover the base class wiring,
  * not pricing.
- *
- * @author JQuantLib migration team (Phase 2 L3-A)
  */
 public class Phase2L3AFixedVsFloatingSwapTest {
 

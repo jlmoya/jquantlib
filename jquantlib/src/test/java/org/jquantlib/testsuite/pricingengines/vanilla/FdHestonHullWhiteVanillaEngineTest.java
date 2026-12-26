@@ -38,13 +38,13 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2m Track B fingerprint test for {@link FdHestonHullWhiteVanillaEngine}.
+ * fingerprint test for {@link FdHestonHullWhiteVanillaEngine}.
  *
  * <p>Cross-validates the ATM European call NPV, delta, and gamma for a
  * Heston + Hull-White 3-factor model on a (30 x 60 x 20 x 10) grid
- * against the C++ v1.42.1 probe
+ * against the C++ v1.44.1 probe
  * ({@code migration-harness/cpp/probes/pricingengines/vanilla/
- *   fd_heston_hull_white_vanilla_engine_probe.cpp}).
+ * fd_heston_hull_white_vanilla_engine_probe.cpp}).
  */
 public class FdHestonHullWhiteVanillaEngineTest {
 

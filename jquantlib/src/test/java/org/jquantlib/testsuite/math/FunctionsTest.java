@@ -152,8 +152,7 @@ public class FunctionsTest {
     public void testModifiedBesselFunctions() {
         QL.info("Testing modified Bessel function of first and second kind...");
 
-        // Reference values from C++ test-suite/functions.cpp (computed with R + Bessel pkg).
-        // Phase 5e.5b-CFC-d-43: tolerance baseline matches C++ (5e4 * QL_EPSILON).
+        // Reference: functions.cpp.
         final double[][] r = {
             {-1.3, 2.0, 1.2079888436539505, 0.1608243636110430},
             { 1.3, 2.0, 1.2908192151358788, 0.1608243636110430},

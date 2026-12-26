@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Unit tests for TqrEigenDecomposition (Phase 2k Track C.1).
- Verifies eigenpairs of small symmetric tridiagonal matrices to TIGHT
- tolerance (rel 1e-12, abs 1e-14). Reference values are analytic.
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 

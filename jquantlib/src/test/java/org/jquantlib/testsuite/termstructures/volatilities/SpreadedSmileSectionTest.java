@@ -34,9 +34,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.junit.Test;
 
 /**
- * Phase 5g.5b WI-3 tests for {@link SpreadedSmileSection}.
- *
- * <p>Probe-driven cross-validation against C++ v1.42.1
+ * <p>Probe-driven cross-validation against C++ v1.44.1
  * {@code migration-harness/references/termstructures/volatility/smile-section/smile_section.json}.
  *
  * <p>Tier: TIGHT (1e-12 abs) — purely additive operation; bit-exact from

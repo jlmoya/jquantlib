@@ -42,13 +42,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/**
- * Phase 4m.7c WI-5 kernel test for {@link RandomLossLM}. End-to-end MC
- * simulation against a tiny basket with stochastic recoveries; uses Sobol
- * sequences with a fixed seed for determinism.
- *
- * <p>Tolerance tier: LOOSE (5e-2 / 5%) — Monte-Carlo at N=500.
- */
+/** <p>Tolerance tier: LOOSE (5e-2 / 5%) — Monte-Carlo at N=500. */
 public class RandomLossLMTest {
 
     private static final long SEED = 42;

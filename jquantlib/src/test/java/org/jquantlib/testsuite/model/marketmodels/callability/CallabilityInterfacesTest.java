@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.1-B.4.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -34,7 +34,7 @@ import org.jquantlib.model.marketmodels.callability.MarketModelParametricExercis
 import org.junit.Test;
 
 /**
- * Compile-level smoke test for the four callability interfaces (Phase 3k
+ * Compile-level smoke test for the four callability interfaces (
  * B.1-B.4). Verifies that anonymous implementations satisfy each contract
  * without compiler errors and that {@code numberOfData()} default routing
  * works as designed.

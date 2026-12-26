@@ -62,13 +62,6 @@ public class LinearInterpolationTest {
 		tolerance = 1.0e-12;
 	}
 
-	//@Test(expected = IllegalArgumentException.class)
-	//public void shouldThrowIllegalArgumentExceptionWithoutEnableExtrapolation() {
-	//	for (int i = 0; i < length; i++) {
-	//		y2[i] = interpolation.op(x2.get(i));
-	//	}
-	//}
-
 	@Test
 	public void testEnableExtrapolation() {
 		interpolation.enableExtrapolation();

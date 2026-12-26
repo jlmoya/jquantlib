@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 5e.5b-CFC-d-163.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -32,8 +32,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-163 — {@link SobolBrownianBridgeRsg} cross-validation.
- *
  * <p>Mirrors the structural and statistical contract of the C++
  * {@code SobolBrownianBridgeRsg} (v1.42.1
  * {@code ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}}). Reference
@@ -44,9 +42,9 @@ import org.junit.Test;
  *
  * <p>Three configurations are exercised:
  * <ul>
- *   <li>{@code f=2, s=4, Diagonal, seed=0, Jaeckel}</li>
- *   <li>{@code f=2, s=4, Factors,  seed=42, Jaeckel}</li>
- *   <li>{@code f=3, s=8, Steps,    seed=12345, Jaeckel}</li>
+ * <li>{@code f=2, s=4, Diagonal, seed=0, Jaeckel}</li>
+ * <li>{@code f=2, s=4, Factors,  seed=42, Jaeckel}</li>
+ * <li>{@code f=3, s=8, Steps,    seed=12345, Jaeckel}</li>
  * </ul>
  *
  * <p>Tolerance: tight tier (1e-12 rel / 1e-14 abs). Empirically Java matches

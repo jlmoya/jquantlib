@@ -53,14 +53,11 @@ public class SlovakiaCalendarTest {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 	}
 
-
-	//FIXME: Needs to obtain reliable data for 2004
 	@Test
 	public void testSlovakiaYear2004() {
       	final int year = 2004;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -92,7 +89,6 @@ public class SlovakiaCalendarTest {
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
     }
-
 
 	//	2005 - BSSE Trading Holidays
 	//
@@ -126,7 +122,6 @@ public class SlovakiaCalendarTest {
       	final int year = 2005;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -159,15 +154,12 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-
-	//FIXME: Needs to obtain reliable data for 2006
 	@Test
 	public void testSlovakiaYear2006() {
 
 		final int year = 2006;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -234,7 +226,6 @@ public class SlovakiaCalendarTest {
 		final int year = 2007;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -268,7 +259,6 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-
 	//	2008 - BSSE Trading Holidays
 	//
 	//	01 Jan   Tue    Founding of Slovak Republic
@@ -300,7 +290,6 @@ public class SlovakiaCalendarTest {
 		final int year = 2008;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -333,14 +322,12 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-	//FIXME: Needs to obtain reliable data for 2009
 	@Test
 	public void testSlovakiaYear2009() {
 
 		final int year = 2009;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -371,14 +358,12 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-	//FIXME: Needs to obtain reliable data for 2010
 	@Test
 	public void testSlovakiaYear2010() {
 
 		final int year = 2010;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -409,14 +394,12 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-	//FIXME: Needs to obtain reliable data for 2011
 	@Test
 	public void testSlovakiaYear2011() {
 
 		final int year = 2011;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -448,14 +431,12 @@ public class SlovakiaCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-	//FIXME: Needs to obtain reliable data for 2012
 	@Test
 	public void testSlovakiaYear2012() {
 
 		final int year = 2012;
       	QL.info("Testing Solvakia's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Slovakia(Slovakia.Market.BSSE);
     	final List<Date> expectedHol = new ArrayList<>();
 

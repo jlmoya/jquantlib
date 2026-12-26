@@ -20,10 +20,10 @@ import org.jquantlib.experimental.math.TCopulaPolicy;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for {@link TCopulaPolicy}.
+ * tests for {@link TCopulaPolicy}.
  *
  * <p>Cross-validation: closed-form Student-T identities and direct calls to
- * the policy's normalisation invariants. Reference: QuantLib v1.42.1
+ * the policy's normalisation invariants. Reference: QuantLib v1.44.1
  * {@code ql/experimental/math/tcopulapolicy.{hpp,cpp}}.
  */
 public class TCopulaPolicyTest {

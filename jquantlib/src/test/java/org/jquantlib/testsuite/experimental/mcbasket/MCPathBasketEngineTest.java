@@ -53,7 +53,7 @@ import org.jquantlib.util.PolymorphicVisitor;
 import org.junit.Test;
 
 /**
- * Cross-validation test for {@link MCPathBasketEngine} (Phase 4i.5 / P3-B).
+ * Cross-validation test for {@link MCPathBasketEngine}.
  *
  * <p>Exercises {@code MCPathBasketEngine.calculate()} and the underlying
  * {@code EuropeanPathMultiPathPricer.op()} end-to-end. A single-asset basket

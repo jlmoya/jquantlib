@@ -37,7 +37,6 @@ public class JumpDiffusionEngineTest {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
 
-
     @Test
     public void testMerton76() {
         QL.info("Testing Merton 76 jump-diffusion model for European options...");
@@ -273,7 +272,6 @@ public class JumpDiffusionEngineTest {
         }
     }
 
-
     private void REPORT_FAILURE_2(final String greekName, final StrikedTypePayoff payoff, final Exercise exercise, final double s, final double q, final double r,
             final Date today, final double v, final double intensity, final double gamma, final double expected, final double calculated, final double error, final double tolerance) {
 
@@ -285,7 +283,6 @@ public class JumpDiffusionEngineTest {
                 + "    calculated " + greekName + ": " + calculated + "\n" + "    error:            " + error + "\n"
                 + "    tolerance:        " + tolerance);
     }
-
 
     @Test
     public void testGreeks() {
@@ -462,7 +459,6 @@ public class JumpDiffusionEngineTest {
                                                                 // System.err.println("r="+r);
                                                                 // System.err.println("v="+v);
 
-                                                                // TODO improve error message
                                                                 // REPORT_FAILURE(greek, payoff, exercise, u, q, r, today, v, expct,
                                                                 // calcl, error, tol);
                                                                 Assert.fail("Failed on greek: " + greek);
@@ -481,7 +477,6 @@ public class JumpDiffusionEngineTest {
             }
         }
     }
-
 
     //
     // private inner classes

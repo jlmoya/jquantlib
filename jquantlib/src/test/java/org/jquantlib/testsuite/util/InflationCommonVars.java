@@ -51,23 +51,20 @@ import org.jquantlib.time.calendars.UnitedKingdom;
  * <p>The C++ file does not use a single {@code CommonVars} struct; instead it
  * defines:
  * <ul>
- *   <li>a {@code Datum} POD ({@code Date date; Rate rate}),</li>
- *   <li>a {@code nominalTermStructure()} factory returning a flat 5%
- *       Actual360 yield curve dated 13-August-2007,</li>
- *   <li>a templated {@code makeHelpers} that wraps a vector of
- *       {@code Datum} into bootstrap helpers via a caller-supplied factory,</li>
- *   <li>a {@code checkSeasonality} routine that exercises a curve's
- *       {@link org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality}
- *       behaviour.</li>
+ * <li>a {@code Datum} POD ({@code Date date; Rate rate}),</li>
+ * <li>a {@code nominalTermStructure()} factory returning a flat 5%
+ * Actual360 yield curve dated 13-August-2007,</li>
+ * <li>a templated {@code makeHelpers} that wraps a vector of
+ * {@code Datum} into bootstrap helpers via a caller-supplied factory,</li>
+ * <li>a {@code checkSeasonality} routine that exercises a curve's
+ * {@link org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality}
+ * behaviour.</li>
  * </ul>
  *
  * <p>This Java helper bundles the same ingredients as static utilities so that
  * {@link org.jquantlib.testsuite.inflation.InflationTest} can mirror the C++
  * test cases verbatim. It is package-utility code, not the curve-builder
- * fixture used by Phase 2p/2q probe-driven tests.
- *
- * <p>Phase 2t A.1 — first test-suite phase under the rigor directive
- * (2026-05-08).
+ * fixture used by probe-driven tests.
  */
 public final class InflationCommonVars {
 

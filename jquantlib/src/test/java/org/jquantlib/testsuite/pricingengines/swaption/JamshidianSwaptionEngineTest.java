@@ -43,19 +43,10 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2f WI-2 fingerprint test for {@link JamshidianSwaptionEngine}.
- *
  * <p>Cross-validates {@code Swaption.NPV()} for a 5Y x 5Y ATM payer swaption
  * priced under a Hull-White model (a = 0.1, sigma = 0.01) using the
- * Jamshidian bond-option decomposition against a C++ v1.42.1 probe (see
+ * Jamshidian bond-option decomposition against a C++ v1.44.1 probe (see
  * {@code migration-harness/cpp/probes/pricingengines/swaption/jamshidianswaptionengine_probe.cpp}).
- *
- * <p><strong>Tolerance tier</strong> — tight (abs 1e-14 + rel 1e-12)
- * across all three values. Phase 2g WI-1 aligned Java
- * {@link org.jquantlib.math.solvers1D.Brent#solveImpl} with C++ v1.42.1
- * {@code brent.hpp} pre-loop initialisation, eliminating the ~5e-9 r*
- * drift and ~7e-11 absolute NPV difference that previously gated this
- * test at the loose tier.
  */
 public class JamshidianSwaptionEngineTest {
 
@@ -139,9 +130,7 @@ public class JamshidianSwaptionEngineTest {
         if (!Tolerance.tight(atmRate, expAtmRate)) {
             fail("atmRate: exp=" + expAtmRate + " got=" + atmRate);
         }
-        // Phase 2g WI-1: post-Brent-fix tier promotion (was LOOSE due to
-        // pre-fix Brent pre-loop init divergence; new Brent matches C++
-        // bit-faithfully).
+
         if (!Tolerance.tight(npv, expSwaptionNPV)) {
             fail("jamshidian.NPV(): exp=" + expSwaptionNPV + " got=" + npv);
         }

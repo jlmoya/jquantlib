@@ -31,7 +31,6 @@ import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
-
 /**
  * @author <Richard Gomes>
  */
@@ -67,7 +66,7 @@ public class SabrTest {
 	}
 
     /**
-     * Phase 4f.5: regression test that {@code unsafeSabrVolatility} (default
+     * regression test that {@code unsafeSabrVolatility} (default
      * dispatcher) matches the explicit lognormal variant.
      */
     @Test
@@ -83,7 +82,7 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: shifted SABR with shift=0 must equal unshifted SABR
+     * shifted SABR with shift=0 must equal unshifted SABR
      * (identity property of the shift transform).
      */
     @Test
@@ -100,7 +99,7 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: validate the {@code VolatilityType}-aware
+     * validate the {@code VolatilityType}-aware
      * {@code unsafeSabrVolatility} dispatcher.
      */
     @Test
@@ -127,7 +126,7 @@ public class SabrTest {
     }
 
     /**
-     * Phase 4f.5: Floc'h-Kennedy at the ATM should be close to the Hagan
+     * Floc'h-Kennedy at the ATM should be close to the Hagan
      * lognormal value (both pricing the same model). Loose tolerance
      * because the expansions are approximations of one another.
      */

@@ -27,7 +27,7 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 4o Track B tests for {@code CommodityCashFlow}, {@code PricingError},
+ * tests for {@code CommodityCashFlow}, {@code PricingError},
  * {@code EnergyDailyPosition}, {@code CommodityPricingHelper}.
  */
 public class CommodityCashFlowTest {

@@ -23,13 +23,6 @@ import org.junit.Test;
 /**
  * Smoke tests for {@link VanillaVPPOption}.
  *
- * <p>The Phase 5e.5b-CFC-d-164 port lands the instrument class and its
- * argument bundle. These tests verify the basic instrument-side API
- * (construction, payoff wiring, expiry detection, argument propagation).
- * Full pricing-engine tests live in {@code VppTest} and remain ignored
- * until the matching FD engines (FdSimpleKlugeExtOUVPPEngine,
- * DynProgVPPIntrinsicValueEngine) are ported.
- *
  * <p>Source reference: {@code test-suite/vpp.cpp} v1.42.1 @
  * {@code 099987f0ca} — parameter values mirror
  * {@code testVPPIntrinsicValue}.

@@ -38,7 +38,7 @@ import org.jquantlib.time.Series;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/prices.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/prices.cpp.
  *
  * <p>6 BOOST_AUTO_TEST_CASE methods exercising
  * {@link IntervalPrice} inspectors/modifiers/series helpers, plus

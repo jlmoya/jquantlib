@@ -37,14 +37,12 @@ import static org.junit.Assert.assertTrue;
  * <p>The four scenarios mirror the C++ usage patterns of
  * {@code AtmAdjustedSmileSection}:
  * <ul>
- *   <li>A — null ATM, no recenter ⇒ {@code f_ = source.atmLevel()}, adjustment=0</li>
- *   <li>B — explicit ATM, no recenter ⇒ {@code f_ = atm}, adjustment=0</li>
- *   <li>C — explicit ATM, recenter   ⇒ adjustment = source.atmLevel() − atm</li>
- *   <li>D — null ATM, recenter on shifted source — adjustment=0 (still
- *       inherits source ATM, recenter has no effect when both are equal)</li>
+ * <li>A — null ATM, no recenter ⇒ {@code f_ = source.atmLevel()}, adjustment=0</li>
+ * <li>B — explicit ATM, no recenter ⇒ {@code f_ = atm}, adjustment=0</li>
+ * <li>C — explicit ATM, recenter   ⇒ adjustment = source.atmLevel() − atm</li>
+ * <li>D — null ATM, recenter on shifted source — adjustment=0 (still
+ * inherits source ATM, recenter has no effect when both are equal)</li>
  * </ul>
- *
- * <p>L2-C Phase 2 forward closure.
  */
 public class AtmAdjustedSmileSectionTest {
 

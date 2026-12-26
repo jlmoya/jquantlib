@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InflationCapFloorEngines (Black, UnitDisplaced
- Black, Bachelier) against QuantLib v1.42.1 via
- migration-harness/references/pricingengines/inflation/inflation_cap_floor_engines.json
- (Phase 2r C.2).
-*/
+ */
 package org.jquantlib.testsuite.pricingengines.inflation;
 
 import java.util.ArrayList;

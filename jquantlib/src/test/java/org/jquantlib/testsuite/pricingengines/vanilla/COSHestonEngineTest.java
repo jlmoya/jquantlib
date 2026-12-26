@@ -35,10 +35,10 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 5h.5 cross-validation for {@link COSHestonEngine}.
+ * cross-validation for {@link COSHestonEngine}.
  *
  * <p>Cross-validates COS-method NPVs and the c1/c2/c3/c4 cumulants against
- * C++ v1.42.1 probe ({@code migration-harness/cpp/probes/heston-engines/
+ * C++ v1.44.1 probe ({@code migration-harness/cpp/probes/heston-engines/
  * cos_heston_engine_probe.cpp}).
  *
  * <p><strong>Tolerance tier — TIGHT (1e-9 abs for cumulants, 1e-8 for NPV).</strong>

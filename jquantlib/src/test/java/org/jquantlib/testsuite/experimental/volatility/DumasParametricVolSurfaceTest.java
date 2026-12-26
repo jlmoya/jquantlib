@@ -23,13 +23,12 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase Production-Audit tests for {@link DumasParametricVolSurface}.
+ * Tests for {@link DumasParametricVolSurface}.
  *
  * <p>Cross-validated against the v1.42.1 test-suite reference helper
  * (riskneutraldensitycalculator.cpp lines 213-249) at
  * {@code migration-harness/references/experimental/volatility/dumas_parametric_vol_surface.json}.
  *
- * @author Phase Production-Audit
  */
 public class DumasParametricVolSurfaceTest {
 

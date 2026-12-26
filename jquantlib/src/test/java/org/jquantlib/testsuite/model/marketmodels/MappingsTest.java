@@ -37,8 +37,8 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link ForwardForwardMappings} (Phase 3h.5 A.7) and
- * {@link SwapForwardMappings} (Phase 3h.5 A.8 partial).
+ * Smoke tests for {@link ForwardForwardMappings}  and
+ * {@link SwapForwardMappings}.
  *
  * <p>Setup: 6-rate flat-5% curve, rate times = {0,1,2,3,4,5,6} so that
  * tau[i] = 1.0 for all i, and discountRatio(i,0) = 1.05^{-i}.

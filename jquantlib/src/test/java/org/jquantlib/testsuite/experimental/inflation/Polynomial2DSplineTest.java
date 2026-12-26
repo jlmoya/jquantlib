@@ -37,17 +37,15 @@ import org.junit.Test;
 
 /**
  * Cross-validated test for {@link Polynomial2DSpline} against
- * C++ v1.42.1 {@code QuantLib::Polynomial2DSpline} reference values.
+ * C++ v1.44.1 {@code QuantLib::Polynomial2DSpline} reference values.
  *
  * <p>Tolerance tiers:
  * <ul>
- *   <li>Grid points: TIGHT ({@code 1e-12} rel / {@code 1e-14} abs) — the spline
- *       passes through the data points exactly.</li>
- *   <li>Interior (off-grid) points: TIGHT — polynomial/spline
- *       evaluation accumulates floating-point rounding.</li>
+ * <li>Grid points: TIGHT ({@code 1e-12} rel / {@code 1e-14} abs) — the spline
+ * passes through the data points exactly.</li>
+ * <li>Interior (off-grid) points: TIGHT — polynomial/spline
+ * evaluation accumulates floating-point rounding.</li>
  * </ul>
- *
- * @author JQuantLib migration contributors (Phase 2s L0)
  */
 public class Polynomial2DSplineTest {
 

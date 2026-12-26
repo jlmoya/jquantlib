@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for Black/UnitDisplaced/Bachelier YoYInflationCouponPricer
- against QuantLib v1.42.1 via
- migration-harness/references/cashflows/yoy_optionlet_pricer.json (Phase 2r C.3).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

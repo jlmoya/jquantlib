@@ -35,8 +35,8 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5i.5-MGR — JQuantLib port of {@code AnalyticAmericanMargrabeEngine}
- * cross-validated against C++ QuantLib v1.42.1 reference values.
+ * JQuantLib port of {@code AnalyticAmericanMargrabeEngine}
+ * cross-validated against C++ QuantLib v1.44.1 reference values.
  *
  * <p>References live in
  * {@code migration-harness/references/pricingengines/exchange/analytic_american_margrabe_engine.json}.

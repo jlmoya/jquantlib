@@ -27,18 +27,11 @@ import org.jquantlib.testsuite.experimental.coupons.CmsSpreadCouponTest;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 {@code test-suite/cmsspread.cpp} (Phase 5e).
+ * Java port of QuantLib v1.44.1 {@code test-suite/cmsspread.cpp}.
  *
  * <p>Mirrors the 2 BOOST_AUTO_TEST_CASE methods exercising
  * {@link org.jquantlib.experimental.coupons.SwapSpreadIndex} and
  * {@link org.jquantlib.experimental.coupons.CmsSpreadCoupon} pricing.
- *
- * <h3>Phase 5e.5b-CFC-d-110 body-fill — delegation wrapper</h3>
- *
- * <p>The full ports of {@code testFixings} and {@code testCouponPricing} live
- * in {@link org.jquantlib.testsuite.experimental.coupons.CmsSpreadCouponTest}
- * (Phase 4d for fixings; Phase 5e.5b-CFC-d-88 for coupon pricing, which
- * required the {@code LinearTsrPricer} port at commit 6fad5c40).
  *
  * <p>This class exists to keep the C++ test-suite topology mirrored 1:1
  * (cmsspread.cpp lives at the top level of test-suite/, hence the
@@ -52,9 +45,6 @@ import org.junit.Test;
  * run its {@code @Before}/{@code @After} lifecycle (each JUnit class has
  * its own annotation lifecycle, so the wrapper must drive setUp/tearDown
  * explicitly), and invoke the corresponding {@code @Test} method.
- *
- * <p>WI-5e.5-CMSS-1 (consolidation tracking) is now resolved: both
- * methods are active and exercised via delegation.
  */
 public class CmsSpreadTest {
 
@@ -64,7 +54,7 @@ public class CmsSpreadTest {
 
     /**
      * Delegates to
-     * {@link CmsSpreadCouponTest#testFixings()} (Phase 4d port of C++
+     * {@link CmsSpreadCouponTest#testFixings()} ( port of C++
      * {@code testFixings}). Drives the delegate's
      * {@code @Before}/{@code @After} lifecycle manually so the wrapper
      * has the same global-Settings hygiene as a standalone JUnit run.
@@ -80,13 +70,6 @@ public class CmsSpreadTest {
         }
     }
 
-    /**
-     * Delegates to
-     * {@link CmsSpreadCouponTest#testCouponPricing()} (Phase 5e.5b-CFC-d-88
-     * port of C++ {@code testCouponPricing}; un-ignored at commit
-     * 6fad5c40 after the {@code LinearTsrPricer} port landed). Same
-     * lifecycle-drive pattern as {@link #testFixings()}.
-     */
     @Test
     public void testCouponPricing() throws Exception {
         final CmsSpreadCouponTest delegate = new CmsSpreadCouponTest();

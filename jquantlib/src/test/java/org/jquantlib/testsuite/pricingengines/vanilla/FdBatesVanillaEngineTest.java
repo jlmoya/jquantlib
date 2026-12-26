@@ -48,16 +48,16 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Integration test for {@link FdBatesVanillaEngine} (Phase 5h.5-Bates-b).
+ * Integration test for {@link FdBatesVanillaEngine}.
  *
  * <p>The two regression-style tests below verify:
  * <ul>
- *   <li>{@link #testFdBatesReducesToFdHeston} — when {@code lambda → 0},
- *       FdBates and FdHeston must converge to the same price (the
- *       jump-integro term vanishes; only the FdmHeston PDE remains).</li>
- *   <li>{@link #testFdBatesVsAnalyticBates} — at moderate jump intensity
- *       FdBates must match {@link BatesEngine} (closed-form) within FD
- *       accuracy.</li>
+ * <li>{@link #testFdBatesReducesToFdHeston} — when {@code lambda → 0},
+ * FdBates and FdHeston must converge to the same price (the
+ * jump-integro term vanishes; only the FdmHeston PDE remains).</li>
+ * <li>{@link #testFdBatesVsAnalyticBates} — at moderate jump intensity
+ * FdBates must match {@link BatesEngine} (closed-form) within FD
+ * accuracy.</li>
  * </ul>
  *
  * <p>Tier: LOOSE — FD accuracy is dominated by mesh / scheme choices;

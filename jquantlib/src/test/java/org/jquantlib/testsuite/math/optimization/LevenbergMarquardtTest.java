@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for the LevenbergMarquardt facade. See phase2a-plan §Task 2.7.
  */
 package org.jquantlib.testsuite.math.optimization;
 

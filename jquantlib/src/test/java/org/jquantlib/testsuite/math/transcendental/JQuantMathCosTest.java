@@ -10,10 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Phase 2i.5 WI-1.1 — bit-exact validation of {@link JQuantMath#cos(double)}
- * against the CORE-MATH {@code cr_cos} probe at
- * {@code migration-harness/references/math/transcendental/cos.json}.
- *
  * <p>EXACT tier: comparison is on raw {@code long} bit patterns
  * (NaN-payload-canonicalised).
  */

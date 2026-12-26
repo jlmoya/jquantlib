@@ -20,7 +20,7 @@ import org.jquantlib.experimental.math.LevyFlightDistribution;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link GaussianCopulaPolicy} and
+ * tests for {@link GaussianCopulaPolicy} and
  * {@link LevyFlightDistribution}.
  */
 public class GaussianCopulaPolicyTest {

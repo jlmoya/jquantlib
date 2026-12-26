@@ -38,21 +38,14 @@ import org.junit.Test;
 
 /**
  * Cross-validation tests for {@link SwaptionVolatilityMatrix} against C++
- * QuantLib v1.42.1 reference data
+ * QuantLib v1.44.1 reference data
  * ({@code migration-harness/references/termstructures/volatility/swaption_vol_matrix.json}).
  *
  * <p>Three scenario groups (matching the C++ probe):
  * <ul>
- *  <li>A: 3x3 matrix, no flat extrapolation, ShiftedLognormal/no shifts</li>
- *  <li>B: 4x4 matrix, flat extrapolation, with shifts</li>
- *  <li>C: optionDates-based ctor</li>
- * </ul>
- *
- * <p>Tolerance tiers (per Phase 1 design §7):
- * <ul>
- *  <li>TIGHT (1e-12 rel) for node lookups (must reproduce input vols exactly,
- *      modulo bilinear node-pickup which is exact at corners)</li>
- *  <li>LOOSE (1e-8 rel) for bilinear interior interpolation</li>
+ * <li>A: 3x3 matrix, no flat extrapolation, ShiftedLognormal/no shifts</li>
+ * <li>B: 4x4 matrix, flat extrapolation, with shifts</li>
+ * <li>C: optionDates-based ctor</li>
  * </ul>
  */
 public class SwaptionVolatilityMatrixTest {

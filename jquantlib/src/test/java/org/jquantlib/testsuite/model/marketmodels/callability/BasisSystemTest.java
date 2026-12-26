@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.7-B.8.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -29,9 +29,7 @@ import org.jquantlib.model.marketmodels.callability.SwapForwardBasisSystem;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.7-B.8 — basis systems.
- */
+/** B.8 — basis systems. */
 public class BasisSystemTest {
 
     private static final double TOL = 1.0e-12;

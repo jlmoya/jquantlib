@@ -123,7 +123,6 @@ public class DayCountersTest {
         }
     }
 
-
     @Test
     public void testActualActual() {
 
@@ -236,7 +235,6 @@ public class DayCountersTest {
         }
     }
 
-
     @Test
     public void testSimple() {
 
@@ -346,7 +344,6 @@ public class DayCountersTest {
         final DayCounter business252Brazil = new Business252(new Brazil(Brazil.Market.SETTLEMENT));
         final DayCounter business252Brazil1 = new Business252(new Brazil(Brazil.Market.SETTLEMENT));
 
-        
         final DayCounter business252China = new Business252(new China(China.Market.SSE));
         final DayCounter simpleDayCounter = new SimpleDayCounter();      
         final DayCounter actual360 = new Actual360();        
@@ -354,11 +351,11 @@ public class DayCountersTest {
         final DayCounter actualActual = new ActualActual();        
         final DayCounter thirty360 = new Thirty360();        
         final DayCounter thirty360_2 = new Thirty360(); 
-        
+
         assertFalse(thirty360.equals(null));
         assertEquals(thirty360, thirty360);
         assertEquals(thirty360, thirty360_2);
-        
+
         assertFalse(simpleDayCounter.equals(business252Brazil));
         assertFalse(business252Brazil.equals(simpleDayCounter));
         assertFalse(actual360.equals(actual365Fixed));
@@ -368,13 +365,13 @@ public class DayCountersTest {
         assertFalse(business252Brazil.equals(business252China));
         assertFalse(business252China.equals(business252Brazil));
         assertTrue(business252Brazil.equals(business252Brazil1));
-        
+
         assertTrue(business252Brazil.eq(business252Brazil1));
         assertFalse(business252Brazil.ne(business252Brazil1));
-        
+
         var testSet = new HashSet<DayCounter>();
         testSet.add(thirty360);
-        
+
         assertTrue(testSet.contains(thirty360));
         assertFalse(testSet.contains(actualActual));
 
@@ -382,7 +379,7 @@ public class DayCountersTest {
 
     /**
      * Smoke test for the {@code Actual360(includeLastDay)} variant added in
-     * Phase 3d L0 A.2 — mirror of C++ {@code Actual360(bool includeLastDay)}
+     * mirror of C++ {@code Actual360(bool includeLastDay)}
      * (ql/time/daycounters/actual360.hpp:60-62). Verifies (a) the alternate
      * name "Actual/360 (inc)", (b) the +1-day offset on dayCount, and
      * (c) the proportional yearFraction shift.
@@ -1461,15 +1458,15 @@ public class DayCountersTest {
     }
 
     /**
-     * Port of v1.42.1 test-suite/daycounters.cpp::testIntraday (lines 1094-1120).
+     * Port of v1.44.1 test-suite/daycounters.cpp::testIntraday (lines 1094-1120).
      *
-     * <p>Phase 1.3 D5-D-intraday: exercises that ActualActual(ISDA),
+     * <p>exercises that ActualActual(ISDA),
      * Actual365Fixed, and Actual360 honour the intraday {@code fractionOfDay()}
      * component of a Date. The C++ test expects the formula:
      * <pre>
-     *   yf(d1, d2) = ((12*60+34)*60 + 17 + 0.231298)
-     *                * yf(d1, d1+1) / 86400
-     *                + yf(d1, d1+2)
+     * yf(d1, d2) = ((12*60+34)*60 + 17 + 0.231298)
+     * * yf(d1, d1+1) / 86400
+     * + yf(d1, d1+2)
      * </pre>
      * which equals {@code yf(d1, d1+2) + fractionOfDay(d2) * yf(d1, d1+1)}.
      * Both d1+1 and d1+2 are pure day-only Dates, so {@code yf(d1, d1+1)/86400}

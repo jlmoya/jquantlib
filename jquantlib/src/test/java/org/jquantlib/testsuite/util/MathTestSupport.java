@@ -8,7 +8,7 @@ package org.jquantlib.testsuite.util;
  * <p>NaN handling: IEEE-754 specifies NaN-ness but not payload bits;
  * libc++/JVM/libm produce different NaN payloads for the same arithmetic.
  * {@link #assertBitsEqual} canonicalises both operands to a single NaN
- * bit pattern before comparison so payload divergence (per Phase 2i A18)
+ * bit pattern before comparison so payload divergence
  * does not cause spurious failures.
  *
  * <p>±0 distinction: preserved — {@code -0.0} and {@code +0.0} have

@@ -1,19 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- This source code is released under the BSD License.
-
- Smoke tests for YoYOptionletStripper (abstract) +
- InterpolatedYoYOptionletStripper (concrete) — Phase 2s Track B.
-
- The full integration test (stripping a real cap/floor price surface)
- requires Phase 2s Track C's YoYCapFloorTermPriceSurface to land. Until
- that integration is wired, these tests verify:
-
-   - YoYOptionletStripper is properly subclass-able
-   - InterpolatedYoYOptionletStripper constructs without error
-   - The stripper has the expected API surface (initialize/strikes/slice)
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import org.jquantlib.experimental.inflation.InterpolatedYoYOptionletStripper;

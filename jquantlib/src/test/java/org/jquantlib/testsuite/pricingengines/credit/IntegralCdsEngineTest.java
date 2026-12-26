@@ -1,8 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Java port test for Phase 3c Track B IntegralCdsEngine — cross-validates a
- lattice of CDS NPVs / fair-spreads against the C++ probe.
-*/
+ */
 
 package org.jquantlib.testsuite.pricingengines.credit;
 
@@ -40,7 +38,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 3c Track B fingerprint test for {@link IntegralCdsEngine}.
+ * fingerprint test for {@link IntegralCdsEngine}.
  *
  * <p>Cross-validates CDS NPV / leg breakdown / fair spread / fair upfront
  * for an 8-case lattice (Buyer/Seller, running-only vs upfront+running,

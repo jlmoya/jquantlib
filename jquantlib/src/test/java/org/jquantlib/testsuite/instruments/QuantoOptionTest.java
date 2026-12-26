@@ -663,10 +663,10 @@ public class QuantoOptionTest {
     @Test
     public void testForwardPerformanceValues() {
         QL.info("Testing quanto-forward-performance option values...");
-        // Java port of v1.42.1 test-suite/quantooption.cpp::testForwardPerformanceValues.
-        // Uses Phase 5h.5-MC-INFRA-c QuantoForwardPerformanceVanillaEngine
+        // Java port of v1.44.1 test-suite/quantooption.cpp::testForwardPerformanceValues.
+        // Uses QuantoForwardPerformanceVanillaEngine
         // (specialisation of QuantoEngine<ForwardVanillaOption,
-        //  ForwardPerformanceVanillaEngine<AnalyticEuropeanEngine>>).
+        // ForwardPerformanceVanillaEngine<AnalyticEuropeanEngine>>).
 
         final QuantoForwardOptionData[] values = {
             //   type, moneyness,  spot,  div, risk-free rate, reset, maturity,  vol, fx risk-free, fx vol, corr,    result, tol
@@ -912,10 +912,7 @@ public class QuantoOptionTest {
     @Test
     public void testPDEOptionValues() {
         QL.info("Testing quanto-option values with PDEs...");
-        // Java port of v1.42.1 test-suite/quantooption.cpp::testPDEOptionValues
-        // (Phase 5e.5b-CFC-d-214). Cross-validates the FD quanto engine
-        // (FdBlackScholesVanillaEngine + FdmQuantoHelper hook) against the
-        // analytic QuantoVanillaEngine for European options.
+        // Reference: quantooption.cpp.
 
         final DayCounter dc = new Actual360();
         final Date today = new Date(21, org.jquantlib.time.Month.April, 2019);

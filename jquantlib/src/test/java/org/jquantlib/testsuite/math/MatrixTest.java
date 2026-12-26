@@ -57,14 +57,12 @@ public class MatrixTest {
     private final Set<Address.Flags> jFlags;
     private final Set<Address.Flags> fFlags;
 
-
     public MatrixTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 
         this.jFlags = EnumSet.noneOf(Address.Flags.class);
         this.fFlags = EnumSet.of(Address.Flags.FORTRAN);
     }
-
 
     private static final double[][] SQUARE = {
             { 1.0, 0.9, 0.7 },
@@ -209,55 +207,6 @@ public class MatrixTest {
         }
     }
 
-
-//    @Test
-//    public void testEquals() {
-//        final Matrix mA = new Matrix(new double[][] {
-//                { 1.0, 2.0, 3.0, 4.0 },
-//                { 1.0, 2.0, 3.0, 4.0 },
-//                { 1.0, 2.0, 3.0, 4.0 },
-//        });
-//
-//        final Matrix mB = new Matrix(new double[][] {
-//                { 1.0, 2.0, 3.0, 4.0 },
-//                { 1.0, 2.0, 3.0, 4.0 },
-//                { 1.0, 2.0, 3.0, 4.0 },
-//        });
-//
-//        if (!mA.equals(mB)) {
-//            fail("'equals' failed");
-//        }
-//    }
-
-
-//XXX :: not used anymore
-//
-//    private Matrix augmented(final Matrix matrix) {
-//        final Matrix result = new Matrix(matrix.rows()+2, matrix.cols()+2);
-//        // set first row with random numbers
-//        for (int j=0; j<result.cols(); j++) {
-//            result.set(0, j, Math.random());
-//        }
-//        // copy matrix to inner part of a new matrix
-//        for (int i=0, ii=1; i<matrix.size(); i++,ii++) {
-//            result.set(ii, 0, Math.random());
-//            for (int j=0, jj=1; i<matrix.cols(); j++,jj++) {
-//                result.set(ii, jj, matrix.get(i,j));
-//            }
-//            result.set(ii, result.cols()-1, Math.random());
-//        }
-//        // set last row with random numbers
-//        for (int j=0; j<result.cols(); j++) {
-//            result.set(result.rows()-1, j, Math.random());
-//        }
-//        return result;
-//    }
-//
-//    private Matrix range(final Matrix matrix) {
-//        return matrix.range(1, 1, matrix.rows()-2, matrix.cols()-2 );
-//    }
-
-
     public static boolean equals(final Matrix a, final Matrix b) {
         if (a.size() != b.size())
             return false;
@@ -271,8 +220,6 @@ public class MatrixTest {
         }
         return true;
     }
-
-
 
     @Test
     public void testClone() {
@@ -307,8 +254,6 @@ public class MatrixTest {
         }
     }
 
-
-
     @Test
     public void empty() {
         empty(jFlags);
@@ -326,8 +271,6 @@ public class MatrixTest {
             fail("'empty' failed");
         }
     }
-
-
 
     @Test
     public void fill() {
@@ -347,7 +290,6 @@ public class MatrixTest {
             fail("'fill' failed");
         }
     }
-
 
     @Test
     public void addAssign() {
@@ -372,7 +314,6 @@ public class MatrixTest {
                 { 7.0, 6.0, 5.0, 4.0 },
         }, flagsB);
 
-
         final Matrix m = mA.addAssign(mB);
         if (m != mA) {
             fail("addAssign must return <this>");
@@ -387,7 +328,6 @@ public class MatrixTest {
             }
         }
     }
-
 
     @Test
     public void subAssign() {
@@ -412,7 +352,6 @@ public class MatrixTest {
                 { 7.0, 8.0, 9.0, 10.0 },
         }, flagsB);
 
-
         final Matrix m = mB.subAssign(mA);
         if (m != mB) {
             fail("subAssign must return <this>");
@@ -427,8 +366,6 @@ public class MatrixTest {
             }
         }
     }
-
-
 
     @Test
     public void mulAssign() {
@@ -459,7 +396,6 @@ public class MatrixTest {
         }
     }
 
-
     @Test
     public void divAssign() {
         divAssign(jFlags);
@@ -489,7 +425,6 @@ public class MatrixTest {
         }
     }
 
-
     @Test
     public void add() {
         add(jFlags, jFlags);
@@ -513,7 +448,6 @@ public class MatrixTest {
                 { 7.0, 6.0, 5.0, 4.0 },
         }, flagsB);
 
-
         final Matrix m = mA.add(mB);
         if (m == mA) {
             fail("'add' must return a new instance");
@@ -530,7 +464,6 @@ public class MatrixTest {
             }
         }
     }
-
 
     @Test
     public void sub() {
@@ -556,7 +489,6 @@ public class MatrixTest {
                 { 7.0, 8.0, 9.0, 10.0 },
         }, flagsB);
 
-
         final Matrix m = mB.sub(mA);
         if (m == mB) {
             fail("'sub' must return a new instance");
@@ -574,8 +506,6 @@ public class MatrixTest {
         }
 
     }
-
-
 
     @Test
     public void mulScalar() {
@@ -608,7 +538,6 @@ public class MatrixTest {
             }
         }
     }
-
 
     @Test
     public void mulArray() {
@@ -643,7 +572,6 @@ public class MatrixTest {
         }
 
     }
-
 
     @Test
     public void mulMatrix() {
@@ -711,8 +639,6 @@ public class MatrixTest {
         }
     }
 
-
-
     @Test
     public void swap() {
         swap(jFlags, jFlags);
@@ -747,7 +673,6 @@ public class MatrixTest {
             fail("'swap' failed");
         }
     }
-
 
     @Test
     public void transpose() {
@@ -784,7 +709,6 @@ public class MatrixTest {
         }
     }
 
-
     @Test
     public void diagonal() {
         diagonal(jFlags, jFlags);
@@ -807,7 +731,6 @@ public class MatrixTest {
             fail("'diagonal' failed");
         }
     }
-
 
     @Test
     public void inverse() {
@@ -848,7 +771,6 @@ public class MatrixTest {
         }
     }
 
-
     private void inverse(final Matrix m) {
         QL.info("Testing LU inverse calculation...");
 
@@ -881,13 +803,11 @@ public class MatrixTest {
         }
     }
 
-
     static private final String RangeRow_FAILED = "RangeRow failed";
     static private final String RangeCol_FAILED = "RangeCol failed";
     static private final String WRONG_EXCEPTION = "wrong exception was thrown";
     static private final String MISSING_EXCEPTION = "failed to throw an exception";
     static private final String TEST_SUCCEEDED = "**** Exception caught: TEST SUCCEEDED *****";
-
 
     @Test
     public void testRangeRow() {
@@ -986,7 +906,6 @@ public class MatrixTest {
         // System.out.println(array.toString());
         assertTrue(RangeRow_FAILED, array.size()==1);
         assertTrue(RangeRow_FAILED, Closeness.isClose(array.accumulate(), 5.0));
-
 
 //        // test RangeRow backwards
 //
@@ -1132,7 +1051,6 @@ public class MatrixTest {
 
     }
 
-
     @Test
     public void testRangeCol() {
 
@@ -1217,7 +1135,6 @@ public class MatrixTest {
         array = mA.rangeCol(2, 2, 3);
         assertTrue(RangeCol_FAILED, array.size()==1);
         assertTrue(RangeCol_FAILED, Closeness.isClose(array.accumulate(), 5.0));
-
 
 //        // test rangeCol backwards
 //
@@ -1363,7 +1280,6 @@ public class MatrixTest {
 
     }
 
-
     @Test
     public void testRange() {
 
@@ -1396,7 +1312,6 @@ public class MatrixTest {
 // test range() backwards
 //        matrix = mA.range(3, 1, 3, 1);
 //        testRangeRow(matrix);
-
 
         try {
             matrix = mA.range(-1, 3, 1, 3);
@@ -1463,7 +1378,6 @@ public class MatrixTest {
 
     }
 
-
     @Test
     public void testEigenvectors() {
         testEigenvectors(jFlags);
@@ -1486,7 +1400,6 @@ public class MatrixTest {
         }, flags);
 
         final Matrix testMatrices[] = { M1, M2 };
-
 
         for (final Matrix M : testMatrices) {
 
@@ -1527,7 +1440,6 @@ public class MatrixTest {
     	}
     }
 
-
     @Test
     public void testQRDecomposition() {
         testQRDecomposition(jFlags);
@@ -1535,7 +1447,6 @@ public class MatrixTest {
     }
 
     private void testQRDecomposition(final Set<Address.Flags> flags) {
-
 
         final Matrix M1 = new Matrix(new double[][] {
               { 1.0,  0.9,  0.7 },
@@ -1583,7 +1494,6 @@ public class MatrixTest {
 //        Matrix M7 = M1.clone();
 //        M7.set(0, 1, 0.3); M7.set(0, 2, 0.2); M7.set(2, 1, 1.2);
 
-
         QL.info("Testing QR decomposition...");
 
         final double tolerance = 1.0e-12;
@@ -1619,8 +1529,6 @@ public class MatrixTest {
                 fail("Q*R (pivot=true) does not match matrix A*P :: norm = "+String.valueOf(norm));
             }
 
-
-
             // System.out.println("// QR decomposition without column pivoting");
             qr = new Matrix(A).qr();
             // norm(Q*R - A)
@@ -1632,7 +1540,6 @@ public class MatrixTest {
             if (norm > tolerance) {
                 fail("Q*R (pivot=false) does not match matrix A :: norm = "+String.valueOf(norm));
             }
-
 
         }
     }

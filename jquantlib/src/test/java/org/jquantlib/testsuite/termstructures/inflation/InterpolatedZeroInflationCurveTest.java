@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for InterpolatedZeroInflationCurve against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/zero_inflation_curve.json
- (scenario I_*). Phase 2p A.1.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;

@@ -145,8 +145,8 @@ public class AmortizingFixedRateBondTest {
      * Reproduces {@code amortizingbond.cpp:100-221} — Brazilian onshore
      * corporate bond (SND code RISF11, ISIN BRRISFDBS005).
      *
-     * <p>Phase 5d.5-Bonds-c un-blocks: aligns
-     * {@link Brazil.Market#SETTLEMENT} holiday table with C++ v1.42.1 — adds
+     * <p> un-blocks: aligns
+     * {@link Brazil.Market#SETTLEMENT} holiday table with C++ v1.44.1 — adds
      * Black Awareness Day (Nov 20) for years &ge; 2024 (Lei 14.759/2023). The
      * Nov 2024 coupon period (k=56) was the only one that crossed the new
      * holiday; all 60 coupons + 60 amortizations now match within {@code 1e-6}.
@@ -230,13 +230,6 @@ public class AmortizingFixedRateBondTest {
                 .withPaymentAdjustment(BusinessDayConvention.Following)
                 .Leg();
 
-        // Java path: the public Bond(settlementDays, calendar, issueDate,
-        // coupons) ctor (made public in Phase 5d.5-Bonds-b align commit)
-        // runs addRedemptionsToCashflows() automatically. That method
-        // calls calculateNotionalsFromCashflows() to derive the notional
-        // schedule from per-coupon nominals, then appends one redemption
-        // cashflow per notional change (= notionals[i-1] - notionals[i]).
-        // This matches C++ Bond::addRedemptionsToCashflows.
         final Bond risf11 = new Bond(settlementDays, schedule.calendar(),
                 issueDate, coupons);
 
@@ -265,11 +258,7 @@ public class AmortizingFixedRateBondTest {
         }
     }
 
-    /**
-     * Reproduces {@code amortizingbond.cpp:223-281} — draw-down + amortization
-     * pattern. Phase 5d.5-Bonds-b unblocks: FixedRateLeg.withPaymentCalendar
-     * is now exposed.
-     */
+    /** Reference: amortizingbond.cpp. */
     @Test
     public void testAmortizingFixedRateBondWithDrawDown() {
         final Date issueDate = new Date(19, Month.May, 2012);
@@ -295,10 +284,6 @@ public class AmortizingFixedRateBondTest {
                 .withPaymentCalendar(calendar)
                 .Leg();
 
-        // Java Bond(settlementDays, calendar, issueDate, coupons) ctor (now
-        // public per Phase 5d.5-Bonds-b align commit) automatically runs
-        // addRedemptionsToCashflows() to derive principal cashflows from
-        // per-coupon nominals (via calculateNotionalsFromCashflows).
         final Bond bond = new Bond(settlementDays, calendar, issueDate, leg);
 
         final Leg cfs = bond.cashflows();

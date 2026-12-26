@@ -29,13 +29,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 5h.5-RND tests for {@link BSMRNDCalculator}.
+ * tests for {@link BSMRNDCalculator}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 via the migration harness;
+ * <p>Cross-validated against C++ QuantLib v1.44.1 via the migration harness;
  * reference data lives at
  * {@code migration-harness/references/methods/finitedifferences/utilities/bsm_rnd_calculator.json}.
- *
- * @author Phase 5h.5-RND port
  */
 public class BSMRNDCalculatorTest {
 

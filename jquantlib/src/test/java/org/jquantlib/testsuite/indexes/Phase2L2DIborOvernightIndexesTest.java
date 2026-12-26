@@ -47,8 +47,9 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Smoke tests for the 26 indexes ported in Phase 2 L2-D (currency-specific
- * IBOR and overnight indexes from C++ QuantLib v1.42.1 {@code ql/indexes/ibor}).
+ * Smoke tests for the 26 indexes (currency-specific
+ * IBOR and overnight indexes from C++ QuantLib v1.44.1 {@code ql/indexes/ibor}).
+ *
  * <p>
  * For each index we verify the canonical invariants extracted from the C++
  * header/body: family name, currency ISO code, fixing days, business-day

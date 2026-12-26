@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for ZeroInflationCashFlow against
- QuantLib v1.42.1 via
- migration-harness/references/cashflows/zero_inflation_cashflow.json
- (Phase 2p A.2).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

@@ -35,9 +35,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 5h.5 cross-validation for {@link HestonExpansionEngine}.
+ * cross-validation for {@link HestonExpansionEngine}.
  *
- * <p>Cross-validates Forde-formula NPVs against C++ v1.42.1 probe
+ * <p>Cross-validates Forde-formula NPVs against C++ v1.44.1 probe
  * ({@code migration-harness/cpp/probes/heston-engines/
  * heston_expansion_engine_probe.cpp}).
  */

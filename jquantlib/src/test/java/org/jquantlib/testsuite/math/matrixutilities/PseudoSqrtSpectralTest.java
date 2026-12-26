@@ -17,10 +17,6 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-27 align test: pins
- * {@link SymmetricSchurDecomposition} + {@link PseudoSqrt#pseudoSqrt(Matrix, SalvagingAlgorithm)}
- * (Spectral path) to C++ v1.42.1 reference values.
- *
  * <p>Reference: {@code migration-harness/cpp/probes/math/matrixutilities/pseudosqrt_spectral_probe.cpp}
  * +  {@code migration-harness/references/math/matrixutilities/pseudosqrt_spectral.json}.
  *

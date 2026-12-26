@@ -44,14 +44,14 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2 L3-C fingerprint test for
+ * fingerprint test for
  * {@link BlackStyleSwaptionEngine}.
  *
  * <p>Verifies the spec-based polymorphism by pricing the same 5Y x 5Y ATM
  * payer swaption through both
  * {@link BlackStyleSwaptionSpec#BLACK76} and
  * {@link BlackStyleSwaptionSpec#BACHELIER} configurations, and cross-validates
- * each against the C++ v1.42.1 probe in
+ * each against the C++ v1.44.1 probe in
  * {@code migration-harness/references/pricingengines/swaption/blackswaptionengine.json}
  * ({@code swaption_npv} for Black76, {@code bachelier_swaption_npv} for
  * Bachelier).

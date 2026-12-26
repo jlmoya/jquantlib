@@ -33,8 +33,6 @@ import org.junit.Test;
  * Smoke test for {@link FaceValueAccrualClaim}.
  *
  * <p>Tolerance: tight ({@code 1e-12}) — closed-form arithmetic only.
- *
- * @author JQuantLib migration team (Phase 2 L3-A)
  */
 public class Phase2L3AFaceValueAccrualClaimTest {
 

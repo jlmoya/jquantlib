@@ -1,9 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Smoke + tier-stratified tests for InterpolatedHazardRateCurve,
- InterpolatedSurvivalProbabilityCurve, and InterpolatedDefaultDensityCurve.
- Phase 3a L1.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.credit;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;

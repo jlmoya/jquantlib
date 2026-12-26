@@ -25,7 +25,7 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 4f tests for {@link ExtendedBlackVarianceCurve}.
+ * tests for {@link ExtendedBlackVarianceCurve}.
  *
  * <p>Verifies linear interpolation of variance from quoted vols + flat
  * extrapolation beyond the last knot.

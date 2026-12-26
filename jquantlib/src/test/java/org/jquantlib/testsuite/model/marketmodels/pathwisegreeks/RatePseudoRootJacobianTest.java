@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C C.7 test.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -32,7 +32,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for the rate-pseudo-root Jacobian family (Phase 3k Track C C.7).
+ * Tests for the rate-pseudo-root Jacobian family.
  *
  * <p>Cross-validates analytic (closed-form) vs numerical (FD-bumped) versions
  * of the page-95 Jacobian, and exercises the AllElements variant.

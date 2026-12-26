@@ -28,9 +28,10 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4o.5 — coverage for {@link CommodityPricingHelper#createPricingPeriods}.
+ * coverage for {@link CommodityPricingHelper#createPricingPeriods}.
+ *
  * <p>
- * Mirrors the C++ behaviour from QuantLib v1.42.1 {@code commoditypricinghelpers.cpp}:
+ * Mirrors the C++ behaviour from QuantLib v1.44.1 {@code commoditypricinghelpers.cpp}:
  * Monthly + PerMonth and Daily + PerDay are the supported combinations; all
  * other combinations (and any other delivery schedule) {@code QL_FAIL}.
  */

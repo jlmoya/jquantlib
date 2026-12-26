@@ -37,14 +37,12 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 4n.5 fingerprint test for {@link FdHestonVanillaEngine}.
+ * fingerprint test for {@link FdHestonVanillaEngine}.
  *
  * <p>Cross-validates European call/put NPV, delta, and gamma against the
- * C++ v1.42.1 probe
+ * C++ v1.44.1 probe
  * ({@code migration-harness/cpp/probes/pricingengines/vanilla/
- *   fd_heston_vanilla_engine_probe.cpp}).
- *
- * @author Phase 4n.5 port
+ * fd_heston_vanilla_engine_probe.cpp}).
  */
 public class FdHestonVanillaEngineTest {
 

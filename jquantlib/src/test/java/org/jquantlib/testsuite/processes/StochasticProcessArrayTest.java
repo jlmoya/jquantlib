@@ -33,14 +33,12 @@ import org.junit.Test;
 /**
  * Regression tests for {@link StochasticProcessArray}.
  *
- * <p>Pins the C++ QuantLib v1.42.1 invariant that {@code diffusion()} and
+ * <p>Pins the C++ QuantLib v1.44.1 invariant that {@code diffusion()} and
  * {@code stdDeviation()} must not mutate the internal {@code sqrtCorrelation_}
  * matrix. The C++ source ({@code ql/processes/stochasticprocessarray.cpp})
  * creates a fresh {@code Matrix tmp = sqrtCorrelation_;} on each call and
  * scales the rows of the copy. Without the per-call copy the row-scaling
  * compounds across calls and corrupts the stored sqrt-correlation.
- *
- * <p>Phase 5e.5b-CFC-d-30.
  */
 public class StochasticProcessArrayTest {
 

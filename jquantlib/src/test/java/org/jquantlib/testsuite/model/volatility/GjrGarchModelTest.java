@@ -160,12 +160,6 @@ public class GjrGarchModelTest {
      * Analytic engine + Simplex optimiser the inner-loop pricing
      * dominates the runtime (single-digit seconds), so we do not
      * gate this with {@code @Tag("slow")} here.
-     *
-     * <p>Phase 5e.5b-CFC-d-209 — un-ignored once
-     * {@link InterpolatedZeroCurve}, {@link HestonModelHelper},
-     * {@link Simplex}, {@link EndCriteria}, and
-     * {@link GjrGarchModel} (via {@code CalibratedModel.calibrate})
-     * all became available in the Java port.
      */
     @Test
     public void testDAXCalibration() {

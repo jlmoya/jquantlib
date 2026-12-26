@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — FdmLocalVolFwdOp tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
@@ -45,15 +33,13 @@ import static org.junit.Assert.assertTrue;
  * the (1D) Black-Scholes Fokker-Planck operator on log-spot. On an
  * interior cell of a uniform mesh with spacing {@code h}:
  * <pre>
- *   v       = sigma^2
- *   conv    = -r + q + 0.5*v
- *   diff    = 0.5*v
- *   diag[i] = -2*diff/h^2 + 0          = -v/h^2
- *   lower[i]=  diff/h^2 - conv/(2h)
- *   upper[i]=  diff/h^2 + conv/(2h)
+ * v       = sigma^2
+ * conv    = -r + q + 0.5*v
+ * diff    = 0.5*v
+ * diag[i] = -2*diff/h^2 + 0          = -v/h^2
+ * lower[i]=  diff/h^2 - conv/(2h)
+ * upper[i]=  diff/h^2 + conv/(2h)
  * </pre>
- *
- * @author Phase 5h.5-RND-b
  */
 public class FdmLocalVolFwdOpTest {
 

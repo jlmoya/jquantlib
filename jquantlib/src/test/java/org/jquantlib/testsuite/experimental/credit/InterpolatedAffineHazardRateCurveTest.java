@@ -31,11 +31,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for {@link InterpolatedAffineHazardRateCurve}.
+ * tests for {@link InterpolatedAffineHazardRateCurve}.
  *
  * <p>Cross-validation: deterministic-component-only checks (single-pillar,
  * flat hazard rate) plus continuity at the reference date. Reference:
- * QuantLib v1.42.1
+ * QuantLib v1.44.1
  * {@code ql/experimental/credit/interpolatedaffinehazardratecurve.hpp}. The models here violate the Feller condition,
  * so they are built without that constraint.
  */

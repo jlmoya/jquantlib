@@ -96,11 +96,7 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testZeroIndex() {
-        // Faithful port of C++ inflation.cpp:215-318. Phase 5e.5b-CFC-d-115:
-        // UKHICP / AUCPI / USCPI / EUHICPXT inflation indices now exist,
-        // lastFixingDate() is implemented on ZeroInflationIndex, and the
-        // EUHICP/UKRPI availability lag has long since been aligned to 1M.
-        //
+        // Reference: inflation.cpp.
         // The Java InflationIndex constructor takes the legacy
         // (frequency, revised, interpolated) tuple — the C++ class dropped
         // `interpolated` in v1.38 but the Java base class still carries it.
@@ -333,7 +329,7 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testZeroTermStructureLazyBaseDate() {
-        // Faithful port of inflation.cpp:511-591 (Phase 2v L0 A.3).
+        // Faithful port of inflation.cpp:511-591.
         //
         // The Java IndexManager is a global singleton; clear UK RPI fixings
         // up-front so any leftover state from earlier tests doesn't poison
@@ -518,7 +514,7 @@ public class InflationTest {
     @Test
     public void testZeroIndexFutureFixing() {
         // Faithful port of C++ inflation.cpp:845-889.
-        // EUHICP has 1-month availability lag (aligned in Phase 2u L0).
+        // EUHICP has 1-month availability lag (aligned in ).
         // At eval date 10-Apr-2024, todayMinusLag = 10-Mar-2024.
         // inflationPeriod(10-Mar-2024, Monthly) = [1-Mar-2024, 31-Mar-2024].
         // todayMinusLag snaps to period-end+1 = 1-Apr-2024.

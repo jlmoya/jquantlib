@@ -45,8 +45,6 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>The ZabrEvaluationTag tests verify the 1:1 mapping between the
  * sealed tag hierarchy and {@link ZabrSmileSection.Evaluation}.
- *
- * <p>L2-C Phase 2 forward closure.
  */
 public class ZabrInterpolatedSmileSectionTest {
 

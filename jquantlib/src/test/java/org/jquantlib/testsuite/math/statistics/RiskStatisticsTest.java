@@ -43,7 +43,7 @@ import org.jquantlib.math.statistics.RiskStatistics;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/riskstats.cpp (Phase 2 L6-A).
+ * Java port of QuantLib v1.44.1 test-suite/riskstats.cpp.
  *
  * <p>Single C++ {@code BOOST_AUTO_TEST_CASE testResults} drives 5 means x
  * 3 sigmas = 15 N(mu,sigma) datasets through {@link RiskStatistics} and
@@ -65,24 +65,24 @@ import org.junit.Test;
  * to {@link org.jquantlib.math.statistics.GenericRiskStatistics}, which
  * corrected three composition bugs:
  * <ol>
- *   <li>{@code regret(target)} composed
- *       {@code Expression([Square, Bind2nd(Minus, target)])} (Square FIRST),
- *       evaluating {@code (x)^2 - target} instead of {@code (x - target)^2}.
- *       Replaced with {@code ComposedFunction(Square, Bind2nd(Minus, target))}
- *       = {@code (x - target)^2}, matching variance()/skewness()/kurtosis()
- *       composition order in {@link
- *       org.jquantlib.math.statistics.GeneralStatistics}. This also fixes
- *       {@code downsideVariance()} (which is {@code regret(0.0)}) and
- *       {@code semiVariance()} (which is {@code regret(mean())}).</li>
- *   <li>{@code averageShortfall(target)} used
- *       {@code Bind1stPredicate(target, LessThan)}, evaluating
- *       {@code LessThan.op(target, xi) = (target < xi)} -- the UPPER half --
- *       instead of {@code xi < target} (LOWER half). Replaced with
- *       {@code Bind2ndPredicate(LessThan, target)}.</li>
- *   <li>{@code shortfall(target)} used {@code Clipped(less, Constant(1.0))}
- *       which returns {@code Double.NaN} when {@code x >= target}, poisoning
- *       the sum to NaN. Replaced with a direct 1.0/0.0 indicator over the
- *       full range.</li>
+ * <li>{@code regret(target)} composed
+ * {@code Expression([Square, Bind2nd(Minus, target)])} (Square FIRST),
+ * evaluating {@code (x)^2 - target} instead of {@code (x - target)^2}.
+ * Replaced with {@code ComposedFunction(Square, Bind2nd(Minus, target))}
+ * = {@code (x - target)^2}, matching variance()/skewness()/kurtosis()
+ * composition order in {@link
+ * org.jquantlib.math.statistics.GeneralStatistics}. This also fixes
+ * {@code downsideVariance()} (which is {@code regret(0.0)}) and
+ * {@code semiVariance()} (which is {@code regret(mean())}).</li>
+ * <li>{@code averageShortfall(target)} used
+ * {@code Bind1stPredicate(target, LessThan)}, evaluating
+ * {@code LessThan.op(target, xi) = (target < xi)} -- the UPPER half --
+ * instead of {@code xi < target} (LOWER half). Replaced with
+ * {@code Bind2ndPredicate(LessThan, target)}.</li>
+ * <li>{@code shortfall(target)} used {@code Clipped(less, Constant(1.0))}
+ * which returns {@code Double.NaN} when {@code x >= target}, poisoning
+ * the sum to NaN. Replaced with a direct 1.0/0.0 indicator over the
+ * full range.</li>
  * </ol>
  *
  * <p>The C++ {@code GenericGaussianStatistics<StatsHolder>} sub-test

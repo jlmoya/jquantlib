@@ -28,16 +28,10 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-24 port of {@code test-suite/twoassetcorrelationoption.cpp}
- * v1.42.1 (91 LOC, 1 case).
- *
  * <p>Exercises the two-asset correlation option (Zhang 1995 closed form;
  * payoff is the in-the-money intrinsic of asset 2 conditional on asset 1
  * being in the money). Cross-validated against the Haug 2007 reference
  * table.
- *
- * <p>Phase 5e.5b-CFC-d-24: testAnalyticEngine bodied
- * (TwoAssetCorrelationOption + AnalyticTwoAssetCorrelationEngine ported).
  *
  * <p>Source: {@code test-suite/twoassetcorrelationoption.cpp} v1.42.1
  * @ {@code 099987f0ca}.

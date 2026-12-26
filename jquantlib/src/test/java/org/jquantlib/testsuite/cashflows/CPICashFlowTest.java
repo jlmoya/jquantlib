@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for CPICashFlow against
- QuantLib v1.42.1 via
- migration-harness/references/cashflows/cpi_coupon.json
- (Phase 2q L1 Track C — Section B cases B1..B5).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

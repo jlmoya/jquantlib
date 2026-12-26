@@ -21,9 +21,9 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 4f.5 — SabrSmileSection unit tests.
+ * SabrSmileSection unit tests.
  *
- * <p>Cross-validates the Java port against C++ QuantLib v1.42.1
+ * <p>Cross-validates the Java port against C++ QuantLib v1.44.1
  * {@code SabrSmileSection}. The cross-validation strategy is to compare
  * volatility/variance values from the smile section against direct calls to
  * {@link Sabr#unsafeShiftedSabrVolatility}, since both use the identical

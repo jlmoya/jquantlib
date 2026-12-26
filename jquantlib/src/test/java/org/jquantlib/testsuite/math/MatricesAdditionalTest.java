@@ -453,9 +453,9 @@ public class MatricesAdditionalTest {
         if (m2.get(1, 2) != 6.0) fail("m2(1,2)");
     }
 
-    /** Java port of the C++ {@code testSparseMatrixMemory} from
-     * test-suite/matrices.cpp:725.  Phase 5b.5 ported the {@link SparseMatrix}
-     * (CSR storage, boost-compatible accessors).  Verifies entry counts and
+    /**
+     * Java port of the C++ {@code testSparseMatrixMemory} from
+     * test-suite/matrices.cpp:725. Verifies entry counts and
      * row-major iteration order, plus a {@code prod} sanity check.
      */
     @Test

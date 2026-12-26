@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — DiscreteSimpsonIntegral tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.math.integrals;
 
@@ -28,14 +16,12 @@ import static org.junit.Assert.assertEquals;
  *
  * <p>Reference values are derived analytically:
  * <ul>
- *   <li>Composite Simpson's 1/3 rule is exact for polynomials of degree
- *       &le; 3 on a uniform grid — all polynomial cases use the TIGHT
- *       tier (1e-12).</li>
- *   <li>For sin/exp the leading error is {@code O(h^4)} on a uniform
- *       grid — verified at LOOSE tier (1e-5) with adequate sampling.</li>
+ * <li>Composite Simpson's 1/3 rule is exact for polynomials of degree
+ * &le; 3 on a uniform grid — all polynomial cases use the TIGHT
+ * tier (1e-12).</li>
+ * <li>For sin/exp the leading error is {@code O(h^4)} on a uniform
+ * grid — verified at LOOSE tier (1e-5) with adequate sampling.</li>
  * </ul>
- *
- * @author Phase 5h.5-RND-b
  */
 public class DiscreteSimpsonIntegralTest {
 

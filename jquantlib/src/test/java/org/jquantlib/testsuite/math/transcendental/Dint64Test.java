@@ -12,11 +12,6 @@ import org.jquantlib.testsuite.util.ReferenceReader;
 import org.junit.Test;
 
 /**
- * Phase 2i.5 WI-1.0 — bit-exact validation of the package-private
- * {@code org.jquantlib.math.transcendental.Dint64} arithmetic against the
- * CORE-MATH {@code dint64_t} reference probe at
- * {@code migration-harness/references/math/transcendental/dint64.json}.
- *
  * <p>Each probe case specifies an operation ({@code fromDouble} /
  * {@code toDouble} / {@code add} / {@code mul} / {@code mul21} / {@code copy} /
  * {@code cmpAbs}) plus inputs; the expected output is the bit-exact
