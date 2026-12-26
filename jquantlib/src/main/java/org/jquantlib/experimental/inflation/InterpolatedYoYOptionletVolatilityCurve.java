@@ -106,7 +106,7 @@ public class InterpolatedYoYOptionletVolatilityCurve< I extends Interpolator > e
         this.minStrike_ = minStrike;
         this.maxStrike_ = maxStrike;
 
-        this.dates_ = dates.clone();
+        this.dates_ = Dates.copy(dates);
         this.data_ = vols.clone();
         this.times_ = new double[this.dates_.length];
         for ( int j = 0; j < this.dates_.length; ++j ) {
@@ -211,7 +211,7 @@ public class InterpolatedYoYOptionletVolatilityCurve< I extends Interpolator > e
     }
 
     public Date[] dates() {
-        return dates_;
+        return Dates.copy(dates_);
     }
 
     public double[] data() {
@@ -221,7 +221,7 @@ public class InterpolatedYoYOptionletVolatilityCurve< I extends Interpolator > e
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > result = new ArrayList<>(dates_.length);
         for ( int i = 0; i < dates_.length; ++i ) {
-            result.add(new Pair<>(dates_[i], data_[i]));
+            result.add(new Pair<>(dates_[i].clone(), data_[i]));
         }
         return result;
     }

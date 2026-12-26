@@ -40,8 +40,8 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -67,7 +67,7 @@ public class HimalayaOption extends MultiAssetOption {
         super(new PlainVanillaPayoff(Option.Type.Call, strike),
                 new EuropeanExercise(fixingDates.get(fixingDates.size() - 1)));
         // defensive copy to mirror C++ store-by-value semantics
-        this.fixingDates_ = new ArrayList<>(fixingDates);
+        this.fixingDates_ = Dates.copy(fixingDates);
     }
 
     @Override
@@ -77,7 +77,7 @@ public class HimalayaOption extends MultiAssetOption {
         QL.require(HimalayaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
                 "wrong argument type");
         final HimalayaOption.ArgumentsImpl arguments = (HimalayaOption.ArgumentsImpl) args;
-        arguments.fixingDates = new ArrayList<>(fixingDates_);
+        arguments.fixingDates = Dates.copy(fixingDates_);
     }
 
     //

@@ -46,6 +46,7 @@ import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +102,7 @@ public abstract sealed class Exercise
     }
 
     public List< Date > dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     public final int size() {

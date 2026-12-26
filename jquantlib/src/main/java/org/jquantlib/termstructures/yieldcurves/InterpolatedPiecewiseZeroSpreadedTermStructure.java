@@ -47,6 +47,7 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 
 /**
@@ -101,8 +102,7 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends RelativeDeri
 
         this.spreads = (Handle< Quote >[]) new Handle< ? >[spreads.length];
         System.arraycopy(spreads, 0, this.spreads, 0, spreads.length);
-        this.dates = new Date[dates.length];
-        System.arraycopy(dates, 0, this.dates, 0, dates.length);
+        this.dates = Dates.copy(dates);
         this.times = new double[dates.length];
         this.spreadValues = new double[dates.length];
         this.comp = comp;
@@ -134,7 +134,7 @@ public class InterpolatedPiecewiseZeroSpreadedTermStructure extends RelativeDeri
     public Date maxDate() {
         final Date original = originalCurve.currentLink().maxDate();
         final Date last = dates[dates.length - 1];
-        return original.le(last) ? original : last;
+        return Date.min(original, last);
     }
 
     @Override

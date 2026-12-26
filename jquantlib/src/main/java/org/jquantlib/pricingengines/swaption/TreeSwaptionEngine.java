@@ -106,8 +106,8 @@ public class TreeSwaptionEngine extends LatticeShortRateModelEngine< Swaption.Ar
             lattice = model().tree(grid);
         }
 
-        final List< Double > stoppingTimes = new ArrayList<>(args.exercise.dates().size());
-        for ( int i = 0; i < args.exercise.dates().size(); i++ ) {
+        final List< Double > stoppingTimes = new ArrayList<>(args.exercise.size());
+        for ( int i = 0; i < args.exercise.size(); i++ ) {
             stoppingTimes.add(dayCounter.yearFraction(referenceDate, args.exercise.date(i)));
         }
 

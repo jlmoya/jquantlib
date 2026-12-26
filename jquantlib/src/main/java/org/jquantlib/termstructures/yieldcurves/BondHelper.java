@@ -47,6 +47,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -114,7 +115,7 @@ public class BondHelper extends RateHelper {
 
     /** Pillar date used by the fitter to determine maxDate. */
     public org.jquantlib.time.Date pillarDate() {
-        return latestDate;
+        return Dates.copy(latestDate);
     }
 
     //

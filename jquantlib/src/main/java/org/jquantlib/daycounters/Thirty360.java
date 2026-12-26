@@ -27,6 +27,7 @@ import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * 30/360 day count convention
@@ -203,7 +204,7 @@ public class Thirty360 extends DayCounter {
         private final Date terminationDate;
 
         Impl_ISDA(final Date terminationDate) {
-            this.terminationDate = terminationDate;
+            this.terminationDate = Dates.copy(terminationDate);
         }
 
         @Override

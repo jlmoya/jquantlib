@@ -62,6 +62,15 @@ import java.util.Objects;
  */
 public record CachedSwapKey(SwapIndex index, Date fixing, Period tenor) {
 
+    public CachedSwapKey {
+        fixing = fixing.clone();
+    }
+
+    @Override
+    public Date fixing() {
+        return fixing.clone();
+    }
+
     /**
      * Equality on (index.name(), fixing, tenor).
      *

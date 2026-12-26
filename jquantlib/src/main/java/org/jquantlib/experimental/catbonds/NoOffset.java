@@ -22,6 +22,6 @@ public class NoOffset implements EventPaymentOffset {
 
     @Override
     public Date paymentDate(final Date eventDate) {
-        return eventDate;
+        return eventDate.clone();
     }
 }

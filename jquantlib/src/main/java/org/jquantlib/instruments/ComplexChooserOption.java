@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Complex chooser option.
@@ -67,7 +68,7 @@ public class ComplexChooserOption extends OneAssetOption {
         super.setupArguments(args);
         QL.require(args instanceof ComplexChooserOption.ArgumentsImpl, "wrong argument type");
         final ComplexChooserOption.ArgumentsImpl moreArgs = (ComplexChooserOption.ArgumentsImpl) args;
-        moreArgs.choosingDate = choosingDate;
+        moreArgs.choosingDate = Dates.copy(choosingDate);
         moreArgs.strikeCall = strikeCall;
         moreArgs.strikePut = strikePut;
         moreArgs.exerciseCall = exerciseCall;

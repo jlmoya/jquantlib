@@ -34,6 +34,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -66,7 +67,7 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
         QL.require(dates[0].gt(referenceDate), "cannot have dates_[0] <= referenceDate");
 
         this.dayCounter_ = dayCounter;
-        this.maxDate_ = dates[dates.length - 1];
+        this.maxDate_ = Dates.copy(dates[dates.length - 1]);
         this.volatilities_ = new ArrayList<>(volatilities);
         this.forceMonotoneVariance_ = forceMonotoneVariance;
 
@@ -126,7 +127,7 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
 
     @Override
     public Date maxDate() {
-        return maxDate_;
+        return Dates.copy(maxDate_);
     }
 
     @Override

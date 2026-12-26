@@ -54,6 +54,7 @@ import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -134,7 +135,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         for ( int i = 1; i < discounts.length; ++i ) {
             QL.require(discounts[i] > 0.0, "negative discount");
         }
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = discounts.clone();
         this.times = InterpolatedCurve.times(dates, dates[0], dc);
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
@@ -226,19 +227,19 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
-            return maxDate;
+            return Dates.copy(maxDate);
         final int last = dates.length - 1;
-        return dates[last];
+        return Dates.copy(dates[last]);
     }
 
     @Override
     public void setMaxDate(final Date maxDate) {
-        this.maxDate = maxDate;
+        this.maxDate = Dates.copy(maxDate);
     }
 
     @Override
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     @Override
@@ -250,7 +251,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > nodes = new ArrayList<>();
         for ( int i = 0; i < dates.length; ++i ) {
-            nodes.add(new Pair< Date, Double >(dates[i], data[i]));
+            nodes.add(new Pair< Date, Double >(dates[i].clone(), data[i]));
         }
         return nodes;
     }
@@ -277,7 +278,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     @Override
     public void setDates(final Date[] dates) {
-        this.dates = dates;
+        this.dates = Dates.copy(dates);
     }
 
     @Override

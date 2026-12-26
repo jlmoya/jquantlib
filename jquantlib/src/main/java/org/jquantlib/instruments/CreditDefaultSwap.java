@@ -49,6 +49,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
@@ -715,8 +716,8 @@ public class CreditDefaultSwap extends Instrument {
         a.claim = claim_;
         a.upfront = upfront_;
         a.spread = runningSpread_;
-        a.protectionStart = protectionStart_;
-        a.maturity = maturity_;
+        a.protectionStart = Dates.copy(protectionStart_);
+        a.maturity = Dates.copy(maturity_);
     }
 
     @Override

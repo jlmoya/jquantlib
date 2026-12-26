@@ -52,6 +52,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.DataFormatters;
 
 import java.util.ArrayList;
@@ -89,8 +90,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
         // an option without past fixings starts from an empty sum or product, whatever it was given
         this.runningAccumulator = pastFixings == 0 ? emptyAccumulator(averageType) : runningAccumulator;
         this.pastFixings = pastFixings;
-        this.fixingDates = new ArrayList<>(fixingDates);
-        this.fixingDates.replaceAll(Date::clone);
+        this.fixingDates = Dates.copy(fixingDates);
         Collections.sort(this.fixingDates);
         this.allPastFixings = null;
     }
@@ -105,8 +105,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
         this.averageType = averageType;
         this.runningAccumulator = 0.0;
         this.pastFixings = 0;
-        this.fixingDates = new ArrayList<>(fixingDates);
-        this.fixingDates.replaceAll(Date::clone);
+        this.fixingDates = Dates.copy(fixingDates);
         this.allPastFixings = allPastFixings.clone();
     }
 
@@ -125,7 +124,7 @@ public class DiscreteAveragingAsianOption extends OneAssetOption {
         if ( allPastFixings == null ) {
             a.runningAccumulator = runningAccumulator;
             a.pastFixings = pastFixings;
-            a.fixingDates = fixingDates;
+            a.fixingDates = Dates.copy(fixingDates);
             return;
         }
 

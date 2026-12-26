@@ -39,6 +39,7 @@ import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 
@@ -260,7 +261,7 @@ public class FxForward extends Instrument {
         a.sourceCurrency = sourceCurrency_;
         a.targetNominal = targetNominal_;
         a.targetCurrency = targetCurrency_;
-        a.maturityDate = maturityDate_;
+        a.maturityDate = Dates.copy(maturityDate_);
         a.paySourceCurrency = paySourceCurrency_;
         a.settlementDate = settlementDate();
     }

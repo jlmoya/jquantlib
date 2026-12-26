@@ -37,6 +37,7 @@ import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolSurface
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
@@ -215,7 +216,7 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
     @Override
     public List< Date > optionletFixingDates() {
         calculate();
-        return optionletDates_;
+        return Dates.copy(optionletDates_);
     }
 
     @Override
@@ -231,7 +232,7 @@ public abstract class OptionletStripper extends StrippedOptionletBase {
 
     public List< Date > optionletPaymentDates() {
         calculate();
-        return optionletPaymentDates_;
+        return Dates.copy(optionletPaymentDates_);
     }
 
     public List< Double > optionletAccrualPeriods() {

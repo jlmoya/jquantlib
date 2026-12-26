@@ -40,6 +40,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 
 /**
@@ -197,9 +198,9 @@ public class CPICapFloor extends Instrument {
 
         arguments.type = type_;
         arguments.nominal = nominal_;
-        arguments.startDate = startDate_;
+        arguments.startDate = Dates.copy(startDate_);
         arguments.baseCPI = baseCPI_;
-        arguments.maturity = maturity_;
+        arguments.maturity = Dates.copy(maturity_);
         arguments.fixCalendar = fixCalendar_;
         arguments.fixConvention = fixConvention_;
         arguments.payCalendar = payCalendar_;

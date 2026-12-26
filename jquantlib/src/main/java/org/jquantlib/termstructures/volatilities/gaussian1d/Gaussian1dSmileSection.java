@@ -51,6 +51,7 @@ import org.jquantlib.pricingengines.capfloor.gaussian1d.Gaussian1dCapFloorEngine
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dSwaptionEngine;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
@@ -81,7 +82,7 @@ public class Gaussian1dSmileSection extends SmileSection {
     public Gaussian1dSmileSection(final Date fixingDate, final SwapIndex swapIndex, final Gaussian1dModel model,
             final DayCounter dc, final Gaussian1dSwaptionEngine engine) {
         super(fixingDate, dc, model.termStructure().currentLink().referenceDate());
-        this.fixingDate_ = fixingDate;
+        this.fixingDate_ = Dates.copy(fixingDate);
         this.swapIndex_ = swapIndex;
         this.iborIndex_ = null;
         this.atm_ = model.swapRate(fixingDate, swapIndex.tenor(), null, 0.0, swapIndex);
@@ -105,7 +106,7 @@ public class Gaussian1dSmileSection extends SmileSection {
     public Gaussian1dSmileSection(final Date fixingDate, final IborIndex iborIndex, final Gaussian1dModel model,
             final DayCounter dc, final Gaussian1dCapFloorEngine engine) {
         super(fixingDate, dc, model.termStructure().currentLink().referenceDate());
-        this.fixingDate_ = fixingDate;
+        this.fixingDate_ = Dates.copy(fixingDate);
         this.swapIndex_ = null;
         this.iborIndex_ = iborIndex;
         this.atm_ = model.forwardRate(fixingDate, null, 0.0, iborIndex);

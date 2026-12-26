@@ -29,6 +29,7 @@ package org.jquantlib.quotes;
 
 import org.jquantlib.indexes.Index;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Observer;
 
 /**
@@ -53,7 +54,7 @@ public class ForwardValueQuote extends Quote implements Observer {
 
     public ForwardValueQuote(final Index index, final Date fixingDate) {
         this.index_ = index;
-        this.fixingDate_ = fixingDate;
+        this.fixingDate_ = Dates.copy(fixingDate);
         index_.addObserver(this);
     }
 

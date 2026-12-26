@@ -51,6 +51,7 @@ import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeGrid;
 import org.jquantlib.util.LazyObject;
 
@@ -96,12 +97,10 @@ public class HestonSLVFDMModel extends LazyObject {
             final List< Date > mandatoryDates, final double mixingFactor) {
         this.localVol = localVol;
         this.hestonModel = hestonModel;
-        this.endDate = endDate;
+        this.endDate = Dates.copy(endDate);
         this.params = params;
         this.logging = logging;
-        this.mandatoryDates = (mandatoryDates != null)
-                ? new ArrayList<>(mandatoryDates)
-                : new ArrayList<>();
+        this.mandatoryDates = mandatoryDates != null ? Dates.copy(mandatoryDates) : new ArrayList<>();
         this.mixingFactor = mixingFactor;
 
         localVol.addObserver(this);

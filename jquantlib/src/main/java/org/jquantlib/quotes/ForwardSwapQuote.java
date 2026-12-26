@@ -31,6 +31,7 @@ import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
@@ -122,17 +123,17 @@ public class ForwardSwapQuote extends LazyQuote {
 
     public Date valueDate() {
         calculate();
-        return valueDate_;
+        return Dates.copy(valueDate_);
     }
 
     public Date startDate() {
         calculate();
-        return startDate_;
+        return Dates.copy(startDate_);
     }
 
     public Date fixingDate() {
         calculate();
-        return fixingDate_;
+        return Dates.copy(fixingDate_);
     }
 
     public double value() {

@@ -36,6 +36,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeGrid;
 import org.jquantlib.util.LazyObject;
 
@@ -81,12 +82,10 @@ public class HestonSLVMCModel extends LazyObject {
         this.localVol = localVol;
         this.hestonModel = hestonModel;
         this.brownianGeneratorFactory = brownianGeneratorFactory;
-        this.endDate = endDate;
+        this.endDate = Dates.copy(endDate);
         this.nBins = nBins;
         this.calibrationPaths = calibrationPaths;
-        this.mandatoryDates = (mandatoryDates != null)
-                ? new ArrayList<>(mandatoryDates)
-                : new ArrayList<>();
+        this.mandatoryDates = mandatoryDates != null ? Dates.copy(mandatoryDates) : new ArrayList<>();
         this.mixingFactor = mixingFactor;
 
         localVol.addObserver(this);

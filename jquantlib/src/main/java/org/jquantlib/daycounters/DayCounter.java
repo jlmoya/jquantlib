@@ -239,7 +239,7 @@ public class DayCounter {
     // C++ parity: ql/time/daycounters/yearfractiontodate.cpp:101-112 (v1.44.1)
     public static Date roundToDayStart(final Date d) {
         if (d.timeOfDayNanos() == 0L) {
-            return d;
+            return d.clone();
         }
         final Date midnight = new Date(d.serialNumber());
         return d.fractionOfDay() >= 0.5 ? midnight.add(1) : midnight;

@@ -78,9 +78,9 @@ public class DiscretizedDoubleBarrierOption extends DiscretizedAsset {
         vanillaArgs.exercise = arguments_.exercise;
         this.vanilla_ = new DiscretizedVanillaOption(vanillaArgs, process, grid);
 
-        QL.require(!arguments_.exercise.dates().isEmpty(), "specify at least one stopping date");
+        QL.require(arguments_.exercise.size() > 0, "specify at least one stopping date");
 
-        final int n = arguments_.exercise.dates().size();
+        final int n = arguments_.exercise.size();
         this.stoppingTimes_ = new ArrayList<>(n);
         for ( int i = 0; i < n; ++i ) {
             double t = process.time(arguments_.exercise.date(i));

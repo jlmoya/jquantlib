@@ -56,6 +56,7 @@ import org.jquantlib.termstructures.yieldcurves.Traits;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
@@ -357,7 +358,7 @@ public interface HistoricalForwardRatesAnalysis {
 
         @Override
         public List< Date > skippedDates() {
-            return Collections.unmodifiableList(skippedDates_);
+            return Dates.copy(skippedDates_);
         }
 
         @Override
@@ -367,7 +368,7 @@ public interface HistoricalForwardRatesAnalysis {
 
         @Override
         public List< Date > failedDates() {
-            return Collections.unmodifiableList(failedDates_);
+            return Dates.copy(failedDates_);
         }
 
         @Override

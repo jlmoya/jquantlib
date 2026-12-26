@@ -45,6 +45,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.MakeSchedule;
@@ -127,7 +128,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         this.rebatesAccrual_ = rebatesAccrual;
         this.model_ = model;
         this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
-        this.startDate_ = startDate;
+        this.startDate_ = Dates.copy(startDate);
         this.tradeDate_ = tradeDate == null ? null : tradeDate.clone();
 
         initializeDates();

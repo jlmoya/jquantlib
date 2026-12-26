@@ -43,6 +43,7 @@ import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Observer;
 import org.jquantlib.util.Pair;
@@ -187,7 +188,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     @Override
     public Date maxDate() {
         calculation.run();
-        return maxDate;
+        return Dates.copy(maxDate);
     }
 
     /** Which quantity is interpolated. */
@@ -201,7 +202,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
     public Date[] dates() {
         calculation.run();
-        return dates;
+        return Dates.copy(dates);
     }
 
     public double[] times() {
@@ -218,7 +219,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         calculation.run();
         final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
         for ( int i = 0; i < dates.length; i++ ) {
-            result.add(new Pair<>(dates[i], data[i]));
+            result.add(new Pair<>(dates[i].clone(), data[i]));
         }
         return result;
     }
@@ -330,10 +331,10 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         @Override
         public void setNodes(final Date[] newDates, final double[] newTimes, final double[] newData,
                 final Date newMaxDate) {
-            dates = newDates;
+            dates = Dates.copy(newDates);
             times = newTimes;
             data = newData;
-            maxDate = newMaxDate;
+            maxDate = Dates.copy(newMaxDate);
             switch (baseCurve) {
                 case InterpolatedHazardRateCurve< ? > c -> {
                     c.setDates(newDates);

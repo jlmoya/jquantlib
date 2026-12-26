@@ -67,6 +67,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
@@ -139,8 +140,8 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
 
         super(2);
         this.termStructureConsistentModelClass = new TermStructureConsistentModelClass(yieldtermStructure);
-        this.speedstructure_ = new ArrayList<>(speedstructure);
-        this.volstructure_ = new ArrayList<>(volstructure);
+        this.speedstructure_ = Dates.copy(speedstructure);
+        this.volstructure_ = Dates.copy(volstructure);
         this.speedperiods_ = new ArrayList<>();
         this.volperiods_ = new ArrayList<>();
         this.f_ = f;

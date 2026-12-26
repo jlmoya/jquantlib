@@ -42,6 +42,7 @@ package org.jquantlib.experimental.fx;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -75,7 +76,7 @@ public class FxResetNotionalExchange extends CashFlow {
 
     @Override
     public Date date() {
-        return paymentDate;
+        return Dates.copy(paymentDate);
     }
 
     @Override

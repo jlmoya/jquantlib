@@ -62,6 +62,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.util.Observer;
 
@@ -734,7 +735,7 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
             QL.require(swapLengths.length > 1, "Cube::Cube(...): swapLengths.size()<2");
             this.optionTimes = optionTimes.clone();
             this.swapLengths = swapLengths.clone();
-            this.optionDates = new ArrayList<>(optionDates);
+            this.optionDates = Dates.copy(optionDates);
             this.swapTenors = new ArrayList<>(swapTenors);
             this.backwardFlat = backwardFlat;
             this.points = new Matrix[nLayers];

@@ -33,6 +33,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.util.DataFormatters;
 
@@ -105,7 +106,7 @@ public class ConvertibleBond extends Bond {
         }
 
         args.cashflows = cashflows();
-        args.issueDate = issueDate_;
+        args.issueDate = Dates.copy(issueDate_);
         args.settlementDate = settlement;
         args.settlementDays = settlementDays_;
         args.redemption = redemption_;

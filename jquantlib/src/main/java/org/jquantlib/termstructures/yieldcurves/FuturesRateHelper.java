@@ -92,7 +92,7 @@ public class FuturesRateHelper extends RateHelper {
 
         QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
 
-        earliestDate = immDate;
+        earliestDate = Dates.copy(immDate);
         latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
         yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
 
@@ -132,7 +132,7 @@ public class FuturesRateHelper extends RateHelper {
 
         QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
 
-        earliestDate = immDate;
+        earliestDate = Dates.copy(immDate);
         latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
         yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
@@ -160,7 +160,7 @@ public class FuturesRateHelper extends RateHelper {
 
         QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
 
-        this.earliestDate = immDate;
+        this.earliestDate = Dates.copy(immDate);
         this.latestDate = i.fixingCalendar().advance(immDate, i.tenor(), i.businessDayConvention());
         this.yearFraction = i.dayCounter().yearFraction(this.earliestDate, this.latestDate, this.earliestDate, this.latestDate);
 
@@ -190,7 +190,7 @@ public class FuturesRateHelper extends RateHelper {
 
         QL.require(IMM.isIMMdate(immDate, false), NOT_A_VALID_IMM_DATE);
 
-        earliestDate = immDate;
+        earliestDate = Dates.copy(immDate);
         final Calendar cal = i.fixingCalendar();
         latestDate = cal.advance(immDate, i.tenor(), i.businessDayConvention());
         yearFraction = i.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);
@@ -217,7 +217,7 @@ public class FuturesRateHelper extends RateHelper {
 
         checkStartDate(startDate, type);
 
-        earliestDate = startDate;
+        earliestDate = Dates.copy(startDate);
         latestDate = calendar.advance(startDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
         yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
@@ -239,22 +239,22 @@ public class FuturesRateHelper extends RateHelper {
             // C++ supports endDate=Date(); we require an explicit endDate here for simplicity.
             QL.require(endDate != null && endDate.gt(startDate),
                     "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = endDate;
+            latestDate = Dates.copy(endDate);
             break;
         case ASX:
             QL.require(endDate != null && endDate.gt(startDate),
                     "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = endDate;
+            latestDate = Dates.copy(endDate);
             break;
         case Custom:
             QL.require(endDate != null && endDate.gt(startDate),
                     "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
-            latestDate = endDate;
+            latestDate = Dates.copy(endDate);
             break;
         case null:
             throw new LibraryException("unsupported futures type (" + type + ")");
         }
-        earliestDate = startDate;
+        earliestDate = Dates.copy(startDate);
         yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
@@ -268,7 +268,7 @@ public class FuturesRateHelper extends RateHelper {
 
         checkStartDate(startDate, type);
 
-        earliestDate = startDate;
+        earliestDate = Dates.copy(startDate);
         final Calendar cal = index.fixingCalendar();
         latestDate = cal.advance(startDate, index.tenor(), index.businessDayConvention());
         yearFraction = index.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);

@@ -41,6 +41,7 @@ import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -76,7 +77,8 @@ public class FdmAffineModelSwapInnerValue< M extends AffineModel & TermStructure
         this.fixedLeg_ = copy.fixedLeg();
         this.floatingLeg_ = copy.floatingLeg();
         this.type_ = copy.type();
-        this.exerciseDates_ = exerciseDates;
+        this.exerciseDates_ = new HashMap<>();
+        exerciseDates.forEach((time, date) -> exerciseDates_.put(time, date.clone()));
         this.mesher_ = mesher;
         this.direction_ = direction;
     }

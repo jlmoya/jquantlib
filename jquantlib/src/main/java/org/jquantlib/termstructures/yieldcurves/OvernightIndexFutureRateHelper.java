@@ -101,11 +101,11 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
         conv.addObserver(this);
         new org.jquantlib.Settings().evaluationDate().addObserver(this);
 
-        earliestDate = valueDate;
-        latestDate = maturityDate;
+        earliestDate = Dates.copy(valueDate);
+        latestDate = Dates.copy(maturityDate);
         switch ( pillar ) {
         case MaturityDate:
-            pillarDate = maturityDate;
+            pillarDate = Dates.copy(maturityDate);
             break;
         case LastRelevantDate:
             pillarDate = latestDate;
@@ -114,7 +114,7 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
             QL.require(customPillarDate != null && !customPillarDate.isNull(), "custom pillar date must be provided");
             QL.require(customPillarDate.ge(earliestDate), "custom pillar date before start of reference period");
             QL.require(customPillarDate.le(latestDate), "custom pillar date after end of reference period");
-            pillarDate = customPillarDate;
+            pillarDate = Dates.copy(customPillarDate);
             break;
         default:
             throw new LibraryException("unknown Pillar::Choice");

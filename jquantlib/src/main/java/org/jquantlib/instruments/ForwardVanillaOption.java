@@ -24,6 +24,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Forward (strike-resetting) version of a vanilla option.
@@ -57,7 +58,7 @@ public class ForwardVanillaOption extends OneAssetOption {
         QL.require(args instanceof ArgumentsImpl, "wrong argument type");
         final ArgumentsImpl a = (ArgumentsImpl) args;
         a.moneyness = moneyness_;
-        a.resetDate = resetDate_;
+        a.resetDate = Dates.copy(resetDate_);
     }
 
     @Override

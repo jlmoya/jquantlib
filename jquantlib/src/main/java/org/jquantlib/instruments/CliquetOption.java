@@ -44,6 +44,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,8 +64,7 @@ public class CliquetOption extends OneAssetOption {
     public CliquetOption(final PercentageStrikePayoff payoff, final EuropeanExercise maturity,
             final List< Date > resetDates) {
         super(payoff, maturity);
-        this.resetDates = new ArrayList<>(resetDates);
-        this.resetDates.replaceAll(Date::clone);
+        this.resetDates = Dates.copy(resetDates);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class CliquetOption extends OneAssetOption {
         super.setupArguments(args);
         QL.require(args instanceof CliquetOption.ArgumentsImpl, "wrong engine type");
         final CliquetOption.ArgumentsImpl moreArgs = (CliquetOption.ArgumentsImpl) args;
-        moreArgs.resetDates = new ArrayList<>(resetDates);
+        moreArgs.resetDates = Dates.copy(resetDates);
     }
 
     /**

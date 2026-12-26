@@ -40,6 +40,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.util.Pair;
 
@@ -112,7 +113,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
         }
         this.classI = classI;
         this.interpolator = interpolator == null ? constructInterpolator(classI) : interpolator;
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = rates.clone();
         this.times = InterpolatedCurve.times(dates, referenceDate, dayCounter);
         setupInterpolation();
@@ -170,9 +171,9 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     @Override
     public Date maxDate() {
         if ( maxDateOverride != null ) {
-            return maxDateOverride;
+            return Dates.copy(maxDateOverride);
         }
-        return dates[dates.length - 1];
+        return Dates.copy(dates[dates.length - 1]);
     }
 
     @Override
@@ -185,7 +186,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     //
 
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     public /*@Time*/ double[] times() {
@@ -203,7 +204,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
         for ( int i = 0; i < dates.length; ++i ) {
-            result.add(new Pair<>(dates[i], data[i]));
+            result.add(new Pair<>(dates[i].clone(), data[i]));
         }
         return result;
     }
@@ -236,7 +237,7 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
 
     /** Setter used by the bootstrap loop to extend the date grid. */
     protected void setDates(final Date[] newDates) {
-        this.dates = newDates;
+        this.dates = Dates.copy(newDates);
     }
 
     /** Setter used by the bootstrap loop to extend the time grid. */
@@ -251,6 +252,6 @@ public class InterpolatedZeroInflationCurve< I extends Interpolator > extends Ze
 
     /** For bootstrap: optionally override the maxDate to a value beyond dates[end]. */
     protected void setMaxDate(final Date d) {
-        this.maxDateOverride = d;
+        this.maxDateOverride = Dates.copy(d);
     }
 }

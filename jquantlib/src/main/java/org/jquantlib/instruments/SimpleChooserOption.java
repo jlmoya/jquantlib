@@ -33,6 +33,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Simple chooser option.
@@ -58,7 +59,7 @@ public class SimpleChooserOption extends OneAssetOption {
         super.setupArguments(args);
         QL.require(args instanceof SimpleChooserOption.ArgumentsImpl, "wrong argument type");
         final SimpleChooserOption.ArgumentsImpl moreArgs = (SimpleChooserOption.ArgumentsImpl) args;
-        moreArgs.choosingDate = choosingDate;
+        moreArgs.choosingDate = Dates.copy(choosingDate);
     }
 
     /**

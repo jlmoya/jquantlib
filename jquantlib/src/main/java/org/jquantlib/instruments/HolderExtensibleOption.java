@@ -39,6 +39,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Holder-extensible option.
@@ -69,7 +70,7 @@ public class HolderExtensibleOption extends OneAssetOption {
         QL.require(args instanceof HolderExtensibleOption.ArgumentsImpl, "wrong argument type");
         final HolderExtensibleOption.ArgumentsImpl moreArgs = (HolderExtensibleOption.ArgumentsImpl) args;
         moreArgs.premium = premium;
-        moreArgs.secondExpiryDate = secondExpiryDate;
+        moreArgs.secondExpiryDate = Dates.copy(secondExpiryDate);
         moreArgs.secondStrike = secondStrike;
     }
 

@@ -48,9 +48,9 @@ public class DiscretizedBarrierOption extends DiscretizedAsset {
         super();
         this.arguments_ = args;
         this.vanilla_ = new DiscretizedVanillaOption(args, process, grid);
-        QL.require(!args.exercise.dates().isEmpty(), "specify at least one stopping date");
+        QL.require(args.exercise.size() > 0, "specify at least one stopping date");
 
-        final int n = args.exercise.dates().size();
+        final int n = args.exercise.size();
         this.stoppingTimes_ = new double[n];
         for ( int i = 0; i < n; ++i ) {
             stoppingTimes_[i] = process.time(args.exercise.date(i));

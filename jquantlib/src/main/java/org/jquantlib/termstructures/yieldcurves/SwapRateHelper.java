@@ -265,8 +265,8 @@ public class SwapRateHelper extends RelativeDateRateHelper {
         QL.require(fixedFrequency != Frequency.Once,
                 "fixedFrequency == Once is not supported when passing explicit startDate and endDate");
         this.tenor = new Period();
-        this.startDate = startDate;
-        this.endDate = endDate;
+        this.startDate = Dates.copy(startDate);
+        this.endDate = Dates.copy(endDate);
         this.settlementDays = null;
         this.fwdStart = new Period(0, TimeUnit.Days);
         this.calendar = calendar;
@@ -295,7 +295,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             couponPricer.addObserver(this);
         }
 
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
     }
 

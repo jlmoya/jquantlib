@@ -544,7 +544,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     min = curr;
                 }
             }
-            return min;
+            return min.clone();
         }
     }
 
@@ -563,7 +563,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     max = curr;
                 }
             }
-            return max;
+            return max.clone();
         }
     }
 

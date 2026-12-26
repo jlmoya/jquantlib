@@ -102,7 +102,7 @@ public class VanillaSwingOption extends OneAssetOption {
             QL.require(payoff != null, "no payoff given");
             QL.require(exercise != null, "no exercise given");
             QL.require(minExerciseRights <= maxExerciseRights, "minExerciseRights <= maxExerciseRights");
-            QL.require(exercise.dates().size() >= maxExerciseRights,
+            QL.require(exercise.size() >= maxExerciseRights,
                     "number of exercise rights exceeds number of exercise dates");
         }
     }

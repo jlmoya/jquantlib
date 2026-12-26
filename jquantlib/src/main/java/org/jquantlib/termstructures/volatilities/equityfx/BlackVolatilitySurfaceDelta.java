@@ -164,7 +164,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
             final DeltaVolQuote.DeltaType longTermAtmDeltaType) {
         super(referenceDate, cal, BusinessDayConvention.Following, dayCounter);
 
-        this.dates_ = dates.clone();
+        this.dates_ = Dates.copy(dates);
         this.times_ = new double[dates.length];
         this.putDeltas_ = putDeltas.clone();
         this.callDeltas_ = callDeltas.clone();
@@ -278,7 +278,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
     //
 
     public Date[] dates() {
-        return dates_.clone();
+        return Dates.copy(dates_);
     }
 
     //

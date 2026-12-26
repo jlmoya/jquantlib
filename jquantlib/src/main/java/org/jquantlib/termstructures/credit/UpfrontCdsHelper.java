@@ -178,7 +178,7 @@ public class UpfrontCdsHelper extends CdsHelper {
     }
 
     public Date upfrontDate() {
-        return upfrontDate_;
+        return Dates.copy(upfrontDate_);
     }
 
     public int upfrontSettlementDays() {

@@ -31,6 +31,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
@@ -67,7 +68,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(!dates.isEmpty(), "empty date vector");
         QL.require(dates.get(0).ge(referenceDate), "cannot have dates[0] < referenceDate");
 
-        this.maxDate_ = dates.get(dates.size() - 1);
+        this.maxDate_ = Dates.copy(dates.get(dates.size() - 1));
         this.localVolMatrix_ = localVolMatrix;
         this.times_ = new ArrayList<>(dates.size());
         for ( final Date d : dates ) {
@@ -195,7 +196,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
 
     @Override
     public Date maxDate() {
-        return maxDate_;
+        return Dates.copy(maxDate_);
     }
 
     @Override
