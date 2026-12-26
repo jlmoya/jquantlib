@@ -22,7 +22,6 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.MCAmericanEngine;
-import org.jquantlib.pricingengines.vanilla.MCAmericanMaxEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.processes.StochasticProcess1D;
 import java.util.ArrayList;

@@ -59,7 +59,7 @@ import org.jquantlib.time.TimeGrid;
  * {@link org.jquantlib.methods.montecarlo.Path}; this port therefore implements the multi-asset analog stand-alone
  * here, mirroring the structural pattern of {@link MCEuropeanBasketEngine} (composition around
  * {@link McSimulation}{@code <MultiPath>}) plus the calibration-then-pricing two-phase orchestration of
- * {@link org.jquantlib.pricingengines.vanilla.MCAmericanMaxEngine}.
+ * {@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine}.
  *
  * <p>The template argument {@code RNG} is an argument of the constructor; the calibration uses the same kind of numbers
  * as the pricing.
@@ -68,8 +68,7 @@ import org.jquantlib.time.TimeGrid;
  * {@link LsmBasisSystem#multiPathBasisSystem} (dim=numAssets) plus the scaled basket payoff functional as the
  * regression basis.
  *
- * <p>{@code nCalibrationSamples == NULL_SAMPLES} → C++ default 2048 (matches
- * {@link org.jquantlib.pricingengines.vanilla.MCAmericanMaxEngine}).
+ * <p>{@code nCalibrationSamples == NULL_SAMPLES} → C++ default 2048.
  *
  * @author JQuantLib
  */

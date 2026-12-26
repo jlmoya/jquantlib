@@ -24,7 +24,7 @@
  Copyright (C) 2006 Klaus Spanderen
 */
 
-package org.jquantlib.pricingengines.vanilla;
+package org.jquantlib.testsuite.pricingengines;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.OneAssetOption;
@@ -45,9 +45,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Monte-Carlo American max-of-N option pricing engine using Longstaff-Schwartz regression.
  *
- * <p>Java port of the test-suite-internal C++ class
- * {@code MCAmericanMaxEngine<RNG>} from {@code QuantLib v1.42.1 test-suite/mclongstaffschwartzengine.cpp} (Phase
- * MC-extras WI-6). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of {@code MCAmericanMaxEngine<RNG>} in {@code test-suite/mclongstaffschwartzengine.cpp}.
  *
  * <p>The C++ template specialises
  * {@code MCLongstaffSchwartzEngine<VanillaOption::engine, MultiVariate, RNG>} over the {@link AmericanMaxPathPricer}

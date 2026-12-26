@@ -19,11 +19,14 @@
  JQuantLib is based on QuantLib. http://quantlib.org/
  When applicable, the original copyright notice follows this notice.
  */
-package org.jquantlib.methods.montecarlo;
+package org.jquantlib.testsuite.pricingengines;
 
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.methods.montecarlo.EarlyExercisePathPricer;
+import org.jquantlib.methods.montecarlo.LsmBasisSystem;
+import org.jquantlib.methods.montecarlo.MultiPath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,13 +35,7 @@ import java.util.List;
  * Multi-asset early-exercise path pricer for American max-of-N options driven by the Longstaff-Schwartz Monte Carlo
  * regression.
  *
- * <p>Java port of the test-suite-internal C++ class
- * {@code AmericanMaxPathPricer} from {@code QuantLib v1.42.1 test-suite/mclongstaffschwartzengine.cpp} (Phase MC-extras
- * WI-3). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
- *
- * <p>Promoted from test-internal to production
- * ({@code org.jquantlib.methods.montecarlo}) so it can be reused beyond the MCLongstaffSchwartzEngine test-suite — e.g.
- * by future Bermudan / basket-option engines that need a max-of-N early-exercise pricer.
+ * <p>Port of the class of the same name in {@code test-suite/mclongstaffschwartzengine.cpp}.
  *
  * <p>Per-step payoff: {@code payoff(max(S_1[t], S_2[t], ..., S_n[t]))}.
  *
