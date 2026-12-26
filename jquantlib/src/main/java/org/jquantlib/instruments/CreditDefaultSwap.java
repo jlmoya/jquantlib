@@ -562,8 +562,7 @@ public class CreditDefaultSwap extends Instrument {
     }
 
     //
-    // Helper calculations — Phase 3b Track B will fill these in once
-    // MidPointCdsEngine lands; Phase 3c adds the ISDA branch.
+    // Helper calculations
     //
 
     /**
@@ -836,8 +835,7 @@ public class CreditDefaultSwap extends Instrument {
      * Base class for CDS pricing engines. Mirrors C++
      * {@code CreditDefaultSwap::engine = GenericEngine<arguments, results>}.
      *
-     * <p>Concrete engines (Phase 3b Track B
-     * {@code MidPointCdsEngine}; Phase 3c {@code IsdaCdsEngine}, {@code IntegralCdsEngine}) extend this class.
+     * <p>{@code MidPointCdsEngine}, {@code IsdaCdsEngine} and {@code IntegralCdsEngine} extend this class.
      */
     static public abstract class Engine
             extends GenericEngine< CreditDefaultSwap.Arguments, CreditDefaultSwap.Results > {

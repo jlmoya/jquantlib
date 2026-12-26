@@ -105,26 +105,13 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
 
     @Override
     public Lattice tree(final TimeGrid grid) {
-        // Phase 2c WI-5 align: two BK-vs-C++ divergences in this method
-        // (independent of the stub-fix that follows in the next commit):
-        //   (1) TrinomialTree(... , isPositive=false) — C++
-        //       blackkarasinski.cpp uses the default `isPositive=false`.
-        //       The BK state x = ln(r) - phi is naturally signed, and
-        //       isPositive=true triggers an infinite loop in TrinomialTree
-        //       branching at x0_=0 (the "force x>0" while-loop never exits
-        //       when the increment makes no progress on a zero pivot).
-        //   (2) impl.set(grid.at(i), value) — C++ writes phi keyed on the
-        //       grid TIME (grid[i]), not the integer index; NumericalImpl
-        //       looks up by Time on subsequent tree.discount queries.
-        // The numericTree below replaces the prior `null` placeholder.
+        // The state x = ln(r) - phi is signed: isPositive=true would trigger an infinite loop in the branching of
+        // TrinomialTree at x0_=0.
         final TermStructureFittingParameter phi = new TermStructureFittingParameter(
                 termstructureConsistentModel.termStructure());
         final ShortRateDynamics numericDynamics = (new Dynamics(phi, a(), sigma()));
         final TrinomialTree trinomial = new TrinomialTree(numericDynamics.process(), grid);
-        // Phase 2c WI-5 stub-fix: build the calibrating ShortRateTree
-        // mirroring C++ blackkarasinski.cpp tree(grid). Uses the inherited
-        // 3-arg ShortRateTree ctor (no theta) — this method's own Brent
-        // loop drives the per-step fit through impl.set(...) below.
+        // no theta here: the loop below fits each step through impl.set(...)
         final ShortRateTree numericTree = new OneFactorModel.ShortRateTree(trinomial, numericDynamics, grid);
 
         final TermStructureFittingParameter.NumericalImpl impl = (TermStructureFittingParameter.NumericalImpl) (phi.implementation());

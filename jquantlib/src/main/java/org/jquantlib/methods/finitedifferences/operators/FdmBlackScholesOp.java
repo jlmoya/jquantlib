@@ -54,11 +54,6 @@ import java.util.List;
  * at each grid node (mirroring the C++ {@code FdmBlackScholesOp::setTime} localVol branch). The mesher's log-space
  * locations are exponentiated once at construction ({@code x = exp(ln S)}) and reused on every {@link #setTime} call.
  *
- * <h3>Deviations from C++</h3>
- * <ul>
- *   <li>Quanto-helper branch is deferred (Phase 2m.5).</li>
- * </ul>
- *
  * @author Phase 2m Track A port
  */
 public class FdmBlackScholesOp implements FdmLinearOpComposite {
@@ -170,7 +165,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      * <pre>
      *   mapT = (r - q - 0.5 v) * d/dx + 0.5 v * d^2/dx^2 - r
      * </pre>
-     * Matches C++ {@code FdmBlackScholesOp::setTime} (non-localVol, non-quanto branch).
+     * Matches C++ {@code FdmBlackScholesOp::setTime}.
      */
     @Override
     public void setTime(final double t1, final double t2) {

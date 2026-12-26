@@ -45,10 +45,9 @@ import static org.jquantlib.util.DataFormatters.number;
  * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/overnightindexedcoupon.{hpp,cpp}}
  * {@code CappedFlooredOvernightIndexedCoupon}.
  * <p>
- * <b>Phase 5e.5b-CFC:</b> initial port. The naked-option behaviour and
- * effective-cap/floor logic mirror C++ exactly. Pricing is delegated to an {@link OvernightIndexedCouponPricer}
- * (typically a Black variant) via the inherited {@link FloatingRateCoupon#setPricer(FloatingRateCouponPricer)}
- * mechanism.
+ * The naked-option behaviour and effective-cap/floor logic mirror C++ exactly. Pricing is delegated to an
+ * {@link OvernightIndexedCouponPricer} (typically a Black variant) via the inherited
+ * {@link FloatingRateCoupon#setPricer(FloatingRateCouponPricer)} mechanism.
  *
  * @author JQuantLib migration team
  * @category cashflows

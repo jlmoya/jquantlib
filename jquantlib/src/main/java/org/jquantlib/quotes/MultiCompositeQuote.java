@@ -45,7 +45,7 @@ import org.jquantlib.util.Observer;
  * handle; {@link #update()} invalidates the cached value and notifies downstream observers.
  *
  * @see Quote
- * @see CompositeQuote (would be the binary equivalent — not yet ported)
+ * @see CompositeQuote
  */
 public class MultiCompositeQuote extends Quote implements Observer {
 

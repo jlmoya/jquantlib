@@ -16,12 +16,9 @@
 */
 
 /**
- * Phase 4f experimental volatility package — SVI / ZABR / NoArbSABR smiles and abstract Black volatility (smile)
+ * Experimental volatility package — SVI / ZABR / NoArbSABR smiles and abstract Black volatility (smile)
  * surfaces.
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/experimental/volatility/}. SVI ports
- * faithfully; ZABR/NoArbSABR are scaffolded for Phase 4f.5 because their full implementations require ODE solvers
- * (RungeKutta), Dupire/ZABR FD operators, and a 1.2M-entry pre-computed absorption-probability table (see
- * {@code noarbsabrabsprobs.cpp}, ~10K LOC of generated data).
+ * <p>Mirrors C++ {@code ql/experimental/volatility/}.
  */
 package org.jquantlib.experimental.volatility;

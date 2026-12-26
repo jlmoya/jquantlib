@@ -34,10 +34,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * {@code XABRInterpolationImpl} held via {@code shared_ptr}. The Java port composes a {@link XABRInterpolationImpl} via
  * the {@link #impl()} accessor.
  *
- * <p>This wrapper is the structural placeholder for Phase 2d C.6+ when
- * {@code SABRInterpolation} (and future XABR variants) refactor to subclass it.
- *
- * <p><b>ParameterTransformation API hook (Phase 5e.5b-CFC-d-245):</b>
+ * <p><b>ParameterTransformation API hook:</b>
  * mirrors the implicit {@code Model::direct} / {@code Model::inverse} pair that {@code XABRCoeffHolder<Model>} uses
  * internally (C++ {@code xabrinterpolation.hpp} lines 198-217). Exposing the transformation via
  * {@link ParameterTransformation} lets callers (in particular the {@code testTransformations} round-trip test)

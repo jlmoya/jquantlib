@@ -43,9 +43,8 @@ import org.jquantlib.util.Visitor;
  * {@code typedef BootstrapHelper<DefaultProbabilityTermStructure> DefaultProbabilityHelper}
  * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:42-43}).
  *
- * <p>Java subclasses (CDS-spread and CDS-upfront helpers) are deferred to
- * Phase 3b because they require {@code CreditDefaultSwap} and its pricing engines, which are not yet ported. This
- * abstract base nonetheless lets {@link PiecewiseDefaultCurve} compile against a type-safe helper handle.
+ * @see SpreadCdsHelper
+ * @see UpfrontCdsHelper
  */
 public abstract class DefaultProbabilityHelper extends BootstrapHelper< DefaultProbabilityTermStructure > {
 

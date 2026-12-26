@@ -25,13 +25,9 @@ package org.jquantlib.methods.finitedifferences.schemes;
  * Plain-old descriptor for an Fdm rollback scheme.
  * <p>
  * Java port of v1.42.1 ql/methods/finitedifferences/solvers/fdmbackwardsolver.hpp (the {@code FdmSchemeDesc} struct,
- * which lives in the solver header on the C++ side but is grouped here on the Java side because the schemes package is
- * its only consumer in Phase 2h WI-1).
+ * which lives in the solver header on the C++ side).
  * <p>
- * Static factories mirror the C++ {@code FdmSchemeDesc::Hundsdorfer()}, {@code FdmSchemeDesc::Douglas()}, etc. Phase 2h
- * WI-1 only ports the factories whose target schemes are also ported in this work item: {@link #Hundsdorfer()} and
- * {@link #Douglas()}. The other factories ({@code CrankNicolson}, {@code CraigSneyd}, ...) are deferred per design
- * decision P2H-7 until an engine actually requires them.
+ * Static factories mirror the C++ {@code FdmSchemeDesc::Hundsdorfer()}, {@code FdmSchemeDesc::Douglas()}, etc.
  *
  * @author Phase 2h WI-1 port
  */

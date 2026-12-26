@@ -60,16 +60,13 @@ import java.util.List;
  * <ul>
  *   <li>dim-0 (equity): drift {@code (r - q - 0.5*v)} and {@code 0.5*v} d^2/dlogS^2 + diag {@code -0.5*r}</li>
  *   <li>dim-1 (variance): {@code 0.5*sigma^2*v} d^2/dv^2 + {@code kappa*(theta - v)} d/dv + diag {@code -0.5*r}</li>
- *   <li>mixed: {@code rho*sigma*v} d^2/dSdv  (acting through the equity-part L slice = 1.0 here, no leverage / quanto)</li>
+ *   <li>mixed: {@code rho*sigma*v} d^2/dSdv times the leverage function</li>
  * </ul>
  * <p>
- * <strong>Limitations vs. C++:</strong>
+ * Optional parts:
  * <ul>
- *   <li>{@code FdmQuantoHelper} is not yet ported; only the no-quanto path is implemented.</li>
- *   <li>{@code LocalVolTermStructure} leverage function <em>is</em> supported
- *       (Phase 5e.5b-CFC-d-254) via the
- *       {@link #FdmHestonOp(FdmMesher, HestonProcess, double, LocalVolTermStructure)}
- *       overload. When non-null, the equity-part {@code setTime} samples
+ *   <li>a {@code FdmQuantoHelper} adjusts the drift.</li>
+ *   <li>{@code LocalVolTermStructure} is the leverage function. When non-null, the equity-part {@code setTime} samples
  *       {@code L(t, S)} per equity grid point (mirroring C++
  *       {@code FdmHestonEquityPart::getLeverageFctSlice}). When null,
  *       {@code L ≡ 1.0} and the operator collapses to pure Heston.</li>

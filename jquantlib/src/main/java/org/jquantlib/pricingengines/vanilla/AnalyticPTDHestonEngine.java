@@ -52,13 +52,10 @@ import static org.jquantlib.util.DataFormatters.number;
  * time grid in reverse, accumulating the complex {@code C} and {@code D} coefficients exactly as the C++ implementation
  * does — see Elices (2007) for the recursive piecewise-constant derivation.
  *
- * <p><b>Scope of this Java port.</b> Mirrors the C++ surface and implements
- * both the {@link ComplexLogFormula#Gatheral} complex-log formulation and the
- * {@link ComplexLogFormula#AndersenPiterbarg} control-variate scheme (Phase 5e.5b-CFC-d-174 — wired against the
- * {@link AnalyticHestonEngine.Integration#andersenPiterbargIntegrationLimit} routine and the local {@link AP_Helper}
- * integrand that subtracts a Black-Scholes characteristic function from the PTD-Heston one). The constructors taking an
- * {@link AnalyticHestonEngine.Integration} configurator + Andersen-Piterbarg epsilon now route to the AP branch
- * verbatim.
+ * <p>Both the {@link ComplexLogFormula#Gatheral} complex-log formulation and the
+ * {@link ComplexLogFormula#AndersenPiterbarg} control-variate scheme are here; the latter subtracts a Black-Scholes
+ * characteristic function from that of the model in {@link AP_Helper}. The constructors taking an
+ * {@link AnalyticHestonEngine.Integration} and the Andersen-Piterbarg epsilon use it.
  *
  * <p>References:
  * <ul>

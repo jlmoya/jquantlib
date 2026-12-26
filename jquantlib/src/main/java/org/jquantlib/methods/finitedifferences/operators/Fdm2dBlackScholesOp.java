@@ -46,11 +46,6 @@ import org.jquantlib.time.Frequency;
  * {@link FdmBlackScholesOp}s are constructed with their own local-vol flag,
  * so the diagonal Black-Scholes operators also sample the surface per cell.
  *
- * <h3>Deviations from C++ (deferred to a future phase)</h3>
- * <ul>
- *   <li>Quanto helper not supported.</li>
- * </ul>
- *
  * @author Phase 5e.5b-CFC-d port
  */
 public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
