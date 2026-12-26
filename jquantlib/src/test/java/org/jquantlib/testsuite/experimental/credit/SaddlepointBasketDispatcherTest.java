@@ -1,7 +1,7 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
 
- Phase 4m.7c-b — basket-driven dispatchers on SaddlepointLossModel.
+ Phase 4m.7c-b — basket-driven dispatchers on SaddlePointLossModel.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -41,7 +41,7 @@ import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
 import org.jquantlib.experimental.credit.LatentModel;
 import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
 import org.jquantlib.experimental.credit.Pool;
-import org.jquantlib.experimental.credit.SaddlepointLossModel;
+import org.jquantlib.experimental.credit.SaddlePointLossModel;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
 import org.jquantlib.quotes.Handle;
@@ -54,7 +54,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Consistency of the methods of {@link SaddlepointLossModel} that work on a basket: densities, probabilities and
+ * Consistency of the methods of {@link SaddlePointLossModel} that work on a basket: densities, probabilities and
  * tranche losses are compared with each other within a few percent, the accuracy of the saddle point approximation.
  */
 public class SaddlepointBasketDispatcherTest {
@@ -125,7 +125,7 @@ public class SaddlepointBasketDispatcherTest {
     public void modelConstructs_andResetsCacheOnSetBasket() {
         final ConstantLossLatentModel<GaussianCopulaPolicy> cllm =
                 buildModel(Math.sqrt(0.20), 0.40, 3);
-        final var m = new SaddlepointLossModel<GaussianCopulaPolicy>(cllm);
+        final var m = new SaddlePointLossModel<GaussianCopulaPolicy>(cllm);
         final Basket b = buildBasket(0.05, 0.0, 1.0);
         b.setLossModel(m);
         // Trigger calculations so resetModel runs (LazyObject pattern).
@@ -148,7 +148,7 @@ public class SaddlepointBasketDispatcherTest {
         // EL = sum(N_i * (1 - rr_i) * pdef_i) at horizon date.
         final ConstantLossLatentModel<GaussianCopulaPolicy> cllm =
                 buildModel(Math.sqrt(0.20), 0.40, 3);
-        final var m = new SaddlepointLossModel<GaussianCopulaPolicy>(cllm);
+        final var m = new SaddlePointLossModel<GaussianCopulaPolicy>(cllm);
         final Basket b = buildBasket(0.05, 0.0, 1.0);
         b.setLossModel(m);
         // Trigger lazy compute (registers basket on the model)
@@ -175,7 +175,7 @@ public class SaddlepointBasketDispatcherTest {
     public void probOverPortfLoss_isMonotonicallyDecreasing() {
         final ConstantLossLatentModel<GaussianCopulaPolicy> cllm =
                 buildModel(Math.sqrt(0.20), 0.40, 3);
-        final var m = new SaddlepointLossModel<GaussianCopulaPolicy>(cllm);
+        final var m = new SaddlePointLossModel<GaussianCopulaPolicy>(cllm);
         final Basket b = buildBasket(0.05, 0.0, 1.0);
         b.setLossModel(m);
         // Trigger lazy compute (registers basket on the model)
@@ -203,7 +203,7 @@ public class SaddlepointBasketDispatcherTest {
         // pattern; exercises the 1-D objective (K'(s) - target).
         final ConstantLossLatentModel<GaussianCopulaPolicy> cllm =
                 buildModel(Math.sqrt(0.20), 0.40, 3);
-        final var m = new SaddlepointLossModel<GaussianCopulaPolicy>(cllm);
+        final var m = new SaddlePointLossModel<GaussianCopulaPolicy>(cllm);
         final Basket b = buildBasket(0.05, 0.0, 1.0);
         b.setLossModel(m);
         b.expectedTrancheLoss(today);
@@ -216,8 +216,8 @@ public class SaddlepointBasketDispatcherTest {
         for (int i = 0; i < inv.length; ++i) {
             inv[i] = cllm.inverseCumulativeY(rp.get(i), i);
         }
-        final SaddlepointLossModel.SaddleObjectiveFunction f =
-                new SaddlepointLossModel.SaddleObjectiveFunction(m, 0.05, inv, mktFactor);
+        final SaddlePointLossModel.SaddleObjectiveFunction f =
+                new SaddlePointLossModel.SaddleObjectiveFunction(m, 0.05, inv, mktFactor);
         // f(0) = K'(0) - 0.05 = (sum p_i * lid_i) - 0.05; finite, no exception
         final double v0 = f.op(0.0);
         assertTrue("f(0) finite: " + v0, !Double.isNaN(v0) && !Double.isInfinite(v0));
@@ -230,15 +230,15 @@ public class SaddlepointBasketDispatcherTest {
     public void saddlePercObjFunction_isCallable() {
         final ConstantLossLatentModel<GaussianCopulaPolicy> cllm =
                 buildModel(Math.sqrt(0.20), 0.40, 3);
-        final var m = new SaddlepointLossModel<GaussianCopulaPolicy>(cllm);
+        final var m = new SaddlePointLossModel<GaussianCopulaPolicy>(cllm);
         final Basket b = buildBasket(0.05, 0.0, 1.0);
         b.setLossModel(m);
         // Trigger lazy compute (registers basket on the model)
         b.expectedTrancheLoss(today);
 
         final Date horizon = today.add(new org.jquantlib.time.Period(1, org.jquantlib.time.TimeUnit.Years));
-        final SaddlepointLossModel.SaddlePercObjFunction g =
-                new SaddlepointLossModel.SaddlePercObjFunction(m, 0.95, horizon);
+        final SaddlePointLossModel.SaddlePercObjFunction g =
+                new SaddlePointLossModel.SaddlePercObjFunction(m, 0.95, horizon);
         // g(0.5) = probOverLoss(horizon, 0.5) - 0.05; finite.
         try {
             final double v = g.op(0.5);

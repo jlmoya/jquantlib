@@ -44,7 +44,7 @@ import java.util.function.ToDoubleBiFunction;
  *
  * @param <P> the {@link CopulaPolicy} bound through the underlying {@link ConstantLossLatentModel}
  */
-public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossModel {
+public class SaddlePointLossModel< P extends CopulaPolicy > extends DefaultLossModel {
 
     /** Quasi-epsilon equivalent of QL_EPSILON. */
     private static final double QL_EPSILON_LOCAL = 2.2204460492503131e-16;
@@ -61,7 +61,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
     /** Number of names in the cached basket (== {@code remainingNotionals_.length}). */
     private int remainingSize_;
 
-    public SaddlepointLossModel(final ConstantLossLatentModel< P > copula) {
+    public SaddlePointLossModel(final ConstantLossLatentModel< P > copula) {
         this.copula_ = copula;
     }
 
@@ -481,7 +481,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      * step used in every C++ basket dispatcher.
      */
     private double[] buildInvUncondProbs(final Date d) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final List< Double > rp = basket.remainingProbabilities(d);
         final double[] inv = new double[rp.size()];
         for ( int i = 0; i < inv.length; ++i ) {
@@ -827,7 +827,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      */
     @Override
     public double probOverLoss(final Date d, final double trancheLossFract) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         if ( trancheLossFract >= basket.detachmentAmount() )
             return 0.0;
         final double[] inv = buildInvUncondProbs(d);
@@ -836,14 +836,14 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
 
     /** Untranched portfolio: {@code P(L > loss | t = d)}. */
     public double probOverPortfLoss(final Date d, final double loss) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final double[] inv = buildInvUncondProbs(d);
         return copula_.integratedExpectedValue((final double[] v1) -> probOverLossPortfCond(inv, loss, v1));
     }
 
     /** Loss-density of the untranched portfolio at absolute loss {@code loss}. */
     public double probDensity(final Date d, final double loss) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final double[] inv = buildInvUncondProbs(d);
         return copula_.integratedExpectedValue((final double[] v1) -> probDensityCond(inv, loss, v1));
     }
@@ -853,7 +853,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      */
     @Override
     public double expectedTrancheLoss(final Date d) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final double[] inv = buildInvUncondProbs(d);
         return copula_.integratedExpectedValue((final double[] v1) -> conditionalExpectedTrancheLossBasket(inv, v1));
     }
@@ -863,7 +863,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      */
     @Override
     public List< Double > splitVaRLevel(final Date date, final double loss) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final double[] inv = buildInvUncondProbs(date);
         final double[] out = copula_.integratedExpectedValueV(
                 (final double[] v1) -> splitLossCondBasket(inv, loss, v1));
@@ -880,7 +880,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
     @Override
     public double percentile(final Date d, final double percentile) {
         QL.require(percentile >= 0.0 && percentile <= 1.0, "Incorrect percentile value.");
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         if ( d.le(new Settings().evaluationDate()) )
             return 0.0;
         if ( percentile <= 1.0 - probOverLoss(d, 0.0) )
@@ -903,7 +903,7 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      */
     @Override
     public double expectedShortfall(final Date d, final double percProb) {
-        QL.require(basket != null, "Basket not set on SaddlepointLossModel");
+        QL.require(basket != null, "Basket not set on SaddlePointLossModel");
         final double lossPerc = percentile(d, percProb);
         final double trancheAmount = basket.trancheNotional() * (detachRatio_ - attachRatio_);
         if ( lossPerc >= trancheAmount )
@@ -934,18 +934,18 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
 
     /**
      * Newton-style 1-D objective: {@code f(s) = K'(s) − target}. Used by {@link Brent} inside
-     * {@link SaddlepointLossModel#findSaddle} to locate the saddle point. Mirrors C++ inner class
+     * {@link SaddlePointLossModel#findSaddle} to locate the saddle point. Mirrors C++ inner class
      * {@code SaddlePointLossModel::SaddleObjectiveFunction}.
      */
     public static final class SaddleObjectiveFunction implements Ops.DoubleOp {
-        private final SaddlepointLossModel< ? > me_;
+        private final SaddlePointLossModel< ? > me_;
         private final double targetValue_;
         private final double[] mktFactor_;
         private final double[] invUncondProbs_;
         private double[] cpCache_;
         private double[] lidCache_;
 
-        public SaddleObjectiveFunction(final SaddlepointLossModel< ? > me, final double target,
+        public SaddleObjectiveFunction(final SaddlePointLossModel< ? > me, final double target,
                 final double[] invUncondProbs, final double[] mktFactor) {
             this.me_ = me;
             this.targetValue_ = target;
@@ -982,11 +982,11 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
      * Mirrors C++ {@code SaddlePercObjFunction}.
      */
     public static final class SaddlePercObjFunction implements Ops.DoubleOp {
-        private final SaddlepointLossModel< ? > me_;
+        private final SaddlePointLossModel< ? > me_;
         private final double targetValue_;
         private final Date date_;
 
-        public SaddlePercObjFunction(final SaddlepointLossModel< ? > me, final double target, final Date date) {
+        public SaddlePercObjFunction(final SaddlePointLossModel< ? > me, final double target, final Date date) {
             this.me_ = me;
             this.targetValue_ = 1.0 - target;
             this.date_ = date;

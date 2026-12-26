@@ -9,7 +9,7 @@ package org.jquantlib.testsuite.experimental.credit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import org.jquantlib.experimental.credit.SaddlepointLossModel;
+import org.jquantlib.experimental.credit.SaddlePointLossModel;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.json.JSONArray;
@@ -17,8 +17,8 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Cross-validation of {@link SaddlepointLossModel#probOverLossPortfCond}
- * and {@link SaddlepointLossModel#probDensityCond} against C++ v1.42.1
+ * Cross-validation of {@link SaddlePointLossModel#probOverLossPortfCond}
+ * and {@link SaddlePointLossModel#probDensityCond} against C++ v1.42.1
  * reference values in
  * {@code migration-harness/references/credit-loss-models/saddlepoint_prob_density.json}.
  *
@@ -41,9 +41,9 @@ public class SaddlepointProbDensityTest {
 
             final double actual;
             if (name.startsWith("probOverLoss_")) {
-                actual = SaddlepointLossModel.probOverLossPortfCond(cp, lid, L);
+                actual = SaddlePointLossModel.probOverLossPortfCond(cp, lid, L);
             } else if (name.startsWith("probDensity_")) {
-                actual = SaddlepointLossModel.probDensityCond(cp, lid, L);
+                actual = SaddlePointLossModel.probDensityCond(cp, lid, L);
             } else {
                 throw new AssertionError("unknown prefix in case: " + name);
             }
@@ -60,7 +60,7 @@ public class SaddlepointProbDensityTest {
         final double remainingNotional = 100.0;
         final double loss = 15.0;  // 15% of total
 
-        final double[] split = SaddlepointLossModel.splitLossCond(cp, lid, remainingNotional, loss);
+        final double[] split = SaddlePointLossModel.splitLossCond(cp, lid, remainingNotional, loss);
         assertEquals(5, split.length);
         double sum = 0.0;
         for (final double x : split) {
@@ -81,7 +81,7 @@ public class SaddlepointProbDensityTest {
         final double[] cp = {0.10, 0.20, 0.30};
         final double[] lid = {100.0, 50.0, 25.0};
         final double expected = 0.10 * 100 + 0.20 * 50 + 0.30 * 25;  // = 27.5
-        final double actual = SaddlepointLossModel.conditionalExpectedLoss(cp, lid);
+        final double actual = SaddlePointLossModel.conditionalExpectedLoss(cp, lid);
         assertEquals(expected, actual, 1.0e-12);
     }
 
@@ -91,12 +91,12 @@ public class SaddlepointProbDensityTest {
         // Effective ETL = min(max(27.5 - 10, 0), 15) = 15.
         final double[] cp = {0.10, 0.20, 0.30};
         final double[] lid = {100.0, 50.0, 25.0};
-        final double etl = SaddlepointLossModel.conditionalExpectedTrancheLoss(cp, lid, 10.0, 25.0);
+        final double etl = SaddlePointLossModel.conditionalExpectedTrancheLoss(cp, lid, 10.0, 25.0);
         assertEquals(15.0, etl, 1.0e-12);
 
         // Below attach -> zero.
         final double[] cpLow = {0.01, 0.01, 0.01};
-        final double etl2 = SaddlepointLossModel.conditionalExpectedTrancheLoss(cpLow, lid, 10.0, 25.0);
+        final double etl2 = SaddlePointLossModel.conditionalExpectedTrancheLoss(cpLow, lid, 10.0, 25.0);
         assertEquals(0.0, etl2, 1.0e-12);
     }
 

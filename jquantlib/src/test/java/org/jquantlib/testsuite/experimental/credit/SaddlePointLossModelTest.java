@@ -1,7 +1,7 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
 
- Cross-validation of SaddlepointLossModel CGF kernels against C++ QuantLib
+ Cross-validation of SaddlePointLossModel CGF kernels against C++ QuantLib
  v1.42.1 reference values produced by saddlepoint_cgf_probe.
 
  This file is part of JQuantLib, a free-software/open-source library
@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.jquantlib.experimental.credit.SaddlepointLossModel;
+import org.jquantlib.experimental.credit.SaddlePointLossModel;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
@@ -34,13 +34,13 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Cross-validation of {@link SaddlepointLossModel} static analytic kernels
+ * Cross-validation of {@link SaddlePointLossModel} static analytic kernels
  * against C++ v1.42.1 references in
  * {@code migration-harness/references/credit-loss-models/saddlepoint_cgf.json}.
  *
  * <p>Tolerance tier: TIGHT.
  */
-public class SaddlepointLossModelTest {
+public class SaddlePointLossModelTest {
 
     private static final String TEST_GROUP = "credit-loss-models/saddlepoint_cgf";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
@@ -68,7 +68,7 @@ public class SaddlepointLossModelTest {
         // So findSaddleNewton(targets=0.03) should return s* ≈ 0.0.
         final double[] p = new double[]{0.05, 0.05, 0.05, 0.05, 0.05};
         final double[] l = new double[]{0.12, 0.12, 0.12, 0.12, 0.12};
-        final double s = SaddlepointLossModel.findSaddleNewton(p, l, 0.03);
+        final double s = SaddlePointLossModel.findSaddleNewton(p, l, 0.03);
         assertTrue("saddle s for K'(s)=expected loss expected ≈ 0, got " + s,
                 Math.abs(s) < 1.0e-6);
     }
@@ -80,9 +80,9 @@ public class SaddlepointLossModelTest {
         final double[] p = new double[]{0.05, 0.05, 0.05, 0.05, 0.05};
         final double[] l = new double[]{0.12, 0.12, 0.12, 0.12, 0.12};
         final double target = 0.06;
-        final double s = SaddlepointLossModel.findSaddleNewton(p, l, target, 1.0e-9, 50);
+        final double s = SaddlePointLossModel.findSaddleNewton(p, l, target, 1.0e-9, 50);
         assertTrue("saddle s should be positive for target above expected: " + s, s > 0.0);
-        final double check = SaddlepointLossModel.cumGen1stDerivativeCond(p, l, s);
+        final double check = SaddlePointLossModel.cumGen1stDerivativeCond(p, l, s);
         assertTrue("K'(s*) - target = " + Math.abs(check - target),
                 Math.abs(check - target) < 1.0e-9);
     }
@@ -111,18 +111,18 @@ public class SaddlepointLossModelTest {
             final double e2 = expSub.getDouble("cgf2");
             final double e3 = expSub.getDouble("cgf3");
             final double e4 = expSub.getDouble("cgf4");
-            final double a0 = SaddlepointLossModel.cumulantGeneratingCond(probs, lid, s);
-            final double a1 = SaddlepointLossModel.cumGen1stDerivativeCond(probs, lid, s);
-            final double a2 = SaddlepointLossModel.cumGen2ndDerivativeCond(probs, lid, s);
-            final double a3 = SaddlepointLossModel.cumGen3rdDerivativeCond(probs, lid, s);
-            final double a4 = SaddlepointLossModel.cumGen4thDerivativeCond(probs, lid, s);
+            final double a0 = SaddlePointLossModel.cumulantGeneratingCond(probs, lid, s);
+            final double a1 = SaddlePointLossModel.cumGen1stDerivativeCond(probs, lid, s);
+            final double a2 = SaddlePointLossModel.cumGen2ndDerivativeCond(probs, lid, s);
+            final double a3 = SaddlePointLossModel.cumGen3rdDerivativeCond(probs, lid, s);
+            final double a4 = SaddlePointLossModel.cumGen4thDerivativeCond(probs, lid, s);
             checkClose(failures, caseName + "/" + k + "/cgf0", e0, a0);
             checkClose(failures, caseName + "/" + k + "/cgf1", e1, a1);
             checkClose(failures, caseName + "/" + k + "/cgf2", e2, a2);
             checkClose(failures, caseName + "/" + k + "/cgf3", e3, a3);
             checkClose(failures, caseName + "/" + k + "/cgf4", e4, a4);
             // Also validate the combined cgf0234DerivCond
-            final double[] combined = SaddlepointLossModel.cgf0234DerivCond(probs, lid, s);
+            final double[] combined = SaddlePointLossModel.cgf0234DerivCond(probs, lid, s);
             checkClose(failures, caseName + "/" + k + "/cgf0234[0]", e0, combined[0]);
             checkClose(failures, caseName + "/" + k + "/cgf0234[2]", e2, combined[1]);
             checkClose(failures, caseName + "/" + k + "/cgf0234[3]", e3, combined[2]);

@@ -24,7 +24,7 @@ import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
 import org.jquantlib.experimental.credit.LatentModel;
 import org.jquantlib.experimental.credit.NorthAmericaCorpDefaultKey;
 import org.jquantlib.experimental.credit.Pool;
-import org.jquantlib.experimental.credit.SaddlepointLossModel;
+import org.jquantlib.experimental.credit.SaddlePointLossModel;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
 import org.jquantlib.quotes.Handle;
@@ -39,7 +39,7 @@ import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Every method of {@link SaddlepointLossModel} on a basket of different names, against the values of C++. */
+/** Every method of {@link SaddlePointLossModel} on a basket of different names, against the values of C++. */
 public class SaddlepointBasketReferenceTest {
 
     private static final double[] PORTFOLIO_LOSSES = {0.0, 20.0, 60.0, 150.0, 290.0, 310.0, 500.0};
@@ -88,7 +88,7 @@ public class SaddlepointBasketReferenceTest {
         final JSONObject cpp = (JSONObject) reference.getCase(name).expectedRaw();
         final ConstantLossLatentModel<GaussianCopulaPolicy> copula = new ConstantLossLatentModel<>(weights, recoveries,
                 new GaussianCopulaPolicy(weights), LatentModel.IntegrationType.GaussianQuadrature);
-        final SaddlepointLossModel<GaussianCopulaPolicy> model = new SaddlepointLossModel<>(copula);
+        final SaddlePointLossModel<GaussianCopulaPolicy> model = new SaddlePointLossModel<>(copula);
         final Basket basket = basket(inputs.getDouble("attach"), inputs.getDouble("detach"));
         basket.setLossModel(model);
 
@@ -146,7 +146,7 @@ public class SaddlepointBasketReferenceTest {
         check.assertNoDifference();
     }
 
-    private void compareConditional(final SaddlepointLossModel<GaussianCopulaPolicy> model, final double[] inv,
+    private void compareConditional(final SaddlePointLossModel<GaussianCopulaPolicy> model, final double[] inv,
             final JSONObject cpp) {
         final double[] factor = {cpp.getDouble("factor")};
         final String at = " at factor " + factor[0];
