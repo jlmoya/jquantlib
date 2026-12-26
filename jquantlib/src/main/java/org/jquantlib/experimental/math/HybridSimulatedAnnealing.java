@@ -347,9 +347,8 @@ public final class HybridSimulatedAnnealing extends OptimizationMethod {
             // Update temperature
             temperature.update(currentTemperature, currentTemperature, annealStep);
 
-            // Check breach.
-            // NB: the C++ uses (temperatureBreached && currentTemperature[i] < endTemperature_) which is buggy —
-            // once false it never flips true. We mirror that exact bug for behaviour parity.
+            // The search ends when all temperatures are low, hybridsimulatedannealing.hpp:212-215
+            temperatureBreached = true;
             for ( int i = 0; i < n; ++i ) {
                 temperatureBreached = temperatureBreached && currentTemperature.get(i) < endTemperature;
             }

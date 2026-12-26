@@ -317,4 +317,61 @@ public class HybridSimulatedAnnealingTest {
         final EndCriteria.Type ec_type = sa.minimize(p, ec);
         assertNotNull(ec_type);
     }
+
+    // the cases of test-suite/optimizers.cpp for the ways to end, with its functors (optimizers.cpp:91-149)
+
+    private static final HybridSimulatedAnnealing.Sampler STATIONARY = (next, current, temperature) -> copy(current, 1.0, next);
+    private static final HybridSimulatedAnnealing.Sampler IMPROVING = (next, current, temperature) -> copy(current, 2.0, next);
+    private static final HybridSimulatedAnnealing.Temperature CONSTANT = (next, current, steps) -> copy(current, 1.0, next);
+    /** All temperatures drop to zero, but the second one a step later. */
+    private static final HybridSimulatedAnnealing.Temperature STAGED = (next, current, steps) -> {
+        next.fill(0.0);
+        if ( steps.get(0) <= 2.0 ) {
+            next.set(1, 0.5);
+        }
+    };
+
+    private static void copy(final Array from, final double divisor, final Array to) {
+        for ( int i = 0; i < from.size(); i++ ) {
+            to.set(i, from.get(i) / divisor);
+        }
+    }
+
+    private static void checkEnd(final HybridSimulatedAnnealing.Sampler sampler, final boolean accept,
+            final HybridSimulatedAnnealing.Temperature temperature, final int maxIterations,
+            final int maxStationaryStateIterations, final EndCriteria.Type type, final int evaluations) {
+        final CostFunction square = new CostFunction() {
+            @Override
+            public double value(final Array x) {
+                return x.dotProduct(x);
+            }
+
+            @Override
+            public Array values(final Array x) {
+                return new Array(new double[] { value(x) });
+            }
+        };
+        final Problem problem = new Problem(square, new NoConstraint(), new Array(new double[] { 1.0, 1.0 }));
+        final HybridSimulatedAnnealing annealing = new HybridSimulatedAnnealing(sampler, (current, next, t) -> accept,
+                temperature, new ReannealingTrivial(), 1.0, 0.5, 0, ResetScheme.NoResetScheme, 0, null,
+                LocalOptimizeScheme.NoLocalOptimize);
+        assertEquals(type, annealing.minimize(problem,
+                new EndCriteria(maxIterations, maxStationaryStateIterations, 1e-8, 1e-8, 1e-8)));
+        assertEquals(evaluations, problem.functionEvaluation());
+    }
+
+    @Test
+    public void testHybridSimulatedAnnealingTemperatureTermination() {
+        checkEnd(STATIONARY, false, STAGED, 100, 50, EndCriteria.Type.None, 3);
+    }
+
+    @Test
+    public void testHybridSimulatedAnnealingIterationTermination() {
+        checkEnd(IMPROVING, true, CONSTANT, 3, 2, EndCriteria.Type.MaxIterations, 4);
+    }
+
+    @Test
+    public void testHybridSimulatedAnnealingStationaryTermination() {
+        checkEnd(STATIONARY, false, CONSTANT, 100, 2, EndCriteria.Type.StationaryPoint, 3);
+    }
 }
