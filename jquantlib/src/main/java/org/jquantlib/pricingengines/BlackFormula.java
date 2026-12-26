@@ -1538,7 +1538,6 @@ public class BlackFormula {
         }
 
         public double op(@NonNegative final double stddev) {
-            requireNonNegative("stdDev", stddev);
             if ( stddev == 0.0 )
                 return Math.max(signedForward_ - signedStrike_, 0.0d) - undiscountedBlackPrice_;
 
@@ -1552,8 +1551,6 @@ public class BlackFormula {
         }
 
         public double derivative(@NonNegative final double stddev) {
-            requireNonNegative("stdDev", stddev);
-
             final double signedD1 = signedMoneyness_ / stddev + halfOptionType_ * stddev;
             return signedForward_ * N_.derivative(signedD1);
         }

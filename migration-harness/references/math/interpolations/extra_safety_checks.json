@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "expected": 1.25,
+      "inputs": {},
+      "name": "sorted"
+    },
+    {
+      "expected": "unsorted x values",
+      "inputs": {},
+      "name": "x twice"
+    },
+    {
+      "expected": "unsorted x values",
+      "inputs": {},
+      "name": "x twice, extrapolated"
+    },
+    {
+      "expected": "unsorted x values",
+      "inputs": {},
+      "name": "x downwards"
+    },
+    {
+      "expected": 1.0,
+      "inputs": {},
+      "name": "two dimensions, sorted"
+    },
+    {
+      "expected": "unsorted x values",
+      "inputs": {},
+      "name": "two dimensions, x twice"
+    },
+    {
+      "expected": "unsorted y values",
+      "inputs": {},
+      "name": "two dimensions, y twice"
+    },
+    {
+      "expected": "unsorted y values",
+      "inputs": {},
+      "name": "two dimensions, y downwards, extrapolated"
+    },
+    {
+      "expected": "interpolation range is [1, 3] x [3, 1]: extrapolation at (0.5, 1.5) not allowed",
+      "inputs": {},
+      "name": "two dimensions, both, outside of x"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T02:03:04Z",
+  "generated_by": "extra_safety_checks_probe",
+  "test_group": "math/interpolations/extra_safety_checks"
+}
