@@ -715,7 +715,7 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     //
     private final long[] integerSequence;
     private final long[][] directionIntegers;
-    private Sample< double[] > sequence;
+    private final Sample< double[] > sequence;
     private long sequenceCounter;
     private boolean firstDraw;
     private final boolean useGrayCode;
@@ -1116,10 +1116,14 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
         return integerSequence;
     }
 
+    /**
+     * Updates the same sample and array on each real draw, as in QuantLib v1.44.1 sobolrsg.hpp:138-145.
+     * Treat the array as read-only and clone it to retain a point.
+     */
     @Override
     public final Sample< double[] > nextSequence() /* @ReadOnly */ {
         final long[] v = nextInt32Sequence();
-        final double[] d = new double[this.dimensionality];
+        final double[] d = sequence.value();
 
         // normalize to get a double in (0,1).
         // v[k] is a 64-bit Sobol direction integer
@@ -1134,10 +1138,10 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             }
         }
 
-        this.sequence = new Sample< double[] >(d, 1.0);
         return sequence;
     }
 
+    /** The live sample filled by {@link #nextSequence()}, initially all zeros with unit weight. */
     @Override
     public final Sample< double[] > lastSequence() /* @Read-only*/ {
         return sequence;
