@@ -27,6 +27,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.Futures;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -248,8 +249,8 @@ public class FuturesRateHelper extends RateHelper {
                     "end date (" + endDate + ") must be greater than start date (" + startDate + ")");
             latestDate = endDate;
             break;
-        default:
-            throw new IllegalArgumentException("unsupported futures type (" + type + ")");
+        case null:
+            throw new LibraryException("unsupported futures type (" + type + ")");
         }
         earliestDate = startDate;
         yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
@@ -282,8 +283,8 @@ public class FuturesRateHelper extends RateHelper {
             break;
         case Custom:
             break;
-        default:
-            throw new IllegalArgumentException("unknown futures type (" + type + ")");
+        case null:
+            throw new LibraryException("unknown futures type (" + type + ")");
         }
     }
 

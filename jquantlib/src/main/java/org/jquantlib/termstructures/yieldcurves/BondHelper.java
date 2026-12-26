@@ -39,6 +39,7 @@ package org.jquantlib.termstructures.yieldcurves;
 
 import org.jquantlib.QL;
 import org.jquantlib.instruments.Bond;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
 import org.jquantlib.quotes.Handle;
@@ -133,7 +134,7 @@ public class BondHelper extends RateHelper {
         return switch (priceType_) {
             case Clean -> bond_.cleanPrice();
             case Dirty -> bond_.dirtyPrice();
-            default -> throw new IllegalStateException("This price type isn't implemented.");
+            case null -> throw new LibraryException("This price type isn't implemented.");
         };
     }
 }

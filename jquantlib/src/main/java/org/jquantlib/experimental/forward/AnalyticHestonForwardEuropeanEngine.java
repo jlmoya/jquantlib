@@ -21,6 +21,7 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.ForwardVanillaOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.ModifiedBesselFunction;
@@ -160,7 +161,7 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
             case Call -> expiryDcf * (F * p1p2hat[0] - moneyness * s0_.currentLink().value() * p1p2hat[1] / resetRatio);
             case Put -> expiryDcf * (moneyness * s0_.currentLink().value() * (1.0 - p1p2hat[1]) / resetRatio - F * (1.0
                     - p1p2hat[0]));
-            default -> throw new IllegalArgumentException("unknown option type");
+            case null -> throw new LibraryException("unknown option type");
         };
 
         final ForwardVanillaOption.ResultsImpl res = (ForwardVanillaOption.ResultsImpl) results_;

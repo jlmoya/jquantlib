@@ -6,6 +6,7 @@
  */
 package org.jquantlib.experimental.math;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.transcendental.JQuantMath;
 
@@ -59,7 +60,7 @@ public class StandardRandomEngine {
         }
         final int bits = 64 - Long.numberOfLeadingZeros(range - 1);
         if ( bits > 32 ) {
-            throw new IllegalArgumentException("ranges above 2^32 are not supported");
+            throw new LibraryException("ranges above 2^32 are not supported");
         }
         long u;
         do {

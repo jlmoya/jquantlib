@@ -26,6 +26,7 @@
 
 package org.jquantlib.methods.montecarlo;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.SVD;
@@ -84,7 +85,7 @@ public final class GenericLongstaffSchwartzRegression {
         // we treat basisCoefficients as already steps-1 in length; the caller
         // arranges that.  If shorter, we throw; we cannot grow a Java array.
         if (basisCoefficients.length != steps - 1) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                 "basisCoefficients length " + basisCoefficients.length
                 + " != steps-1=" + (steps - 1));
         }

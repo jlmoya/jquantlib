@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -75,7 +76,7 @@ public class MCAmericanPathEngine extends MCLongstaffSchwartzPathEngine {
 
         final StochasticProcess1D first = processArray_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("generalized Black-Scholes process required");
+            throw new LibraryException("generalized Black-Scholes process required");
         }
 
         final TimeGrid theTimeGrid = this.timeGrid();

@@ -25,6 +25,7 @@
 
 package org.jquantlib.experimental.credit;
 
+import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.CreditDefaultSwap;
@@ -73,9 +74,7 @@ public class BlackCdsOptionEngine extends GenericEngine< CdsOption.ArgumentsImpl
         final CashFlow firstCoupon = arguments_.leg.get(0);
         final Date maturityDate = firstCoupon.date();
         final Date exerciseDate = arguments_.exercise.date(0);
-        if ( maturityDate.compareTo(exerciseDate) <= 0 ) {
-            throw new IllegalStateException("Underlying CDS should start after option maturity");
-        }
+        QL.require(maturityDate.gt(exerciseDate), "Underlying CDS should start after option maturity");
         final Date settlement = termStructure.currentLink().referenceDate();
 
         // For atm/strike rates we need to query the underlying CDS — do this

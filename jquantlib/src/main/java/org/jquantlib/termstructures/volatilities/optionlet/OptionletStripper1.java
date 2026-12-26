@@ -175,7 +175,7 @@ public class OptionletStripper1 extends OptionletStripper {
         } else if ( volatilityType_ == VolatilityType.Normal ) {
             capFloorEngine = new BachelierCapFloorEngine(discountCurve, new Handle< Quote >(volQuote), dc);
         } else {
-            throw new UnsupportedOperationException("unknown volatility type: " + volatilityType_);
+            throw new LibraryException("unknown volatility type: " + volatilityType_);
         }
 
         for ( int j = 0; j < nStrikes_; ++j ) {

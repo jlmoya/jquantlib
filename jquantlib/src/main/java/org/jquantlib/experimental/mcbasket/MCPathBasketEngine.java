@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
@@ -200,7 +201,7 @@ public class MCPathBasketEngine extends PathMultiAssetOption.EngineImpl {
 
         final StochasticProcess1D first = process_.process(0);
         if (!(first instanceof GeneralizedBlackScholesProcess process)) {
-            throw new RuntimeException("Black-Scholes process required");
+            throw new LibraryException("Black-Scholes process required");
         }
 
         final TimeGrid theTimeGrid = timeGrid();

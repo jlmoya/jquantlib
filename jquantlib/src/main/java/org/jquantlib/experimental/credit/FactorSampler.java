@@ -22,6 +22,7 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.experimental.math.CopulaPolicy;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.UniformRandomSequenceGenerator;
 import org.jquantlib.methods.montecarlo.Sample;
 
@@ -50,7 +51,7 @@ public final class FactorSampler< P extends CopulaPolicy > {
      */
     public FactorSampler(final UniformRandomSequenceGenerator rsg, final P copula) {
         if ( rsg.dimension() != copula.numFactors() ) {
-            throw new IllegalArgumentException(
+            throw new LibraryException(
                     "FactorSampler: rsg dimension (" + rsg.dimension() + ") must match copula.numFactors() ("
                             + copula.numFactors() + ")");
         }
