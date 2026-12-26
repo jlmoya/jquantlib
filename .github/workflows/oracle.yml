@@ -38,7 +38,7 @@ jobs:
       - run: ./migration-harness/setup.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
       - name: Compare with the references made on macOS
         shell: bash          # with it a failure before the pipe counts
-        run: python3 migration-harness/regenerate.py --runs 2 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 migration-harness/regenerate.py --runs 3 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
       # Also when a probe fails: the report names it, and the others are good.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
