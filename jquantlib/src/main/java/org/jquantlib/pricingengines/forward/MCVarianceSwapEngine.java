@@ -26,11 +26,10 @@ import org.jquantlib.instruments.VarianceSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.integrals.SegmentIntegral;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -51,8 +50,7 @@ import org.jquantlib.time.TimeGrid;
  * {@link VarianceSwap.EngineImpl} and embeds a delegate {@link McSimulation} built lazily in {@link #calculate()},
  * mirroring {@code MCVanillaEngine}.
  *
- * <p>Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister
- * +InverseCumulativeNormal) — quasi-random / low-discrepancy variants are deferred.
+ * <p>The template argument {@code RNG} is an argument of the constructor.
  */
 public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
@@ -69,6 +67,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
     protected final boolean brownianBridge_;
     protected final boolean antitheticVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< Path > simulation_;
@@ -88,6 +87,18 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
     public MCVarianceSwapEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCVarianceSwapEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
@@ -105,6 +116,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -131,17 +143,16 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
     /**
      * Builds a Gaussian-driven {@link PathGenerator} for the underlying GBS process. Mirrors C++
-     * {@code MCVarianceSwapEngine::pathGenerator()} specialised to {@code RNG = PseudoRandom}.
+     * {@code MCVarianceSwapEngine::pathGenerator()}.
      */
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process_, grid, generator,
+                brownianBridge_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 
@@ -189,9 +200,9 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
         r.value = m * (r.variance - a.strike);
 
-        // PseudoRandom allows error estimate.
-        final double varianceError = this.simulation_.errorEstimate();
-        r.errorEstimate = m * varianceError;
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = m * this.simulation_.errorEstimate();
+        }
     }
 
     //
@@ -252,11 +263,13 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
     /**
      * Fluent builder for {@link MCVarianceSwapEngine}.
      *
-     * <p>Java port of {@code QuantLib v1.42.1 MakeMCVarianceSwapEngine}.
-     * The C++ template is parameterised by an RNG traits type; the Java port is specialised to PseudoRandom (MT +
-     * InverseCumulativeNormal).
+     * <p>The random numbers are pseudo-random unless {@link #withLowDiscrepancy()} is called; in C++ they are a
+     * template argument.
      */
     public static class MakeMCVarianceSwapEngine {
+
+        private static final String NO_ERROR_ESTIMATE =
+                "chosen random generator policy does not allow an error estimate";
 
         private final GeneralizedBlackScholesProcess process_;
         private boolean antithetic_ = false;
@@ -267,6 +280,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
         private double tolerance_ = McSimulation.NULL_TOLERANCE;
         private boolean brownianBridge_ = false;
         private long seed_ = 0L;
+        private boolean lowDiscrepancy_ = false;
 
         public MakeMCVarianceSwapEngine(final GeneralizedBlackScholesProcess process) {
             QL.require(process != null, "null GBS process");
@@ -291,6 +305,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
         public MakeMCVarianceSwapEngine withAbsoluteTolerance(final double tolerance) {
             QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+            QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
             this.tolerance_ = tolerance;
             return this;
         }
@@ -302,6 +317,13 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
         public MakeMCVarianceSwapEngine withSeed(final long seed) {
             this.seed_ = seed;
+            return this;
+        }
+
+        /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+        public MakeMCVarianceSwapEngine withLowDiscrepancy() {
+            QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+            this.lowDiscrepancy_ = true;
             return this;
         }
 
@@ -329,7 +351,7 @@ public class MCVarianceSwapEngine extends VarianceSwap.EngineImpl {
             QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                     "number of steps overspecified");
             return new MCVarianceSwapEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                    tolerance_, maxSamples_, seed_);
+                    tolerance_, maxSamples_, seed_, lowDiscrepancy_);
         }
     }
 }

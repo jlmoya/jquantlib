@@ -29,7 +29,7 @@
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
-#include <ql/termstructures/volatility/equityfx/blackvariancesurface.hpp>
+#include <ql/termstructures/volatility/equityfx/fixedlocalvolsurface.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/daycounters/actual360.hpp>
@@ -169,14 +169,13 @@ int main() {
     hullWhite->setForwardMeasureTime(dc.yearFraction(today, today + 360));
     const auto hybrid = ext::make_shared<HybridHestonHullWhiteProcess>(heston, hullWhite, 0.2);
 
-    // the realized variance depends on the path when the volatility has a smile
-    const std::vector<Date> dates = {today + 90, today + 360, today + 720};
-    const std::vector<Real> strikes = {60.0, 100.0, 160.0};
-    const Matrix vols = {{0.24, 0.23, 0.22}, {0.21, 0.2, 0.2}, {0.2, 0.19, 0.2}};
-    const auto smile = ext::make_shared<BlackScholesMertonProcess>(
-        Handle<Quote>(ext::make_shared<SimpleQuote>(100.0)), q, r,
-        Handle<BlackVolTermStructure>(ext::make_shared<BlackVarianceSurface>(today, NullCalendar(), dates, strikes,
-                                                                             vols, dc)));
+    // The realized variance depends on the path when the volatility has a smile. The local volatility is given: the one
+    // of a Black surface has second differences that move the NPV by 1e-6 for the last digit of the spot.
+    const auto vols = ext::make_shared<Matrix>(Matrix{{0.24, 0.23, 0.22}, {0.21, 0.2, 0.2}, {0.2, 0.19, 0.2}});
+    const auto smile = ext::make_shared<GeneralizedBlackScholesProcess>(
+        Handle<Quote>(ext::make_shared<SimpleQuote>(100.0)), q, r, bs->blackVolatility(),
+        Handle<LocalVolTermStructure>(ext::make_shared<FixedLocalVolSurface>(
+            today, std::vector<Time>{0.25, 1.0, 2.0}, std::vector<Real>{60.0, 100.0, 160.0}, vols, dc)));
 
     VanillaOption vanilla(put, european), early(put, american), some(put, bermudan);
     BasketOption basket(ext::make_shared<MaxBasketPayoff>(call), european),

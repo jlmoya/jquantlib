@@ -36,11 +36,20 @@ import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.CashOrNothingPayoff;
+import org.jquantlib.instruments.CliquetOption;
+import org.jquantlib.instruments.ContinuousFixedLookbackOption;
+import org.jquantlib.instruments.ContinuousFloatingLookbackOption;
+import org.jquantlib.instruments.ContinuousPartialFixedLookbackOption;
+import org.jquantlib.instruments.ContinuousPartialFloatingLookbackOption;
+import org.jquantlib.instruments.FloatingTypePayoff;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.MaxBasketPayoff;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.instruments.PercentageStrikePayoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.instruments.Position;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.instruments.VarianceSwap;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
@@ -49,6 +58,9 @@ import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.basket.MCEuropeanBasketEngineLowDiscrepancy;
 import org.jquantlib.pricingengines.basket.MakeMCAmericanBasketEngine;
 import org.jquantlib.pricingengines.basket.MakeMCEuropeanBasketEngine;
+import org.jquantlib.pricingengines.cliquet.MakeMCPerformanceEngine;
+import org.jquantlib.pricingengines.forward.MCVarianceSwapEngine.MakeMCVarianceSwapEngine;
+import org.jquantlib.pricingengines.lookback.MakeMCLookbackEngine;
 import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
 import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
@@ -65,8 +77,10 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
+import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -306,6 +320,65 @@ public class LowDiscrepancyEnginesTest {
         refusal("heston hull-white",
                 () -> new MakeMCHestonHullWhiteEngine(hybrid).withLowDiscrepancy().withAbsoluteTolerance(0.01),
                 () -> new MakeMCHestonHullWhiteEngine(hybrid).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void varianceSwapsAndPerformanceOptions() {
+        // The realized variance depends on the path when the volatility has a smile. The local volatility is given: the
+        // one of a Black surface has second differences that move the NPV by 1e-6 for the last digit of the spot.
+        final Matrix vols = new Matrix(new double[][] {{0.24, 0.23, 0.22}, {0.21, 0.2, 0.2}, {0.2, 0.19, 0.2}});
+        final GeneralizedBlackScholesProcess smile = new GeneralizedBlackScholesProcess(quote(100.0), flat(0.02),
+                flat(0.05), bs.blackVolatility(),
+                new Handle<LocalVolTermStructure>(new FixedLocalVolSurface(TODAY, new double[] {0.25, 1.0, 2.0},
+                        new double[] {60.0, 100.0, 160.0}, vols, dc,
+                        FixedLocalVolSurface.Extrapolation.ConstantExtrapolation,
+                        FixedLocalVolSurface.Extrapolation.ConstantExtrapolation)));
+        final VarianceSwap swap = new VarianceSwap(Position.Long, 0.05, 1000.0, TODAY, TODAY.add(360));
+        final CliquetOption cliquet = new CliquetOption(new PercentageStrikePayoff(Option.Type.Call, 1.05), european,
+                List.of(TODAY.add(90), TODAY.add(180)));
+        for (final boolean a : new boolean[] {false, true}) {
+            swap.setPricingEngine(new MakeMCVarianceSwapEngine(smile).withLowDiscrepancy().withSteps(20)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("variance swap" + suffix(a), swap);
+            cliquet.setPricingEngine(new MakeMCPerformanceEngine(bs).withLowDiscrepancy().withAntitheticVariate(a)
+                    .withSamples(1023).withSeed(42).value());
+            compare("performance" + suffix(a), cliquet);
+        }
+        refusal("variance swap",
+                () -> new MakeMCVarianceSwapEngine(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCVarianceSwapEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        refusal("performance",
+                () -> new MakeMCPerformanceEngine(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCPerformanceEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void lookbackOptions() {
+        final FloatingTypePayoff floatingCall = new FloatingTypePayoff(Option.Type.Call);
+        final Instrument fixed = new ContinuousFixedLookbackOption(98.0, call, european);
+        final Instrument floating = new ContinuousFloatingLookbackOption(98.0, floatingCall, european);
+        final Instrument partialFixed = new ContinuousPartialFixedLookbackOption(TODAY.add(150), call, european);
+        final Instrument partialFloating = new ContinuousPartialFloatingLookbackOption(98.0, 1.0, TODAY.add(150),
+                floatingCall, european);
+        for (final boolean a : new boolean[] {false, true}) {
+            fixed.setPricingEngine(MakeMCLookbackEngine.fixed(bs).withLowDiscrepancy().withSteps(10)
+                    .withBrownianBridge().withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("lookback fixed" + suffix(a), fixed);
+            floating.setPricingEngine(MakeMCLookbackEngine.floating(bs).withLowDiscrepancy().withSteps(10)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("lookback floating" + suffix(a), floating);
+            partialFixed.setPricingEngine(MakeMCLookbackEngine.partialFixed(bs).withLowDiscrepancy().withSteps(10)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("lookback partial fixed" + suffix(a), partialFixed);
+            partialFloating.setPricingEngine(MakeMCLookbackEngine.partialFloating(bs).withLowDiscrepancy()
+                    .withSteps(10).withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("lookback partial floating" + suffix(a), partialFloating);
+        }
+        refusal("lookback",
+                () -> MakeMCLookbackEngine.fixed(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> MakeMCLookbackEngine.fixed(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
         check.assertNoDifference();
     }
 

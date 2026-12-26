@@ -41,10 +41,9 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.CliquetOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PercentageStrikePayoff;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -61,9 +60,8 @@ import java.util.List;
  * Pricing engine for performance (cliquet) options using Monte Carlo simulation.
  * <p>
  * Mirrors C++ QuantLib v1.42.1 {@code MCPerformanceEngine} in
- * {@code ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp}}. Specialised for {@code RNG = PseudoRandom}
- * (Mersenne-Twister + InverseCumulativeNormal) following the same convention as
- * {@link org.jquantlib.pricingengines.vanilla.MCEuropeanEngine}.
+ * {@code ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp}}. The template argument {@code RNG} is an argument of
+ * the constructor.
  *
  * <p>Cross-validates against {@link AnalyticPerformanceEngine}.
  *
@@ -82,6 +80,7 @@ public class MCPerformanceEngine extends OneAssetOption.EngineImpl {
     protected final boolean brownianBridge_;
     protected final boolean antitheticVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< Path > simulation_;
@@ -93,6 +92,16 @@ public class MCPerformanceEngine extends OneAssetOption.EngineImpl {
     public MCPerformanceEngine(final GeneralizedBlackScholesProcess process, final boolean brownianBridge,
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed) {
+        this(process, brownianBridge, antitheticVariate, requiredSamples, requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCPerformanceEngine(final GeneralizedBlackScholesProcess process, final boolean brownianBridge,
+            final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final boolean lowDiscrepancy) {
         super(new CliquetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
         this.process_ = process;
         this.brownianBridge_ = brownianBridge;
@@ -101,6 +110,7 @@ public class MCPerformanceEngine extends OneAssetOption.EngineImpl {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -125,12 +135,11 @@ public class MCPerformanceEngine extends OneAssetOption.EngineImpl {
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process_, grid, generator,
+                brownianBridge_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 
@@ -178,6 +187,8 @@ public class MCPerformanceEngine extends OneAssetOption.EngineImpl {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }
