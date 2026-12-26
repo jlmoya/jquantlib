@@ -12,12 +12,15 @@ import org.jquantlib.util.ObservableSettings;
 import org.jquantlib.util.Observer;
 import org.junit.Test;
 
+import java.lang.ref.Reference;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Cross-validates Java Observable/Observer notification semantics against
@@ -132,6 +135,67 @@ public class ObservableBehaviorTest {
         final LibraryException e = assertThrows(LibraryException.class, ObservableSettings.instance()::enableUpdates);
         assertEquals("could not notify one or more observers: no quote", e.getMessage());
         assertEquals(2, count.get());
+    }
+
+    @Test
+    public void deferredAssertionFailureIsReportedAfterAllObserversRun() {
+        final Observable obs = makeObservable();
+        final AssertionError failure = new AssertionError("observer failure");
+        final AtomicInteger second = new AtomicInteger();
+        final AtomicInteger third = new AtomicInteger();
+        obs.addObserver(() -> { throw failure; });
+        obs.addObserver(makeObserver(second));
+        obs.addObserver(makeObserver(third));
+
+        final LibraryException error = deferredFailure(obs, LibraryException.class);
+        assertEquals(1, second.get());
+        assertEquals(1, third.get());
+        assertEquals("could not notify one or more observers: ", error.getMessage());
+        assertSame(failure, error.getCause());
+    }
+
+    @Test
+    public void deferredAssertionFailureDoesNotOverwriteAnExceptionMessage() {
+        final Observable obs = makeObservable();
+        final AssertionError failure = new AssertionError("observer failure");
+        final AtomicInteger count = new AtomicInteger();
+        obs.addObserver(() -> { throw new IllegalStateException("refused"); });
+        obs.addObserver(() -> { throw failure; });
+        obs.addObserver(makeObserver(count));
+
+        final LibraryException error = deferredFailure(obs, LibraryException.class);
+        assertEquals(1, count.get());
+        assertEquals("could not notify one or more observers: refused", error.getMessage());
+        assertSame(failure, error.getCause());
+    }
+
+    @Test
+    public void virtualMachineErrorStopsDeferredUpdatesImmediately() {
+        final Observable obs = makeObservable();
+        final StackOverflowError fatal = new StackOverflowError();
+        final AtomicInteger count = new AtomicInteger();
+        obs.addObserver(() -> { throw fatal; });
+        obs.addObserver(makeObserver(count));
+
+        assertSame(fatal, deferredFailure(obs, StackOverflowError.class));
+        assertEquals(0, count.get());
+    }
+
+    private static <T extends Throwable> T deferredFailure(final Observable obs, final Class<T> type) {
+        final ObservableSettings settings = ObservableSettings.instance();
+        settings.disableUpdates(true);
+        try {
+            obs.notifyObservers();
+            final T failure = assertThrows(type, settings::enableUpdates);
+            assertTrue(settings.updatesEnabled());
+            assertFalse(settings.updatesDeferred());
+            assertFalse(settings.runningDeferredUpdates());
+            return failure;
+        } finally {
+            // Only the observable holds strong references to the queued observers.
+            Reference.reachabilityFence(obs);
+            settings.enableUpdates();
+        }
     }
 
     @Test
