@@ -109,7 +109,7 @@ public class CashDividendEuropeanEngine extends VanillaOption.EngineImpl {
         this.a = (OneAssetOption.ArgumentsImpl) arguments_;
         this.r = (OneAssetOption.ResultsImpl) results_;
         this.process_ = process;
-        this.dividends_ = dividends;
+        this.dividends_ = (DividendSchedule) dividends.clone();
         this.cashDividendModel_ = cashDividendModel;
         this.process_.addObserver(this);
     }
