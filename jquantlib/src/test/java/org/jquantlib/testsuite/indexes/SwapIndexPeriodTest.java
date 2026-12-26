@@ -68,4 +68,12 @@ public class SwapIndexPeriodTest {
         assertEquals(new Date(3, 6, 2025), index.underlyingOvernightIndexedSwap(fixing).maturityDate());
         assertEquals(new Date(3, 6, 2025), index.maturityDate(fixing));
     }
+
+    @Test
+    public void fixedLegInputCannotChangeTheCouponCount() {
+        final var index = index();
+        fixed.addAssign(new Period(6, TimeUnit.Months));
+        assertEquals(4, index.underlyingSwap(fixing).fixedLeg().size());
+        assertEquals(new Period(6, TimeUnit.Months), index.fixedLegTenor());
+    }
 }

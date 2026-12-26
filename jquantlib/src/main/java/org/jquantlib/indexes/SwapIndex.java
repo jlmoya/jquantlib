@@ -47,7 +47,7 @@ public class SwapIndex extends InterestRateIndex {
         // (QuantLib v1.44.1, swapindex.cpp:38-40 and interestrateindex.cpp:35-40).
         this.tenor = new Period(tenor.length(), tenor.units());
         this.iborIndex = iborIndex;
-        this.fixedLegTenor = fixedLegTenor;
+        this.fixedLegTenor = new Period(fixedLegTenor.length(), fixedLegTenor.units());
         this.fixedLegConvention = fixedLegConvention;
 
         this.exogenousDiscount = false;
