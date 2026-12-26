@@ -8,7 +8,6 @@ package org.jquantlib.testsuite.experimental.volatility;
 
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.experimental.volatility.DumasParametricVolSurface;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
