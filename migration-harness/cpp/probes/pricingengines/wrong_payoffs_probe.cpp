@@ -114,6 +114,11 @@ int main() {
                         arguments->payoff = p.second;
                         arguments->exercise = e.second;
                         engine->reset();
+                        // americanpayoffathit.cpp only sets K_ for cash and asset payoffs.
+                        // Calling value() for the other two striked payoffs would read an indeterminate Real.
+                        if ((name == "AnalyticDigitalAmericanEngine" || name == "AnalyticDigitalAmericanKOEngine") &&
+                            e.first == "American" && (p.first == "percentage" || p.first == "plain"))
+                            return "undefined K_ in AmericanPayoffAtHit";
                         engine->calculate();
                         return dynamic_cast<const Instrument::results*>(engine->getResults())->value;
                     } catch (const std::exception& error) {
@@ -157,8 +162,10 @@ int main() {
     onOneAsset("BjerksundStensland", [&] { return new BjerksundStenslandApproximationEngine(process); }, all);
     onOneAsset("JuQuadratic", [&] { return new JuQuadraticApproximationEngine(process); }, all);
     onOneAsset("IntegralEngine", [&] { return new IntegralEngine(process); }, all);
-    onOneAsset("AnalyticDigitalAmericanEngine", [&] { return new AnalyticDigitalAmericanEngine(process); }, all);
-    onOneAsset("AnalyticDigitalAmericanKOEngine", [&] { return new AnalyticDigitalAmericanKOEngine(process); }, all);
+    Payoffs digital = all;
+    digital.emplace_back("asset", ext::make_shared<AssetOrNothingPayoff>(Option::Call, 100.0));
+    onOneAsset("AnalyticDigitalAmericanEngine", [&] { return new AnalyticDigitalAmericanEngine(process); }, digital);
+    onOneAsset("AnalyticDigitalAmericanKOEngine", [&] { return new AnalyticDigitalAmericanKOEngine(process); }, digital);
     onOneAsset("AnalyticDividendEuropeanEngine",
                [&] { return new AnalyticDividendEuropeanEngine(process, dividends); }, all);
     onOneAsset("CashDividendEuropeanEngine", [&] { return new CashDividendEuropeanEngine(process, dividends); }, all);
