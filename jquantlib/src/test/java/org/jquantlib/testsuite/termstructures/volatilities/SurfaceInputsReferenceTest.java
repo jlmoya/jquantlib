@@ -15,10 +15,15 @@ import org.jquantlib.termstructures.volatilities.BlackVarianceSurface;
 import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.model.VolatilityType;
+import org.jquantlib.termstructures.BlackVolTermStructure;
+import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.LocalVolSurface;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolCurve;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolSurface;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
+import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface.Extrapolation;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
@@ -35,6 +40,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -186,6 +192,78 @@ public class SurfaceInputsReferenceTest {
         check.error(name, cpp.get(name), () -> new FixedLocalVolSurface(today, times, k, matrix(4, 3), dc,
                 FixedLocalVolSurface.Extrapolation.ConstantExtrapolation,
                 FixedLocalVolSurface.Extrapolation.ConstantExtrapolation));
+    }
+
+    @Test
+    public void localVolatilityOutsideOfTheStrikes() {
+        final List<Date> dates = List.of(today.add(100), today.add(200), today.add(400));
+        final double[] times = {0.2, 0.5, 1.0};
+        final List<double[]> each = new ArrayList<>(Collections.nCopies(3, strikes));
+        final Matrix m = matrix(4, 3);
+        final Extrapolation linear = Extrapolation.InterpolatorDefaultExtrapolation;
+        outside("dates", new FixedLocalVolSurface(today, dates, strikes, m, dc),
+                new FixedLocalVolSurface(today, dates, strikes, m, dc, linear),
+                new FixedLocalVolSurface(today, dates, strikes, m, dc, linear, linear));
+        outside("times", new FixedLocalVolSurface(today, times, strikes, m, dc),
+                new FixedLocalVolSurface(today, times, strikes, m, dc, linear),
+                new FixedLocalVolSurface(today, times, strikes, m, dc, linear, linear));
+        outside("strikes for each time", new FixedLocalVolSurface(today, times, each, m, dc),
+                new FixedLocalVolSurface(today, times, each, m, dc, linear),
+                new FixedLocalVolSurface(today, times, each, m, dc, linear, linear));
+        check.assertNoDifference();
+    }
+
+    private void outside(final String name, final FixedLocalVolSurface bothConstant,
+            final FixedLocalVolSurface upperConstant, final FixedLocalVolSurface noneConstant) {
+        final JSONObject cpp = cpp("extrapolation/" + name);
+        Map.of("both constant", bothConstant, "upper constant", upperConstant, "none constant", noneConstant)
+                .forEach((what, surface) -> check.values(name + ", " + what, cpp.get(what), () -> {
+                    final double[] v = new double[9];
+                    int n = 0;
+                    for (final double time : new double[] {0.1, 0.4, 0.9}) {
+                        for (final double strike : new double[] {0.005, 0.025, 0.08}) {
+                            v[n++] = surface.localVol(time, strike, true);
+                        }
+                    }
+                    return v;
+                }));
+    }
+
+    @Test
+    public void localVolatilityOfAVariance() {
+        final double[] smooth = {0.0, 0.0, 0.0};
+        final double[] corner = {0.0, 0.1, 0.0};
+        final double[] increasing = {0.2, 0.21, 0.22};
+        localVolatility("regular", increasing, smooth, 0.4, 95.0);
+        localVolatility("at time zero", increasing, smooth, 0.0, 95.0);
+        localVolatility("decreasing", new double[] {0.3, 0.1, 0.05}, smooth, 0.4, 95.0);
+        localVolatility("decreasing from a corner", new double[] {0.2, 0.1, 0.22}, smooth, 200.0 / 365.0, 105.5);
+        localVolatility("decreasing after a corner", new double[] {0.2, 0.3, 0.1}, smooth, 200.0 / 365.0, 105.5);
+        localVolatility("upwards corner", increasing, corner, 0.4, 100.0);
+        localVolatility("upwards corner later", increasing, corner, 1.0, 100.0);
+        check.assertNoDifference();
+    }
+
+    private void localVolatility(final String name, final double[] row, final double[] corner, final double time,
+            final double level) {
+        final Matrix m = new Matrix(3, 3);
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                m.set(i, j, row[j] + corner[i]);
+            }
+        }
+        final Date[] expiries = {today.add(100), today.add(200), today.add(400)};
+        final LocalVolSurface surface = new LocalVolSurface(
+                new Handle<BlackVolTermStructure>(new BlackVarianceSurface(today, calendar, expiries,
+                        new Array(new double[] {80.0, 100.0, 120.0}), m, dc)),
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.03, dc)),
+                new Handle<YieldTermStructure>(new FlatForward(today, 0.01, dc)), 100.0);
+        final Object cpp = cpp("local volatility of a variance").get(name);
+        if (cpp instanceof String) {
+            check.error(name, cpp, () -> surface.localVol(time, level, true));
+        } else {
+            check.value(name, cpp, () -> surface.localVol(time, level, true));
+        }
     }
 
     @Test

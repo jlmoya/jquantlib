@@ -91,6 +91,19 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         setLinearInterpolation();
     }
 
+    /** Constant volatilities outside of the strikes. */
+    public FixedLocalVolSurface(final Date referenceDate, final List< Date > dates, final double[] strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter) {
+        this(referenceDate, dates, strikes, localVolMatrix, dayCounter, Extrapolation.ConstantExtrapolation);
+    }
+
+    /** Constant volatilities above the last strike. */
+    public FixedLocalVolSurface(final Date referenceDate, final List< Date > dates, final double[] strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation) {
+        this(referenceDate, dates, strikes, localVolMatrix, dayCounter, lowerExtrapolation,
+                Extrapolation.ConstantExtrapolation);
+    }
+
     /**
      * Time-based constructor — strikes shared across all times. The maxDate is approximated via
      * {@link #yearFractionToDate}.
@@ -125,6 +138,19 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         setLinearInterpolation();
     }
 
+    /** Constant volatilities outside of the strikes. */
+    public FixedLocalVolSurface(final Date referenceDate, final double[] times, final double[] strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter) {
+        this(referenceDate, times, strikes, localVolMatrix, dayCounter, Extrapolation.ConstantExtrapolation);
+    }
+
+    /** Constant volatilities above the last strike. */
+    public FixedLocalVolSurface(final Date referenceDate, final double[] times, final double[] strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation) {
+        this(referenceDate, times, strikes, localVolMatrix, dayCounter, lowerExtrapolation,
+                Extrapolation.ConstantExtrapolation);
+    }
+
     /**
      * Time-based constructor with one strike vector per time. The surface shares the vectors with its caller, as it
      * does the matrix: {@code HestonSLVMCModel} fills in both while the calibration proceeds.
@@ -154,6 +180,19 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
 
         checkSurface();
         setLinearInterpolation();
+    }
+
+    /** Constant volatilities outside of the strikes. */
+    public FixedLocalVolSurface(final Date referenceDate, final double[] times, final List< double[] > strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter) {
+        this(referenceDate, times, strikes, localVolMatrix, dayCounter, Extrapolation.ConstantExtrapolation);
+    }
+
+    /** Constant volatilities above the last strike. */
+    public FixedLocalVolSurface(final Date referenceDate, final double[] times, final List< double[] > strikes,
+            final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation) {
+        this(referenceDate, times, strikes, localVolMatrix, dayCounter, lowerExtrapolation,
+                Extrapolation.ConstantExtrapolation);
     }
 
     /**
