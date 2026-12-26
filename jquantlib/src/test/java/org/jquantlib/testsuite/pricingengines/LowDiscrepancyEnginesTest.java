@@ -26,6 +26,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
+import org.jquantlib.exercise.BermudanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.experimental.mcbasket.MakeMCAmericanPathEngine;
 import org.jquantlib.experimental.mcbasket.MakeMCPathBasketEngine;
@@ -46,8 +47,10 @@ import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
 import org.jquantlib.pricingengines.basket.MCEuropeanBasketEngineLowDiscrepancy;
+import org.jquantlib.pricingengines.basket.MakeMCAmericanBasketEngine;
 import org.jquantlib.pricingengines.basket.MakeMCEuropeanBasketEngine;
 import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
+import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
 import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
@@ -124,6 +127,19 @@ public class LowDiscrepancyEnginesTest {
         check.error(name + " error estimate", cpp.get("error"), option::errorEstimate);
     }
 
+    /** The probability of an early exercise too, and the error estimate where C++ gives one. */
+    private void compareEarly(final String name, final Instrument option) {
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        check.value(name, cpp.get("NPV"), option::NPV);
+        check.value(name + ", exercise probability", cpp.get("exerciseProbability"),
+                () -> (Double) option.result("exerciseProbability"));
+        if (cpp.get("error") instanceof String) {
+            check.error(name + ", error estimate", cpp.get("error"), option::errorEstimate);
+        } else {
+            check.value(name + ", error estimate", cpp.get("error"), option::errorEstimate);
+        }
+    }
+
     /** A tolerance is refused for Sobol numbers, whichever of the two is asked for first. */
     private void refusal(final String name, final Runnable tolerance, final Runnable toleranceFirst) {
         final Object cpp = ((JSONObject) REFERENCE.getCase("refusals").expectedRaw()).get(name);
@@ -186,6 +202,67 @@ public class LowDiscrepancyEnginesTest {
         refusal("basket",
                 () -> new MakeMCEuropeanBasketEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
                 () -> new MakeMCEuropeanBasketEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
+    private MakeMCAmericanEngine american(final boolean antithetic) {
+        return new MakeMCAmericanEngine(bs).withAntitheticVariate(antithetic).withSamples(1023).withSeed(42);
+    }
+
+    @Test
+    public void americanOptions() {
+        final VanillaOption early = new VanillaOption(put, new AmericanExercise(TODAY, TODAY.add(360)));
+        final VanillaOption some = new VanillaOption(put,
+                new BermudanExercise(new Date[] {TODAY.add(100), TODAY.add(230), TODAY.add(360)}));
+        for (final boolean a : new boolean[] {false, true}) {
+            for (final boolean control : new boolean[] {false, true}) {
+                early.setPricingEngine(american(a).withLowDiscrepancy().withSteps(8).withControlVariate(control)
+                        .withCalibrationSamples(511).value());
+                compareEarly("american" + (control ? " control" : "") + suffix(a), early);
+            }
+            early.setPricingEngine(american(a).withLowDiscrepancy().withLowDiscrepancyCalibration(false).withSteps(8)
+                    .withCalibrationSamples(511).withSeedCalibration(7).value());
+            compareEarly("american pseudo-random calibration" + suffix(a), early);
+            early.setPricingEngine(american(a).withLowDiscrepancyCalibration(true).withSteps(8)
+                    .withCalibrationSamples(511).value());
+            compareEarly("american pseudo-random pricing" + suffix(a), early);
+            some.setPricingEngine(american(a).withLowDiscrepancy().withStepsPerYear(7)
+                    .withAntitheticVariateCalibration(!a).value());
+            compareEarly("bermudan" + suffix(a), some);
+        }
+        refusal("american", () -> new MakeMCAmericanEngine(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCAmericanEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        refusal("american pseudo-random calibration",
+                () -> new MakeMCAmericanEngine(bs).withLowDiscrepancyCalibration(false).withLowDiscrepancy()
+                        .withAbsoluteTolerance(0.01),
+                () -> new MakeMCAmericanEngine(bs).withLowDiscrepancyCalibration(false).withAbsoluteTolerance(0.01)
+                        .withLowDiscrepancy());
+        check.same("american pseudo-random pricing",
+                ((JSONObject) REFERENCE.getCase("refusals").expectedRaw()).get("american pseudo-random pricing"), () -> {
+                    new MakeMCAmericanEngine(bs).withLowDiscrepancyCalibration(true).withAbsoluteTolerance(0.01);
+                    new MakeMCAmericanEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancyCalibration(true);
+                    return "no exception";
+                });
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void americanBasketOptions() {
+        final BasketOption early = new BasketOption(new MaxBasketPayoff(call),
+                new AmericanExercise(TODAY, TODAY.add(360)));
+        final BasketOption some = new BasketOption(new MaxBasketPayoff(call),
+                new BermudanExercise(new Date[] {TODAY.add(100), TODAY.add(230), TODAY.add(360)}));
+        for (final boolean a : new boolean[] {false, true}) {
+            early.setPricingEngine(new MakeMCAmericanBasketEngine(both).withLowDiscrepancy().withSteps(5)
+                    .withAntitheticVariate(a).withSamples(1023).withCalibrationSamples(511).withSeed(42).value());
+            compareEarly("american basket" + suffix(a), early);
+            some.setPricingEngine(new MakeMCAmericanBasketEngine(both).withLowDiscrepancy().withStepsPerYear(7)
+                    .withAntitheticVariate(a).withSamples(1023).withCalibrationSamples(511).withSeed(42).value());
+            compareEarly("bermudan basket" + suffix(a), some);
+        }
+        refusal("american basket",
+                () -> new MakeMCAmericanBasketEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCAmericanBasketEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
         check.assertNoDifference();
     }
 

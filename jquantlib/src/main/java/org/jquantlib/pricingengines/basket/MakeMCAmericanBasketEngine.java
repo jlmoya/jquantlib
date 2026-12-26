@@ -33,6 +33,9 @@ import org.jquantlib.model.shortrate.StochasticProcessArray;
  */
 public class MakeMCAmericanBasketEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final StochasticProcessArray process_;
     private boolean brownianBridge_ = false;
     private boolean antithetic_ = false;
@@ -45,6 +48,7 @@ public class MakeMCAmericanBasketEngine {
     private LsmBasisSystem.PolynomialType polynomialType_ = LsmBasisSystem.PolynomialType.Monomial;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCAmericanBasketEngine(final StochasticProcessArray process) {
         QL.require(process != null, "null process array");
@@ -87,6 +91,7 @@ public class MakeMCAmericanBasketEngine {
 
     public MakeMCAmericanBasketEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -98,6 +103,13 @@ public class MakeMCAmericanBasketEngine {
 
     public MakeMCAmericanBasketEngine withSeed(final long seed) {
         this.seed_ = seed;
+        return this;
+    }
+
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCAmericanBasketEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
         return this;
     }
 
@@ -122,6 +134,7 @@ public class MakeMCAmericanBasketEngine {
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCAmericanBasketEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                tolerance_, maxSamples_, seed_, calibrationSamples_, polynomialOrder_, polynomialType_);
+                tolerance_, maxSamples_, seed_, calibrationSamples_, polynomialOrder_, polynomialType_,
+                lowDiscrepancy_);
     }
 }

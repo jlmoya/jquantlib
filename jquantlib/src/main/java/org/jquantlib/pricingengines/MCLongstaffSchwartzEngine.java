@@ -34,10 +34,9 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.pricingengines.vanilla.MCVanillaEngine;
@@ -65,9 +64,8 @@ import java.util.List;
  * results_ wiring is intact) and adds a calibration phase ahead of the standard {@link McSimulation#calculate} pricing
  * loop.
  *
- * <p>Specialised to single-variate {@code (MC = SingleVariate)} and
- * {@code RNG = PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal); lifting that restriction is a Phase
- * 5h.5-MC-AME-b carry-forward.
+ * <p>Specialised to single-variate {@code (MC = SingleVariate)}. The template arguments {@code RNG} and
+ * {@code RNG_Calibration} are arguments of the constructor.
  *
  * @author JQuantLib
  */
@@ -87,6 +85,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
     protected final boolean brownianBridgeCalibration_;
     protected final boolean antitheticVariateCalibration_;
     protected final long seedCalibration_;
+    protected final boolean lowDiscrepancyCalibration_;
 
     /** Lazy-built shared LSM path pricer (built once per calculate() call). */
     protected LongstaffSchwartzPathPricer< Path, Double > pathPricer_;
@@ -112,8 +111,24 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
             final int maxSamples, final long seed, final int nCalibrationSamples,
             final Boolean brownianBridgeCalibration, final Boolean antitheticVariateCalibration,
             final long seedCalibration) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, brownianBridgeCalibration,
+                antitheticVariateCalibration, seedCalibration, false, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether the pricing uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of
+     *            pseudo-random numbers; there is no error estimate then
+     * @param lowDiscrepancyCalibration the same choice for the calibration, C++'s {@code RNG_Calibration}
+     */
+    protected MCLongstaffSchwartzEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final boolean controlVariate, final int requiredSamples, final double requiredTolerance,
+            final int maxSamples, final long seed, final int nCalibrationSamples,
+            final Boolean brownianBridgeCalibration, final Boolean antitheticVariateCalibration,
+            final long seedCalibration, final boolean lowDiscrepancy, final boolean lowDiscrepancyCalibration) {
         super(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
-                requiredTolerance, maxSamples, seed);
+                requiredTolerance, maxSamples, seed, lowDiscrepancy);
 
         this.nCalibrationSamples_ = (nCalibrationSamples == McSimulation.NULL_SAMPLES) ? 2048 : nCalibrationSamples;
         this.brownianBridgeCalibration_ = (brownianBridgeCalibration != null)
@@ -123,6 +138,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
                 ? antitheticVariateCalibration.booleanValue()
                 : antitheticVariate;
         this.seedCalibration_ = seedCalibration;
+        this.lowDiscrepancyCalibration_ = lowDiscrepancyCalibration;
     }
 
     //
@@ -190,12 +206,11 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGeneratorCalibration() {
         final TimeGrid grid = timeGrid();
         final int dimensions = process_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seedCalibration_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridgeCalibration_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancyCalibration_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seedCalibration_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seedCalibration_);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process_, grid, generator,
+                brownianBridgeCalibration_);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 
@@ -268,7 +283,9 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
         r.additionalResults().put("exerciseProbability", this.pathPricer_.exerciseProbability());
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 
     /** Override in subclasses that supply a control-variate pricer. */

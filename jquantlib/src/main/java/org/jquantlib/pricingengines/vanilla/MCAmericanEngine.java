@@ -64,9 +64,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  *       max(continuationValue, exerciseValue) at every step.</li>
  * </ul>
  *
- * <p>Specialised to {@code RNG = PseudoRandom} (Mersenne-Twister); the
- * quasi-random and antithetic-quasi variants are deferred to
- * Phase 5h.5-MC-AME-b.
+ * <p>The template arguments {@code RNG} and {@code RNG_Calibration} are arguments of the constructor.
  *
  * @author JQuantLib
  */
@@ -80,10 +78,42 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
             final int nCalibrationSamples, final Boolean antitheticVariateCalibration, final long seedCalibration) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                antitheticVariateCalibration, seedCalibration, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers, for the calibration as well as for the pricing; there is no error estimate then
+     */
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples, final Boolean antitheticVariateCalibration, final long seedCalibration,
+            final boolean lowDiscrepancy) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, polynomialOrder, polynomialType, nCalibrationSamples,
+                antitheticVariateCalibration, seedCalibration, lowDiscrepancy, lowDiscrepancy);
+    }
+
+    /**
+     * @param lowDiscrepancy whether the pricing uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of
+     *            pseudo-random numbers; there is no error estimate then
+     * @param lowDiscrepancyCalibration the same choice for the calibration, C++'s {@code RNG_Calibration}
+     */
+    public MCAmericanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int polynomialOrder, final LsmBasisSystem.PolynomialType polynomialType,
+            final int nCalibrationSamples, final Boolean antitheticVariateCalibration, final long seedCalibration,
+            final boolean lowDiscrepancy, final boolean lowDiscrepancyCalibration) {
         super(process, timeSteps, timeStepsPerYear,
                 /* brownianBridge */ false, antitheticVariate, controlVariate, requiredSamples, requiredTolerance,
                 maxSamples, seed, nCalibrationSamples,
-                /* brownianBridgeCalibration */ Boolean.FALSE, antitheticVariateCalibration, seedCalibration);
+                /* brownianBridgeCalibration */ Boolean.FALSE, antitheticVariateCalibration, seedCalibration,
+                lowDiscrepancy, lowDiscrepancyCalibration);
         this.polynomialOrder_ = polynomialOrder;
         this.polynomialType_ = polynomialType;
     }

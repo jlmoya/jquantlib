@@ -33,10 +33,9 @@ import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
@@ -62,9 +61,8 @@ import org.jquantlib.time.TimeGrid;
  * {@link McSimulation}{@code <MultiPath>}) plus the calibration-then-pricing two-phase orchestration of
  * {@link org.jquantlib.pricingengines.vanilla.MCAmericanMaxEngine}.
  *
- * <p>Specialised to {@code RNG = PseudoRandom} (Mersenne-Twister +
- * InverseCumulativeNormal); quasi-random / antithetic-quasi variants are deferred (consistent with
- * {@link MCEuropeanBasketEngine}'s scope).
+ * <p>The template argument {@code RNG} is an argument of the constructor; the calibration uses the same kind of numbers
+ * as the pricing.
  *
  * <p>Per-path pricer is {@link AmericanBasketPathPricer} — uses
  * {@link LsmBasisSystem#multiPathBasisSystem} (dim=numAssets) plus the scaled basket payoff functional as the
@@ -90,6 +88,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
     protected final double requiredTolerance_;
     protected final int maxSamples_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
     protected final int nCalibrationSamples_;
     protected final int polynomialOrder_;
     protected final LsmBasisSystem.PolynomialType polynomialType_;
@@ -129,6 +128,19 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int nCalibrationSamples, final int polynomialOrder,
             final LsmBasisSystem.PolynomialType polynomialType) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, polynomialOrder, polynomialType, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCAmericanBasketEngine(final StochasticProcessArray processes, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int nCalibrationSamples, final int polynomialOrder,
+            final LsmBasisSystem.PolynomialType polynomialType, final boolean lowDiscrepancy) {
         super();
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
@@ -146,6 +158,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         this.requiredTolerance_ = requiredTolerance;
         this.maxSamples_ = maxSamples;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.nCalibrationSamples_ = (nCalibrationSamples == McSimulation.NULL_SAMPLES) ? 2048 : nCalibrationSamples;
         this.polynomialOrder_ = polynomialOrder;
         this.polynomialType_ = polynomialType;
@@ -184,12 +197,11 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator(final long seed) {
         final TimeGrid grid = timeGrid();
         final int dimensions = processes_.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                processes_, grid, gsg, brownianBridge_);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(processes_, grid,
+                generator, brownianBridge_);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -257,6 +269,8 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
         r.additionalResults().put("exerciseProbability", pricer.exerciseProbability());
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 }
