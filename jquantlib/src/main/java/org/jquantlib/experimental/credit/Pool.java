@@ -61,7 +61,7 @@ public class Pool {
         data.clear();
         time.clear();
         names.clear();
-        defaultKeys.clear();
+        // QuantLib v1.44.1 pool.cpp:34-38 retains keys until add replaces them by name.
     }
 
     public boolean has(final String name) {

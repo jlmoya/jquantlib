@@ -334,15 +334,22 @@ public class CreditPoolIssuerTest {
     }
 
     @Test
-    public void poolClearResetsAll() {
+    public void poolClearRetainsDefaultKeys() {
         final Pool pool = new Pool();
         pool.add("X", new Issuer());
         pool.add("Y", new Issuer());
+        final List<DefaultProbKey> keys = pool.defaultKeys();
         pool.clear();
         assertEquals(0, pool.size());
         assertTrue(pool.names().isEmpty());
+        assertFalse(pool.has("X"));
+        assertEquals(keys, pool.defaultKeys());
 
-        assertTrue(pool.defaultKeys().isEmpty());
+        final DefaultProbKey replacement = new NorthAmericaCorpDefaultKey(new America.USDCurrency(), Seniority.SnrFor);
+        pool.add("X", new Issuer(), replacement);
+        assertEquals(1, pool.size());
+        assertSame(replacement, pool.defaultKey("X"));
+        assertEquals(List.of(replacement, keys.get(1)), pool.defaultKeys());
     }
 
     @Test
@@ -366,6 +373,10 @@ public class CreditPoolIssuerTest {
         assertSame(kA, keys.get(0));
         assertSame(kM, keys.get(1));
         assertSame(kZ, keys.get(2));
+
+        pool.clear();
+        assertEquals(0, pool.size());
+        assertEquals(keys, pool.defaultKeys());
     }
 
     @Test
