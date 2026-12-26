@@ -411,15 +411,15 @@ public class TanhSinhIntegral extends Integrator {
         int firstComplement = 0;
         for ( int i = 0; i < size; ++i ) {
             final double t = n == 0 ? i : (2 * i + 1) * h;
-            final double u = HALF_PI * Math.sinh(t);
-            final double cosh = Math.cosh(u);
+            final double u = HALF_PI * JQuantMath.sinh(t);
+            final double cosh = JQuantMath.cosh(u);
             if ( t < T_CROSSOVER ) {
                 ++firstComplement;
-                abscissas[i] = Math.tanh(u);
+                abscissas[i] = JQuantMath.tanh(u);
             } else {
                 abscissas[i] = -1 / (JQuantMath.exp(u) * cosh);
             }
-            weights[i] = HALF_PI * Math.cosh(t) / (cosh * cosh);
+            weights[i] = HALF_PI * JQuantMath.cosh(t) / (cosh * cosh);
         }
         return new Row(abscissas, weights, firstComplement);
     }

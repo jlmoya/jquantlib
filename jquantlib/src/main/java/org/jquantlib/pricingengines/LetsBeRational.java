@@ -195,7 +195,7 @@ public final class LetsBeRational {
             //   b_call(x, s) - b_put(-x, s) = e^{x/2} - e^{-x/2}.
             // Working with -x and the corresponding put price keeps the
             // OTM tail (which is numerically benign) on both sides.
-            beta = beta - Math.sinh(x / 2.0) * 2.0;  // = b_put(-x)
+            beta = beta - JQuantMath.sinh(x / 2.0) * 2.0;  // = b_put(-x)
             x = -x;
         }
         // At-the-money short-circuit: closed form via inverse error function.

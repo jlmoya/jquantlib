@@ -17,6 +17,8 @@
  */
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Gauss hyperbolic polynomial — orthogonal w.r.t. the weight {@code w(x) = 1 / cosh(x)} on {@code (-∞, ∞)}.
  *
@@ -60,6 +62,6 @@ public final class GaussHyperbolicPolynomial extends GaussianOrthogonalPolynomia
 
     @Override
     public double w(final double x) {
-        return 1.0 / Math.cosh(x);
+        return 1.0 / JQuantMath.cosh(x);
     }
 }

@@ -2,8 +2,9 @@ package org.jquantlib.math.transcendental;
 
 /**
  * Transcendental functions rounded as C++ rounds them on macOS (Apple's libm). With random arguments {@code exp}, {@code log}
- * and {@code pow} differ from C++ in the last digit in at most 0.15% of the cases, and {@code sin} and {@code cos} in 4%;
- * those of {@link java.lang.Math} differ in up to 10%. All other code of the library calls these, see {@code MathCallsTest}.
+ * and {@code pow} differ from C++ in the last digit in at most 0.15% of the cases, {@code sinh}, {@code cosh} and
+ * {@code tanh} in 0.6%, and {@code sin} and {@code cos} in 4%; those of {@link java.lang.Math} differ in up to 10%, and
+ * the hyperbolic ones in up to 45%. All other code of the library calls these, see {@code MathCallsTest}.
  *
  * <p>Why: JVM {@code Math.exp} carries up to ~1 ULP of slack relative to
  * libc++; that slack propagates through the QuantLib port and limits the EXACT tolerance tier across
@@ -52,6 +53,21 @@ public final class JQuantMath {
      */
     public static double log(double x) {
         return LogKernel.log(x);
+    }
+
+    /** Correctly rounded {@code sinh(x)} as CORE-MATH's {@code cr_sinh}. */
+    public static double sinh(double x) {
+        return HyperbolicKernel.sinh(x);
+    }
+
+    /** Correctly rounded {@code cosh(x)} as CORE-MATH's {@code cr_cosh}. */
+    public static double cosh(double x) {
+        return HyperbolicKernel.cosh(x);
+    }
+
+    /** Correctly rounded {@code tanh(x)} as CORE-MATH's {@code cr_tanh}. */
+    public static double tanh(double x) {
+        return HyperbolicKernel.tanh(x);
     }
 
     /** {@code std::erf(x)}, to about half a unit in the last place; see {@link ErfKernel}. */

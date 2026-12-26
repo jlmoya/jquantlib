@@ -96,7 +96,7 @@ public class Concentrating1dMesher extends Fdm1dMesher {
             }
             for ( int i = 1; i < size - 1; ++i ) {
                 final double li = requireCPoint ? transform.op(i * dx) : i * dx;
-                locations[i] = cPoint + scaledDensity * Math.sinh(c1 * (1.0 - li) + c2 * li);
+                locations[i] = cPoint + scaledDensity * JQuantMath.sinh(c1 * (1.0 - li) + c2 * li);
             }
 
         } else {
