@@ -151,14 +151,14 @@ public class SabrInterpolatedSmileSectionTest {
                 continue;
             }
 
-            // One ulp in a quote (A-D) or strike (E) moves the C++ fits by up to
-            // 1.0e-9, 5.6e-12, 1.1e-8, 1.5e-9 and 3.4e-9 absolute, respectively.
+            final double tight = Math.max(1e-14, 1e-12 * Math.abs(cppVal));
+            // One ulp in a quote (A, D) or strike (E) moves the C++ fits by
+            // 1.0e-9, 1.5e-9 and 3.4e-9 absolute. RMS errors move by 6e-14 and 4e-14 in A and D.
             final double limit = switch (caseName.charAt(0)) {
-                case 'A' -> 1.1e-9;
-                case 'B' -> 5.7e-12;
-                case 'C' -> 1.0e-8;
-                case 'D' -> 1.6e-9;
-                case 'E' -> 3.5e-9;
+                case 'A' -> caseName.endsWith("_rmsError") ? 6e-14 : 1.1e-9;
+                case 'B', 'C' -> tight;
+                case 'D' -> caseName.endsWith("_rmsError") ? 4e-14 : 1.6e-9;
+                case 'E' -> caseName.endsWith("_rmsError") || caseName.endsWith("_beta") ? tight : 3.5e-9;
                 default -> throw new IllegalArgumentException(caseName);
             };
             if (!(Math.abs(javaVal - cppVal) <= limit)) {
