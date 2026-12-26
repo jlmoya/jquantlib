@@ -980,6 +980,10 @@ public class MarkovFunctionalTest {
 
         final ReferenceReader.Case calibrated = ref.getCase(name + "_calibrated");
         final JSONObject values = (JSONObject) calibrated.expectedRaw();
+        // QuantLib 1.44.1 real basket, maximum absolute changes from the reference per instrument.
+        // Compare Linux and macOS and shift each free starting volatility separately by one ulp
+        // up and down on macOS. Prices move by up to 2.58351e-7, fitted vols by 4.01854e-5.
+        final double[] priceMovement = {1.94e-7, 1.84e-7, 2.59e-7, 1.98e-7};
         for (int i = 0; i < 4; i++) {
             assertClose(failures, name + " market volatility " + i, helperVols[i],
                     calibrated.inputs().getJSONArray("marketVolatilities").getDouble(i));
@@ -990,9 +994,22 @@ public class MarkovFunctionalTest {
             final double black = swaption.NPV();
             assertClose(failures, name + " black price " + i, black, values.getJSONArray("black").getDouble(i));
             swaption.setPricingEngine(engine);
+            if ("real".equals(name)) {
+                assertClose(failures, name + " calibrated price " + i, swaption.NPV(),
+                        values.getJSONArray("model").getDouble(i), 0.0, priceMovement[i]);
+            }
             // The tolerance of the C++ test.
             if (!(Math.abs(black - swaption.NPV()) / values.getJSONArray("vega").getDouble(i) <= 0.1)) {
                 failures.add(name + " instrument " + i + ": black price " + black + ", model price " + swaption.NPV());
+            }
+        }
+        if ("real".equals(name)) {
+            final double[] volMovement = {0.0, 2.89e-5, 4.02e-5, 3.48e-5, 2.39e-5};
+            final Array expected = toArray(values.getJSONArray("volatilities"));
+            final Array fitted = model.params();
+            for (int i = 0; i < expected.size(); i++) {
+                assertClose(failures, name + " calibrated volatility " + i, fitted.get(i), expected.get(i),
+                        0.0, volMovement[i]);
             }
         }
         // The same one-ulp perturbation moves fitted C++ volatilities by 1.4362e-10 relative

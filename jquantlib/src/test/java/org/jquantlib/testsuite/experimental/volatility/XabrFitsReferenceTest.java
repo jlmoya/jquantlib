@@ -23,8 +23,6 @@ package org.jquantlib.testsuite.experimental.volatility;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Supplier;
 
 import org.jquantlib.Settings;
@@ -59,13 +57,6 @@ public class XabrFitsReferenceTest {
 
     // C++ itself moves by up to 3e-9 when the forward changes by one ulp
     private static final double FIT = 3.1e-9;
-
-    // What moves more than that in C++: the parameters of slices that do not determine them (by up to 6e5 relative),
-    // the flat slice whose fit stops half way (7e-2), and fits stopped early (2e-6) or by the simplex (2e-7).
-    private static final Map< String, Set< String > > UNSTABLE = Map.of(
-            "svi, flat slice", Set.of("params", "rms_error", "max_error", "curve"),
-            "svi, flat slice, strict", Set.of("params"), "svi, fixed but null", Set.of("params"),
-            "svi, short of iterations", Set.of("params"), "svi, simplex", Set.of("params", "max_error"));
 
     private final CppComparison comparison = new CppComparison();
 
@@ -115,23 +106,93 @@ public class XabrFitsReferenceTest {
             curve[i] = fit.curve.op(strikes[i]);
         curve[strikes.length] = fit.curve.op(0.8 * strikes[0], true);
         curve[strikes.length + 1] = fit.curve.op(1.2 * strikes[strikes.length - 1], true);
-        // The implied volatilities of this model are solved for to 1e-6, and the optimizer takes differences of them:
-        // one ulp of the forward moves the errors of the C++ fits by up to 14% and their parameters by more. The maps
-        // of the parameters, the loop over the starts and the model itself are compared elsewhere.
-        if ( fit.curve instanceof NoArbSabrInterpolation )
-            return;
-        close(c, "params", 1.0e-14, fit.params);
-        close(c, "curve", 1.0e-14, curve);
+        final Movement movement = movement(c.name());
+        close(c, "params", 1.0e-14, movement.params, fit.params);
+        close(c, "curve", 1.0e-14, movement.curve, curve);
         // an error is a difference of volatilities below one
-        close(c, "rms_error", 1.0e-12, fit.rmsError);
-        close(c, "max_error", 1.0e-12, fit.maxError);
+        close(c, "rms_error", 1.0e-12, movement.rmsError, fit.rmsError);
+        close(c, "max_error", 1.0e-12, movement.maxError, fit.maxError);
     }
 
-    private void close(final CppCase c, final String key, final double absolute, final double... java) {
-        if ( UNSTABLE.getOrDefault(c.name(), Set.of()).contains(key) )
-            return;
+    // QuantLib 1.44.1 absolute changes by coordinate, rounded up to three significant digits.
+    // Compare Linux and macOS and move one strike by one ulp either way. For no-arb SABR also
+    // move individual vol quotes, keeping ATM strikes fixed (the implied-vol solver switches
+    // between puts and calls there). Flat SVI moves 3.3884e-4 in b and 1.5734e-4 at the low
+    // extrapolated strike. No-arb SABR moves 1.104e-7 in rho but only 9.88e-9 on the curve.
+    // Zero means tight. Null retains the ordinary SVI comparison.
+    private record Movement(double[] params, double[] curve, Double rmsError, Double maxError) {
+    }
+
+    private static Movement movement(final String name) {
+        return switch ( name ) {
+        case "svi, flat slice" -> new Movement(
+                new double[] { 2.54e-7, 3.39e-4, 2.01e-4, 1.77e-4, 3.11e-4 },
+                new double[] { 6.97e-8, 7.09e-8, 6.99e-8, 6.98e-8, 6.97e-8, 6.98e-8, 7.00e-8,
+                        7.01e-8, 7.02e-8, 1.58e-4, 7.04e-8 },
+                5.64e-12, 6.98e-8);
+        case "svi, simplex" -> new Movement(
+                new double[] { 2.16e-9, 2.60e-9, 7.46e-9, 6.61e-9, 2.83e-9 }, null, null, 9.60e-10);
+        case "no_arb_sabr, one start" -> new Movement(
+                new double[] { 3.96e-9, 2.57e-9, 6.08e-8, 1.11e-7 },
+                new double[] { 1.12e-9, 7.30e-9, 4.60e-9, 1.81e-9, 3.44e-9, 3.19e-10, 9.89e-9 },
+                3.03e-9, 7.30e-9);
+        case "no_arb_sabr, defaults" -> new Movement(
+                new double[] { 5.14e-12, 0, 7.14e-9, 0 },
+                new double[] { 2.57e-10, 5.13e-10, 1.37e-10, 2.54e-10, 5.02e-10, 7.81e-11, 9.05e-10 },
+                2.68e-10, 2.57e-10);
+        case "no_arb_sabr, vega" -> new Movement(
+                new double[] { 1.54e-10, 6.60e-9, 1.51e-8, 1.36e-8 },
+                new double[] { 4.32e-10, 2.36e-10, 3.18e-10, 2.73e-10, 1.41e-10, 1.70e-10, 9.01e-10 },
+                8.04e-11, 4.32e-10);
+        case "no_arb_sabr, beta fixed" -> new Movement(
+                new double[] { 6.56e-12, 0, 1.26e-9, 7.37e-10 },
+                new double[] { 5.61e-11, 6.58e-11, 1.40e-11, 2.80e-11, 2.57e-11, 2.12e-11, 8.94e-11 },
+                2.15e-11, 1.40e-11);
+        case "no_arb_sabr, beta and rho fixed, restarts" -> new Movement(
+                new double[] { 1.62e-11, 0, 1.57e-9, 0 },
+                new double[] { 2.14e-9, 5.19e-10, 1.62e-10, 1.82e-9, 3.17e-9 },
+                5.14e-11, 1.62e-10);
+        case "no_arb_sabr, alpha and nu fixed" -> new Movement(
+                new double[] { 0, 1.69e-10, 0, 8.41e-9 },
+                new double[] { 1.98e-10, 4.63e-10, 8.88e-11, 1.17e-10, 2.86e-10, 4.68e-11, 4.64e-10 },
+                2.09e-10, 4.63e-10);
+        case "no_arb_sabr, fixed but null" -> new Movement(
+                new double[] { 5.38e-12, 0, 5.13e-10, 0 },
+                new double[] { 1.24e-11, 1.81e-11, 1.98e-11, 1.34e-11, 1.32e-11, 5.31e-12, 4.21e-11 },
+                7.78e-12, 1.24e-11);
+        case "no_arb_sabr, model slice" -> new Movement(
+                new double[] { 2.21e-12, 0, 3.77e-10, 0 },
+                new double[] { 2.87e-12, 1.51e-11, 7.70e-12, 7.42e-12, 2.48e-11, 6.59e-13, 4.60e-11 },
+                2.53e-12, 2.87e-12);
+        case "no_arb_sabr, slice of figure 3" -> new Movement(
+                new double[] { 1.58e-14, 0, 5.21e-12, 0 },
+                new double[] { 1.68e-14, 4.87e-14, 4.08e-13, 1.58e-12, 4.06e-15, 3.43e-11 },
+                2.18e-13, 4.87e-14);
+        case "svi, flat slice, strict", "svi, fixed but null", "svi, short of iterations" ->
+                new Movement(new double[5], null, null, null);
+        default -> new Movement(null, null, null, null);
+        };
+    }
+
+    private void close(final CppCase c, final String key, final double absolute, final Double movement,
+                       final double value) {
+        close(c, key, absolute, movement == null ? null : new double[] { movement }, new double[] { value });
+    }
+
+    private void close(final CppCase c, final String key, final double absolute, final double[] movement,
+                       final double[] java) {
         final double[] cpp = c.cpp().get(key) instanceof JSONArray list ? CppComparison.numbers(list)
                 : new double[] { c.cpp().getDouble(key) };
+        if ( movement != null ) {
+            final String label = c.name() + ": " + key;
+            comparison.same(label + " length", java.length, cpp.length);
+            comparison.same(label + " movement length", movement.length, cpp.length);
+            for ( int i = 0; i < cpp.length; ++i ) {
+                if ( !(Math.abs(java[i] - cpp[i]) <= movement[i]) )
+                    comparison.tight(label + "[" + i + "]", java[i], cpp[i]);
+            }
+            return;
+        }
         // C++ simplex fits can move by 2e-7 relative. Keep the 1e-8 ceiling on that curve.
         final double relative = c.name().equals("svi, simplex") && key.equals("curve") ? 1e-8 : FIT;
         for ( int i = 0; i < cpp.length; ++i )
