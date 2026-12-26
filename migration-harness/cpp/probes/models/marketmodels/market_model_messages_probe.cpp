@@ -164,7 +164,10 @@ namespace {
       public:
         explicit Calibration(Real d)
         : CTSMMCapletCalibration(EvolutionDescription(rateTimes), correlation(), variances(rateTimes, d),
-                                 volatilities(d), ext::make_shared<LMMCurveState>(curve()), 0.0) {}
+                                 volatilities(d), ext::make_shared<LMMCurveState>(curve()), 0.0) {
+            // QuantLib 1.44.1 first sets this flag in calibrate(), after our first swapPseudoRoot call.
+            calibrated_ = false;
+        }
 
       protected:
         static Reals volatilities(Real d) {
@@ -309,11 +312,19 @@ namespace {
 
         // a copy goes on where the original stands
         const Reals payments{1.0, 1.5, 2.0, 2.5};
-        const MultiStepForwards forwards(rateTimes, Reals(4, 0.5), payments, Reals(4, 0.03));
+        const Reals exerciseTimes{0.5, 1.0, 1.5};
+        MultiStepForwards forwards(rateTimes, Reals(4, 0.5), payments, Reals(4, 0.03));
+        // Clone copies the step indices. Reset each input, including the equivalent of the default zero rebate.
+        forwards.reset();
+        const Size products = forwards.numberOfProducts();
+        MarketModelCashRebate rebate(EvolutionDescription(rateTimes, exerciseTimes), exerciseTimes,
+                                     Matrix(products, exerciseTimes.size(), 0.0), products);
+        rebate.reset();
         for (const bool called : {false, true}) {
+            SwapRateTrigger trigger(rateTimes, Reals(exerciseTimes.size(), called ? 0.0 : 1.0), exerciseTimes);
+            trigger.reset();
             for (const bool callable : {false, true}) {
-                CallSpecifiedMultiProduct product(
-                    forwards, SwapRateTrigger(rateTimes, Reals(3, called ? 0.0 : 1.0), Reals{0.5, 1.0, 1.5}));
+                CallSpecifiedMultiProduct product(forwards, trigger, rebate);
                 if (!callable)
                     product.disableCallability();
                 product.reset();
