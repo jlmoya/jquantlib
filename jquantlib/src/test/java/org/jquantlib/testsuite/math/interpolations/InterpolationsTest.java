@@ -1781,7 +1781,7 @@ public class InterpolationsTest {
      * <p>Phase 5e.5b-CFC-d-154.
      */
     @Test
-    public void testFlatExtrapolation() {
+    public void testFlatExtrapolator2D() {
         QL.info("Testing 2-D flat extrapolation decorator...");
 
         final Array x = new Array(new double[] { 0.0, 1.0, 2.0, 3.0, 4.0 });
