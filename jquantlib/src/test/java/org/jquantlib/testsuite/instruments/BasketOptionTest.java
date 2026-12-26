@@ -69,6 +69,7 @@ import org.jquantlib.pricingengines.basket.OperatorSplittingSpreadEngine.Order;
 import org.jquantlib.pricingengines.basket.PearsonSpreadEngine;
 import org.jquantlib.pricingengines.basket.SingleFactorBsmBasketEngine;
 import org.jquantlib.pricingengines.basket.SingleFactorBsmBasketEngine.SumExponentialsRootSolver;
+import org.jquantlib.pricingengines.basket.SingleFactorBsmBasketEngine.SumExponentialsRootSolver.Strategy;
 import org.jquantlib.pricingengines.basket.SpreadBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.basket.StulzEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
@@ -87,6 +88,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
 import org.jquantlib.termstructures.volatilities.equityfx.PiecewiseBlackVarianceSurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
@@ -694,15 +696,21 @@ public class BasketOptionTest {
         assertThrows(LibraryException.class, () -> new SumExponentialsRootSolver(new double[] { 2.0, -3.0, 4.0 },
                 new double[] { 0.2, -0.4, -0.1 }, 0.0).getRoot());
 
+        final ReferenceReader draws = ReferenceReader.load("instruments/basket_solver_samples");
         final MersenneTwisterUniformRng mt = new MersenneTwisterUniformRng(42L);
-        for (final SumExponentialsRootSolver.Strategy strategy : SumExponentialsRootSolver.Strategy.values()) {
+        // v1.44.1 basketoption.cpp:1808-1815 shares a single generator across the strategies.
+        for (final Strategy strategy : List.of(Strategy.Brent, Strategy.Newton, Strategy.Ridder, Strategy.Halley)) {
             final int samples = 10000;
             final double tol = 1e8 * EPSILON;
             final double acc = 1e-4 * tol;
             int calls = 0;
             final IncrementalStatistics stats = new IncrementalStatistics();
             for (int i = 0; i < samples; i++) {
-                final int n = (int) (mt.nextInt32() % 10) + 1;
+                final long draw = mt.nextInt32();
+                if (i == 0) {
+                    assertEquals(strategy.name(), (long) draws.getCase(strategy.name()).expectedDouble(), draw);
+                }
+                final int n = (int) (draw % 10) + 1;
                 final double[] a = new double[n];
                 final double[] sig = new double[n];
                 final double offset = mt.next().value() < 0.3 ? -1.0 : 0.0;
@@ -715,7 +723,7 @@ public class BasketOptionTest {
                 final double k = (kMax - kMin) * mt.next().value() + kMin;
 
                 final double xValue = new SumExponentialsRootSolver(a, sig, k)
-                        .getRoot(acc, SumExponentialsRootSolver.Strategy.Brent);
+                        .getRoot(acc, Strategy.Brent);
                 final SumExponentialsRootSolver solver = new SumExponentialsRootSolver(a, sig, k);
                 stats.add(xValue - solver.getRoot(tol, strategy));
                 calls += solver.getFCtr() + solver.getDerivativeCtr() + solver.getSecondDerivativeCtr();
