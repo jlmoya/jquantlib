@@ -23,9 +23,12 @@
 
 package org.jquantlib.time;
 
+import java.util.AbstractMap.SimpleImmutableEntry;
 import java.util.Map;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 
 /**
  * Container for historical data
@@ -78,6 +81,41 @@ public class TimeSeries< V > extends Series< Date, V > {
     @Override
     public void putAll(final Map< ? extends Date, ? extends V > data) {
         data.forEach(this::put);
+    }
+
+    /**
+     * Returns the entry for a date, inserting {@code Null<V>()} if absent.
+     * As in QuantLib v1.44.1, {@code ql/timeseries.hpp:235-242}, the key is
+     * a value and the entry cannot be used to replace the datum.
+     */
+    public Map.Entry< Date, V > find(final Date date) {
+        V value = get(date);
+        if (value == null && !containsKey(date)) {
+            value = missingValue();
+            put(date, value);
+        }
+        return new SimpleImmutableEntry<>(date.clone(), value);
+    }
+
+    /** QuantLib v1.44.1, ql/utilities/null.hpp:35-46. */
+    private V missingValue() {
+        if (classV == Double.class) {
+            return classV.cast(Constants.NULL_REAL);
+        }
+        if (classV == Float.class) {
+            return classV.cast(Float.MAX_VALUE);
+        }
+        if (classV == Integer.class) {
+            return classV.cast(Constants.NULL_INTEGER);
+        }
+        if (classV == Long.class) {
+            return classV.cast((long) Constants.NULL_INTEGER);
+        }
+        try {
+            return classV.getConstructor().newInstance();
+        } catch (final ReflectiveOperationException e) {
+            throw new LibraryException("cannot construct a missing value for " + classV.getName(), e);
+        }
     }
 
     /** The first date with a value. */
