@@ -42,6 +42,15 @@ final class OptionResults {
                 return;
             }
         }
+        assertEquals("", differences(cpp, option, closeness));
+    }
+
+    /** What differs from C++; empty if nothing does. */
+    static String differences(final JSONObject cpp, final VanillaOption option) {
+        return differences(cpp, option, (result, java, expected) -> Tolerance.tight(java, expected));
+    }
+
+    private static String differences(final JSONObject cpp, final VanillaOption option, final Closeness closeness) {
         final StringBuilder wrong = new StringBuilder();
         check(cpp, "npv", option::NPV, closeness, wrong);
         check(cpp, "delta", option::delta, closeness, wrong);
@@ -55,7 +64,7 @@ final class OptionResults {
         check(cpp, "theta_per_day", option::thetaPerDay, closeness, wrong);
         check(cpp, "strike_sensitivity", option::strikeSensitivity, closeness, wrong);
         check(cpp, "itm_cash_probability", option::itmCashProbability, closeness, wrong);
-        assertEquals("", wrong.toString());
+        return wrong.toString();
     }
 
     private static void check(final JSONObject cpp, final String result, final DoubleSupplier java,

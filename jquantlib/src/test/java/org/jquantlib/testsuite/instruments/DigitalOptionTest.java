@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -409,6 +410,66 @@ public class DigitalOptionTest {
                     }
                 }
             }
+        }
+    }
+
+    /** C++ digitaloption.cpp:665-750. The expected values are the closed form in arithmetic of 50 digits. */
+    @Test
+    public void testCashAtHitOrNothingAmericanLowVolatility() {
+        QL.info("Testing American cash-(at-hit)-or-nothing digital option at low volatility...");
+
+        final Option.Type call = Option.Type.Call, put = Option.Type.Put;
+        final DigitalOptionData[] values = {
+            new DigitalOptionData(call, 105.00, 100.00, 0.03, 0.08, 1.0, 0.01, 5.47651520145713, 1e-8, true),
+            new DigitalOptionData(call, 105.00, 100.00, 0.03, 0.08, 1.0, 0.003, 6.18748832699530, 1e-8, true),
+            new DigitalOptionData(call, 100.00 * Math.exp(0.03), 100.00, 0.00, 0.03, 1.0, 0.001, 4.91867026469375,
+                    1e-8, true),
+            new DigitalOptionData(put, 99.00, 100.00, 0.03, -0.02, 1.0, 0.0001, 10.0402822567873, 1e-8, true)
+        };
+
+        final DayCounter dc = new Actual360();
+        final Date today = new Settings().evaluationDate();
+        final SimpleQuote spot = new SimpleQuote(0.0);
+        final SimpleQuote qRate = new SimpleQuote(0.0);
+        final SimpleQuote rRate = new SimpleQuote(0.0);
+        final SimpleQuote vol = new SimpleQuote(0.0);
+        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, qRate, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, rRate, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, vol, dc)));
+        final PricingEngine engine = new AnalyticDigitalAmericanEngine(stochProcess);
+
+        for (final DigitalOptionData v : values) {
+            final StrikedTypePayoff payoff = new CashOrNothingPayoff(v.type, v.strike, 10.0);
+            final VanillaOption opt = new VanillaOption(payoff,
+                    new AmericanExercise(today, today.add(timeToDays(v.t))));
+            opt.setPricingEngine(engine);
+
+            spot.setValue(v.s);
+            qRate.setValue(v.q);
+            rRate.setValue(v.r);
+            vol.setValue(v.v);
+
+            final String what = v.type + " " + v.strike + ", q " + v.q + ", r " + v.r + ", volatility " + v.v;
+            assertEquals("value, " + what, v.result, opt.NPV(), v.tol);
+
+            final double ds = 1.0e-4, dr = 1.0e-7;
+            spot.setValue(v.s + ds);
+            double up = opt.NPV();
+            spot.setValue(v.s - ds);
+            double down = opt.NPV();
+            spot.setValue(v.s);
+            final double expectedDelta = (up - down) / (2.0 * ds);
+            rRate.setValue(v.r + dr);
+            up = opt.NPV();
+            rRate.setValue(v.r - dr);
+            down = opt.NPV();
+            rRate.setValue(v.r);
+            final double expectedRho = (up - down) / (2.0 * dr);
+
+            assertEquals("delta, " + what, expectedDelta, opt.delta(),
+                    1.0e-4 * Math.max(1.0, Math.abs(expectedDelta)));
+            assertEquals("rho, " + what, expectedRho, opt.rho(), 1.0e-4 * Math.max(1.0, Math.abs(expectedRho)));
         }
     }
 

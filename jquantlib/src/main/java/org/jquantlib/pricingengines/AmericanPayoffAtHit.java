@@ -34,7 +34,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Analytic formula for American exercise payoff at-hit options.
  *
- * <p>Java port of QuantLib v1.42.1 {@code AmericanPayoffAtHit}.
+ * <p>Java port of QuantLib v1.44.1 {@code AmericanPayoffAtHit} (ql/pricingengines/americanpayoffathit.cpp).
  *
  * <p>Phase 5e.5b-CFC-d-53: fix legacy bug — the 2009 port used
  * {@code variance >= Math.E} (Euler's number ~2.718) which made any realistic variance fall through to the untested
@@ -58,6 +58,16 @@ public class AmericanPayoffAtHit {
     private transient double K;
     private transient double D1, D2;
 
+    /** The logarithm of N(x), with the asymptotic tail where N(x) underflows. */
+    public static double logCumulativeNormal(final double x) {
+        if ( x > -30.0 ) {
+            return JQuantMath.log(new CumulativeNormalDistribution().op(x));
+        }
+        final double z2 = 1.0 / (x * x);
+        return -0.5 * x * x - JQuantMath.log(-x) - 0.5 * JQuantMath.log(Constants.M_TWOPI)
+                + Math.log1p(-z2 * (1.0 - z2 * (3.0 - 15.0 * z2)));
+    }
+
     public AmericanPayoffAtHit(final double spot, final double discount, final double dividendDiscount,
             final double variance, final StrikedTypePayoff strikedTypePayoff) {
         QL.require(spot > 0.0, "positive spot value required");
@@ -72,6 +82,9 @@ public class AmericanPayoffAtHit {
         this.log_H_S = JQuantMath.log(strike / spot);
 
         final Option.Type optionType = strikedTypePayoff.optionType();
+
+        final double cumMinusD1, cumMinusD2;
+        double alpha, beta, DalphaDd1, DbetaDd2, forward, X;
 
         // Phase 5e.5b-CFC-d-53: was Math.E (legacy bug); C++ uses QL_EPSILON.
         if ( variance >= Constants.QL_EPSILON ) {
@@ -89,6 +102,9 @@ public class AmericanPayoffAtHit {
             final CumulativeNormalDistribution f = new CumulativeNormalDistribution();
             cum_d1 = f.op(D1);
             cum_d2 = f.op(D2);
+            // N(-d) directly, since 1 - N(d) loses the tail to cancellation
+            cumMinusD1 = f.op(-D1);
+            cumMinusD2 = f.op(-D2);
             n_d1 = f.derivative(D1);
             n_d2 = f.derivative(D2);
         } else {
@@ -103,13 +119,15 @@ public class AmericanPayoffAtHit {
             }
             n_d1 = 0.0;
             n_d2 = 0.0;
+            cumMinusD1 = 1.0 - cum_d1;
+            cumMinusD2 = 1.0 - cum_d2;
         }
 
         if ( optionType.equals(Type.Call) ) {
             if ( strike > spot ) {
-                alpha = 1.0 - cum_d1;
+                alpha = cumMinusD1;
                 DalphaDd1 = -n_d1;
-                beta = 1.0 - cum_d2;
+                beta = cumMinusD2;
                 DbetaDd2 = -n_d2;
             } else {
                 alpha = 0.5;
@@ -143,7 +161,28 @@ public class AmericanPayoffAtHit {
         } else {
             forward = JQuantMath.pow(strike / spot, muPlusLambda);
             X = JQuantMath.pow(strike / spot, muMinusLambda);
+            // At small variance a power can overflow where the probability that it multiplies underflows. The product
+            // is finite, so it is taken in logs.
+            final double sign = optionType.equals(Type.Call) ? -1.0 : 1.0;
+            if ( !Double.isFinite(forward) && variance >= Constants.QL_EPSILON ) {
+                alpha = JQuantMath.exp(muPlusLambda * log_H_S + logCumulativeNormal(sign * D1));
+                DalphaDd1 = sign * JQuantMath.exp(
+                        muPlusLambda * log_H_S - 0.5 * D1 * D1 - 0.5 * JQuantMath.log(Constants.M_TWOPI));
+                forward = 1.0;
+            }
+            if ( !Double.isFinite(X) && variance >= Constants.QL_EPSILON ) {
+                beta = JQuantMath.exp(muMinusLambda * log_H_S + logCumulativeNormal(sign * D2));
+                DbetaDd2 = sign * JQuantMath.exp(
+                        muMinusLambda * log_H_S - 0.5 * D2 * D2 - 0.5 * JQuantMath.log(Constants.M_TWOPI));
+                X = 1.0;
+            }
         }
+        this.alpha = alpha;
+        this.beta = beta;
+        this.DalphaDd1 = DalphaDd1;
+        this.DbetaDd2 = DbetaDd2;
+        this.forward = forward;
+        this.X = X;
 
         if (strikedTypePayoff instanceof CashOrNothingPayoff cnp) {
             K = cnp.getCashPayoff();
