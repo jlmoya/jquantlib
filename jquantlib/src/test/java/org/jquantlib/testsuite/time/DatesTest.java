@@ -52,65 +52,9 @@ import org.junit.Test;
 
 
 /**
- * Test various Dates
+ * Port of {@code test-suite/dates.cpp}, and tests of the dates of Java.
  *
  * @author Srinivas Hasti
- *
- * <h2>Phase 1 cert D5-A-R4 status of v1.42.1 {@code test-suite/dates.cpp} tests</h2>
- *
- * The C++ file ({@code migration-harness/cpp/quantlib/test-suite/dates.cpp},
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}) contains 14 cases.
- * R3 ported {@code canHash} and {@code nullDate}; legacy Java tests cover
- * three more. R4 evaluated the remaining 9 and finds:
- *
- * <ul>
- *  <li>{@code immDates} — <b>EXISTING_EQUIVALENT</b>:
- *      {@link #immDates()} (line 70) is a faithful port already (full
- *      forward sweep across all dates, IMM nextDate / isIMMdate / code-date
- *      round-trip checks).</li>
- *  <li>{@code testConsistency} — <b>EXISTING_EQUIVALENT</b>:
- *      {@link #consistencyCheck()} (line 128) performs the same
- *      dayOfYear/month/year/weekday increment invariants across the full
- *      {@code Date.minDate()..maxDate()} range.</li>
- *  <li>{@code isoDates} — <b>EXISTING_EQUIVALENT</b>:
- *      {@link #isoDates()} (line 204) is a literal port (same {@code "2006-01-15"}
- *      input, same dayOfMonth/month/year asserts).</li>
- *  <li>{@code parseDates} — <b>BLOCKED</b>: Java
- *      {@link org.jquantlib.time.DateParser#parse(String, String)} only handles
- *      {@code dd/mm/yyyy}-style format strings split on {@code "/"}; it cannot
- *      consume the C++ {@code strftime}-style format strings the test exercises
- *      ({@code "%Y-%m-%d"}, {@code "%m/%d/%Y"}, {@code "%d/%m/%Y"},
- *      {@code "%Y%m%d"}). A faithful port requires extending DateParser to
- *      support the C++ format syntax (production change beyond the cert).</li>
- *  <li>{@code intraday} — <b>ACTIVATED (Phase 1.3 D5-D-intraday)</b>:
- *      ported to {@link #intraday()} after extending Java
- *      {@link org.jquantlib.time.Date} with the intraday-aware
- *      {@code (d,m,y,h,m,s,ms,us)} constructor (CFC-d-304), then adding
- *      {@code Hours/Minutes/Seconds/Milliseconds/Microseconds} TimeUnits and
- *      a sub-day {@code Date.advance} path with day rollover via
- *      {@code timeOfDayNanos}. The test uses
- *      {@link org.jquantlib.time.Date#equalsExact} for intraday-resolution
- *      comparison (Java's default {@code equals} is deliberately day-only to
- *      preserve {@code Calendar.holiday} lookup semantics — see Date class
- *      javadoc).</li>
- *  <li>{@code ecbIsECBcode} / {@code ecbDates} / {@code ecbGetDateFromCode} /
- *      {@code ecbGetCodeFromDate} / {@code ecbNextCode} — <b>BLOCKED</b>: there
- *      is no {@code org.jquantlib.time.ECB} class. C++ {@code ql/time/ecb.hpp}
- *      defines {@code isECBcode}, {@code isECBdate}, {@code knownDates},
- *      {@code nextDate(s)}, {@code addDate}, {@code removeDate}, {@code date},
- *      {@code code}, {@code nextCode} — none of these are present in
- *      {@code org.jquantlib.time}. Activation requires porting the full
- *      ECB date catalogue (Phase 2 A4 trigger).</li>
- *  <li>{@code asxDates} / {@code asxDatesSpecific} — <b>BLOCKED</b>:
- *      similarly there is no {@code org.jquantlib.time.ASX} class.
- *      C++ {@code ql/time/asx.hpp} defines {@code isASXcode},
- *      {@code isASXdate}, {@code nextDate}, {@code nextCode}, {@code date},
- *      {@code code} — all absent.</li>
- * </ul>
- *
- * R4 added no new test methods; the existing ports above and the R3 additions
- * ({@code canHash}, {@code nullDate}) cover everything possible at the current
- * production-class baseline.
  */
 public class DatesTest {
 
@@ -185,7 +129,7 @@ public class DatesTest {
     }
 
     @Test
-    public void consistencyCheck() {
+    public void testConsistency() {
 
         QL.info("Testing dates...");
 
@@ -199,9 +143,11 @@ public class DatesTest {
         Weekday wdold = minD.weekday();
 
         final Date minDate = minD.clone().inc();
-        final Date maxDate = maxD.clone().dec();
 
-        for (final Date t = minDate; t.le(maxDate); t.inc()) {
+        for (long i = minDate.serialNumber(); i <= maxD.serialNumber(); i++) {
+            final Date t = new Date(i);
+            assertEquals("inconsistent serial number of " + t, i, t.serialNumber());
+
             final int dy = t.dayOfYear();
             final int d  = t.dayOfMonth();
             final int m  = t.month().value();
@@ -257,6 +203,10 @@ public class DatesTest {
                         + "    previous: " + wdold);
             }
             wdold = wd;
+
+            // create the same date with a different constructor
+            final Date s = new Date(d, Month.valueOf(m), y);
+            assertEquals("inconsistent serial number of " + t + " and " + s, i, s.serialNumber());
         }
     }
 
@@ -806,7 +756,7 @@ public class DatesTest {
         assertEquals(13, d1.seconds()); // 12s + 1234ms = 13s + 234ms
 
         // ticksPerSecond=1e9 (nanosecond resolution >= 1e6 path)
-        assertEquals((234000 + 76253) / 1000000.0, d1.fractionOfSecond(), 1.0e-12);
+        assertEquals((234000 + 76253) / 1000000.0, d1.fractionOfSecond(), 0.0);
         assertEquals(234 + 76, d1.milliseconds());
         assertEquals(253, d1.microseconds());
 
@@ -820,6 +770,8 @@ public class DatesTest {
         assertEquals(57, d2.seconds());
         assertEquals(234, d2.milliseconds());
         assertEquals(253, d2.microseconds());
+
+        assertEquals("2015-02-07T01:04:02,003004", new Date(7, Month.February, 2015, 1, 4, 2, 3, 4).isoDateTime());
 
         // Period(n, sub-day-unit) advance with equalsExact (intraday-aware).
         final Date d3 = new Date(10, Month.April, 2023, 11, 43, 13, 234, 253);
@@ -843,6 +795,21 @@ public class DatesTest {
         assertTrue("failed to add microseconds",
                 d3.add(new Period(20, TimeUnit.Microseconds))
                   .equalsExact(new Date(10, Month.April, 2023, 11, 43, 13, 234, 273)));
+    }
+
+    /** Days, months and years are added at the same time of day, date.cpp:484 and 688. */
+    @Test
+    public void addedDaysAndPeriodsKeepTheTimeOfDay() {
+        final Date date = new Date(28, Month.February, 2023, 11, 43, 13, 234, 253);
+        assertTrue(date.add(1).equalsExact(new Date(1, Month.March, 2023, 11, 43, 13, 234, 253)));
+        assertTrue(date.sub(1).equalsExact(new Date(27, Month.February, 2023, 11, 43, 13, 234, 253)));
+        assertTrue(date.add(new Period(1, TimeUnit.Months))
+                .equalsExact(new Date(28, Month.March, 2023, 11, 43, 13, 234, 253)));
+        assertTrue(date.sub(new Period(1, TimeUnit.Years))
+                .equalsExact(new Date(28, Month.February, 2022, 11, 43, 13, 234, 253)));
+        assertTrue(date.compareExact(new Date(28, Month.February, 2023)) > 0);
+        assertTrue(date.compareExact(new Date(1, Month.March, 2023)) < 0);
+        assertEquals(0, date.compareExact(date.clone()));
     }
 
     /** The conversions of C++ built with QL_HIGH_RESOLUTION_DATE, which keep microseconds (date.cpp:564, 658, 717). */
