@@ -201,6 +201,27 @@ public class TimeBasketTest {
         assertEquals(35.0, total, 0.0);
     }
 
+    @Test
+    public void testRebinWithNullPreviousBucket() {
+        // QuantLib v1.44.1 timebasket.cpp:44-70 keeps Date() in the result but skips interpolation from it.
+        final Date payment = new Date(29, 1, 2025);
+        final Date next = payment.add(365);
+        final Date previous = payment.sub(365);
+        final Date nullDate = new Date();
+        final TimeBasket basket = new TimeBasket(List.of(payment), List.of(100.0));
+
+        final TimeBasket split = basket.rebin(List.of(previous, next));
+        assertEquals(50.0, split.get(previous), 0.0);
+        assertEquals(50.0, split.get(next), 0.0);
+
+        final TimeBasket result = basket.rebin(List.of(nullDate, next));
+        assertEquals(2, result.size());
+        assertTrue(result.hasDate(nullDate));
+        assertTrue(result.hasDate(next));
+        assertEquals(0.0, result.get(nullDate), 0.0);
+        assertEquals(100.0, result.get(next), 0.0);
+    }
+
     /**
      * Edge branches of rebin:
      * <ul>
