@@ -32,6 +32,8 @@ import org.jquantlib.experimental.termstructures.ConstNotionalCrossCurrencySwapR
 import org.jquantlib.experimental.termstructures.IborIborBasisSwapRateHelper;
 import org.jquantlib.experimental.termstructures.MtMCrossCurrencyBasisSwapRateHelper;
 import org.jquantlib.experimental.termstructures.OvernightIborBasisSwapRateHelper;
+import org.jquantlib.experimental.termstructures.OvernightIndexedFundingRateHelper;
+import org.jquantlib.experimental.termstructures.OvernightOvernightBasisSwapRateHelper;
 import org.jquantlib.experimental.volatility.ExtendedBlackVarianceCurve;
 import org.jquantlib.experimental.volatility.ExtendedBlackVarianceSurface;
 import org.jquantlib.experimental.volatility.SABRVolTermStructure;
@@ -41,6 +43,7 @@ import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.ZeroInflationIndex;
+import org.jquantlib.indexes.ibor.Eonia;
 import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.indexes.inflation.UKRPI;
@@ -124,7 +127,8 @@ public class TermStructureVisitorsReferenceTest {
             FxSwapRateHelper.class, BondHelper.class, FixedRateBondHelper.class, CPIBondHelper.class,
             IborIborBasisSwapRateHelper.class, OvernightIborBasisSwapRateHelper.class,
             ConstNotionalCrossCurrencySwapRateHelper.class, ConstNotionalCrossCurrencyBasisSwapRateHelper.class,
-            MtMCrossCurrencyBasisSwapRateHelper.class);
+            MtMCrossCurrencyBasisSwapRateHelper.class, OvernightOvernightBasisSwapRateHelper.class,
+            OvernightIndexedFundingRateHelper.class);
 
     private static final List<Class<?>> BLACK_VOLS = List.of(BlackVolTermStructure.class,
             BlackVolatilityTermStructure.class, BlackVarianceTermStructure.class, BlackConstantVol.class,
@@ -260,6 +264,10 @@ public class TermStructureVisitorsReferenceTest {
                         curve, true),
                 new OvernightIborBasisSwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING, false, estr, euribor3,
                         curve),
+                new OvernightOvernightBasisSwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING, false,
+                        new Eonia(curve), estr, curve, false),
+                new OvernightIndexedFundingRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING, false, estr,
+                        THREE_MONTHS, dc),
                 new ConstNotionalCrossCurrencySwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING, false,
                         Frequency.Annual, thirty360, libor, curve, true),
                 new ConstNotionalCrossCurrencyBasisSwapRateHelper(quote, FIVE_YEARS, 2, target, FOLLOWING, false,

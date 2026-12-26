@@ -202,6 +202,34 @@
       "expected": {
         "accepted": [
           "RateHelper",
+          "OvernightOvernightBasisSwapRateHelper"
+        ],
+        "chosen": [
+          "OvernightOvernightBasisSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "OvernightOvernightBasisSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "OvernightIndexedFundingRateHelper"
+        ],
+        "chosen": [
+          "OvernightIndexedFundingRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "OvernightIndexedFundingRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
           "ConstNotionalCrossCurrencySwapRateHelper"
         ],
         "chosen": [
@@ -526,7 +554,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T08:27:53Z",
+  "generated_at": "2026-12-26T09:42:55Z",
   "generated_by": "term_structure_visitors_probe",
   "test_group": "termstructures/term_structure_visitors"
 }

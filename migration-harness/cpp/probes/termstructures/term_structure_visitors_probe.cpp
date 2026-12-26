@@ -10,10 +10,12 @@
 #include <ql/experimental/mcbasket/pathpayoff.hpp>
 #include <ql/experimental/termstructures/basisswapratehelpers.hpp>
 #include <ql/experimental/termstructures/crosscurrencyratehelpers.hpp>
+#include <ql/experimental/termstructures/overnightindexedfundingratehelper.hpp>
 #include <ql/experimental/volatility/extendedblackvariancecurve.hpp>
 #include <ql/experimental/volatility/extendedblackvariancesurface.hpp>
 #include <ql/experimental/volatility/sabrvoltermstructure.hpp>
 #include <ql/indexes/bmaindex.hpp>
+#include <ql/indexes/ibor/eonia.hpp>
 #include <ql/indexes/ibor/estr.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/ibor/usdlibor.hpp>
@@ -156,13 +158,15 @@ int main() {
            MultipleResetsSwapRateHelper, OvernightIndexFutureRateHelper, BMASwapRateHelper, FxSwapRateHelper,
            BondHelper, FixedRateBondHelper, CPIBondHelper, IborIborBasisSwapRateHelper,
            OvernightIborBasisSwapRateHelper, ConstNotionalCrossCurrencySwapRateHelper,
-           ConstNotionalCrossCurrencyBasisSwapRateHelper, MtMCrossCurrencyBasisSwapRateHelper>
+           ConstNotionalCrossCurrencyBasisSwapRateHelper, MtMCrossCurrencyBasisSwapRateHelper,
+           OvernightOvernightBasisSwapRateHelper, OvernightIndexedFundingRateHelper>
         rateHelpers(out, {"RateHelper", "DepositRateHelper", "FraRateHelper", "FuturesRateHelper", "SwapRateHelper",
                           "OISRateHelper", "MultipleResetsSwapRateHelper", "OvernightIndexFutureRateHelper",
                           "BMASwapRateHelper", "FxSwapRateHelper", "BondHelper", "FixedRateBondHelper",
                           "CPIBondHelper", "IborIborBasisSwapRateHelper", "OvernightIborBasisSwapRateHelper",
                           "ConstNotionalCrossCurrencySwapRateHelper", "ConstNotionalCrossCurrencyBasisSwapRateHelper",
-                          "MtMCrossCurrencyBasisSwapRateHelper"});
+                          "MtMCrossCurrencyBasisSwapRateHelper", "OvernightOvernightBasisSwapRateHelper",
+                          "OvernightIndexedFundingRateHelper"});
     const auto rate = [&](const std::string& name, RateHelper&& h) { rateHelpers.add(name, h); };
     rate("DepositRateHelper", DepositRateHelper(quote, euribor6));
     rate("FraRateHelper", FraRateHelper(quote, 3 * Months, euribor6));
@@ -182,6 +186,11 @@ int main() {
                                                                     euribor3, euribor6, curve, true));
     rate("OvernightIborBasisSwapRateHelper",
          OvernightIborBasisSwapRateHelper(quote, 5 * Years, 2, target, Following, false, estr, euribor3, curve));
+    rate("OvernightOvernightBasisSwapRateHelper",
+         OvernightOvernightBasisSwapRateHelper(quote, 5 * Years, 2, target, Following, false,
+                                               ext::make_shared<Eonia>(curve), estr, curve));
+    rate("OvernightIndexedFundingRateHelper",
+         OvernightIndexedFundingRateHelper(quote, 5 * Years, 2, target, Following, false, estr, 3 * Months, dc));
     rate("ConstNotionalCrossCurrencySwapRateHelper",
          ConstNotionalCrossCurrencySwapRateHelper(quote, 5 * Years, 2, target, Following, false, Annual, thirty360,
                                                   libor, curve, true));
