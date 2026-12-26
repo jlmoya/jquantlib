@@ -53,7 +53,7 @@ import org.jquantlib.time.Period;
 /**
  * Generic inflation index classes for testing and reference implementations.
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/experimental/inflation/genericindexes.hpp}.
+ * <p>Mirrors C++ v1.43 {@code ql/experimental/inflation/genericindexes.hpp}.
  *
  * <p>Contains:
  * <ul>
@@ -99,8 +99,6 @@ public final class GenericIndexes {
      * ({@code ql/experimental/inflation/genericindexes.hpp}).
      *
      * <p>Family name is "CPI"; region is {@link GenericRegion}.
-     * Constructed with {@code interpolated=false} (C++ v1.42.1 deprecated the {@code interpolated} parameter in v1.38;
-     * the non-interpolated constructor is the primary one in v1.42.1).
      */
     public static class GenericCPI extends ZeroInflationIndex {
 
@@ -127,8 +125,7 @@ public final class GenericIndexes {
          */
         public GenericCPI(final Frequency frequency, final boolean revised, final Period lag, final Currency currency,
                 final Handle< ZeroInflationTermStructure > ts) {
-            // interpolated=false mirrors C++ v1.42.1 non-interpolated constructor
-            super("CPI", new GenericRegion(), revised, /* interpolated= */ false, frequency, lag, currency, ts);
+            super("CPI", new GenericRegion(), revised, frequency, lag, currency, ts);
         }
 
     }
@@ -171,10 +168,7 @@ public final class GenericIndexes {
          */
         public YYGenericCPI(final Frequency frequency, final boolean revised, final Period lag, final Currency currency,
                 final Handle< YoYInflationTermStructure > ts) {
-            // ratio=false: genuine YoY (not computed as ratio of zero levels)
-            // interpolated=false mirrors C++ v1.42.1 non-interpolated constructor
-            super("YY_CPI", new GenericRegion(), revised, /* interpolated= */ false,
-                    /* ratio= */ false, frequency, lag, currency, ts);
+            super("YY_CPI", new GenericRegion(), revised, frequency, lag, currency, ts);
         }
 
     }

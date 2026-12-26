@@ -104,10 +104,10 @@ public class CallableBond extends Bond {
         final InterestRate baseRate = new InterestRate(zz, dayCounter, Compounding.Continuous, Frequency.NoFrequency);
         final InterestRate spreadedRate = new InterestRate(oas + zz, dayCounter, Compounding.Continuous,
                 Frequency.NoFrequency);
-        final double br = baseRate.equivalentRate(ts.referenceDate(), b.maturityDate(), dayCounter, compounding,
-                frequency).rate();
-        final double sr = spreadedRate.equivalentRate(ts.referenceDate(), b.maturityDate(), dayCounter, compounding,
-                frequency).rate();
+        final double br = baseRate.equivalentRate(dayCounter, compounding, frequency, ts.referenceDate(),
+                b.maturityDate()).rate();
+        final double sr = spreadedRate.equivalentRate(dayCounter, compounding, frequency, ts.referenceDate(),
+                b.maturityDate()).rate();
         return sr - br;
     }
 
@@ -118,10 +118,10 @@ public class CallableBond extends Bond {
         final double zz = ts.zeroRate(b.maturityDate(), dayCounter, compounding, frequency).rate();
         final InterestRate baseRate = new InterestRate(zz, dayCounter, compounding, frequency);
         final InterestRate spreadedRate = new InterestRate(oas + zz, dayCounter, compounding, frequency);
-        final double br = baseRate.equivalentRate(ts.referenceDate(), b.maturityDate(), dayCounter,
-                Compounding.Continuous, Frequency.NoFrequency).rate();
-        final double sr = spreadedRate.equivalentRate(ts.referenceDate(), b.maturityDate(), dayCounter,
-                Compounding.Continuous, Frequency.NoFrequency).rate();
+        final double br = baseRate.equivalentRate(dayCounter, Compounding.Continuous, Frequency.NoFrequency,
+                ts.referenceDate(), b.maturityDate()).rate();
+        final double sr = spreadedRate.equivalentRate(dayCounter, Compounding.Continuous, Frequency.NoFrequency,
+                ts.referenceDate(), b.maturityDate()).rate();
         return sr - br;
     }
 

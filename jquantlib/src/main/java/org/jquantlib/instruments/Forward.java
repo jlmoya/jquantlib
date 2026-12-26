@@ -146,7 +146,7 @@ public abstract class Forward extends Instrument {
             final Date settlementDate, final Compounding compoundingConvention, final DayCounter dayCounter) {
         final double tenor = dayCounter.yearFraction(settlementDate, maturityDate);
         final double compoundingFactor = forwardValue / (underlyingSpotValue - spotIncome(incomeDiscountCurve));
-        return InterestRate.impliedRate(compoundingFactor, tenor, dayCounter, compoundingConvention);
+        return InterestRate.impliedRate(compoundingFactor, dayCounter, compoundingConvention, Frequency.Annual, tenor);
     }
 
     public BusinessDayConvention businessDayConvention() {

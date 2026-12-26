@@ -66,12 +66,6 @@ public class FixedRateCoupon extends Coupon {
                 accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
     }
 
-    /** @param dayCounter not used, the coupon has the day counter of its rate */
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
-            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate) {
-        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate);
-    }
-
     public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
             final Date accrualStartDate, final Date accrualEndDate) {
         this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());

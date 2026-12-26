@@ -190,20 +190,6 @@ public class InterestRate {
         return impliedRate(compound, resultDC, comp, freq, t);
     }
 
-    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, t)} in C++ */
-    @Deprecated
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final/* @Time */double t,
-            final DayCounter resultDC, final Compounding comp) {
-        return impliedRate(compound, resultDC, comp, Frequency.Annual, t);
-    }
-
-    /** @deprecated the arguments are {@code (compound, resultDC, comp, freq, d1, d2)} in C++ */
-    @Deprecated
-    static public InterestRate impliedRate(final/* @CompoundFactor */double compound, final Date d1, final Date d2,
-            final DayCounter resultDC, final Compounding comp, final Frequency freq) {
-        return impliedRate(compound, resultDC, comp, freq, d1, d2);
-    }
-
     private static void requireOrder(final Date d1, final Date d2) {
         QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
     }
@@ -349,13 +335,6 @@ public class InterestRate {
         final double t1 = this.dc.yearFraction(d1, d2, refStart, refEnd);
         final double t2 = resultDC.yearFraction(d1, d2, refStart, refEnd);
         return impliedRate(compoundFactor(t1), resultDC, comp, freq, t2);
-    }
-
-    /** @deprecated the arguments are {@code (resultDC, comp, freq, d1, d2)} in C++ */
-    @Deprecated
-    public final InterestRate equivalentRate(final Date d1, final Date d2, final DayCounter resultDC,
-            final Compounding comp, final Frequency freq) {
-        return equivalentRate(resultDC, comp, freq, d1, d2);
     }
 
     @Override
