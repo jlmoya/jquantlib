@@ -89,10 +89,10 @@ public class ConvergenceStatistics {
         this(statistics, new DoublingConvergenceSteps());
     }
 
-    /** The tool is not copied; it starts empty, as in C++. */
+    /** QuantLib v1.44.1 convergencestatistics.hpp:90-99 copies both arguments before resetting the accumulator. */
     public ConvergenceStatistics(final GenericRiskStatistics statistics, final DoublingConvergenceSteps rule) {
-        this.statistics = statistics;
-        this.samplingRule = rule;
+        this.statistics = statistics.copyForConvergence();
+        this.samplingRule = rule.copyForConvergence();
         this.table = new ArrayList<>();
         reset();
     }
