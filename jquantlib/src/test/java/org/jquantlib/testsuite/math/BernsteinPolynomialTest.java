@@ -21,6 +21,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import org.jquantlib.QL;
 import org.jquantlib.math.BernsteinPolynomial;
 import org.junit.Assert;
@@ -51,17 +52,17 @@ public class BernsteinPolynomialTest {
     @Test
     public void testLinearBasis() {
         // n=1: B_{0,1}=1-x, B_{1,1}=x.
-        Assert.assertEquals(0.7, BernsteinPolynomial.get(0, 1, 0.3), TIGHT);
-        Assert.assertEquals(0.3, BernsteinPolynomial.get(1, 1, 0.3), TIGHT);
+        assertTight(0.7, BernsteinPolynomial.get(0, 1, 0.3), TIGHT);
+        assertTight(0.3, BernsteinPolynomial.get(1, 1, 0.3), TIGHT);
     }
 
     @Test
     public void testCubicBasisAtHalf() {
         // For x=0.5, n=3: each basis = C(3,i) * 0.5^3 = {1,3,3,1}/8.
-        Assert.assertEquals(0.125, BernsteinPolynomial.get(0, 3, 0.5), TIGHT);
-        Assert.assertEquals(0.375, BernsteinPolynomial.get(1, 3, 0.5), TIGHT);
-        Assert.assertEquals(0.375, BernsteinPolynomial.get(2, 3, 0.5), TIGHT);
-        Assert.assertEquals(0.125, BernsteinPolynomial.get(3, 3, 0.5), TIGHT);
+        assertTight(0.125, BernsteinPolynomial.get(0, 3, 0.5), TIGHT);
+        assertTight(0.375, BernsteinPolynomial.get(1, 3, 0.5), TIGHT);
+        assertTight(0.375, BernsteinPolynomial.get(2, 3, 0.5), TIGHT);
+        assertTight(0.125, BernsteinPolynomial.get(3, 3, 0.5), TIGHT);
     }
 
     @Test

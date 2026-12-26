@@ -26,6 +26,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -67,13 +68,13 @@ public class ExtendedOrnsteinUhlenbeckProcessTest {
         final double t = 1.0, x = 0.05, dt = 0.25;
         // drift: ext.drift = ouProcess.drift(t,x) + speed*b(t)
         //                  = speed*(0 - x) + speed*level = speed*(level - x) = plain.drift
-        assertEquals(plain.drift(t, x), ext.drift(t, x), TIGHT);
-        assertEquals(plain.diffusion(t, x), ext.diffusion(t, x), TIGHT);
-        assertEquals(plain.variance(t, x, dt), ext.variance(t, x, dt), TIGHT);
-        assertEquals(plain.stdDeviation(t, x, dt), ext.stdDeviation(t, x, dt), TIGHT);
+        assertTight(plain.drift(t, x), ext.drift(t, x), TIGHT);
+        assertTight(plain.diffusion(t, x), ext.diffusion(t, x), TIGHT);
+        assertTight(plain.variance(t, x, dt), ext.variance(t, x, dt), TIGHT);
+        assertTight(plain.stdDeviation(t, x, dt), ext.stdDeviation(t, x, dt), TIGHT);
         // MidPoint expectation: ouLevel0 + (x0 - 0)*exp(-a*dt) + b * (1 - exp(-a*dt))
         //                     = x0*exp(-a*dt) + level*(1 - exp(-a*dt)) = plain.expectation
-        assertEquals(plain.expectation(t, x, dt), ext.expectation(t, x, dt), TIGHT);
+        assertTight(plain.expectation(t, x, dt), ext.expectation(t, x, dt), TIGHT);
     }
 
     @Test
@@ -94,8 +95,8 @@ public class ExtendedOrnsteinUhlenbeckProcessTest {
         final double e1 = mid.expectation(t0, x, dt);
         final double e2 = trap.expectation(t0, x, dt);
         final double e3 = gl.expectation(t0, x, dt);
-        assertEquals(e1, e2, 1e-10);
-        assertEquals(e1, e3, 1e-8); // GaussLobatto adds adaptive integration noise
+        assertTight(e1, e2, 1e-10);
+        assertTight(e1, e3, 1e-8); // GaussLobatto adds adaptive integration noise
     }
 
     @Test
@@ -122,6 +123,6 @@ public class ExtendedOrnsteinUhlenbeckProcessTest {
                 1.0, 0.2, 0.0, t -> 0.05 + 0.1 * t);
         final double t = 0.8, x = 0.07;
         final double expected = -x + 0.05 + 0.1 * t;
-        assertEquals(expected, p.drift(t, x), TIGHT);
+        assertTight(expected, p.drift(t, x), TIGHT);
     }
 }

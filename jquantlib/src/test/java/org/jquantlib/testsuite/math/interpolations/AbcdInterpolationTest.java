@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -167,10 +168,10 @@ public class AbcdInterpolationTest {
         assertTrue("factory_vs_direct: factory must be an AbcdInterpolation",
                 viaFactory instanceof AbcdInterpolation);
         final AbcdInterpolation viaFactoryAbcd = (AbcdInterpolation) viaFactory;
-        assertEquals("factory.a == direct.a", direct.a(), viaFactoryAbcd.a(), EVAL_TOL);
-        assertEquals("factory.b == direct.b", direct.b(), viaFactoryAbcd.b(), EVAL_TOL);
-        assertEquals("factory.c == direct.c", direct.c(), viaFactoryAbcd.c(), EVAL_TOL);
-        assertEquals("factory.d == direct.d", direct.d(), viaFactoryAbcd.d(), EVAL_TOL);
+        assertTight("factory.a == direct.a", direct.a(), viaFactoryAbcd.a(), EVAL_TOL);
+        assertTight("factory.b == direct.b", direct.b(), viaFactoryAbcd.b(), EVAL_TOL);
+        assertTight("factory.c == direct.c", direct.c(), viaFactoryAbcd.c(), EVAL_TOL);
+        assertTight("factory.d == direct.d", direct.d(), viaFactoryAbcd.d(), EVAL_TOL);
 
         // op() agreement at the C++ probe's grid.
         final JSONArray evalT = expected.getJSONArray("eval_t");

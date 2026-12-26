@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -170,7 +171,7 @@ public class ExtensibleOptionsTest {
         option.setPricingEngine(new AnalyticHolderExtensibleOptionEngine(process));
 
         // C++ reference (probe): 7.8980381236205615
-        assertEquals(7.8980381236205615, option.NPV(), 1.0e-4);
+        assertTight(7.8980381236205615, option.NPV(), 1.0e-4);
     }
 
     /**
@@ -200,7 +201,7 @@ public class ExtensibleOptionsTest {
         option.setPricingEngine(new AnalyticHolderExtensibleOptionEngine(process));
 
         // C++ reference (probe): 15.62466068541051
-        assertEquals(15.62466068541051, option.NPV(), 1.0e-4);
+        assertTight(15.62466068541051, option.NPV(), 1.0e-4);
     }
 
     /**
@@ -230,6 +231,6 @@ public class ExtensibleOptionsTest {
         option.setPricingEngine(new AnalyticHolderExtensibleOptionEngine(process));
 
         // C++ reference (probe): 8.442612906636766
-        assertEquals(8.442612906636766, option.NPV(), 1.0e-4);
+        assertTight(8.442612906636766, option.NPV(), 1.0e-4);
     }
 }

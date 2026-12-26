@@ -26,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -85,26 +86,25 @@ public class FdmHestonLocalVolatilityVarianceMesherTest {
         final int size = locs.length();
 
         for ( int i = 0; i < size; ++i ) {
-            assertEquals(name + " loc[" + i + "]", locs.getDouble(i), m.location(i), TIGHT);
+            assertTight(name + " loc[" + i + "]", locs.getDouble(i), m.location(i), TIGHT);
 
             // dplus: last cell is the Null sentinel (NaN in Java)
             if ( i == size - 1 || dplus.getDouble(i) >= NULL_SENTINEL ) {
                 assertTrue(name + " dplus[" + i + "] sentinel", m.dplus(i) == Constants.NULL_REAL);
             } else {
-                assertEquals(name + " dplus[" + i + "]", dplus.getDouble(i), m.dplus(i), TIGHT);
+                assertTight(name + " dplus[" + i + "]", dplus.getDouble(i), m.dplus(i), TIGHT);
             }
 
             // dminus: first cell is the Null sentinel (NaN in Java)
             if ( i == 0 || dminus.getDouble(i) >= NULL_SENTINEL ) {
                 assertTrue(name + " dminus[" + i + "] sentinel", m.dminus(i) == Constants.NULL_REAL);
             } else {
-                assertEquals(name + " dminus[" + i + "]", dminus.getDouble(i), m.dminus(i), TIGHT);
+                assertTight(name + " dminus[" + i + "]", dminus.getDouble(i), m.dminus(i), TIGHT);
             }
         }
 
         final double expVola = exp.getDouble("volaEstimate");
-        assertEquals(name + " volaEstimate", expVola, m.volaEstimate(),
-                Math.abs(expVola) * VOLA_REL);
+        assertTight(name + " volaEstimate", expVola, m.volaEstimate(), Math.abs(expVola) * VOLA_REL);
     }
 
     @Test

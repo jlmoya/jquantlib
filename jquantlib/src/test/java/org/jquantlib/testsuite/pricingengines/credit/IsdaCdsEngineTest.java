@@ -7,6 +7,7 @@
 
 package org.jquantlib.testsuite.pricingengines.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -111,8 +112,7 @@ public class IsdaCdsEngineTest {
             // protection-only running-spread CDS, buyer NPV + seller NPV ≈ 0.
             // Both sides see the same protection leg with opposite signs and
             // the same coupon leg with opposite signs.
-            assertEquals("buyer + seller NPV should net to zero",
-                    0.0, buyerNpv + sellerNpv, 1.0e-7);
+            assertTight("buyer + seller NPV should net to zero", 0.0, buyerNpv + sellerNpv, 1.0e-7);
         } finally {
             s.setEvaluationDate(prevEval);
         }

@@ -32,6 +32,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -149,7 +150,7 @@ public class JumpDiffusionEngineCrossValidationTest {
             // accumulated FP noise across the ~lambda*t=2..10 terms
             // truncated at 1e-10 relative.
             final double tol = 1.0e-9;
-            assertEquals(name + " NPV", expected, calculated, tol);
+            assertTight(name + " NPV", expected, calculated, tol);
         }
     }
 
@@ -180,7 +181,7 @@ public class JumpDiffusionEngineCrossValidationTest {
             // both sides truncate the Poisson sum identically once the
             // last contribution falls below relativeAccuracy.
             final double tol = 1.0e-9;
-            assertEquals(name + " NPV", expected, calculated, tol);
+            assertTight(name + " NPV", expected, calculated, tol);
         }
     }
 }

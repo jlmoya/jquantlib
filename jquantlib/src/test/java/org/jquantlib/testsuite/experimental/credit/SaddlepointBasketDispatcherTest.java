@@ -18,6 +18,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -133,7 +134,7 @@ public class SaddlepointBasketDispatcherTest {
         assertNotNull(m);
         // 3 names × 100 each = 300 total
         assertEquals(300.0, m.remainingNotional(), 1.0e-12);
-        assertEquals(0.0, m.attachRatio(), 1.0e-12);
+        assertTight(0.0, m.attachRatio(), 1.0e-12);
         assertEquals(1.0, m.detachRatio(), 1.0e-12);
     }
 

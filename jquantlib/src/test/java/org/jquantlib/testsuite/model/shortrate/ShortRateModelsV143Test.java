@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.model.shortrate;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -90,7 +91,7 @@ public class ShortRateModelsV143Test {
         final double expected = termStructure.currentLink()
                 .forwardRate(0.0, 0.0, Compounding.Continuous, Frequency.NoFrequency).rate();
 
-        assertEquals("r0 must follow the relinked term structure", expected, model.r0(), TOLERANCE);
+        assertTight("r0 must follow the relinked term structure", expected, model.r0(), TOLERANCE);
     }
 
     /**
@@ -118,7 +119,7 @@ public class ShortRateModelsV143Test {
         final double expected = Math.exp(-r0 * maturity + sigma * sigma * maturity * maturity * maturity / 6.0);
         final double calculated = model.discountBond(now, maturity, r0);
 
-        assertEquals("small-mean-reversion zero-bond price", expected, calculated, TOLERANCE);
+        assertTight("small-mean-reversion zero-bond price", expected, calculated, TOLERANCE);
     }
 
     /**

@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -58,7 +59,7 @@ public class LogCubicFactoriesTest {
     private static void assertEquivalent(final LogCubicInterpolation reference,
             final LogCubicInterpolation wrapper) {
         for (final double t : PROBES) {
-            assertEquals(reference.op(t), wrapper.op(t), TIGHT);
+            assertTight(reference.op(t), wrapper.op(t), TIGHT);
         }
     }
 
@@ -120,7 +121,7 @@ public class LogCubicFactoriesTest {
     public void testInterpolatesAtKnots() {
         final LogCubicNaturalSpline lcns = new LogCubicNaturalSpline(X, Y);
         for (int i = 0; i < X.size(); ++i) {
-            assertEquals(Y.get(i), lcns.op(X.get(i)), TIGHT);
+            assertTight(Y.get(i), lcns.op(X.get(i)), TIGHT);
         }
     }
 }

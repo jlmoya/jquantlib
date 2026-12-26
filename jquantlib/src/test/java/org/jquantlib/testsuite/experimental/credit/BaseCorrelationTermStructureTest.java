@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -116,7 +117,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_4.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_4.get(i), true);
                 final double expected = ref.getCase("bilinear_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bilinear grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bilinear grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -133,7 +134,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_4.get(0) + LOSSES_4.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bilinear_interior_half").expectedDouble();
-        assertEquals("bilinear interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bilinear interior half", expected, got, TIGHT_INTERIOR);
     }
 
     @Test
@@ -165,7 +166,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_4.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_4.get(i), true);
                 final double expected = ref.getCase("bicubic_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bicubic grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bicubic grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -182,7 +183,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_4.get(0) + LOSSES_4.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bicubic_interior_half").expectedDouble();
-        assertEquals("bicubic interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bicubic interior half", expected, got, TIGHT_INTERIOR);
     }
 
     // -------------------------------------------------------------------
@@ -201,7 +202,7 @@ public class BaseCorrelationTermStructureTest {
                 final Date d = CAL.advance(AS_OF, TENORS_2.get(j), BDC);
                 final double got = ts.correlation(d, LOSSES_2.get(i), true);
                 final double expected = ref.getCase("bilinear2x2_grid_i" + i + "_j" + j).expectedDouble();
-                assertEquals("bilinear2x2 grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
+                assertTight("bilinear2x2 grid i=" + i + " j=" + j, expected, got, TIGHT_GRID);
             }
         }
     }
@@ -218,7 +219,7 @@ public class BaseCorrelationTermStructureTest {
         final double lossHalf = 0.5 * (LOSSES_2.get(0) + LOSSES_2.get(1));
         final double got = ts.correlation(dHalf, lossHalf, true);
         final double expected = ref.getCase("bilinear2x2_interior_half").expectedDouble();
-        assertEquals("bilinear2x2 interior half", expected, got, TIGHT_INTERIOR);
+        assertTight("bilinear2x2 interior half", expected, got, TIGHT_INTERIOR);
     }
 
     // -------------------------------------------------------------------
@@ -250,11 +251,11 @@ public class BaseCorrelationTermStructureTest {
 
         final Date d12 = CAL.advance(AS_OF, TENORS_2.get(0), BDC);
         // Initial value matches input.
-        assertEquals(0.40, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
+        assertTight(0.40, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
 
         // Bump the quote and re-evaluate; updateMatrix re-snapshots the live values.
         q00.setValue(0.55);
         ts.updateMatrix();
-        assertEquals(0.55, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
+        assertTight(0.55, ts.correlation(d12, LOSSES_2.get(0), true), TIGHT_GRID);
     }
 }

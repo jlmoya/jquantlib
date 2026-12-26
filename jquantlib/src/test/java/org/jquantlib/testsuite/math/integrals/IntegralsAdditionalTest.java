@@ -17,6 +17,7 @@
  */
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -349,15 +350,15 @@ public class IntegralsAdditionalTest {
         for (final double[] row : data) {
             double x = row[0];
             double si = ExponentialIntegral.Si(x);
-            assertEquals("SineIntegral at " + x, row[1], si, tol);
+            assertTight("SineIntegral at " + x, row[1], si, tol);
 
             final double ci = ExponentialIntegral.Ci(x);
-            assertEquals("CosineIntegral at " + x, row[2], ci, tol);
+            assertTight("CosineIntegral at " + x, row[2], ci, tol);
 
             x = -row[0];
             si = ExponentialIntegral.Si(x);
             // Si is odd: Si(-x) = -Si(x). C++ tests |si + Si(positive_x)| < tol.
-            assertEquals("SineIntegral at " + x, -row[1], si, tol);
+            assertTight("SineIntegral at " + x, -row[1], si, tol);
         }
     }
 

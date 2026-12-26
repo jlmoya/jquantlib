@@ -19,6 +19,7 @@ import org.jquantlib.time.Month;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -69,9 +70,7 @@ public class DumasParametricVolSurfaceTest {
             final DumasParametricVolSurface s = isFlat ? flat : skewed;
             final double act = s.blackVol(t, k, true);
 
-            assertEquals(name + " blackVol",
-                    exp, act,
-                    Math.max(TOL, Math.abs(exp) * TOL));
+            assertTight(name + " blackVol", exp, act, Math.max(TOL, Math.abs(exp) * TOL));
         }
     }
 
@@ -90,8 +89,7 @@ public class DumasParametricVolSurfaceTest {
                 new DumasParametricVolSurface(0.25, 0.03, 0.005, -0.02, -0.005,
                         spot, rTS, qTS);
         for (double k : new double[]{50, 100, 150, 500}) {
-            assertEquals("t=0 returns b1 at K=" + k,
-                    0.25, s.blackVol(0.0, k, true), TOL);
+            assertTight("t=0 returns b1 at K=" + k, 0.25, s.blackVol(0.0, k, true), TOL);
         }
     }
 

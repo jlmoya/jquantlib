@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -82,8 +83,8 @@ public class ParticleSwarmOptimizationTest {
         assertTrue("function value " + problem.functionValue(),
                 problem.functionValue() < 1.0);
         // Each component should be close to 0
-        assertEquals("x[0]", 0.0, problem.currentValue().get(0), 0.5);
-        assertEquals("x[1]", 0.0, problem.currentValue().get(1), 0.5);
+        assertTight("x[0]", 0.0, problem.currentValue().get(0), 0.5);
+        assertTight("x[1]", 0.0, problem.currentValue().get(1), 0.5);
     }
 
     /** End-to-end smoke tests that each newly-ported Inertia/Topology variant drives PSO to a low value. */

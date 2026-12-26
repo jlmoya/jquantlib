@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -225,10 +226,8 @@ public class SwaptionAdditionalTest {
                         final VanillaSwap equivalentSwap =
                                 vars.swap(length, 0.06 + correction, startDate, 0.0, type);
                         for (int settled = 0; settled < 2; settled++) {
-                            assertEquals("wrong spread treatment: " + exercise + " into " + length + ", " + type
-                                    + ", spread " + spread + ", " + SETTLEMENT_TYPES[settled],
-                                    vars.swaption(equivalentSwap, exerciseDate, 0.20, settled).NPV(),
-                                    vars.swaption(swap, exerciseDate, 0.20, settled).NPV(), 1.0e-6);
+                            assertTight("wrong spread treatment: " + exercise + " into " + length + ", " + type
+                                    + ", spread " + spread + ", " + SETTLEMENT_TYPES[settled], vars.swaption(equivalentSwap, exerciseDate, 0.20, settled).NPV(), vars.swaption(swap, exerciseDate, 0.20, settled).NPV(), 1.0e-6);
                         }
                     }
                 }
@@ -318,9 +317,8 @@ public class SwaptionAdditionalTest {
                         for (final CashFlow coupon : swap.fixedLeg()) {
                             cashAnnuity += coupon.amount() / strike * flat.discount(coupon.date());
                         }
-                        assertEquals("ratio of cash to physical: " + exercise + " into " + length + ", " + convention
-                                + ", " + dayCounter.name(), cashAnnuity / annuity,
-                                vars.swaption(swap, exerciseDate, 0.20, 1).NPV()
+                        assertTight("ratio of cash to physical: " + exercise + " into " + length + ", " + convention
+                                + ", " + dayCounter.name(), cashAnnuity / annuity, vars.swaption(swap, exerciseDate, 0.20, 1).NPV()
                                         / vars.swaption(swap, exerciseDate, 0.20, 0).NPV(), 1e-10);
                     }
                 }
@@ -379,14 +377,12 @@ public class SwaptionAdditionalTest {
                                                 VolatilityType.ShiftedLognormal, 0.0, priceType);
                                     } catch (final LibraryException e) {
                                         // no bracket: fine when the volatility has no effect on the price
-                                        assertEquals(what + ", " + e.getMessage(), value, price.apply(0.0),
-                                                tolerance);
+                                        assertTight(what + ", " + e.getMessage(), value, price.apply(0.0), tolerance);
                                         continue;
                                     }
                                     if (Math.abs(impliedVol - vol) > tolerance) {
                                         // the difference might not matter
-                                        assertEquals(what + ", implied " + impliedVol, value,
-                                                price.apply(impliedVol), tolerance);
+                                        assertTight(what + ", implied " + impliedVol, value, price.apply(impliedVol), tolerance);
                                     }
                                 }
                             }

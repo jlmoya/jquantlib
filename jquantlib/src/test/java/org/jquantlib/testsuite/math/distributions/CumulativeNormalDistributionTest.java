@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -73,7 +74,7 @@ public class CumulativeNormalDistributionTest {
 			final double tolerance = (Math.abs(z)<3.01) ? 1.0e-15: 1.0e-10;
 
 			assertEquals("at " + z, expected, computed, tolerance);
-			assertEquals("both sides of " + z, 1.0, computed + cnd.op(-z), tolerance);
+			assertTight("both sides of " + z, 1.0, computed + cnd.op(-z), tolerance);
 		}
 	}
 

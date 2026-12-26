@@ -22,6 +22,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -78,11 +79,9 @@ public class NoExceptLocalVolSurfaceTest {
             for (double s : new double[]{80.0, 100.0, 120.0, 150.0}) {
                 final double baseVol = base.localVol(t, s, true);
                 final double wrappedVol = wrapped.localVol(t, s, true);
-                assertEquals("flat-surface localVol parity at t=" + t + " s=" + s,
-                        baseVol, wrappedVol, TOL);
+                assertTight("flat-surface localVol parity at t=" + t + " s=" + s, baseVol, wrappedVol, TOL);
                 // For a flat Black surface the local vol equals the Black vol.
-                assertEquals("Dupire(flat) = Black(flat)",
-                        vol, wrappedVol, 1e-3);
+                assertTight("Dupire(flat) = Black(flat)", vol, wrappedVol, 1e-3);
             }
         }
     }
@@ -104,10 +103,7 @@ public class NoExceptLocalVolSurfaceTest {
                 new NoExceptLocalVolSurface(blackTS, rTS, qTS, 100.0, 0.10);
 
         for (double s : new double[]{90.0, 100.0, 110.0}) {
-            assertEquals("flat-surface parity (double-underlying)",
-                    base.localVol(0.5, s, true),
-                    wrapped.localVol(0.5, s, true),
-                    TOL);
+            assertTight("flat-surface parity (double-underlying)", base.localVol(0.5, s, true), wrapped.localVol(0.5, s, true), TOL);
         }
     }
 
@@ -143,8 +139,7 @@ public class NoExceptLocalVolSurfaceTest {
                 };
 
         final double v = alwaysThrows.localVol(0.5, 100.0, true);
-        assertEquals("override fallback returns illegalLocalVolOverwrite",
-                overwrite, v, TOL);
+        assertTight("override fallback returns illegalLocalVolOverwrite", overwrite, v, TOL);
         assertTrue("vol > 0", v > 0.0);
     }
 }

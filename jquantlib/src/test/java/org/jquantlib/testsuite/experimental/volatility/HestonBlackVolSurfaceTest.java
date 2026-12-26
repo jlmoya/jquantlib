@@ -22,6 +22,7 @@ import org.jquantlib.time.Month;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -94,8 +95,7 @@ public class HestonBlackVolSurfaceTest {
                 final double bv = s.blackVol(t, K, true);
                 final double bvar = s.blackVariance(t, K, true);
                 final double expected = bv * bv * t;
-                assertEquals("variance=vol^2*t at t=" + t + " K=" + K,
-                        expected, bvar, 1e-12);
+                assertTight("variance=vol^2*t at t=" + t + " K=" + K, expected, bvar, 1e-12);
             }
         }
     }

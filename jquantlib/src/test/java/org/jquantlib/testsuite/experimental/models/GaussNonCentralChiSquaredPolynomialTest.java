@@ -11,6 +11,7 @@ import org.jquantlib.experimental.math.GaussNonCentralChiSquaredPolynomial;
 import org.jquantlib.math.integrals.GaussianQuadrature;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
@@ -32,7 +33,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
     public void testMomentZero() {
         final GaussNonCentralChiSquaredPolynomial poly =
                 new GaussNonCentralChiSquaredPolynomial(4.0, 2.0);
-        assertEquals("moment(0) must be 1.0", 1.0, poly.moment(0), TOL);
+        assertTight("moment(0) must be 1.0", 1.0, poly.moment(0), TOL);
     }
 
     /**
@@ -43,7 +44,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
         final double nu = 4.0, la = 2.0;
         final GaussNonCentralChiSquaredPolynomial poly =
                 new GaussNonCentralChiSquaredPolynomial(nu, la);
-        assertEquals("moment(1) must be nu+lambda", nu + la, poly.moment(1), TOL);
+        assertTight("moment(1) must be nu+lambda", nu + la, poly.moment(1), TOL);
     }
 
     /**
@@ -55,7 +56,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
         final GaussNonCentralChiSquaredPolynomial poly =
                 new GaussNonCentralChiSquaredPolynomial(nu, la);
         final double expected = la * la + 2.0 * la * (2.0 + nu) + nu * (2.0 + nu);
-        assertEquals("moment(2) polynomial", expected, poly.moment(2), TOL);
+        assertTight("moment(2) polynomial", expected, poly.moment(2), TOL);
     }
 
     /**
@@ -78,7 +79,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
         for (int i = 0; i < n; ++i) {
             sum += gq.weight(i) * poly.w(gq.x(i)) * gq.x(i);
         }
-        assertEquals("quadrature first moment", nu + la, sum, 1e-8);
+        assertTight("quadrature first moment", nu + la, sum, 1e-8);
     }
 
     /**
@@ -99,7 +100,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
             sum += gq.weight(i) * poly.w(xi) * xi * xi;
         }
         final double expected = poly.moment(2);
-        assertEquals("quadrature second moment", expected, sum, 1e-5);
+        assertTight("quadrature second moment", expected, sum, 1e-5);
     }
 
     /**
@@ -128,7 +129,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
         for (double x = 0.1; x <= 20.0; x += 0.5) {
             assertTrue("w(" + x + ") must be >= 0", poly.w(x) >= 0.0);
         }
-        assertEquals("w(0) must be 0", 0.0, poly.w(0.0), TOL);
+        assertTight("w(0) must be 0", 0.0, poly.w(0.0), TOL);
     }
 
     /**
@@ -140,8 +141,7 @@ public class GaussNonCentralChiSquaredPolynomialTest {
         final double nu = 5.0;
         final GaussNonCentralChiSquaredPolynomial poly =
                 new GaussNonCentralChiSquaredPolynomial(nu, 0.0);
-        assertEquals("moment(1) with lambda=0 should be nu", nu, poly.moment(1), TOL);
-        assertEquals("moment(2) with lambda=0 should be nu*(nu+2)",
-                nu * (nu + 2.0), poly.moment(2), TOL);
+        assertTight("moment(1) with lambda=0 should be nu", nu, poly.moment(1), TOL);
+        assertTight("moment(2) with lambda=0 should be nu*(nu+2)", nu * (nu + 2.0), poly.moment(2), TOL);
     }
 }

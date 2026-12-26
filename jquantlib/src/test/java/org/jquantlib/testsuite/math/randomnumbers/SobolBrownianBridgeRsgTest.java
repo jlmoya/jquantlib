@@ -14,6 +14,7 @@
  */
 package org.jquantlib.testsuite.math.randomnumbers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
@@ -232,7 +233,7 @@ public class SobolBrownianBridgeRsgTest {
             final double[] got = s.value();
             assertEquals("sequence " + k + " length", expectedDim, got.length);
             for (int i = 0; i < expectedDim; ++i) {
-                assertEquals("seq[" + k + "][" + i + "]", expected[k][i], got[i], TOL);
+                assertTight("seq[" + k + "][" + i + "]", expected[k][i], got[i], TOL);
             }
         }
     }

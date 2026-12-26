@@ -6,6 +6,7 @@
 */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -92,7 +93,7 @@ public class ZabrModelTest {
         // ATM normal vol = alpha * forward^beta (closed-form)
         final double atmNormal = zabr.normalVolatility(forward);
         final double expectedAtm = alpha * Math.pow(forward, beta);
-        assertEquals("ATM normal vol = alpha*F^beta", expectedAtm, atmNormal, 1.0e-12);
+        assertTight("ATM normal vol = alpha*F^beta", expectedAtm, atmNormal, 1.0e-12);
 
         for (final double k : new double[]{0.02, 0.03, 0.04, 0.06, 0.08}) {
             final double v = zabr.normalVolatility(k);

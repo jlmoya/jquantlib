@@ -10,6 +10,7 @@ import org.jquantlib.experimental.volatility.SviInterpolation;
 import org.jquantlib.experimental.volatility.SviSmileSection;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -34,7 +35,7 @@ public class SviSmileSectionTest {
         final double[] params = {0.04, 0.4, 0.1, -0.4, 0.0};
         final SviSmileSection s = new SviSmileSection(1.0, 100.0, params);
         final double vol = s.volatility(100.0);
-        assertEquals("ATM SVI volatility", Math.sqrt(0.08), vol, TOL);
+        assertTight("ATM SVI volatility", Math.sqrt(0.08), vol, TOL);
     }
 
     /** sviTotalVariance closed form. */
@@ -51,7 +52,7 @@ public class SviSmileSectionTest {
         final double k = 0.1;
         final double expected = a + b*(rho*(k-m) + Math.sqrt((k-m)*(k-m) + sigma*sigma));
         final double actual = SviInterpolation.sviTotalVariance(a, b, sigma, rho, m, k);
-        assertEquals("sviTotalVariance closed form", expected, actual, TOL);
+        assertTight("sviTotalVariance closed form", expected, actual, TOL);
     }
 
     /** checkSviParameters rejects invalid values. */

@@ -1,5 +1,6 @@
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -45,8 +46,7 @@ public class ExpSinhIntegralTest {
             assertTrue(name + ": expected " + expected.getDouble("value") + ", got " + value,
                     Tolerance.tight(value, expected.getDouble("value")));
             // the error is a difference of two estimates
-            assertEquals(name + " error", expected.getDouble("error"), integral.absoluteError(),
-                    1e-14 * Math.max(1.0, Math.abs(value)));
+            assertTight(name + " error", expected.getDouble("error"), integral.absoluteError(), 1e-14 * Math.max(1.0, Math.abs(value)));
         }
     }
 

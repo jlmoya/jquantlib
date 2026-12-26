@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.processes;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -84,13 +85,13 @@ public class G2ProcessTest {
         final Array d1 = paramOnly.drift(t, z);
         final Array d2 = withCurve.drift(t, z);
 
-        assertEquals("y-drift should not depend on the term structure", d1.get(1), d2.get(1), 1e-12);
+        assertTight("y-drift should not depend on the term structure", d1.get(1), d2.get(1), 1e-12);
 
         // the x-component differs by a*phi(t) + phi'(t), with the numerical derivative of the implementation
         final double h = 1.0e-4;
         final double phiT = withCurve.phi(t);
         final double phiTh = withCurve.phi(t + h);
-        assertEquals("x-drift shift", a * phiT + (phiTh - phiT) / h, d2.get(0) - d1.get(0), 1e-10);
+        assertTight("x-drift shift", a * phiT + (phiTh - phiT) / h, d2.get(0) - d1.get(0), 1e-10);
 
         // the diffusion is deterministic and does not depend on the curve
         final Matrix diff1 = paramOnly.diffusion(t, z);
@@ -112,21 +113,21 @@ public class G2ProcessTest {
 
         final double tol = 1e-12;
         for (final double t : new double[] { 0.25, 1.0, 5.0, 10.0 }) {
-            assertEquals("phi at t=" + t, referencePhi(curve, t, a, sigma, b, eta, rho), process.phi(t), tol);
+            assertTight("phi at t=" + t, referencePhi(curve, t, a, sigma, b, eta, rho), process.phi(t), tol);
         }
 
         // phi(t) is already part of the first component
         for (final double z1 : new double[] { -0.01, 0.0, 0.005 }) {
             for (final double z2 : new double[] { -0.002, 0.0, 0.004 }) {
-                assertEquals("shortRate(t, z1, z2) should equal z1+z2", z1 + z2, process.shortRate(1.0, z1, z2), tol);
+                assertTight("shortRate(t, z1, z2) should equal z1+z2", z1 + z2, process.shortRate(1.0, z1, z2), tol);
             }
         }
 
         // z1(0) + z2(0) = phi(0) = f(0,0)
         final Array iv = process.initialValues();
         final double expectedR0 = referencePhi(curve, 0.0, a, sigma, b, eta, rho);
-        assertEquals("initialValues do not sum to phi(0)", expectedR0, iv.get(0) + iv.get(1), 1e-12);
-        assertEquals("x0() should equal phi(0) when a curve is set", expectedR0, process.x0(), 1e-12);
+        assertTight("initialValues do not sum to phi(0)", expectedR0, iv.get(0) + iv.get(1), 1e-12);
+        assertTight("x0() should equal phi(0) when a curve is set", expectedR0, process.x0(), 1e-12);
         assertEquals("y0() should be zero", 0.0, process.y0(), 1e-14);
     }
 
@@ -141,7 +142,7 @@ public class G2ProcessTest {
 
         for (final double t : new double[] { 0.1, 0.5, 2.0, 7.5, 20.0 }) {
             // shortRate(t, 0, 0) is the fitting parameter phi(t)
-            assertEquals("phi at t=" + t, dyn.shortRate(t, 0.0, 0.0), process.phi(t), 1e-12);
+            assertTight("phi at t=" + t, dyn.shortRate(t, 0.0, 0.0), process.phi(t), 1e-12);
         }
     }
 
@@ -155,7 +156,7 @@ public class G2ProcessTest {
         for (final double t : new double[] { 0.1, 0.5, 2.0, 5.0, 10.0 }) {
             // E[z1(t) + z2(t)] = phi(t), since z2(0) = 0 and y has mean zero
             final Array e = process.expectation(0.0, iv, t);
-            assertEquals("E[r(t)] at t=" + t, process.phi(t), e.get(0) + e.get(1), 1e-12);
+            assertTight("E[r(t)] at t=" + t, process.phi(t), e.get(0) + e.get(1), 1e-12);
         }
     }
 
@@ -192,7 +193,7 @@ public class G2ProcessTest {
         final double phiAfter = process.phi(t);
 
         // on a flat curve phi rises by as much as the forward rate
-        assertEquals("G2Process did not respond to term-structure change", 0.03, phiAfter - phiBefore, 1e-10);
+        assertTight("G2Process did not respond to term-structure change", 0.03, phiAfter - phiBefore, 1e-10);
     }
 
     @Test
@@ -231,8 +232,8 @@ public class G2ProcessTest {
         final G2ForwardProcess fwd = new G2ForwardProcess(a, sigma, b, eta, rho, curve);
 
         for (final double t : new double[] { 0.25, 1.0, 5.0 }) {
-            assertEquals("phi at t=" + t, referencePhi(curve, t, a, sigma, b, eta, rho), fwd.phi(t), 1e-12);
-            assertEquals("shortRate at t=" + t, 0.001, fwd.shortRate(t, 0.002, -0.001), 1e-12);
+            assertTight("phi at t=" + t, referencePhi(curve, t, a, sigma, b, eta, rho), fwd.phi(t), 1e-12);
+            assertTight("shortRate at t=" + t, 0.001, fwd.shortRate(t, 0.002, -0.001), 1e-12);
         }
 
         // without a curve phi() throws, but shortRate() still works

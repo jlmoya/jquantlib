@@ -34,6 +34,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -106,7 +107,7 @@ public class ExtendedBlackScholesMertonProcessTest {
     public void diffusionMatchesBlackVol() {
         final ExtendedBlackScholesMertonProcess p = build(Discretization.Milstein);
         // BlackConstantVol of 0.20 is the diffusion at any (t, x).
-        assertEquals(0.20, p.diffusion(1.0, 100.0), TIGHT);
-        assertEquals(0.20, p.diffusion(2.0, 50.0), TIGHT);
+        assertTight(0.20, p.diffusion(1.0, 100.0), TIGHT);
+        assertTight(0.20, p.diffusion(2.0, 50.0), TIGHT);
     }
 }

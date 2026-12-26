@@ -30,6 +30,7 @@
 */
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.fail;
@@ -176,8 +177,7 @@ public class InterpolationsTest {
             final double xx = -1.0 + i * 0.025;
             final double calculated = interpl.op(xx);
             assertFalse("Lagrange returned NaN at x=" + xx, Double.isNaN(calculated));
-            assertEquals("Lagrange interpolation at x=" + xx,
-                    references[i], calculated, tol);
+            assertTight("Lagrange interpolation at x=" + xx, references[i], calculated, tol);
         }
     }
 
@@ -209,8 +209,7 @@ public class InterpolationsTest {
                 final double expected = 1.0 / (1.0 - x[i]);
                 final double calculated = interpl.op(z);
                 assertFalse("Lagrange returned NaN at z=" + z, Double.isNaN(calculated));
-                assertEquals("Lagrange near support point x[" + i + "]=" + x[i],
-                        expected, calculated, relTol);
+                assertTight("Lagrange near support point x[" + i + "]=" + x[i], expected, calculated, relTol);
             }
         }
     }
@@ -572,9 +571,8 @@ public class InterpolationsTest {
             for (int j = 0; j < M.columns(); ++j) {
                 final double calc = kernel2D.op(xVec.get(i), yVec.get(j));
                 final double expected = M.get(i, j);
-                assertEquals("2D Kernel interpolation at x=" + xVec.get(i)
-                             + ", y=" + yVec.get(j),
-                             expected, calc, tolerance);
+                assertTight("2D Kernel interpolation at x=" + xVec.get(i)
+                             + ", y=" + yVec.get(j), expected, calc, tolerance);
             }
         }
 
@@ -603,9 +601,8 @@ public class InterpolationsTest {
             for (int j = 0; j < M1.columns(); ++j) {
                 final double calc = kernel2DEp.op(xVec1.get(i), yVec1.get(j));
                 final double expected = M1.get(i, j);
-                assertEquals("2D Epanechnikov Kernel interpolation at x=" + xVec1.get(i)
-                             + ", y=" + yVec1.get(j),
-                             expected, calc, tolerance);
+                assertTight("2D Epanechnikov Kernel interpolation at x=" + xVec1.get(i)
+                             + ", y=" + yVec1.get(j), expected, calc, tolerance);
             }
         }
 
@@ -622,8 +619,7 @@ public class InterpolationsTest {
 
         for (int i = 0; i < M1.rows(); ++i) {
             for (int j = 0; j < M1.columns(); ++j) {
-                assertEquals("2D Epanechnikov Kernel updated interpolation at x=" + x2[i] + ", y=" + y2[j],
-                             M1.get(i, j), kernel2DEp.op(x2[i], y2[j]), tolerance);
+                assertTight("2D Epanechnikov Kernel updated interpolation at x=" + x2[i] + ", y=" + y2[j], M1.get(i, j), kernel2DEp.op(x2[i], y2[j]), tolerance);
             }
         }
     }
@@ -896,8 +892,7 @@ public class InterpolationsTest {
                 expiry, forward, new double[] { initialAlpha, initialBeta, initialNu, initialRho });
         for (int i = 0; i < NOARB_SABR_STRIKES.length; ++i) {
             final double calculatedVol = noarbSabr.volatility(NOARB_SABR_STRIKES[i]);
-            assertEquals("failed to calculate noarb-Sabr function at strike " + NOARB_SABR_STRIKES[i],
-                    NOARB_SABR_VOLS[i], calculatedVol, tolerance);
+            assertTight("failed to calculate noarb-Sabr function at strike " + NOARB_SABR_STRIKES[i], NOARB_SABR_VOLS[i], calculatedVol, tolerance);
         }
 
         // --- 2. calibration must recover the generating parameters ----------
@@ -937,8 +932,7 @@ public class InterpolationsTest {
                                 + ", isRhoFixed=" + isRhoFixed + "]";
                         assertEquals("failed to calibrate alpha Sabr parameter" + where,
                                 initialAlpha, interpolation.alpha(), calibrationTolerance);
-                        assertEquals("failed to calibrate beta Sabr parameter" + where,
-                                initialBeta, interpolation.beta(), calibrationTolerance);
+                        assertTight("failed to calibrate beta Sabr parameter" + where, initialBeta, interpolation.beta(), calibrationTolerance);
                         assertEquals("failed to calibrate nu Sabr parameter" + where,
                                 initialNu, interpolation.nu(), calibrationTolerance);
                         assertEquals("failed to calibrate rho Sabr parameter" + where,

@@ -24,6 +24,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -82,8 +83,8 @@ public class BSMRNDCalculatorTest {
             final double pdfAct = calc.pdf(x, t);
             final double cdfAct = calc.cdf(x, t);
 
-            assertEquals(name + " pdf",  pdfExp, pdfAct, Math.max(TOL, Math.abs(pdfExp) * TOL));
-            assertEquals(name + " cdf",  cdfExp, cdfAct, Math.max(TOL, Math.abs(cdfExp) * TOL));
+            assertTight(name + " pdf", pdfExp, pdfAct, Math.max(TOL, Math.abs(pdfExp) * TOL));
+            assertTight(name + " cdf", cdfExp, cdfAct, Math.max(TOL, Math.abs(cdfExp) * TOL));
         }
     }
 
@@ -108,8 +109,7 @@ public class BSMRNDCalculatorTest {
             final double invExp = exp.getDouble("invcdf");
 
             final double invAct = calc.invcdf(q, t);
-            assertEquals(name + " invcdf", invExp, invAct,
-                    Math.max(TOL, Math.abs(invExp) * TOL));
+            assertTight(name + " invcdf", invExp, invAct, Math.max(TOL, Math.abs(invExp) * TOL));
         }
     }
 

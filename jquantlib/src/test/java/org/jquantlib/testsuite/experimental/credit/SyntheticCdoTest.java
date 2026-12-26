@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -189,8 +190,7 @@ public class SyntheticCdoTest {
         // both are differences of the legs, which cancel at the implied correlation
         final double legs = 1.0e-12 * Math.abs(cpp.getDouble("premium"));
         assertEquals(name + " NPV", cpp.getDouble("npv"), cdo.NPV(), legs);
-        assertEquals(name + " fairUpfrontPremium", cpp.getDouble("fair_upfront"), cdo.fairUpfrontPremium(),
-                legs / cdo.remainingNotional());
+        assertTight(name + " fairUpfrontPremium", cpp.getDouble("fair_upfront"), cdo.fairUpfrontPremium(), legs / cdo.remainingNotional());
         check(name + " premiumValue", cdo.premiumValue(), cpp.getDouble("premium"));
         check(name + " protectionValue", cdo.protectionValue(), cpp.getDouble("protection"));
         check(name + " fairPremium", cdo.fairPremium(), cpp.getDouble("fair_premium"));

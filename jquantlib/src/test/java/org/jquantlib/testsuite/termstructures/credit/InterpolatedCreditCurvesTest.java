@@ -6,6 +6,7 @@
 */
 package org.jquantlib.testsuite.termstructures.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -62,19 +63,15 @@ public class InterpolatedCreditCurvesTest {
 
         // node values
         for (int i = 0; i < dates.length; ++i) {
-            assertEquals("h(node " + i + ")",
-                    h, curve.hazardRate(DC.yearFraction(REF, dates[i])), TIGHT);
+            assertTight("h(node " + i + ")", h, curve.hazardRate(DC.yearFraction(REF, dates[i])), TIGHT);
         }
 
         // mid-interval: BackwardFlat returns the right-end value (which is h).
-        assertEquals("h(mid)", h, curve.hazardRate(0.5), TIGHT);
+        assertTight("h(mid)", h, curve.hazardRate(0.5), TIGHT);
 
         // S(t) = exp(-h t) — closed form
         for (final double t : new double[] { 0.25, 0.5, 1.0, 1.5, 2.0, 2.5 }) {
-            assertEquals("S(" + t + ")",
-                    Math.exp(-h * t),
-                    curve.survivalProbability(t),
-                    TIGHT);
+            assertTight("S(" + t + ")", Math.exp(-h * t), curve.survivalProbability(t), TIGHT);
         }
     }
 
@@ -88,10 +85,7 @@ public class InterpolatedCreditCurvesTest {
         curve.enableExtrapolation();
 
         // Past last node, hazard rate is flat at h. So S(t) = exp(-h t).
-        assertEquals("S(2.0) flat extrapolation",
-                Math.exp(-h * 2.0),
-                curve.survivalProbability(2.0, true),
-                TIGHT);
+        assertTight("S(2.0) flat extrapolation", Math.exp(-h * 2.0), curve.survivalProbability(2.0, true), TIGHT);
     }
 
     @Test
@@ -120,10 +114,7 @@ public class InterpolatedCreditCurvesTest {
 
         // Node values via date accessor.
         for (int i = 0; i < dates.length; ++i) {
-            assertEquals("S(node " + i + ")",
-                    s[i],
-                    curve.survivalProbability(dates[i]),
-                    TIGHT);
+            assertTight("S(node " + i + ")", s[i], curve.survivalProbability(dates[i]), TIGHT);
         }
     }
 
@@ -164,10 +155,7 @@ public class InterpolatedCreditCurvesTest {
         final var curve = new InterpolatedDefaultDensityCurve<Linear>(Linear.class, dates, p, DC);
 
         for (int i = 0; i < dates.length; ++i) {
-            assertEquals("p(node " + i + ")",
-                    p[i],
-                    curve.defaultDensity(dates[i]),
-                    TIGHT);
+            assertTight("p(node " + i + ")", p[i], curve.defaultDensity(dates[i]), TIGHT);
         }
     }
 

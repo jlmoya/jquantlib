@@ -5,6 +5,7 @@
  */
 package org.jquantlib.testsuite.model.marketmodels.evolvers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -292,7 +293,7 @@ public class LogNormalFwdRateEvolverTest {
         final double[] browns = evolver.browniansThisStep();
         assertNotNull(browns);
         assertEquals(mm.numberOfFactors(), browns.length);
-        for (final double b : browns) assertEquals(0.0, b, TOL);
+        for (final double b : browns) assertTight(0.0, b, TOL);
     }
 
     // ----------------------------------------------------------------------

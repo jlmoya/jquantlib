@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -69,7 +70,7 @@ public class SpreadedHazardRateCurveTest {
         assertNotNull(curve);
         // hazardRate(t) ≡ base.hazardRate(t) + spread = 0.02 + 0.005 = 0.025
         final double h = curve.hazardRate(0.5);
-        assertEquals(0.025, h, 1.0e-12);
+        assertTight(0.025, h, 1.0e-12);
     }
 
     @Test
@@ -109,7 +110,7 @@ public class SpreadedHazardRateCurveTest {
 
         final FactorSpreadedHazardRateCurve curve = new FactorSpreadedHazardRateCurve(baseH, spread);
         // hazardRate ≡ base.hazardRate * (1 + 0.5) = 0.02 * 1.5 = 0.03
-        assertEquals(0.03, curve.hazardRate(0.5), 1.0e-12);
+        assertTight(0.03, curve.hazardRate(0.5), 1.0e-12);
     }
 
     @Test
@@ -133,9 +134,9 @@ public class SpreadedHazardRateCurveTest {
         final SimpleQuote spreadQ = new SimpleQuote(0.005);
         final Handle<Quote> spread = new Handle<Quote>(spreadQ);
         final SpreadedHazardRateCurve curve = new SpreadedHazardRateCurve(baseH, spread);
-        assertEquals(0.025, curve.hazardRate(0.5), 1.0e-12);
+        assertTight(0.025, curve.hazardRate(0.5), 1.0e-12);
         // Push a new spread.
         spreadQ.setValue(0.015);
-        assertEquals(0.035, curve.hazardRate(0.5), 1.0e-12);
+        assertTight(0.035, curve.hazardRate(0.5), 1.0e-12);
     }
 }

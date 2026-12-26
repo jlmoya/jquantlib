@@ -20,6 +20,7 @@ import org.jquantlib.math.integrals.DiscreteSimpsonIntegral;
 import org.jquantlib.math.matrixutilities.Array;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -81,7 +82,7 @@ public class DiscreteSimpsonIntegralTest {
         }
         final double sum = new DiscreteSimpsonIntegral().op(x, f);
         // \int_0^1 x^3 dx = 1/4
-        assertEquals(0.25, sum, TIGHT);
+        assertTight(0.25, sum, TIGHT);
     }
 
     /** Polynomial sum on uniform grid → exact through degree 3. */
@@ -163,7 +164,7 @@ public class DiscreteSimpsonIntegralTest {
         //   trapezoid (4,5):    0.5*0.2*(0.64+1.0) = 0.164
         // Sum ≈ 0.3346666...
         // True integral = 1/3 ≈ 0.3333..., so error ~ 1.3e-3.
-        assertEquals(0.33466666666666667, sum, TIGHT);
+        assertTight(0.33466666666666667, sum, TIGHT);
     }
 
     // --- helpers ---

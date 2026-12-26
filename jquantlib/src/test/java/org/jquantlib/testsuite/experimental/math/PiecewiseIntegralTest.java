@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
@@ -26,7 +27,7 @@ public class PiecewiseIntegralTest {
         final PiecewiseIntegral pwi = new PiecewiseIntegral(simpson, Collections.emptyList());
         // integral of f(x) = x^2 from 0 to 1 is 1/3
         final double result = pwi.op(x -> x * x, 0.0, 1.0);
-        assertEquals(1.0 / 3.0, result, 1.0e-6);
+        assertTight(1.0 / 3.0, result, 1.0e-6);
     }
 
     @Test
@@ -36,7 +37,7 @@ public class PiecewiseIntegralTest {
         final SimpsonIntegral simpson = new SimpsonIntegral(1.0e-8, 1000);
         final PiecewiseIntegral pwi = new PiecewiseIntegral(simpson, Arrays.asList(0.0));
         final double result = pwi.op(x -> 1.0, -1.0, 1.0);
-        assertEquals(2.0, result, 1.0e-6);
+        assertTight(2.0, result, 1.0e-6);
     }
 
     @Test
@@ -45,6 +46,6 @@ public class PiecewiseIntegralTest {
         final SimpsonIntegral simpson = new SimpsonIntegral(1.0e-8, 1000);
         final PiecewiseIntegral pwi = new PiecewiseIntegral(simpson, Arrays.asList(5.0));
         final double result = pwi.op(x -> 1.0, 0.0, 1.0);
-        assertEquals(1.0, result, 1.0e-8);
+        assertTight(1.0, result, 1.0e-8);
     }
 }

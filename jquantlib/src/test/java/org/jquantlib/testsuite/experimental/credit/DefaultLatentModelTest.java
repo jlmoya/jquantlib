@@ -33,6 +33,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.json.JSONArray;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -146,7 +147,7 @@ public class DefaultLatentModelTest {
         }
         final double expected = c.expectedDouble();
         final double actual = model.conditionalDefaultProbabilityInvP(invY, 0, m);
-        assertEquals(expected, actual, TIGHT);
+        assertTight(expected, actual, TIGHT);
     }
 
     /**

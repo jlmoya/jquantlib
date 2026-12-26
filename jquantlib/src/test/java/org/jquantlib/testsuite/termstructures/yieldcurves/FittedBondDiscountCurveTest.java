@@ -17,6 +17,7 @@
 
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -113,8 +114,7 @@ public class FittedBondDiscountCurveTest {
         };
 
         for (int i = 0; i < GRID.length; i++) {
-            assertEquals("NS discount mismatch at t=" + GRID[i],
-                    expected[i], curve.discount(GRID[i]), TIGHT);
+            assertTight("NS discount mismatch at t=" + GRID[i], expected[i], curve.discount(GRID[i]), TIGHT);
         }
     }
 
@@ -147,8 +147,7 @@ public class FittedBondDiscountCurveTest {
         };
 
         for (int i = 0; i < GRID.length; i++) {
-            assertEquals("Svensson discount mismatch at t=" + GRID[i],
-                    expected[i], curve.discount(GRID[i]), TIGHT);
+            assertTight("Svensson discount mismatch at t=" + GRID[i], expected[i], curve.discount(GRID[i]), TIGHT);
         }
     }
 
@@ -181,8 +180,7 @@ public class FittedBondDiscountCurveTest {
         };
 
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("SimplePoly d=3 constrained mismatch at t=" + GRID[i],
-                    expected[i], curve.discount(GRID[i]), TIGHT);
+            assertTight("SimplePoly d=3 constrained mismatch at t=" + GRID[i], expected[i], curve.discount(GRID[i]), TIGHT);
         }
     }
 

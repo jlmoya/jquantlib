@@ -5,6 +5,7 @@
 
 package org.jquantlib.testsuite.termstructures.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -178,7 +179,7 @@ public class CdsHelperTest {
         // sq feeds quoteError(). But we should at least observe quoteError
         // sees the new value.
         final double err = h.quoteError();
-        assertEquals(0.0200 - q1, err, 1.0e-12);
+        assertTight(0.0200 - q1, err, 1.0e-12);
     }
 
     @Test

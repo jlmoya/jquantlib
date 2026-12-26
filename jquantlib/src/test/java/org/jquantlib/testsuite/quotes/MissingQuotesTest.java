@@ -24,6 +24,7 @@
  */
 package org.jquantlib.testsuite.quotes;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -181,7 +182,7 @@ public class MissingQuotesTest {
                     in.getDouble("guess"),
                     in.getDouble("accuracy"));
             assertTrue("call-side quote should be valid", q.isValid());
-            assertEquals("eurodollar_call_side", c.expectedDouble(), q.value(), solverTol);
+            Tolerance.assertTight("eurodollar_call_side", c.expectedDouble(), q.value(), solverTol);
         }
         // put-side: strikeRate(6.0) > forwardRate(5.0) => uses put price, inverts Call.
         {
@@ -195,7 +196,7 @@ public class MissingQuotesTest {
                     in.getDouble("guess"),
                     in.getDouble("accuracy"));
             assertTrue("put-side quote should be valid", q.isValid());
-            assertEquals("eurodollar_put_side", c.expectedDouble(), q.value(), solverTol);
+            Tolerance.assertTight("eurodollar_put_side", c.expectedDouble(), q.value(), solverTol);
         }
     }
 

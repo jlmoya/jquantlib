@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -202,6 +203,6 @@ public class InterpolatedAffineHazardRateCurveTest {
         final var curve = new InterpolatedAffineHazardRateCurve<BackwardFlat>(BackwardFlat.class, dates, hazardRates,
                         new Actual365Fixed(), model);
         // At time 0, BackwardFlat returns the first y value
-        assertEquals(0.01, curve.hazardRate(today, true), 1.0e-12);
+        assertTight(0.01, curve.hazardRate(today, true), 1.0e-12);
     }
 }

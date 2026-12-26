@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
@@ -344,9 +345,7 @@ public class UltimateForwardTermStructureTest {
                 cutOff, Compounding.Continuous, Frequency.NoFrequency, true).rate();
 
         final double tolerance = 1.0e-10;
-        assertEquals(
-                "zero rate on First Smoothing Point should equal base curve's",
-                expected, actual, tolerance);
+        assertTight("zero rate on First Smoothing Point should equal base curve's", expected, actual, tolerance);
     }
 
     @Test

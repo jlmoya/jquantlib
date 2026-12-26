@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -230,8 +231,7 @@ public class RandomDefaultLMTest {
                 etlHigh < etlLow);
         // Specifically, scale: high-RR loss should be ~40% of low-RR loss.
         if (etlLow > 1e-3) {
-            assertEquals("ratio ~ (1-0.6)/(1-0.0) = 0.4",
-                    0.4, etlHigh / etlLow, 0.05);
+            assertTight("ratio ~ (1-0.6)/(1-0.0) = 0.4", 0.4, etlHigh / etlLow, 0.05);
         }
     }
 
@@ -263,7 +263,7 @@ public class RandomDefaultLMTest {
             prevVal = e.getValue();
             assertTrue("prob in [0,1]", e.getValue() >= 0.0 && e.getValue() <= 1.0 + 1.0e-12);
         }
-        assertEquals("final cumulative prob ≈ 1", 1.0, prevVal, 1.0e-9);
+        assertTight("final cumulative prob ≈ 1", 1.0, prevVal, 1.0e-9);
     }
 
     @Test
@@ -328,8 +328,7 @@ public class RandomDefaultLMTest {
                 assertTrue("each split >= 0", s >= -1.0e-9);
                 sum += s;
             }
-            assertEquals("sum of splits ≈ targetLoss",
-                    targetLoss, sum, 0.20 * targetLoss + 1.0);
+            assertTight("sum of splits ≈ targetLoss", targetLoss, sum, 0.20 * targetLoss + 1.0);
         } else {
             // Degenerate case: percentile sits at edge; just verify shape.
             final List<Double> split = mc.splitVaRLevel(oneYear, 50.0);

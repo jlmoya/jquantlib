@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.time;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
@@ -64,7 +65,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertTight("element " + i, expected[i], tg.get(i), 1e-12);
         }
     }
 
@@ -78,7 +79,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertTight("element " + i, expected[i], tg.get(i), 1e-12);
         }
     }
 
@@ -93,7 +94,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 3.0, 4.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertTight("element " + i, expected[i], tg.get(i), 1e-12);
         }
     }
 
@@ -108,7 +109,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 2.0, 4.0, 6.0, 8.0, 10.0};
         assertEquals(expected.length, tg.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("element " + i, expected[i], tg.get(i), 1e-12);
+            assertTight("element " + i, expected[i], tg.get(i), 1e-12);
         }
     }
 
@@ -255,7 +256,7 @@ public class TimeGridTest {
         final double[] expected = {0.0, 1.0, 2.0, 5.0};
         assertEquals("Array-ctor grid size", expected.length, tgArr.size());
         for (int i = 0; i < expected.length; i++) {
-            assertEquals("Array-ctor element " + i, expected[i], tgArr.get(i), 1e-12);
+            assertTight("Array-ctor element " + i, expected[i], tgArr.get(i), 1e-12);
         }
     }
 

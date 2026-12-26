@@ -30,6 +30,7 @@
 */
 package org.jquantlib.testsuite.termstructures.volatilities.equityfx;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -448,6 +449,6 @@ public class BlackVolSurfaceDeltaTest {
         final double vol = smile.volatility(expectedFwd);
         final double expectedCall = BlackFormula.blackFormula(Option.Type.Call, expectedFwd, expectedFwd,
                 vol * Math.sqrt(t), df);
-        assertEquals("smile optionPrice mismatch", expectedCall, callPrice, tolerance);
+        assertTight("smile optionPrice mismatch", expectedCall, callPrice, tolerance);
     }
 }

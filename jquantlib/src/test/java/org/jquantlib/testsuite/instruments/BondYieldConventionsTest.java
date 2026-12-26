@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.List;
@@ -113,7 +114,7 @@ public class BondYieldConventionsTest {
         assertEquals("simple-then-compounded yield after the final coupon", 0.018251825183, lateSTC, 1.0e-9);
         final double lateCTS = BondFunctions.yield(bond, clean(99.99), dayCounter, CTS, SEMIANNUAL,
                 afterFinalCoupon);
-        assertEquals("compounded-then-simple yield with one interval remaining", lateSTC, lateCTS, 1.0e-12);
+        assertTight("compounded-then-simple yield with one interval remaining", lateSTC, lateCTS, 1.0e-12);
     }
 
     /** A first coupon of a full year, and semiannual coupons after it. */
@@ -132,7 +133,7 @@ public class BondYieldConventionsTest {
         assertEquals("accrued interest", expectedAccrued, BondFunctions.accruedAmount(bond, settlement), 1.0e-8);
         for (final Compounding compounding : new Compounding[] {STC, CTS}) {
             final double expectedPrice = compounding == STC ? expectedPriceSTC : expectedPriceCTS;
-            assertEquals(compounding + " price", expectedPrice, BondFunctions.cleanPrice(bond,
+            assertTight(compounding + " price", expectedPrice, BondFunctions.cleanPrice(bond,
                     new InterestRate(0.05, dayCounter, compounding, SEMIANNUAL), settlement), 1.0e-8);
             assertEquals(compounding + " yield", 0.05, BondFunctions.yield(bond, clean(expectedPrice), dayCounter,
                     compounding, SEMIANNUAL, settlement, 1.0e-10, 100, 0.02), 1.0e-9);

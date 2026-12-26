@@ -49,6 +49,17 @@ public final class Tolerance {
                 < TIGHT_ABS + TIGHT_REL * Math.abs(cppValue);
     }
 
+    /** Keep the original absolute bound when it is stricter at this particular reference value. */
+    public static void assertTight(final String message, final double expected, final double actual,
+                                   final double absoluteBound) {
+        org.junit.Assert.assertEquals(message, expected, actual,
+                Math.min(absoluteBound, TIGHT_ABS + TIGHT_REL * Math.abs(expected)));
+    }
+
+    public static void assertTight(final double expected, final double actual, final double absoluteBound) {
+        assertTight(null, expected, actual, absoluteBound);
+    }
+
     /** Loose tier: absolute 1e-8 + relative 1e-8 (hybrid). */
     public static boolean loose(double javaValue, double cppValue) {
         return Math.abs(javaValue - cppValue)

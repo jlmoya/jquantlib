@@ -31,6 +31,7 @@
 */
 package org.jquantlib.testsuite.pricingengines;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -216,9 +217,9 @@ public class BlackFormulaTest {
             final double cppIv = ex.getDouble("implied_vol_jaeckel");
 
             // Cross-check Java against C++ Jäckel:
-            assertEquals("Java vs C++ Jäckel " + name, cppIv, javaIv, 1.0e-12);
+            assertTight("Java vs C++ Jäckel " + name, cppIv, javaIv, 1.0e-12);
             // Cross-check Java against the input vol used to build the price:
-            assertEquals("Java vs input vol " + name, bpvol, javaIv, 1.0e-9);
+            assertTight("Java vs input vol " + name, bpvol, javaIv, 1.0e-9);
             run++;
         }
         assertTrue("expected >= 13 reference cases, got " + run, run >= 13);
@@ -487,13 +488,9 @@ public class BlackFormulaTest {
             final double expected = c.sign() * (c.forward - c.strike) > 0.0 ? 1.0 : 0.0;
             for (final double stdDev : new double[] { tinyStdDev, 0.0 }) {
                 final String what = c + ", standard deviation " + stdDev;
-                assertEquals("Black cash, " + what, expected,
-                        BlackFormula.blackFormulaCashItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
-                assertEquals("Black asset, " + what, expected,
-                        BlackFormula.blackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
-                assertEquals("Bachelier asset, " + what, expected,
-                        BlackFormula.bachelierBlackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev),
-                        1.0e-12);
+                assertTight("Black cash, " + what, expected, BlackFormula.blackFormulaCashItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertTight("Black asset, " + what, expected, BlackFormula.blackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
+                assertTight("Bachelier asset, " + what, expected, BlackFormula.bachelierBlackFormulaAssetItmProbability(c.type, c.strike, c.forward, stdDev), 1.0e-12);
             }
         }
     }

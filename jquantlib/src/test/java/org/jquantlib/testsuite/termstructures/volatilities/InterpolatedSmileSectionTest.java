@@ -28,6 +28,7 @@
 */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -270,7 +271,7 @@ public class InterpolatedSmileSectionTest {
         final double expected = (BlackFormula.blackFormula(Option.Type.Call, level - gap, level, 0.20)
                 - 2.0 * BlackFormula.blackFormula(Option.Type.Call, level, level, 0.20)
                 + BlackFormula.blackFormula(Option.Type.Call, level + gap, level, 0.20)) / (gap * gap);
-        assertEquals(1.0, flatAt(level).density(level, 1.0, gap) / expected, 1.0e-8);
+        assertTight(1.0, flatAt(level).density(level, 1.0, gap) / expected, 1.0e-8);
     }
 
     // =====================================================================
@@ -307,8 +308,7 @@ public class InterpolatedSmileSectionTest {
         final double[] expVar       = readDoubles(ex.getJSONArray("variance"));
 
         for (int i = 0; i < queryStrikes.length; ++i) {
-            assertEquals("vol@" + queryStrikes[i],
-                    expVols[i], sec.volatility(queryStrikes[i]), 1.0e-12);
+            assertTight("vol@" + queryStrikes[i], expVols[i], sec.volatility(queryStrikes[i]), 1.0e-12);
             assertEquals("variance@" + queryStrikes[i],
                     expVar[i], sec.variance(queryStrikes[i]), 1.0e-14);
         }
@@ -346,8 +346,7 @@ public class InterpolatedSmileSectionTest {
         final double[] expVols      = readDoubles(ex.getJSONArray("vol"));
 
         for (int i = 0; i < queryStrikes.length; ++i) {
-            assertEquals("vol@" + queryStrikes[i],
-                    expVols[i], sec.volatility(queryStrikes[i]), 1.0e-12);
+            assertTight("vol@" + queryStrikes[i], expVols[i], sec.volatility(queryStrikes[i]), 1.0e-12);
         }
     }
 

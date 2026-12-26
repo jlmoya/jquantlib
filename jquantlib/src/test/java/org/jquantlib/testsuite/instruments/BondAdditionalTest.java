@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
@@ -483,8 +484,7 @@ public class BondAdditionalTest {
         bond1Copy.setPricingEngine(bondEngine);
         double expected = bond1.cleanPrice();
         double calculated = bond1Copy.cleanPrice();
-        assertEquals("plain: failed to reproduce cached price",
-                expected, calculated, tolerance);
+        assertTight("plain: failed to reproduce cached price", expected, calculated, tolerance);
 
         // ---------------- varying coupons ----------------
         final double[] couponRates = { 0.02875, 0.03, 0.03125, 0.0325 };
@@ -502,8 +502,7 @@ public class BondAdditionalTest {
         bond2Copy.setPricingEngine(bondEngine);
         expected = bond2.cleanPrice();
         calculated = bond2Copy.cleanPrice();
-        assertEquals("varying coupons: failed to reproduce cached price",
-                expected, calculated, tolerance);
+        assertTight("varying coupons: failed to reproduce cached price", expected, calculated, tolerance);
 
         // ---------------- stub date ----------------
         final Schedule sch3 = new Schedule(new Date(30, Month.November, 2004),
@@ -530,8 +529,7 @@ public class BondAdditionalTest {
         bond3Copy.setPricingEngine(bondEngine);
         expected = bond3.cleanPrice();
         calculated = bond3Copy.cleanPrice();
-        assertEquals("stub date: failed to reproduce cached price",
-                expected, calculated, tolerance);
+        assertTight("stub date: failed to reproduce cached price", expected, calculated, tolerance);
     }
 
     /**
@@ -618,8 +616,7 @@ public class BondAdditionalTest {
 
         final double expectedNPV = 888458.819055;
         final double calculatedNPV = bond.NPV();
-        assertEquals("Failed to reproduce risky bond NPV",
-                expectedNPV, calculatedNPV, tolerance);
+        assertTight("Failed to reproduce risky bond NPV", expectedNPV, calculatedNPV, tolerance);
 
         final double expectedPrice = 87.407883;
         final double calculatedPrice = bond.cleanPrice();
@@ -747,7 +744,7 @@ public class BondAdditionalTest {
         assertEquals("convexity", 0.015, convexity, 1e-3);
 
         final double accrued = BondFunctions.accruedAmount(fixedRateBond, settlement);
-        assertEquals("accrued", 0.7, accrued, 1e-6);
+        assertTight("accrued", 0.7, accrued, 1e-6);
     }
 
     /**

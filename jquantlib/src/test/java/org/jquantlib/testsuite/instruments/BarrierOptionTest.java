@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -1254,7 +1255,7 @@ public class BarrierOptionTest {
         knockOut.setPricingEngine(barrierEngine);
         european.setPricingEngine(new AnalyticEuropeanEngine(process));
 
-        assertEquals("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
+        assertTight("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
 
         // try again with different day counters
         vol.linkTo(Utilities.flatVol(today, 0.20, new Business252(new Target())));

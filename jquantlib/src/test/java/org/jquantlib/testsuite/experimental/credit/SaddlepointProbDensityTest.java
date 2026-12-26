@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -97,7 +98,7 @@ public class SaddlepointProbDensityTest {
         // Below attach -> zero.
         final double[] cpLow = {0.01, 0.01, 0.01};
         final double etl2 = SaddlePointLossModel.conditionalExpectedTrancheLoss(cpLow, lid, 10.0, 25.0);
-        assertEquals(0.0, etl2, 1.0e-12);
+        assertTight(0.0, etl2, 1.0e-12);
     }
 
     private static double[] doubles(final JSONArray arr) {

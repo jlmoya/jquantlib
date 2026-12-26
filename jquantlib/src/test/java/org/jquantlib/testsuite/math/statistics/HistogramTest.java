@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.math.statistics;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -59,8 +60,7 @@ public class HistogramTest {
             final double[] actualBreaks = h.breaks();
             assertEquals(caseName + ": breaks length", expBreaks.length(), actualBreaks.length);
             for (int i = 0; i < expBreaks.length(); ++i) {
-                assertEquals(caseName + ": break[" + i + "]",
-                        expBreaks.getDouble(i), actualBreaks[i], TIGHT);
+                assertTight(caseName + ": break[" + i + "]", expBreaks.getDouble(i), actualBreaks[i], TIGHT);
             }
 
             final JSONArray expCounts = exp.getJSONArray("counts");
@@ -72,8 +72,7 @@ public class HistogramTest {
 
             final JSONArray expFreq = exp.getJSONArray("frequency");
             for (int i = 0; i < expFreq.length(); ++i) {
-                assertEquals(caseName + ": frequency[" + i + "]",
-                        expFreq.getDouble(i), h.frequency(i), TIGHT);
+                assertTight(caseName + ": frequency[" + i + "]", expFreq.getDouble(i), h.frequency(i), TIGHT);
             }
         }
     }

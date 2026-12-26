@@ -14,6 +14,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -236,10 +237,10 @@ public class MinpackTest {
         // iflag must not have been modified by our linear cost fn.
         assertEquals("iflag unchanged", 1, iflag[0]);
         // Column-major Jacobian: fjac[i + m*j].
-        assertEquals("J[0,0] = df0/dx0 = 2", 2.0, fjac[0], 1.0e-8);
+        assertTight("J[0,0] = df0/dx0 = 2", 2.0, fjac[0], 1.0e-8);
         assertEquals("J[1,0] = df1/dx0 = 1", 1.0, fjac[1], 1.0e-8);
-        assertEquals("J[0,1] = df0/dx1 = 0", 0.0, fjac[2], 1.0e-8);
-        assertEquals("J[1,1] = df1/dx1 = 1", 1.0, fjac[3], 1.0e-8);
+        assertTight("J[0,1] = df0/dx1 = 0", 0.0, fjac[2], 1.0e-8);
+        assertTight("J[1,1] = df1/dx1 = 1", 1.0, fjac[3], 1.0e-8);
     }
 
     // --- lmdif driver (cross-validated against v1.42.1 probe) ------------

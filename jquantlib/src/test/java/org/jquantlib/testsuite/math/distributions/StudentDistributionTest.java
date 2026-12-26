@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -35,14 +36,14 @@ public class StudentDistributionTest {
         //           = 8 / (3 * pi * sqrt(5))
         final StudentDistribution d = new StudentDistribution(5);
         final double expected = 8.0 / (3.0 * Math.PI * Math.sqrt(5.0));
-        assertEquals(expected, d.op(0.0), TIGHT);
+        assertTight(expected, d.op(0.0), TIGHT);
     }
 
     @Test
     public void densitySymmetric() {
         final StudentDistribution d = new StudentDistribution(7);
         for (double x = 0.1; x < 5.0; x += 0.7) {
-            assertEquals("symmetric x=" + x, d.op(x), d.op(-x), TIGHT);
+            assertTight("symmetric x=" + x, d.op(x), d.op(-x), TIGHT);
         }
     }
 
@@ -67,7 +68,7 @@ public class StudentDistributionTest {
         // F(0) = 1/2 by symmetry
         for (final int n : new int[] { 1, 3, 5, 10, 30 }) {
             final CumulativeStudentDistribution f = new CumulativeStudentDistribution(n);
-            assertEquals("n=" + n, 0.5, f.op(0.0), TIGHT);
+            assertTight("n=" + n, 0.5, f.op(0.0), TIGHT);
         }
     }
 
@@ -99,7 +100,7 @@ public class StudentDistributionTest {
             for (final double x : new double[] { -1.5, -0.5, 0.0, 0.5, 1.5 }) {
                 final double p = f.op(x);
                 final double back = inv.op(p);
-                assertEquals("n=" + n + " x=" + x, x, back, LOOSE);
+                assertTight("n=" + n + " x=" + x, x, back, LOOSE);
             }
         }
     }

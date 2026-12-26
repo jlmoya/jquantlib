@@ -31,6 +31,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
 import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -71,7 +72,7 @@ public class FdmDupire1dOpTest {
         final Array b = op.applyDirection(0, r);
         assertEquals(a.size(), b.size());
         for (int i = 0; i < a.size(); ++i) {
-            assertEquals(a.get(i), b.get(i), TIGHT);
+            assertTight(a.get(i), b.get(i), TIGHT);
         }
     }
 

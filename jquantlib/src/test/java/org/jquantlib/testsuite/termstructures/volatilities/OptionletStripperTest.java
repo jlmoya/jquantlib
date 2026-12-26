@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -1019,10 +1020,8 @@ public class OptionletStripperTest {
                         new ConstantOptionletVolatility(vars.surface().referenceDate(), vars.calendar,
                                 vars.convention, new Handle<Quote>(new SimpleQuote(vars.vols.get(i, j))), vars.dc,
                                 VolatilityType.Normal, 0.0));
-                assertEquals("option tenor " + vars.expiries.get(i) + ", strike " + vars.strikes[j],
-                        npv(CapFloor.Type.Cap, leg, vars.strikes[j],
-                                new BachelierCapFloorEngine(vars.curve, quotedVol)),
-                        npv(CapFloor.Type.Cap, leg, vars.strikes[j], strippedVolEngine), 2.5e-8);
+                assertTight("option tenor " + vars.expiries.get(i) + ", strike " + vars.strikes[j], npv(CapFloor.Type.Cap, leg, vars.strikes[j],
+                                new BachelierCapFloorEngine(vars.curve, quotedVol)), npv(CapFloor.Type.Cap, leg, vars.strikes[j], strippedVolEngine), 2.5e-8);
             }
         }
     }
@@ -1051,7 +1050,7 @@ public class OptionletStripperTest {
 
         // the flat curve and the flat surface leave nothing to adjust, so that the prices show the conventions
         for (final double spread : stripper2.spreadsVol()) {
-            assertEquals(0.0, spread, 1.0e-12);
+            assertTight(0.0, spread, 1.0e-12);
         }
 
         final PricingEngine engine = new BlackCapFloorEngine(vars.curve, extrapolating(stripper2));
@@ -1126,8 +1125,7 @@ public class OptionletStripperTest {
                 final CapFloor.Type type = vars.strikes[j] < stripper1.switchStrike()
                         ? CapFloor.Type.Floor
                         : CapFloor.Type.Cap;
-                assertEquals(capFloorPrices.get(i, j),
-                        npv(type, capFloorLength, vars.index, vars.strikes[j], legacyEngine), 1.0e-12);
+                assertTight(capFloorPrices.get(i, j), npv(type, capFloorLength, vars.index, vars.strikes[j], legacyEngine), 1.0e-12);
             }
             capFloorLength = capFloorLength.add(vars.index.tenor());
         }
@@ -1136,7 +1134,7 @@ public class OptionletStripperTest {
                 vars.atmCurve(2, vars.optionTenors, 0.18));
         volQuote.setValue(0.18);
         for (int i = 0; i < vars.optionTenors.size(); ++i) {
-            assertEquals(stripper2.atmCapFloorPrices().get(i), npv(CapFloor.Type.Cap, vars.optionTenors.get(i),
+            assertTight(stripper2.atmCapFloorPrices().get(i), npv(CapFloor.Type.Cap, vars.optionTenors.get(i),
                     vars.index, stripper2.atmCapFloorStrikes().get(i), legacyEngine), 1.0e-12);
         }
     }

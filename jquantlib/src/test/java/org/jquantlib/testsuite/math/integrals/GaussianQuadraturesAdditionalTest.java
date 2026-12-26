@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.jquantlib.math.Constants.QL_EPSILON;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -409,7 +410,7 @@ public class GaussianQuadraturesAdditionalTest {
                     final Array f = inva.mul(new Array(x)).mul(Math.sqrt(2.0));
                     return f.get(row) * f.get(column) * normal.apply(x);
                 }) * jacobian;
-                assertEquals("second moment with 2 points " + i + ", " + j, expected, calculated, 1.0e4 * QL_EPSILON);
+                assertTight("second moment with 2 points " + i + ", " + j, expected, calculated, 1.0e4 * QL_EPSILON);
             }
         }
     }

@@ -14,6 +14,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.GaussLegendreIntegration;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -39,19 +40,19 @@ public class GaussLegendreIntegrationTest {
         // ∫_{-1}^{1} 1 dx = 2
         assertEquals("∫1 dx", 2.0, q.op(constOne()), 1.0e-12);
         // ∫_{-1}^{1} x dx = 0
-        assertEquals("∫x dx", 0.0, q.op(identity()), 1.0e-12);
+        assertTight("∫x dx", 0.0, q.op(identity()), 1.0e-12);
         // ∫_{-1}^{1} x^2 dx = 2/3
-        assertEquals("∫x^2 dx", 2.0 / 3.0, q.op(power(2)), 1.0e-12);
+        assertTight("∫x^2 dx", 2.0 / 3.0, q.op(power(2)), 1.0e-12);
         // ∫_{-1}^{1} x^3 dx = 0
-        assertEquals("∫x^3 dx", 0.0, q.op(power(3)), 1.0e-12);
+        assertTight("∫x^3 dx", 0.0, q.op(power(3)), 1.0e-12);
         // ∫_{-1}^{1} x^4 dx = 2/5
-        assertEquals("∫x^4 dx", 2.0 / 5.0, q.op(power(4)), 1.0e-12);
+        assertTight("∫x^4 dx", 2.0 / 5.0, q.op(power(4)), 1.0e-12);
         // ∫_{-1}^{1} x^5 dx = 0
-        assertEquals("∫x^5 dx", 0.0, q.op(power(5)), 1.0e-12);
+        assertTight("∫x^5 dx", 0.0, q.op(power(5)), 1.0e-12);
         // ∫_{-1}^{1} x^6 dx = 2/7
-        assertEquals("∫x^6 dx", 2.0 / 7.0, q.op(power(6)), 1.0e-12);
+        assertTight("∫x^6 dx", 2.0 / 7.0, q.op(power(6)), 1.0e-12);
         // ∫_{-1}^{1} x^7 dx = 0
-        assertEquals("∫x^7 dx", 0.0, q.op(power(7)), 1.0e-12);
+        assertTight("∫x^7 dx", 0.0, q.op(power(7)), 1.0e-12);
     }
 
     @Test

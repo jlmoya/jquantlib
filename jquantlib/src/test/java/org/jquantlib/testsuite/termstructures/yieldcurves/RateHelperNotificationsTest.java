@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.List;
@@ -332,7 +333,7 @@ public class RateHelperNotificationsTest {
 
     /** The values are what is left of flows of 100. */
     private static void checkValue(final JSONObject values, final String key, final Instrument instrument) {
-        assertEquals(key, values.getDouble(key), instrument.NPV(), 1.0e-12 * 100.0);
+        assertTight(key, values.getDouble(key), instrument.NPV(), 1.0e-12 * 100.0);
     }
 
     private static void event(final JSONObject result, final String name, final Flag flag, final Runnable action) {

@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -326,8 +327,8 @@ public class ConstNotionalCrossCurrencySwapPricingTest {
                 1.0);
         swap.setPricingEngine(engine(new GBPCurrency(), GBP_DISCOUNT, spotFx));
 
-        assertEquals("NPV", 0.0, swap.NPV(), TOLERANCE);
-        assertEquals("Leg 0 BPS", -4670.170509677384, swap.legBPS(0), TOLERANCE);
+        assertTight("NPV", 0.0, swap.NPV(), TOLERANCE);
+        assertTight("Leg 0 BPS", -4670.170509677384, swap.legBPS(0), TOLERANCE);
     }
 
     @Test
@@ -349,7 +350,7 @@ public class ConstNotionalCrossCurrencySwapPricingTest {
         swap.setPricingEngine(engine(new GBPCurrency(), GBP_DISCOUNT, spotFx));
 
         assertEquals("NPV", 0.26367734931409, swap.NPV(), TOLERANCE);
-        assertEquals("Leg 0 BPS", -4670.170509677384, swap.legBPS(0), TOLERANCE);
+        assertTight("Leg 0 BPS", -4670.170509677384, swap.legBPS(0), TOLERANCE);
     }
 
     //

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.capfloor.gaussian1d;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.List;
@@ -121,8 +122,7 @@ public class Gaussian1dCapFloorEngineTest {
             assertEquals(name, optionlets.length(), actual.length);
             for (int i = 0; i < actual.length; i++) {
                 // those of a collar are small differences of two prices of up to 0.4
-                assertEquals(name + ", optionlet " + i, optionlets.getDouble(i), actual[i],
-                        1e-12 * Math.max(0.1, Math.abs(optionlets.getDouble(i))));
+                assertTight(name + ", optionlet " + i, optionlets.getDouble(i), actual[i], 1e-12 * Math.max(0.1, Math.abs(optionlets.getDouble(i))));
             }
         }
     }

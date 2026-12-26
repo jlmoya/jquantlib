@@ -11,6 +11,7 @@ import org.jquantlib.testsuite.util.ReferenceReader;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -57,9 +58,7 @@ public class CEVRNDCalculatorPdfTest {
             final CEVRNDCalculator calc = new CEVRNDCalculator(f0, alpha, beta);
             final double pdfAct = calc.pdf(f, t);
 
-            assertEquals(name + " pdf",
-                    pdfExp, pdfAct,
-                    Math.max(ABS_TOL, Math.abs(pdfExp) * REL_TOL));
+            assertTight(name + " pdf", pdfExp, pdfAct, Math.max(ABS_TOL, Math.abs(pdfExp) * REL_TOL));
         }
     }
 

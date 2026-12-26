@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences.meshers;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -75,7 +76,7 @@ public class Concentrating1dMesherTest {
         for (int i = 0; i < mesher.size(); ++i) {
             distance = Math.min(distance, Math.abs(mesher.location(i) - point));
         }
-        assertEquals("distance of the grid from " + point, 0.0, distance, 1e-12);
+        assertTight("distance of the grid from " + point, 0.0, distance, 1e-12);
     }
 
     @Test

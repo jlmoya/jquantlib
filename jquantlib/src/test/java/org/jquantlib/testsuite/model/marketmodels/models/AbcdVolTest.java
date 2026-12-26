@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -84,8 +85,7 @@ public class AbcdVolTest {
                 for (int j = i; j < 3; ++j) {
                     final double expected = abcd.covariance(t1, t2, rateTimes[i], rateTimes[j])
                             * corr0.get(i, j);
-                    assertEquals("step " + k + " cov[" + i + "][" + j + "]",
-                            expected, cov.get(i, j), 1e-12);
+                    assertTight("step " + k + " cov[" + i + "][" + j + "]", expected, cov.get(i, j), 1e-12);
                 }
             }
         }
@@ -130,8 +130,7 @@ public class AbcdVolTest {
                     final double expected = (cutOff > t1)
                             ? (cutOff - t1) * v * v * corr0.get(i, j)
                             : 0.0;
-                    assertEquals("step " + k + " cov[" + i + "][" + j + "]",
-                            expected, cov.get(i, j), 1e-10);
+                    assertTight("step " + k + " cov[" + i + "][" + j + "]", expected, cov.get(i, j), 1e-10);
                 }
             }
         }

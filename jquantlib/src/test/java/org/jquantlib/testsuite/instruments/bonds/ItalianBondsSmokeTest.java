@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments.bonds;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -139,9 +140,9 @@ public class ItalianBondsSmokeTest {
 
         assertEquals("size", 3, basket.size());
         assertEquals("outstanding", 600.0, basket.outstanding(), 1.0e-12);
-        assertEquals("weight[0]", 100.0 / 600.0, basket.weights().get(0), 1.0e-12);
-        assertEquals("weight[1]", 200.0 / 600.0, basket.weights().get(1), 1.0e-12);
-        assertEquals("weight[2]", 300.0 / 600.0, basket.weights().get(2), 1.0e-12);
+        assertTight("weight[0]", 100.0 / 600.0, basket.weights().get(0), 1.0e-12);
+        assertTight("weight[1]", 200.0 / 600.0, basket.weights().get(1), 1.0e-12);
+        assertTight("weight[2]", 300.0 / 600.0, basket.weights().get(2), 1.0e-12);
 
         // weights sum to 1
         double sum = 0.0;
@@ -198,6 +199,6 @@ public class ItalianBondsSmokeTest {
 
         final RendistatoEquivalentSwapSpreadQuote sprQuote = new RendistatoEquivalentSwapSpreadQuote(calc);
         assertTrue("spread quote valid", sprQuote.isValid());
-        assertEquals("spread quote == equivalentSwapSpread", calc.equivalentSwapSpread(), sprQuote.value(), 1.0e-12);
+        assertTight("spread quote == equivalentSwapSpread", calc.equivalentSwapSpread(), sprQuote.value(), 1.0e-12);
     }
 }

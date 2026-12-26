@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -240,7 +241,7 @@ public class CovarianceTest {
         final Matrix fromStdDevs = CovarianceDecomposition.getCovariance(stdDev, expCor);
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                assertEquals("getCovariance cov[" + i + "][" + j + "]", expCov.get(i, j), fromStdDevs.get(i, j), 1.0e-10);
+                assertTight("getCovariance cov[" + i + "][" + j + "]", expCov.get(i, j), fromStdDevs.get(i, j), 1.0e-10);
             }
         }
     }

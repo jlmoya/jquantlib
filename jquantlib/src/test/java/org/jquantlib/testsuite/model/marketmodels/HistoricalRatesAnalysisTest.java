@@ -7,6 +7,7 @@
 // against SequenceStatistics.mean()/samples() output.
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -90,8 +91,7 @@ public class HistoricalRatesAnalysisTest {
         }
         final double expectedMean = sum / (fixings.length - 1);
         final Array meanArr = stats.mean();
-        assertEquals("mean[0] should match hand-computed mean of relative diffs", expectedMean, meanArr.get(0),
-                1.0e-12);
+        assertTight("mean[0] should match hand-computed mean of relative diffs", expectedMean, meanArr.get(0), 1.0e-12);
 
         // No skips expected.
         assertTrue("no dates should be skipped", hra.skippedDates().isEmpty());

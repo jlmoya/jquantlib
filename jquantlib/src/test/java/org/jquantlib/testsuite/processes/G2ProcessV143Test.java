@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.processes;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -144,7 +145,7 @@ public class G2ProcessV143Test {
     }
 
     private static void assertLoose(final String what, final double expected, final double actual) {
-        assertEquals(what, expected, actual, Math.max(LOOSE_ABS, LOOSE_REL * Math.abs(expected)));
+        Tolerance.assertTight(what, expected, actual, Math.max(LOOSE_ABS, LOOSE_REL * Math.abs(expected)));
     }
 
     //
@@ -339,8 +340,7 @@ public class G2ProcessV143Test {
             assertTight(caseName + ": drift(" + t + ")[1]", expected.getDouble(1), actual.get(1));
 
             if ( hasCurve ) {
-                assertEquals(caseName + ": drift(" + t + ")[0]",
-                        expected.getDouble(0), actual.get(0), DRIFT_CURVE_ABS);
+                Tolerance.assertTight(caseName + ": drift(" + t + ")[0]", expected.getDouble(0), actual.get(0), DRIFT_CURVE_ABS);
                 // The pinned phi(t) and phi(t+h) show how small the forward difference is relative to the
                 // rounding noise in phi -- this is where DRIFT_CURVE_ABS comes from.
                 assertLoose(caseName + ": phi(" + t + ")", row.getDouble("phi"), p.phi(t));
