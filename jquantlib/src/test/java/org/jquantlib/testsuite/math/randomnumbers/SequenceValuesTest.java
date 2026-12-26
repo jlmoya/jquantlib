@@ -3,8 +3,12 @@ package org.jquantlib.testsuite.math.randomnumbers;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertThrows;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.randomnumbers.LatticeRsg;
+import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.randomnumbers.RandomizedLDS;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.junit.Test;
@@ -62,5 +66,19 @@ public class SequenceValuesTest {
         final double[] multiples = lattice.nextSequence().value;
         assertEquals(Double.doubleToRawLongBits(-0.0), Double.doubleToRawLongBits(multiples[0]));
         assertEquals(Double.doubleToRawLongBits(0.0), Double.doubleToRawLongBits(multiples[2]));
+    }
+
+    @Test
+    public void zeroDimensionDependsOnTheConstructor() {
+        final var empty = new RandomSequenceGenerator<>(MersenneTwisterUniformRng.class, 0, 42L);
+        assertEquals(0, empty.dimension());
+        assertEquals(0, empty.lastSequence().value().length);
+        assertEquals(1.0, empty.lastSequence().weight(), 0.0);
+        assertEquals(0, empty.nextSequence().value().length);
+        assertEquals(1.0, empty.lastSequence().weight(), 0.0);
+        assertEquals(0, empty.nextInt32Sequence().length);
+        final var error = assertThrows(LibraryException.class,
+                () -> new RandomSequenceGenerator<>(MersenneTwisterUniformRng.class, 0, new MersenneTwisterUniformRng(42)));
+        assertEquals("dimensionality must be greater than 0", error.getMessage());
     }
 }
