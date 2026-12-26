@@ -149,7 +149,7 @@ public abstract class Event implements Observable, PolymorphicVisitable {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Event > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Event > v = (pv != null) ? pv.visitor(Event.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

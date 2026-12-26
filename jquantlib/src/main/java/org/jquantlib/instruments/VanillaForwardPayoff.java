@@ -65,7 +65,7 @@ public final class VanillaForwardPayoff extends StrikedTypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< VanillaForwardPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< VanillaForwardPayoff > v = (pv != null) ? pv.visitor(VanillaForwardPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -217,7 +217,7 @@ public class CPICoupon extends InflationCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CPICoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< CPICoupon > v = (pv != null) ? pv.visitor(CPICoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

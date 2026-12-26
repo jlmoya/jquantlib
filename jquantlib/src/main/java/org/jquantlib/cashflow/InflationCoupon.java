@@ -205,7 +205,7 @@ public abstract class InflationCoupon extends Coupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< InflationCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< InflationCoupon > v = (pv != null) ? pv.visitor(InflationCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

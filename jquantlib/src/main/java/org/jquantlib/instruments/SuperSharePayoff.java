@@ -99,7 +99,7 @@ public final class SuperSharePayoff extends StrikedTypePayoff {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< SuperSharePayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< SuperSharePayoff > v = (pv != null) ? pv.visitor(SuperSharePayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

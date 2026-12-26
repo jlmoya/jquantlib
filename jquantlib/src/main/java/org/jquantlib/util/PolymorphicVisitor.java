@@ -41,7 +41,8 @@ package org.jquantlib.util;
 public interface PolymorphicVisitor {
 
     /**
-     * This method returns a {@link Visitor} responsible for visiting a specific data structure
+     * This method returns a {@link Visitor} responsible for visiting a specific data structure, or <code>null</code> if
+     * there is none. A class asks for a visitor of its own first, and then for one of its base class.
      *
      * @param <T>   needed for wildcard capture trick which allows type inference at compile time. More information at
      *              <a href="http://download.oracle.com/javase/tutorial/extra/generics/morefun.html">More Fun with

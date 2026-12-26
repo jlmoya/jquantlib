@@ -150,9 +150,8 @@ public class RangeAccrualFloatersCoupon extends FloatingRateCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        @SuppressWarnings( "unchecked" )
         final Visitor< RangeAccrualFloatersCoupon > v = (pv != null)
-                ? (Visitor< RangeAccrualFloatersCoupon >) pv.visitor(this.getClass())
+                ? pv.visitor(RangeAccrualFloatersCoupon.class)
                 : null;
         if ( v != null ) {
             v.visit(this);

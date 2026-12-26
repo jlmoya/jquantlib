@@ -180,7 +180,7 @@ public abstract class Coupon extends CashFlow {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Coupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Coupon > v = (pv != null) ? pv.visitor(Coupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

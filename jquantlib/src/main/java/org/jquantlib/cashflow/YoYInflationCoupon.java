@@ -156,7 +156,7 @@ public class YoYInflationCoupon extends InflationCoupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< YoYInflationCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< YoYInflationCoupon > v = (pv != null) ? pv.visitor(YoYInflationCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

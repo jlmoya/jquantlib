@@ -39,8 +39,6 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.PolymorphicVisitor;
-import org.jquantlib.util.Visitor;
 
 /**
  * Cash flow paying the performance of a CPI (zero-inflation) index.
@@ -148,25 +146,7 @@ public class CPICashFlow extends IndexedCashFlow {
         return frequency_;
     }
 
-    //
-    // implements PolymorphicVisitable
-    //
-
     public ZeroInflationIndex cpiIndex() {
         return (ZeroInflationIndex) index();
-    }
-
-    //
-    // static helpers
-    //
-
-    @Override
-    public void accept(final PolymorphicVisitor pv) {
-        final Visitor< CPICashFlow > v = (pv != null) ? pv.visitor(this.getClass()) : null;
-        if ( v != null ) {
-            v.visit(this);
-        } else {
-            super.accept(pv);
-        }
     }
 }

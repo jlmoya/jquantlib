@@ -88,7 +88,7 @@ public abstract sealed class Dividend extends CashFlow
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< Dividend > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< Dividend > v = (pv != null) ? pv.visitor(Dividend.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -151,7 +151,7 @@ public class FixedRateCoupon extends Coupon {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< FixedRateCoupon > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< FixedRateCoupon > v = (pv != null) ? pv.visitor(FixedRateCoupon.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
