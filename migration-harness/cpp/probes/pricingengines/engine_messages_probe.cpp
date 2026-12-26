@@ -50,6 +50,7 @@
 #include <ql/pricingengines/cliquet/mcperformanceengine.hpp>
 #include <ql/pricingengines/exotic/analyticcomplexchooserengine.hpp>
 #include <ql/pricingengines/exotic/analyticsimplechooserengine.hpp>
+#include <ql/pricingengines/futures/discountingperpetualfuturesengine.hpp>
 #include <ql/pricingengines/forward/mcforwardeuropeanbsengine.hpp>
 #include <ql/pricingengines/forward/mcforwardeuropeanhestonengine.hpp>
 #include <ql/pricingengines/forward/replicatingvarianceswapengine.hpp>
@@ -73,6 +74,7 @@
 #include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
+#include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <functional>
 #include <limits>
@@ -226,6 +228,58 @@ int main() {
         option.setPricingEngine(ext::make_shared<AnalyticSimpleChooserEngine>(process));
         return option.NPV();
     });
+    const auto chooser = [&](const DayCounter& ofDividend, const DayCounter& ofVolatility) {
+        SimpleChooserOption option(today + 100, 100.0, exercise);
+        option.setPricingEngine(
+            ext::make_shared<AnalyticSimpleChooserEngine>(ext::make_shared<BlackScholesMertonProcess>(
+                spot, Handle<YieldTermStructure>(ext::make_shared<FlatForward>(today, 0.01, ofDividend)), rate,
+                Handle<BlackVolTermStructure>(
+                    ext::make_shared<BlackConstantVol>(today, NullCalendar(), 0.2, ofVolatility)))));
+        return option.NPV();
+    };
+    add("chooser/day counter of the dividend", [&] { return chooser(Actual360(), dc); });
+    add("chooser/day counter of the volatility", [&] { return chooser(dc, Actual360()); });
+    const Handle<YieldTermStructure> noCurve;
+    const auto perpetual = [&](PerpetualFutures::PayoffType type, const Handle<YieldTermStructure>& domestic,
+                               const Handle<YieldTermStructure>& foreign, const Handle<Quote>& asset, Real fundingRate,
+                               DiscountingPerpetualFuturesEngine::InterpolationType interpolation) {
+        PerpetualFutures futures(type);
+        futures.setPricingEngine(ext::make_shared<DiscountingPerpetualFuturesEngine>(
+            domestic, foreign, asset, std::vector<Time>{0.0, 1.0}, std::vector<Rate>{0.001, fundingRate},
+            std::vector<Spread>{0.0, 0.0}, interpolation, 1.0));
+        return futures.NPV();
+    };
+    const auto flat = DiscountingPerpetualFuturesEngine::PiecewiseConstant;
+    const auto linear = PerpetualFutures::Linear;
+    add("perpetual/quanto", [&] { return perpetual(PerpetualFutures::Quanto, rate, dividend, spot, 0.001, flat); });
+    add("perpetual/no domestic curve", [&] { return perpetual(linear, noCurve, dividend, spot, 0.001, flat); });
+    add("perpetual/no foreign curve", [&] { return perpetual(linear, rate, noCurve, spot, 0.001, flat); });
+    add("perpetual/no asset", [&] { return perpetual(linear, rate, dividend, Handle<Quote>(), 0.001, flat); });
+    add("perpetual/negative funding rate", [&] { return perpetual(linear, rate, dividend, spot, -0.001, flat); });
+    add("perpetual/no interpolation", [&] {
+        return perpetual(linear, rate, dividend, spot, 0.001,
+                         DiscountingPerpetualFuturesEngine::InterpolationType(-1));
+    });
+    add("perpetual/no payoff type", [&] {
+        PerpetualFutures::arguments().validate();
+        return 0.0;
+    });
+    add("perpetual/no funding type", [&] {
+        PerpetualFutures::arguments arguments;
+        arguments.payoffType = linear;
+        arguments.validate();
+        return 0.0;
+    });
+    const auto nodes = [&](Size times, Size rates, Size differences) {
+        DiscountingPerpetualFuturesEngine(rate, dividend, spot, std::vector<Time>(times), std::vector<Rate>(rates),
+                                          std::vector<Spread>(differences));
+        return 0.0;
+    };
+    add("perpetual/no times", [&] { return nodes(0, 1, 1); });
+    add("perpetual/no rates", [&] { return nodes(1, 0, 1); });
+    add("perpetual/no differences", [&] { return nodes(1, 1, 0); });
+    add("perpetual/more rates", [&] { return nodes(1, 2, 1); });
+    add("perpetual/more differences", [&] { return nodes(1, 1, 2); });
     add("complex chooser/no date", [&] {
         ComplexChooserOption option(Date(), 100.0, 90.0, exercise, exercise);
         option.setPricingEngine(ext::make_shared<AnalyticComplexChooserEngine>(process));

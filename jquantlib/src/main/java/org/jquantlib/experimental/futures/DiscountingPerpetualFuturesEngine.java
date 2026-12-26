@@ -336,8 +336,8 @@ public class DiscountingPerpetualFuturesEngine extends PerpetualFutures.EngineIm
             return new CubicInterpolation(vx, vy, CubicInterpolation.DerivativeApprox.Spline, false,
                     CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0,
                     CubicInterpolation.BoundaryCondition.SecondDerivative, 0.0);
-        default:
-            throw new LibraryException("Unknown interpolation type: " + fundingInterpType);
+        case null, default:
+            throw new LibraryException("Unknown interpolation type");
         }
     }
 

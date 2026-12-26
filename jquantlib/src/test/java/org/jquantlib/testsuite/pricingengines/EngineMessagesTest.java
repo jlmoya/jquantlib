@@ -22,6 +22,7 @@ import org.jquantlib.currencies.America.USDCurrency;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.currencies.Europe.GBPCurrency;
+import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
@@ -29,6 +30,9 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.experimental.exoticoptions.AnalyticComplexChooserEngine;
 import org.jquantlib.experimental.exoticoptions.AnalyticSimpleChooserEngine;
+import org.jquantlib.experimental.futures.DiscountingPerpetualFuturesEngine;
+import org.jquantlib.experimental.futures.DiscountingPerpetualFuturesEngine.InterpolationType;
+import org.jquantlib.experimental.futures.PerpetualFutures;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
@@ -320,6 +324,65 @@ public class EngineMessagesTest {
                 () -> new SpreadBasketPayoff(payoff).get(new double[] {110.0, 110.0, 110.0}));
         cases.put("basket/more assets than weights",
                 () -> new AverageBasketPayoff(payoff, new double[] {0.5, 0.5}).get(new double[] {90.0, 130.0, 500.0}));
+        compare(cases);
+    }
+
+    private double chooser(final DayCounter ofDividend, final DayCounter ofVolatility) {
+        return value(new SimpleChooserOption(TODAY.add(100), 100.0, exercise), new AnalyticSimpleChooserEngine(
+                new BlackScholesMertonProcess(spot, new Handle<>(new FlatForward(TODAY, 0.01, ofDividend)), rate,
+                        new Handle<>(new BlackConstantVol(TODAY, new NullCalendar(), 0.2, ofVolatility)))));
+    }
+
+    @Test
+    public void dayCountersOfChoosers() {
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("chooser/day counter of the dividend", () -> chooser(new Actual360(), dc));
+        cases.put("chooser/day counter of the volatility", () -> chooser(dc, new Actual360()));
+        compare(cases);
+    }
+
+    private static double perpetual(final PerpetualFutures.PayoffType type, final Handle<YieldTermStructure> domestic,
+            final Handle<YieldTermStructure> foreign, final Handle<Quote> asset, final double fundingRate,
+            final InterpolationType interpolation) {
+        return value(new PerpetualFutures(type), new DiscountingPerpetualFuturesEngine(domestic, foreign, asset,
+                new double[] {0.0, 1.0}, new double[] {0.001, fundingRate}, new double[] {0.0, 0.0}, interpolation,
+                1.0));
+    }
+
+    private double nodes(final int times, final int rates, final int differences) {
+        new DiscountingPerpetualFuturesEngine(rate, dividend, spot, new double[times], new double[rates],
+                new double[differences]);
+        return 0.0;
+    }
+
+    @Test
+    public void perpetualFutures() {
+        final PerpetualFutures.PayoffType linear = PerpetualFutures.PayoffType.Linear;
+        final InterpolationType flat = InterpolationType.PiecewiseConstant;
+        final Handle<YieldTermStructure> noCurve = new Handle<>();
+        final Map<String, DoubleSupplier> cases = new LinkedHashMap<>();
+        cases.put("perpetual/quanto",
+                () -> perpetual(PerpetualFutures.PayoffType.Quanto, rate, dividend, spot, 0.001, flat));
+        cases.put("perpetual/no domestic curve", () -> perpetual(linear, noCurve, dividend, spot, 0.001, flat));
+        cases.put("perpetual/no foreign curve", () -> perpetual(linear, rate, noCurve, spot, 0.001, flat));
+        cases.put("perpetual/no asset", () -> perpetual(linear, rate, dividend, new Handle<>(), 0.001, flat));
+        cases.put("perpetual/negative funding rate", () -> perpetual(linear, rate, dividend, spot, -0.001, flat));
+        cases.put("perpetual/no interpolation", () -> perpetual(linear, rate, dividend, spot, 0.001, null));
+        final PerpetualFutures.ArgumentsImpl arguments = new PerpetualFutures.ArgumentsImpl();
+        cases.put("perpetual/no payoff type", () -> {
+            arguments.validate();
+            return 0.0;
+        });
+        cases.put("perpetual/no funding type", () -> {
+            arguments.payoffType = linear;
+            arguments.validate();
+            return 0.0;
+        });
+        cases.put("perpetual/no times", () -> nodes(0, 1, 1));
+        cases.put("perpetual/no rates", () -> nodes(1, 0, 1));
+        cases.put("perpetual/no differences", () -> nodes(1, 1, 0));
+        cases.put("perpetual/more rates", () -> nodes(1, 2, 1));
+        cases.put("perpetual/more differences", () -> nodes(1, 1, 2));
         compare(cases);
     }
 
