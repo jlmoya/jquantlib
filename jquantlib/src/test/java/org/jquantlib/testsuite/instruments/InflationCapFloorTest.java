@@ -56,6 +56,7 @@ import org.jquantlib.pricingengines.inflation.YoYInflationBlackCapFloorEngine;
 import org.jquantlib.pricingengines.inflation.YoYInflationUnitDisplacedBlackCapFloorEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -65,6 +66,7 @@ import org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -76,14 +78,17 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.UnitedKingdom;
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
 
 /**
  * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/inflationcapfloor.cpp}
- * (QuantLib v1.42.1, 526 LOC). Phase 2u Track B (2026-05-08).
+ * (QuantLib v1.44.1).
  *
  * <p>Every C++ {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test
  * public void} method with the same name. The C++ {@code CommonVars} struct
@@ -104,21 +109,8 @@ import static org.junit.Assert.fail;
  * setup), plus three {@link ConstantYoYOptionletVolatility} surfaces for the
  * three pricer flavours.
  *
- * <p><b>Cached-value provenance (A3 carve-out, Phase 5e.5b-CFC-d-321).</b>
- * The C++ test header in v1.42.1 still carries cached NPVs committed by Chris
- * Kenyon in 2011 (cap=219.452 / floor=314.641 for Black, cap=9114.61 /
- * floor=9209.80 for unit-displaced Black, cap=8852.40 / floor=8947.59 for
- * Bachelier) generated against a much older bootstrap. Running a fresh
- * v1.42.1 build of {@code inflation_cap_floor_cached_value_probe.cpp} against
- * the current code (commit {@code 099987f0}) confirms current QuantLib
- * produces {@code cap_npv == floor_npv} for all three pricers — IDENTICAL to
- * what JQuantLib produces (Black 262.538/262.538, DD 9162.13/9162.13,
- * Bachelier 8899.65/8899.65). Per CLAUDE.md ground-truth principle the
- * cached values used here are sourced from
- * {@code migration-harness/references/instruments/inflation_cap_floor_cached_value.json}
- * so the test validates Java matches the actual current C++ behavior, not
- * the stale 2011-era header literals upstream. Tolerance is TIGHT (1e-8 abs)
- * since Java is bit-equivalent to C++ v1.42.1 on every NPV.
+ * <p>In the C++ {@code CommonVars} the observation lag of two months is a local variable of the constructor that hides
+ * the member of the same name. Only the helpers of the curve have it; the legs and the volatilities have no lag.
  */
 public class InflationCapFloorTest {
 
@@ -245,7 +237,8 @@ public class InflationCapFloorTest {
             this.nominalTS = new Handle<>(nominalFF);
 
             // YoY swap pillars (15) — exactly as C++ yyData (lines 152-168).
-            this.observationLag = new Period(2, TimeUnit.Months);
+            final Period helperLag = new Period(2, TimeUnit.Months);
+            this.observationLag = new Period();
 
             final List<DatumYY> yyData = Arrays.asList(
                     new DatumYY(new Date(13, Month.August, 2008), 2.95),
@@ -268,7 +261,7 @@ public class InflationCapFloorTest {
             // Build YearOnYearInflationSwapHelpers.
             final List<YearOnYearInflationSwapHelper> helpers = makeHelpers(
                     yyData, iirForHelpers, CPI.InterpolationType.Flat,
-                    observationLag, calendar, convention, dc,
+                    helperLag, calendar, convention, dc,
                     nominalTS);
 
             // Bootstrap a piecewise YoY curve (Linear interpolation).
@@ -604,128 +597,49 @@ public class InflationCapFloorTest {
         }
     }
 
-    // ===================================================================
-    // testCachedValue — inflationcapfloor.cpp:452-522
-    // ===================================================================
+    @Test
+    public void testVolatilityQuoteObservability() {
+        final CommonVars vars = new CommonVars();
+        final SimpleQuote quote = new SimpleQuote(0.01);
+        final Handle<YoYOptionletVolatilitySurface> volatility = new Handle<YoYOptionletVolatilitySurface>(
+                new ConstantYoYOptionletVolatility(new Handle<Quote>(quote), vars.settlementDays, vars.calendar,
+                        vars.convention, vars.dc, vars.observationLag, vars.frequency, false));
+        final InflationCapFloor cap = new InflationCapFloor.Cap(vars.makeYoYLeg(vars.evaluationDate, 2),
+                List.of(0.0295));
+        cap.setPricingEngine(new YoYInflationBlackCapFloorEngine(vars.iir, volatility, vars.nominalTS));
+
+        final double quoted = cap.NPV();
+        quote.setValue(0.02);
+        final double moved = cap.NPV();
+        assertNotEquals("the price did not move with its volatility quote", quoted, moved, 0.0);
+
+        final double expected = vars.makeYoYCapFloor(InflationCapFloor.Type.Cap,
+                vars.makeYoYLeg(vars.evaluationDate, 2), 0.0295, 0.02, 0).NPV();
+        assertEquals(expected, moved, 1.0e-10 * expected);
+    }
+
     @Test
     public void testCachedValue() {
-        // Testing Black yoy inflation cap/floor price against cached values...
-        //
-        // A3 CARVE-OUT (Phase 5e.5b-CFC-d-321): the C++ test-suite header
-        // still carries cached NPVs committed by Chris Kenyon in 2011
-        // (cap=219.452 / floor=314.641 for Black, cap=9114.61 / floor=9209.80
-        // for unit-displaced, cap=8852.40 / floor=8947.59 for Bachelier) that
-        // were generated against a much older bootstrap / curve setup and
-        // have NOT been refreshed. The current v1.42.1 test would itself fail
-        // with those literals (deltas of ~43–95 vs. the tolerance of 0.02 /
-        // 0.22). A clean v1.42.1 build of
-        // {@code migration-harness/cpp/probes/instruments/inflation_cap_floor_cached_value_probe.cpp}
-        // (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5, 2026-05-20)
-        // shows current QuantLib produces cap_npv == floor_npv for all three
-        // pricers — IDENTICAL to JQuantLib. The cached constants used below
-        // come from that probe (see references/instruments/
-        // inflation_cap_floor_cached_value.json). At-the-money cap == floor is
-        // the correct behavior at K = 2.95% because the YoY pillars are
-        // bootstrapped at exactly 2.95% for the first two annual buckets and
-        // Linear interpolation yields F ≈ K at the year-2 fixing date
-        // 13-Jun-2009. Per CLAUDE.md ground-truth principle "C++ QuantLib
-        // v1.42.1 is source of truth"; when v1.42.1 itself diverges from its
-        // own cached test data (A3 trigger) the resolution is to refresh from
-        // the live probe so the test validates Java matches actual current
-        // C++ behavior.
-
         final CommonVars vars = new CommonVars();
+        final Leg leg = vars.makeYoYLeg(vars.evaluationDate, 2);
+        final double strike = 0.0295; // one centi-point is fair rate error i.e. < 1 cp
 
-        final List<String> failures = new ArrayList<>();
+        // the numbers that the C++ test keeps, with its tolerances: Black, unit displaced Black, Bachelier
+        final double[] caps = { 219.452, 9114.61, 8852.4 };
+        final double[] floors = { 314.641, 9209.8, 8947.59 };
+        final double[] tolerances = { 0.02, 0.22, 0.22 };
+        final String[] cases = { "npv_black", "npv_dd", "npv_bachelier" };
+        final ReferenceReader reference = ReferenceReader.load("instruments/inflation_cap_floor_cached_value");
 
-        // Tight tier: Java is bit-equivalent to C++ v1.42.1 on every NPV in
-        // this scenario; an absolute tolerance of 1e-8 is enough headroom for
-        // accumulated floating-point noise across the bootstrap + pricer
-        // pipeline without masking any real drift.
-        final double tol = 1e-8;
+        for (int which = 0; which < 3; which++) {
+            final double cap = vars.makeYoYCapFloor(InflationCapFloor.Type.Cap, leg, strike, 0.01, which).NPV();
+            final double floor = vars.makeYoYCapFloor(InflationCapFloor.Type.Floor, leg, strike, 0.01, which).NPV();
+            assertEquals(cases[which] + ", cap", caps[which], cap, tolerances[which]);
+            assertEquals(cases[which] + ", floor", floors[which], floor, tolerances[which]);
 
-        int whichPricer = 0; // black
-
-        final double K = 0.0295; // one centi-point is fair rate error i.e. < 1 cp
-        final int j = 2;
-        final Leg leg = vars.makeYoYLeg(vars.evaluationDate, j);
-
-        InflationCapFloor cap = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Cap, leg, K, 0.01, whichPricer);
-        InflationCapFloor floor = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Floor, leg, K, 0.01, whichPricer);
-
-        // close to atm prices — refreshed from v1.42.1 probe (npv_black)
-        final double cachedCapNPVblack = 262.5380880174304;
-        final double cachedFloorNPVblack = 262.538088017432;
-        // N.B. notionals are 1e6.
-        if (Math.abs(cap.NPV() - cachedCapNPVblack) > tol) {
-            failures.add("yoy cap cached NPV wrong: " + cap.NPV()
-                    + " should be " + cachedCapNPVblack
-                    + " Black pricer; diff was "
-                    + Math.abs(cap.NPV() - cachedCapNPVblack));
-        }
-        if (Math.abs(floor.NPV() - cachedFloorNPVblack) > tol) {
-            failures.add("yoy floor cached NPV wrong: " + floor.NPV()
-                    + " should be " + cachedFloorNPVblack
-                    + " Black pricer; diff was "
-                    + Math.abs(floor.NPV() - cachedFloorNPVblack));
-        }
-
-        whichPricer = 1; // dd
-
-        cap = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Cap, leg, K, 0.01, whichPricer);
-        floor = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Floor, leg, K, 0.01, whichPricer);
-
-        // close to atm prices — refreshed from v1.42.1 probe (npv_dd)
-        final double cachedCapNPVdd = 9162.13429199816;
-        final double cachedFloorNPVdd = 9162.134291998109;
-        // N.B. notionals are 1e6.
-        if (Math.abs(cap.NPV() - cachedCapNPVdd) > tol) {
-            failures.add("yoy cap cached NPV wrong: " + cap.NPV()
-                    + " should be " + cachedCapNPVdd
-                    + " dd Black pricer; diff was "
-                    + Math.abs(cap.NPV() - cachedCapNPVdd));
-        }
-        if (Math.abs(floor.NPV() - cachedFloorNPVdd) > tol) {
-            failures.add("yoy floor cached NPV wrong: " + floor.NPV()
-                    + " should be " + cachedFloorNPVdd
-                    + " dd Black pricer; diff was "
-                    + Math.abs(floor.NPV() - cachedFloorNPVdd));
-        }
-
-        whichPricer = 2; // bachelier
-
-        cap = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Cap, leg, K, 0.01, whichPricer);
-        floor = vars.makeYoYCapFloor(
-                InflationCapFloor.Type.Floor, leg, K, 0.01, whichPricer);
-
-        // close to atm prices — refreshed from v1.42.1 probe (npv_bachelier)
-        final double cachedCapNPVbac = 8899.654556323268;
-        final double cachedFloorNPVbac = 8899.654556323272;
-        // N.B. notionals are 1e6.
-        if (Math.abs(cap.NPV() - cachedCapNPVbac) > tol) {
-            failures.add("yoy cap cached NPV wrong: " + cap.NPV()
-                    + " should be " + cachedCapNPVbac
-                    + " bac Black pricer; diff was "
-                    + Math.abs(cap.NPV() - cachedCapNPVbac));
-        }
-        if (Math.abs(floor.NPV() - cachedFloorNPVbac) > tol) {
-            failures.add("yoy floor cached NPV wrong: " + floor.NPV()
-                    + " should be " + cachedFloorNPVbac
-                    + " bac Black pricer; diff was "
-                    + Math.abs(floor.NPV() - cachedFloorNPVbac));
-        }
-
-        // C++ {@code vars.hy.reset()} clears the circular reference;
-        // our setup never establishes the cycle, so no reset is needed.
-
-        if (!failures.isEmpty()) {
-            fail(failures.size() + " cached-value failure(s):\n"
-                    + String.join("\n", failures));
+            final JSONObject cpp = (JSONObject) reference.getCase(cases[which]).expectedRaw();
+            assertEquals(cases[which] + ", cap", cpp.getDouble("cap_npv"), cap, 1.0e-12 * cap);
+            assertEquals(cases[which] + ", floor", cpp.getDouble("floor_npv"), floor, 1.0e-12 * floor);
         }
     }
 }
