@@ -67,7 +67,6 @@ import org.jquantlib.time.*;
  * discount future income/dividends/storage-costs etc back to the evaluation date.
  *
  * @author John Martin
- * @todo Add preconditions and tests
  * @warning This class still needs to be rigorously tested
  * @category instruments
  */

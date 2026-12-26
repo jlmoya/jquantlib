@@ -53,7 +53,7 @@ import java.util.List;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::MakeYoYInflationCapFloor}
  * ({@code ql/instruments/makeyoyinflationcapfloor.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 2r C.1)
+ * @author JQuantLib migration team
  */
 public class MakeYoYInflationCapFloor {
 

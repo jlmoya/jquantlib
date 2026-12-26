@@ -46,7 +46,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Pays a fixed {@code cashPayoff} when the underlying lies in {@code [strike, secondStrike)},
  * otherwise zero.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public final class SuperSharePayoff extends StrikedTypePayoff {
 

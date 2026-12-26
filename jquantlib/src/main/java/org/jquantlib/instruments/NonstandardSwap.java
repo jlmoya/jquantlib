@@ -70,7 +70,6 @@ import java.util.List;
  * <p>Mirrors C++ v1.42.1 {@code ql/instruments/nonstandardswap.hpp} /
  * {@code .cpp} (author Peter Caspers, 2013/2016).
  *
- * <p>Phase 2j.5 Track A.1.
  */
 public class NonstandardSwap extends Swap {
 

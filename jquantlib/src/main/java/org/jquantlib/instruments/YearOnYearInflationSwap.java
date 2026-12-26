@@ -67,7 +67,7 @@ import java.util.List;
  * {@code DiscountingSwapEngine}, with {@code fairRate} computed from the engine's results inline (mirrors the C++
  * {@code fetchResults} fallback path when the engine is a generic Swap engine).
  *
- * @author JQuantLib migration team (Phase 2q B)
+ * @author JQuantLib migration team
  */
 public class YearOnYearInflationSwap extends Swap {
 

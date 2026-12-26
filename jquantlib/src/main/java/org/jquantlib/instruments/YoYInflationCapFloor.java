@@ -45,7 +45,7 @@ import org.jquantlib.cashflow.Leg;
  * implementation; the {@link YoYInflationCap}, {@link YoYInflationFloor} and {@link YoYInflationCollar}
  * convenience subclasses below mirror the C++ inline subclasses verbatim.
  *
- * @author JQuantLib migration team (Phase 2 L3-A)
+ * @author JQuantLib migration team
  */
 public class YoYInflationCapFloor extends InflationCapFloor {
 

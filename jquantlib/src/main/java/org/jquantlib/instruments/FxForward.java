@@ -67,7 +67,7 @@ import java.util.Map;
  * computes the NPV by discounting the source and target legs using their
  * respective yield curves.
  *
- * <p>Phase 5e.5b-CFC-d-69 port of C++ v1.42.1 {@code ql/instruments/fxforward.hpp}
+ * <p>Port of C++ v1.42.1 {@code ql/instruments/fxforward.hpp}
  * and {@code fxforward.cpp} (Copyright 2026 Chirag Desai).
  */
 public class FxForward extends Instrument {

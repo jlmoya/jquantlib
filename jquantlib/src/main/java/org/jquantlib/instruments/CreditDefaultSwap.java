@@ -357,8 +357,7 @@ public class CreditDefaultSwap extends Instrument {
         // .withNotionals(notional_).withCouponRates(spread, dayCounter)
         // .withPaymentAdjustment(paymentConvention)
         // .withLastPeriodDayCounter(lastPeriodDayCounter).
-        // Phase 3d L0 A.2 — withLastPeriodDayCounter is now wired through
-        // FixedRateLeg (was previously accepted but ignored).
+        // Pass the last-period day counter to the fixed leg.
         final FixedRateLeg builder = new FixedRateLeg(schedule, dayCounter).withNotionals(notional_)
                 .withCouponRates(runningSpread_).withPaymentAdjustment(paymentConvention);
         if ( lastPeriodDayCounter != null ) {
@@ -575,7 +574,7 @@ public class CreditDefaultSwap extends Instrument {
 
         final Handle< DefaultProbabilityTermStructure > probability = new Handle< DefaultProbabilityTermStructure >(
                 new FlatHazardRate(0, new WeekendsOnly(), new Handle< Quote >(flatRate), dayCounter));
-        // Phase 3d L1: ISDA arm wires IsdaCdsEngine with C++ defaults (Taylor /
+        // ISDA arm wires IsdaCdsEngine with C++ defaults (Taylor /
         // HalfDayBias / Piecewise, includeSettlementDateFlows=false).
         final PricingEngine engine = switch (model) {
             case Midpoint -> new MidPointCdsEngine(probability, recoveryRate, discountCurve);
@@ -633,7 +632,7 @@ public class CreditDefaultSwap extends Instrument {
 
         final Handle< DefaultProbabilityTermStructure > probability = new Handle< DefaultProbabilityTermStructure >(
                 new FlatHazardRate(0, new WeekendsOnly(), new Handle< Quote >(flatRate), dayCounter));
-        // Phase 3d L1: ISDA arm wires IsdaCdsEngine with C++ defaults.
+        // ISDA arm wires IsdaCdsEngine with C++ defaults.
         final PricingEngine engine = switch (model) {
             case Midpoint -> new MidPointCdsEngine(probability, conventionalRecovery, discountCurve);
             case ISDA -> new org.jquantlib.pricingengines.credit.IsdaCdsEngine(probability, conventionalRecovery,
