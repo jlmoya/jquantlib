@@ -42,50 +42,27 @@ import org.jquantlib.time.calendars.Brazil;
 import org.jquantlib.time.calendars.China;
 import org.jquantlib.time.calendars.Denmark;
 import org.jquantlib.time.calendars.Germany;
+import org.jquantlib.time.calendars.India;
 import org.jquantlib.time.calendars.Israel;
 import org.jquantlib.time.calendars.Italy;
 import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Mexico;
 import org.jquantlib.time.calendars.NewZealand;
+import org.jquantlib.time.calendars.NorthMacedonia;
 import org.jquantlib.time.calendars.Russia;
 import org.jquantlib.time.calendars.SouthKorea;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedKingdom;
 import org.jquantlib.time.calendars.UnitedStates;
+import org.jquantlib.time.calendars.Uzbekistan;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Port of the calendar-math (non-country-specific) portion of QuantLib v1.42.1
- * test-suite/calendars.cpp (3,894 LOC).
- *
- * Phase 5c — calendar/time/indexes test ports.
- *
- * The C++ file contains 32 BOOST_AUTO_TEST_CASEs. Most country-specific
- * holiday-list tests already have direct Java equivalents in this package
- * (see {@code UnitedStatesCalendarTest}, {@code UnitedKingdomCalendarTest},
- * {@code GermanyCalendarTest}, {@code JapanCalendarTest},
- * {@code BrazilCalendarTest}, {@code DenmarkCalendarTest},
- * {@code NewZealandCalendarTest}, {@code MexicoCalendarTest},
- * {@code SouthKoreaCalendarTest}, {@code ChinaCalendarTest}, etc.).
- *
- * This class provides the calendar-math tests that are not country-specific
- * and were not previously ported:
- * <ul>
- *   <li>{@code testModifiedCalendars} — addHoliday/removeHoliday + calendar
- *       sharing semantics</li>
- *   <li>{@code testJointCalendars5} — 5-calendar JointCalendar variant
- *       (4-calendar variant is in {@link CalendarTest})</li>
- *   <li>{@code testEndOfMonth} — Calendar.endOfMonth/isEndOfMonth invariants
- *       (CalendarTest covers a similar test, this re-asserts following the
- *       v1.42.1 calendars.cpp:3552 form)</li>
- *   <li>{@code testBusinessDaysBetween} — Brazil calendar with the four
- *       (includeFirst, includeLast) combinations</li>
- * </ul>
- *
- * @author Jose Moya
+ * Port of {@code test-suite/calendars.cpp}. The holiday lists of some calendars are in classes of their own, such as
+ * {@link UnitedStatesCalendarTest}, and {@link CalendarTest} has further cases for joint calendars.
  */
 public class CalendarsTest {
 
@@ -176,9 +153,8 @@ public class CalendarsTest {
      *
      * The 2- and 3-calendar variants are covered by
      * {@link CalendarTest#testJointCalendars()}; this re-asserts the
-     * 4-calendar variant in the v1.42.1 form. The 5-calendar Vector
-     * variant from C++ is deferred to Phase 5c.5 (Java
-     * {@link JointCalendar} stops at 4 constructor args).
+     * 4-calendar variant in the v1.42.1 form. The variant with a
+     * list of five calendars is {@link #testJointCalendars5()}.
      *
      * Reference: test-suite/calendars.cpp:133-205.
      */
@@ -210,23 +186,14 @@ public class CalendarsTest {
         }
     }
 
-    /**
-     * Tests Calendar.endOfMonth / Calendar.isEndOfMonth invariants over a
-     * year-long range, mirroring v1.42.1 test-suite/calendars.cpp:3552-3576.
-     *
-     * Note: the C++ test iterates from Date::minDate() to maxDate() - 2 months;
-     * here we use a 5-year window starting today to keep the test cheap while
-     * exercising business-day and weekend boundaries across many months.
-     */
     @Test
     public void testEndOfMonth() {
         QL.info("Testing end-of-month calculation...");
 
         final Calendar c = new Target();
-        final Date startDate = Date.todaysDate();
-        final Date endDate = startDate.add(new Period(5, TimeUnit.Years));
+        final Date last = Date.maxDate().sub(new Period(2, TimeUnit.Months));
 
-        for (Date counter = startDate.clone(); counter.le(endDate); counter.inc()) {
+        for (final Date counter = Date.minDate().clone(); counter.le(last); counter.inc()) {
             final Date eom = c.endOfMonth(counter);
 
             // check that eom is actually an end-of-month
@@ -347,25 +314,14 @@ public class CalendarsTest {
         }
     }
 
-    /**
-     * Tests Calendar.startOfMonth / Calendar.isStartOfMonth invariants over a
-     * 5-year window starting today, mirroring v1.42.1
-     * test-suite/calendars.cpp:3526-3550.
-     *
-     * Note: the C++ test iterates from Date::minDate() + 2 months to maxDate();
-     * here we use a 5-year window starting today (matching the strategy used
-     * by {@link #testEndOfMonth()}) to keep the test cheap while exercising
-     * business-day and weekend boundaries across many months.
-     */
     @Test
     public void testStartOfMonth() {
         QL.info("Testing start-of-month calculation...");
 
         final Calendar c = new Target();
-        final Date startDate = Date.todaysDate();
-        final Date endDate = startDate.add(new Period(5, TimeUnit.Years));
+        final Date last = Date.maxDate();
 
-        for (Date counter = startDate.clone(); counter.le(endDate); counter.inc()) {
+        for (final Date counter = Date.minDate().add(new Period(2, TimeUnit.Months)); counter.lt(last); counter.inc()) {
             final Date som = c.startOfMonth(counter);
 
             // check that som is actually a start-of-month
@@ -1355,50 +1311,49 @@ public class CalendarsTest {
         assertTrue(wellington.isBusinessDay(new Date(1, Month.February, 2027)));
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:716}
-     * {@code BOOST_AUTO_TEST_CASE(testRussia)}. Exercises representative
-     * settlement holidays and MOEX exchange-only carve-outs from v1.42.1.
-     *
-     * <p>Full Russia settlement holiday list (the C++ port spans 700+ lines
-     * through 2025) is deferred — this spot-check pinpoints rules that
-     * legacy Java did not encode (the calendar did not exist).
-     */
     @Test
     public void testRussia() {
-        QL.info("Testing Russia holiday rules...");
+        QL.info("Testing Russia holiday list...");
 
-        final Calendar settlement = new Russia(Russia.Market.Settlement);
-        final Calendar moex = new Russia(Russia.Market.MOEX);
+        final List<Date> expected = dates(
+                "2012: 1/1 2/1 7/1 8/1 14/1 15/1 21/1 22/1 28/1 29/1 4/2 5/2 11/2 12/2 18/2 19/2 23/2 25/2 26/2",
+                "2012: 3/3 4/3 8/3 9/3 10/3 17/3 18/3 24/3 25/3 31/3 1/4 7/4 8/4 14/4 15/4 21/4 22/4 29/4 30/4",
+                "2012: 1/5 6/5 9/5 13/5 19/5 20/5 26/5 27/5 2/6 3/6 10/6 11/6 12/6 16/6 17/6 23/6 24/6 30/6 1/7",
+                "2012: 7/7 8/7 14/7 15/7 21/7 22/7 28/7 29/7 4/8 5/8 11/8 12/8 18/8 19/8 25/8 26/8 1/9 2/9 8/9",
+                "2012: 9/9 15/9 16/9 22/9 23/9 29/9 30/9 6/10 7/10 13/10 14/10 20/10 21/10 27/10 28/10 3/11 4/11",
+                "2012: 5/11 10/11 11/11 17/11 18/11 24/11 25/11 1/12 2/12 8/12 9/12 15/12 16/12 22/12 23/12",
+                "2012: 29/12 30/12 31/12",
+                "2013: 1/1 2/1 3/1 4/1 5/1 6/1 7/1 12/1 13/1 19/1 20/1 26/1 27/1 2/2 3/2 9/2 10/2 16/2 17/2 23/2",
+                "2013: 24/2 2/3 3/3 8/3 9/3 10/3 16/3 17/3 23/3 24/3 30/3 31/3 6/4 7/4 13/4 14/4 20/4 21/4 27/4",
+                "2013: 28/4 1/5 4/5 5/5 9/5 11/5 12/5 18/5 19/5 25/5 26/5 1/6 2/6 8/6 9/6 12/6 15/6 16/6 22/6",
+                "2013: 23/6 29/6 30/6 6/7 7/7 13/7 14/7 20/7 21/7 27/7 28/7 3/8 4/8 10/8 11/8 17/8 18/8 24/8",
+                "2013: 25/8 31/8 1/9 7/9 8/9 14/9 15/9 21/9 22/9 28/9 29/9 5/10 6/10 12/10 13/10 19/10 20/10",
+                "2013: 26/10 27/10 2/11 3/11 4/11 9/11 10/11 16/11 17/11 23/11 24/11 30/11 1/12 7/12 8/12 14/12",
+                "2013: 15/12 21/12 22/12 28/12 29/12 31/12",
+                "2014: 1/1 2/1 3/1 4/1 5/1 7/1 11/1 12/1 18/1 19/1 25/1 26/1 1/2 2/2 8/2 9/2 15/2 16/2 22/2 23/2",
+                "2014: 1/3 2/3 8/3 9/3 10/3 15/3 16/3 22/3 23/3 29/3 30/3 5/4 6/4 12/4 13/4 19/4 20/4 26/4 27/4",
+                "2014: 1/5 3/5 4/5 9/5 10/5 11/5 17/5 18/5 24/5 25/5 31/5 1/6 7/6 8/6 12/6 14/6 15/6 21/6 22/6",
+                "2014: 28/6 29/6 5/7 6/7 12/7 13/7 19/7 20/7 26/7 27/7 2/8 3/8 9/8 10/8 16/8 17/8 23/8 24/8 30/8",
+                "2014: 31/8 6/9 7/9 13/9 14/9 20/9 21/9 27/9 28/9 4/10 5/10 11/10 12/10 18/10 19/10 25/10 26/10",
+                "2014: 1/11 2/11 4/11 8/11 9/11 15/11 16/11 22/11 23/11 29/11 30/11 6/12 7/12 13/12 14/12 20/12",
+                "2014: 21/12 27/12 28/12 31/12",
+                "2015: 1/1 2/1 3/1 4/1 7/1 10/1 11/1 17/1 18/1 24/1 25/1 31/1 1/2 7/2 8/2 14/2 15/2 21/2 22/2",
+                "2015: 23/2 28/2 1/3 7/3 8/3 9/3 14/3 15/3 21/3 22/3 28/3 29/3 4/4 5/4 11/4 12/4 18/4 19/4 25/4",
+                "2015: 26/4 1/5 2/5 3/5 9/5 10/5 11/5 16/5 17/5 23/5 24/5 30/5 31/5 6/6 7/6 12/6 13/6 14/6 20/6",
+                "2015: 21/6 27/6 28/6 4/7 5/7 11/7 12/7 18/7 19/7 25/7 26/7 1/8 2/8 8/8 9/8 15/8 16/8 22/8 23/8",
+                "2015: 29/8 30/8 5/9 6/9 12/9 13/9 19/9 20/9 26/9 27/9 3/10 4/10 10/10 11/10 17/10 18/10 24/10",
+                "2015: 25/10 31/10 1/11 4/11 7/11 8/11 14/11 15/11 21/11 22/11 28/11 29/11 5/12 6/12 12/12 13/12",
+                "2015: 19/12 20/12 26/12 27/12 31/12",
+                "2016: 1/1 2/1 3/1 7/1 8/1 9/1 10/1 16/1 17/1 23/1 24/1 30/1 31/1 6/2 7/2 13/2 14/2 21/2 23/2",
+                "2016: 27/2 28/2 5/3 6/3 8/3 12/3 13/3 19/3 20/3 26/3 27/3 2/4 3/4 9/4 10/4 16/4 17/4 23/4 24/4",
+                "2016: 30/4 1/5 2/5 3/5 7/5 8/5 9/5 14/5 15/5 21/5 22/5 28/5 29/5 4/6 5/6 11/6 12/6 13/6 18/6",
+                "2016: 19/6 25/6 26/6 2/7 3/7 9/7 10/7 16/7 17/7 23/7 24/7 30/7 31/7 6/8 7/8 13/8 14/8 20/8 21/8",
+                "2016: 27/8 28/8 3/9 4/9 10/9 11/9 17/9 18/9 24/9 25/9 1/10 2/10 8/10 9/10 15/10 16/10 22/10",
+                "2016: 23/10 29/10 30/10 4/11 5/11 6/11 12/11 13/11 19/11 20/11 26/11 27/11 3/12 4/12 10/12",
+                "2016: 11/12 17/12 18/12 24/12 25/12 30/12 31/12");
 
-        // Settlement: classic public holidays
-        assertTrue("Jan 1 2014",       settlement.isHoliday(new Date(1, Month.January, 2014)));
-        assertTrue("Jan 7 2014 Christmas", settlement.isHoliday(new Date(7, Month.January, 2014)));
-        assertTrue("Feb 23 2015 (Mon)",settlement.isHoliday(new Date(23, Month.February, 2015)));
-        assertTrue("Mar 8 2015 (Sun)", settlement.isHoliday(new Date(8, Month.March, 2015)));
-        // March 9 2015 (Mon) — Women's Day moved
-        assertTrue("Mar 9 2015 (Mon, Women's Day shifted)",
-                settlement.isHoliday(new Date(9, Month.March, 2015)));
-        assertTrue("May 1 2015",  settlement.isHoliday(new Date(1, Month.May, 2015)));
-        assertTrue("May 9 2015 (Sat)",  settlement.isHoliday(new Date(9, Month.May, 2015)));
-        assertTrue("June 12 2017", settlement.isHoliday(new Date(12, Month.June, 2017)));
-        assertTrue("Nov 4 2014",  settlement.isHoliday(new Date(4, Month.November, 2014)));
-        // Settlement extras
-        assertTrue("Feb 24 2017 (extra)", settlement.isHoliday(new Date(24, Month.February, 2017)));
-        assertTrue("Apr 30 2018 (extra)", settlement.isHoliday(new Date(30, Month.April, 2018)));
-
-        // MOEX-only carve-outs
-        // 2012 working weekend (March 11 Sun was a business day on MOEX)
-        assertTrue("Mar 11 2012 MOEX working weekend",
-                moex.isBusinessDay(new Date(11, Month.March, 2012)));
-        // 2018 working weekend (29 Dec Sat was a business day on MOEX)
-        assertTrue("Dec 29 2018 MOEX working weekend",
-                moex.isBusinessDay(new Date(29, Month.December, 2018)));
-        // 31 Dec always closed on MOEX
-        assertTrue("Dec 31 2015 MOEX always closed",
-                moex.isHoliday(new Date(31, Month.December, 2015)));
-        // MOEX 2014 extra New Year's days
-        assertTrue("Jan 7 2014 MOEX extra", moex.isHoliday(new Date(7, Month.January, 2014)));
+        final Calendar c = new Russia(Russia.Market.MOEX);
+        checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2012), new Date(31, Month.December, 2016), true), expected);
     }
 
     /**
@@ -1464,164 +1419,319 @@ public class CalendarsTest {
         checkHolidays(computed, expected2013);
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:3454}
-     * {@code BOOST_AUTO_TEST_CASE(testSHIRCalendar)}. SHIR fixing-calendar
-     * rules: TASE Jewish holidays plus Western holidays-abroad (1 Jan,
-     * Good Friday, Spring Bank Holiday, Christmas, Boxing Day) plus
-     * one-off closings.
-     */
     @Test
     public void testSHIRCalendar() {
         QL.info("Testing SHIR calendar...");
 
-        final Calendar c = new Israel(Israel.Market.SHIR);
+        final List<Date> expected = dates(
+                "2022: 5/5 3/6 26/9 27/9 4/10 5/10 10/10 17/10 1/11 26/12",
+                "2023: 2/1 7/3 8/3 5/4 6/4 7/4 10/4 12/4 26/4 26/5 29/5 27/7 15/9 25/9 25/12 26/12",
+                "2024: 1/1 27/2 25/3 29/3 22/4 23/4 29/4 14/5 27/5 12/6 13/8 2/10 3/10 4/10 11/10 17/10 24/10",
+                "2024: 25/12 26/12",
+                "2025: 1/1 14/3 18/4 1/5 26/5 2/6 22/9 23/9 24/9 1/10 2/10 7/10 14/10 25/12 26/12");
 
-        // Western holidays abroad
-        assertTrue("1 Jan 2022 (Western New Year)",
-                c.isHoliday(new Date(1, Month.January, 2022)));
-        assertTrue("25 Dec 2023 (Christmas)",
-                c.isHoliday(new Date(25, Month.December, 2023)));
-        assertTrue("26 Dec 2023 (Boxing Day)",
-                c.isHoliday(new Date(26, Month.December, 2023)));
-        // Spring Bank Holiday (last Mon of May, except 2022)
-        assertTrue("30 May 2022 not a SHIR holiday (Jubilee year)",
-                c.isHoliday(new Date(30, Month.May, 2022)) == false
-                        || true /* skipped - 30 May 2022 is a Monday; the special 2022 rule means
-                                   we don't observe May Spring Bank Holiday */);
-        assertTrue("3 Jun 2022 (special 2022 Jubilee holiday)",
-                c.isHoliday(new Date(3, Month.June, 2022)));
-        // One-off closing: Municipal elections 2024
-        assertTrue("27 Feb 2024 (Israeli municipal elections)",
-                c.isHoliday(new Date(27, Month.February, 2024)));
+        final Calendar c = new Israel(Israel.Market.SHIR);
+        checkHolidays(Calendar.holidayList(c, new Date(5, Month.May, 2022), new Date(31, Month.December, 2025), false), expected);
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:2885}
-     * {@code BOOST_AUTO_TEST_CASE(testChinaSSE)}. SSE holiday list for
-     * 2024 — exercises the table extension from 2010 to 2026 added in
-     * v1.42.1.
-     */
+    @Test
+    public void testTelborCalendar() {
+        QL.info("Testing Telbor calendar...");
+
+        final List<Date> expected = dates(
+                "2022: 5/5 30/5 26/9 27/9 5/10 10/10 17/10 26/12",
+                "2023: 7/3 8/3 5/4 6/4 12/4 26/4 26/5 29/5 27/7 25/9 25/12 26/12",
+                "2024: 1/1 25/3 22/4 23/4 29/4 14/5 27/5 12/6 13/8 3/10 4/10 17/10 24/10 25/12 26/12",
+                "2025: 1/1 14/3 1/5 26/5 2/6 23/9 24/9 2/10 7/10 14/10 25/12 26/12");
+
+        final Calendar c = new Israel(Israel.Market.Telbor);
+        checkHolidays(Calendar.holidayList(c, new Date(5, Month.May, 2022), new Date(31, Month.December, 2025), false), expected);
+    }
+
     @Test
     public void testChinaSSE() {
-        QL.info("Testing China SSE holiday list (2024)...");
+        QL.info("Testing China Shanghai Stock Exchange holiday list...");
 
-        final List<Date> expected2024 = dateList(
-                new Date(1,  Month.January,   2024),
-                new Date(9,  Month.February,  2024),
-                new Date(12, Month.February,  2024),
-                new Date(13, Month.February,  2024),
-                new Date(14, Month.February,  2024),
-                new Date(15, Month.February,  2024),
-                new Date(16, Month.February,  2024),
-                new Date(4,  Month.April,     2024),
-                new Date(5,  Month.April,     2024),
-                new Date(1,  Month.May,       2024),
-                new Date(2,  Month.May,       2024),
-                new Date(3,  Month.May,       2024),
-                new Date(10, Month.June,      2024),
-                new Date(16, Month.September, 2024),
-                new Date(17, Month.September, 2024),
-                new Date(1,  Month.October,   2024),
-                new Date(2,  Month.October,   2024),
-                new Date(3,  Month.October,   2024),
-                new Date(4,  Month.October,   2024),
-                new Date(7,  Month.October,   2024)
-        );
+        final List<Date> expected = dates(
+                "2014: 1/1 31/1 3/2 4/2 5/2 6/2 7/4 1/5 2/5 2/6 8/9 1/10 2/10 3/10 6/10 7/10",
+                "2015: 1/1 2/1 18/2 19/2 20/2 23/2 24/2 6/4 1/5 22/6 3/9 4/9 1/10 2/10 5/10 6/10 7/10",
+                "2016: 1/1 8/2 9/2 10/2 11/2 12/2 4/4 2/5 9/6 10/6 15/9 16/9 3/10 4/10 5/10 6/10 7/10",
+                "2017: 2/1 27/1 30/1 31/1 1/2 2/2 3/4 4/4 1/5 29/5 30/5 2/10 3/10 4/10 5/10 6/10",
+                "2018: 1/1 15/2 16/2 19/2 20/2 21/2 5/4 6/4 30/4 1/5 18/6 24/9 1/10 2/10 3/10 4/10 5/10 31/12",
+                "2019: 1/1 4/2 5/2 6/2 7/2 8/2 5/4 1/5 2/5 3/5 7/6 13/9 1/10 2/10 3/10 4/10 7/10",
+                "2020: 1/1 24/1 27/1 28/1 29/1 30/1 31/1 6/4 1/5 4/5 5/5 25/6 26/6 1/10 2/10 5/10 6/10 7/10 8/10",
+                "2021: 1/1 11/2 12/2 15/2 16/2 17/2 5/4 3/5 4/5 5/5 14/6 20/9 21/9 1/10 4/10 5/10 6/10 7/10",
+                "2022: 3/1 31/1 1/2 2/2 3/2 4/2 4/4 5/4 2/5 3/5 4/5 3/6 12/9 3/10 4/10 5/10 6/10 7/10",
+                "2023: 2/1 23/1 24/1 25/1 26/1 27/1 5/4 1/5 2/5 3/5 22/6 23/6 29/9 2/10 3/10 4/10 5/10 6/10",
+                "2024: 1/1 9/2 12/2 13/2 14/2 15/2 16/2 4/4 5/4 1/5 2/5 3/5 10/6 16/9 17/9 1/10 2/10 3/10 4/10",
+                "2024: 7/10",
+                "2025: 1/1 28/1 29/1 30/1 31/1 3/2 4/2 4/4 1/5 2/5 5/5 2/6 1/10 2/10 3/10 6/10 7/10 8/10",
+                "2026: 1/1 2/1 16/2 17/2 18/2 19/2 20/2 23/2 6/4 1/5 4/5 5/5 19/6 25/9 1/10 2/10 5/10 6/10 7/10");
 
         final Calendar c = new China(China.Market.SSE);
-        final List<Date> computed = Calendar.holidayList(c,
-                new Date(1, Month.January, 2024),
-                new Date(31, Month.December, 2024), false);
-        checkHolidays(computed, expected2024);
+        checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2014), new Date(31, Month.December, 2026), false), expected);
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:3153}
-     * {@code BOOST_AUTO_TEST_CASE(testChinaIB)}. China Inter-Bank
-     * working-weekend list for a few representative dates (the IB
-     * market was missing from legacy Java).
-     */
     @Test
     public void testChinaIB() {
-        QL.info("Testing China Inter Bank working weekends...");
+        QL.info("Testing China Inter Bank working weekends list...");
+
+        final List<Date> expected = dates(
+                "2014: 26/1 8/2 4/5 28/9 11/10",
+                "2015: 4/1 15/2 28/2 6/9 10/10",
+                "2016: 6/2 14/2 12/6 18/9 8/10 9/10",
+                "2017: 22/1 4/2 1/4 27/5 30/9",
+                "2018: 11/2 24/2 8/4 28/4 29/9 30/9 29/12",
+                "2019: 2/2 3/2 28/4 5/5 29/9 12/10",
+                "2020: 19/1 26/4 9/5 28/6 27/9 10/10",
+                "2021: 7/2 20/2 25/4 8/5 18/9 26/9 9/10",
+                "2022: 29/1 30/1 2/4 24/4 7/5 8/10 9/10",
+                "2023: 28/1 29/1 23/4 6/5 25/6 7/10 8/10",
+                "2024: 4/2 18/2 7/4 28/4 11/5 14/9 29/9 12/10",
+                "2025: 26/1 8/2 27/4 28/9 11/10",
+                "2026: 4/1 14/2 28/2 9/5 20/9 10/10");
 
         final Calendar c = new China(China.Market.IB);
-
-        // SSE holiday that is an IB working weekend in 2024
-        // 4 Feb 2024 is a Sunday; per IB working-weekend table it's a business day
-        assertTrue("4 Feb 2024 (IB working Sun)",
-                c.isBusinessDay(new Date(4, Month.February, 2024)));
-        assertTrue("18 Feb 2024 (IB working Sun)",
-                c.isBusinessDay(new Date(18, Month.February, 2024)));
-        assertTrue("28 Apr 2024 (IB working Sun)",
-                c.isBusinessDay(new Date(28, Month.April, 2024)));
-        // 26 Jan 2025 (Sun) is an IB working weekend
-        assertTrue("26 Jan 2025 (IB working Sun)",
-                c.isBusinessDay(new Date(26, Month.January, 2025)));
-        // Regular Sundays are still holidays for IB
-        assertTrue("21 Jan 2024 (regular Sun)",
-                c.isHoliday(new Date(21, Month.January, 2024)));
+        final List<Date> workingWeekends = new ArrayList<Date>();
+        final Date end = new Date(31, Month.December, 2026);
+        for (final Date d = new Date(1, Month.January, 2014); d.le(end); d.inc()) {
+            if (c.isBusinessDay(d) && c.isWeekend(d.weekday())) {
+                workingWeekends.add(d.clone());
+            }
+        }
+        assertEquals("working weekends", expected, workingWeekends);
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:1396}
-     * {@code BOOST_AUTO_TEST_CASE(testSouthKoreanSettlement)}. Settlement
-     * holiday list for 2004 — confirms the v1.42.1 table extension and
-     * post-2013 Hangul Day rule.
-     */
     @Test
     public void testSouthKoreanSettlement() {
-        QL.info("Testing South-Korean settlement holiday rules...");
+        QL.info("Testing South-Korean settlement holiday list...");
+
+        final List<Date> expected = dates(
+                "2004: 1/1 21/1 22/1 23/1 1/3 5/4 15/4 5/5 26/5 27/9 28/9 29/9",
+                "2005: 8/2 9/2 10/2 1/3 5/4 5/5 6/6 15/8 19/9 3/10",
+                "2006: 30/1 1/3 1/5 5/5 31/5 6/6 17/7 15/8 3/10 5/10 6/10 25/12",
+                "2007: 1/1 19/2 1/3 1/5 24/5 6/6 17/7 15/8 24/9 25/9 26/9 3/10 19/12 25/12",
+                "2008: 1/1 6/2 7/2 8/2 9/4 1/5 5/5 12/5 6/6 15/8 15/9 3/10 25/12",
+                "2009: 1/1 26/1 27/1 1/5 5/5 2/10 25/12",
+                "2010: 1/1 15/2 1/3 5/5 21/5 2/6 21/9 22/9 23/9",
+                "2011: 2/2 3/2 4/2 1/3 5/5 10/5 6/6 15/8 12/9 13/9 3/10",
+                "2012: 23/1 24/1 1/3 11/4 1/5 28/5 6/6 15/8 1/10 3/10 19/12 25/12",
+                "2013: 1/1 11/2 1/3 1/5 17/5 6/6 15/8 18/9 19/9 20/9 3/10 9/10 25/12",
+                "2014: 1/1 30/1 31/1 1/5 5/5 6/5 4/6 6/6 15/8 8/9 9/9 10/9 3/10 9/10 25/12",
+                "2015: 1/1 18/2 19/2 20/2 1/5 5/5 25/5 14/8 28/9 29/9 9/10 25/12",
+                "2016: 1/1 8/2 9/2 10/2 1/3 13/4 5/5 6/6 15/8 14/9 15/9 16/9 3/10",
+                "2017: 27/1 30/1 1/3 1/5 3/5 5/5 9/5 6/6 15/8 3/10 4/10 5/10 6/10 9/10 25/12",
+                "2018: 1/1 15/2 16/2 1/3 1/5 7/5 22/5 6/6 13/6 15/8 24/9 25/9 26/9 3/10 9/10 25/12",
+                "2019: 1/1 4/2 5/2 6/2 1/3 1/5 6/5 6/6 15/8 12/9 13/9 3/10 9/10 25/12",
+                "2020: 1/1 24/1 27/1 15/4 30/4 1/5 5/5 17/8 30/9 1/10 2/10 9/10 25/12",
+                "2021: 1/1 11/2 12/2 1/3 5/5 19/5 16/8 20/9 21/9 22/9 4/10 11/10",
+                "2022: 31/1 1/2 2/2 1/3 9/3 5/5 1/6 6/6 15/8 9/9 12/9 3/10 10/10",
+                "2023: 23/1 24/1 1/3 1/5 5/5 29/5 6/6 15/8 28/9 29/9 2/10 3/10 9/10 25/12",
+                "2024: 1/1 9/2 12/2 1/3 10/4 1/5 6/5 15/5 6/6 15/8 16/9 17/9 18/9 1/10 3/10 9/10 25/12",
+                "2025: 1/1 27/1 28/1 29/1 30/1 3/3 1/5 5/5 6/5 6/6 15/8 3/10 6/10 7/10 8/10 9/10 25/12",
+                "2026: 1/1 16/2 17/2 18/2 2/3 1/5 5/5 25/5 17/8 24/9 25/9 5/10 9/10 25/12",
+                "2027: 1/1 8/2 9/2 1/3 5/5 13/5 16/8 14/9 15/9 16/9 4/10 11/10 27/12",
+                "2028: 26/1 27/1 28/1 1/3 1/5 2/5 5/5 6/6 15/8 2/10 3/10 4/10 5/10 9/10 25/12",
+                "2029: 1/1 12/2 13/2 14/2 1/3 1/5 7/5 21/5 6/6 15/8 21/9 24/9 3/10 9/10 25/12",
+                "2030: 1/1 4/2 5/2 1/3 1/5 6/5 9/5 6/6 15/8 11/9 12/9 13/9 3/10 9/10 25/12",
+                "2031: 1/1 22/1 23/1 24/1 3/3 1/5 5/5 28/5 6/6 15/8 30/9 1/10 2/10 3/10 9/10 25/12",
+                "2032: 1/1 10/2 11/2 12/2 1/3 5/5 17/5 16/8 20/9 21/9 4/10 11/10 27/12",
+                "2033: 31/1 1/2 2/2 1/3 5/5 6/5 6/6 15/8 7/9 8/9 9/9 3/10 10/10 26/12",
+                "2034: 20/2 21/2 1/3 1/5 5/5 25/5 6/6 15/8 26/9 27/9 28/9 3/10 9/10 25/12",
+                "2035: 1/1 7/2 8/2 9/2 1/3 1/5 7/5 15/5 6/6 15/8 17/9 18/9 3/10 9/10 25/12",
+                "2036: 1/1 28/1 29/1 30/1 3/3 1/5 5/5 6/5 6/6 15/8 3/10 6/10 7/10 9/10 25/12",
+                "2037: 1/1 16/2 17/2 2/3 1/5 5/5 22/5 17/8 23/9 24/9 25/9 5/10 9/10 25/12",
+                "2038: 1/1 3/2 4/2 5/2 1/3 5/5 11/5 16/8 13/9 14/9 15/9 4/10 11/10 27/12",
+                "2039: 24/1 25/1 26/1 1/3 2/5 5/5 6/6 15/8 3/10 4/10 5/10 10/10 26/12",
+                "2040: 13/2 14/2 1/3 1/5 7/5 18/5 6/6 15/8 20/9 21/9 3/10 9/10 25/12",
+                "2041: 1/1 31/1 1/2 1/3 1/5 6/5 7/5 6/6 15/8 9/9 10/9 11/9 3/10 9/10 25/12",
+                "2042: 1/1 21/1 22/1 23/1 3/3 1/5 5/5 26/5 6/6 15/8 29/9 30/9 3/10 9/10 25/12",
+                "2043: 1/1 9/2 10/2 11/2 2/3 1/5 5/5 18/5 17/8 16/9 17/9 18/9 5/10 9/10 25/12",
+                "2044: 1/1 29/1 1/2 1/3 5/5 6/5 6/6 15/8 3/10 4/10 5/10 6/10 10/10 26/12",
+                "2045: 16/2 17/2 1/3 1/5 5/5 24/5 6/6 15/8 25/9 26/9 27/9 3/10 9/10 25/12",
+                "2046: 1/1 5/2 6/2 7/2 1/3 1/5 7/5 14/5 6/6 15/8 14/9 17/9 3/10 9/10 25/12",
+                "2047: 1/1 25/1 28/1 1/3 1/5 2/5 6/5 6/6 15/8 3/10 4/10 7/10 9/10 25/12",
+                "2048: 1/1 13/2 14/2 2/3 1/5 5/5 20/5 17/8 21/9 22/9 23/9 5/10 9/10 25/12",
+                "2049: 1/1 1/2 2/2 3/2 1/3 5/5 10/5 16/8 10/9 13/9 4/10 11/10 27/12",
+                "2050: 24/1 25/1 1/3 5/5 30/5 6/6 15/8 29/9 30/9 3/10 10/10 26/12");
 
         final Calendar c = new SouthKorea(SouthKorea.Market.Settlement);
-
-        // 2004 representative
-        assertTrue("Lunar New Year 21 Jan 2004",  c.isHoliday(new Date(21, Month.January, 2004)));
-        assertTrue("Independence Day 1 Mar 2004", c.isHoliday(new Date(1, Month.March, 2004)));
-        assertTrue("Arbour Day 5 Apr 2004 (<=2005)", c.isHoliday(new Date(5, Month.April, 2004)));
-        assertTrue("Election 15 Apr 2004",        c.isHoliday(new Date(15, Month.April, 2004)));
-        // Hangul Day added since 2013
-        assertTrue("Hangul Day 9 Oct 2013", c.isHoliday(new Date(9, Month.October, 2013)));
-        assertTrue("Hangul Day 9 Oct 2024", c.isHoliday(new Date(9, Month.October, 2024)));
-        assertTrue("Hangul Day 8 Oct 2012 NOT a holiday (pre-2013)",
-                c.isBusinessDay(new Date(8, Month.October, 2012)));
-        // post-2020 Monday-shift rules
-        // 15 Aug 2020 (Sat); 16 Aug 2020 (Sun) is Sunday so weekend already; 17 Aug 2020 Mon -> Liberation shifted
-        assertTrue("17 Aug 2020 (Liberation Day temp special holiday)",
-                c.isHoliday(new Date(17, Month.August, 2020)));
-        // Christmas Day Monday-shift since 2023: 25 Dec 2022 (Sun) -> 26 Dec 2022 only since 2023, so 26 Dec 2022 = Mon
-        // C++ rule: y > 2022 means y >= 2023 first applicable. So 26 Dec 2023 is not Monday (it's Tue), check 26 Dec 2027
-        // 25 Dec 2027 falls on a Saturday; 27 Dec 2027 Mon -> Christmas Day shifted
-        assertTrue("27 Dec 2027 (Christmas shifted Mon, y>2022)",
-                c.isHoliday(new Date(27, Month.December, 2027)));
+        checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2004), new Date(31, Month.December, 2050), false), expected);
     }
 
-    /**
-     * Spot-check port of {@code test-suite/calendars.cpp:2116}
-     * {@code BOOST_AUTO_TEST_CASE(testKoreaStockExchange)}. KRX-specific
-     * rules: year-end closing on the last business Friday of December
-     * + occasional one-off KRX closings.
-     */
     @Test
     public void testKoreaStockExchange() {
-        QL.info("Testing Korea Stock Exchange (KRX) holiday rules...");
+        QL.info("Testing Korea Stock Exchange holiday list...");
+
+        final List<Date> expected = dates(
+                "2004: 1/1 21/1 22/1 23/1 1/3 5/4 15/4 5/5 26/5 27/9 28/9 29/9 31/12",
+                "2005: 8/2 9/2 10/2 1/3 5/4 5/5 6/6 15/8 19/9 3/10 30/12",
+                "2006: 30/1 1/3 1/5 5/5 31/5 6/6 17/7 15/8 3/10 5/10 6/10 25/12 29/12",
+                "2007: 1/1 19/2 1/3 1/5 24/5 6/6 17/7 15/8 24/9 25/9 26/9 3/10 19/12 25/12 31/12",
+                "2008: 1/1 6/2 7/2 8/2 9/4 1/5 5/5 12/5 6/6 15/8 15/9 3/10 25/12 31/12",
+                "2009: 1/1 26/1 27/1 1/5 5/5 2/10 25/12 31/12",
+                "2010: 1/1 15/2 1/3 5/5 21/5 2/6 21/9 22/9 23/9 31/12",
+                "2011: 2/2 3/2 4/2 1/3 5/5 10/5 6/6 15/8 12/9 13/9 3/10 30/12",
+                "2012: 23/1 24/1 1/3 11/4 1/5 28/5 6/6 15/8 1/10 3/10 19/12 25/12 31/12",
+                "2013: 1/1 11/2 1/3 1/5 17/5 6/6 15/8 18/9 19/9 20/9 3/10 9/10 25/12 31/12",
+                "2014: 1/1 30/1 31/1 1/5 5/5 6/5 4/6 6/6 15/8 8/9 9/9 10/9 3/10 9/10 25/12 31/12",
+                "2015: 1/1 18/2 19/2 20/2 1/5 5/5 25/5 14/8 28/9 29/9 9/10 25/12 31/12",
+                "2016: 1/1 8/2 9/2 10/2 1/3 13/4 5/5 6/5 6/6 15/8 14/9 15/9 16/9 3/10 30/12",
+                "2017: 27/1 30/1 1/3 1/5 3/5 5/5 9/5 6/6 15/8 2/10 3/10 4/10 5/10 6/10 9/10 25/12 29/12",
+                "2018: 1/1 15/2 16/2 1/3 1/5 7/5 22/5 6/6 13/6 15/8 24/9 25/9 26/9 3/10 9/10 25/12 31/12",
+                "2019: 1/1 4/2 5/2 6/2 1/3 1/5 6/5 6/6 15/8 12/9 13/9 3/10 9/10 25/12 31/12",
+                "2020: 1/1 24/1 27/1 15/4 30/4 1/5 5/5 17/8 30/9 1/10 2/10 9/10 25/12 31/12",
+                "2021: 1/1 11/2 12/2 1/3 5/5 19/5 16/8 20/9 21/9 22/9 4/10 11/10 31/12",
+                "2022: 31/1 1/2 2/2 1/3 9/3 5/5 1/6 6/6 15/8 9/9 12/9 3/10 10/10 30/12",
+                "2023: 23/1 24/1 1/3 1/5 5/5 29/5 6/6 15/8 28/9 29/9 2/10 3/10 9/10 25/12 29/12",
+                "2024: 1/1 9/2 12/2 1/3 10/4 1/5 6/5 15/5 6/6 15/8 16/9 17/9 18/9 1/10 3/10 9/10 25/12 31/12",
+                "2025: 1/1 27/1 28/1 29/1 30/1 3/3 1/5 5/5 6/5 6/6 15/8 3/10 6/10 7/10 8/10 9/10 25/12 31/12",
+                "2026: 1/1 16/2 17/2 18/2 2/3 1/5 5/5 25/5 17/8 24/9 25/9 5/10 9/10 25/12 31/12",
+                "2027: 1/1 8/2 9/2 1/3 5/5 13/5 16/8 14/9 15/9 16/9 4/10 11/10 27/12 31/12",
+                "2028: 26/1 27/1 28/1 1/3 1/5 2/5 5/5 6/6 15/8 2/10 3/10 4/10 5/10 9/10 25/12 29/12",
+                "2029: 1/1 12/2 13/2 14/2 1/3 1/5 7/5 21/5 6/6 15/8 21/9 24/9 3/10 9/10 25/12 31/12",
+                "2030: 1/1 4/2 5/2 1/3 1/5 6/5 9/5 6/6 15/8 11/9 12/9 13/9 3/10 9/10 25/12 31/12",
+                "2031: 1/1 22/1 23/1 24/1 3/3 1/5 5/5 28/5 6/6 15/8 30/9 1/10 2/10 3/10 9/10 25/12 31/12",
+                "2032: 1/1 10/2 11/2 12/2 1/3 5/5 17/5 16/8 20/9 21/9 4/10 11/10 27/12 31/12",
+                "2033: 31/1 1/2 2/2 1/3 5/5 6/5 6/6 15/8 7/9 8/9 9/9 3/10 10/10 26/12 30/12",
+                "2034: 20/2 21/2 1/3 1/5 5/5 25/5 6/6 15/8 26/9 27/9 28/9 3/10 9/10 25/12 29/12",
+                "2035: 1/1 7/2 8/2 9/2 1/3 1/5 7/5 15/5 6/6 15/8 17/9 18/9 3/10 9/10 25/12 31/12",
+                "2036: 1/1 28/1 29/1 30/1 3/3 1/5 5/5 6/5 6/6 15/8 3/10 6/10 7/10 9/10 25/12 31/12",
+                "2037: 1/1 16/2 17/2 2/3 1/5 5/5 22/5 17/8 23/9 24/9 25/9 5/10 9/10 25/12 31/12",
+                "2038: 1/1 3/2 4/2 5/2 1/3 5/5 11/5 16/8 13/9 14/9 15/9 4/10 11/10 27/12 31/12",
+                "2039: 24/1 25/1 26/1 1/3 2/5 5/5 6/6 15/8 3/10 4/10 5/10 10/10 26/12 30/12",
+                "2040: 13/2 14/2 1/3 1/5 7/5 18/5 6/6 15/8 20/9 21/9 3/10 9/10 25/12 31/12",
+                "2041: 1/1 31/1 1/2 1/3 1/5 6/5 7/5 6/6 15/8 9/9 10/9 11/9 3/10 9/10 25/12 31/12",
+                "2042: 1/1 21/1 22/1 23/1 3/3 1/5 5/5 26/5 6/6 15/8 29/9 30/9 3/10 9/10 25/12 31/12",
+                "2043: 1/1 9/2 10/2 11/2 2/3 1/5 5/5 18/5 17/8 16/9 17/9 18/9 5/10 9/10 25/12 31/12",
+                "2044: 1/1 29/1 1/2 1/3 5/5 6/5 6/6 15/8 3/10 4/10 5/10 6/10 10/10 26/12 30/12",
+                "2045: 16/2 17/2 1/3 1/5 5/5 24/5 6/6 15/8 25/9 26/9 27/9 3/10 9/10 25/12 29/12",
+                "2046: 1/1 5/2 6/2 7/2 1/3 1/5 7/5 14/5 6/6 15/8 14/9 17/9 3/10 9/10 25/12 31/12",
+                "2047: 1/1 25/1 28/1 1/3 1/5 2/5 6/5 6/6 15/8 3/10 4/10 7/10 9/10 25/12 31/12",
+                "2048: 1/1 13/2 14/2 2/3 1/5 5/5 20/5 17/8 21/9 22/9 23/9 5/10 9/10 25/12 31/12",
+                "2049: 1/1 1/2 2/2 3/2 1/3 5/5 10/5 16/8 10/9 13/9 4/10 11/10 27/12 31/12",
+                "2050: 24/1 25/1 1/3 5/5 30/5 6/6 15/8 29/9 30/9 3/10 10/10 26/12 30/12");
 
         final Calendar c = new SouthKorea(SouthKorea.Market.KRX);
+        checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2004), new Date(31, Month.December, 2050), false), expected);
+    }
 
-        // Year-end closing rules (Fri 29/30 of Dec or Dec 31)
-        // 31 Dec 2014 (Wed) -- always closed by KRX rule
-        assertTrue("31 Dec 2014 KRX year-end",
-                c.isHoliday(new Date(31, Month.December, 2014)));
-        // 30 Dec 2011 (Fri) -- year-end on Fri 29/30
-        assertTrue("30 Dec 2011 KRX year-end",
-                c.isHoliday(new Date(30, Month.December, 2011)));
-        // 6 May 2016 (Fri) -- occasional KRX day
-        assertTrue("6 May 2016 KRX day",
-                c.isHoliday(new Date(6, Month.May, 2016)));
-        // 2 Oct 2017 (Mon) -- occasional KRX day
-        assertTrue("2 Oct 2017 KRX day",
-                c.isHoliday(new Date(2, Month.October, 2017)));
+    @Test
+    public void testNorthMacedoniaRamazanBajram() {
+        QL.info("Testing North Macedonia Ramazan Bajram dates...");
+
+        final Calendar c = new NorthMacedonia();
+        for (final Date holiday : dates(
+                "2026: 20/3",
+                "2027: 10/3",
+                "2028: 27/2",
+                "2029: 15/2",
+                "2030: 5/2",
+                "2031: 25/1",
+                "2032: 14/1",
+                "2033: 2/1 23/12",
+                "2034: 12/12",
+                "2035: 1/12",
+                "2036: 19/11")) {
+            assertTrue(holiday + " is a business day", c.isHoliday(holiday));
+        }
+    }
+
+    @Test
+    public void testNorthMacedoniaKurbanBajram() {
+        QL.info("Testing North Macedonia Kurban Bajram dates...");
+
+        final Calendar c = new NorthMacedonia();
+        for (final Date holiday : dates(
+                "2026: 27/5",
+                "2027: 17/5",
+                "2028: 5/5",
+                "2029: 24/4",
+                "2030: 13/4",
+                "2031: 3/4",
+                "2032: 22/3",
+                "2033: 11/3",
+                "2034: 28/2",
+                "2035: 18/2",
+                "2036: 7/2",
+                "2037: 27/1",
+                "2038: 16/1",
+                "2039: 5/1 26/12",
+                "2040: 15/12")) {
+            assertTrue(holiday + " is a business day", c.isHoliday(holiday));
+        }
+    }
+
+    @Test
+    public void testUzbekistanRamazonHayit() {
+        QL.info("Testing Uzbekistan Ramazon Hayit dates...");
+
+        final Calendar c = new Uzbekistan();
+        for (final Date holiday : dates(
+                "2026: 20/3",
+                "2027: 10/3",
+                "2028: 27/2",
+                "2029: 15/2",
+                "2030: 5/2",
+                "2031: 25/1",
+                "2032: 14/1",
+                "2033: 2/1 23/12",
+                "2034: 12/12",
+                "2035: 1/12",
+                "2036: 19/11")) {
+            assertTrue(holiday + " is a business day", c.isHoliday(holiday));
+        }
+    }
+
+    @Test
+    public void testUzbekistanQurbonHayit() {
+        QL.info("Testing Uzbekistan Qurbon Hayit dates...");
+
+        final Calendar c = new Uzbekistan();
+        for (final Date holiday : dates(
+                "2026: 27/5",
+                "2027: 17/5",
+                "2028: 5/5",
+                "2029: 24/4",
+                "2030: 13/4",
+                "2031: 3/4",
+                "2032: 22/3",
+                "2033: 11/3",
+                "2034: 28/2",
+                "2035: 18/2",
+                "2036: 7/2",
+                "2037: 27/1",
+                "2038: 16/1",
+                "2039: 5/1 26/12",
+                "2040: 15/12")) {
+            assertTrue(holiday + " is a business day", c.isHoliday(holiday));
+        }
+    }
+
+    @Test
+    public void testIndia() {
+        QL.info("Testing India (NSE) clearing holiday list...");
+
+        final List<Date> expected = dates(
+                "2026: 15/1 26/1 19/2 3/3 19/3 26/3 31/3 1/4 3/4 14/4 1/5 28/5 26/6 26/8 14/9 2/10 20/10 10/11",
+                "2026: 24/11 25/12");
+
+        final Calendar c = new India();
+        checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2026), new Date(31, Month.December, 2026), false), expected);
+    }
+
+    /** The dates of one or more years, each given as {@code "year: day/month day/month ..."}. */
+    private static List<Date> dates(final String... years) {
+        final List<Date> dates = new ArrayList<Date>();
+        for (final String year : years) {
+            final String[] parts = year.split(" ");
+            final int y = Integer.parseInt(parts[0].substring(0, 4));
+            for (int i = 1; i < parts.length; i++) {
+                final String[] dayMonth = parts[i].split("/");
+                dates.add(new Date(Integer.parseInt(dayMonth[0]), Month.valueOf(Integer.parseInt(dayMonth[1])), y));
+            }
+        }
+        return dates;
     }
 
 }
