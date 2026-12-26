@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.rate;
 /**
  * Implements the Black equivalent volatility for the S.A.B.R. model.
  *
- * <p>Phase 4f.5 — extended to mirror the full QuantLib v1.42.1
+ * <p>Mirrors QuantLib v1.42.1
  * {@code ql/termstructures/volatility/sabr.{hpp,cpp}} surface: lognormal, shifted-lognormal, normal (Bachelier),
  * Floc'h-Kennedy expansions, and the dispatcher overloads.
  *

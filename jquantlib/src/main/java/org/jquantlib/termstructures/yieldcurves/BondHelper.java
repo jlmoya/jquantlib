@@ -55,7 +55,7 @@ import org.jquantlib.util.Visitor;
  * Generic bond helper for curve bootstrapping / fitting.
  * <p>
  * Java port of QuantLib v1.42.1 {@code BondHelper} in
- * {@code ql/termstructures/yield/bondhelpers.{hpp,cpp}} (Phase1-closure-A2-E-552-bondhelper).
+ * {@code ql/termstructures/yield/bondhelpers.{hpp,cpp}}.
  *
  * <p>Wraps any {@link Bond} as a rate-helper whose quote is the bond's clean
  * price (or dirty, depending on the type of the price). The helper computes the

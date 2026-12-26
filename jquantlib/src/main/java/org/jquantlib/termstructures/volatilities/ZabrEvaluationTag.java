@@ -62,9 +62,7 @@ import org.jquantlib.experimental.volatility.ZabrSmileSection;
  * {@link ZabrFullFd} — are intentionally minimal (singleton-style records
  * with no state) since the C++ structs are stateless tag types.
  *
- * <p>L2-C Phase 2 forward closure — audit IDs
- * {@code ZabrShortMaturityLognormal}, {@code ZabrShortMaturityNormal},
- * {@code ZabrLocalVolatility}, {@code ZabrFullFd}.
+ * <p>The four tags select the short-maturity lognormal or normal approximation, local volatility or full finite differences.
  */
 public sealed interface ZabrEvaluationTag
         permits ZabrEvaluationTag.ZabrShortMaturityLognormal,

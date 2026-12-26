@@ -54,7 +54,7 @@ import java.util.List;
  * The curve registers as an observer of the base curve, so changes propagate transparently.
  *
  * @param <I> interpolator factory type
- * @author JQuantLib migration contributors (Phase 1.4 closure)
+ * @author JQuantLib migration contributors
  */
 public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends RelativeDerivedYieldTermStructure
         implements Traits.Curve {

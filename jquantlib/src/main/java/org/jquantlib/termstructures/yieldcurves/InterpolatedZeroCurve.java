@@ -202,8 +202,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     protected InterpolatedZeroCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // Phase 3e: align to v1.42.1 — pass the supplied calendar (was
-        // `new Calendar()`, which left impl==null and broke advance/adjust).
+        // Use the supplied calendar for settlement-date adjustment (v1.42.1).
         super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
@@ -318,7 +317,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
         // curve's last pillar use the interpolator directly; PAST the
         // last pillar use FLAT-FORWARD extrapolation. Cubic-extrapolating
         // the zero-rate polynomial past the last pillar produces an
-        // uncontrolled tail (Phase 5e.5b-CFC-d-4): the extrapolated zero
+        // uncontrolled tail: the extrapolated zero
         // is dominated by the curvature of the last segment, which can
         // be far from the locally-instantaneous forward, and discount
         // factors drift from the C++ reference at the level of 1e-7+.

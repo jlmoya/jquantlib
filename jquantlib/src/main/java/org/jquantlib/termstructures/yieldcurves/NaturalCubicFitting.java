@@ -40,7 +40,6 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * <p>Faithful port of QuantLib v1.42.1 {@code NaturalCubicFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
- * <p>Phase 2 forward closure L2-B.
  */
 public class NaturalCubicFitting extends FittingMethod {
 

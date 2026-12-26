@@ -46,7 +46,6 @@ import org.jquantlib.termstructures.volatilities.LocalVolSurface;
  * but the C++ source places it under {@code .../equityfx}. This wrapper is placed under {@code .equityfx} to mirror the
  * C++ package layout.
  *
- * @author Phase 5e.5b-CFC-d-131 port
  */
 public class NoExceptLocalVolSurface extends LocalVolSurface {
 
