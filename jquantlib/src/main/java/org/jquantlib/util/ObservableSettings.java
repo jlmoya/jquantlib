@@ -134,6 +134,7 @@ public final class ObservableSettings {
 
         runningDeferredUpdates = true;
         RuntimeException exception = null;
+        AssertionError assertion = null;
         try {
             for ( final WeakReferenceObservable.WeakEntry entry : snapshot ) {
                 synchronized ( deferredObservers ) {
@@ -150,14 +151,19 @@ public final class ObservableSettings {
                     observer.update();
                 } catch ( final RuntimeException e ) {
                     exception = e;
+                } catch ( final AssertionError e ) {
+                    // A non-standard throw leaves the last what() intact
+                    // (v1.44.1 patterns/observable.cpp:43-57). VM errors still escape.
+                    assertion = e;
                 }
             }
         } finally {
             runningDeferredUpdates = false;
         }
-        if ( exception != null ) {
-            throw new LibraryException(DefaultObservable.CANNOT_NOTIFY_OBSERVERS + ": " + exception.getMessage(),
-                    exception);
+        if ( exception != null || assertion != null ) {
+            final String message = exception == null ? "" : exception.getMessage();
+            throw new LibraryException(DefaultObservable.CANNOT_NOTIFY_OBSERVERS + ": " + message,
+                    assertion == null ? exception : assertion);
         }
     }
 
