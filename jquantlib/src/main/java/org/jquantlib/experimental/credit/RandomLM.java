@@ -72,6 +72,7 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
     private final ArrayList< List< DefaultSimEvent > > simsBuffer_ = new ArrayList<>();
     /** Probability of each name to default before the horizon. */
     private double[] horizonDefaultPs_;
+    private int horizonCutoffCount_;
     private boolean calculated_;
 
     protected RandomLM(final LatentModel< P > latentModel, final int nSims, final double accuracy, final long seed,
@@ -133,14 +134,18 @@ public abstract class RandomLM< P extends CopulaPolicy > extends DefaultLossMode
     }
 
     private void initDates() {
-        // Requery the current curves, but keep the first block of cutoffs used for admission.
         final Date maxHorizonDate = new Settings().evaluationDate().add(MAX_HORIZON_DAYS);
-        final double[] probabilities = new double[basket.size()];
-        for ( int iName = 0; iName < probabilities.length; ++iName ) {
-            probabilities[iName] = curve(iName).currentLink().defaultProbability(maxHorizonDate, true);
-        }
         if ( horizonDefaultPs_ == null ) {
-            horizonDefaultPs_ = probabilities;
+            horizonDefaultPs_ = new double[basket.size()];
+        }
+        // QuantLib v1.44.1 randomdefaultlatentmodel.hpp:863-875 and randomlosslatentmodel.hpp:107-120
+        // append each successful query, even before a failure. Only the first basket.size() entries
+        // are read, but subsequent queries can still throw.
+        for ( int iName = 0; iName < horizonDefaultPs_.length; ++iName ) {
+            final double probability = curve(iName).currentLink().defaultProbability(maxHorizonDate, true);
+            if ( horizonCutoffCount_ < horizonDefaultPs_.length ) {
+                horizonDefaultPs_[horizonCutoffCount_++] = probability;
+            }
         }
     }
 
