@@ -42,7 +42,7 @@ import org.jquantlib.time.TimeGrid;
  * MC-extras WI-2 and the {@link MultiPath}-aware {@link #deepCopyPath} default.
  *
  * <p>Distinct from the experimental
- * {@link org.jquantlib.experimental.mcbasket.LongstaffSchwartzMultiPathPricer} which is the Phase 4i.5 scaffold for the
+ * {@link org.jquantlib.experimental.mcbasket.LongstaffSchwartzMultiPathPricer} of the
  * {@code mcbasket} subsystem (with {@code PathPayoff} / per-step bookkeeping). Use the {@code methods.montecarlo} class
  * here for vanilla multi-asset Longstaff-Schwartz pricing; use the {@code mcbasket} class for
  * {@code MCLongstaffSchwartzPathEngine} pricers.

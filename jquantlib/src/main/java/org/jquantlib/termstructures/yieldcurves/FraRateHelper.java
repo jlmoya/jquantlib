@@ -132,7 +132,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = new IborIndex("no-fix", new Period(lengthInMonths, TimeUnit.Months), fixingDays, new Currency(),
                 calendar, convention, endOfMonth, dayCounter, termStructureHandle);
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
     }
 
@@ -179,8 +179,8 @@ public class FraRateHelper extends RelativeDateRateHelper {
         this.pillarChoice = pillar;
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = i.clone(termStructureHandle).currentLink();
-        this.earliestDate = startDate;
-        this.maturityDate = endDate;
+        this.earliestDate = Dates.copy(startDate);
+        this.maturityDate = Dates.copy(endDate);
         initialize(customPillarDate);
     }
 
@@ -188,7 +188,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
         // fixings notify; the curve that is bootstrapped must not: it would interfere with the bootstrap
         termStructureHandle.deleteObserver(iborIndex);
         iborIndex.addObserver(this);
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
     }
 

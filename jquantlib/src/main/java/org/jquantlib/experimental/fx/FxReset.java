@@ -63,4 +63,14 @@ public record FxReset(Date fixingDate, Date valueDate) {
         fixingDate = fixingDate.clone();
         valueDate = valueDate.clone();
     }
+
+    @Override
+    public Date fixingDate() {
+        return fixingDate.clone();
+    }
+
+    @Override
+    public Date valueDate() {
+        return valueDate.clone();
+    }
 }

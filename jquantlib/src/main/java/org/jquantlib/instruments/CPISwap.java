@@ -355,10 +355,7 @@ public class CPISwap extends Swap {
     @Override
     public void setupArguments(final PricingEngine.Arguments args) {
         super.setupArguments(args);
-        // CPISwap-specific arguments piggyback on Swap.ArgumentsImpl populated
-        // by the parent. Mirrors C++ {@code CPISwap::setupArguments} — base
-        // method is enough; concrete CPISwap arguments are only consumed by
-        // CPISwap-specific engines (none ported in Phase 2r).
+        // nothing else: C++ does not fill the arguments of its own either (v1.44.1 cpiswap.cpp:134-142)
     }
 
     /**

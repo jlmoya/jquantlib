@@ -17,6 +17,7 @@ package org.jquantlib.termstructures.inflation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.termstructures.BootstrapCurve;
 import org.jquantlib.termstructures.BootstrapHelper;
+import org.jquantlib.termstructures.GlobalGuess;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.time.Date;
 
@@ -95,6 +96,11 @@ abstract class InflationNodes< TS extends InflationTermStructure, H extends Boot
     @Override
     public final double guess(final int i, final double[] data, final double[] times, final boolean validData) {
         return traits.guess(i, data, validData);
+    }
+
+    @Override
+    public final GlobalGuess globalGuess(final double[] data, final double[] times, final boolean validData) {
+        return traits.globalGuess(data, times, validData);
     }
 
     @Override

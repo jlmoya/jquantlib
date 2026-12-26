@@ -48,15 +48,11 @@ import org.jquantlib.time.TimeUnit;
  * <p>Java port of QuantLib v1.42.1 {@code YoYInflationCouponPricer}
  * ({@code ql/cashflows/inflationcouponpricer.{hpp,cpp}}).
  *
- * <p>Phase 2r C.3 fills out the optionlet path: {@link #optionletRate},
+ * <p>The optionlet path is {@link #optionletRate},
  * {@link #optionletPrice}, {@link #capletRate} / {@link #capletPrice} / {@link #floorletRate} / {@link #floorletPrice},
  * plus the constructor variant taking a {@link YoYOptionletVolatilitySurface} handle. Concrete vol-dependent subclasses
  * ({@link BlackYoYInflationCouponPricer}, {@link UnitDisplacedBlackYoYInflationCouponPricer},
  * {@link BachelierYoYInflationCouponPricer}) supply {@link #optionletPriceImp}.
- *
- * <p>The {@link YoYOptionletVolatilitySurface} interface is forward-declared
- * in this package; Track B's full vol-surface family lives in {@code org.jquantlib.termstructures.volatility.inflation}
- * and implements this interface (or an adapter is added when Track B lands).
  *
  * @author JQuantLib migration team (Phase 2q B + 2r C.3)
  */

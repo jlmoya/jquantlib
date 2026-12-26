@@ -170,14 +170,15 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
                 foreignTS_.currentLink().discount(T_), call25Vol * Math.sqrt(T_));
         final double call25Strike = blackDeltaCalculatorCall25.strikeFromDelta(0.25);
 
-        // NOTE: C++ uses foreignTS_->discount(T_) twice here (looks like a bug, but we
-        // mirror v1.42.1 faithfully so the reference values match).
         final double[] strikes = new double[] { put25Strike, atmStrike, call25Strike };
         final double[] vols = new double[] { put25Vol, atmVol_.currentLink().value(), call25Vol };
-        final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(strikes, vols, x0Quote.value(),
-                foreignTS_.currentLink().discount(T_), foreignTS_.currentLink().discount(T_), T_);
+        // C++ gives the foreign discount factor twice (v1.44.1 vannavolgadoublebarrierengine.hpp:144-145)
+        final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(new Array(strikes),
+                new Array(vols), x0Quote.value(), foreignTS_.currentLink().discount(T_),
+                foreignTS_.currentLink().discount(T_), T_);
         final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
-        final double strikeVol = interpolation.value(payoff.strike());
+        interpolation.enableExtrapolation();
+        final double strikeVol = interpolation.op(payoff.strike());
 
         final double forward =
                 x0Quote.value() * foreignTS_.currentLink().discount(T_) / domesticTS_.currentLink().discount(T_);

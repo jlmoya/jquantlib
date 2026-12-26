@@ -64,9 +64,9 @@ public class BivariateCumulativeNormalDistributionWe04DP {
         // Mirrors C++ operator()(Real x, Real y) in bivariatenormaldistribution.cpp:165
         final TabulatedGaussLegendre gaussLegendreQuad = new TabulatedGaussLegendre(20);
         if ( Math.abs(correlation_) < 0.3 ) {
-            gaussLegendreQuad.setOrder(6);
+            gaussLegendreQuad.order(6);
         } else if ( Math.abs(correlation_) < 0.75 ) {
-            gaussLegendreQuad.setOrder(12);
+            gaussLegendreQuad.order(12);
         }
 
         final double h = -x;

@@ -838,15 +838,8 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
             }
             break;
         case Jaeckel:
-            // Phase 5e.5b-CFC-d-145 align: C++ computes maxTabulated as
-            // {@code sizeof(initializers)/sizeof(uint32_t*) + 1}, i.e. the
-            // count of dim-array POINTERS (one per dimension covered) + 1.
-            // The previous Java form
-            // {@code sizeInitializers/(Long.SIZE/8) + 1} summed the *lengths*
-            // of every dim array and divided by 8, giving 204/8+1=26 instead
-            // of 31+1=32 — causing dims 27..31 to fall through to the
-            // random-init path and producing the homogeneity divergence
-            // recorded in testSobol's deferred sub-test.
+            // C++ computes maxTabulated as {@code sizeof(initializers)/sizeof(uint32_t*) + 1},
+            // i.e. the count of the arrays (one per dimension covered) + 1
             maxTabulated = initializers.length + 1;
             for ( int k = 1; k < Math.min(this.dimensionality, maxTabulated); k++ ) {
                 int j = 0;

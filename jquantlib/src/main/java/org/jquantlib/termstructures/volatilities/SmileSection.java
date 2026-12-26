@@ -51,6 +51,7 @@ import org.jquantlib.math.CppMath;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
@@ -96,7 +97,7 @@ public abstract class SmileSection implements Observer, Observable {
 
     public SmileSection(final Date d, final DayCounter dc, final Date referenceDate, final VolatilityType type,
             final double shift) {
-        exerciseDate_ = d;
+        exerciseDate_ = Dates.copy(d);
         dc_ = dc;
         volatilityType_ = type;
         shift_ = shift;
@@ -106,7 +107,7 @@ public abstract class SmileSection implements Observer, Observable {
             settings.evaluationDate().addObserver(this);
             reference_ = settings.evaluationDate().clone();
         } else
-            reference_ = referenceDate;
+            reference_ = Dates.copy(referenceDate);
         initializeExerciseTime();
     }
 
@@ -195,12 +196,12 @@ public abstract class SmileSection implements Observer, Observable {
     }
 
     public Date exerciseDate() {
-        return exerciseDate_;
+        return Dates.copy(exerciseDate_);
     }
 
     public Date referenceDate() {
         QL.require(!reference_.isNull(), "referenceDate not available for this instance");
-        return reference_;
+        return Dates.copy(reference_);
     }
 
     public double exerciseTime() {

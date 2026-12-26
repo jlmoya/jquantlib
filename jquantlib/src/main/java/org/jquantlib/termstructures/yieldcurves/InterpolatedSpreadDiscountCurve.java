@@ -32,6 +32,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -106,7 +107,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
         this.classI = classI;
         this.interpolator = interpolator;
 
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = dfs.clone();
         this.times = new double[dates.length];
 
@@ -149,12 +150,12 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
         } else {
             localMax = dates[dates.length - 1];
         }
-        return baseMax.le(localMax) ? baseMax : localMax;
+        return Date.min(baseMax, localMax);
     }
 
     @Override
     public void setMaxDate(final Date maxDate) {
-        this.maxDate = maxDate;
+        this.maxDate = Dates.copy(maxDate);
     }
 
     //
@@ -171,7 +172,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
 
     @Override
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     @Override
@@ -186,7 +187,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
             return result;
         }
         for ( int i = 0; i < dates.length; ++i ) {
-            result.add(new Pair< Date, Double >(dates[i], data[i]));
+            result.add(new Pair< Date, Double >(dates[i].clone(), data[i]));
         }
         return result;
     }
@@ -213,7 +214,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
 
     @Override
     public void setDates(final Date[] dates) {
-        this.dates = dates;
+        this.dates = Dates.copy(dates);
     }
 
     @Override
@@ -224,31 +225,6 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    /**
-     * Trait-interface accessor. Spread discount curves do not expose the
-     * instantaneous forward as a primitive — use the parent's
-     * {@code forwardRate(...)} family which derives it numerically from
-     * {@link #discount(double)}.
-     */
-    @Override
-    public double forward(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedSpreadDiscountCurve.forward(t): not a primitive of a discount curve — "
-                        + "use forwardRate(d1,d2,...) on the parent YieldTermStructure");
-    }
-
-    /**
-     * Trait-interface accessor. Spread discount curves do not expose the
-     * zero yield as a primitive — use the parent's {@code zeroRate(...)}
-     * family which derives it from {@link #discount(double)}.
-     */
-    @Override
-    public double zeroYield(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedSpreadDiscountCurve.zeroYield(t): not a primitive of a discount curve — "
-                        + "use zeroRate(d,...) on the parent YieldTermStructure");
     }
 
     //

@@ -108,9 +108,9 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
     @Override
     public double averageRate(final Date date) {
         final OvernightIndex index = coupon_.overnightIndex();
-        final List< Date > fixingDates = coupon_.fixingDates();
-        final List< Date > interestDates = coupon_.interestDates();
-        final List< Date > valueDates = coupon_.valueDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
+        final List< Date > interestDates = coupon_.interestDates_;
+        final List< Date > valueDates = coupon_.valueDates_;
         final double[] dt = coupon_.dt();
 
         int i = 0;

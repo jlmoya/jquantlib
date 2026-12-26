@@ -47,6 +47,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Variance option.
@@ -71,8 +72,8 @@ public class VarianceOption extends Instrument {
             final Date maturityDate) {
         this.payoff_ = payoff;
         this.notional_ = notional;
-        this.startDate_ = startDate;
-        this.maturityDate_ = maturityDate;
+        this.startDate_ = Dates.copy(startDate);
+        this.maturityDate_ = Dates.copy(maturityDate);
     }
 
     @Override
@@ -81,11 +82,11 @@ public class VarianceOption extends Instrument {
     }
 
     public Date startDate() {
-        return startDate_;
+        return Dates.copy(startDate_);
     }
 
     public Date maturityDate() {
-        return maturityDate_;
+        return Dates.copy(maturityDate_);
     }
 
     public /*@Real*/ double notional() {
@@ -103,8 +104,8 @@ public class VarianceOption extends Instrument {
         final ArgumentsImpl a = (ArgumentsImpl) args;
         a.payoff = payoff_;
         a.notional = notional_;
-        a.startDate = startDate_;
-        a.maturityDate = maturityDate_;
+        a.startDate = Dates.copy(startDate_);
+        a.maturityDate = Dates.copy(maturityDate_);
     }
 
     //

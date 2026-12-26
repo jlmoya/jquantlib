@@ -48,6 +48,8 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.util.DataFormatters;
 
+import java.util.stream.IntStream;
+
 import static org.jquantlib.math.Closeness.isClose;
 
 /**
@@ -126,6 +128,16 @@ public abstract class AbstractInterpolation implements Interpolation {
     @Override
     public /*@Real*/ double xMax() /* @ReadOnly */ {
         return impl.xMax();
+    }
+
+    @Override
+    public double[] xValues() /* @ReadOnly */ {
+        return impl.xValues();
+    }
+
+    @Override
+    public double[] yValues() /* @ReadOnly */ {
+        return impl.yValues();
     }
 
     @Override
@@ -224,6 +236,14 @@ public abstract class AbstractInterpolation implements Interpolation {
 
         public final double xMax() /* @ReadOnly */ {
             return vx.last();
+        }
+
+        public double[] xValues() /* @ReadOnly */ {
+            return IntStream.range(0, vx.size()).mapToDouble(vx::get).toArray();
+        }
+
+        public double[] yValues() /* @ReadOnly */ {
+            return IntStream.range(0, vx.size()).mapToDouble(vy::get).toArray();
         }
 
         public final boolean isInRange(final double x) {

@@ -51,6 +51,12 @@ import org.jquantlib.time.Period;
  */
 public interface YieldTermStructure extends TermStructure {
 
+    /** The dates after which the jumps multiply the discount factors; empty without jumps. */
+    Date[] jumpDates();
+
+    /** The times of {@link #jumpDates()}. */
+    /*@Time*/ double[] jumpTimes();
+
     /**
      * Return the implied zero-yield rate for a given date or time. In the former case, the time is calculated as a
      * fraction of year from the reference date.

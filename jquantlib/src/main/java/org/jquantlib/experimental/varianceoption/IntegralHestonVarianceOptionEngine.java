@@ -193,13 +193,10 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
             final Complex c3 = ui.mul(-v0).mul(xi).mul(gamma.div(beta));
             final Complex sum = c1.add(c2).add(c3);
 
-            Complex contrib;
-            final double absxi = Math.hypot(xi.imag(), xi.real());
-            if ( absxi > 1.0e-06 ) {
+            final Complex contrib;
+            if ( Math.sqrt(xi.abs2()) > 1.0e-06 ) {
                 // contrib = -eprice/(ui*xi) + (exp(ui*xi*eprice)-1)/((ui*xi)^2)
                 final Complex ux = ui.mul(xi);
-                contrib = ux.mul(-1.0).pow(1.0); // placeholder — overwritten below
-                // Recompute -eprice/(ui*xi):
                 final Complex t1 = new Complex(-eprice, 0.0).div(ux);
                 final Complex t2 = ux.mul(eprice).exp().sub(1.0).div(ux.mul(ux));
                 contrib = t1.add(t2);

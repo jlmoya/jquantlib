@@ -168,10 +168,12 @@ public class VannaVolgaBarrierEngine extends BarrierOption.EngineImpl {
         // Use vanna-volga interpolated smile to price the vanilla.
         final double[] strikes = new double[] { put25Strike, atmStrike, call25Strike };
         final double[] vols = new double[] { put25Vol, atmVol_.currentLink().value(), call25Vol };
-        final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(strikes, vols, x0Quote.value(),
-                domesticTS_.currentLink().discount(T_), foreignTS_.currentLink().discount(T_), T_);
+        final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(new Array(strikes),
+                new Array(vols), x0Quote.value(), domesticTS_.currentLink().discount(T_),
+                foreignTS_.currentLink().discount(T_), T_);
         final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
-        final double strikeVol = interpolation.value(payoff.strike());
+        interpolation.enableExtrapolation();
+        final double strikeVol = interpolation.op(payoff.strike());
 
         // Vanilla option price under interpolated smile vol
         final double forward =

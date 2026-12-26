@@ -34,6 +34,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Observer;
 
 /**
@@ -71,7 +72,7 @@ public class PartialTimeBarrierOption extends OneAssetOption {
         this.barrierRange = barrierRange;
         this.barrier = barrier;
         this.rebate = rebate;
-        this.coverEventDate = coverEventDate;
+        this.coverEventDate = Dates.copy(coverEventDate);
     }
 
     //
@@ -88,7 +89,7 @@ public class PartialTimeBarrierOption extends OneAssetOption {
         a.barrierRange = barrierRange;
         a.barrier = barrier;
         a.rebate = rebate;
-        a.coverEventDate = coverEventDate;
+        a.coverEventDate = Dates.copy(coverEventDate);
     }
 
     //

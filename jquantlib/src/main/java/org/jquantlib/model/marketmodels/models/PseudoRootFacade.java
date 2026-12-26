@@ -31,10 +31,6 @@ import java.util.List;
  *
  * <p>Java port of {@code ql/models/marketmodels/models/pseudorootfacade.{hpp,cpp}}
  * (QuantLib v1.42.1).
- *
- * <p>Phase 3j Track B forward-declared: the raw-matrix constructor is fully
- * ported here so that {@link CTSMMCapletCalibration#calibrate} can use it. Track A may extend with the
- * {@link CTSMMCapletCalibration}-based constructor (lands as A.6b in Phase 3j Track A).
  */
 public class PseudoRootFacade extends MarketModel {
 

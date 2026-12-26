@@ -38,8 +38,6 @@ import org.jquantlib.util.LazyObject;
  * ({@link #valueAt}, {@link #deltaAt}, {@link #gammaAt}, {@link #thetaAt}) accepts the raw spot price S and converts to
  * {@code ln(S)} before interpolation (matching C++ {@code std::log(s)}).
  *
- * <p>Local-vol and Quanto-helper constructor parameters are omitted (Phase 2m.5).
- *
  * @author Phase 2m Track A port
  */
 public class FdmBlackScholesSolver extends LazyObject {
@@ -68,9 +66,7 @@ public class FdmBlackScholesSolver extends LazyObject {
     }
 
     /**
-     * Full ctor mirroring C++
-     * {@code FdmBlackScholesSolver(process, strike, solverDesc, schemeDesc, localVol, illegalLocalVolOverwrite,
-     * quantoHelper)}. {@code quantoHelper} is omitted here (deferred — see {@link FdmBlackScholesSolver}'s class doc).
+     * As the constructor with {@code quantoHelper}, without a quanto adjustment.
      */
     public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
             final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final boolean localVol,

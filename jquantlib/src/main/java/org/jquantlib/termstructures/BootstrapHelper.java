@@ -46,6 +46,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.*;
 
 import java.util.List;
@@ -126,7 +127,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     }
 
     public Date earliestDate() {
-        return this.earliestDate;
+        return Dates.copy(this.earliestDate);
     }
 
     /**
@@ -139,7 +140,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date maturityDate() {
         if ( this.maturityDate == null || this.maturityDate.isNull() )
             return latestRelevantDate();
-        return this.maturityDate;
+        return Dates.copy(this.maturityDate);
     }
 
     /**
@@ -153,7 +154,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date latestRelevantDate() {
         if ( this.latestRelevantDate == null || this.latestRelevantDate.isNull() )
             return latestDate();
-        return this.latestRelevantDate;
+        return Dates.copy(this.latestRelevantDate);
     }
 
     /**
@@ -166,7 +167,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date pillarDate() {
         if ( this.pillarDate == null || this.pillarDate.isNull() )
             return latestDate();
-        return this.pillarDate;
+        return Dates.copy(this.pillarDate);
     }
 
     //
@@ -181,8 +182,8 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      */
     public Date latestDate() {
         if ( this.latestDate == null || this.latestDate.isNull() )
-            return this.pillarDate;
-        return this.latestDate;
+            return Dates.copy(this.pillarDate);
+        return Dates.copy(this.latestDate);
     }
 
     //

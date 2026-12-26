@@ -64,7 +64,7 @@ public class SolversReferenceTest {
             try {
                 root = solve(name.substring(0, name.indexOf('/')), f, in, cpp);
             } catch (final RuntimeException e) {
-                if (!cpp.getBoolean("error")) {
+                if (!e.getMessage().equals(cpp.optString("message"))) {
                     failures.add(e + ", C++ " + cpp);
                 }
             }

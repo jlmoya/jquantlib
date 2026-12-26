@@ -285,8 +285,8 @@ public class SwaptionHelper extends BlackCalibrationHelper {
             final double nominal, final VolatilityType type, final double shift, final int settlementDays,
             final RateAveraging.Type averagingMethod) {
         super(volatility, errorType, type, shift);
-        this.exerciseDate_ = exerciseDate;
-        this.endDate_ = endDate;
+        this.exerciseDate_ = Dates.copy(exerciseDate);
+        this.endDate_ = Dates.copy(endDate);
         this.maturity_ = maturity;
         this.length_ = length;
         this.fixedLegTenor_ = fixedLegTenor;

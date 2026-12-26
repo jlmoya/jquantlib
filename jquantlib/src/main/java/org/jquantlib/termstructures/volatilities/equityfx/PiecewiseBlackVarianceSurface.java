@@ -40,6 +40,7 @@ import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.termstructures.volatilities.InterpolatedSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -96,7 +97,7 @@ public class PiecewiseBlackVarianceSurface extends BlackVarianceTermStructure {
                 "mismatch between " + dates.length + " dates and " + (smileSections == null ? 0 : smileSections.length)
                         + " smile sections");
 
-        this.maxDate_ = dates[dates.length - 1];
+        this.maxDate_ = Dates.copy(dates[dates.length - 1]);
         this.times_ = new double[dates.length];
         this.smileSections_ = smileSections.clone();
 
@@ -191,7 +192,7 @@ public class PiecewiseBlackVarianceSurface extends BlackVarianceTermStructure {
 
     @Override
     public final Date maxDate() {
-        return maxDate_;
+        return Dates.copy(maxDate_);
     }
 
     //

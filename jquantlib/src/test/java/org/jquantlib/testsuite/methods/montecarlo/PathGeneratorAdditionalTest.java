@@ -66,11 +66,8 @@ import org.junit.Test;
  *         {@code LibraryException}.</li>
  *   </ul>
  *
- * <p>Bit-exact MT-driven path values vs. C++ are deferred to the
- * existing {@code PathGeneratorTest} (Phase 5a.5 carry-forward) — the
- * Java {@code PseudoRandom::makeSequenceGenerator} static helper is not
- * yet ported, so we cross-validate the {@code PathGenerator} contract
- * via a hand-rolled {@link DeterministicGsg} sequence here.
+ * <p>The random numbers here are a fixed sequence, {@link DeterministicGsg}; {@link PathGeneratorTest} has the
+ * paths of a Mersenne twister.
  */
 @SuppressWarnings("deprecation")
 public class PathGeneratorAdditionalTest {

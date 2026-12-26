@@ -54,6 +54,7 @@ import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -134,7 +135,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         for ( int i = 1; i < discounts.length; ++i ) {
             QL.require(discounts[i] > 0.0, "negative discount");
         }
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = discounts.clone();
         this.times = InterpolatedCurve.times(dates, dates[0], dc);
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
@@ -226,19 +227,19 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
-            return maxDate;
+            return Dates.copy(maxDate);
         final int last = dates.length - 1;
-        return dates[last];
+        return Dates.copy(dates[last]);
     }
 
     @Override
     public void setMaxDate(final Date maxDate) {
-        this.maxDate = maxDate;
+        this.maxDate = Dates.copy(maxDate);
     }
 
     @Override
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     @Override
@@ -250,7 +251,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > nodes = new ArrayList<>();
         for ( int i = 0; i < dates.length; ++i ) {
-            nodes.add(new Pair< Date, Double >(dates[i], data[i]));
+            nodes.add(new Pair< Date, Double >(dates[i].clone(), data[i]));
         }
         return nodes;
     }
@@ -258,6 +259,11 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     @Override
     public double[] data() {
         return data;
+    }
+
+    /** A copy of the discount factors of the nodes. */
+    public double[] discounts() {
+        return data.clone();
     }
 
     @Override
@@ -277,7 +283,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     @Override
     public void setDates(final Date[] dates) {
-        this.dates = dates;
+        this.dates = Dates.copy(dates);
     }
 
     @Override
@@ -288,31 +294,6 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    /**
-     * Trait-interface accessor. Discount curves do not expose the
-     * instantaneous forward as a primitive — use the parent's
-     * {@code forwardRate(...)} family which derives it numerically from
-     * {@link #discount(double)}.
-     */
-    @Override
-    public double forward(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedDiscountCurve.forward(t): not a primitive of a discount curve — "
-                        + "use forwardRate(d1,d2,...) on the parent YieldTermStructure");
-    }
-
-    /**
-     * Trait-interface accessor. Discount curves do not expose the zero
-     * yield as a primitive — use the parent's {@code zeroRate(...)}
-     * family which derives it from {@link #discount(double)}.
-     */
-    @Override
-    public double zeroYield(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedDiscountCurve.zeroYield(t): not a primitive of a discount curve — "
-                        + "use zeroRate(d,...) on the parent YieldTermStructure");
     }
 
     //

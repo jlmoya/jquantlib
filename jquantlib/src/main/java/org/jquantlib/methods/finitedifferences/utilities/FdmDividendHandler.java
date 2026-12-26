@@ -29,6 +29,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.StepCondition;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -101,7 +102,7 @@ public class FdmDividendHandler implements StepCondition< Array > {
 
     /** Dividend dates from the schedule. */
     public List< Date > dividendDates() {
-        return Collections.unmodifiableList(dividendDates_);
+        return Dates.copy(dividendDates_);
     }
 
     /** Dividend amounts from the schedule. */

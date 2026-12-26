@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "amount": 10.0,
+        "no nominal": true,
+        "nominal": 250.0,
+        "rate": 0.04,
+        "rate only": 0.04
+      },
+      "inputs": {},
+      "name": "fractional dividend"
+    },
+    {
+      "expected": {
+        "holidays": [
+          42370,
+          42387,
+          42415,
+          42454,
+          42457,
+          42492,
+          42520,
+          42555,
+          42611,
+          42618,
+          42653,
+          42685,
+          42698,
+          42730,
+          42731
+        ],
+        "name": "JoinHolidays(London stock exchange, US with Libor impact)"
+      },
+      "inputs": {},
+      "name": "joint calendar"
+    },
+    {
+      "expected": "not implemented yet",
+      "inputs": {},
+      "name": "implied volatility"
+    },
+    {
+      "expected": {
+        "npv": "null pricing engine",
+        "null": true
+      },
+      "inputs": {},
+      "name": "no engine"
+    },
+    {
+      "expected": {
+        "npv": "Instrument::setupArguments() not implemented",
+        "same": true
+      },
+      "inputs": {},
+      "name": "no arguments"
+    },
+    {
+      "expected": [
+        0.2,
+        0.04,
+        0.15,
+        0.01,
+        0.03
+      ],
+      "inputs": {},
+      "name": "vasicek"
+    },
+    {
+      "expected": [
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "inputs": {},
+      "name": "constraint of a parameter"
+    },
+    {
+      "expected": 0,
+      "inputs": {},
+      "name": "size of an empty parameter"
+    },
+    {
+      "expected": {
+        "negative rate": "the Barone-Adesi-Whaley approximation is not applicable with negative interest rates (risk-free discount factor: 1.01)",
+        "values": [
+          120.38085740703069,
+          42.36117450267151,
+          48.626398226093094,
+          374.44526620938217
+        ]
+      },
+      "inputs": {},
+      "name": "critical price"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T13:16:04Z",
+  "generated_by": "instrument_inspectors_probe",
+  "test_group": "instruments/instrument_inspectors"
+}

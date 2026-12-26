@@ -25,7 +25,7 @@ import org.jquantlib.time.Date;
 /**
  * Date interval defined by two dates.
  * <p>
- * Java port of QuantLib v1.42.1 {@code dateinterval.{hpp,cpp}}.
+ * Java port of QuantLib v1.44.1 {@code dateinterval.{hpp,cpp}}.
  */
 public class DateInterval {
 
@@ -57,8 +57,15 @@ public class DateInterval {
         return isDateBetween(date, true, true);
     }
 
+    public boolean isDateBetween(final Date date, final boolean includeFirst) {
+        return isDateBetween(date, includeFirst, true);
+    }
+
+    /**
+     * As in QuantLib v1.44.1 (dateinterval.hpp:53-65) the ends of the interval are never between them, whatever the
+     * arguments say.
+     */
     public boolean isDateBetween(final Date date, final boolean includeFirst, final boolean includeLast) {
-        // Mirrors C++ semantics from dateinterval.hpp
         if ( includeFirst && !date.ge(startDate_) )
             return false;
         else if ( !date.gt(startDate_) )

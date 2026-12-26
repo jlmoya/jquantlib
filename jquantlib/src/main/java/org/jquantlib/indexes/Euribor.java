@@ -47,7 +47,8 @@ public class Euribor extends IborIndex {
     public Euribor(final Period tenor, final Handle< YieldTermStructure > h) {
         super("Euribor", tenor, 2, // settlement days
                 new EURCurrency(), new Target(), euriborConvention(tenor), euriborEOM(tenor), new Actual360(), h);
-        QL.require(tenor().units() != TimeUnit.Days, "for daily tenors dedicated DailyTenor constructor must be used");
+        QL.require(tenor().units() != TimeUnit.Days,
+                "for daily tenors (" + tenor() + ") dedicated DailyTenor constructor must be used");
     }
 
 }

@@ -102,6 +102,15 @@ public class SpreadCdsHelper extends CdsHelper {
                 rebatesAccrual, model, tradeDate);
     }
 
+    /** With the default arguments of C++, as for a spread given as a number. */
+    public SpreadCdsHelper(final Handle< Quote > runningSpread, final Period tenor, final int settlementDays,
+            final Calendar calendar, final Frequency frequency, final BusinessDayConvention paymentConvention,
+            final DateGeneration.Rule rule, final DayCounter dayCounter, final double recoveryRate,
+            final Handle< YieldTermStructure > discountCurve) {
+        this(runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, true, true, null, null, true, PricingModel.Midpoint);
+    }
+
     /**
      * Convenience overload defaulting settlesAccrual=true, paysAtDefaultTime=true, startDate=null,
      * lastPeriodDayCounter=null, rebatesAccrual=true, model=Midpoint — matches C++ default arguments.

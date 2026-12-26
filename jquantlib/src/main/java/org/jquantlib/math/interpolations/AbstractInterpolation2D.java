@@ -46,6 +46,8 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 
+import java.util.stream.IntStream;
+
 import static org.jquantlib.math.Closeness.isClose;
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -103,6 +105,21 @@ public class AbstractInterpolation2D implements Interpolation2D {
     @Override
     public /*@Real*/ double yMax() /* @ReadOnly */ {
         return impl_.yMax();
+    }
+
+    @Override
+    public double[] xValues() /* @ReadOnly */ {
+        return impl_.xValues();
+    }
+
+    @Override
+    public double[] yValues() /* @ReadOnly */ {
+        return impl_.yValues();
+    }
+
+    @Override
+    public Matrix zData() /* @ReadOnly */ {
+        return impl_.zData();
     }
 
     @Override
@@ -228,6 +245,18 @@ public class AbstractInterpolation2D implements Interpolation2D {
 
         public double yMax() /* @ReadOnly */ {
             return vy.last();
+        }
+
+        public double[] xValues() /* @ReadOnly */ {
+            return IntStream.range(0, vx.size()).mapToDouble(vx::get).toArray();
+        }
+
+        public double[] yValues() /* @ReadOnly */ {
+            return IntStream.range(0, vy.size()).mapToDouble(vy::get).toArray();
+        }
+
+        public Matrix zData() /* @ReadOnly */ {
+            return new Matrix(mz);
         }
 
         public double op(final double x, final double y, final boolean allowExtrapolation) {

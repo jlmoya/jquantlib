@@ -36,6 +36,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.IMM;
 import org.jquantlib.util.Observer;
 
@@ -129,7 +130,7 @@ public class FuturesConvAdjustmentQuote extends Quote implements Observer {
     }
 
     public Date immDate() {
-        return futuresDate_;
+        return Dates.copy(futuresDate_);
     }
 
     //

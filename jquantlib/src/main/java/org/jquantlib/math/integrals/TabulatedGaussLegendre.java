@@ -72,11 +72,11 @@ public class TabulatedGaussLegendre {
     private int n_;
 
     public TabulatedGaussLegendre() {
-        setOrder(20);
+        order(20);
     }
 
     public TabulatedGaussLegendre(final int order) {
-        setOrder(order);
+        order(order);
     }
 
     public double evaluate(final Ops.DoubleOp f) {
@@ -110,11 +110,11 @@ public class TabulatedGaussLegendre {
         return val;
     }
 
-    // public int getOrder() {
-    //		return order_;
-    //	}
+    public int order() {
+        return order_;
+    }
 
-    public void setOrder(final int order) {
+    public void order(final int order) {
         switch ( order ) {
         case (6):
             order_ = order;

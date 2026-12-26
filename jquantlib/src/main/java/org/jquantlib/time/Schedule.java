@@ -719,7 +719,7 @@ public class Schedule {
     }
 
     public List< Date > dates() /* @ReadOnly */ {
-        return dates_;
+        return Dates.copy(dates_);
     }
 
     public boolean isRegular(final int i) /* @ReadOnly */ {

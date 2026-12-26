@@ -32,6 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
@@ -189,7 +190,7 @@ public class LiborForwardModelProcess extends StochasticProcess {
     }
 
     public List</*@Time*/Date > fixingDates() {
-        return fixingDates_;
+        return Dates.copy(fixingDates_);
     }
 
     public List</*@Time*/Double > accrualStartTimes() {

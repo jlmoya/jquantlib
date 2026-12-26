@@ -109,6 +109,11 @@ public class BaseCorrelationLossModel extends DefaultLossModel {
         attachRatio_ = basket.remainingAttachmentAmount() / remainingNotional_;
         detachRatio_ = basket.remainingDetachmentAmount() / remainingNotional_;
 
+        for ( final Basket replaced : new Basket[] { basketAttach_, basketDetach_ } ) {
+            if ( replaced != null ) {
+                replaced.release();
+            }
+        }
         basketAttach_ = new Basket(basket.refDate(), basket.remainingNames(), basket.remainingNotionals(),
                 basket.pool(), 0.0, attachRatio_, basket.claim());
         basketDetach_ = new Basket(basket.refDate(), basket.remainingNames(), basket.remainingNotionals(),

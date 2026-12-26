@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -18,6 +19,7 @@ import java.util.function.Function;
 
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.util.Pair;
 
 /**
  * Checks that objects own their dates, as in C++ where a date is a value: they change neither with a date they were
@@ -53,19 +55,41 @@ public final class DateCopies {
         given.move();
         compare(what + " keeps the date it was given", before, dates(made));
         for (final Method m : made.getClass().getMethods()) {
-            if (m.getReturnType() == Date.class && m.getParameterCount() == 0
-                    && !Modifier.isStatic(m.getModifiers())) {
-                final Map<String, String> now = dates(made);
-                final Date handedOut;
+            if (m.getParameterCount() == 0 && !Modifier.isStatic(m.getModifiers()) && !m.isSynthetic()
+                    && !m.getName().equals("clone")
+                    && m.getGenericReturnType().getTypeName().contains(Date.class.getName())) {
+                final Map<String, String> now;
+                final Object handedOut;
                 try {
                     m.setAccessible(true);
-                    handedOut = (Date) m.invoke(made);
+                    m.invoke(made); // it may calculate first
+                    now = dates(made);
+                    handedOut = m.invoke(made);
                 } catch (final ReflectiveOperationException e) {
                     continue; // it needs more than this object has
                 }
-                handedOut.addAssign(1000);
+                change(handedOut);
                 compare(what + "." + m.getName() + "() hands out its own date", now, dates(made));
             }
+        }
+    }
+
+    /** Changes a date, or the dates in a list, an array, a pair or the keys of a map. */
+    private static void change(final Object value) {
+        if (value instanceof final Date d) {
+            d.addAssign(d.year() > 2100 ? -1000 : 1000); // the last date that there can be is one of them
+        } else if (value instanceof final Date[] many) {
+            for (final Date d : many) {
+                change(d);
+            }
+            Arrays.fill(many, null);
+        } else if (value instanceof final Iterable<?> many) {
+            many.forEach(DateCopies::change);
+        } else if (value instanceof final Map<?, ?> map) {
+            map.keySet().forEach(DateCopies::change);
+        } else if (value instanceof final Pair<?, ?> pair) {
+            change(pair.first());
+            change(pair.second());
         }
     }
 
@@ -111,6 +135,9 @@ public final class DateCopies {
             text.append(d.serialNumber()).append(' ');
         } else if (value instanceof final Map<?, ?> map) {
             map.keySet().forEach(k -> append(text, k));
+        } else if (value instanceof final Pair<?, ?> pair) {
+            append(text, pair.first());
+            append(text, pair.second());
         } else if (value instanceof final Iterable<?> many) {
             many.forEach(v -> append(text, v));
         } else if (value != null && value.getClass().isArray() && !value.getClass().getComponentType().isPrimitive()) {

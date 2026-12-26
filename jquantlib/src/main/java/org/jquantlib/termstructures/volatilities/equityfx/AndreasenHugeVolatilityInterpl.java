@@ -44,6 +44,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Observable;
 
@@ -197,7 +198,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
     // Public interface
     // ------------------------------------------------------------------
     public Date maxDate() {
-        return expiries.get(expiries.size() - 1);
+        return Dates.copy(expiries.get(expiries.size() - 1));
     }
 
     public double minStrike() {

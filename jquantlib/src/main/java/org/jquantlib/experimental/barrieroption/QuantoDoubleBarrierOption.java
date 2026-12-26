@@ -37,14 +37,9 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code ql/experimental/barrieroption/quantodoublebarrieroption.hpp} (v1.42.1).
  *
  * <p>The C++ class declares
- * {@code typedef QuantoOptionResults<DoubleBarrierOption::results> results;} which uses a class template not modelled
- * in JQuantLib (no {@code QuantoVanillaOption} either). We therefore inline the three quanto sensitivities directly
- * into a {@link QuantoResults} marker interface; engines wishing to populate them must provide a results object
- * implementing {@link QuantoResults}. This matches the C++ fetchResults dynamic_cast pattern.
- *
- * <p>No engine is shipped in this commit — Phase 4e ships only the
- * instrument layer for parity with the experimental barrieroption directory. A QuantoEngine could be ported when the
- * wider Quanto* family lands (Phase 4e.5 carry-forward).
+ * {@code typedef QuantoOptionResults<DoubleBarrierOption::results> results;} which is a class template. Here the three
+ * quanto sensitivities are the interface {@link QuantoResults}, which the results of an engine must implement, as
+ * those of {@link org.jquantlib.pricingengines.quanto.QuantoDoubleBarrierEngine} do.
  *
  * @author JQuantLib migration
  */

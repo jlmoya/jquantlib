@@ -28,6 +28,7 @@ import org.jquantlib.pricingengines.bond.BondFunctions;
 import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.DataFormatters;
 
 /**
@@ -154,7 +155,7 @@ public class FittedBondDiscountCurve extends AbstractYieldTermStructure {
     @Override
     public Date maxDate() {
         calculate();
-        return maxDate_;
+        return Dates.copy(maxDate_);
     }
 
     /** Class holding the results of the fit. */

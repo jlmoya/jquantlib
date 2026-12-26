@@ -45,7 +45,6 @@ public class MakeMCHestonHullWhiteEngine {
     private boolean lowDiscrepancy_ = false;
 
     public MakeMCHestonHullWhiteEngine(final HybridHestonHullWhiteProcess process) {
-        QL.require(process != null, "null Heston/HullWhite hybrid process");
         this.process_ = process;
     }
 

@@ -37,13 +37,12 @@ import org.jquantlib.model.VolatilityType;
  * {@code ql/math/interpolations/xabrinterpolation.hpp} lines 100-321 (the {@code XABRInterpolationImpl<I1, I2, Model>}
  * template).
  *
- * <p><b>Phase 2d structural port:</b> the C++ class extends
+ * <p>The C++ class extends
  * {@code Interpolation::templateImpl<I1, I2>} so it can be plugged directly into the {@code Interpolation} hierarchy.
  * The Java {@link AbstractInterpolation.Impl} pattern is single-class-bound (the impl is an inner of an
- * {@link AbstractInterpolation}), which doesn't allow a generic standalone class to extend it cleanly. For now this
- * class is a standalone bearer of the Halton restart loop and calibration state; the {@link Interpolation}-level
- * integration will be performed by the next chunk's {@code SABRInterpolation} refactor (Phase 2d C.6+), which will
- * delegate to an instance of this class.
+ * {@link AbstractInterpolation}), which doesn't allow a generic standalone class to extend it cleanly. This class
+ * holds the Halton restart loop and the calibration state, and the interpolations such as {@link SABRInterpolation}
+ * delegate to an instance of it.
  *
  * @param <S> XABR specs type
  */
@@ -108,7 +107,7 @@ public class XABRInterpolationImpl< S extends XABRSpecs > extends XABRCoeffHolde
 
     /**
      * Halton multi-restart calibration loop. Mirrors C++ {@code XABRInterpolationImpl::update()} (xabrinterpolation.hpp
-     * lines 138-236). Java exposes it as {@code calculate()} since this class is not yet integrated into the
+     * lines 138-236). Java exposes it as {@code calculate()} since this class is not part of the
      * {@link Interpolation} hierarchy.
      */
     public void calculate() {

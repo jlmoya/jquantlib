@@ -159,12 +159,6 @@ public interface Traits {
          */
         void setMaxDate(final Date maxDate);
 
-        /*@DiscountFactor*/ double discount(final /*@Time*/ double t) /* @ReadOnly */;
-
-        /*@DiscountFactor*/ double forward(final /*@Time*/ double t) /* @ReadOnly */;
-
-        /*@DiscountFactor*/ double zeroYield(final /*@Time*/ double t) /* @ReadOnly */;
-
     }
 
 }

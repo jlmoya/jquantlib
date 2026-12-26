@@ -50,6 +50,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -195,7 +196,7 @@ public class BlackVarianceSurface extends BlackVarianceTermStructure {
 
     @Override
     public final Date maxDate() {
-        return maxDate;
+        return Dates.copy(maxDate);
     }
 
     @Override

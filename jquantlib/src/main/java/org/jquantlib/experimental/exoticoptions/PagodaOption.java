@@ -37,8 +37,8 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -64,7 +64,7 @@ public class PagodaOption extends MultiAssetOption {
     public PagodaOption(final List< Date > fixingDates, final double roof, final double fraction) {
         super(new NullPayoff(), new EuropeanExercise(fixingDates.get(fixingDates.size() - 1)));
         // defensive copy mirroring C++ store-by-value semantics
-        this.fixingDates_ = new ArrayList<>(fixingDates);
+        this.fixingDates_ = Dates.copy(fixingDates);
         this.roof_ = roof;
         this.fraction_ = fraction;
     }
@@ -76,7 +76,7 @@ public class PagodaOption extends MultiAssetOption {
         QL.require(PagodaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
                 "wrong argument type");
         final PagodaOption.ArgumentsImpl arguments = (PagodaOption.ArgumentsImpl) args;
-        arguments.fixingDates = new ArrayList<>(fixingDates_);
+        arguments.fixingDates = Dates.copy(fixingDates_);
         arguments.roof = roof_;
         arguments.fraction = fraction_;
     }

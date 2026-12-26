@@ -42,6 +42,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.PolymorphicVisitor;
@@ -269,7 +270,7 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
     }
 
     public List< Date > optionDates() {
-        return optionDates_;
+        return Dates.copy(optionDates_);
     }
 
     public List< Double > optionTimes() {

@@ -45,8 +45,7 @@ import org.jquantlib.util.LazyObject;
  * query directly; the analytic partial derivatives are reconstructed here (Phase 4n.5d) by mirroring C++
  * {@code BicubicSplineImpl::derivativeX/secondDerivativeX} — build a 1D x-section by sampling the bicubic-spline value
  * at every x-grid point for the fixed query y, then take the derivative/second-derivative of a fresh
- * {@link CubicInterpolation} along x. {@code derivativeY/YY/XY} are not yet wired (no caller needs them); add them
- * analogously when needed.
+ * {@link CubicInterpolation} along x. {@code derivativeY/YY/XY} do the same along y.
  *
  * @author Phase 2h WI-1 port; Phase 4n.5d analytic gamma/delta
  */

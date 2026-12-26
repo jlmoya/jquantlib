@@ -28,9 +28,8 @@ import org.jquantlib.math.matrixutilities.Array;
  * Composite Simpson's rule on a non-uniform discrete grid.
  *
  * <p>Java port of v1.42.1
- * {@code ql/math/integrals/discreteintegrals.{hpp,cpp}} (the {@code DiscreteSimpsonIntegral} functor only — the
- * {@code DiscreteSimpsonIntegrator} adaptive variant and the {@code DiscreteTrapezoidIntegral} sibling are not yet
- * required by Java callers).
+ * {@code ql/math/integrals/discreteintegrals.{hpp,cpp}}; see also {@link DiscreteSimpsonIntegrator} and
+ * {@link DiscreteTrapezoidIntegral}.
  *
  * <p>Reference: Levy, D. <i>Numerical Integration</i>
  * (https://www2.math.umd.edu/~dlevy/classes/amsc466/lecture-notes/integration-chap.pdf).

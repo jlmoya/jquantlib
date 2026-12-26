@@ -201,11 +201,11 @@ public class MarkovFunctional extends Gaussian1dModel {
         // arguments_ slot for sigma_ is created on the Gaussian1dModel composition
         // delegate during initialize() (after sigma_ is built); seed a placeholder
         // here so the slot index 0 is reserved.
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = volatilities.clone();
         this.swaptionVol_ = swaptionVol;
         this.capletVol_ = new Handle< OptionletVolatilityStructure >();
-        this.swaptionExpiries_ = new ArrayList<>(swaptionExpiries);
+        this.swaptionExpiries_ = Dates.copy(swaptionExpiries);
         this.swaptionTenors_ = new ArrayList<>(swaptionTenors);
         this.capletExpiries_ = new ArrayList<>();
         this.swapIndexBase_ = swapIndexBase;
@@ -241,13 +241,13 @@ public class MarkovFunctional extends Gaussian1dModel {
         // arguments_ slot for sigma_ is created on the Gaussian1dModel composition
         // delegate during initialize() (after sigma_ is built); seed a placeholder
         // here so the slot index 0 is reserved.
-        this.volstepdates_ = new ArrayList<>(volstepdates);
+        this.volstepdates_ = Dates.copy(volstepdates);
         this.volatilities_ = volatilities.clone();
         this.swaptionVol_ = new Handle< SwaptionVolatilityStructure >();
         this.capletVol_ = capletVol;
         this.swaptionExpiries_ = new ArrayList<>();
         this.swaptionTenors_ = new ArrayList<>();
-        this.capletExpiries_ = new ArrayList<>(capletExpiries);
+        this.capletExpiries_ = Dates.copy(capletExpiries);
         this.swapIndexBase_ = null;
         this.iborIndex_ = iborIndex;
         this.reversion_ = new ConstantParameter(reversion, new NoConstraint());
@@ -278,7 +278,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     }
 
     public Date numeraireDate() {
-        return numeraireDate_;
+        return Dates.copy(numeraireDate_);
     }
 
     public double numeraireTime() {

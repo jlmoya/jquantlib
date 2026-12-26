@@ -37,6 +37,7 @@ import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeGrid;
 
 import java.util.ArrayList;
@@ -188,7 +189,7 @@ public abstract class MCDiscreteAveragingAsianEngineBase< PathType > extends Dis
                 controlArgs.averageType = srcArgs.averageType;
                 controlArgs.runningAccumulator = srcArgs.runningAccumulator;
                 controlArgs.pastFixings = srcArgs.pastFixings;
-                controlArgs.fixingDates = srcArgs.fixingDates;
+                controlArgs.fixingDates = Dates.copy(srcArgs.fixingDates);
                 controlPE.calculate();
                 final DiscreteAveragingAsianOption.ResultsImpl controlRes = (DiscreteAveragingAsianOption.ResultsImpl) controlPE.getResults();
                 return controlRes.value;

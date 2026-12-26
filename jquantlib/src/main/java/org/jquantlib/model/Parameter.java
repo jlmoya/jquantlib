@@ -67,7 +67,7 @@ public class Parameter {
 
     public Parameter() {
         this.constraint = new NoConstraint();
-
+        this.params = new Array(0);
     }
 
     //
@@ -107,6 +107,10 @@ public class Parameter {
 
     public final Impl implementation() /* @ReadOnly */ {
         return impl;
+    }
+
+    public final Constraint constraint() /* @ReadOnly */ {
+        return constraint;
     }
 
     //

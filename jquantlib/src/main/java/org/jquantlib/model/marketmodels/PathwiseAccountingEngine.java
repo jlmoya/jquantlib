@@ -46,7 +46,7 @@ import java.util.List;
  * the chain-rule via the pseudoRoot, LIBOR ratios, taus, and step-discounts.
  *
  * <p><b>Note:</b> the companion {@code PathwiseVegasAccountingEngine}
- * (Greek-vega variant) is deferred to Phase 3k.5 — it has the same structure but adds bump-cluster machinery and a
+ * (Greek-vega variant) has the same structure but adds bump-cluster machinery and a
  * {@link org.jquantlib.model.marketmodels.pathwisegreeks.RatePseudoRootJacobian} propagation.
  *
  * @author Jose Moya

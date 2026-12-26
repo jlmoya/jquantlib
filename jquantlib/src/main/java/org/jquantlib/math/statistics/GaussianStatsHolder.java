@@ -55,8 +55,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Formulas are copied verbatim from
  * {@code ql/math/statistics/gaussianstatistics.hpp} so the same numerics apply
  * (no probe needed -- {@code mean()/standardDeviation()} are the only inputs).
- *
- * <p>Phase 2 L6-A {@code align(math.statistics)} follow-up.
  */
 public class GaussianStatsHolder extends StatsHolder {
 

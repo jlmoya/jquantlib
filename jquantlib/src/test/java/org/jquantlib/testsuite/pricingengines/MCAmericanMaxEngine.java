@@ -55,8 +55,7 @@ import org.jquantlib.time.TimeGrid;
  * (composition around {@link McSimulation}{@code <MultiPath>}) plus the calibration-then-pricing two-phase
  * orchestration of {@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine}.
  *
- * <p>Specialised to {@code RNG = PseudoRandom} (Mersenne-Twister); the
- * quasi-random and antithetic-quasi variants are deferred to Phase MC-extras-b.
+ * <p>Specialised to {@code RNG = PseudoRandom} (Mersenne-Twister), the only one that the C++ test uses.
  *
  * <p>The option container is {@link org.jquantlib.instruments.VanillaOption}
  * (carries only payoff + exercise); the multi-asset processes live on the engine itself (mirrors C++ where

@@ -167,24 +167,22 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
             ts_.setData(data);
         }
 
-        // calculate dates
+        // calculate dates and times
         final Date[] dates = new Date[nInsts + 1];
         dates[0] = traits.initialDate(ts_);
-        ts_.setDates(dates);
-
-        // calculate times
         final double[] times = new double[nInsts + 1];
-        times[0] = ts_.timeFromReference(ts_.dates()[0]);
+        times[0] = ts_.timeFromReference(dates[0]);
         ts_.setTimes(times);
 
         for (int i = 0; i < nInsts; ++i ) {
             // C++ v1.43 localbootstrap.hpp:182 — nodes go at pillarDate().
-            ts_.dates()[i + 1] = ts_.instruments()[i].pillarDate();
-            ts_.times()[i + 1] = ts_.timeFromReference(ts_.dates()[i + 1]);
+            dates[i + 1] = ts_.instruments()[i].pillarDate();
+            times[i + 1] = ts_.timeFromReference(dates[i + 1]);
             if ( !validCurve_ ) {
                 ts_.data()[i + 1] = ts_.data()[i];
             }
         }
+        ts_.setDates(dates);
 
         final double effectiveAccuracy = accuracy_ != Constants.NULL_REAL ? accuracy_ : ts_.accuracy();
         final LevenbergMarquardt solver = new LevenbergMarquardt(effectiveAccuracy, effectiveAccuracy,

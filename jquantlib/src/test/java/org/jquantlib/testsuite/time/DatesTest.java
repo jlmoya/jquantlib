@@ -28,6 +28,8 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -842,5 +844,22 @@ public class DatesTest {
         assertTrue("failed to add microseconds",
                 d3.add(new Period(20, TimeUnit.Microseconds))
                   .equalsExact(new Date(10, Month.April, 2023, 11, 43, 13, 234, 273)));
+    }
+
+    /** The conversions of C++ built with QL_HIGH_RESOLUTION_DATE, which keep microseconds (date.cpp:564, 658, 717). */
+    @Test
+    public void dateTimeConversions() {
+        final LocalDateTime time = LocalDateTime.of(2023, 4, 10, 11, 43, 13, 234_253_000);
+        final Date date = new Date(time.plusNanos(999));
+        assertTrue(date.equalsExact(new Date(10, Month.April, 2023, 11, 43, 13, 234, 253)));
+        assertEquals(time, date.dateTime());
+        assertEquals(LocalDateTime.of(2023, 4, 10, 0, 0), new Date(10, Month.April, 2023).dateTime());
+
+        final LocalDateTime before = LocalDateTime.now().minusSeconds(1);
+        final LocalDateTime local = Date.localDateTime().dateTime();
+        assertTrue(local.isAfter(before) && local.isBefore(LocalDateTime.now().plusSeconds(1)));
+        final LocalDateTime beforeUtc = LocalDateTime.now(ZoneOffset.UTC).minusSeconds(1);
+        final LocalDateTime utc = Date.universalDateTime().dateTime();
+        assertTrue(utc.isAfter(beforeUtc) && utc.isBefore(LocalDateTime.now(ZoneOffset.UTC).plusSeconds(1)));
     }
 }

@@ -22,7 +22,7 @@ public final class InterpolatedCurve {
     /** The reference date of a curve that starts with its first node. */
     public static Date firstOf(final Date[] dates) {
         QL.require(dates.length > 0, "not enough input dates given");
-        return dates[0];
+        return dates[0].clone();
     }
 
     /** The times of the nodes; refuses dates in the wrong order and dates with the same time. */

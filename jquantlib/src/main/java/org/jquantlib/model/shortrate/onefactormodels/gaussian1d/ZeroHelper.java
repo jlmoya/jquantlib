@@ -32,6 +32,7 @@ package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.Ops;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Functor used by {@link MarkovFunctional}'s {@code marketSwapRate} root-finder
@@ -79,7 +80,7 @@ public final class ZeroHelper implements Ops.DoubleOp {
     public ZeroHelper(final MarkovFunctional model, final Date expiry,
             final MarkovFunctional.CalibrationPoint p, final double marketPrice) {
         this.model_ = model;
-        this.expiry_ = expiry;
+        this.expiry_ = Dates.copy(expiry);
         this.p_ = p;
         this.marketPrice_ = marketPrice;
     }

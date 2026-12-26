@@ -164,7 +164,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
         // not yet fixed: Black model
         QL.require(capletVolatility() != null && !capletVolatility().empty(),
                 "BlackAveragingOvernightIndexedCouponPricer: missing optionlet volatility");
-        final List< Date > fixingDates = coupon_.fixingDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
         QL.require(!fixingDates.isEmpty(), "BlackAveragingOvernightIndexedCouponPricer: empty fixing dates");
         final OptionletVolatilityStructure vol = capletVolatility().currentLink();
         final boolean shiftedLn = vol.volatilityType() == VolatilityType.ShiftedLognormal;
@@ -218,9 +218,9 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
         final double absStrike = coupon_.compoundSpreadDaily() ? effStrike + coupon_.spread() : effStrike;
 
         final OvernightIndex index = coupon_.overnightIndex();
-        final List< Date > fixingDates = coupon_.fixingDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
         final double[] dt = coupon_.dt();
-        final List< Date > dates = coupon_.valueDates();
+        final List< Date > dates = coupon_.valueDates_;
 
         final int n = dt.length;
         final int lockoutDays = coupon_.lockoutDays();

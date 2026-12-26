@@ -66,8 +66,8 @@ import static org.jquantlib.util.DataFormatters.number;
  * underlying coupon's pricer slot too.
  *
  * <p>The cap/floor adjustment is performed in {@link #rate()} via the
- * pricer's {@code capletRate} / {@code floorletRate}. The non-vol-dependent pricer ({@link YoYInflationCouponPricer})
- * does not implement those methods (Phase 2r); pass-through callers (no cap, no floor active) work today.
+ * pricer's {@code capletRate} / {@code floorletRate}. A coupon without an active cap or floor
+ * does not need them.
  *
  * @author JQuantLib migration team (Phase 2q D.1)
  * @see YoYInflationCoupon
@@ -245,8 +245,8 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
      * <pre>
      *   rate = underlyingRate + floorletRate(effectiveFloor) - capletRate(effectiveCap)
      * </pre>
-     * Pure pass-through (no cap, no floor) avoids the pricer call entirely; any active cap/floor requires a pricer that
-     * implements the optionlet methods (deferred to Phase 2r).
+     * Pure pass-through (no cap, no floor) avoids the pricer call entirely; any active cap/floor requires a pricer with
+     * a volatility.
      */
     @Override
     public double rate() {

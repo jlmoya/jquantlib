@@ -45,13 +45,11 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Cross-validated tests for {@link GeneralizedHullWhite} against v1.42.1
+ * Cross-validated tests for {@link GeneralizedHullWhite} against C++
  * reference values in
  * {@code migration-harness/references/experimental/shortrate/generalized_hull_white.json}.
  *
- * <p>Tolerance: rel 1e-6 for analytical formulas (B/V are Simpson-style
- * numerical integrals with capped step count, so platform-libm 1-ULP
- * slack accumulates a touch). Discount-bond-option puts at very small
+ * <p>Tolerance: rel 1e-12. Discount-bond-option puts at very small
  * NPV (~2e-21) use absolute tolerance.
  */
 public class GeneralizedHullWhiteTest {
@@ -59,8 +57,8 @@ public class GeneralizedHullWhiteTest {
     private static final String GROUP = "experimental/shortrate/generalized_hull_white";
     private static final ReferenceReader REF = ReferenceReader.load(GROUP);
 
-    private static final double REL = 1e-6;
-    private static final double ABS = 1e-12;
+    private static final double REL = 1e-12;
+    private static final double ABS = 1e-14;
 
     public GeneralizedHullWhiteTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -172,18 +170,11 @@ public class GeneralizedHullWhiteTest {
     @Test
     public void fixedReversionFlagsAllReversionTrue() {
         final Handle<YieldTermStructure> ts = flat();
-        // Classical-mode constructor pads to 2 (a, a) and 2 (sigma, sigma)
-        // entries to satisfy Java's >= 2-point factory requirement; this
-        // diverges from C++ (which keeps 1 each, totalling 2). Both
-        // halves of fixedReversion() still tag a-slots as fixed and
-        // sigma-slots as free, just with 4 entries instead of 2.
         final GeneralizedHullWhite ghw = new GeneralizedHullWhite(ts, 0.05, 0.01);
         final boolean[] mask = ghw.fixedReversion();
-        assertEquals(4, mask.length);
-        assertTrue("a[0] fixed", mask[0]);
-        assertTrue("a[1] fixed", mask[1]);
-        assertTrue("sigma[0] free", !mask[2]);
-        assertTrue("sigma[1] free", !mask[3]);
+        assertEquals(2, mask.length);
+        assertTrue("a fixed", mask[0]);
+        assertTrue("sigma free", !mask[1]);
     }
 
     private void runClassicalDisc(final String name) {

@@ -218,10 +218,6 @@ public class Bond extends Instrument {
         return calendar_;
     }
 
-    public /*Real*/ double faceAmount() {
-        return notionals_.get(0);
-    }
-
     public List< Double > notionals() {
         return notionals_;
     }
@@ -613,12 +609,10 @@ public class Bond extends Instrument {
                 lastPaymentDate = coupon.date().clone();
             } else if ( !Closeness.isClose(notional, notionals_.get(notionals_.size() - 1)) ) {
                 // ...or if it has changed.
-                // Phase 5d.5-Bonds-b align — C++ Bond::calculateNotionalsFromCashflows
-                // (ql/instruments/bond.cpp:379-386) does NOT require monotonically
+                // C++ Bond::calculateNotionalsFromCashflows does NOT require monotonically
                 // decreasing notionals; bonds with draw-down + amortization phases
                 // (testAmortizingFixedRateBondWithDrawDown) legitimately have
-                // increasing-then-decreasing notionals.  Pre-existing Java guard
-                // was an inherited divergence; removed per ground-truth principle.
+                // increasing-then-decreasing notionals.
                 notionals_.add(coupon.nominal());
                 // in this case, we also add the last valid date for
                 // the previous one...

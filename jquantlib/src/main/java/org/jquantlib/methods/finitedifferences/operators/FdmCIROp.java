@@ -58,13 +58,7 @@ import java.util.List;
  *   <li>Mixed part: {@code 2 * rho * sigma * sqrt(v)} d^2/dlogSdr.</li>
  * </ul>
  *
- * <p><strong>Limitations vs. C++:</strong>
- * <ul>
- *   <li>{@code FdmQuantoHelper} is not yet ported; only the no-quanto path
- *       is implemented.</li>
- *   <li>{@code LocalVolTermStructure} leverage function is not yet ported;
- *       pure constant-vol Black-Scholes path only.</li>
- * </ul>
+ * <p>As in C++ (v1.44.1 fdmcirop.hpp) there is neither a quanto adjustment nor a leverage function here.
  *
  * @author Phase 5e.5b-CFC-d-86 port
  */

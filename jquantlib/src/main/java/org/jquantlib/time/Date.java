@@ -30,6 +30,10 @@ import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.Calendar;
 import java.util.Formatter;
 import java.util.List;
@@ -353,6 +357,22 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
         this(day, month.value(), year, hours, minutes, seconds, 0, 0);
     }
 
+    /** The day and the time of day of {@code localTime}, down to microseconds as in C++ (date.cpp:564-565). */
+    public Date(final LocalDateTime localTime) {
+        this(localTime.getDayOfMonth(), localTime.getMonthValue(), localTime.getYear(), localTime.getHour(),
+                localTime.getMinute(), localTime.getSecond(), 0, localTime.getNano() / 1000);
+    }
+
+    /** The present date and time in the time zone of the computer, date.cpp:717-719. */
+    public static Date localDateTime() {
+        return new Date(LocalDateTime.now());
+    }
+
+    /** The present date and time in UTC, date.cpp:721-723. */
+    public static Date universalDateTime() {
+        return new Date(LocalDateTime.now(ZoneOffset.UTC));
+    }
+
     //
     // public methods :: inspectors
     //
@@ -544,7 +564,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     min = curr;
                 }
             }
-            return min;
+            return min.clone();
         }
     }
 
@@ -563,7 +583,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     max = curr;
                 }
             }
-            return max;
+            return max.clone();
         }
     }
 
@@ -801,6 +821,11 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     public double fractionOfSecond() /* @ReadOnly */ {
         return ((double) (timeOfDayNanos % 1_000_000_000L)) / 1.0e9;
+    }
+
+    /** The day with its time of day, date.cpp:658. */
+    public LocalDateTime dateTime() /* @ReadOnly */ {
+        return LocalDate.of(year(), month().value(), dayOfMonth()).atTime(LocalTime.ofNanoOfDay(timeOfDayNanos));
     }
 
     /**

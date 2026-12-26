@@ -34,9 +34,6 @@ import org.jquantlib.time.calendars.Poland;
  * WIBOR (Warsaw Interbank Offered Rate) index, fixed by ACI.
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/wibor.hpp}.
- * <p>
- * <b>Divergence note:</b> C++ uses {@code Poland(Poland::Settlement)}; the JQuantLib {@code Poland} calendar exposes
- * only one (settlement) impl through its no-arg constructor, so {@code new Poland()} is the equivalent.
  *
  * @author JQuantLib migration team
  * @category indexes

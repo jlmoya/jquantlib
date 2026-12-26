@@ -51,8 +51,6 @@ import org.junit.Test;
  * with the BSM-HW engine should equal pricing under a vanilla
  * {@link AnalyticEuropeanEngine} whose Black variance is uniformly
  * shifted by {@code varianceOffset(rho, a, sigma, eta, T)}.
- *
- * <p>Phase 5h.5-HHW WI-2 (carry-forward of Phase 5h skeleton).
  */
 public class AnalyticBSMHullWhiteEngineTest {
 

@@ -116,8 +116,8 @@ public class ZeroCouponInflationSwap extends Swap {
     //
 
     /**
-     * Construct a zero-coupon inflation-indexed swap. Mirrors C++ v1.42.1 single-overload constructor (deprecated
-     * overloads are not ported).
+     * Construct a zero-coupon inflation-indexed swap. C++ parity: the constructor of v1.44.1
+     * ql/instruments/zerocouponinflationswap.hpp.
      */
     public ZeroCouponInflationSwap(final Type type, final double nominal, final Date startDate, final Date maturity,
             final Calendar fixCalendar, final BusinessDayConvention fixConvention, final DayCounter dayCounter,

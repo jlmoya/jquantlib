@@ -27,7 +27,6 @@ import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
@@ -121,7 +120,6 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final boolean lowDiscrepancy) {
         super();
-        QL.require(process != null, "null hybrid Heston / Hull-White process");
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
                 "no time steps provided");
         QL.require(timeSteps == McSimulation.NULL_SAMPLES || timeStepsPerYear == McSimulation.NULL_SAMPLES,
@@ -139,18 +137,26 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
         this.lowDiscrepancy_ = lowDiscrepancy;
-        this.process_.addObserver(this);
+        if ( process_ != null ) {
+            this.process_.addObserver(this);
+        }
     }
 
     //
     // McSimulation-shaped helpers
     //
 
+    /** As in C++, an engine without a process can be made, but gives no price. */
+    private HybridHestonHullWhiteProcess process() {
+        QL.require(process_ != null, "Boost assertion failed: px != 0");
+        return process_;
+    }
+
     /** Mirrors C++ {@code MCVanillaEngine::timeGrid()}. */
     protected TimeGrid timeGrid() {
         final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
         final Date lastExerciseDate = a.exercise.lastDate();
-        final double t = process_.time(lastExerciseDate);
+        final double t = process().time(lastExerciseDate);
         if ( timeSteps_ != McSimulation.NULL_SAMPLES ) {
             return new TimeGrid(t, timeSteps_);
         } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
@@ -222,7 +228,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
      * semi-closed-form pricer around the joint process's constituents.
      */
     protected PricingEngine controlPricingEngine() {
-        final HestonProcess hestonProcess = process_.hestonProcess();
+        final HestonProcess hestonProcess = process().hestonProcess();
         final HullWhiteForwardProcess hullWhiteProcess = process_.hullWhiteProcess();
         final HestonModel hestonModel = new HestonModel(hestonProcess);
         final HullWhite hwModel = new HullWhite(hestonProcess.riskFreeRate(), hullWhiteProcess.a(),
@@ -243,20 +249,6 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
     public void calculate() /* @ReadOnly */ {
         final OneAssetOption.ResultsImpl r = (OneAssetOption.ResultsImpl) results_;
 
-        // Pre-compute the control-variate value (an option NPV against
-        // the analytic engine) once, before driving the MC loop.
-        final double cvValue;
-        if ( controlVariate_ ) {
-            final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
-            final EuropeanOption cvOption = new EuropeanOption(a.payoff,
-                    a.exercise);
-            cvOption.setPricingEngine(controlPricingEngine());
-            cvValue = cvOption.NPV();
-        } else {
-            cvValue = Constants.NULL_REAL;
-        }
-
-        final double cvValueFinal = cvValue;
         this.simulation_ = new McSimulation< MultiPath >(antitheticVariate_, controlVariate_) {
             @Override
             protected PathPricer< MultiPath > pathPricer() {
@@ -285,7 +277,10 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
 
             @Override
             protected double controlVariateValue() {
-                return cvValueFinal;
+                final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
+                final EuropeanOption cvOption = new EuropeanOption(a.payoff, a.exercise);
+                cvOption.setPricingEngine(MCHestonHullWhiteEngine.this.controlPricingEngine());
+                return cvOption.NPV();
             }
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);

@@ -60,9 +60,10 @@ import java.util.List;
  */
 public class OvernightIndexedCoupon extends FloatingRateCoupon {
 
-    private final List< Date > valueDates_;
-    private final List< Date > interestDates_;
-    private final List< Date > fixingDates_;
+    /** The pricers of this package read the dates without a copy, as C++ does with a reference. */
+    final List< Date > valueDates_;
+    final List< Date > interestDates_;
+    final List< Date > fixingDates_;
     private final double[] dt_;
     private final int n_;
     private final RateAveraging.Type averagingMethod_;
@@ -353,7 +354,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     //
 
     public List< Date > fixingDates() {
-        return fixingDates_;
+        return Dates.copy(fixingDates_);
     }
 
     public double[] dt() {
@@ -361,11 +362,11 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     public List< Date > valueDates() {
-        return valueDates_;
+        return Dates.copy(valueDates_);
     }
 
     public List< Date > interestDates() {
-        return interestDates_;
+        return Dates.copy(interestDates_);
     }
 
     public RateAveraging.Type averagingMethod() {

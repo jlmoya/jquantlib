@@ -87,8 +87,7 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
             final HullWhiteForwardProcess hullWhiteProcess, final double corrEquityShortRate,
             final Discretization discretization) {
         super();
-        QL.require(hestonProcess != null, "null Heston process");
-        QL.require(hullWhiteProcess != null, "null Hull-White process");
+        QL.require(hestonProcess != null && hullWhiteProcess != null, "Boost assertion failed: px != 0");
 
         this.hestonProcess_ = hestonProcess;
         this.hullWhiteProcess_ = hullWhiteProcess;
@@ -100,12 +99,12 @@ public class HybridHestonHullWhiteProcess extends StochasticProcess {
         final double hestonRho = hestonProcess.rho();
         this.maxRho_ = Math.sqrt(1.0 - hestonRho * hestonRho) - Math.sqrt(Constants.QL_EPSILON);
 
+        this.T_ = hullWhiteProcess.getForwardMeasureTime();
+        this.endDiscount_ = hestonProcess.riskFreeRate().currentLink().discount(T_);
+
         QL.require(corrEquityShortRate * corrEquityShortRate + hestonRho * hestonRho <= 1.0,
                 "correlation matrix is not positive definite");
         QL.require(hullWhiteProcess.sigma() > 0.0, "positive vol of Hull White process is required");
-
-        this.T_ = hullWhiteProcess.getForwardMeasureTime();
-        this.endDiscount_ = hestonProcess.riskFreeRate().currentLink().discount(T_);
     }
 
     @Override

@@ -32,9 +32,11 @@
 package org.jquantlib.termstructures.credit;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.experimental.credit.InterpolatedAffineHazardRateCurve;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Bootstrap;
@@ -43,6 +45,7 @@ import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Observer;
 import org.jquantlib.util.Pair;
@@ -57,7 +60,8 @@ import java.util.List;
  * <p>C++ ({@code ql/termstructures/credit/piecewisedefaultcurve.hpp}) derives the class from the interpolated curve its
  * traits name. Here the {@link Flavor} names it and the class holds one, which has neither jumps nor observers.
  *
- * <p>Not ported: the constructor of C++ for a deterministic hazard rate on top of an affine model.
+ * <p>With an affine model the curve is the deterministic hazard rate to add to the model so that the instruments are
+ * repriced; the hazard rate of the curve is that part alone, the probabilities are those of the sum.
  *
  * @param <I> interpolator type (e.g. BackwardFlat, Linear, LogLinear).
  */
@@ -159,6 +163,32 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         setup();
     }
 
+    public PiecewiseDefaultCurve(final Class< I > classI, final Date referenceDate,
+            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
+            final OneFactorAffineModel model) {
+        this(classI, referenceDate, instruments, dayCounter, model, constructInterpolator(classI));
+    }
+
+    public PiecewiseDefaultCurve(final Class< I > classI, final Date referenceDate,
+            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
+            final OneFactorAffineModel model, final Interpolator interpolator) {
+        this(classI, referenceDate, instruments, dayCounter, model, interpolator, new IterativeBootstrap());
+    }
+
+    /** A deterministic hazard rate on top of an affine model, piecewisedefaultcurve.hpp:155-171. */
+    public PiecewiseDefaultCurve(final Class< I > classI, final Date referenceDate,
+            final List< ? extends DefaultProbabilityHelper > instruments, final DayCounter dayCounter,
+            final OneFactorAffineModel model, final Interpolator interpolator, final Bootstrap< ? > bootstrap) {
+        super(referenceDate, new Calendar(), dayCounter);
+        this.flavor = Flavor.AFFINE_HAZARD_RATE;
+        this.interpolator = interpolator;
+        this.instruments = new ArrayList<>(instruments);
+        this.traits = flavor.traits();
+        this.bootstrap = bootstrap.copy();
+        this.baseCurve = new AffineCurve<>(classI, dayCounter(), model);
+        setup();
+    }
+
     private static Interpolator constructInterpolator(final Class< ? > klass) {
         try {
             return (Interpolator) klass.newInstance();
@@ -172,6 +202,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
             case HAZARD_RATE -> new InterpolatedHazardRateCurve<>(classI, dayCounter());
             case SURVIVAL_PROBABILITY -> new InterpolatedSurvivalProbabilityCurve<>(classI, dayCounter());
             case DEFAULT_DENSITY -> new InterpolatedDefaultDensityCurve<>(classI, dayCounter());
+            case AFFINE_HAZARD_RATE -> throw new LibraryException("affine model needed");
         };
     }
 
@@ -187,7 +218,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     @Override
     public Date maxDate() {
         calculation.run();
-        return maxDate;
+        return Dates.copy(maxDate);
     }
 
     /** Which quantity is interpolated. */
@@ -201,7 +232,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
 
     public Date[] dates() {
         calculation.run();
-        return dates;
+        return Dates.copy(dates);
     }
 
     public double[] times() {
@@ -218,9 +249,37 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         calculation.run();
         final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
         for ( int i = 0; i < dates.length; i++ ) {
-            result.add(new Pair<>(dates[i], data[i]));
+            result.add(new Pair<>(dates[i].clone(), data[i]));
         }
         return result;
+    }
+
+    public double conditionalSurvivalProbability(final Date dFwd, final Date dTgt, final double yVal) {
+        return conditionalSurvivalProbability(dFwd, dTgt, yVal, false);
+    }
+
+    public double conditionalSurvivalProbability(final Date dFwd, final Date dTgt, final double yVal,
+            final boolean extrapolate) {
+        return conditionalSurvivalProbability(timeFromReference(dFwd), timeFromReference(dTgt), yVal, extrapolate);
+    }
+
+    public double conditionalSurvivalProbability(final double tFwd, final double tgt, final double yVal) {
+        return conditionalSurvivalProbability(tFwd, tgt, yVal, false);
+    }
+
+    /**
+     * The probability to survive until a time, given survival until an earlier one and the value of the stochastic part
+     * of the hazard rate then. Only a curve on top of an affine model has it.
+     */
+    public double conditionalSurvivalProbability(final double tFwd, final double tgt, final double yVal,
+            final boolean extrapolate) {
+        if ( baseCurve instanceof final AffineCurve< ? > affine ) {
+            calculation.run();
+            checkRange(tFwd, extrapolate);
+            checkRange(tgt, extrapolate);
+            return affine.conditionalSurvivalProbability(tFwd, tgt, yVal, true);
+        }
+        throw new LibraryException("affine model needed");
     }
 
     @Override
@@ -238,8 +297,11 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
     @Override
     protected double hazardRateImpl(final double t) {
         calculation.run();
-        // the others derive it from the survival probability with the jumps, which only this curve knows
-        return flavor == Flavor.HAZARD_RATE ? baseCurve.hazardRate(t, true) : super.hazardRateImpl(t);
+        return switch (flavor) {
+            case HAZARD_RATE, AFFINE_HAZARD_RATE -> baseCurve.hazardRate(t, true);
+            // they derive it from the survival probability with the jumps, which only this curve knows
+            case SURVIVAL_PROBABILITY, DEFAULT_DENSITY -> super.hazardRateImpl(t);
+        };
     }
 
     //
@@ -330,10 +392,10 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         @Override
         public void setNodes(final Date[] newDates, final double[] newTimes, final double[] newData,
                 final Date newMaxDate) {
-            dates = newDates;
+            dates = Dates.copy(newDates);
             times = newTimes;
             data = newData;
-            maxDate = newMaxDate;
+            maxDate = Dates.copy(newMaxDate);
             switch (baseCurve) {
                 case InterpolatedHazardRateCurve< ? > c -> {
                     c.setDates(newDates);
@@ -350,6 +412,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
                     c.setTimes(newTimes);
                     c.setData(newData);
                 }
+                case AffineCurve< ? > c -> c.setNodes(newDates, newTimes, newData);
                 default -> throw new LibraryException("unknown curve");
             }
         }
@@ -360,6 +423,7 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
                 case InterpolatedHazardRateCurve< ? > c -> c.setInterpolation(interpolation);
                 case InterpolatedSurvivalProbabilityCurve< ? > c -> c.setInterpolation(interpolation);
                 case InterpolatedDefaultDensityCurve< ? > c -> c.setInterpolation(interpolation);
+                case AffineCurve< ? > c -> c.setInterpolation(interpolation);
                 default -> throw new LibraryException("unknown curve");
             }
         }
@@ -400,15 +464,34 @@ public class PiecewiseDefaultCurve< I extends Interpolator > extends DefaultProb
         }
     }
 
-    /** Which quantity is interpolated; the {@code Traits} of C++. */
+    /** The affine curve is in another package, so its nodes are set from a derived class. */
+    private static final class AffineCurve< I extends Interpolator > extends InterpolatedAffineHazardRateCurve< I > {
+
+        AffineCurve(final Class< I > classI, final DayCounter dayCounter, final OneFactorAffineModel model) {
+            super(classI, dayCounter, model);
+        }
+
+        void setNodes(final Date[] newDates, final double[] newTimes, final double[] newData) {
+            dates = Dates.copy(newDates);
+            times = newTimes;
+            data = newData;
+        }
+
+        void setInterpolation(final Interpolation newInterpolation) {
+            interpolation = newInterpolation;
+        }
+    }
+
+    /** Which quantity is interpolated; the {@code Traits} of C++. The last one needs the constructor with a model. */
     public enum Flavor {
-        HAZARD_RATE, SURVIVAL_PROBABILITY, DEFAULT_DENSITY;
+        HAZARD_RATE, SURVIVAL_PROBABILITY, DEFAULT_DENSITY, AFFINE_HAZARD_RATE;
 
         ProbabilityTraits.Traits traits() {
             return switch (this) {
                 case HAZARD_RATE -> new ProbabilityTraits.HazardRate();
                 case SURVIVAL_PROBABILITY -> new ProbabilityTraits.SurvivalProbability();
                 case DEFAULT_DENSITY -> new ProbabilityTraits.DefaultDensity();
+                case AFFINE_HAZARD_RATE -> new ProbabilityTraits.AffineHazardRate();
             };
         }
     }

@@ -123,15 +123,24 @@ public class InverseCumulativeNormal implements InverseCumulative {
      */
     @Override
     public double op(final double x)/* @ReadOnly */ {
+        return average + standardValue(x, highPrecision) * sigma;
+    }
+
+    /** The value for average 0 and sigma 1, normaldistribution.hpp:129-157. */
+    public static double standardValue(final double x) {
+        return standardValue(x, new Settings().isRefineHighPrecisionUsingHalleysMethod());
+    }
+
+    private static double standardValue(final double x, final boolean highPrecision) {
         double z;
         double r;
 
         if ( x <= 0.0 || x >= 1.0 ) {
             // try to recover if due to numerical error
             if ( Closeness.isCloseEnough(x, 1.0) ) {
-                return average + Constants.QL_MAX_REAL * sigma; // largest value available
+                return Constants.QL_MAX_REAL; // largest value available
             } else if ( Math.abs(x) < Constants.QL_EPSILON ) {
-                return average + Constants.QL_MIN_REAL * sigma; // largest negative value available
+                return Constants.QL_MIN_REAL; // largest negative value available
             } else {
                 throw new LibraryException("InverseCumulativeNormal(" + number(x) + ") undefined: must be 0 < x < 1");
             }
@@ -165,6 +174,6 @@ public class InverseCumulativeNormal implements InverseCumulative {
             //  Halley's method
             z -= r / (1 + 0.5 * z * r);
         }
-        return average + z * sigma;
+        return z;
     }
 }

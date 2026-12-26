@@ -86,7 +86,7 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
 
     private void initialize(final Date baseDate, final Frequency frequency, final Seasonality seasonality,
             final double baseRate) {
-        this.baseDate_ = baseDate;
+        this.baseDate_ = Dates.copy(baseDate);
         this.frequency_ = frequency;
         this.seasonality_ = seasonality;
         this.baseRate_ = baseRate;
@@ -169,7 +169,7 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
 
     /** The last date for which we have information. */
     public Date baseDate() {
-        return baseDate_;
+        return Dates.copy(baseDate_);
     }
 
     /** An inflation curve starts at its base date, which can be before the reference date. */

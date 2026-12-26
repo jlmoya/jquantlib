@@ -169,6 +169,86 @@
     },
     {
       "expected": {
+        "strikes for each time": 42301,
+        "times": 42301
+      },
+      "inputs": {
+        "time": 0.10547945205466129
+      },
+      "name": "last date/38/-600"
+    },
+    {
+      "expected": {
+        "strikes for each time": 42302,
+        "times": 42302
+      },
+      "inputs": {
+        "time": 0.1054794520547279
+      },
+      "name": "last date/38/-300"
+    },
+    {
+      "expected": {
+        "strikes for each time": 42302,
+        "times": 42302
+      },
+      "inputs": {
+        "time": 0.10547945205477231
+      },
+      "name": "last date/38/-100"
+    },
+    {
+      "expected": {
+        "strikes for each time": 42302,
+        "times": 42302
+      },
+      "inputs": {
+        "time": 0.10547945205481672
+      },
+      "name": "last date/38/100"
+    },
+    {
+      "expected": {
+        "strikes for each time": 43449,
+        "times": 43449
+      },
+      "inputs": {
+        "time": 3.250684931506716
+      },
+      "name": "last date/1186/-600"
+    },
+    {
+      "expected": {
+        "strikes for each time": 43450,
+        "times": 43450
+      },
+      "inputs": {
+        "time": 3.2506849315067825
+      },
+      "name": "last date/1186/-300"
+    },
+    {
+      "expected": {
+        "strikes for each time": 43450,
+        "times": 43450
+      },
+      "inputs": {
+        "time": 3.250684931506827
+      },
+      "name": "last date/1186/-100"
+    },
+    {
+      "expected": {
+        "strikes for each time": 43450,
+        "times": 43450
+      },
+      "inputs": {
+        "time": 3.2506849315068713
+      },
+      "name": "last date/1186/100"
+    },
+    {
+      "expected": {
         "at time zero": 0.2,
         "decreasing": "decreasing variance at strike 95 between time 0.4 and time 0.4001",
         "decreasing after a corner": "decreasing variance at strike 105.5 between time 0.547945 and time 0.548045",
@@ -437,7 +517,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T08:27:52Z",
+  "generated_at": "2026-12-26T10:45:26Z",
   "generated_by": "surface_inputs_probe",
   "test_group": "termstructures/volatility/surface_inputs"
 }

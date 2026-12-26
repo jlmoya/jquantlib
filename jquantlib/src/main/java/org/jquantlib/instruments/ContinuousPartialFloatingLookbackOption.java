@@ -34,6 +34,7 @@ import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Continuous-partial-floating lookback option.
@@ -64,7 +65,7 @@ public class ContinuousPartialFloatingLookbackOption extends ContinuousFloatingL
                 "wrong argument type");
         final ContinuousPartialFloatingLookbackOption.ArgumentsImpl a = (ContinuousPartialFloatingLookbackOption.ArgumentsImpl) arguments;
         a.lambda = lambda;
-        a.lookbackPeriodEnd = lookbackPeriodEnd;
+        a.lookbackPeriodEnd = Dates.copy(lookbackPeriodEnd);
     }
 
     //

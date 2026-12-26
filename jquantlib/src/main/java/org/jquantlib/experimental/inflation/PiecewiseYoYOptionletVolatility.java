@@ -39,6 +39,7 @@ import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.util.LazyObject;
@@ -198,7 +199,7 @@ public class PiecewiseYoYOptionletVolatility< I extends Interpolator >
         /** The last date of the curve follows from the times. */
         @Override
         public void setNodes(final Date[] dates, final double[] times, final double[] data, final Date maxDate) {
-            dates_ = dates;
+            dates_ = Dates.copy(dates);
             times_ = times;
             data_ = data;
         }
