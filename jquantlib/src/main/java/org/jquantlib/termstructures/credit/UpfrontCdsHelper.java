@@ -85,11 +85,12 @@ public class UpfrontCdsHelper extends CdsHelper {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
                 model, tradeDate);
-        beginConstruction();
-        this.upfrontSettlementDays_ = upfrontSettlementDays;
-        this.runningSpread_ = runningSpread;
-        this.upfrontDate_ = computeUpfrontDate();
-        endConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            this.upfrontSettlementDays_ = upfrontSettlementDays;
+            this.runningSpread_ = runningSpread;
+            this.upfrontDate_ = computeUpfrontDate();
+            construction.complete();
+        }
     }
 
     /** Upfront-as-double overload. */
@@ -115,11 +116,12 @@ public class UpfrontCdsHelper extends CdsHelper {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
                 model, tradeDate);
-        beginConstruction();
-        this.upfrontSettlementDays_ = upfrontSettlementDays;
-        this.runningSpread_ = runningSpread;
-        this.upfrontDate_ = computeUpfrontDate();
-        endConstruction();
+        try ( final var construction = new HelperConstruction() ) {
+            this.upfrontSettlementDays_ = upfrontSettlementDays;
+            this.runningSpread_ = runningSpread;
+            this.upfrontDate_ = computeUpfrontDate();
+            construction.complete();
+        }
     }
 
     /**

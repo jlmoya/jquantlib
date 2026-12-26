@@ -113,31 +113,32 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
             final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(quote);
-        beginConstruction();
-        this.tenor_ = tenor;
-        this.settlementDays_ = settlementDays;
-        this.calendar_ = calendar;
-        this.frequency_ = frequency;
-        this.paymentConvention_ = paymentConvention;
-        this.rule_ = rule;
-        this.dayCounter_ = dayCounter;
-        this.recoveryRate_ = recoveryRate;
-        this.discountCurve_ = discountCurve;
-        this.settlesAccrual_ = settlesAccrual;
-        this.paysAtDefaultTime_ = paysAtDefaultTime;
-        this.lastPeriodDC_ = lastPeriodDayCounter;
-        this.rebatesAccrual_ = rebatesAccrual;
-        this.model_ = model;
-        this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
-        this.startDate_ = Dates.copy(startDate);
-        this.tradeDate_ = tradeDate == null ? null : tradeDate.clone();
+        try ( final var construction = new HelperConstruction() ) {
+            this.tenor_ = tenor;
+            this.settlementDays_ = settlementDays;
+            this.calendar_ = calendar;
+            this.frequency_ = frequency;
+            this.paymentConvention_ = paymentConvention;
+            this.rule_ = rule;
+            this.dayCounter_ = dayCounter;
+            this.recoveryRate_ = recoveryRate;
+            this.discountCurve_ = discountCurve;
+            this.settlesAccrual_ = settlesAccrual;
+            this.paysAtDefaultTime_ = paysAtDefaultTime;
+            this.lastPeriodDC_ = lastPeriodDayCounter;
+            this.rebatesAccrual_ = rebatesAccrual;
+            this.model_ = model;
+            this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
+            this.startDate_ = Dates.copy(startDate);
+            this.tradeDate_ = tradeDate == null ? null : tradeDate.clone();
 
-        initializeDates();
+            initializeDates();
 
-        if ( discountCurve != null ) {
-            discountCurve.addObserver(this);
+            if ( discountCurve != null ) {
+                discountCurve.addObserver(this);
+            }
+            construction.complete();
         }
-        endConstruction();
     }
 
     /** With the number itself as the quote. */

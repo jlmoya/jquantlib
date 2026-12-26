@@ -154,35 +154,37 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate);
-        beginConstruction();
-        this.settlementDays_ = settlementDays;
-        this.tenor_ = tenor;
-        this.startDate_ = new Date();
-        this.endDate_ = new Date();
-        this.forwardStart_ = forwardStart;
-        this.overnightIndex_ = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
-        this.discountHandle_ = discountingCurve;
-        this.telescopicValueDates_ = telescopicValueDates;
-        this.paymentLag_ = paymentLag;
-        this.paymentConvention_ = paymentConvention;
-        this.paymentFrequency_ = paymentFrequency;
-        this.paymentCalendar_ = paymentCalendar;
-        this.overnightSpread_ = overnightSpread;
-        this.pillarChoice_ = pillar;
-        this.averagingMethod_ = averagingMethod;
-        this.endOfMonth_ = endOfMonth;
-        this.fixedPaymentFrequency_ = fixedPaymentFrequency;
-        this.fixedCalendar_ = fixedCalendar;
-        this.lookbackDays_ = lookbackDays;
-        this.lockoutDays_ = lockoutDays;
-        this.applyObservationShift_ = applyObservationShift;
-        this.pricer_ = pricer;
-        this.rule_ = rule;
-        this.overnightCalendar_ = overnightCalendar;
-        this.convention_ = convention;
-        this.fixedDayCount_ = fixedDayCount;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction(() -> swap_) ) {
+            this.settlementDays_ = settlementDays;
+            this.tenor_ = tenor;
+            this.startDate_ = new Date();
+            this.endDate_ = new Date();
+            this.forwardStart_ = forwardStart;
+            this.overnightIndex_ = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
+            construction.trackIndex(this.overnightIndex_, overnightIndex, termStructureHandle_);
+            this.discountHandle_ = discountingCurve;
+            this.telescopicValueDates_ = telescopicValueDates;
+            this.paymentLag_ = paymentLag;
+            this.paymentConvention_ = paymentConvention;
+            this.paymentFrequency_ = paymentFrequency;
+            this.paymentCalendar_ = paymentCalendar;
+            this.overnightSpread_ = overnightSpread;
+            this.pillarChoice_ = pillar;
+            this.averagingMethod_ = averagingMethod;
+            this.endOfMonth_ = endOfMonth;
+            this.fixedPaymentFrequency_ = fixedPaymentFrequency;
+            this.fixedCalendar_ = fixedCalendar;
+            this.lookbackDays_ = lookbackDays;
+            this.lockoutDays_ = lockoutDays;
+            this.applyObservationShift_ = applyObservationShift;
+            this.pricer_ = pricer;
+            this.rule_ = rule;
+            this.overnightCalendar_ = overnightCalendar;
+            this.convention_ = convention;
+            this.fixedDayCount_ = fixedDayCount;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     public OISRateHelper(final Date startDate, final Date endDate, final Handle< Quote > fixedRate,
@@ -237,35 +239,37 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate, false);
-        beginConstruction();
-        this.settlementDays_ = Constants.NULL_NATURAL;
-        this.tenor_ = new Period();
-        this.startDate_ = Dates.copy(startDate);
-        this.endDate_ = Dates.copy(endDate);
-        this.forwardStart_ = new Period();
-        this.overnightIndex_ = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
-        this.discountHandle_ = discountingCurve;
-        this.telescopicValueDates_ = telescopicValueDates;
-        this.paymentLag_ = paymentLag;
-        this.paymentConvention_ = paymentConvention;
-        this.paymentFrequency_ = paymentFrequency;
-        this.paymentCalendar_ = paymentCalendar;
-        this.overnightSpread_ = overnightSpread;
-        this.pillarChoice_ = pillar;
-        this.averagingMethod_ = averagingMethod;
-        this.endOfMonth_ = endOfMonth;
-        this.fixedPaymentFrequency_ = fixedPaymentFrequency;
-        this.fixedCalendar_ = fixedCalendar;
-        this.lookbackDays_ = lookbackDays;
-        this.lockoutDays_ = lockoutDays;
-        this.applyObservationShift_ = applyObservationShift;
-        this.pricer_ = pricer;
-        this.rule_ = rule;
-        this.overnightCalendar_ = overnightCalendar;
-        this.convention_ = convention;
-        this.fixedDayCount_ = fixedDayCount;
-        initialize(customPillarDate);
-        endConstruction();
+        try ( final var construction = new HelperConstruction(() -> swap_) ) {
+            this.settlementDays_ = Constants.NULL_NATURAL;
+            this.tenor_ = new Period();
+            this.startDate_ = Dates.copy(startDate);
+            this.endDate_ = Dates.copy(endDate);
+            this.forwardStart_ = new Period();
+            this.overnightIndex_ = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
+            construction.trackIndex(this.overnightIndex_, overnightIndex, termStructureHandle_);
+            this.discountHandle_ = discountingCurve;
+            this.telescopicValueDates_ = telescopicValueDates;
+            this.paymentLag_ = paymentLag;
+            this.paymentConvention_ = paymentConvention;
+            this.paymentFrequency_ = paymentFrequency;
+            this.paymentCalendar_ = paymentCalendar;
+            this.overnightSpread_ = overnightSpread;
+            this.pillarChoice_ = pillar;
+            this.averagingMethod_ = averagingMethod;
+            this.endOfMonth_ = endOfMonth;
+            this.fixedPaymentFrequency_ = fixedPaymentFrequency;
+            this.fixedCalendar_ = fixedCalendar;
+            this.lookbackDays_ = lookbackDays;
+            this.lockoutDays_ = lockoutDays;
+            this.applyObservationShift_ = applyObservationShift;
+            this.pricer_ = pricer;
+            this.rule_ = rule;
+            this.overnightCalendar_ = overnightCalendar;
+            this.convention_ = convention;
+            this.fixedDayCount_ = fixedDayCount;
+            initialize(customPillarDate);
+            construction.complete();
+        }
     }
 
     private void initialize(final Date customPillarDate) {

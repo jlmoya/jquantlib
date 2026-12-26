@@ -120,63 +120,65 @@ public class ZeroCouponInflationSwapHelper extends RelativeDateBootstrapHelper< 
             final CPI.InterpolationType observationInterpolation, final Pillar.Choice pillar,
             final Date customPillarDate) {
         super(quote, startDate.isNull());
-        beginConstruction();
-        this.swapObsLag = swapObsLag;
-        this.startDate = startDate.clone();
-        this.maturity = endDate.clone();
-        this.calendar = calendar;
-        this.paymentConvention = paymentConvention;
-        this.dayCounter = dayCounter;
-        this.observationInterpolation = observationInterpolation;
-        this.pillarChoice = pillar;
-        this.zii = zii.clone(termStructureHandle);
-        // changes of fixings matter, but those of the curve would interfere with its bootstrap
-        termStructureHandle.deleteObserver(this.zii);
+        try ( final var construction = new HelperConstruction() ) {
+            this.swapObsLag = swapObsLag;
+            this.startDate = startDate.clone();
+            this.maturity = endDate.clone();
+            this.calendar = calendar;
+            this.paymentConvention = paymentConvention;
+            this.dayCounter = dayCounter;
+            this.observationInterpolation = observationInterpolation;
+            this.pillarChoice = pillar;
+            this.zii = zii.clone(termStructureHandle);
+            construction.trackIndex(this.zii, zii, termStructureHandle);
+            // changes of fixings matter, but those of the curve would interfere with its bootstrap
+            termStructureHandle.deleteObserver(this.zii);
 
-        final Pair< Date, Date > fixingPeriod = InflationTermStructure.inflationPeriod(maturity.sub(swapObsLag),
-                this.zii.frequency());
-        this.earliestDate = fixingPeriod.first();
-        if ( observationInterpolation == CPI.InterpolationType.Linear ) {
-            this.latestDate = fixingPeriod.second().add(1);
-            switch ( pillarChoice ) {
-            case MaturityDate:
-                this.pillarDate = latestDate;
-                break;
-            case LastRelevantDate: {
-                // the start date decides, so that all helpers that share it take the same side
-                final Date weightDate = this.startDate.isNull() ? maturity : this.startDate;
-                final Pair< Date, Date > weightPeriod = InflationTermStructure.inflationPeriod(weightDate,
-                        this.zii.frequency());
-                final double dp = weightPeriod.second().add(1).sub(weightPeriod.first());
-                final double dt = weightDate.sub(weightPeriod.first());
-                if ( dt / dp <= 0.5 ) {
-                    this.pillarDate = fixingPeriod.first();
+            final Pair< Date, Date > fixingPeriod = InflationTermStructure.inflationPeriod(maturity.sub(swapObsLag),
+                    this.zii.frequency());
+            this.earliestDate = fixingPeriod.first();
+            if ( observationInterpolation == CPI.InterpolationType.Linear ) {
+                this.latestDate = fixingPeriod.second().add(1);
+                switch ( pillarChoice ) {
+                case MaturityDate:
+                    this.pillarDate = latestDate;
+                    break;
+                case LastRelevantDate: {
+                    // the start date decides, so that all helpers that share it take the same side
+                    final Date weightDate = this.startDate.isNull() ? maturity : this.startDate;
+                    final Pair< Date, Date > weightPeriod = InflationTermStructure.inflationPeriod(weightDate,
+                            this.zii.frequency());
+                    final double dp = weightPeriod.second().add(1).sub(weightPeriod.first());
+                    final double dt = weightDate.sub(weightPeriod.first());
+                    if ( dt / dp <= 0.5 ) {
+                        this.pillarDate = fixingPeriod.first();
+                    }
+                    break;
                 }
-                break;
+                case CustomDate:
+                    this.pillarDate = customPillarDate.clone();
+                    QL.require(pillarDate.ge(earliestDate), "pillar date (" + pillarDate
+                            + ") must be later than or equal to the instrument's earliest date (" + earliestDate + ")");
+                    QL.require(pillarDate.le(latestDate), "pillar date (" + pillarDate
+                            + ") must be before or equal to the instrument's latest relevant date (" + latestDate + ")");
+                    break;
+                default:
+                    throw new LibraryException("unknown Pillar::Choice(" + pillarChoice + ")");
+                }
+                final Period pShift = new Period(this.zii.frequency());
+                QL.require(swapObsLag.sub(pShift).ge(this.zii.availabilityLag()),
+                        "inconsistency between swap observation lag " + swapObsLag + ", index period " + pShift
+                                + " and index availability " + this.zii.availabilityLag()
+                                + ": need (obsLag-index period) >= availLag");
+            } else {
+                // only the left node matters
+                this.latestDate = fixingPeriod.first();
             }
-            case CustomDate:
-                this.pillarDate = customPillarDate.clone();
-                QL.require(pillarDate.ge(earliestDate), "pillar date (" + pillarDate
-                        + ") must be later than or equal to the instrument's earliest date (" + earliestDate + ")");
-                QL.require(pillarDate.le(latestDate), "pillar date (" + pillarDate
-                        + ") must be before or equal to the instrument's latest relevant date (" + latestDate + ")");
-                break;
-            default:
-                throw new LibraryException("unknown Pillar::Choice(" + pillarChoice + ")");
-            }
-            final Period pShift = new Period(this.zii.frequency());
-            QL.require(swapObsLag.sub(pShift).ge(this.zii.availabilityLag()),
-                    "inconsistency between swap observation lag " + swapObsLag + ", index period " + pShift
-                            + " and index availability " + this.zii.availabilityLag()
-                            + ": need (obsLag-index period) >= availLag");
-        } else {
-            // only the left node matters
-            this.latestDate = fixingPeriod.first();
-        }
 
-        this.zii.addObserver(this);
-        initializeDates();
-        endConstruction();
+            this.zii.addObserver(this);
+            initializeDates();
+            construction.complete();
+        }
     }
 
     //

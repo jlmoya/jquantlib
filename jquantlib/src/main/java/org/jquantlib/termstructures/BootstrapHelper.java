@@ -41,6 +41,10 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.termstructures;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
+import org.jquantlib.indexes.Index;
+import org.jquantlib.indexes.IndexManager;
+import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -50,6 +54,7 @@ import org.jquantlib.time.Dates;
 import org.jquantlib.util.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Base helper class for bootstrapping
@@ -116,11 +121,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
         this(new Handle< Quote >(new SimpleQuote(quote)));
     }
 
-    /**
-     * Called first in a constructor that can refuse its arguments, {@link #endConstruction()} last. In between, and for ever if the
-     * constructor fails, the helper does not react to notifications: C++ destroys such an object, but here it stays an observer of
-     * its quote and indexes until it is collected.
-     */
+    /** Suppress updates only while the helper is being initialized. */
     protected final void beginConstruction() {
         underConstruction = true;
     }
@@ -131,6 +132,65 @@ public abstract class BootstrapHelper< TS extends TermStructure >
 
     protected final boolean isUnderConstruction() {
         return underConstruction;
+    }
+
+    /**
+     * Unwind the registrations of a rejected constructor, including those made by
+     * its base classes (QuantLib v1.44.1, patterns/observable.hpp:232-235).
+     * A helper can have a private index and a swap built before pillar validation.
+     */
+    protected final class HelperConstruction implements AutoCloseable {
+        private final Supplier< ? extends Observer > swap;
+        private boolean completed;
+        private Index privateIndex;
+        private Observable forecast;
+
+        public HelperConstruction() {
+            this(null);
+        }
+
+        public HelperConstruction(final Supplier< ? extends Observer > swap) {
+            beginConstruction();
+            this.swap = swap;
+        }
+
+        public void trackIndex(final Index index, final Index original, final Observable forecast) {
+            if ( index != original ) {
+                this.privateIndex = index;
+                this.forecast = forecast;
+            }
+        }
+
+        public void complete() {
+            endConstruction();
+            completed = true;
+        }
+
+        @Override
+        public void close() {
+            if ( completed ) {
+                return;
+            }
+            unregisterHelper();
+            final Date today = new Settings().evaluationDate();
+            final Observer instrument = swap == null ? null : swap.get();
+            if ( instrument != null ) {
+                today.deleteObserver(instrument);
+            }
+            if ( privateIndex instanceof final Observer index ) {
+                today.deleteObserver(index);
+                forecast.deleteObserver(index);
+                IndexManager.getInstance().notifier(privateIndex.name()).deleteObserver(index);
+                if ( privateIndex instanceof final YoYInflationIndex yoy && yoy.underlyingIndex() != null ) {
+                    yoy.underlyingIndex().deleteObserver(yoy);
+                }
+            }
+        }
+    }
+
+    // Avoid dispatch to an override on a partially initialized subclass.
+    private void unregisterHelper() {
+        Observer.WithSources.super.unregisterWithAll();
     }
 
     public abstract double impliedQuote();
