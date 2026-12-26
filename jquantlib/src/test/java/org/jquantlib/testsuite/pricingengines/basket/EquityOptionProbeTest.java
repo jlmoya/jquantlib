@@ -9,6 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
@@ -26,7 +27,11 @@ import org.jquantlib.instruments.HolderExtensibleOption;
 import org.jquantlib.instruments.MaxBasketPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.distributions.InverseCumulativeNormal;
+import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.matrixutilities.PseudoSqrt;
+import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.PseudoRandom;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
@@ -203,18 +208,60 @@ public class EquityOptionProbeTest {
             final var generator = PseudoRandom.makeSequenceGenerator(in.getInt("dimensions"), seed);
             final MultiPath path = new MultiPathGenerator<>(processes, new TimeGrid(times), generator, false)
                     .next().value();
-            check.values("normals", cpp.get("path0_normals_consumed"), () -> generator.lastSequence().value());
+            final double[] normals = generator.lastSequence().value();
+            check.values("normals", cpp.get("path0_normals_consumed"), () -> normals);
+            checkDraws(check, cpp, seed);
+            checkShocks(check, cpp, rho, normals);
             final JSONArray paths = cpp.getJSONArray("path0_asset_values");
             assertEquals(paths.length(), path.assetNumber());
             for (int i = 0; i < path.assetNumber(); ++i) {
                 final int asset = i;
                 check.values("path " + i, paths.get(i), () -> path.get(asset).values());
             }
+            check.values("final assets", cpp.get("path0_final_assets"),
+                    () -> IntStream.range(0, path.assetNumber()).mapToDouble(i -> path.get(i).back()).toArray());
             final HimalayaOption option = new HimalayaOption(dates, in.getDouble("strike"));
             option.setPricingEngine(new MakeMCHimalayaEngine(processes)
                     .withSamples(in.getInt("fixed_samples")).withSeed(seed).value());
             check.value(name, cpp.get("npv_seed_86421_samples_1023"), option::NPV);
         }
         check.assertNoDifference();
+    }
+
+    private static void checkDraws(final ReferenceCheck check, final JSONObject cpp, final long seed) {
+        final MersenneTwisterUniformRng integers = new MersenneTwisterUniformRng(seed);
+        final MersenneTwisterUniformRng uniforms = new MersenneTwisterUniformRng(seed);
+        final InverseCumulativeNormal inverse = new InverseCumulativeNormal();
+        final JSONArray words = cpp.getJSONArray("mt_uint32_first20");
+        final JSONArray draws = cpp.getJSONArray("mt_uniform_first20");
+        final JSONArray normals = cpp.getJSONArray("mt_normal_first20");
+        assertEquals(words.length(), draws.length());
+        assertEquals(draws.length(), normals.length());
+        for (int i = 0; i < words.length(); ++i) {
+            assertEquals(words.getLong(i), integers.nextInt32());
+            final double u = uniforms.nextReal();
+            assertEquals(draws.getDouble(i), u, 0.0);
+            check.value("normal " + i, normals.get(i), () -> inverse.op(u));
+        }
+    }
+
+    private static void checkShocks(final ReferenceCheck check, final JSONObject cpp, final Matrix correlation,
+            final double[] normals) {
+        final Matrix root = PseudoSqrt.pseudoSqrt(correlation, PseudoSqrt.SalvagingAlgorithm.Spectral);
+        final JSONArray rows = cpp.getJSONArray("sqrt_correlation_4x4");
+        assertEquals(rows.length(), root.rows());
+        for (int i = 0; i < rows.length(); ++i) {
+            final int row = i;
+            check.values("root " + i, rows.get(i),
+                    () -> IntStream.range(0, root.columns()).mapToDouble(j -> root.get(row, j)).toArray());
+        }
+        final Array draws = new Array(normals);
+        final JSONArray shocks = cpp.getJSONArray("path0_dz_per_step");
+        assertEquals(shocks.length() * root.columns(), draws.size());
+        for (int i = 0; i < shocks.length(); ++i) {
+            final Array dz = root.mul(draws.range(i * root.columns(), (i + 1) * root.columns()));
+            check.values("shock " + i, shocks.get(i),
+                    () -> IntStream.range(0, dz.size()).mapToDouble(dz::get).toArray());
+        }
     }
 }
