@@ -13,6 +13,7 @@ import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.Observable;
@@ -68,5 +69,21 @@ public class IndexRegistrationTest {
         } finally {
             spread.deleteObserver(counter);
         }
+    }
+
+    @Test
+    public void tenorChangesCannotRedirectFixings() {
+        final Period supplied = new Period(6, TimeUnit.Months);
+        final Euribor euribor = new Euribor(supplied);
+        final Date friday = new Date(3, 1, 2025);
+        euribor.addFixing(friday, 0.01);
+        final Period month = new Period(1, TimeUnit.Months);
+        euribor.tenor().addAssign(month);
+        assertEquals("Euribor6M Actual/360", euribor.name());
+        assertTrue(euribor.hasHistoricalFixing(friday));
+        supplied.addAssign(month);
+        assertEquals(new Period(6, TimeUnit.Months), euribor.tenor());
+        assertEquals(0.01, euribor.pastFixing(friday), 0.0);
+        assertTrue(IndexManager.getInstance().notifier(euribor.name()).getObservers().contains(euribor));
     }
 }
