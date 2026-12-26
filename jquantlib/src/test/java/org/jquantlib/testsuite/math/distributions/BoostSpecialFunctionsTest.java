@@ -82,7 +82,11 @@ public class BoostSpecialFunctionsTest {
     }
 
     private void compare(final String what, final double x, final double e, final double actual, final double noise) {
-        if (!(Math.abs(actual - e) <= Math.max(1.0e-13 * Math.abs(e), noise))) {
+        // At p = 1 - 1e-8 the direct and complementary chi-square quantiles
+        // in Boost differ by up to 2.00903e-9 relative (df = 3.7, ncp = 250).
+        final boolean upperTail = what.equals("quantile") && name.startsWith("chi2/") && x == 0.99999999;
+        final double bound = 1.0e-14 + (upperTail ? 2.01e-9 : 1.0e-12) * Math.abs(e);
+        if (!(Math.abs(actual - e) <= Math.min(bound, Math.max(1.0e-13 * Math.abs(e), noise)))) {
             different.add(name + " " + what + " at " + x + ": java " + actual + ", C++ " + e);
         }
     }

@@ -113,10 +113,11 @@ public class AsianAdditionalResultsTest {
                     new PlainVanillaPayoff(inputs.getBoolean("call") ? Option.Type.Call : Option.Type.Put,
                             inputs.getDouble("strike")), EXERCISE);
             option.setPricingEngine(arithmetic ? turnbullWakeman : heston);
-            // these prices of 1e-4 are the difference of two terms between 4 and 30: they are 1e-14 off, which is 6e-10
-            // of the price
+            // One ulp in a Heston input moves the small C++ puts by 5.594e-10
+            // relative without past fixings and 1.841e-10 with three.
             final boolean difference = name.startsWith("heston/put") && inputs.getDouble("strike") == 40.0;
-            check.value(name, cpp.get("NPV"), difference ? 1.0e-9 : Tolerance.TIGHT_REL, option::NPV);
+            final double relative = difference ? (past == 0 ? 5.6e-10 : 1.85e-10) : Tolerance.TIGHT_REL;
+            check.value(name, cpp.get("NPV"), relative, option::NPV);
 
             final JSONObject expected = cpp.getJSONObject("additional");
             final Map<String, Object> calculated = new TreeMap<>(option.additionalResults());
