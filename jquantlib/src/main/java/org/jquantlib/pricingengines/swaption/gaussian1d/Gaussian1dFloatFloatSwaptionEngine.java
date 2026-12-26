@@ -626,7 +626,7 @@ public class Gaussian1dFloatFloatSwaptionEngine
         final FloatFloatSwaption.ArgumentsImpl args = (FloatFloatSwaption.ArgumentsImpl) arguments_;
         final Date l1 = args.leg1PayDates.get(args.leg1PayDates.size() - 1);
         final Date l2 = args.leg2PayDates.get(args.leg2PayDates.size() - 1);
-        return l2.ge(l1) ? l2 : l1;
+        return (l2.ge(l1) ? l2 : l1).clone();
     }
 
     /**
