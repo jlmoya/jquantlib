@@ -286,16 +286,6 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
         this.data = data;
     }
 
-    @Override
-    public double forward(final double t) {
-        return forwardImpl(t);
-    }
-
-    @Override
-    public double zeroYield(final double t) {
-        return zeroYieldImpl(t);
-    }
-
     //
     // overrides ForwardRateStructure
     //

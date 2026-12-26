@@ -269,31 +269,6 @@ public class InterpolatedSimpleZeroCurve< I extends Interpolator > extends Abstr
         this.data = data;
     }
 
-    /**
-     * Trait-interface accessor. Zero-rate curves do not expose the
-     * instantaneous forward as a primitive — use the parent's
-     * {@code forwardRate(...)} family instead.
-     */
-    @Override
-    public double forward(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedSimpleZeroCurve.forward(t): not a primitive of a zero curve — "
-                        + "use forwardRate(d1,d2,...) on the parent YieldTermStructure");
-    }
-
-    @Override
-    public double zeroYield(final double t) {
-        // Returns the simply-compounded zero rate at time t (same shape as the underlying interpolation),
-        // applying flat-forward extrapolation past the last pillar as per C++ discountImpl logic.
-        final double tMax = times[times.length - 1];
-        if ( t <= tMax ) {
-            return interpolation.op(t, true);
-        }
-        final double zMax = data[data.length - 1];
-        final double instFwdMax = zMax + tMax * interpolation.derivative(tMax, true);
-        return (zMax * tMax + instFwdMax * (t - tMax)) / t;
-    }
-
     //
     // overrides AbstractYieldTermStructure — simply-compounded discount
     //
