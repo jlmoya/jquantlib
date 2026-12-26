@@ -1,0 +1,47 @@
+package org.jquantlib.testsuite.indexes;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
+import java.util.function.Function;
+
+import org.jquantlib.Settings;
+import org.jquantlib.indexes.Euribor365;
+import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.IndexManager;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
+import org.junit.Test;
+
+public class IborRejectionTest {
+    private static final String DAILY = "for daily tenors (1D) dedicated DailyTenor constructor must be used";
+
+    private static void assertRejected(final String name, final String message,
+            final Function<Handle<YieldTermStructure>, IborIndex> construct) {
+        final var curve = new Handle<YieldTermStructure>();
+        final var date = new Settings().evaluationDate();
+        final var history = IndexManager.getInstance().notifier(name);
+        final var before = List.of(date.getObservers(), history.getObservers(), curve.getObservers());
+        final var error = assertThrows(LibraryException.class, () -> construct.apply(curve));
+        assertEquals(message, error.getMessage());
+        assertEquals("date, history and curve observers", before,
+                List.of(date.getObservers(), history.getObservers(), curve.getObservers()));
+    }
+
+    @Test
+    public void euribor365RejectsDailyTenorsBeforeSubscribing() {
+        assertRejected("Euribor365SN Actual/365 (Fixed)", DAILY,
+                h -> new Euribor365(new Period(1, TimeUnit.Days), h));
+
+        final var curve = new Handle<YieldTermStructure>();
+        final var accepted = new Euribor365(new Period(6, TimeUnit.Months), curve);
+        assertTrue(new Settings().evaluationDate().getObservers().contains(accepted));
+        assertTrue(IndexManager.getInstance().notifier(accepted.name()).getObservers().contains(accepted));
+        assertTrue(curve.getObservers().contains(accepted));
+    }
+}
