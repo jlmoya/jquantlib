@@ -94,13 +94,19 @@ public class OISRateHelperReferenceTest {
                 }
                 final YieldTermStructure forward = flat(0.02).currentLink();
                 final OISRateHelper helper = helper(in);
-                helper.setTermStructure(forward);
-                dates(name, cpp, helper);
-                check.dates(name + " fixed payments", cpp.get("fixed_payments"),
-                        () -> payments(helper.swap().fixedLeg()));
-                check.dates(name + " overnight payments", cpp.get("overnight_payments"),
-                        () -> payments(helper.swap().overnightLeg()));
-                check.value(name + " implied quote", cpp.get("implied"), helper::impliedQuote);
+                try {
+                    helper.setTermStructure(forward);
+                    dates(name, cpp, helper);
+                    check.dates(name + " fixed payments", cpp.get("fixed_payments"),
+                            () -> payments(helper.swap().fixedLeg()));
+                    check.dates(name + " overnight payments", cpp.get("overnight_payments"),
+                            () -> payments(helper.swap().overnightLeg()));
+                    check.value(name + " implied quote", cpp.get("implied"), helper::impliedQuote);
+                } finally {
+                    // As in ts_oishelper.cpp's emit(), release the helper before a date or fixing change
+                    // can move the swap past its custom pillar (v1.44.1 observable.hpp:232-235).
+                    helper.unregisterWithAll();
+                }
             }
         }
         check.assertNoDifference();

@@ -32,6 +32,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.credit.SpreadCdsHelper;
@@ -51,11 +52,12 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.util.Observer;
 import org.junit.Test;
 
 /**
- * A helper whose constructor refuses its arguments does not exist in C++. In Java it stays an observer until it is collected, so it
- * must not react to a new evaluation date or to a fixing any more.
+ * C++ unregisters a rejected helper during stack unwinding (v1.44.1 observable.hpp:232-235).
+ * A Java helper still awaiting collection must not interfere with live date or quote observers.
  */
 public class RefusedHelpersTest {
 
@@ -109,7 +111,6 @@ public class RefusedHelpersTest {
         return r;
     }
 
-    /** Each helper observes its quote; a new evaluation date alone would only give a warning, see {@link Settings}. */
     @Test
     public void theyDoNotReactToNotifications() {
         final Settings settings = new Settings();
@@ -121,13 +122,30 @@ public class RefusedHelpersTest {
             settings.setEvaluationDate(TODAY.clone());
             final SimpleQuote quote = new SimpleQuote(0.02);
             final Handle<Quote> rate = new Handle<Quote>(quote);
-            assertThrows(helper.getKey(), RuntimeException.class, () -> helper.getValue().accept(rate));
-            settings.evaluationDate().deleteObservers();
-            settings.setEvaluationDate(TODAY.add(1));
+            final int[] updates = {0};
+            final Observer live = () -> ++updates[0];
+            settings.evaluationDate().addObserver(live);
+            rate.addObserver(live);
             try {
-                quote.setValue(0.021);
-            } catch (final RuntimeException e) {
-                failures.add(helper.getKey() + ": " + e.getMessage());
+                assertThrows(helper.getKey(), RuntimeException.class, () -> helper.getValue().accept(rate));
+                settings.setEvaluationDate(TODAY.add(1));
+                assertEquals(helper.getKey(), 1, updates[0]);
+                try {
+                    quote.setValue(0.021);
+                    assertEquals(helper.getKey(), 2, updates[0]);
+                } catch (final RuntimeException e) {
+                    failures.add(helper.getKey() + ": " + e.getMessage());
+                }
+            } finally {
+                rate.deleteObserver(live);
+                settings.evaluationDate().deleteObserver(live);
+                // Only this case's constructor received the private rate. Exercise both notifications
+                // before releasing any subscriptions left by the rejected helper.
+                for (final Observer observer : rate.getObservers()) {
+                    if (observer instanceof final BootstrapHelper<?> rejected) {
+                        rejected.unregisterWithAll();
+                    }
+                }
             }
         }
         assertEquals("", String.join("\n", failures));
