@@ -14,7 +14,7 @@ import java.util.List;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct;
@@ -73,7 +73,7 @@ public class PathwiseAccountingEngineTest {
             final MarketModelPathwiseMultiProduct product = product(name);
             final JSONObject expected = (JSONObject) reference.getCase(name).expectedRaw();
 
-            final SequenceStatistics stats = new SequenceStatistics(product.numberOfProducts() * (RATES + 1));
+            final SequenceStatisticsInc stats = new SequenceStatisticsInc(product.numberOfProducts() * (RATES + 1));
             new PathwiseAccountingEngine(evolver(model, numeraires), product, model, 0.985)
                     .multiplePathValues(stats, PATHS);
             check(name, expected, "deltas", stats.mean());

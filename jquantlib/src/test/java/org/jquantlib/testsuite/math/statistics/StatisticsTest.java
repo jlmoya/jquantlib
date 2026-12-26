@@ -33,7 +33,6 @@
 package org.jquantlib.testsuite.math.statistics;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 
 import java.util.List;
 
@@ -46,6 +45,8 @@ import org.jquantlib.math.statistics.GenericRiskStatistics;
 import org.jquantlib.math.statistics.GenericSequenceStatistics;
 import org.jquantlib.math.statistics.IncrementalStatistics;
 import org.jquantlib.math.statistics.RiskStatistics;
+import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.util.Pair;
 import org.junit.Test;
 
@@ -93,20 +94,15 @@ public class StatisticsTest {
     @Test
     public void testSequenceStatistics() {
         QL.info("Testing sequence statistics...");
-        // Java's GenericSequenceStatistics has no type parameter; the two
-        // C++ instantiations collapse to a single Java check (single call,
-        // not duplicated, to avoid pretending we cover both branches).
-        checkSequence("Sequence", 5);
+        checkSequence(new SequenceStatisticsInc(5), "IncrementalStatistics", 5);
+        checkSequence(new SequenceStatistics(5), "Statistics", 5);
     }
 
     @Test
     public void testConvergenceStatistics() {
         QL.info("Testing convergence statistics...");
-        // C++: checkConvergence<IncrementalStatistics>(...);
-        //      checkConvergence<Statistics>(...);
-        // Java ConvergenceStatistics wraps a single moments tool internally;
-        // run the check once.
-        checkConvergence("ConvergenceStatistics");
+        checkConvergence(new ConvergenceStatistics(new IncrementalStatistics()), "IncrementalStatistics");
+        checkConvergence(new ConvergenceStatistics(), "Statistics");
     }
 
     @Test
@@ -173,8 +169,7 @@ public class StatisticsTest {
         assertEquals(name + ": wrong kurtosis",      -0.151799637209, s.kurtosis(),          tolerance);
     }
 
-    private void checkSequence(final String name, final int dimension) {
-        final var ss = new GenericSequenceStatistics(dimension);
+    private void checkSequence(final GenericSequenceStatistics ss, final String name, final int dimension) {
         for (int i = 0; i < data.size(); i++) {
             final Array temp = new Array(dimension);
             temp.fill(data.get(i));
@@ -213,9 +208,7 @@ public class StatisticsTest {
         }
     }
 
-    private void checkConvergence(final String name) {
-        final ConvergenceStatistics stats = new ConvergenceStatistics();
-
+    private void checkConvergence(final ConvergenceStatistics stats, final String name) {
         stats.add(1.0);
         stats.add(2.0);
         stats.add(3.0);
@@ -238,6 +231,9 @@ public class StatisticsTest {
         assertEquals("ConvergenceStatistics<" + name + ">: wrong number of samples in convergence table",
                 7, (int) table.get(table.size() - 1).first());
 
+        assertEquals("samples of the decorated tool", 8, stats.statistics().samples());
+        assertEquals("mean of the decorated tool", 4.5, stats.statistics().mean(), 1.0e-14);
+
         stats.reset();
         stats.add(1.0);
         stats.add(2.0);
@@ -254,11 +250,6 @@ public class StatisticsTest {
                 2.0, table.get(table.size() - 1).second(), tolerance);
         assertEquals("ConvergenceStatistics<" + name + ">: wrong number of samples in convergence table (after reset)",
                 3, (int) table.get(table.size() - 1).first());
-
-        // Quieten unused-fail import for symmetry with C++ BOOST_FAIL pattern.
-        if (false) {
-            fail("unreachable");
-        }
     }
 
     private static void assertClose(final String name, final double expected, final double actual) {

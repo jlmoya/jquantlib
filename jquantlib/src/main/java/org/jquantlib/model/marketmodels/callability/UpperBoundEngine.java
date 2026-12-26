@@ -27,7 +27,7 @@
 
 package org.jquantlib.model.marketmodels.callability;
 
-import org.jquantlib.math.statistics.GenericSequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.ExerciseStrategy;
 import org.jquantlib.model.marketmodels.*;
@@ -202,7 +202,7 @@ public class UpperBoundEngine {
                     callable.save();
 
                     final AccountingEngine engine = new AccountingEngine(currentEvolver, callable, 1.0);
-                    final GenericSequenceStatistics innerStats = new GenericSequenceStatistics(
+                    final SequenceStatisticsInc innerStats = new SequenceStatisticsInc(
                             callable.numberOfProducts());
                     engine.multiplePathValues(innerStats, innerPaths);
 

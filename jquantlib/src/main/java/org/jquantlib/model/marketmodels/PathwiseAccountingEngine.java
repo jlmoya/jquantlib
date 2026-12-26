@@ -27,7 +27,7 @@
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.GenericSequenceStatistics;
 import org.jquantlib.model.marketmodels.evolvers.LogNormalFwdRateEuler;
 
 import java.util.ArrayList;
@@ -332,8 +332,12 @@ public class PathwiseAccountingEngine {
         return 1.0;
     }
 
-    /** Runs many paths and accumulates per-product means + Greeks into stats. */
-    public void multiplePathValues(final SequenceStatistics stats, final int numberOfPaths) {
+    /**
+     * Runs many paths and accumulates per-product means + Greeks into stats.
+     * <p>
+     * C++ v1.44.1 takes a {@code SequenceStatisticsInc}, which keeps no samples; the other types are allowed as well.
+     */
+    public void multiplePathValues(final GenericSequenceStatistics stats, final int numberOfPaths) {
         final double[] values = new double[numberProducts_ * (numberRates_ + 1)];
         for ( int i = 0; i < numberOfPaths; ++i ) {
             final double weight = singlePathValues(values);

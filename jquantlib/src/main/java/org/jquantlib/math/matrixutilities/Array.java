@@ -609,6 +609,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     //    sqrt  sqrt       Array            Array
     //    log   log        Array            Array
     //    exp   exp        Array            Array
+    //    pow   pow        Array   scalar   Array
 
     @Override
     public double min() {
@@ -704,6 +705,17 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
         final Address.ArrayAddress.ArrayOffset src = this.addr.offset();
         for ( int i = 0; i < this.size(); i++ ) {
             result.$[i] = JQuantMath.exp($[src.op()]);
+            src.nextIndex();
+        }
+        return result;
+    }
+
+    /** Each element to the power of {@code alpha}, as {@code Pow(const Array&, Real)} of C++ v1.44.1. */
+    public Array pow(final double alpha) {
+        final Array result = new Array(this.size());
+        final Address.ArrayAddress.ArrayOffset src = this.addr.offset();
+        for ( int i = 0; i < this.size(); i++ ) {
+            result.$[i] = JQuantMath.pow($[src.op()], alpha);
             src.nextIndex();
         }
         return result;

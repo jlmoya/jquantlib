@@ -16,7 +16,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.MarketModelEvolver;
@@ -113,7 +113,7 @@ public class OneStepOptionletsReferenceTest {
         final MarketModelEvolver evolver = MarketModelTestSetup.makeMarketModelEvolver(model,
                 MarketModelTestSetup.makeMeasure(product, MeasureType.valueOf(in.getString("measure"))),
                 new MTBrownianGeneratorFactory(MarketModelTestSetup.seed_), evolverType);
-        final SequenceStatistics stats = MarketModelTestSetup.simulate(evolver, product);
+        final SequenceStatisticsInc stats = MarketModelTestSetup.simulate(evolver, product);
 
         check("mean", stats.mean(), cpp.getJSONArray("means"));
         check("error estimate", stats.errorEstimate(), cpp.getJSONArray("error_estimates"));

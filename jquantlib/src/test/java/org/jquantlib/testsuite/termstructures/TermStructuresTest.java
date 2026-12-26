@@ -170,7 +170,10 @@ public class TermStructuresTest {
     public void testReferenceChange() {
         QL.info("Testing term structure against evaluation date change...");
 
-        final YieldTermStructure localTermStructure = new FlatForward(settlementDays, new NullCalendar(), 0.03, new Actual360());
+        final SimpleQuote flatRate = new SimpleQuote();
+        final YieldTermStructure localTermStructure =
+                new FlatForward(settlementDays, new NullCalendar(), new Handle<Quote>(flatRate), new Actual360());
+        flatRate.setValue(0.03);
 
         final int days[] = { 10, 30, 60, 120, 360, 720 };
         /*@DiscountFactor*/ final double[] expected = new /*@DiscountFactor*/ double[days.length];
