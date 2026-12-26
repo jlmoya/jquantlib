@@ -17,6 +17,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent
@@ -59,6 +61,22 @@ def run_probe(binary, runs, timeout, root):
     return first, None
 
 
+def scaled_move(old, new):
+    """Scale a finite difference without rounding an integer to double first."""
+    if type(old) is not type(new):
+        old, new = Fraction(old), Fraction(new)
+    scale = max(abs(old), abs(new), 1e-2)
+    delta = abs(old - new)
+    if isinstance(delta, float) and math.isinf(delta):
+        # Opposite finite extremes overflow before division.
+        return abs(old / scale - new / scale)
+    size = float(delta / scale)
+    if size == 0 and isinstance(delta, int):
+        # One unit in a very large integer can be smaller than the least subnormal ratio.
+        return Decimal(delta) / Decimal(scale)
+    return size
+
+
 def differences(old, new, path=""):
     """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
     if isinstance(old, dict) and isinstance(new, dict):
@@ -82,8 +100,12 @@ def differences(old, new, path=""):
             for i, (a, b) in enumerate(zip(old, new)):
                 yield from differences(a, b, f"{path}[{i}]")
     elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (old, new)):
-        if old != new and not (math.isnan(old) and math.isnan(new)):
-            yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
+        if old == new or all(isinstance(x, float) and math.isnan(x) for x in (old, new)):
+            return
+        if any(isinstance(x, float) and not math.isfinite(x) for x in (old, new)):
+            yield path, None
+        else:
+            yield path, scaled_move(old, new)
     elif old != new:
         yield path, None
 

@@ -1,5 +1,7 @@
 """A failed probe must identify the unstable file even after its temporary directory is gone."""
+import math
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,38 @@ from regenerate import differences, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
+    def test_large_integers_do_not_pass_through_double(self):
+        huge = 10**400
+        for old, new, size in [(huge, 1, 1.0), (1.0, -huge, 1.0), (huge, -huge, 2.0),
+                               (2**63 - 1, float(2**63), 2**-63), (2**63, 2**63 - 1, 2**-63)]:
+            with self.subTest(old=old, new=new):
+                self.assertEqual(list(differences(old, new)), [("", size)])
+        self.assertEqual(list(differences(huge, huge)), [])
+        [(path, size)] = differences(huge, huge + 1)
+        self.assertEqual(path, "")
+        self.assertGreater(size, 0)
+        self.assertEqual(f"{size:.1e}", "1.0e-400")
+
+    def test_finite_moves_keep_the_scale_and_small_differences(self):
+        largest = sys.float_info.max
+        previous = math.nextafter(largest, 0.0)
+        for old, new, size in [(1.79e308, -1.79e308, 2.0), (-largest, largest / 2, 1.5),
+                               (largest, previous, (largest - previous) / largest),
+                               (0.0, math.ulp(0.0), 100 * math.ulp(0.0)), (-0.001, 0.001, 0.2)]:
+            with self.subTest(old=old, new=new):
+                self.assertEqual(list(differences(old, new)), [("", size)])
+
+    def test_nonfinite_changes_have_no_numeric_distance(self):
+        specials = (math.nan, math.inf, -math.inf)
+        for value in specials:
+            self.assertEqual(list(differences(value, value)), [])
+            for other in (12, 10**400, 0.0, None, *specials):
+                if value is other:
+                    continue
+                with self.subTest(value=value, other=other):
+                    self.assertEqual(list(differences(value, other)), [("", None)])
+                    self.assertEqual(list(differences(other, value)), [("", None)])
+
     def test_repeated_nested_names_preserve_every_value(self):
         def fits(first, second):
             return [{"name": "fits", "values": [
