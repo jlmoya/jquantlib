@@ -60,8 +60,7 @@ import org.junit.Test;
  * 5Y/3Y, 5Y/5Y), two swap types (payer/receiver), two notional shapes (flat
  * and amortising), and four cap/floor variants on leg 2.
  *
- * <p>Tolerance: 1e-9, relative above one, for a nominal of 100. The payoff at the end of the grid is so large
- * that the values of C++ move by up to 1.2e-9 when its erf changes by the last bit.
+ * <p>On Linux and macOS the C++ prices differ by at most 1.869e-10 relative above one and absolute below.
  *
  * <p>Single {@code @Test} with collect-all-failures pattern.
  */
@@ -111,12 +110,12 @@ public class Gaussian1dFloatFloatSwaptionEngineTest {
                 final double cppNpv   = exp.getDouble("npv");
                 final double cppUnd   = exp.getDouble("underlyingValue");
 
-                if (!(Math.abs(javaNpv - cppNpv) <= 1e-9 * Math.max(1.0, Math.abs(cppNpv)))) {
+                if (!(Math.abs(javaNpv - cppNpv) <= 1.9e-10 * Math.max(1.0, Math.abs(cppNpv)))) {
                     failures.add(name + ": NPV mismatch java=" + javaNpv
                             + " cpp=" + cppNpv
                             + " (diff=" + Math.abs(javaNpv - cppNpv) + ")");
                 }
-                if (!(Math.abs(javaUnd - cppUnd) <= 1e-9 * Math.max(1.0, Math.abs(cppUnd)))) {
+                if (!(Math.abs(javaUnd - cppUnd) <= 1.9e-10 * Math.max(1.0, Math.abs(cppUnd)))) {
                     failures.add(name + ": underlying mismatch java=" + javaUnd
                             + " cpp=" + cppUnd
                             + " (diff=" + Math.abs(javaUnd - cppUnd) + ")");
