@@ -93,10 +93,17 @@ public class GarchTest {
         final JSONObject expected = (JSONObject) REFERENCE.getCase(caseName).expectedRaw();
         final String[] fields = {"alpha", "beta", "omega", "logLikelihood"};
         final double[] values = {garch.alpha(), garch.beta(), garch.omega(), garch.logLikelihood()};
-        // With one ulp in the returns, the C++ LM fit moves by 1.1461e-10.
-        // The C++ simplex moves by 3e-8 with and without fused multiply-add.
-        final boolean simplex = !caseName.endsWith("_dummy") && !caseName.equals("levenberg_marquardt");
-        final double tolerance = simplex ? 3.1e-8 : 1.15e-10;
+        final double tolerance;
+        if (caseName.endsWith("_dummy")) {
+            // In C++ direct autocovariances versus FFT move the two starts by 2.1794e-12 and 3.8792e-13.
+            tolerance = caseName.equals("m1_dummy") ? 2.18e-12 : 3.89e-13;
+        } else if (caseName.equals("levenberg_marquardt")) {
+            // With one ulp in the returns, the C++ LM fit moves by 1.1461e-10.
+            tolerance = 1.15e-10;
+        } else {
+            // The C++ simplex moves by 3e-8 with and without fused multiply-add.
+            tolerance = 3.1e-8;
+        }
         for (int i = 0; i < fields.length; ++i) {
             final String what = caseName + " " + fields[i];
             org.junit.Assert.assertEquals(what, rounded[i], values[i], 1.0e-6);
