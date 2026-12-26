@@ -108,9 +108,9 @@ public class CPICapFloor extends Instrument {
             final CPI.InterpolationType observationInterpolation) {
         this.type_ = type;
         this.nominal_ = nominal;
-        this.startDate_ = startDate;
+        this.startDate_ = startDate.clone();
         this.baseCPI_ = baseCPI;
-        this.maturity_ = maturity;
+        this.maturity_ = maturity.clone();
         this.fixCalendar_ = fixCalendar;
         this.fixConvention_ = fixConvention;
         this.payCalendar_ = payCalendar;

@@ -45,6 +45,7 @@ import org.jquantlib.methods.finitedifferences.solvers.FdmSolverDesc;
 import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionComposite;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -166,7 +167,7 @@ public class FdOrnsteinUhlenbeckVanillaEngine extends VanillaOption.EngineImpl {
     public void calculate() {
 
         // 1. Mesher
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         QL.require(payoff != null, "non-striked payoff given");
 
         final DayCounter dc = rTS_.dayCounter();

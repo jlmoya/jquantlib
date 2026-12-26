@@ -121,7 +121,7 @@ public class MakeCreditDefaultSwap {
 
     public MakeCreditDefaultSwap(final Date termDate, final double runningSpread) {
         this.tenor_ = null;
-        this.termDate_ = termDate;
+        this.termDate_ = termDate.clone();
         this.schedule_ = null;
         this.runningSpread_ = runningSpread;
     }
@@ -191,12 +191,12 @@ public class MakeCreditDefaultSwap {
     }
 
     public MakeCreditDefaultSwap withProtectionStart(final Date d) {
-        this.protectionStart_ = d;
+        this.protectionStart_ = d.clone();
         return this;
     }
 
     public MakeCreditDefaultSwap withUpfrontDate(final Date d) {
-        this.upfrontDate_ = d;
+        this.upfrontDate_ = d.clone();
         return this;
     }
 
@@ -220,7 +220,7 @@ public class MakeCreditDefaultSwap {
     }
 
     public MakeCreditDefaultSwap withTradeDate(final Date tradeDate) {
-        this.tradeDate_ = tradeDate;
+        this.tradeDate_ = tradeDate.clone();
         return this;
     }
 

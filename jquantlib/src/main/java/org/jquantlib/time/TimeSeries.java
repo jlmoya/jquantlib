@@ -70,16 +70,26 @@ public class TimeSeries< V > extends Series< Date, V > {
         }
     }
 
+    @Override
+    public V put(final Date date, final V value) {
+        return super.put(date.clone(), value);
+    }
+
+    @Override
+    public void putAll(final Map< ? extends Date, ? extends V > data) {
+        data.forEach(this::put);
+    }
+
     /** The first date with a value. */
     public Date firstDate() {
         QL.require(!isEmpty(), "empty timeseries");
-        return firstKey();
+        return firstKey().clone();
     }
 
     /** The last date with a value. */
     public Date lastDate() {
         QL.require(!isEmpty(), "empty timeseries");
-        return lastKey();
+        return lastKey().clone();
     }
 
 }

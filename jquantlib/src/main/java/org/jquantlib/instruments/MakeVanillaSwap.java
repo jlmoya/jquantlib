@@ -42,8 +42,6 @@ package org.jquantlib.instruments;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
-import org.jquantlib.cashflow.Leg;
-import org.jquantlib.cashflow.OvernightLeg;
 import org.jquantlib.currencies.America.USDCurrency;
 import org.jquantlib.currencies.Asia.HKDCurrency;
 import org.jquantlib.currencies.Asia.JPYCurrency;
@@ -59,7 +57,6 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -279,50 +276,9 @@ public class MakeVanillaSwap {
             usedFixedRate = temp.fairRate();
         }
 
-        final VanillaSwap swap;
-        if ( iborIndex instanceof OvernightIndex ) {
-            // Phase 5g.5f: when iborIndex is an OvernightIndex, build the
-            // floating leg via OvernightLeg (overnight-indexed coupons) rather
-            // than the IborLeg path. C++ MakeVanillaSwap unconditionally calls
-            // VanillaSwap with an IborIndex; in C++ the OvernightIndex IS-A
-            // IborIndex hierarchy plus IborLeg's coupon-pricer dispatch
-            // transparently builds OvernightIndexedCoupons. Java's IborLeg
-            // hard-codes the IborCoupon path, so we substitute the floating
-            // leg with an OvernightLeg via a VanillaSwap subclass that
-            // overrides legs[1] in-place. Used by MakeCapFloor →
-            // OptionletStripper1 to bootstrap caps on overnight indexes
-            // (e.g., SOFR).
-            swap = buildOvernightVanillaSwap(usedFixedRate, fixedSchedule, floatSchedule, usedFixedDayCount);
-        } else {
-            swap = new VanillaSwap(type, nominal, fixedSchedule, usedFixedRate, usedFixedDayCount, floatSchedule,
-                    iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
-        }
-        swap.setPricingEngine(usedEngine);
-        return swap;
-    }
-
-    /**
-     * Build a VanillaSwap whose floating leg slot is populated by an {@link OvernightLeg} (overnight-indexed coupons).
-     * Used by the OvernightIndex branch in {@link #value()}. The IborLeg path inside the superclass ctor still runs (we
-     * feed it the OvernightIndex, which IS-A IborIndex), then we replace {@code legs.get(1)} with the OvernightLeg. The
-     * resulting swap's {@link VanillaSwap#floatingLeg()} therefore returns the overnight-indexed leg, which is what
-     * {@link MakeCapFloor} (and downstream
-     * {@link org.jquantlib.termstructures.volatilities.optionlet.OptionletStripper1}) consume.
-     */
-    private VanillaSwap buildOvernightVanillaSwap(final double usedFixedRate, final Schedule fixedSchedule,
-            final Schedule floatSchedule, final DayCounter usedFixedDayCount) {
-        final OvernightIndex on = (OvernightIndex) iborIndex;
         final VanillaSwap swap = new VanillaSwap(type, nominal, fixedSchedule, usedFixedRate, usedFixedDayCount,
-                floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention);
-        final Leg overnightLeg = new OvernightLeg(floatSchedule, on).withNotionals(nominal)
-                .withPaymentDayCounter(floatDayCount).withPaymentAdjustment(swap.paymentConvention())
-                .withSpreads(floatSpread).leg();
-        // Replace the IborLeg in slot [1] with the OvernightLeg.
-        // legs is protected; access via reflection-free in-place set.
-        swap.legs.set(1, overnightLeg);
-        for ( final org.jquantlib.cashflow.CashFlow item : overnightLeg ) {
-            item.addObserver(swap);
-        }
+                floatSchedule, iborIndex, floatSpread, floatDayCount, paymentConvention, useIndexedCoupons);
+        swap.setPricingEngine(usedEngine);
         return swap;
     }
 
@@ -351,13 +307,13 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withEffectiveDate(final Date effectiveDate) {
-        this.effectiveDate = effectiveDate;
+        this.effectiveDate = effectiveDate.clone();
         return this;
     }
 
     public MakeVanillaSwap withTerminationDate(final Date terminationDate) {
-        this.terminationDate = terminationDate;
-        if ( terminationDate != null && !terminationDate.isNull() ) {
+        this.terminationDate = terminationDate == null ? new Date() : terminationDate.clone();
+        if ( !this.terminationDate.isNull() ) {
             this.swapTenor = new Period();
         }
         return this;
@@ -428,12 +384,12 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withFixedLegFirstDate(final Date d) {
-        this.fixedFirstDate = d;
+        this.fixedFirstDate = d.clone();
         return this;
     }
 
     public MakeVanillaSwap withFixedLegNextToLastDate(final Date d) {
-        this.fixedNextToLastDate = d;
+        this.fixedNextToLastDate = d.clone();
         return this;
     }
 
@@ -477,12 +433,12 @@ public class MakeVanillaSwap {
     }
 
     public MakeVanillaSwap withFloatingLegFirstDate(final Date d) {
-        this.floatFirstDate = d;
+        this.floatFirstDate = d.clone();
         return this;
     }
 
     public MakeVanillaSwap withFloatingLegNextToLastDate(final Date d) {
-        this.floatNextToLastDate = d;
+        this.floatNextToLastDate = d.clone();
         return this;
     }
 

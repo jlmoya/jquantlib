@@ -90,3 +90,12 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   on time stays at zero or at its value of the last damping step: `FdCEVVanillaEngine` gives 0.528 for a call where the others give 0.567.
 - The two variance swap engines do not register with their process, so a variance swap keeps its price when the volatility changes, until
   `recalculate()`. Also in v1.44.1.
+- **v1.44 and v1.44.1: a curve of deposits fails on every weekend and holiday** (ratehelpers.cpp:228-234): the fixing date of `DepositRateHelper` lies before the
+  evaluation date, and the bootstrap stops with "Missing ... fixing" unless that fixing is given. v1.43 built the curve. Known there as issue 2899,
+  corrected after v1.44 by pull request 2901, which is not in v1.44.1. The ports do as v1.44.1; for the release notes: roll the evaluation
+  date to a business day. The demo app does that.
+- `Cmaes` (cmaes.cpp:157-187) can return a point that the constraint refuses, when the constraint has no bounds of its own.
+- Second-order loop of `BarrierUPD` (perturbativebarrieroptionengine.cpp): adds `dvv` where `ddvv` seems meant. A suspicion from reading, not confirmed.
+- `OptionletStripper1::capletVols()` returns a matrix of zeros that nothing fills.
+- The Gaussian1d engines price averaged overnight coupons as compounded ones, and lookback without observation shift, and lockout, as the plain ratio of two
+  bonds. The header says so.

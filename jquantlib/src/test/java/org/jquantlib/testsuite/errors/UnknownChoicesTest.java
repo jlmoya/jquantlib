@@ -72,7 +72,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.EulerDiscretization;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.processes.Merton76Process;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
+import org.jquantlib.processes.StochasticProcessArray;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;

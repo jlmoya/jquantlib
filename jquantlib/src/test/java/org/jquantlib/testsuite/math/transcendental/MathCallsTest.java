@@ -42,7 +42,7 @@ public class MathCallsTest {
     private static final Path SOURCE = Path.of("src/main/java/org/jquantlib");
     private static final Pattern IGNORED = Pattern.compile(
             "/\\*.*?\\*/|//[^\\n]*+|'(?:\\\\.|[^'\\\\])'|\"[^\"\\\\\\n]*+(?:\\\\.[^\"\\\\\\n]*+)*+\"", Pattern.DOTALL);
-    private static final Pattern PLAIN = Pattern.compile("(?<![\\w.])(?:Strict)?Math(?:\\.|::)(?:exp|log|pow|sin|cos)\\b");
+    private static final Pattern PLAIN = Pattern.compile("(?<![\\w.])(?:Strict)?Math(?:\\.|::)(?:exp|log|pow|sin|cos|sinh|cosh|tanh)\\b");
     /** Java is exact for these. */
     private static final Pattern SQUARE_OR_ROOT = Pattern.compile(",\\s*(?:2|2\\.0|0\\.5)\\s*\\)");
 

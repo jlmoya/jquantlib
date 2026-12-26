@@ -184,7 +184,8 @@ abstract public class BlackVolatilityTermStructure extends BlackVolTermStructure
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackVolatilityTermStructure > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackVolatilityTermStructure > v =
+                (pv != null) ? pv.visitor(BlackVolatilityTermStructure.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

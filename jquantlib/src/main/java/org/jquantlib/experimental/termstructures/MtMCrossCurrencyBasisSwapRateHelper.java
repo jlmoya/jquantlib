@@ -169,7 +169,8 @@ public class MtMCrossCurrencyBasisSwapRateHelper extends CrossCurrencyBasisSwapR
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< MtMCrossCurrencyBasisSwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< MtMCrossCurrencyBasisSwapRateHelper > v =
+                (pv != null) ? pv.visitor(MtMCrossCurrencyBasisSwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

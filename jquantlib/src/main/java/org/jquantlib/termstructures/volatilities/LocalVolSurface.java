@@ -39,7 +39,6 @@
 
 package org.jquantlib.termstructures.volatilities;
 
-import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -226,8 +225,10 @@ public class LocalVolSurface extends LocalVolTermStructure {
             final double den3 = 0.5 * d2wdy2;
             final double den = den1 + den2 + den3;
             final double result = dwdt / den;
-            QL.ensure(result >= 0.0,
-                    "negative local vol^2 at strike); the black vol surface is not smooth enough");
+            if ( !(result >= 0.0) ) {
+                throw new LibraryException("negative local vol^2 at strike " + number(strike) + " and time "
+                        + number(t) + "; the black vol surface is not smooth enough");
+            }
             return Math.sqrt(result);
 
             // commented out at original source QuantLib
@@ -242,7 +243,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< LocalVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< LocalVolSurface > v = (pv != null) ? pv.visitor(LocalVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

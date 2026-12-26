@@ -238,8 +238,7 @@ public class TreeSwapReferenceTest {
                     swaption.setPricingEngine(new TreeSwaptionEngine(model, 40));
                     check(name + "/steps", e.get("steps"), swaption::NPV);
                     final Swaption.ArgumentsImpl arguments = new Swaption.ArgumentsImpl();
-                    arguments.swap = swap;
-                    arguments.exercise = new BermudanExercise(exercises.toArray(new Date[0]));
+                    swaption.setupArguments(arguments);
                     final List<Double> times = new DiscretizedSwaption(arguments, today, dc).mandatoryTimes();
                     checkTimes(name, e.getJSONArray("times"), times);
                     final TimeGrid grid = new TimeGrid(times, 25);

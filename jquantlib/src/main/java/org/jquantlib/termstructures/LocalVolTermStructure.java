@@ -224,7 +224,7 @@ public abstract class LocalVolTermStructure extends VolatilityTermStructure impl
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< LocalVolTermStructure > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< LocalVolTermStructure > v = (pv != null) ? pv.visitor(LocalVolTermStructure.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -9,8 +9,7 @@ package org.jquantlib.pricingengines.swaption;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.instruments.OvernightIndexedSwap;
-import org.jquantlib.instruments.Swap;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.Constants;
@@ -19,74 +18,65 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Schedule;
 
-import java.util.Arrays;
-
 /**
- * The swap of a swaption with the names of C++ {@code FixedVsFloatingSwap}. The two kinds of swap that a swaption can
- * have share only {@link Swap} as a base class here.
+ * The swap of a swaption. The arguments of a swaption hold the swap itself, see {@link Swaption.ArgumentsImpl#swap}, and
+ * no engine of the library needs this class.
  */
 public final class UnderlyingSwap {
 
-    private final VanillaSwap vanilla_;
-    private final OvernightIndexedSwap overnight_;
-    private final Swap swap_;
+    private final FixedVsFloatingSwap swap_;
+    private final double constantNominal_;
 
     public UnderlyingSwap(final Swaption.ArgumentsImpl args) {
-        this.vanilla_ = args.swap;
-        this.overnight_ = args.ois;
-        this.swap_ = vanilla_ != null ? vanilla_ : overnight_;
+        this.swap_ = args.swap;
+        this.constantNominal_ = args.nominal;
     }
 
     public VanillaSwap.Type type() {
-        return vanilla_ != null ? vanilla_.type() : overnight_.type();
+        return swap_.type();
     }
 
     /** The nominal of all coupons, which must be the same. */
     public double nominal() {
-        return vanilla_ != null ? vanilla_.nominal() : overnight_.nominal();
+        return swap_.nominal();
     }
 
     /** The nominal of all coupons, or {@link Constants#NULL_REAL} if they are not the same. */
     public double constantNominal() {
-        if ( vanilla_ != null ) {
-            return vanilla_.nominal();
-        }
-        final double[] nominals = overnight_.fixedNominals();
-        return Arrays.equals(nominals, overnight_.overnightNominals())
-                && Arrays.stream(nominals).allMatch(n -> n == nominals[0]) ? nominals[0] : Constants.NULL_REAL;
+        return constantNominal_;
     }
 
     public Schedule fixedSchedule() {
-        return vanilla_ != null ? vanilla_.fixedSchedule() : overnight_.fixedSchedule();
+        return swap_.fixedSchedule();
     }
 
     public double fixedRate() {
-        return vanilla_ != null ? vanilla_.fixedRate() : overnight_.fixedRate();
+        return swap_.fixedRate();
     }
 
     public DayCounter fixedDayCount() {
-        return vanilla_ != null ? vanilla_.fixedDayCount() : overnight_.fixedDayCount();
+        return swap_.fixedDayCount();
     }
 
     public Schedule floatingSchedule() {
-        return vanilla_ != null ? vanilla_.floatingSchedule() : overnight_.overnightSchedule();
+        return swap_.floatingSchedule();
     }
 
     public IborIndex iborIndex() {
-        return vanilla_ != null ? vanilla_.iborIndex() : overnight_.overnightIndex();
+        return swap_.iborIndex();
     }
 
     public double spread() {
-        return vanilla_ != null ? vanilla_.spread() : overnight_.spread();
+        return swap_.spread();
     }
 
     /** Empty for an overnight swap, whose coupons take the day counter of the index. */
     public DayCounter floatingDayCount() {
-        return vanilla_ != null ? vanilla_.floatingDayCount() : new DayCounter();
+        return swap_.floatingDayCount();
     }
 
     public BusinessDayConvention paymentConvention() {
-        return vanilla_ != null ? vanilla_.paymentConvention() : overnight_.paymentConvention();
+        return swap_.paymentConvention();
     }
 
     public Leg fixedLeg() {
@@ -102,7 +92,7 @@ public final class UnderlyingSwap {
     //
 
     public double fairRate() {
-        return vanilla_ != null ? vanilla_.fairRate() : overnight_.fairRate();
+        return swap_.fairRate();
     }
 
     public double fixedLegBPS() {

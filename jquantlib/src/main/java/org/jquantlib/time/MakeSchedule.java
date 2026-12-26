@@ -92,8 +92,8 @@ public class MakeSchedule implements Cloneable {
     public MakeSchedule(final Date effectiveDate, final Date terminationDate, final Period tenor,
             final Calendar calendar, final BusinessDayConvention convention) {
         this.calendar_ = calendar;
-        this.effectiveDate_ = effectiveDate;
-        this.terminationDate_ = terminationDate;
+        this.effectiveDate_ = effectiveDate.clone();
+        this.terminationDate_ = terminationDate.clone();
         this.tenor_ = tenor;
         this.convention_ = convention;
         this.terminationDateConvention_ = convention;
@@ -109,7 +109,7 @@ public class MakeSchedule implements Cloneable {
      * Mirror of C++ {@code MakeSchedule::from} (schedule.cpp:531-534). Phase 5e.5b-CFC-d-97.
      */
     public MakeSchedule from(final Date effectiveDate) {
-        this.effectiveDate_ = effectiveDate;
+        this.effectiveDate_ = effectiveDate.clone();
         return this;
     }
 
@@ -117,7 +117,7 @@ public class MakeSchedule implements Cloneable {
      * Mirror of C++ {@code MakeSchedule::to} (schedule.cpp:536-539). Phase 5e.5b-CFC-d-97.
      */
     public MakeSchedule to(final Date terminationDate) {
-        this.terminationDate_ = terminationDate;
+        this.terminationDate_ = terminationDate.clone();
         return this;
     }
 
@@ -190,12 +190,12 @@ public class MakeSchedule implements Cloneable {
     }
 
     public MakeSchedule withFirstDate(final Date d) {
-        this.firstDate_ = d;
+        this.firstDate_ = d.clone();
         return this;
     }
 
     public MakeSchedule withNextToLastDate(final Date d) {
-        this.nextToLastDate_ = d;
+        this.nextToLastDate_ = d.clone();
         return this;
     }
 

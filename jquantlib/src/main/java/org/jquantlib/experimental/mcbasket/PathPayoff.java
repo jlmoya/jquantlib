@@ -100,7 +100,7 @@ public abstract class PathPayoff implements PolymorphicVisitable {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< PathPayoff > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< PathPayoff > v = (pv != null) ? pv.visitor(PathPayoff.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

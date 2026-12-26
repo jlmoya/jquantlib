@@ -29,6 +29,7 @@
 package org.jquantlib.pricingengines.swaption;
 
 import org.jquantlib.QL;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.model.shortrate.twofactormodels.G2;
@@ -93,7 +94,7 @@ public class G2SwaptionEngine extends Swaption.EngineImpl {
 
         // Adjust fixed rate for any floating-leg spread (G2 doesn't model the
         // spread itself); mirrors C++ g2swaptionengine.hpp:55-62.
-        final UnderlyingSwap swap = new UnderlyingSwap(args);
+        final FixedVsFloatingSwap swap = args.swap;
         swap.setPricingEngine(new DiscountingSwapEngine(model_.termStructure(), false));
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
         final double fixedRate = swap.fixedRate() - correction;

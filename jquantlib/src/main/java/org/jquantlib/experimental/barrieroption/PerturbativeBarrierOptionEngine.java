@@ -125,11 +125,10 @@ public class PerturbativeBarrierOptionEngine extends BarrierOption.EngineImpl {
                 "this engine only manages up-and-out options");
         QL.require(a.rebate == 0.0,
                 "this engine does not manage non-null rebates");
-        QL.require(a.payoff instanceof PlainVanillaPayoff,
-                "this engine only manages plain-vanilla payoffs");
-        final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
-        QL.require(payoff.optionType() == Option.Type.Put,
+        QL.require(a.payoff instanceof PlainVanillaPayoff
+                        && ((PlainVanillaPayoff) a.payoff).optionType() == Option.Type.Put,
                 "this engine only manages put options");
+        final PlainVanillaPayoff payoff = (PlainVanillaPayoff) a.payoff;
         QL.require(order <= 2, "order must be <= 2");
 
         final double stock = process.x0();

@@ -50,6 +50,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmZeroInnerValue;
 import org.jquantlib.pricingengines.GenericEngine;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.termstructures.YieldTermStructure;
 
@@ -271,9 +272,7 @@ public class FdSimpleKlugeExtOUVPPEngine
                 new FdmExtOUJumpModelInnerValue(
                         zeroStrikeCall, mesher, powerShapePts);
 
-        QL.require(BasketPayoff.class.isAssignableFrom(arguments_.payoff.getClass()),
-                "basket payoff expected");
-        final BasketPayoff basketPayoff = (BasketPayoff) arguments_.payoff;
+        final BasketPayoff basketPayoff = UncheckedCast.to(BasketPayoff.class, arguments_.payoff);
 
         // C++ FdmSparkSpreadInnerValue: s[0] = powerPrice, s[1] = fuelPrice.
         final FdmInnerValueCalculator sparkSpread =

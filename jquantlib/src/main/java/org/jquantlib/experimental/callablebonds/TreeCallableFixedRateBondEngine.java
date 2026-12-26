@@ -17,12 +17,13 @@ package org.jquantlib.experimental.callablebonds;
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.callablebonds.CallableBond.CallableBondArgumentsImpl;
-import org.jquantlib.experimental.callablebonds.CallableBond.CallableBondEngineImpl;
 import org.jquantlib.experimental.callablebonds.CallableBond.CallableBondResultsImpl;
+import org.jquantlib.instruments.Bond;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.model.shortrate.ShortRateModel;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
+import org.jquantlib.pricingengines.LatticeShortRateModelEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -31,28 +32,12 @@ import org.jquantlib.time.TimeGrid;
 import java.util.List;
 
 /**
- * Numerical lattice engine for callable fixed-rate bonds.
- * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/treecallablebondengine.{hpp,cpp}}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- * <li>C++ uses a templated {@code LatticeShortRateModelEngine<args, results>}
- *     base; Java has no such generic engine, so this class extends
- *     {@link CallableBondEngineImpl} directly and holds the model + step
- *     configuration as private fields (mirrors {@code TreeSwaptionEngine}).
- * <li>{@code calculateWithSpread(Spread s)} branch downcasts the model's
- *     lattice to {@link OneFactorModel.ShortRateTree} and calls
- *     {@link OneFactorModel.ShortRateTree#setSpread(double)}. Other lattice
- *     types raise the same "spread not supported" error as in C++.
- * </ul>
+ * Numerical lattice engine for callable fixed-rate bonds. A term structure is only needed when the short-rate model
+ * cannot provide one itself. Port of {@code ql/experimental/callablebonds/treecallablebondengine.{hpp,cpp}}.
  */
-public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
+public class TreeCallableFixedRateBondEngine
+        extends LatticeShortRateModelEngine< CallableBond.Arguments, CallableBond.Results > implements Bond.Engine {
 
-    private final ShortRateModel model_;
-    private final TimeGrid timeGrid_;
-    private final int timeSteps_;
-    private final Lattice lattice_;
     private final Handle< YieldTermStructure > termStructure_;
 
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final int timeSteps) {
@@ -61,18 +46,9 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
 
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final int timeSteps,
             final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeSteps_ = timeSteps;
-        this.timeGrid_ = null;
-        this.lattice_ = null;
+        super(model, timeSteps, new CallableBondArgumentsImpl(), new CallableBondResultsImpl());
         this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+        this.termStructure_.addObserver(this);
     }
 
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final TimeGrid grid) {
@@ -81,18 +57,9 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
 
     public TreeCallableFixedRateBondEngine(final ShortRateModel model, final TimeGrid grid,
             final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeGrid_ = grid;
-        this.timeSteps_ = 0;
-        this.lattice_ = (model != null) ? model.tree(grid) : null;
+        super(model, grid, new CallableBondArgumentsImpl(), new CallableBondResultsImpl());
         this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+        this.termStructure_.addObserver(this);
     }
 
     @Override
@@ -101,15 +68,10 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
     }
 
     private void calculateWithSpread(final double s) {
-        QL.require(model_ != null, "no model specified");
+        QL.require(!model_.empty(), "no model specified");
 
-        final Handle< YieldTermStructure > discountCurve;
-        if (model_ instanceof TermStructureConsistentModel tscm) {
-            discountCurve = tscm.termStructure();
-        } else {
-            discountCurve = termStructure_;
-        }
-        QL.require(discountCurve != null && !discountCurve.empty(), "no term structure available");
+        final Handle< YieldTermStructure > discountCurve =
+                model() instanceof TermStructureConsistentModel tscm ? tscm.termStructure() : termStructure_;
 
         final CallableBondArgumentsImpl args = (CallableBondArgumentsImpl) arguments_;
         final CallableBondResultsImpl results = (CallableBondResultsImpl) results_;
@@ -122,15 +84,10 @@ public class TreeCallableFixedRateBondEngine extends CallableBondEngineImpl {
         } else {
             final List< Double > times = callableBond.mandatoryTimes();
             final TimeGrid grid = new TimeGrid(times, timeSteps_);
-            lattice = model_.tree(grid);
+            lattice = model().tree(grid);
         }
 
         if ( s != 0.0 ) {
-            // Mirrors C++ v1.42.1 treecallablebondengine.cpp:69-74 —
-            //   auto* sr = dynamic_cast<OneFactorModel::ShortRateTree*>(&(*lattice));
-            //   QL_REQUIRE(sr,
-            //              "Spread is not supported for trees other than OneFactorModel");
-            //   sr->setSpread(s);
             QL.require(lattice instanceof OneFactorModel.ShortRateTree,
                     "Spread is not supported for trees other than OneFactorModel");
             ((OneFactorModel.ShortRateTree) lattice).setSpread(s);

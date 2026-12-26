@@ -59,7 +59,7 @@ public class HolderExtensibleOption extends OneAssetOption {
             final double secondStrike, final StrikedTypePayoff payoff, final Exercise exercise) {
         super(payoff, exercise);
         this.premium = premium;
-        this.secondExpiryDate = secondExpiryDate;
+        this.secondExpiryDate = secondExpiryDate.clone();
         this.secondStrike = secondStrike;
     }
 

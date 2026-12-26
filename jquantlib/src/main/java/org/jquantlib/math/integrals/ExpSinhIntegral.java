@@ -207,8 +207,8 @@ public class ExpSinhIntegral extends Integrator {
         final double[] w = new double[n];
         for (int j = 0; j < n; ++j) {
             t = node(row, j, h);
-            x[j] = JQuantMath.exp(HALF_PI * Math.sinh(t));
-            w[j] = Math.cosh(t) * HALF_PI * x[j];
+            x[j] = JQuantMath.exp(HALF_PI * JQuantMath.sinh(t));
+            w[j] = JQuantMath.cosh(t) * HALF_PI * x[j];
         }
         abscissas[row] = x;
         weights[row] = w;

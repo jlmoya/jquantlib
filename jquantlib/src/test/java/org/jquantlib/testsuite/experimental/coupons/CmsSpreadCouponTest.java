@@ -461,6 +461,8 @@ public class CmsSpreadCouponTest {
         new Settings().setEvaluationDate(new Date(1, Month.March, 2019));
         assertEquals(caplet, pricer.capletPrice(0.001), 0.0);
         assertEquals(floorlet, pricer.floorletPrice(0.001), 0.0);
+        pricer.setCorrelation();
+        assertTrue("correlation left out", pricer.correlation().empty());
     }
 
     /** Coupons with an ex-coupon date, compared with the values of C++. */

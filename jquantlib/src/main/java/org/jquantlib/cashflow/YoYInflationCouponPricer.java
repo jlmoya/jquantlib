@@ -224,4 +224,8 @@ public class YoYInflationCouponPricer extends InflationCouponPricer {
         }
         return fixing;
     }
+
+    protected double adjustedFixing() {
+        return adjustedFixing(Constants.NULL_REAL);
+    }
 }

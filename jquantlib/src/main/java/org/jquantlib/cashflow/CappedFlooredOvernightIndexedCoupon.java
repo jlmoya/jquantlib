@@ -118,6 +118,19 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
         }
     }
 
+    public CappedFlooredOvernightIndexedCoupon(final OvernightIndexedCoupon underlying) {
+        this(underlying, Constants.NULL_REAL);
+    }
+
+    public CappedFlooredOvernightIndexedCoupon(final OvernightIndexedCoupon underlying, final double cap) {
+        this(underlying, cap, Constants.NULL_REAL);
+    }
+
+    public CappedFlooredOvernightIndexedCoupon(final OvernightIndexedCoupon underlying, final double cap,
+            final double floor, final boolean nakedOption) {
+        this(underlying, cap, floor, nakedOption, false);
+    }
+
     //
     // public inspectors
     //

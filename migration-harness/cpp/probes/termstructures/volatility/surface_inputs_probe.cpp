@@ -10,10 +10,13 @@
 #include <ql/termstructures/volatility/capfloor/capfloortermvolsurface.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvariancesurface.hpp>
 #include <ql/termstructures/volatility/equityfx/fixedlocalvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/localvolsurface.hpp>
 #include <ql/termstructures/volatility/flatsmilesection.hpp>
 #include <ql/termstructures/volatility/swaption/swaptionvolmatrix.hpp>
+#include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/target.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
+#include <array>
 #include <functional>
 #include "../../common.hpp"
 
@@ -139,6 +142,56 @@ int main() {
                  {"strikes", local(expiries, {0.01, 0.03, 0.02, 0.05}, matrix(4, 3))},
                  {"negative time", timed({-0.1, 0.5, 1.0}, 3)},
                  {"strikes for each time", timed({0.1, 0.5, 1.0}, 2)}});
+
+    // outside of the strikes and between the times, with the constructors that leave the extrapolations out
+    const auto outside = [&](const FixedLocalVolSurface& s) {
+        json v = json::array();
+        for (const Time t : {0.1, 0.4, 0.9})
+            for (const Real k : {0.005, 0.025, 0.08})
+                v.push_back(s.localVol(t, k, true));
+        return v;
+    };
+    const auto interpolator = FixedLocalVolSurface::InterpolatorDefaultExtrapolation;
+    const auto surfaces = [&](const auto& t, const auto& k) {
+        const auto m = ext::make_shared<Matrix>(matrix(4, 3));
+        return json{{"both constant", outside(FixedLocalVolSurface(today, t, k, m, dc))},
+                    {"upper constant", outside(FixedLocalVolSurface(today, t, k, m, dc, interpolator))},
+                    {"none constant", outside(FixedLocalVolSurface(today, t, k, m, dc, interpolator, interpolator))}};
+    };
+    const std::vector<Time> times = {0.2, 0.5, 1.0};
+    out.addCase("extrapolation/dates", json::object(), surfaces(expiries, strikes));
+    out.addCase("extrapolation/times", json::object(), surfaces(times, strikes));
+    out.addCase("extrapolation/strikes for each time", json::object(),
+                surfaces(times, std::vector<ext::shared_ptr<std::vector<Real>>>(
+                                    3, ext::make_shared<std::vector<Real>>(strikes))));
+
+    // the local volatility of a variance that decreases, and of one with a corner that points upwards
+    const std::vector<Real> levels = {80.0, 100.0, 120.0};
+    const auto localVolatility = [&](const std::array<Volatility, 3>& row, const std::array<Volatility, 3>& corner,
+                                     Time t, Real level) -> json {
+        Matrix m(3, 3);
+        for (Size i = 0; i < 3; ++i)
+            for (Size j = 0; j < 3; ++j)
+                m[i][j] = row[j] + corner[i];
+        const LocalVolSurface s(
+            Handle<BlackVolTermStructure>(ext::make_shared<BlackVarianceSurface>(today, calendar, expiries, levels, m, dc)),
+            Handle<YieldTermStructure>(ext::make_shared<FlatForward>(today, 0.03, dc)),
+            Handle<YieldTermStructure>(ext::make_shared<FlatForward>(today, 0.01, dc)), 100.0);
+        try {
+            return s.localVol(t, level, true);
+        } catch (const std::exception& e) {
+            return e.what();
+        }
+    };
+    const std::array<Volatility, 3> smooth = {0.0, 0.0, 0.0}, corner = {0.0, 0.1, 0.0};
+    out.addCase("local volatility of a variance", json::object(),
+                {{"regular", localVolatility({0.2, 0.21, 0.22}, smooth, 0.4, 95.0)},
+                 {"at time zero", localVolatility({0.2, 0.21, 0.22}, smooth, 0.0, 95.0)},
+                 {"decreasing", localVolatility({0.3, 0.1, 0.05}, smooth, 0.4, 95.0)},
+                 {"decreasing from a corner", localVolatility({0.2, 0.1, 0.22}, smooth, 200.0 / 365.0, 105.5)},
+                 {"decreasing after a corner", localVolatility({0.2, 0.3, 0.1}, smooth, 200.0 / 365.0, 105.5)},
+                 {"upwards corner", localVolatility({0.2, 0.21, 0.22}, corner, 0.4, 100.0)},
+                 {"upwards corner later", localVolatility({0.2, 0.21, 0.22}, corner, 1.0, 100.0)}});
 
     const auto flat = ext::make_shared<FlatSmileSection>(1.0, 0.2, dc, 0.03);
     out.addCase("missing level", json::object(),

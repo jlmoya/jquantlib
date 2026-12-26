@@ -87,6 +87,19 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
         this.vol_ = vol;
     }
 
+    public ArithmeticAveragedOvernightIndexedCouponPricer(final double meanReversion) {
+        this(meanReversion, 0.00);
+    }
+
+    public ArithmeticAveragedOvernightIndexedCouponPricer(final double meanReversion, final double vol) {
+        this(meanReversion, vol, false);
+    }
+
+    public ArithmeticAveragedOvernightIndexedCouponPricer(final double meanReversion, final double vol,
+            final boolean byApprox, final Handle< OptionletVolatilityStructure > v) {
+        this(meanReversion, vol, byApprox, v, false);
+    }
+
     @Override
     public double swapletRate() {
         return averageRate(coupon_.accrualEndDate());

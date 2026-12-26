@@ -82,7 +82,7 @@ public class ContinuousAveragingAsianOption extends OneAssetOption {
             final StrikedTypePayoff payoff, final Exercise exercise) {
         super(payoff, exercise);
         this.averageType = averageType;
-        this.startDate = startDate;
+        this.startDate = startDate.clone();
     }
 
     @Override

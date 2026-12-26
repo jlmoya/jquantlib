@@ -171,6 +171,7 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
     public void calculate() {
 
         // 1. Mesher — barrier-aligned in log-space
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked type payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         QL.require(payoff != null, "non-striked type payoff given");
         QL.require(payoff.strike() > 0.0, "strike must be positive");

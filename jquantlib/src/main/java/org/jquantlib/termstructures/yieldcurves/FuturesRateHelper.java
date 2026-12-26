@@ -32,6 +32,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.RateHelper;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 import org.jquantlib.time.*;
 
 /**
@@ -326,4 +328,17 @@ public class FuturesRateHelper extends RateHelper {
         return convAdj.empty() ? 0.0 : convAdj.currentLink().value();
     }
 
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< FuturesRateHelper > v = (pv != null) ? pv.visitor(FuturesRateHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
+    }
 }

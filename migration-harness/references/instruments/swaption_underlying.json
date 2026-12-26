@@ -1,0 +1,1811 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959966189,
+          16260.445478815742
+        ],
+        "floatingFixingDates": [
+          42629,
+          42810,
+          42996,
+          43175,
+          43361,
+          43542
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": true,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": true
+      },
+      "inputs": {},
+      "name": "vanilla/payer/arguments"
+    },
+    {
+      "expected": {
+        "NPV": 4105.749239265759,
+        "fairRate": 0.03249763461134716,
+        "fairSpread": 0.0005339590532581619,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": -274.1489284607635,
+        "fixedLegNPV": -84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": 280.0569280408209,
+        "floatingLegNPV": 89091.91706210222,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "Euribor6M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 1,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "vanilla/payer/underlying"
+    },
+    {
+      "expected": 10328.179865210586,
+      "inputs": {},
+      "name": "vanilla/payer/black"
+    },
+    {
+      "expected": 10967.082383443998,
+      "inputs": {},
+      "name": "vanilla/payer/bachelier"
+    },
+    {
+      "expected": 10544.084858204893,
+      "inputs": {},
+      "name": "vanilla/payer/tree"
+    },
+    {
+      "expected": 7457.902195109821,
+      "inputs": {},
+      "name": "vanilla/payer/jamshidian"
+    },
+    {
+      "expected": 7453.338647806492,
+      "inputs": {},
+      "name": "vanilla/payer/gaussian jamshidian"
+    },
+    {
+      "expected": 10402.767226705477,
+      "inputs": {},
+      "name": "vanilla/payer/gaussian integral"
+    },
+    {
+      "expected": 9511.86279915886,
+      "inputs": {},
+      "name": "vanilla/payer/g2"
+    },
+    {
+      "expected": 10363.45876742922,
+      "inputs": {},
+      "name": "vanilla/payer/fd hull white"
+    },
+    {
+      "expected": 8920.825909553952,
+      "inputs": {},
+      "name": "vanilla/payer/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "vanilla/payer/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959966189,
+          16260.445478815742
+        ],
+        "floatingFixingDates": [
+          42629,
+          42810,
+          42996,
+          43175,
+          43361,
+          43542
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": false,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": false
+      },
+      "inputs": {},
+      "name": "vanilla/receiver/arguments"
+    },
+    {
+      "expected": {
+        "NPV": -4105.749239265759,
+        "fairRate": 0.03249763461134716,
+        "fairSpread": 0.0005339590532581619,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": 274.1489284607635,
+        "fixedLegNPV": 84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": -280.0569280408209,
+        "floatingLegNPV": -89091.91706210222,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "Euribor6M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 1,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "vanilla/receiver/underlying"
+    },
+    {
+      "expected": 6222.430625944832,
+      "inputs": {},
+      "name": "vanilla/receiver/black"
+    },
+    {
+      "expected": 6861.333144178244,
+      "inputs": {},
+      "name": "vanilla/receiver/bachelier"
+    },
+    {
+      "expected": 6422.377693296775,
+      "inputs": {},
+      "name": "vanilla/receiver/tree"
+    },
+    {
+      "expected": 8953.29151666008,
+      "inputs": {},
+      "name": "vanilla/receiver/jamshidian"
+    },
+    {
+      "expected": 8948.635487245752,
+      "inputs": {},
+      "name": "vanilla/receiver/gaussian jamshidian"
+    },
+    {
+      "expected": 6297.054828408907,
+      "inputs": {},
+      "name": "vanilla/receiver/gaussian integral"
+    },
+    {
+      "expected": 5406.113561136184,
+      "inputs": {},
+      "name": "vanilla/receiver/g2"
+    },
+    {
+      "expected": 6257.485692694491,
+      "inputs": {},
+      "name": "vanilla/receiver/fd hull white"
+    },
+    {
+      "expected": 4814.872335208471,
+      "inputs": {},
+      "name": "vanilla/receiver/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "vanilla/receiver/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959966189,
+          16260.445478815742
+        ],
+        "floatingFixingDates": [
+          42811,
+          42997,
+          43178,
+          43362,
+          43543,
+          43727
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42816,
+          43000,
+          43181,
+          43367,
+          43546,
+          43732
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": true,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": true
+      },
+      "inputs": {},
+      "name": "overnight/payer/arguments"
+    },
+    {
+      "expected": {
+        "NPV": 4109.43486521802,
+        "fairRate": 0.03249938725375969,
+        "fairSpread": 0.0005323225425446154,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": -274.0742830055195,
+        "fixedLegNPV": -84963.0277317108,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": 279.99577457180783,
+        "floatingLegNPV": 89072.46259692882,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "EoniaON Actual/360",
+        "no floating day counter": true,
+        "paymentConvention": 0,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "overnight/payer/underlying"
+    },
+    {
+      "expected": 10328.355125732405,
+      "inputs": {},
+      "name": "overnight/payer/black"
+    },
+    {
+      "expected": 10966.854415953814,
+      "inputs": {},
+      "name": "overnight/payer/bachelier"
+    },
+    {
+      "expected": 10544.084858204893,
+      "inputs": {},
+      "name": "overnight/payer/tree"
+    },
+    {
+      "expected": 7633.804797740652,
+      "inputs": {},
+      "name": "overnight/payer/jamshidian"
+    },
+    {
+      "expected": 7457.76798272423,
+      "inputs": {},
+      "name": "overnight/payer/gaussian jamshidian"
+    },
+    {
+      "expected": 10402.972371021122,
+      "inputs": {},
+      "name": "overnight/payer/gaussian integral"
+    },
+    {
+      "expected": 9546.125063707797,
+      "inputs": {},
+      "name": "overnight/payer/g2"
+    },
+    {
+      "expected": 10363.731240284635,
+      "inputs": {},
+      "name": "overnight/payer/fd hull white"
+    },
+    {
+      "expected": 8921.315594585794,
+      "inputs": {},
+      "name": "overnight/payer/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "overnight/payer/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959965963,
+          16260.445478815964,
+          15993.476959966189,
+          16260.445478815742
+        ],
+        "floatingFixingDates": [
+          42811,
+          42997,
+          43178,
+          43362,
+          43543,
+          43727
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42816,
+          43000,
+          43181,
+          43367,
+          43546,
+          43732
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": false,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": false
+      },
+      "inputs": {},
+      "name": "overnight/receiver/arguments"
+    },
+    {
+      "expected": {
+        "NPV": -4109.43486521802,
+        "fairRate": 0.03249938725375969,
+        "fairSpread": 0.0005323225425446154,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": 274.0742830055195,
+        "fixedLegNPV": 84963.0277317108,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": -279.99577457180783,
+        "floatingLegNPV": -89072.46259692882,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "EoniaON Actual/360",
+        "no floating day counter": true,
+        "paymentConvention": 0,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "overnight/receiver/underlying"
+    },
+    {
+      "expected": 6218.920260514382,
+      "inputs": {},
+      "name": "overnight/receiver/black"
+    },
+    {
+      "expected": 6857.41955073579,
+      "inputs": {},
+      "name": "overnight/receiver/bachelier"
+    },
+    {
+      "expected": 6422.377693296775,
+      "inputs": {},
+      "name": "overnight/receiver/tree"
+    },
+    {
+      "expected": 8814.631462307527,
+      "inputs": {},
+      "name": "overnight/receiver/jamshidian"
+    },
+    {
+      "expected": 8948.157021588488,
+      "inputs": {},
+      "name": "overnight/receiver/gaussian jamshidian"
+    },
+    {
+      "expected": 6294.618608695989,
+      "inputs": {},
+      "name": "overnight/receiver/gaussian integral"
+    },
+    {
+      "expected": 5421.28136165405,
+      "inputs": {},
+      "name": "overnight/receiver/g2"
+    },
+    {
+      "expected": 6255.115908198422,
+      "inputs": {},
+      "name": "overnight/receiver/fd hull white"
+    },
+    {
+      "expected": 4812.490177871259,
+      "inputs": {},
+      "name": "overnight/receiver/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "overnight/receiver/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          27899.999999999924,
+          24799.999999999935
+        ],
+        "fixedNominals": [
+          1000000.0,
+          900000.0,
+          800000.0
+        ],
+        "fixedPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          1.0138888888888888,
+          1.0138888888888888,
+          1.0138888888888888
+        ],
+        "floatingCoupons": [
+          32482.31173129449,
+          29234.080558165042,
+          25985.849385035774
+        ],
+        "floatingFixingDates": [
+          42997,
+          43362,
+          43727
+        ],
+        "floatingNominals": [
+          1000000.0,
+          900000.0,
+          800000.0
+        ],
+        "floatingPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "floatingResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": "null",
+        "payer": true,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": true
+      },
+      "inputs": {},
+      "name": "amortizing/payer/arguments"
+    },
+    {
+      "expected": {
+        "NPV": 3664.5182505426055,
+        "fairRate": 0.032482311731294636,
+        "fairSpread": 0.0005379939088600827,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": -247.2164372160805,
+        "fixedLegNPV": -76637.09553698475,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": 250.64999884408164,
+        "floatingLegNPV": 80301.61378752736,
+        "floatingSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "index": "EoniaON Actual/360",
+        "no floating day counter": true,
+        "paymentConvention": 0,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "amortizing/payer/underlying"
+    },
+    {
+      "expected": 9293.45995205273,
+      "inputs": {},
+      "name": "amortizing/payer/black"
+    },
+    {
+      "expected": 9867.93722254418,
+      "inputs": {},
+      "name": "amortizing/payer/bachelier"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/payer/tree"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/payer/jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/payer/gaussian jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/payer/gaussian integral"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/payer/g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/payer/fd hull white"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/payer/fd g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/payer/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          27899.999999999924,
+          24799.999999999935
+        ],
+        "fixedNominals": [
+          1000000.0,
+          900000.0,
+          800000.0
+        ],
+        "fixedPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          1.0138888888888888,
+          1.0138888888888888,
+          1.0138888888888888
+        ],
+        "floatingCoupons": [
+          32482.31173129449,
+          29234.080558165042,
+          25985.849385035774
+        ],
+        "floatingFixingDates": [
+          42997,
+          43362,
+          43727
+        ],
+        "floatingNominals": [
+          1000000.0,
+          900000.0,
+          800000.0
+        ],
+        "floatingPayDates": [
+          43000,
+          43367,
+          43732
+        ],
+        "floatingResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingSpreads": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": "null",
+        "payer": false,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": false
+      },
+      "inputs": {},
+      "name": "amortizing/receiver/arguments"
+    },
+    {
+      "expected": {
+        "NPV": -3664.5182505426055,
+        "fairRate": 0.032482311731294636,
+        "fairSpread": 0.0005379939088600827,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": 247.2164372160805,
+        "fixedLegNPV": 76637.09553698475,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": -250.64999884408164,
+        "floatingLegNPV": -80301.61378752736,
+        "floatingSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "index": "EoniaON Actual/360",
+        "no floating day counter": true,
+        "paymentConvention": 0,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "amortizing/receiver/underlying"
+    },
+    {
+      "expected": 5628.941701510123,
+      "inputs": {},
+      "name": "amortizing/receiver/black"
+    },
+    {
+      "expected": 6203.418972001581,
+      "inputs": {},
+      "name": "amortizing/receiver/bachelier"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/receiver/tree"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/receiver/jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/receiver/gaussian jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/receiver/gaussian integral"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "amortizing/receiver/g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/receiver/fd hull white"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/receiver/fd g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "amortizing/receiver/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          16001.237076314956,
+          16268.46569209528,
+          16001.237076315178,
+          16268.465692095502,
+          16001.237076315178,
+          16268.465692095502
+        ],
+        "floatingFixingDates": [
+          42720,
+          42902,
+          43087,
+          43269,
+          43452,
+          43634
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": "null",
+        "payer": true,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": true
+      },
+      "inputs": {},
+      "name": "resets/payer/arguments"
+    },
+    {
+      "expected": {
+        "NPV": 4149.3350260146835,
+        "fairRate": 0.03251353319136118,
+        "fairSpread": 0.0005183958650685908,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": -274.1489284607635,
+        "fixedLegNPV": -84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": 280.0569280408209,
+        "floatingLegNPV": 89135.50284885115,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "Euribor3M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 4,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "resets/payer/underlying"
+    },
+    {
+      "expected": 10355.569580031168,
+      "inputs": {},
+      "name": "resets/payer/black"
+    },
+    {
+      "expected": 10992.124092650667,
+      "inputs": {},
+      "name": "resets/payer/bachelier"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/payer/tree"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/payer/jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/payer/gaussian jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/payer/gaussian integral"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/payer/g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/payer/fd hull white"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/payer/fd g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/payer/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111,
+          0.5027777777777778,
+          0.5111111111111111
+        ],
+        "floatingCoupons": [
+          16001.237076314956,
+          16268.46569209528,
+          16001.237076315178,
+          16268.465692095502,
+          16001.237076315178,
+          16268.465692095502
+        ],
+        "floatingFixingDates": [
+          42720,
+          42902,
+          43087,
+          43269,
+          43452,
+          43634
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544
+        ],
+        "floatingSpreads": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": "null",
+        "payer": false,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": false
+      },
+      "inputs": {},
+      "name": "resets/receiver/arguments"
+    },
+    {
+      "expected": {
+        "NPV": -4149.3350260146835,
+        "fairRate": 0.03251353319136118,
+        "fairSpread": 0.0005183958650685908,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": 274.1489284607635,
+        "fixedLegNPV": 84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": -280.0569280408209,
+        "floatingLegNPV": -89135.50284885115,
+        "floatingSchedule": [
+          42633,
+          42814,
+          42998,
+          43179,
+          43363,
+          43544,
+          43728
+        ],
+        "index": "Euribor3M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 4,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "resets/receiver/underlying"
+    },
+    {
+      "expected": 6206.234554016488,
+      "inputs": {},
+      "name": "resets/receiver/black"
+    },
+    {
+      "expected": 6842.789066635992,
+      "inputs": {},
+      "name": "resets/receiver/bachelier"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/receiver/tree"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/receiver/jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/receiver/gaussian jamshidian"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/receiver/gaussian integral"
+    },
+    {
+      "expected": "non-constant nominals are not supported yet",
+      "inputs": {},
+      "name": "resets/receiver/g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/receiver/fd hull white"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/receiver/fd g2"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "resets/receiver/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          1.0138888888888888,
+          1.0138888888888888,
+          1.0138888888888888
+        ],
+        "floatingCoupons": [
+          32530.018344817392,
+          32530.018344817836,
+          32530.018344817836
+        ],
+        "floatingFixingDates": [
+          42902,
+          43269,
+          43634
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingSpreads": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": true,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": true
+      },
+      "inputs": {},
+      "name": "annual resets/payer/arguments"
+    },
+    {
+      "expected": {
+        "NPV": 4194.528897571028,
+        "fairRate": 0.03253001834481777,
+        "fairSpread": 0.0004909408105906918,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": -274.1489284607635,
+        "fixedLegNPV": -84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": 277.956552467163,
+        "floatingLegNPV": 89180.69672040749,
+        "floatingSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "index": "Euribor3M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 4,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "annual resets/payer/underlying"
+    },
+    {
+      "expected": 10388.103457094134,
+      "inputs": {},
+      "name": "annual resets/payer/black"
+    },
+    {
+      "expected": 11018.125505568592,
+      "inputs": {},
+      "name": "annual resets/payer/bachelier"
+    },
+    {
+      "expected": 10514.500074620264,
+      "inputs": {},
+      "name": "annual resets/payer/tree"
+    },
+    {
+      "expected": 7457.902195109821,
+      "inputs": {},
+      "name": "annual resets/payer/jamshidian"
+    },
+    {
+      "expected": 7453.338647806492,
+      "inputs": {},
+      "name": "annual resets/payer/gaussian jamshidian"
+    },
+    {
+      "expected": 6702.887928111369,
+      "inputs": {},
+      "name": "annual resets/payer/gaussian integral"
+    },
+    {
+      "expected": 9487.193421281074,
+      "inputs": {},
+      "name": "annual resets/payer/g2"
+    },
+    {
+      "expected": 10334.465932010655,
+      "inputs": {},
+      "name": "annual resets/payer/fd hull white"
+    },
+    {
+      "expected": 8893.97785681768,
+      "inputs": {},
+      "name": "annual resets/payer/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "annual resets/payer/nonstandard"
+    },
+    {
+      "expected": {
+        "cash": true,
+        "exercise": 42629,
+        "fixedCoupons": [
+          30999.999999999916,
+          30999.999999999916,
+          30999.999999999916
+        ],
+        "fixedNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "fixedPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "fixedResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingAccrualTimes": [
+          1.0138888888888888,
+          1.0138888888888888,
+          1.0138888888888888
+        ],
+        "floatingCoupons": [
+          32530.018344817392,
+          32530.018344817836,
+          32530.018344817836
+        ],
+        "floatingFixingDates": [
+          42902,
+          43269,
+          43634
+        ],
+        "floatingNominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "floatingPayDates": [
+          42998,
+          43363,
+          43728
+        ],
+        "floatingResetDates": [
+          42633,
+          42998,
+          43363
+        ],
+        "floatingSpreads": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "legs": 2,
+        "method": 3,
+        "nominal": 1000000.0,
+        "payer": false,
+        "same swap": true,
+        "same underlying": true,
+        "swaption payer": false
+      },
+      "inputs": {},
+      "name": "annual resets/receiver/arguments"
+    },
+    {
+      "expected": {
+        "NPV": -4194.528897571028,
+        "fairRate": 0.03253001834481777,
+        "fairSpread": 0.0004909408105906918,
+        "fixedDayCount": "30/360 (Bond Basis)",
+        "fixedLegBPS": 274.1489284607635,
+        "fixedLegNPV": 84986.16782283646,
+        "fixedRate": 0.031,
+        "fixedSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "floatingLegBPS": -277.956552467163,
+        "floatingLegNPV": -89180.69672040749,
+        "floatingSchedule": [
+          42633,
+          42998,
+          43363,
+          43728
+        ],
+        "index": "Euribor3M Actual/360",
+        "no floating day counter": false,
+        "paymentConvention": 4,
+        "spread": 0.002
+      },
+      "inputs": {},
+      "name": "annual resets/receiver/underlying"
+    },
+    {
+      "expected": 6193.574559523106,
+      "inputs": {},
+      "name": "annual resets/receiver/black"
+    },
+    {
+      "expected": 6823.596607997558,
+      "inputs": {},
+      "name": "annual resets/receiver/bachelier"
+    },
+    {
+      "expected": 6435.119197225931,
+      "inputs": {},
+      "name": "annual resets/receiver/tree"
+    },
+    {
+      "expected": 8953.29151666008,
+      "inputs": {},
+      "name": "annual resets/receiver/jamshidian"
+    },
+    {
+      "expected": 8948.635487245752,
+      "inputs": {},
+      "name": "annual resets/receiver/gaussian jamshidian"
+    },
+    {
+      "expected": 9132.492693510878,
+      "inputs": {},
+      "name": "annual resets/receiver/gaussian integral"
+    },
+    {
+      "expected": 5423.4516946395715,
+      "inputs": {},
+      "name": "annual resets/receiver/g2"
+    },
+    {
+      "expected": 6270.5004881282575,
+      "inputs": {},
+      "name": "annual resets/receiver/fd hull white"
+    },
+    {
+      "expected": 4830.031906410533,
+      "inputs": {},
+      "name": "annual resets/receiver/fd g2"
+    },
+    {
+      "expected": {
+        "fixed rates": [
+          0.031,
+          0.031,
+          0.031
+        ],
+        "floating nominals": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "inputs": {},
+      "name": "annual resets/receiver/nonstandard"
+    },
+    {
+      "expected": "swap not set",
+      "inputs": {},
+      "name": "validate/nothing set"
+    },
+    {
+      "expected": "exercise not set",
+      "inputs": {},
+      "name": "validate/no exercise"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "validate/complete"
+    },
+    {
+      "expected": "swap not set",
+      "inputs": {},
+      "name": "validate/swap removed"
+    },
+    {
+      "expected": "number of fixed nominals different from number of fixed payment dates",
+      "inputs": {},
+      "name": "validate/fixed pay dates"
+    },
+    {
+      "expected": "number of fixed start dates different from number of fixed payment dates",
+      "inputs": {},
+      "name": "validate/fixed reset dates"
+    },
+    {
+      "expected": "number of fixed payment dates different from number of fixed coupon amounts",
+      "inputs": {},
+      "name": "validate/fixed coupons"
+    },
+    {
+      "expected": "number of floating fixing dates different from number of floating payment dates",
+      "inputs": {},
+      "name": "validate/floating fixing dates and no swap"
+    },
+    {
+      "expected": "number of floating spreads different from number of floating payment dates",
+      "inputs": {},
+      "name": "validate/floating spreads"
+    },
+    {
+      "expected": "invalid settlement method for cash settlement",
+      "inputs": {},
+      "name": "validate/cash with a physical method"
+    },
+    {
+      "expected": "wrong argument type",
+      "inputs": {},
+      "name": "arguments of a swap"
+    },
+    {
+      "expected": 0.290142131298689,
+      "inputs": {},
+      "name": "implied/physical"
+    },
+    {
+      "expected": 0.290142131298689,
+      "inputs": {},
+      "name": "implied/physical with a cash method"
+    },
+    {
+      "expected": "invalid (settlementType, settlementMethod) pair",
+      "inputs": {},
+      "name": "implied/cash with a physical method"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:27:50Z",
+  "generated_by": "swaption_underlying_probe",
+  "test_group": "instruments/swaption_underlying"
+}

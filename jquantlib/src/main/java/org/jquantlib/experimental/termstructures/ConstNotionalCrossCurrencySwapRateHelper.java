@@ -176,7 +176,8 @@ public class ConstNotionalCrossCurrencySwapRateHelper extends CrossCurrencySwapR
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< ConstNotionalCrossCurrencySwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< ConstNotionalCrossCurrencySwapRateHelper > v =
+                (pv != null) ? pv.visitor(ConstNotionalCrossCurrencySwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

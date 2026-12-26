@@ -56,6 +56,10 @@ public class FixedRateLeg extends Leg {
         return withCouponRates(new double[] { couponRate }, dayCounter, comp, freq);
     }
 
+    public FixedRateLeg withCouponRates(final double couponRate, final DayCounter dayCounter, final Compounding comp) {
+        return withCouponRates(couponRate, dayCounter, comp, Frequency.Annual);
+    }
+
     public FixedRateLeg withCouponRates(final InterestRate couponRate) {
         couponRates_ = new InterestRate[] { couponRate };
         return this;
@@ -76,6 +80,11 @@ public class FixedRateLeg extends Leg {
             couponRates_[i] = new InterestRate(couponRates[i], dayCounter, comp, freq);
         }
         return this;
+    }
+
+    public FixedRateLeg withCouponRates(final double[] couponRates, final DayCounter dayCounter,
+            final Compounding comp) {
+        return withCouponRates(couponRates, dayCounter, comp, Frequency.Annual);
     }
 
     public FixedRateLeg withCouponRates(final InterestRate[] couponRates) {

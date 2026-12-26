@@ -46,6 +46,11 @@ public abstract class CallableBondVolatilityStructure extends AbstractTermStruct
         this(dc, BusinessDayConvention.Following);
     }
 
+    /** A term structure made with this constructor must override {@link #referenceDate()}. */
+    public CallableBondVolatilityStructure() {
+        this(new DayCounter());
+    }
+
     public CallableBondVolatilityStructure(final Date referenceDate, final Calendar calendar, final DayCounter dc,
             final BusinessDayConvention bdc) {
         super(referenceDate, calendar, dc);
@@ -57,8 +62,11 @@ public abstract class CallableBondVolatilityStructure extends AbstractTermStruct
     }
 
     public CallableBondVolatilityStructure(final Date referenceDate) {
-        this(referenceDate, new org.jquantlib.time.calendars.NullCalendar(),
-                new org.jquantlib.daycounters.Actual365Fixed());
+        this(referenceDate, new Calendar());
+    }
+
+    public CallableBondVolatilityStructure(final Date referenceDate, final Calendar calendar) {
+        this(referenceDate, calendar, new DayCounter());
     }
 
     public CallableBondVolatilityStructure(final int settlementDays, final Calendar calendar, final DayCounter dc,
@@ -69,6 +77,10 @@ public abstract class CallableBondVolatilityStructure extends AbstractTermStruct
 
     public CallableBondVolatilityStructure(final int settlementDays, final Calendar calendar, final DayCounter dc) {
         this(settlementDays, calendar, dc, BusinessDayConvention.Following);
+    }
+
+    public CallableBondVolatilityStructure(final int settlementDays, final Calendar calendar) {
+        this(settlementDays, calendar, new DayCounter());
     }
 
     /** returns the volatility for a given option time and bondLength */

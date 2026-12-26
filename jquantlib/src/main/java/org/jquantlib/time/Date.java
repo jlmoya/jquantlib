@@ -324,6 +324,11 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
         }
     }
 
+    public Date(final int day, final int month, final int year, final int hours, final int minutes, final int seconds,
+            final int millisec) {
+        this(day, month, year, hours, minutes, seconds, millisec, 0);
+    }
+
     /** Intraday-aware constructor with default milli/microseconds (=0). */
     public Date(final int day, final int month, final int year,
                 final int hours, final int minutes, final int seconds) {
@@ -335,6 +340,11 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                 final int hours, final int minutes, final int seconds,
                 final int millisec, final int microsec) {
         this(day, month.value(), year, hours, minutes, seconds, millisec, microsec);
+    }
+
+    public Date(final int day, final Month month, final int year, final int hours, final int minutes, final int seconds,
+            final int millisec) {
+        this(day, month, year, hours, minutes, seconds, millisec, 0);
     }
 
     /** Intraday-aware {@link Month}-typed constructor convenience (no milli/micro). */

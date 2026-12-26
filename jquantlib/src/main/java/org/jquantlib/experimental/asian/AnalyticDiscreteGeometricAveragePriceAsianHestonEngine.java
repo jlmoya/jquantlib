@@ -109,14 +109,14 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         return out;
     }
 
-    /** Complex cosh(z) = (exp(z) + exp(-z))/2. */
     private static Complex cosh(final Complex z) {
-        return z.exp().add(z.neg().exp()).mul(0.5);
+        return new Complex(JQuantMath.cosh(z.real()) * JQuantMath.cos(z.imag()),
+                JQuantMath.sinh(z.real()) * JQuantMath.sin(z.imag()));
     }
 
-    /** Complex sinh(z) = (exp(z) - exp(-z))/2. */
     private static Complex sinh(final Complex z) {
-        return z.exp().sub(z.neg().exp()).mul(0.5);
+        return new Complex(JQuantMath.sinh(z.real()) * JQuantMath.cos(z.imag()),
+                JQuantMath.cosh(z.real()) * JQuantMath.sin(z.imag()));
     }
 
     // ----- Equation (11): F and F_tilde -----

@@ -1,0 +1,3004 @@
+{
+  "cases": [
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9155713238065507
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "always forward",
+          "quote",
+          "quote",
+          "ask",
+          "quote",
+          "next day",
+          "forward first only",
+          "quote",
+          "ask",
+          "quote"
+        ]
+      },
+      "name": "fixed, all notifications"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024,
+            0.9358769892555024
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9296953230219828,
+            0.9296953230219828
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9229426398230899,
+            0.9229426398230899
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9155713238065507,
+            0.9155713238065507
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9155713238065507
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9075308562399808,
+            0.9075308562399808
+          ],
+          "told": 2
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "fixed",
+        "steps": [
+          "always forward",
+          "quote",
+          "quote",
+          "ask",
+          "quote",
+          "next day",
+          "forward first only",
+          "quote",
+          "ask",
+          "quote"
+        ]
+      },
+      "name": "fixed, all notifications, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9358769892555024
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "fixed, changes"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9358769892555024
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9296953230219828,
+            0.9296953230219828
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9229426398230899,
+            0.9229426398230899
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9229426398230899,
+            0.9229426398230899
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "fixed",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "fixed, changes, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "fixed, frozen"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9415323462988642
+          ],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9415323462988642
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9296953230219828
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9229426398230899,
+            0.9229426398230899
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9229426398230899
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9229426398230899
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "fixed",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "fixed, frozen, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9358769892555024
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "ask",
+          "ask",
+          "link",
+          "ask",
+          "quote",
+          "ask",
+          "recalculate"
+        ]
+      },
+      "name": "fixed, handle"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024,
+            0.9358769892555024
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9358769892555024
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024
+          ],
+          "told": 1
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "fixed",
+        "steps": [
+          "ask",
+          "ask",
+          "link",
+          "ask",
+          "quote",
+          "ask",
+          "recalculate"
+        ]
+      },
+      "name": "fixed, handle, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9044656434395189
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "no value",
+          "ask",
+          "ask",
+          "update",
+          "update",
+          "ask",
+          "value again",
+          "value again",
+          "ask"
+        ]
+      },
+      "name": "fixed, no value"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "fixed",
+        "steps": [
+          "recalculate",
+          "quote",
+          "recalculate",
+          "recalculate",
+          "freeze",
+          "quote",
+          "recalculate",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "fixed, recalculated"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [
+            0.9415323462988642
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024,
+            0.9358769892555024
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9358769892555024
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9358769892555024
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9296953230219828
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9296953230219828
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9296953230219828
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "fixed",
+        "steps": [
+          "recalculate",
+          "quote",
+          "recalculate",
+          "recalculate",
+          "freeze",
+          "quote",
+          "recalculate",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "fixed, recalculated, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "no quote",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "no quote, changes"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9415323462988642,
+            0.9415323462988642
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "no quote",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "no quote, changes, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "no quote",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "no quote, frozen"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9415323462988642
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9415323462988642
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "no quote",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "no quote, frozen, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9169913771483753
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "always forward",
+          "quote",
+          "quote",
+          "ask",
+          "quote",
+          "next day",
+          "forward first only",
+          "quote",
+          "ask",
+          "quote"
+        ]
+      },
+      "name": "moving, all notifications"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516,
+            0.9365511975879516
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9304866218704189,
+            0.9304866218704189
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.923872160406237
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.9241724293667886
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9169913771483753,
+            0.9169913771483753
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9169913771483753
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9091726351388709,
+            0.9091726351388709
+          ],
+          "told": 2
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving",
+        "steps": [
+          "always forward",
+          "quote",
+          "quote",
+          "ask",
+          "quote",
+          "next day",
+          "forward first only",
+          "quote",
+          "ask",
+          "quote"
+        ]
+      },
+      "name": "moving, all notifications, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9365511975879516
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9242725407055901
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9242725407055901
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "moving, changes"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9365511975879516
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9304866218704189,
+            0.9304866218704189
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.923872160406237
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.923872160406237
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.9241724293667886
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9241724293667886,
+            0.9242725407055901
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9242725407055901
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9242725407055901,
+            0.9242725407055901
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9242725407055901
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "moving, changes, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, frozen"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9421073686773362
+          ],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9421073686773362
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9304866218704189
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237,
+            0.923872160406237
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.923872160406237
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.923872160406237
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, frozen, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9365511975879516
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "ask",
+          "ask",
+          "link",
+          "ask",
+          "quote",
+          "ask",
+          "recalculate"
+        ]
+      },
+      "name": "moving, handle"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9421073686773362
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516,
+            0.9365511975879516
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9365511975879516
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516
+          ],
+          "told": 1
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving",
+        "steps": [
+          "ask",
+          "ask",
+          "link",
+          "ask",
+          "quote",
+          "ask",
+          "recalculate"
+        ]
+      },
+      "name": "moving, handle, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "invalid SimpleQuote",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9058280761696508
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "no value",
+          "ask",
+          "ask",
+          "update",
+          "update",
+          "ask",
+          "value again",
+          "value again",
+          "ask"
+        ]
+      },
+      "name": "moving, no value"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving",
+        "steps": [
+          "recalculate",
+          "quote",
+          "recalculate",
+          "recalculate",
+          "freeze",
+          "quote",
+          "recalculate",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, recalculated"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [
+            0.9421073686773362
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516,
+            0.9365511975879516
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9365511975879516
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [
+            0.9365511975879516
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9304866218704189
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9304866218704189
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9304866218704189
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving",
+        "steps": [
+          "recalculate",
+          "quote",
+          "recalculate",
+          "recalculate",
+          "freeze",
+          "quote",
+          "recalculate",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, recalculated, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9419967781283516
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9419967781283516
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving, no quote",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "moving, no quote, changes"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9416871314610712,
+            0.9416871314610712
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9416871314610712,
+            0.9419193569173661
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9419193569173661,
+            0.9419967781283516
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9419967781283516
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9419967781283516,
+            0.9419967781283516
+          ],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9419967781283516
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving, no quote",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "moving, no quote, changes, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "moving, no quote",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, no quote, frozen"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9416871314610712
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        },
+        {
+          "calculated": true,
+          "seen": [
+            0.9416871314610712
+          ],
+          "told": 1
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9416871314610712
+        }
+      ],
+      "inputs": {
+        "asks": true,
+        "curve": "moving, no quote",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "moving, no quote, frozen, the observer asks"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "always forward",
+          "quote",
+          "quote",
+          "ask",
+          "quote",
+          "next day",
+          "forward first only",
+          "quote",
+          "ask",
+          "quote"
+        ]
+      },
+      "name": "empty handle, all notifications"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "quote",
+          "ask",
+          "quote",
+          "quote",
+          "ask",
+          "update",
+          "ask",
+          "next day",
+          "next day",
+          "ask",
+          "next day",
+          "ask"
+        ]
+      },
+      "name": "empty handle, changes"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "null interest rate",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "null interest rate",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "ask",
+          "freeze",
+          "quote",
+          "ask",
+          "quote",
+          "unfreeze",
+          "ask",
+          "quote",
+          "freeze",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "empty handle, frozen"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9415323462988642
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 0,
+          "value": 0.9358769892555024
+        },
+        {
+          "calculated": true,
+          "seen": [],
+          "told": 1
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "ask",
+          "ask",
+          "link",
+          "ask",
+          "quote",
+          "ask",
+          "recalculate"
+        ]
+      },
+      "name": "empty handle, handle"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 2
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "no value",
+          "ask",
+          "ask",
+          "update",
+          "update",
+          "ask",
+          "value again",
+          "value again",
+          "ask"
+        ]
+      },
+      "name": "empty handle, no value"
+    },
+    {
+      "expected": [
+        false,
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "null interest rate",
+          "seen": [],
+          "told": 0
+        },
+        {
+          "calculated": false,
+          "seen": [],
+          "told": 1
+        },
+        {
+          "calculated": false,
+          "error": "empty Handle cannot be dereferenced",
+          "seen": [],
+          "told": 0
+        }
+      ],
+      "inputs": {
+        "asks": false,
+        "curve": "empty handle",
+        "steps": [
+          "recalculate",
+          "quote",
+          "recalculate",
+          "recalculate",
+          "freeze",
+          "quote",
+          "recalculate",
+          "ask",
+          "unfreeze",
+          "ask"
+        ]
+      },
+      "name": "empty handle, recalculated"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:27:53Z",
+  "generated_by": "flat_forward_notifications_probe",
+  "test_group": "termstructures/yield/flat_forward_notifications"
+}

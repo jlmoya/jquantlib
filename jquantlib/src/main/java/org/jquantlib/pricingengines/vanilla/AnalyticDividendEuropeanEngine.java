@@ -105,6 +105,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
         final List< ? extends CashFlow > dividends = this.dividends != null ? this.dividends : a.cashFlow;
         QL.require(a.exercise.type() == Exercise.Type.European, "not an European option");
 
+        QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
         QL.require(payoff != null, "non-striked payoff given");
 

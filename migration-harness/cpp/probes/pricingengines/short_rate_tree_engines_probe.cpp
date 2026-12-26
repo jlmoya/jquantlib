@@ -1,10 +1,12 @@
 // migration-harness/cpp/probes/pricingengines/short_rate_tree_engines_probe.cpp
-// The tree engines for swaptions, caps and floors when the model is changed: another one in the handle, other parameters,
-// another curve.
+// The tree engines for swaptions, caps, floors and callable bonds when the model is changed: another one in the handle,
+// other parameters, another curve.
 
 #include <ql/version.hpp>
 #include <ql/cashflows/iborcoupon.hpp>
 #include <ql/exercise.hpp>
+#include <ql/experimental/callablebonds/callablebond.hpp>
+#include <ql/experimental/callablebonds/treecallablebondengine.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/instruments/capfloor.hpp>
 #include <ql/instruments/swaption.hpp>
@@ -20,6 +22,7 @@
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/thirty360.hpp>
+#include <functional>
 #include "../common.hpp"
 
 using namespace QuantLib;
@@ -131,6 +134,67 @@ int main() {
         TreeCapFloorEngine(none, grid);
         return 0.0;
     });
+
+    // callable bonds
+    CallabilitySchedule calls;
+    for (const Size i : {2, 3, 4})
+        calls.push_back(ext::make_shared<Callability>(Bond::Price(101.0, Bond::Price::Clean), Callability::Call,
+                                                      annual.date(i)));
+    CallableFixedRateBond fixedRate(3, 100.0, annual, {0.045}, Thirty360(Thirty360::BondBasis), Following, 100.0, today,
+                                    calls);
+    CallableZeroCouponBond zeroCoupon(3, 100.0, calendar, annual.dates().back(), dc, Following, 100.0, today, calls);
+    const std::vector<std::pair<std::string, CallableBond*>> bonds = {{"callable bond/", &fixedRate},
+                                                                      {"callable zero/", &zeroCoupon}};
+    for (const auto& i : bonds) {
+        CallableBond& bond = *i.second;
+        const auto npv = [&] { return bond.NPV(); };
+        const auto engine = [&](const auto& model, const auto& steps, const auto&... termStructure) {
+            if (&bond == &fixedRate)
+                bond.setPricingEngine(
+                    ext::make_shared<TreeCallableFixedRateBondEngine>(model, steps, termStructure...));
+            else
+                bond.setPricingEngine(
+                    ext::make_shared<TreeCallableZeroCouponBondEngine>(model, steps, termStructure...));
+        };
+        for (const bool withGrid : {false, true}) {
+            const std::string name = i.first + (withGrid ? "grid, " : "");
+            const auto model = hullWhite(0.05, 0.008);
+            if (withGrid)
+                engine(model, grid);
+            else
+                engine(model, Size(40));
+            add(name + "model", npv);
+            model->setParams(parameters(0.02, 0.01));
+            add(name + "other parameters", npv);
+            add(name + "settlement value", [&] { return bond.settlementValue(); });
+            curve.linkTo(flat(0.035));
+            add(name + "other curve", npv);
+            curve.linkTo(flat(0.03));
+            add(name + "first curve again", npv);
+            add(name + "clean price with a spread",
+                [&] { return bond.cleanPriceOAS(0.01, curve, dc, Compounded, Annual); });
+            bond.recalculate();
+            add(name + "after the spread", npv);
+            model->setParams(parameters(0.05, 0.008));
+            add(name + "first parameters again", npv);
+        }
+        engine(cir, Size(40), curve);
+        add(i.first + "cir", npv);
+        engine(cir, grid, curve);
+        add(i.first + "grid, cir", npv);
+        engine(cir, Size(40));
+        add(i.first + "cir without a curve", npv);
+        engine(none, Size(40));
+        add(i.first + "without a model", npv);
+        add(i.first + "no steps", [&] {
+            engine(cir, Size(0));
+            return 0.0;
+        });
+        add(i.first + "grid without a model", [&] {
+            engine(none, grid);
+            return 0.0;
+        });
+    }
     out.write();
     return 0;
 }

@@ -1,0 +1,532 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "DepositRateHelper"
+        ],
+        "chosen": [
+          "DepositRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "DepositRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "FraRateHelper"
+        ],
+        "chosen": [
+          "FraRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "FraRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "FuturesRateHelper"
+        ],
+        "chosen": [
+          "FuturesRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "FuturesRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "SwapRateHelper"
+        ],
+        "chosen": [
+          "SwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "SwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "OISRateHelper"
+        ],
+        "chosen": [
+          "OISRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "OISRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "MultipleResetsSwapRateHelper"
+        ],
+        "chosen": [
+          "MultipleResetsSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "MultipleResetsSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "OvernightIndexFutureRateHelper"
+        ],
+        "chosen": [
+          "OvernightIndexFutureRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "OvernightIndexFutureRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "BMASwapRateHelper"
+        ],
+        "chosen": [
+          "BMASwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "BMASwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "FxSwapRateHelper"
+        ],
+        "chosen": [
+          "FxSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "FxSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "BondHelper"
+        ],
+        "chosen": [
+          "BondHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "BondHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "BondHelper",
+          "FixedRateBondHelper"
+        ],
+        "chosen": [
+          "FixedRateBondHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "FixedRateBondHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "BondHelper",
+          "CPIBondHelper"
+        ],
+        "chosen": [
+          "CPIBondHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "CPIBondHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "IborIborBasisSwapRateHelper"
+        ],
+        "chosen": [
+          "IborIborBasisSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "IborIborBasisSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "OvernightIborBasisSwapRateHelper"
+        ],
+        "chosen": [
+          "OvernightIborBasisSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "OvernightIborBasisSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "ConstNotionalCrossCurrencySwapRateHelper"
+        ],
+        "chosen": [
+          "ConstNotionalCrossCurrencySwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "ConstNotionalCrossCurrencySwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+        ],
+        "chosen": [
+          "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "RateHelper",
+          "MtMCrossCurrencyBasisSwapRateHelper"
+        ],
+        "chosen": [
+          "MtMCrossCurrencyBasisSwapRateHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "MtMCrossCurrencyBasisSwapRateHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "DefaultProbabilityHelper"
+        ],
+        "chosen": [
+          "DefaultProbabilityHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "SpreadCdsHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BootstrapHelper"
+        ],
+        "chosen": [
+          "BootstrapHelper"
+        ],
+        "none": "not a bootstrap-helper visitor"
+      },
+      "inputs": {},
+      "name": "ZeroCouponInflationSwapHelper"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVolatilityTermStructure",
+          "BlackConstantVol"
+        ],
+        "chosen": [
+          "BlackConstantVol"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "BlackConstantVol"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVarianceTermStructure",
+          "ImpliedVolTermStructure"
+        ],
+        "chosen": [
+          "ImpliedVolTermStructure"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "ImpliedVolTermStructure"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVarianceTermStructure",
+          "BlackVarianceCurve"
+        ],
+        "chosen": [
+          "BlackVarianceCurve"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "BlackVarianceCurve"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVarianceTermStructure",
+          "BlackVarianceSurface"
+        ],
+        "chosen": [
+          "BlackVarianceSurface"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "BlackVarianceSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVarianceTermStructure",
+          "PiecewiseBlackVarianceSurface"
+        ],
+        "chosen": [
+          "PiecewiseBlackVarianceSurface"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "PiecewiseBlackVarianceSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVolatilityTermStructure",
+          "BlackVolatilitySurfaceDelta"
+        ],
+        "chosen": [
+          "BlackVolatilitySurfaceDelta"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "BlackVolatilitySurfaceDelta"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVarianceTermStructure",
+          "ExtendedBlackVarianceCurve"
+        ],
+        "chosen": [
+          "ExtendedBlackVarianceCurve"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "ExtendedBlackVarianceCurve"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure",
+          "BlackVolatilityTermStructure"
+        ],
+        "chosen": [
+          "BlackVolatilityTermStructure"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "SABRVolTermStructure"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "BlackVolTermStructure"
+        ],
+        "chosen": [
+          "BlackVolTermStructure"
+        ],
+        "none": "not a Black-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "HestonBlackVolSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "LocalVolTermStructure",
+          "LocalConstantVol"
+        ],
+        "chosen": [
+          "LocalConstantVol"
+        ],
+        "none": "not a local-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "LocalConstantVol"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "LocalVolTermStructure",
+          "LocalVolCurve"
+        ],
+        "chosen": [
+          "LocalVolCurve"
+        ],
+        "none": "not a local-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "LocalVolCurve"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "LocalVolTermStructure",
+          "LocalVolSurface"
+        ],
+        "chosen": [
+          "LocalVolSurface"
+        ],
+        "none": "not a local-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "LocalVolSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "LocalVolTermStructure",
+          "LocalVolSurface"
+        ],
+        "chosen": [
+          "LocalVolSurface"
+        ],
+        "none": "not a local-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "NoExceptLocalVolSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "LocalVolTermStructure"
+        ],
+        "chosen": [
+          "LocalVolTermStructure"
+        ],
+        "none": "not a local-volatility term structure visitor"
+      },
+      "inputs": {},
+      "name": "FixedLocalVolSurface"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "PathPayoff"
+        ],
+        "chosen": [
+          "PathPayoff"
+        ],
+        "none": "not a path-payoff visitor"
+      },
+      "inputs": {},
+      "name": "PathPayoff"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "Event",
+          "CashFlow",
+          "CommodityCashFlow"
+        ],
+        "chosen": [
+          "CommodityCashFlow"
+        ],
+        "none": "not an event visitor"
+      },
+      "inputs": {},
+      "name": "CommodityCashFlow"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "Event",
+          "DefaultEvent"
+        ],
+        "chosen": [
+          "DefaultEvent"
+        ],
+        "none": "not an event visitor"
+      },
+      "inputs": {},
+      "name": "DefaultEvent"
+    },
+    {
+      "expected": {
+        "accepted": [
+          "Event",
+          "DefaultSettlement"
+        ],
+        "chosen": [
+          "DefaultSettlement"
+        ],
+        "none": "not an event visitor"
+      },
+      "inputs": {},
+      "name": "DefaultSettlement"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:27:53Z",
+  "generated_by": "term_structure_visitors_probe",
+  "test_group": "termstructures/term_structure_visitors"
+}

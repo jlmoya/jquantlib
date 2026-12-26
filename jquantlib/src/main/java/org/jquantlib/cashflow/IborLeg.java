@@ -230,9 +230,17 @@ public class IborLeg {
         return this;
     }
 
+    public IborLeg withIndexedCoupons() {
+        return withIndexedCoupons(true);
+    }
+
     public IborLeg withAtParCoupons(final boolean flag) {
         useIndexedCoupons_ = !flag;
         return this;
+    }
+
+    public IborLeg withAtParCoupons() {
+        return withAtParCoupons(true);
     }
 
     public Leg Leg() /* @ReadOnly */ {

@@ -196,7 +196,8 @@ public abstract class BlackVarianceTermStructure extends BlackVolTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackVarianceTermStructure > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackVarianceTermStructure > v =
+                (pv != null) ? pv.visitor(BlackVarianceTermStructure.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

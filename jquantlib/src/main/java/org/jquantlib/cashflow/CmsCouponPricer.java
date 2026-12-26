@@ -39,6 +39,10 @@ public abstract class CmsCouponPricer extends FloatingRateCouponPricer {
         this.swaptionVol_.addObserver(this);
     }
 
+    public CmsCouponPricer() {
+        this(new Handle< SwaptionVolatilityStructure >());
+    }
+
     public Handle< SwaptionVolatilityStructure > swaptionVolatility() {
         return swaptionVol_;
     }
@@ -48,6 +52,10 @@ public abstract class CmsCouponPricer extends FloatingRateCouponPricer {
         this.swaptionVol_ = swaptionVol;
         this.swaptionVol_.addObserver(this);
         update();
+    }
+
+    public void setSwaptionVolatility() {
+        setSwaptionVolatility(new Handle< SwaptionVolatilityStructure >());
     }
 
     //

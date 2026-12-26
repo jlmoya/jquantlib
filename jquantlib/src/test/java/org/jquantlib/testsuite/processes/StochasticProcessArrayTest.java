@@ -18,15 +18,15 @@
 
  JQuantLib is based on QuantLib. http://quantlib.org/
 */
-package org.jquantlib.testsuite.model.shortrate;
+package org.jquantlib.testsuite.processes;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.processes.StochasticProcessArray;
 import org.junit.Assert;
 import org.junit.Test;
 

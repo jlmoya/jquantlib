@@ -213,11 +213,7 @@ public class SimplifyNotificationGraphReferenceTest {
         final int first = updates.getAsInt();
         m.change(change);
         final int told = updates.getAsInt() - first;
-        if (cpp.has("updated")) {
-            check.same(name + " updated", cpp.get("updated"), () -> told > 0);
-        } else {
-            check.same(name + " updates", cpp.get("updates"), () -> told);
-        }
+        check.same(name + " updates", cpp.get("updates"), () -> told);
         check.same(name + " observer", cpp.get("observer"), () -> counter.count);
         final JSONArray calculated = new JSONArray().put(instrument.isCalculated());
         for (final Leg leg : List.of(m.floating, m.others)) {

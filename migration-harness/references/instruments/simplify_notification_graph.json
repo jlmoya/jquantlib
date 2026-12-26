@@ -156,7 +156,7 @@
             false
           ],
           "observer": 1,
-          "updated": true
+          "updates": 4
         },
         "coupons unregistered": {
           "after": 112.82761006649577,
@@ -174,7 +174,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 6
         },
         "one leg": {
           "after": 111.86743768842803,
@@ -192,7 +192,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 5
         },
         "simplified": {
           "after": 112.42359186323384,
@@ -210,7 +210,7 @@
             false
           ],
           "observer": 1,
-          "updated": true
+          "updates": 6
         }
       },
       "inputs": {},
@@ -234,7 +234,7 @@
             false
           ],
           "observer": 1,
-          "updated": true
+          "updates": 4
         },
         "coupons unregistered": {
           "after": 221.80474007755527,
@@ -252,7 +252,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 6
         },
         "simplified": {
           "after": 223.3210666304288,
@@ -270,7 +270,7 @@
             false
           ],
           "observer": 1,
-          "updated": true
+          "updates": 6
         }
       },
       "inputs": {},
@@ -294,7 +294,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         },
         "coupons unregistered": {
           "after": 111.68019672540285,
@@ -312,7 +312,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         },
         "one leg": {
           "after": 111.68019672540285,
@@ -330,7 +330,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         },
         "simplified": {
           "after": 111.68019672540285,
@@ -348,7 +348,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         }
       },
       "inputs": {},
@@ -372,7 +372,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         },
         "coupons unregistered": {
           "after": 219.58620074567483,
@@ -390,7 +390,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         },
         "simplified": {
           "after": 219.58620074567483,
@@ -408,7 +408,7 @@
             true
           ],
           "observer": 1,
-          "updated": true
+          "updates": 2
         }
       },
       "inputs": {},
@@ -1107,7 +1107,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T05:44:12Z",
+  "generated_at": "2026-12-26T08:27:47Z",
   "generated_by": "simplify_notification_graph_probe",
   "test_group": "instruments/simplify_notification_graph"
 }

@@ -31,6 +31,8 @@ import org.jquantlib.cashflow.Event;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -235,6 +237,30 @@ public class DefaultEvent extends Event {
             QL.require(sen != Seniority.NoSeniority, "NoSeniority is not valid for recovery rate request.");
             final Double r = recoveryRates.get(sen);
             return r == null ? Constants.NULL_REAL : r;
+        }
+
+        @Override
+        public void accept(final PolymorphicVisitor pv) {
+            final Visitor< DefaultSettlement > v = (pv != null) ? pv.visitor(DefaultSettlement.class) : null;
+            if ( v != null ) {
+                v.visit(this);
+            } else {
+                super.accept(pv);
+            }
+        }
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< DefaultEvent > v = (pv != null) ? pv.visitor(DefaultEvent.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
         }
     }
 }

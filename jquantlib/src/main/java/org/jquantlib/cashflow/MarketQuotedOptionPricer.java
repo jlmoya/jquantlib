@@ -55,7 +55,7 @@ public class MarketQuotedOptionPricer implements VanillaOptionPricer {
     public MarketQuotedOptionPricer(final double forwardValue, final Date expiryDate, final Period swapTenor,
             final SwaptionVolatilityStructure volatilityStructure) {
         this.forwardValue_ = forwardValue;
-        this.expiryDate_ = expiryDate;
+        this.expiryDate_ = expiryDate.clone();
         this.swapTenor_ = swapTenor;
         this.volatilityStructure_ = volatilityStructure;
 
@@ -85,7 +85,7 @@ public class MarketQuotedOptionPricer implements VanillaOptionPricer {
     }
 
     public Date expiryDate() {
-        return expiryDate_;
+        return expiryDate_.clone();
     }
 
     public Period swapTenor() {

@@ -19,12 +19,14 @@
  */
 package org.jquantlib.methods.finitedifferences.utilities;
 
+import org.jquantlib.QL;
 import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.cashflow.Coupon;
 import org.jquantlib.cashflow.Leg;
+import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.OvernightIndexedSwap;
-import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.CppMath;
@@ -47,9 +49,8 @@ import static org.jquantlib.util.DataFormatters.number;
  * Value of a swap at an exercise date on the grid of an affine short-rate model, zero if negative. The discount and the
  * forward curve each come from a model of their own; the swap is rebuilt on the forward curve of the grid point.
  * <p>
- * Port of C++ {@code ql/methods/finitedifferences/utilities/fdmaffinemodelswapinnervalue.hpp}. C++ takes any
- * {@code FixedVsFloatingSwap}; {@link VanillaSwap} and {@link OvernightIndexedSwap} have no such base class here, hence
- * two constructors.
+ * Port of C++ {@code ql/methods/finitedifferences/utilities/fdmaffinemodelswapinnervalue.hpp}. An
+ * {@link OvernightIndexedSwap} is rebuilt as such, any other swap as a {@link VanillaSwap}.
  *
  * @param <M> {@link HullWhite} or {@link G2}
  */
@@ -67,11 +68,9 @@ public class FdmAffineModelSwapInnerValue< M extends AffineModel & TermStructure
     private final FdmMesher mesher_;
     private final int direction_;
 
-    public FdmAffineModelSwapInnerValue(final M disModel, final M fwdModel, final VanillaSwap swap,
+    public FdmAffineModelSwapInnerValue(final M disModel, final M fwdModel, final FixedVsFloatingSwap swap,
             final Map< Double, Date > exerciseDates, final FdmMesher mesher, final int direction) {
-        final VanillaSwap copy = new VanillaSwap(swap.type(), swap.nominal(), swap.fixedSchedule(), swap.fixedRate(),
-                swap.fixedDayCount(), swap.floatingSchedule(), swap.iborIndex().clone(fwdTs_).currentLink(),
-                swap.spread(), swap.floatingDayCount(), swap.paymentConvention());
+        final FixedVsFloatingSwap copy = copy(swap);
         this.disModel_ = disModel;
         this.fwdModel_ = fwdModel;
         this.fixedLeg_ = copy.fixedLeg();
@@ -82,32 +81,19 @@ public class FdmAffineModelSwapInnerValue< M extends AffineModel & TermStructure
         this.direction_ = direction;
     }
 
-    public FdmAffineModelSwapInnerValue(final M disModel, final M fwdModel, final OvernightIndexedSwap swap,
-            final Map< Double, Date > exerciseDates, final FdmMesher mesher, final int direction) {
-        final OvernightIndexedSwap copy = new OvernightIndexedSwap(swap.type(), swap.nominal(), swap.fixedSchedule(),
-                swap.fixedRate(), swap.fixedDayCount(), swap.overnightSchedule(),
-                (OvernightIndex) swap.overnightIndex().clone(fwdTs_).currentLink(), swap.spread(), swap.paymentLag(),
-                swap.paymentConvention(), swap.paymentCalendar(), swap.telescopicValueDates(), swap.averagingMethod(),
-                swap.lookbackDays(), swap.lockoutDays(), swap.applyObservationShift());
-        this.disModel_ = disModel;
-        this.fwdModel_ = fwdModel;
-        this.fixedLeg_ = copy.fixedLeg();
-        this.floatingLeg_ = copy.overnightLeg();
-        this.type_ = copy.type();
-        this.exerciseDates_ = exerciseDates;
-        this.mesher_ = mesher;
-        this.direction_ = direction;
-    }
-
-    /** For the underlying of a swaption, whichever of the two kinds it is. */
-    public static < M extends AffineModel & TermStructureConsistentModel > FdmAffineModelSwapInnerValue< M > of(
-            final M disModel, final M fwdModel, final Swaption.ArgumentsImpl arguments,
-            final Map< Double, Date > exerciseDates, final FdmMesher mesher, final int direction) {
-        return arguments.ois != null
-                ? new FdmAffineModelSwapInnerValue<>(disModel, fwdModel, arguments.ois, exerciseDates, mesher,
-                        direction)
-                : new FdmAffineModelSwapInnerValue<>(disModel, fwdModel, arguments.swap, exerciseDates, mesher,
-                        direction);
+    /** The swap on the forward curve of this calculator. */
+    private FixedVsFloatingSwap copy(final FixedVsFloatingSwap swap) {
+        final IborIndex index = swap.iborIndex().clone(fwdTs_).currentLink();
+        if ( swap instanceof final OvernightIndexedSwap ois ) {
+            QL.require(index instanceof OvernightIndex, "failed to clone OvernightIndex");
+            return new OvernightIndexedSwap(ois.type(), ois.nominal(), ois.fixedSchedule(), ois.fixedRate(),
+                    ois.fixedDayCount(), ois.overnightSchedule(), (OvernightIndex) index, ois.spread(),
+                    ois.paymentLag(), ois.paymentConvention(), ois.paymentCalendar(), ois.telescopicValueDates(),
+                    ois.averagingMethod(), ois.lookbackDays(), ois.lockoutDays(), ois.applyObservationShift());
+        }
+        return new VanillaSwap(swap.type(), swap.nominal(), swap.fixedSchedule(), swap.fixedRate(),
+                swap.fixedDayCount(), swap.floatingSchedule(), index, swap.spread(), swap.floatingDayCount(),
+                swap.paymentConvention());
     }
 
     @Override

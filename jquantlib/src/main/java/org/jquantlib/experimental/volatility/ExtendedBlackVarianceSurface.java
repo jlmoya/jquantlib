@@ -193,7 +193,8 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< ExtendedBlackVarianceSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< ExtendedBlackVarianceSurface > v =
+                (pv != null) ? pv.visitor(ExtendedBlackVarianceSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

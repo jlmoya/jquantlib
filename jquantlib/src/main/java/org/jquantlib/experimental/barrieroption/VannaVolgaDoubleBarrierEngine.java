@@ -39,6 +39,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.pricingengines.BlackDeltaCalculator;
 import org.jquantlib.pricingengines.BlackFormula;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -175,7 +176,7 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
         final double[] vols = new double[] { put25Vol, atmVol_.currentLink().value(), call25Vol };
         final VannaVolgaInterpolation interpolation = new VannaVolgaInterpolation(strikes, vols, x0Quote.value(),
                 foreignTS_.currentLink().discount(T_), foreignTS_.currentLink().discount(T_), T_);
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         final double strikeVol = interpolation.value(payoff.strike());
 
         final double forward =
@@ -190,7 +191,7 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
 
         // Compute the BS knock-out price; KI = vanilla - KO.
         final DoubleBarrierOption doubleBarrierOption = new DoubleBarrierOption(DoubleBarrierType.KnockOut,
-                a.barrier_lo, a.barrier_hi, a.rebate, (StrikedTypePayoff) a.payoff, a.exercise);
+                a.barrier_lo, a.barrier_hi, a.rebate, UncheckedCast.to(StrikedTypePayoff.class, a.payoff), a.exercise);
         doubleBarrierOption.setPricingEngine(engineBS);
 
         final double priceBS = doubleBarrierOption.NPV();

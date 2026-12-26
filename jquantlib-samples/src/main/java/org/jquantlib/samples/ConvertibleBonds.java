@@ -64,6 +64,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * This example evaluates convertible bond prices.
@@ -73,6 +74,21 @@ import org.jquantlib.time.calendars.Target;
  * @author Daniel Kong
  */
 public class ConvertibleBonds implements Runnable {
+
+    private static final String ROW = "%-35s%-14s%-14s%n";
+    private static final String RULE = "-".repeat(63);
+    private static final String DOUBLE_RULE = "=".repeat(63);
+
+    private final Date start;
+
+    /** Starts from the date of today. */
+    public ConvertibleBonds() {
+        this(Date.todaysDate());
+    }
+
+    public ConvertibleBonds(final Date start) {
+        this.start = start.clone();
+    }
 
     public static void main(final String[] args) {
         new ConvertibleBonds().run();
@@ -87,7 +103,6 @@ public class ConvertibleBonds implements Runnable {
         clock.startClock();
         QL.info("Started calculation at: " + clock.getElapsedTime());
 
-        // actually never used.....
         final Option.Type type = Option.Type.Put;
 
         final double underlying = 36.0;
@@ -104,7 +119,7 @@ public class ConvertibleBonds implements Runnable {
 
         final Calendar calendar = new Target();
         //adjust today to the next business day...
-        final Date today = calendar.adjust(Date.todaysDate());
+        final Date today = calendar.adjust(start);
         QL.info("Today's date is adjusted by the default business day convention is: " + today.shortDate());
         // set the evaluation date to the adjusted today's date
         new Settings().setEvaluationDate(today);
@@ -168,33 +183,23 @@ public class ConvertibleBonds implements Runnable {
         final DayCounter dayCounter = new Actual365Fixed();
         /*@Time*/ final double maturity = dayCounter.yearFraction(settlementDate,exerciseDate);
 
-        System.out.println("option type = "+type);
-        System.out.println("Time to maturity = "+maturity);
-        System.out.println("Underlying price = "+underlying);
-        System.out.println("Risk-free interest rate = "+riskFreeRate);
-        System.out.println("Dividend yield = "+dividendYield);
-        System.out.println("Volatility = "+volatility);
-        System.out.println("");
-        System.out.println("");
-
-
-        // define line formatting
-        //              "         1         2         3         4         5         6         7         8         9"
-        //              "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
-        //              "                         Tree type      European      American";
-        //              "================================== ============= ============="
-        //              "1234567890123456789012345678901234 123.567890123 123.567890123";
-        final String fmt    = "%34s %13.9f %13.9f\n";
-        final String fmttbd = "%34s %13.9f %13.9f (TO BE DONE)\n";
+        System.out.println();
+        System.out.println("option type = " + type);
+        System.out.println("Time to maturity = " + DataFormatters.number(maturity));
+        System.out.println("Underlying price = " + DataFormatters.number(underlying));
+        System.out.println("Risk-free interest rate = " + DataFormatters.rate(riskFreeRate));
+        System.out.println("Dividend yield = " + DataFormatters.rate(dividendYield));
+        System.out.println("Volatility = " + DataFormatters.rate(volatility));
+        System.out.println();
+        System.out.println();
 
 
         // write column headings
-        //                 "         1         2         3         4         5         6         7         8"
-        //                 "12345678901234567890123456789012345678901234567890123456789012345678901234567890"
+        System.out.println(DOUBLE_RULE);
         System.out.println("Tsiveriotis-Fernandes method");
-        System.out.println("                         Tree type      European      American");
-        System.out.println("================================== ============= =============");
-
+        System.out.println(DOUBLE_RULE);
+        System.out.printf(ROW, "Tree type", "European", "American");
+        System.out.println(RULE);
 
         final Exercise europeanExercise = new EuropeanExercise(exerciseDate);
         final Exercise americanExercise = new AmericanExercise(settlementDate,exerciseDate);
@@ -228,54 +233,32 @@ public class ConvertibleBonds implements Runnable {
                 americanExercise, conversionRatio, callability, issueDate, settlementDays,
                 coupons, bondDayCount, schedule, redemption);
 
-        String method;
-        PricingEngine engine;
-
-        method = "Jarrow-Rudd";
-        engine = new BinomialConvertibleEngine<JarrowRudd>(JarrowRudd.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Cox-Ross-Rubinstein";
-        engine = new BinomialConvertibleEngine<CoxRossRubinstein>(CoxRossRubinstein.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Additive equiprobabilities";
-        engine = new BinomialConvertibleEngine<AdditiveEQPBinomialTree>(AdditiveEQPBinomialTree.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Trigeorgis";
-        engine = new BinomialConvertibleEngine<Trigeorgis>(Trigeorgis.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Tian";
-        engine = new BinomialConvertibleEngine<Tian>(Tian.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Leisen-Reimer";
-        engine = new BinomialConvertibleEngine<LeisenReimer>(LeisenReimer.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
-        method = "Joshi";
-        engine = new BinomialConvertibleEngine<Joshi4>(Joshi4.class, stochasticProcess, timeSteps, creditSpread, dividends);
-        europeanBond.setPricingEngine(engine);
-        americanBond.setPricingEngine(engine);
-        System.out.printf(fmt, method, europeanBond.NPV(), americanBond.NPV() );
-
+        price("Jarrow-Rudd", europeanBond, americanBond, new BinomialConvertibleEngine<JarrowRudd>(
+                JarrowRudd.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Cox-Ross-Rubinstein", europeanBond, americanBond, new BinomialConvertibleEngine<CoxRossRubinstein>(
+                CoxRossRubinstein.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Additive equiprobabilities", europeanBond, americanBond, new BinomialConvertibleEngine<AdditiveEQPBinomialTree>(
+                AdditiveEQPBinomialTree.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Trigeorgis", europeanBond, americanBond, new BinomialConvertibleEngine<Trigeorgis>(
+                Trigeorgis.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Tian", europeanBond, americanBond, new BinomialConvertibleEngine<Tian>(
+                Tian.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Leisen-Reimer", europeanBond, americanBond, new BinomialConvertibleEngine<LeisenReimer>(
+                LeisenReimer.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        price("Joshi", europeanBond, americanBond, new BinomialConvertibleEngine<Joshi4>(
+                Joshi4.class, stochasticProcess, timeSteps, creditSpread, dividends));
+        System.out.println(DOUBLE_RULE);
 
         clock.stopClock();
         clock.log();
+    }
+
+    private static void price(final String method, final ConvertibleFixedCouponBond europeanBond,
+            final ConvertibleFixedCouponBond americanBond, final PricingEngine engine) {
+        europeanBond.setPricingEngine(engine);
+        americanBond.setPricingEngine(engine);
+        System.out.printf(ROW, method, DataFormatters.fixed(europeanBond.NPV(), 6),
+                DataFormatters.fixed(americanBond.NPV(), 6));
     }
 
 }

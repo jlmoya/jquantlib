@@ -48,7 +48,6 @@ import org.jquantlib.time.TimeGrid;
  * {@code MCLongstaffSchwartzPathEngine} pricers.
  *
  * @see LongstaffSchwartzPathPricer
- * @see AmericanMaxPathPricer
  */
 public class LongstaffSchwartzMultiPathPricer extends LongstaffSchwartzPathPricer< MultiPath, Array > {
 

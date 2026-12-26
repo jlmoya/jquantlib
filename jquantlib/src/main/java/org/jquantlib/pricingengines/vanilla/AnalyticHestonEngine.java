@@ -141,7 +141,7 @@ public class AnalyticHestonEngine
     static Complex csin(final Complex z) {
         final double a = z.real();
         final double b = z.imag();
-        return new Complex(JQuantMath.sin(a) * Math.cosh(b), JQuantMath.cos(a) * Math.sinh(b));
+        return new Complex(JQuantMath.sin(a) * JQuantMath.cosh(b), JQuantMath.cos(a) * JQuantMath.sinh(b));
     }
 
     /**
@@ -150,7 +150,7 @@ public class AnalyticHestonEngine
     static Complex ccos(final Complex z) {
         final double a = z.real();
         final double b = z.imag();
-        return new Complex(JQuantMath.cos(a) * Math.cosh(b), -JQuantMath.sin(a) * Math.sinh(b));
+        return new Complex(JQuantMath.cos(a) * JQuantMath.cosh(b), -JQuantMath.sin(a) * JQuantMath.sinh(b));
     }
 
     /**

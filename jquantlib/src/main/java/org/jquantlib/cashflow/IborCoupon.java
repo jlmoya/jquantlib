@@ -191,13 +191,13 @@ public class IborCoupon extends FloatingRateCoupon {
     /** Start of the deposit period underlying the index fixing. It needs an {@link IborCouponPricer}. */
     public Date fixingValueDate() {
         initializeCachedData();
-        return fixingValueDate_;
+        return fixingValueDate_.clone();
     }
 
     /** End of the deposit period underlying the index fixing. It needs an {@link IborCouponPricer}. */
     public Date fixingMaturityDate() {
         initializeCachedData();
-        return fixingMaturityDate_;
+        return fixingMaturityDate_.clone();
     }
 
     /**
@@ -207,7 +207,7 @@ public class IborCoupon extends FloatingRateCoupon {
      */
     public Date fixingEndDate() {
         initializeCachedData();
-        return fixingEndDate_;
+        return fixingEndDate_.clone();
     }
 
     /** Period underlying the coupon fixing, as a year fraction. It needs an {@link IborCouponPricer}. */

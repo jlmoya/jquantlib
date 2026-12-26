@@ -119,6 +119,16 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
         }
     }
 
+    public LinearTsrPricer(final Handle< SwaptionVolatilityStructure > swaptionVol, final Handle< Quote > meanReversion,
+            final Handle< YieldTermStructure > couponDiscountCurve) {
+        this(swaptionVol, meanReversion, couponDiscountCurve, new Settings());
+    }
+
+    public LinearTsrPricer(final Handle< SwaptionVolatilityStructure > swaptionVol, final Handle< Quote > meanReversion,
+            final Handle< YieldTermStructure > couponDiscountCurve, final Settings settings) {
+        this(swaptionVol, meanReversion, couponDiscountCurve, settings, null);
+    }
+
 
     @Override
     public double meanReversion() {
@@ -477,6 +487,10 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             return this;
         }
 
+        public Settings withRateBound(final double lowerRateBound) {
+            return withRateBound(lowerRateBound, DEFAULT_UPPER_BOUND);
+        }
+
         public Settings withRateBound() {
             return withRateBound(DEFAULT_LOWER_BOUND, DEFAULT_UPPER_BOUND);
         }
@@ -488,6 +502,10 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             upperRateBound_ = DEFAULT_UPPER_BOUND;
             defaultBounds_ = true;
             return this;
+        }
+
+        public Settings withVegaRatio() {
+            return withVegaRatio(0.01);
         }
 
         public Settings withVegaRatio(final double vegaRatio, final double lowerRateBound,
@@ -509,6 +527,10 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             return this;
         }
 
+        public Settings withPriceThreshold() {
+            return withPriceThreshold(1.0e-8);
+        }
+
         public Settings withPriceThreshold(final double priceThreshold, final double lowerRateBound,
                 final double upperRateBound) {
             strategy_ = Strategy.PriceThreshold;
@@ -526,6 +548,10 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
             upperRateBound_ = DEFAULT_UPPER_BOUND;
             defaultBounds_ = true;
             return this;
+        }
+
+        public Settings withBSStdDevs() {
+            return withBSStdDevs(3.0);
         }
 
         public Settings withBSStdDevs(final double stdDevs, final double lowerRateBound, final double upperRateBound) {

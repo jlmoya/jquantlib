@@ -24,6 +24,7 @@ import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.MakeOIS;
 import org.jquantlib.instruments.OvernightIndexedSwap;
+import org.jquantlib.instruments.SimplifyNotificationGraph;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
@@ -274,6 +275,9 @@ public class OISRateHelper extends RelativeDateRateHelper {
             PricerSetter.setCouponPricer(swap_.overnightLeg(), pricer_);
         }
 
+        // The coupons observe nothing: impliedQuote() calls deepUpdate(), and the bootstrap has less to notify.
+        SimplifyNotificationGraph.simplifyNotificationGraph(swap_, true);
+
         earliestDate = swap_.startDate();
         maturityDate = swap_.maturityDate();
 
@@ -330,7 +334,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< OISRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< OISRateHelper > v = (pv != null) ? pv.visitor(OISRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

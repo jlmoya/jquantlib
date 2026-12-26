@@ -44,6 +44,10 @@ import java.util.List;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/forward/replicatingvarianceswapengine.hpp} (Phase 5e.5b-CFC-d-180).
+ *
+ * <p>As in C++, the engine does not listen to its process: after a change of the spot, the volatility or a curve, a swap
+ * keeps the price that it has. Call {@code recalculate()} of the swap for the new one, or give the swap a new engine. A
+ * change of the evaluation date is noticed by the swap itself.
  */
 public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
 
@@ -89,7 +93,6 @@ public class ReplicatingVarianceSwapEngine extends VarianceSwap.EngineImpl {
         this.dk_ = dk;
         this.callStrikes_ = callStrikes.clone();
         this.putStrikes_ = putStrikes.clone();
-        this.process_.addObserver(this);
     }
 
     public ReplicatingVarianceSwapEngine(final GeneralizedBlackScholesProcess process) {

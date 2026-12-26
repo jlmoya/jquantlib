@@ -75,8 +75,8 @@ public class ZeroCouponSwap extends Swap {
         this.type_ = type;
         this.baseNominal_ = baseNominal;
         this.iborIndex_ = iborIndex;
-        this.startDate_ = startDate;
-        this.maturityDate_ = maturityDate;
+        this.startDate_ = startDate.clone();
+        this.maturityDate_ = maturityDate.clone();
         this.paymentDate_ = paymentCalendar.advance(maturityDate, paymentDelay, TimeUnit.Days, paymentConvention,
                 false);
 
@@ -127,8 +127,8 @@ public class ZeroCouponSwap extends Swap {
         this.type_ = type;
         this.baseNominal_ = baseNominal;
         this.iborIndex_ = iborIndex;
-        this.startDate_ = startDate;
-        this.maturityDate_ = maturityDate;
+        this.startDate_ = startDate.clone();
+        this.maturityDate_ = maturityDate.clone();
         this.paymentDate_ = paymentCalendar.advance(maturityDate, paymentDelay, TimeUnit.Days, paymentConvention,
                 false);
 

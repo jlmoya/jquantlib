@@ -33,7 +33,6 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.LazyObject;
 
 /**
  * Quote for a forward-starting swap.
@@ -48,23 +47,15 @@ import org.jquantlib.util.LazyObject;
  * {@code -(floatingLegNPV + spreadNPV) / (fixedLegBPS/bp)} — see C++
  * {@code performCalculations()}.
  *
- * <p>Unlike its C++ counterpart, this class does <b>not</b> extend {@link Quote}
- * — Java single inheritance forces a choice between {@link Quote} and
- * {@link LazyObject}. Following the convention used by {@link ImpliedStdDevQuote}
- * (and JQuantLib's broader migration pattern for {@code Quote}+{@code LazyObject}
- * classes), we extend {@link LazyObject} and expose the {@link Quote}-style API
- * ({@code value()}, {@code isValid()}) directly.
- *
  * <p>Registers with the swap index, the spread handle, and the evaluation date
  * (mirroring C++ {@code registerWith(...)}). When the evaluation date changes,
  * {@link #update()} rebuilds the swap dates before forwarding the lazy-object
  * notification.
  *
  * @see Quote
- * @see LazyObject
  * @see SwapIndex
  */
-public class ForwardSwapQuote extends LazyObject {
+public class ForwardSwapQuote extends LazyQuote {
 
     private static final double BASIS_POINT = 1.0e-4;
 

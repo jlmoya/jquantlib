@@ -9,13 +9,11 @@
 package org.jquantlib.legacy.libormarkets;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.FixedRateCoupon;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.*;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
-import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityMatrix;
@@ -60,7 +58,7 @@ public class LfmSwaptionEngine extends Swaption.EngineImpl {
 
         final double basisPoint = 1.0e-4;
 
-        final UnderlyingSwap swap = new UnderlyingSwap(arguments);
+        final FixedVsFloatingSwap swap = arguments.swap;
         swap.setPricingEngine(new DiscountingSwapEngine(discountCurve_, false));
 
         final double correction = swap.spread() * Math.abs(swap.floatingLegBPS() / swap.fixedLegBPS());
@@ -73,16 +71,15 @@ public class LfmSwaptionEngine extends Swaption.EngineImpl {
         final DayCounter dayCounter = volatility.dayCounter();
 
         final Date exerciseDate = arguments.exercise.date(0);
-        final Leg fixedLeg = swap.fixedLeg();
-        final Date lastFixedPayDate = fixedLeg.get(fixedLeg.size() - 1).date();
-        final Date firstFixedResetDate = ((FixedRateCoupon) fixedLeg.get(0)).accrualStartDate();
+        final Date lastFixedPayDate = arguments.fixedPayDates.getLast();
+        final Date firstFixedResetDate = arguments.fixedResetDates.getFirst();
 
         final double exercise = dayCounter.yearFraction(referenceDate, exerciseDate);
         final double swapLength =
                 dayCounter.yearFraction(referenceDate, lastFixedPayDate) - dayCounter.yearFraction(referenceDate,
                         firstFixedResetDate);
 
-        final Option.Type w = (swap.type() == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
+        final Option.Type w = (arguments.type == VanillaSwap.Type.Payer) ? Option.Type.Call : Option.Type.Put;
         // Swaption-vol surface volatility(time, swapLength, strike, extrap).
         final double vol = volatility.volatility(exercise, swapLength, fairRate, true);
 

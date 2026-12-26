@@ -24,8 +24,6 @@ When applicable, the original copyright notice follows this notice.
 package org.jquantlib.model.shortrate.twofactormodels;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.Coupon;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Swaption;
@@ -48,7 +46,6 @@ import org.jquantlib.model.Parameter;
 import org.jquantlib.model.TermStructureFittingParameter;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModelClass;
-import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
@@ -201,31 +198,25 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
      * uses {@link SegmentIntegral} with {@code intervals} subdivisions. The inner Brent solver finds the y-root of the
      * bond-equality equation at each x sample.
      *
-     * @param arguments swaption arguments with a vanilla or an overnight-indexed swap, whose nominal must be constant
+     * @param arguments swaption arguments whose nominal must be constant
      * @param fixedRate fixed rate of the underlying swap.
      * @param range     half-width of the integration domain in units of {@code sigmax}.
      * @param intervals number of trapezoid-rule sub-intervals.
      */
     public double swaption(final Swaption.ArgumentsImpl arguments, final double fixedRate, final double range,
             final int intervals) {
-        final UnderlyingSwap swap = new UnderlyingSwap(arguments);
-        final double nominal = swap.constantNominal();
+        final double nominal = arguments.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         final Date settlement = termStructure().currentLink().referenceDate();
         final DayCounter dayCounter = termStructure().currentLink().dayCounter();
 
-        final Date firstFloatReset = ((Coupon) swap.floatingLeg().get(0)).accrualStartDate();
-        final double start = dayCounter.yearFraction(settlement, firstFloatReset);
+        final double start = dayCounter.yearFraction(settlement, arguments.floatingResetDates.getFirst());
 
-        final double w = (swap.type() == VanillaSwap.Type.Payer) ? 1.0 : -1.0;
+        final double w = (arguments.type == VanillaSwap.Type.Payer) ? 1.0 : -1.0;
 
-        final Leg fixedLeg = swap.fixedLeg();
-        final int n = fixedLeg.size();
-        final double[] fixedPayTimes = new double[n];
-        for ( int i = 0; i < n; i++ ) {
-            fixedPayTimes[i] = dayCounter.yearFraction(settlement, fixedLeg.get(i).date());
-        }
+        final double[] fixedPayTimes =
+                arguments.fixedPayDates.stream().mapToDouble(d -> dayCounter.yearFraction(settlement, d)).toArray();
 
         final SwaptionPricingFunction function = new SwaptionPricingFunction(a(), sigma(), b(), eta(), rho(), w, start,
                 fixedPayTimes, fixedRate);

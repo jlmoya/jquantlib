@@ -23,6 +23,8 @@ import org.jquantlib.cashflow.CashFlow;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Money;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Cash-flow used by commodity pricing engines, carrying both discounted and undiscounted amounts and the discount
@@ -94,5 +96,19 @@ public class CommodityCashFlow extends CashFlow {
 
     public boolean finalized() {
         return finalized_;
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< CommodityCashFlow > v = (pv != null) ? pv.visitor(CommodityCashFlow.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

@@ -21,15 +21,13 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 JQuantLib is based on QuantLib. http://quantlib.org/
 When applicable, the original copyright notice follows this notice.
  */
-package org.jquantlib.model.shortrate;
+package org.jquantlib.processes;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
 import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
-import org.jquantlib.processes.StochasticProcess;
-import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.time.Date;
 
 import java.util.ArrayList;

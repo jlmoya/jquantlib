@@ -38,6 +38,7 @@ import org.jquantlib.cashflow.FixedRateCoupon;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Settlement;
 import org.jquantlib.instruments.Swaption;
@@ -141,7 +142,7 @@ public class BlackStyleSwaptionEngine extends Swaption.EngineImpl {
         QL.require(args.exercise.type() == Exercise.Type.European, "not a European option");
         final Date exerciseDate = args.exercise.date(0);
 
-        final UnderlyingSwap swap = new UnderlyingSwap(args);
+        final FixedVsFloatingSwap swap = args.swap;
         final Leg fixedLeg = swap.fixedLeg();
         final FixedRateCoupon firstCoupon = (FixedRateCoupon) fixedLeg.get(0);
         // cash flows before the exercise date would be taken into account

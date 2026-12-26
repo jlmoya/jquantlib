@@ -85,6 +85,35 @@ public class FloatingRateCoupon extends Coupon {
     }
 
     public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, 1.0);
+    }
+
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index, final double gearing) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, 0.0);
+    }
+
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index, final double gearing, final double spread) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, new Date(), new Date());
+    }
+
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart, refPeriodEnd,
+                new DayCounter());
+    }
+
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart, refPeriodEnd,
+                dayCounter, false);
+    }
+
+    public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate) {

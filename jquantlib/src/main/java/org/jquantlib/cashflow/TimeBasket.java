@@ -77,7 +77,7 @@ public class TimeBasket {
     public TimeBasket(final List< Date > dates, final List< Double > values) {
         QL.require(dates.size() == values.size(), "number of dates differs from number of values");
         for ( int i = 0; i < dates.size(); i++ ) {
-            map_.put(dates.get(i), values.get(i));
+            map_.put(dates.get(i).clone(), values.get(i));
         }
     }
 
@@ -106,7 +106,7 @@ public class TimeBasket {
 
     /** Element assignment. Mirror of C++ {@code using super::operator[]} write side. */
     public void set(final Date d, final double value) {
-        map_.put(d, value);
+        map_.put(d.clone(), value);
     }
 
     /** Membership. Mirror of C++ {@code TimeBasket::hasDate(const Date&)} (timebasket.hpp:76-79). */
@@ -169,7 +169,7 @@ public class TimeBasket {
         final TimeBasket result = new TimeBasket();
 
         for ( final Date sbucket : sbuckets ) {
-            result.map_.put(sbucket, 0.0);
+            result.map_.put(sbucket.clone(), 0.0);
         }
 
         for ( final Map.Entry< Date, Double > j : map_.entrySet() ) {

@@ -40,8 +40,8 @@
 package org.jquantlib.pricingengines;
 
 import org.jquantlib.instruments.Instrument;
-import org.jquantlib.model.CalibratedModel;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.util.Observable;
 
 /**
  * Base class for some pricing engine on a particular model.
@@ -50,7 +50,7 @@ import org.jquantlib.quotes.Handle;
  *
  * @author Richard Gomes
  */
-public abstract class GenericModelEngine< M extends CalibratedModel, A extends Instrument.Arguments, R extends Instrument.Results >
+public abstract class GenericModelEngine< M extends Observable, A extends Instrument.Arguments, R extends Instrument.Results >
         extends GenericEngine< A, R > {
 
     //
