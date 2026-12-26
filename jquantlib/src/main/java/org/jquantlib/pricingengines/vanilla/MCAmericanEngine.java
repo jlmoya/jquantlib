@@ -29,14 +29,13 @@
 
 package org.jquantlib.pricingengines.vanilla;
 
-import org.jquantlib.math.Constants;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.EarlyExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
-import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.methods.montecarlo.LongstaffSchwartzPathPricer;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
@@ -180,11 +179,6 @@ public class MCAmericanEngine extends MCLongstaffSchwartzEngine {
             payoff = (StrikedTypePayoff) args.payoff;
         } catch ( final ClassCastException e ) {
             throw new LibraryException("StrikedTypePayoff needed for control variate");
-        }
-        if ( !(payoff instanceof PlainVanillaPayoff) ) {
-            // AnalyticEuropeanEngine accepts only PlainVanilla payoffs in this port;
-            // without a value the McSimulation will raise.
-            return Constants.NULL_REAL;
         }
         // Build a one-shot European option valued via the analytic engine.
         final org.jquantlib.exercise.EuropeanExercise euExercise = new org.jquantlib.exercise.EuropeanExercise(
