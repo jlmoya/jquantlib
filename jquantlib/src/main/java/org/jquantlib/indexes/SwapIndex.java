@@ -87,7 +87,7 @@ public class SwapIndex extends InterestRateIndex {
     }
 
     public Period fixedLegTenor() /* @ReadOnly */ {
-        return fixedLegTenor;
+        return new Period(fixedLegTenor.length(), fixedLegTenor.units());
     }
 
     public BusinessDayConvention fixedLegConvention() /* @ReadOnly */ {
