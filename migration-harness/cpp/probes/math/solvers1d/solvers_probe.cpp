@@ -44,7 +44,13 @@ namespace {
         {"small_falling", -1.0e-27, 1.0, 1.0, 0.0, 2.0, 0.1, 100},
         {"tiny", 1.0e-30, 1.0, 1.0, 0.0, 2.0, 0.1, 100},
         {"root_at_zero", 1.0, 0.0, 3.0, -1.0, 2.0, 0.1, 100},
-        {"few_evaluations", 1.0, 1.0, 1.0, 0.0, 2.0, 0.1, 4}};
+        {"few_evaluations", 1.0, 1.0, 1.0, 0.0, 2.0, 0.1, 4},
+        {"three_evaluations", 1.0, 1.0, 1.0, 0.0, 2.0, 0.1, 3},
+        {"one_evaluation", 1.0, 1.0, 1.0, 0.0, 2.0, 0.1, 1},
+        {"no_evaluation", 1.0, 1.0, 1.0, 0.0, 2.0, 0.1, 0},
+        // the first step of Newton leaves the bracket
+        {"out_of_bracket", 1.0, 1.0, 0.45, 0.0, 1.6, 0.1, 100},
+        {"out_of_bracket_three_evaluations", 1.0, 1.0, 0.45, 0.0, 1.6, 0.1, 3}};
 
     template <class Solver>
     void run(ReferenceWriter& out, const std::string& solverName) {
@@ -61,8 +67,9 @@ namespace {
                         try {
                             r["root"] = bracketed ? solver.solve(f, accuracy, guess, c.xMin, c.xMax) :
                                                     solver.solve(f, accuracy, guess, c.step);
-                        } catch (const std::exception&) {
+                        } catch (const std::exception& e) {
                             r["error"] = true;
+                            r["message"] = e.what();
                         }
                         r["evaluations"] = f.evaluations;
                         r["last"] = f.last;

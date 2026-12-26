@@ -212,7 +212,7 @@ abstract public class AbstractSolver1D< F extends Ops.DoubleOp > {
     }
 
     public void setMaxEvaluations(final int evaluations) {
-        this.maxEvaluations = Math.max(1, evaluations);
+        this.maxEvaluations = evaluations;
     }
 
     public void setLowerBound(final double lowerBound) {
