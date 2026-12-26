@@ -126,7 +126,7 @@ public class StubIborCoupon extends IborCoupon {
             final double spread, final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
         super(paymentDate, nominal, startDate, endDate, fixingDays,
-                makeStubIndex(stubIndexSelection, startDate, endDate, fixingDays, isInArrears, fixingConvention),
+                makeStubIndex(stubIndexSelection, startDate, endDate, fixingDays, isInArrears, fixingConvention, gearing),
                 gearing, spread, refPeriodStart, refPeriodEnd, dayCounter, isInArrears, exCouponDate,
                 fixingConvention);
         this.stubIndexSelection_ = stubIndexSelection;
@@ -166,12 +166,16 @@ public class StubIborCoupon extends IborCoupon {
 
     private static WeightedIndex makeStubIndex(final StubIndexSelection selection, final Date startDate,
             final Date endDate, final int fixingDays, final boolean isInArrears,
-            final BusinessDayConvention fixingConvention) {
+            final BusinessDayConvention fixingConvention, final double gearing) {
         QL.require(!selection.empty(), "StubIborCoupon requires a non-empty stub index selection");
         QL.require(!isInArrears, "stub index selection is not supported for in-arrears coupons");
         final Date fixingDate = selection.indices().get(0).fixingCalendar()
                 .advance(startDate, -fixingDays, TimeUnit.Days, fixingConvention);
-        return new WeightedIndex(selectComponents(selection, fixingDate, startDate, endDate));
+        final List< WeightedIndex.Component > components = selectComponents(selection, fixingDate, startDate, endDate);
+        // Component errors take precedence, but a rejected coupon must leave no index subscriptions.
+        final Period tenor = WeightedIndex.checkedTenor(components);
+        QL.require(gearing != 0, "Null gearing not allowed");
+        return new WeightedIndex(components, tenor);
     }
 
     private record Candidate(Date maturity, IborIndex index) {
@@ -255,7 +259,11 @@ public class StubIborCoupon extends IborCoupon {
         private final String name_;
 
         public WeightedIndex(final List< Component > components) {
-            super("Weighted", checkedTenor(components), first(components).fixingDays(), first(components).currency(),
+            this(components, checkedTenor(components));
+        }
+
+        private WeightedIndex(final List< Component > components, final Period tenor) {
+            super("Weighted", tenor, first(components).fixingDays(), first(components).currency(),
                     first(components).fixingCalendar(), first(components).businessDayConvention(),
                     first(components).endOfMonth(), first(components).dayCounter());
             this.components_ = List.copyOf(components);

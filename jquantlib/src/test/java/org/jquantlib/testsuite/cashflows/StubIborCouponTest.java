@@ -515,6 +515,50 @@ public class StubIborCouponTest {
     }
 
     @Test
+    public void zeroGearingLeavesStubIndexObserversUnchanged() {
+        final StubIndexSelection selection = interpolated(m1, m3);
+        final StubIborCoupon valid = new StubIborCoupon(end, 100.0, start, end, 2, selection);
+        final IborIndex index = valid.iborIndex();
+        final var base = IndexManager.getInstance().notifier("Weighted3M Actual/360");
+        final var named = IndexManager.getInstance().notifier(index.name());
+        final List<Observable> sources = List.of(m3, m1, new Settings().evaluationDate(), base, named);
+        final var before = sources.stream().map(Observable::getObservers).toList();
+        final int[] updates = { 0 };
+        final Observer counter = () -> ++updates[0];
+        index.addObserver(counter);
+        try {
+            for (final double gearing : new double[] { 0.0, -0.0 }) {
+                final var error = assertThrows(LibraryException.class,
+                        () -> new StubIborCoupon(end, 100.0, start, end, 2, selection, gearing));
+                final var after = sources.stream().map(Observable::getObservers).toList();
+                assertEquals(reference.getCase("refused: coupon without a gearing").expectedRaw(), error.getMessage());
+                assertEquals("3M, 1M, date, base and named history observer counts",
+                        before.stream().map(List::size).toList(), after.stream().map(List::size).toList());
+                assertEquals(before, after);
+                assertEquals(0, updates[0]);
+            }
+            m1.notifyObservers();
+            m3.notifyObservers();
+            base.notifyObservers();
+            named.notifyObservers();
+            assertEquals(4, updates[0]);
+        } finally {
+            index.deleteObserver(counter);
+        }
+    }
+
+    @Test
+    public void stubIndexErrorsPrecedeZeroGearing() {
+        refused("duplicate maturities",
+                () -> new StubIborCoupon(end, 100.0, start, end, 2, interpolated(m3, m1, m1), 0.0));
+        final IborIndex usd = other(2, new USDCurrency(), new Target(), new Actual360());
+        final var error = assertThrows(LibraryException.class,
+                () -> new StubIborCoupon(end, 100.0, start, end, 2, interpolated(m3, usd), 0.0));
+        assertEquals("Euribor3M Actual/360 currency does not match Other1M Actual/360", error.getMessage());
+        check.assertNoDifference();
+    }
+
+    @Test
     public void weightedIndexKeepsItsSubscriptionsAfterARejection() {
         final WeightedIndex index = weighted(m1, 0.5, m3, 0.5);
         final var base = IndexManager.getInstance().notifier("Weighted3M Actual/360");
