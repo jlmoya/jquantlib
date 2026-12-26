@@ -106,6 +106,24 @@ public class CashFlowDatesTest {
     }
 
     @Test
+    public void basketEntriesProtectKeysAndKeepValuesLive() {
+        final Given given = new Given();
+        final TimeBasket basket = new TimeBasket(List.of(given.day(0), given.day(1)), List.of(1.0, 2.0));
+        final var first = basket.entries().iterator().next();
+        final var last = basket.reverseEntries().iterator().next();
+        first.getKey().addAssign(10);
+        last.getKey().subAssign(10);
+        assertEquals(given.day(0), first.getKey());
+        assertEquals(given.day(1), last.getKey());
+        assertEquals(1.0, first.setValue(3.0), 0.0);
+        assertEquals(2.0, last.setValue(4.0), 0.0);
+        assertEquals(3.0, basket.get(given.day(0)), 0.0);
+        assertEquals(4.0, basket.get(given.day(1)), 0.0);
+        basket.set(given.day(1), 5.0);
+        assertEquals(5.0, last.getValue(), 0.0);
+    }
+
+    @Test
     public void timeBasket() {
         final Date d = new Given().day(0);
         final TimeBasket basket = new TimeBasket(List.of(d), List.of(1.0));

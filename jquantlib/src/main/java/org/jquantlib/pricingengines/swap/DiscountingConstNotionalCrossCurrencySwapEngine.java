@@ -211,7 +211,7 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         } else {
             QL.require(npvDate.ge(referenceDate), "NPV date (" + npvDate
                     + ") cannot be before discount curve reference date (" + referenceDate + ")");
-            r.valuationDate = npvDate;
+            r.valuationDate = npvDate.clone();
         }
 
         final Date fxSettle;

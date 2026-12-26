@@ -507,7 +507,7 @@ public class NonstandardSwap extends Swap {
                 QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 arguments.fixedIsRedemptionFlow[i] = true;
                 arguments.fixedCoupons.set(i, cf.amount());
-                arguments.fixedResetDates.set(i, arguments.fixedResetDates.get(jIdx));
+                arguments.fixedResetDates.set(i, arguments.fixedResetDates.get(jIdx).clone());
                 arguments.fixedPayDates.set(i, cfDate);
             }
         }
@@ -551,8 +551,8 @@ public class NonstandardSwap extends Swap {
                 QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 arguments.floatingIsRedemptionFlow[i] = true;
                 arguments.floatingCoupons.set(i, cf.amount());
-                arguments.floatingResetDates.set(i, arguments.floatingResetDates.get(jIdx));
-                arguments.floatingFixingDates.set(i, arguments.floatingFixingDates.get(jIdx));
+                arguments.floatingResetDates.set(i, arguments.floatingResetDates.get(jIdx).clone());
+                arguments.floatingFixingDates.set(i, arguments.floatingFixingDates.get(jIdx).clone());
                 arguments.floatingAccrualTimes.set(i, 0.0);
                 arguments.floatingSpreads.set(i, 0.0);
                 arguments.floatingGearings.set(i, 1.0);

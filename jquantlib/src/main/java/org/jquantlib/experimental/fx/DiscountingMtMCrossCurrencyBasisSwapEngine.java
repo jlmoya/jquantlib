@@ -219,7 +219,7 @@ public class DiscountingMtMCrossCurrencyBasisSwapEngine extends MtMCrossCurrency
 
         r.value = 0.0;
         r.errorEstimate = Constants.NULL_REAL;
-        r.valuationDate = valuationDate;
+        r.valuationDate = valuationDate.clone();
         r.npvDateDiscount = domesticValuationDiscount;
         r.legNPV = new double[numLegs];
         r.legBPS = new double[numLegs];

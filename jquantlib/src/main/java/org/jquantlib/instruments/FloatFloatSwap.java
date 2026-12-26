@@ -789,8 +789,8 @@ public class FloatFloatSwap extends Swap {
                 QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg1IsRedemptionFlow[i] = true;
                 a.leg1Coupons.set(i, cf.amount());
-                a.leg1ResetDates.set(i, a.leg1ResetDates.get(jIdx));
-                a.leg1FixingDates.set(i, a.leg1FixingDates.get(jIdx));
+                a.leg1ResetDates.set(i, a.leg1ResetDates.get(jIdx).clone());
+                a.leg1FixingDates.set(i, a.leg1FixingDates.get(jIdx).clone());
                 a.leg1AccrualTimes.set(i, 0.0);
                 a.leg1Spreads.set(i, 0.0);
                 a.leg1Gearings.set(i, 1.0);
@@ -836,8 +836,8 @@ public class FloatFloatSwap extends Swap {
                 QL.require(jIdx >= 0, "nominal redemption on " + cfDate + "has no corresponding coupon");
                 a.leg2IsRedemptionFlow[i] = true;
                 a.leg2Coupons.set(i, cf.amount());
-                a.leg2ResetDates.set(i, a.leg2ResetDates.get(jIdx));
-                a.leg2FixingDates.set(i, a.leg2FixingDates.get(jIdx));
+                a.leg2ResetDates.set(i, a.leg2ResetDates.get(jIdx).clone());
+                a.leg2FixingDates.set(i, a.leg2FixingDates.get(jIdx).clone());
                 a.leg2AccrualTimes.set(i, 0.0);
                 a.leg2Spreads.set(i, 0.0);
                 a.leg2Gearings.set(i, 1.0);

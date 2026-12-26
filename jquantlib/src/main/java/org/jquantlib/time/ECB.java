@@ -30,6 +30,7 @@
 package org.jquantlib.time;
 
 import java.util.Collections;
+import java.util.NavigableSet;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -50,9 +51,9 @@ public final class ECB {
 
     private ECB() { /* static-only utility */ }
 
-    private static final SortedSet<Date> KNOWN_DATES = buildKnownDates();
+    private static final NavigableSet<Date> KNOWN_DATES = buildKnownDates();
 
-    private static SortedSet<Date> buildKnownDates() {
+    private static NavigableSet<Date> buildKnownDates() {
         final long[] serials = {
                 // 2005
                 38371, 38391, 38420, 38455, 38483, 38511,
@@ -115,7 +116,7 @@ public final class ECB {
                 45322, 45364, 45399, 45455, 45497, 45553,
                 45588, 45644
         };
-        final SortedSet<Date> set = new TreeSet<>(new java.util.Comparator<Date>() {
+        final NavigableSet<Date> set = new TreeSet<>(new java.util.Comparator<Date>() {
             @Override
             public int compare(final Date a, final Date b) {
                 return Long.compare(a.serialNumber(), b.serialNumber());
@@ -134,7 +135,7 @@ public final class ECB {
 
     /** Unmodifiable view of the known ECB maintenance-start date set. */
     public static SortedSet<Date> knownDates() {
-        return Collections.unmodifiableSortedSet(KNOWN_DATES);
+        return Collections.unmodifiableSortedSet(new Series.KeyView<>(KNOWN_DATES, Dates::copy));
     }
 
     public static void addDate(final Date d) {
