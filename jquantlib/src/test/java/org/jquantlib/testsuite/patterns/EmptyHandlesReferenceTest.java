@@ -26,6 +26,7 @@ import org.jquantlib.model.marketmodels.browniangenerators.MTBrownianGeneratorFa
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gsr;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
+import org.jquantlib.pricingengines.capfloor.gaussian1d.Gaussian1dCapFloorEngine;
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dFloatFloatSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dNonstandardSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dSwaptionEngine;
@@ -145,6 +146,15 @@ public class EmptyHandlesReferenceTest {
                 new Gaussian1dFloatFloatSwaptionEngine(model, 64, 7.0, true, false, oas, discount);
         compare("Gaussian1d float float swaption engine, discount curve", discount, curve, rate, floatFloat);
         compare("Gaussian1d float float swaption engine, spread", oas, quote, quote, floatFloat);
+        compare("Gaussian1d cap engine, discount curve", discount, curve, rate,
+                new Gaussian1dCapFloorEngine(model.currentLink(), 64, 7.0, true, false, discount));
+        // the curve is there from the beginning
+        discount.linkTo(curve);
+        compare("Gaussian1d swaption engine, first discount curve", discount, flat.currentLink(), rate,
+                new Gaussian1dSwaptionEngine(model, 64, 7.0, true, false, discount));
+        discount.linkTo(curve);
+        compare("Gaussian1d cap engine, first discount curve", discount, flat.currentLink(), rate,
+                new Gaussian1dCapFloorEngine(model.currentLink(), 64, 7.0, true, false, discount));
         check.assertNoDifference();
     }
 

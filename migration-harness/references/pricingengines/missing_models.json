@@ -1,0 +1,284 @@
+{
+  "cases": [
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "Jamshidian, European"
+    },
+    {
+      "expected": "cannot use the Jamshidian decomposition on exotic swaptions",
+      "inputs": {},
+      "name": "Jamshidian, Bermudan"
+    },
+    {
+      "expected": "non zero spread (0.001) not allowed",
+      "inputs": {},
+      "name": "Jamshidian, spread"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with JamshidianSwaptionEngine",
+      "inputs": {},
+      "name": "Jamshidian, par yield curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "Jamshidian with curve, European"
+    },
+    {
+      "expected": "cannot use the Jamshidian decomposition on exotic swaptions",
+      "inputs": {},
+      "name": "Jamshidian with curve, Bermudan"
+    },
+    {
+      "expected": "non zero spread (0.001) not allowed",
+      "inputs": {},
+      "name": "Jamshidian with curve, spread"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with JamshidianSwaptionEngine",
+      "inputs": {},
+      "name": "Jamshidian with curve, par yield curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Gaussian1d Jamshidian, European"
+    },
+    {
+      "expected": "cannot use the Jamshidian decomposition on exotic swaptions",
+      "inputs": {},
+      "name": "Gaussian1d Jamshidian, Bermudan"
+    },
+    {
+      "expected": "non zero spread (0.001) not allowed",
+      "inputs": {},
+      "name": "Gaussian1d Jamshidian, spread"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dJamshidianSwaptionEngine",
+      "inputs": {},
+      "name": "Gaussian1d Jamshidian, par yield curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, Hull-White, European"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, Hull-White, Bermudan"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, Hull-White, spread"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, Hull-White, par yield curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, G2, European"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, G2, Bermudan"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, G2, spread"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "finite differences, G2, par yield curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "G2, European"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "G2, Bermudan"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "G2, spread"
+    },
+    {
+      "expected": "cash-settled swaptions not priced with G2 engine",
+      "inputs": {},
+      "name": "G2, par yield curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "tree, European"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "tree, Bermudan"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "tree, spread"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with TreeSwaptionEngine",
+      "inputs": {},
+      "name": "tree, par yield curve"
+    },
+    {
+      "expected": "could not notify one or more observers: empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "a Hull-White model loses its curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Jamshidian, model without curve, European"
+    },
+    {
+      "expected": "cannot use the Jamshidian decomposition on exotic swaptions",
+      "inputs": {},
+      "name": "Jamshidian, model without curve, Bermudan"
+    },
+    {
+      "expected": "non zero spread (0.001) not allowed",
+      "inputs": {},
+      "name": "Jamshidian, model without curve, spread"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with JamshidianSwaptionEngine",
+      "inputs": {},
+      "name": "Jamshidian, model without curve, par yield curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, Hull-White without curve, European"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, Hull-White without curve, Bermudan"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, Hull-White without curve, spread"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, Hull-White without curve, par yield curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, G2 without curve, European"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, G2 without curve, Bermudan"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, G2 without curve, spread"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "finite differences, G2 without curve, par yield curve"
+    },
+    {
+      "expected": "null model",
+      "inputs": {},
+      "name": "analytic cap"
+    },
+    {
+      "expected": "null model",
+      "inputs": {},
+      "name": "analytic cap, spread"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Gaussian1d cap"
+    },
+    {
+      "expected": "Non zero spreads (0.001) are not allowed.",
+      "inputs": {},
+      "name": "Gaussian1d cap, spread"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "tree cap"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "tree cap, spread"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "Monte Carlo cap"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "Monte Carlo cap, spread"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "Monte Carlo cap, no samples"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "Monte Carlo cap, no samples, spread"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "Monte Carlo cap by its maker"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "Monte Carlo cap by its maker, spread"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Monte Carlo cap, model without curve"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "Monte Carlo cap, model without curve, spread"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T09:00:01Z",
+  "generated_by": "missing_models_probe",
+  "test_group": "pricingengines/missing_models"
+}

@@ -136,6 +136,33 @@
       "name": "Gaussian1d float float swaption engine, spread"
     },
     {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d cap engine, discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": true,
+        "reset": true
+      },
+      "inputs": {},
+      "name": "Gaussian1d swaption engine, first discount curve"
+    },
+    {
+      "expected": {
+        "changed": false,
+        "linked": false,
+        "reset": false
+      },
+      "inputs": {},
+      "name": "Gaussian1d cap engine, first discount curve"
+    },
+    {
       "expected": "empty Handle cannot be dereferenced",
       "inputs": {},
       "name": "Heston SLV by finite differences, empty model"
@@ -194,7 +221,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T08:36:22Z",
+  "generated_at": "2026-12-26T09:04:32Z",
   "generated_by": "empty_handles_probe",
   "test_group": "patterns/empty_handles"
 }

@@ -13,6 +13,7 @@
 #include <ql/models/equity/hestonslvmcmodel.hpp>
 #include <ql/models/marketmodels/browniangenerators/mtbrowniangenerator.hpp>
 #include <ql/models/shortrate/onefactormodels/gsr.hpp>
+#include <ql/pricingengines/capfloor/gaussian1dcapfloorengine.hpp>
 #include <ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.hpp>
 #include <ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.hpp>
 #include <ql/pricingengines/swaption/gaussian1dswaptionengine.hpp>
@@ -134,6 +135,15 @@ int main() {
             ext::make_shared<Gaussian1dFloatFloatSwaptionEngine>(model, 64, 7.0, true, false, oas, discount);
         test("Gaussian1d float float swaption engine, discount curve", discount, curve, rate, floatFloat);
         test("Gaussian1d float float swaption engine, spread", oas, quote, quote, floatFloat);
+        test("Gaussian1d cap engine, discount curve", discount, curve, rate,
+             ext::make_shared<Gaussian1dCapFloorEngine>(*model, 64, 7.0, true, false, discount));
+        // the curve is there from the beginning
+        discount.linkTo(curve);
+        test("Gaussian1d swaption engine, first discount curve", discount, *flat, rate,
+             ext::make_shared<Gaussian1dSwaptionEngine>(model, 64, 7.0, true, false, discount));
+        discount.linkTo(curve);
+        test("Gaussian1d cap engine, first discount curve", discount, *flat, rate,
+             ext::make_shared<Gaussian1dCapFloorEngine>(*model, 64, 7.0, true, false, discount));
     }
     {
         const auto heston = ext::make_shared<HestonModel>(

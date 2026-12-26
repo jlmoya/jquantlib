@@ -34,7 +34,6 @@
 */
 package org.jquantlib.pricingengines.capfloor.gaussian1d;
 
-import org.jquantlib.QL;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.instruments.CapFloor;
@@ -42,6 +41,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -61,12 +61,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>The C++ engine extends
- *     {@code GenericModelEngine<Gaussian1dModel, CapFloor::arguments,
- *     CapFloor::results>}. Java extends {@link CapFloor.Engine} (which extends
- *     {@link org.jquantlib.pricingengines.GenericEngine}) and stores model +
- *     discount-curve handles directly (same pattern as
- *     {@link org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dSwaptionEngine}).
  * <li>The C++ {@code arguments_.indexes[i]} cast to {@code IborIndex} is
  *     replicated via {@link CapFloor.ArgumentsImpl#indexes} (added by the
  *     Phase 2j WI-2.2 align commit). When the index is {@code null} or not an
@@ -86,9 +80,9 @@ import static org.jquantlib.util.DataFormatters.number;
  * @see Gaussian1dModel
  * @see CapFloor
  */
-public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
+public class Gaussian1dCapFloorEngine
+        extends GenericModelEngine< Gaussian1dModel, CapFloor.Arguments, CapFloor.Results > {
 
-    private final Gaussian1dModel model_;
     private final int integrationPoints_;
     private final double stddevs_;
     private final boolean extrapolatePayoff_;
@@ -123,19 +117,13 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
     public Gaussian1dCapFloorEngine(final Gaussian1dModel model, final int integrationPoints, final double stddevs,
             final boolean extrapolatePayoff, final boolean flatPayoffExtrapolation,
             final Handle< YieldTermStructure > discountCurve) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
+        super(model, new CapFloor.ArgumentsImpl(), new CapFloor.ResultsImpl());
         this.integrationPoints_ = integrationPoints;
         this.stddevs_ = stddevs;
         this.extrapolatePayoff_ = extrapolatePayoff;
         this.flatPayoffExtrapolation_ = flatPayoffExtrapolation;
         this.discountCurve_ = (discountCurve != null) ? discountCurve : new Handle< YieldTermStructure >();
-
-        this.model_.addObserver(this);
-        if ( !this.discountCurve_.empty() ) {
-            this.discountCurve_.addObserver(this);
-        }
+        // like C++ (gaussian1dcapfloorengine.hpp:42-53), the engine does not register with the discount curve
     }
 
     public Gaussian1dCapFloorEngine(final Gaussian1dModel model, final int integrationPoints) {
@@ -180,10 +168,6 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
             r[i] = a.get(i);
         }
         return r;
-    }
-
-    public Gaussian1dModel model() {
-        return model_;
     }
 
     public int integrationPoints() {
@@ -234,12 +218,12 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
         final double[] forwards = new double[optionlets];
         double value = 0.0;
 
-        final Date settlement = model_.termStructure().currentLink().referenceDate();
+        final Date settlement = model().termStructure().currentLink().referenceDate();
 
         final CapFloor.Type type = args.type;
 
         // State-variable grid (same for all optionlets — mirrors C++ scope)
-        final Array zArray = model_.yGrid(stddevs_, integrationPoints_);
+        final Array zArray = model().yGrid(stddevs_, integrationPoints_);
         final double[] z = arrayToDoubles(zArray);
         final int gridSize = z.length;
         final double[] p = new double[gridSize];
@@ -256,7 +240,7 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
 
                 final double f = args.nominals[i] * args.gearings[i];
                 final Date fixingDate = args.fixingDates[i];
-                final double fixingTime = model_.termStructure().currentLink().timeFromReference(fixingDate);
+                final double fixingTime = model().termStructure().currentLink().timeFromReference(fixingDate);
 
                 double strike;
 
@@ -272,22 +256,23 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
                         for ( int j = 0; j < gridSize; j++ ) {
                             final double floatingLegNpv;
                             if ( iborIndex != null ) {
-                                floatingLegNpv = args.accrualTimes[i] * model_.forwardRate(fixingDate, fixingDate, z[j],
-                                        iborIndex) * model_.zerobond(paymentDate, fixingDate, z[j], discountCurve_);
+                                floatingLegNpv = args.accrualTimes[i]
+                                        * model().forwardRate(fixingDate, fixingDate, z[j], iborIndex)
+                                        * model().zerobond(paymentDate, fixingDate, z[j], discountCurve_);
                             } else {
                                 floatingLegNpv =
-                                        model_.zerobond(valueDate, fixingDate, z[j]) - model_.zerobond(paymentDate,
+                                        model().zerobond(valueDate, fixingDate, z[j]) - model().zerobond(paymentDate,
                                                 fixingDate, z[j]);
                             }
                             final double fixedLegNpv =
-                                    strike * args.accrualTimes[i] * model_.zerobond(paymentDate, fixingDate, z[j]);
-                            p[j] = Math.max(floatingLegNpv - fixedLegNpv, 0.0) / model_.numeraire(fixingTime, z[j],
+                                    strike * args.accrualTimes[i] * model().zerobond(paymentDate, fixingDate, z[j]);
+                            p[j] = Math.max(floatingLegNpv - fixedLegNpv, 0.0) / model().numeraire(fixingTime, z[j],
                                     discountCurve_);
                         }
 
                         final double price = integratePayoff(z, p, gridSize,
                                 /* capExtrapolation= */ true);
-                        values[i] = price * model_.numeraire(0.0, 0.0, discountCurve_) * f;
+                        values[i] = price * model().numeraire(0.0, 0.0, discountCurve_) * f;
                     }
                 }
 
@@ -302,22 +287,23 @@ public class Gaussian1dCapFloorEngine extends CapFloor.Engine {
                         for ( int j = 0; j < gridSize; j++ ) {
                             final double floatingLegNpv;
                             if ( iborIndex != null ) {
-                                floatingLegNpv = args.accrualTimes[i] * model_.forwardRate(fixingDate, fixingDate, z[j],
-                                        iborIndex) * model_.zerobond(paymentDate, fixingDate, z[j], discountCurve_);
+                                floatingLegNpv = args.accrualTimes[i]
+                                        * model().forwardRate(fixingDate, fixingDate, z[j], iborIndex)
+                                        * model().zerobond(paymentDate, fixingDate, z[j], discountCurve_);
                             } else {
                                 floatingLegNpv =
-                                        model_.zerobond(valueDate, fixingDate, z[j]) - model_.zerobond(paymentDate,
+                                        model().zerobond(valueDate, fixingDate, z[j]) - model().zerobond(paymentDate,
                                                 fixingDate, z[j]);
                             }
                             final double fixedLegNpv =
-                                    strike * args.accrualTimes[i] * model_.zerobond(paymentDate, fixingDate, z[j]);
-                            p[j] = Math.max(-(floatingLegNpv - fixedLegNpv), 0.0) / model_.numeraire(fixingTime, z[j],
+                                    strike * args.accrualTimes[i] * model().zerobond(paymentDate, fixingDate, z[j]);
+                            p[j] = Math.max(-(floatingLegNpv - fixedLegNpv), 0.0) / model().numeraire(fixingTime, z[j],
                                     discountCurve_);
                         }
 
                         final double price = integratePayoff(z, p, gridSize,
                                 /* capExtrapolation= */ false);
-                        floorlet = price * model_.numeraire(0.0, 0.0, discountCurve_) * f;
+                        floorlet = price * model().numeraire(0.0, 0.0, discountCurve_) * f;
                     }
 
                     if ( type == CapFloor.Type.Floor ) {
