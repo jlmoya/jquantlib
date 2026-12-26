@@ -114,21 +114,21 @@ public class ModifiedBesselFunctionReferenceTest {
             for (int i = 0; i < reals.length(); i++) {
                 final JSONArray row = reals.getJSONArray(i);
                 final double x = row.getDouble(0);
-                order(nu, x, name + " at " + x, row, moved.getJSONArray(i), List.of(
+                order(nu, name + " at " + x, row, moved.getJSONArray(i),
                         () -> Complex.real(ModifiedBesselFunction.i(nu, x)),
                         () -> Complex.real(ModifiedBesselFunction.k(nu, x)),
                         () -> Complex.real(ModifiedBesselFunction.iExpWeighted(nu, x)),
-                        () -> Complex.real(ModifiedBesselFunction.kExpWeighted(nu, x))));
+                        () -> Complex.real(ModifiedBesselFunction.kExpWeighted(nu, x)));
             }
             final JSONArray movedComplex = cpp.getJSONObject("moved").getJSONArray("complex");
             final JSONArray rows = cpp.getJSONArray("complex");
             for (int i = 0; i < rows.length(); i++) {
                 final JSONArray row = rows.getJSONArray(i);
                 final Complex z = number(row.get(0));
-                order(nu, z.abs(), name + " at " + z, row, movedComplex.getJSONArray(i), List.of(
+                order(nu, name + " at " + z, row, movedComplex.getJSONArray(i),
                         () -> ModifiedBesselFunction.i(nu, z), () -> ModifiedBesselFunction.k(nu, z),
                         () -> ModifiedBesselFunction.iExpWeighted(nu, z),
-                        () -> ModifiedBesselFunction.kExpWeighted(nu, z)));
+                        () -> ModifiedBesselFunction.kExpWeighted(nu, z));
             }
         }
         comparison.verify();
@@ -145,30 +145,51 @@ public class ModifiedBesselFunctionReferenceTest {
      * The row holds the argument, I, K, weighted I and weighted K; "moved" is how far I and K of C++ itself move when the
      * argument changes in the last bit, at most 3.9e-9 for the rows of CANCELLED.
      */
-    private void order(final double nu, final double modulus, final String at, final JSONArray row, final JSONArray moved,
-            final List<Supplier<Complex>> functions) {
-        final String[] names = { "I", "K", "weighted I", "weighted K" };
-        // next to the band of 1e-9 around an integer C++ divides a difference that has cancelled by sin(nu pi)
-        final double distance = Math.abs(Math.abs(nu) - Math.rint(Math.abs(nu)));
-        final boolean noise = distance >= 1.0e-9 && distance < 1.0e-5 && modulus < 13.0;
-        for (int j = 0; j < names.length; j++) {
-            final String what = names[j] + " of " + at;
-            final Object cpp = row.get(j + 1);
-            final Supplier<Complex> function = functions.get(j);
-            if (cpp instanceof String && ((String) cpp).startsWith("error: ")) {
-                comparison.same(what, assertThrows(LibraryException.class, function::get).getMessage(),
-                        ((String) cpp).substring(7));
-            } else if (!(noise && j % 2 == 1)) {
-                final Complex expected = number(cpp);
-                final Complex java = function.get();
-                if (Double.isFinite(expected.real()) && Double.isFinite(expected.imag())) {
-                    final double tolerance = CANCELLED.contains(at) ? Math.max(1.0e-12, moved.getDouble(j % 2)) : 1.0e-12;
-                    comparison.same(what + " is " + java + ", C++ " + expected + ", within " + tolerance,
-                            java.sub(expected).abs() <= tolerance * expected.abs(), true);
-                } else {
-                    comparison.exact(what + ", real part", java.real(), expected.real());
-                    comparison.exact(what + ", imaginary part", java.imag(), expected.imag());
-                }
+    private void order(final double nu, final String at, final JSONArray row, final JSONArray moved,
+            final Supplier<Complex> i, final Supplier<Complex> k,
+            final Supplier<Complex> weightedI, final Supplier<Complex> weightedK) {
+        check("I", at, row.get(1), moved, 0, i);
+        check("weighted I", at, row.get(3), moved, 0, weightedI);
+
+        final double distance = Math.abs(nu - Math.rint(nu));
+        final Complex argument = number(row.get(0));
+        if (distance >= 1.0e-9 && distance < 1.0e-5 && argument.abs() < 13.0) {
+            final List<Complex> expected = List.of(number(row.get(2)), number(row.get(4)));
+            final List<Complex> actual = List.of(k.get(), weightedK.get());
+            if (nu == 1.9999999989 && argument.equals(new Complex(8.0, -5.0))) {
+                // QuantLib 1.44.1 modifiedbessel.cpp:198-201 subtracts nearly equal I values.
+                // A one-ulp input step moves Re K by 4.199e-5 and Re weighted K by 1.262e-8.
+                // Require one complete C++ pair, including both imaginary parts. The second
+                // pair is from the Linux modified_bessel_probe, case 14, complex row 4.
+                final List<Complex> linux = List.of(
+                        new Complex(0.00012273009274904736, -0.00020670331410365875),
+                        new Complex(-5.677276083169338e-08, -5.992680310012078e-08));
+                comparison.same("K and weighted K of " + at + ": " + actual + ", C++ " + expected + " or " + linux,
+                        actual.equals(expected) || actual.equals(linux), true);
+            } else {
+                comparison.same("K and weighted K of " + at, actual, expected);
+            }
+        } else {
+            check("K", at, row.get(2), moved, 1, k);
+            check("weighted K", at, row.get(4), moved, 1, weightedK);
+        }
+    }
+
+    private void check(final String name, final String at, final Object cpp, final JSONArray moved,
+            final int kind, final Supplier<Complex> function) {
+        final String what = name + " of " + at;
+        if (cpp instanceof String message && message.startsWith("error: ")) {
+            comparison.same(what, assertThrows(LibraryException.class, function::get).getMessage(), message.substring(7));
+        } else {
+            final Complex expected = number(cpp);
+            final Complex java = function.get();
+            if (Double.isFinite(expected.real()) && Double.isFinite(expected.imag())) {
+                final double tolerance = CANCELLED.contains(at) ? Math.max(1.0e-12, moved.getDouble(kind)) : 1.0e-12;
+                comparison.same(what + " is " + java + ", C++ " + expected + ", within " + tolerance,
+                        java.sub(expected).abs() <= tolerance * expected.abs(), true);
+            } else {
+                comparison.exact(what + ", real part", java.real(), expected.real());
+                comparison.exact(what + ", imaginary part", java.imag(), expected.imag());
             }
         }
     }
