@@ -43,7 +43,7 @@ public class LatticeRsg {
     public LatticeRsg(final int dimensionality, final double[] z, final int n) {
         this.dimensionality_ = dimensionality;
         this.n_ = n;
-        this.z_ = z; // C++ moves the vector in; we share the reference (read-only access).
+        this.z_ = z.clone();
         this.sequence_ = new Sample(dimensionality);
     }
 

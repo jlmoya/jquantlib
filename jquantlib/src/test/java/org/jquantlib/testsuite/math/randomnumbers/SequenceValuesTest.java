@@ -4,6 +4,8 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 
+import org.jquantlib.math.randomnumbers.LatticeRsg;
+import org.jquantlib.math.randomnumbers.RandomizedLDS;
 import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.junit.Test;
 
@@ -28,5 +30,26 @@ public class SequenceValuesTest {
             assertArrayEquals(second, copy.lastSequence().value(), 0.0);
             assertArrayEquals(first, source.lastSequence().value(), 0.0);
         }
+    }
+
+    @Test
+    public void latticeOwnsTheGeneratingVector() {
+        final double[] z = { 1, 3 };
+        final var lattice = new LatticeRsg(2, z, 4);
+        z[0] = 3;
+        lattice.nextSequence();
+        assertArrayEquals(new double[] { 0.25, 0.75 }, lattice.nextSequence().value, 0.0);
+    }
+
+    @Test
+    public void randomizedLatticeRestoresTheOriginalVector() {
+        final double[] z = { 1, 3 };
+        final var lattice = RandomizedLDS.ofLattice(2, z, 4, 42);
+        lattice.nextSequence();
+        assertArrayEquals(new double[] { 0.62454011442605406, 0.54654298431705683 }, lattice.nextSequence(), 0.0);
+        z[0] = 3;
+        lattice.nextRandomizer();
+        lattice.nextSequence();
+        assertArrayEquals(new double[] { 0.20071431167889386, 0.93343478778842837 }, lattice.nextSequence(), 0.0);
     }
 }

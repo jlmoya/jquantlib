@@ -115,11 +115,11 @@ public class RandomizedLDS {
     }
 
     /**
-     * Convenience for {@link LatticeRsg}: rebuilds a fresh LatticeRsg on each invocation using the supplied generator
-     * vector (which is read-only).
+     * Restarts the lattice from the original generating vector on each randomizer change.
      */
     public static RandomizedLDS ofLattice(final int dimensionality, final double[] z, final int n, final long prsSeed) {
-        final Supplier< Lds > factory = () -> latticeAdapter(dimensionality, z, n);
+        final double[] original = z.clone();
+        final Supplier< Lds > factory = () -> latticeAdapter(dimensionality, original, n);
         final RandomSequenceGenerator< MersenneTwisterUniformRng > prsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
                 MersenneTwisterUniformRng.class, dimensionality, prsSeed);
         return new RandomizedLDS(factory, prsg);
