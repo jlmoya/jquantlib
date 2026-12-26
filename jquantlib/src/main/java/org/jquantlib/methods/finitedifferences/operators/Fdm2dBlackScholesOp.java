@@ -95,11 +95,8 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
      * @param localVol                  when {@code true}, sample
      *                                  {@code p1.localVolatility()} /
      *                                  {@code p2.localVolatility()} per node
-     * @param illegalLocalVolOverwrite  fallback sigma substituted when
-     *                                  {@code localVol(...)} throws;
-     *                                  any negative
-     *                                  value disables the fallback (matches
-     *                                  C++ {@code -Null<Real>})
+     * @param illegalLocalVolOverwrite  fallback sigma for a {@link LibraryException} from {@code localVol(...)};
+     *                                  any negative value disables the fallback
      */
     public Fdm2dBlackScholesOp(final FdmMesher mesher,
                                final GeneralizedBlackScholesProcess p1,
@@ -182,12 +179,12 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
                 if (haveOverride) {
                     try {
                         s1 = localVol1.localVol(tMid, x.get(i), true);
-                    } catch (final RuntimeException e) {
+                    } catch (final LibraryException e) {
                         s1 = illegalLocalVolOverwrite;
                     }
                     try {
                         s2 = localVol2.localVol(tMid, y.get(i), true);
-                    } catch (final RuntimeException e) {
+                    } catch (final LibraryException e) {
                         s2 = illegalLocalVolOverwrite;
                     }
                 } else {
