@@ -154,6 +154,16 @@ public class SampleOutputTest {
         longerExample("MulticurveBootstrapping", new MulticurveBootstrapping());
     }
 
+    @Test
+    public void marketModels() throws IOException {
+        longerExample("MarketModels", new MarketModels(new MarketModels.Paths(512, 512, 128, 8, 15)));
+    }
+
+    @Test
+    public void marketModelsBermudan() throws IOException {
+        longerExample("MarketModels, Bermudan", () -> MarketModels.bermudan(new MarketModels.Paths(512, 128, 128, 8, 15)));
+    }
+
     private static void longerExample(final String example, final Runnable sample) throws IOException {
         sameLines(example, linesOf(example, "longer/examples.json"),
                 output(sample).lines().filter(line -> !line.startsWith(" time to ")).toList());
