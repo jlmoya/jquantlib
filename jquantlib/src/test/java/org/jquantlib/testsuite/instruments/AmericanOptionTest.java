@@ -1547,6 +1547,17 @@ public class AmericanOptionTest {
         }
     }
 
+    /** C++ americanoption.cpp:2074-2125: the holder can always exercise. */
+    @Test
+    public void testQdEnginesNotBelowExerciseValue() {
+        QL.info("Testing that the QD+ and QD fixed-point engines are never worth less than immediate exercise...");
+        checkNotBelowExerciseValue(new DeepInTheMoney[] {
+                new DeepInTheMoney(Option.Type.Call, 60.0, -0.10, 0.06, 0.40, 10),
+                new DeepInTheMoney(Option.Type.Call, 80.0, -0.05, 0.06, 0.20, 10),
+                new DeepInTheMoney(Option.Type.Put, 140.0, 0.06, 0.00, 0.20, 10) },
+                List.of(QdPlusAmericanEngine::new, QdFpAmericanEngine::new));
+    }
+
     /**
      * Port of QuantLib v1.42.1 {@code AmericanOption::testQdNegativeDividendYield}
      * (test-suite/americanoption.cpp lines 1754-1823). Cross-checks

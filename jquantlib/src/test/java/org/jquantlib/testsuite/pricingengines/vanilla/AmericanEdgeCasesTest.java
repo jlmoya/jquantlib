@@ -116,4 +116,14 @@ public class AmericanEdgeCasesTest {
     public void bjerksundStensland() {
         check("bjerksund");
     }
+
+    @Test
+    public void qdPlus() {
+        check("qdplus");
+    }
+
+    @Test
+    public void qdFixedPoint() {
+        check("qdfp");
+    }
 }
