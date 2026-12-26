@@ -17,6 +17,7 @@ import java.util.function.DoubleFunction;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CashFlow;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.Thirty360;
@@ -245,7 +246,9 @@ public class SwaptionAdditionalTest {
 
         final Swaption swaption = vars.swaption(vars.swap(length, 0.06, startDate, 0.0, VanillaSwap.Type.Payer),
                 exerciseDate, 0.20);
-        assertEquals("cached swaption value, coupons at par", 0.036418158579, swaption.NPV(), 1.0e-12);
+        final double cachedNPV =
+                IborCoupon.Settings.getInstance().usingAtParCoupons() ? 0.036418158579 : 0.036421429684;
+        assertEquals("cached swaption value", cachedNPV, swaption.NPV(), 1.0e-12);
 
         final Swaption overnight = new Swaption(vars.overnightSwap(length, 0.06, startDate, VanillaSwap.Type.Payer),
                 new EuropeanExercise(exerciseDate), Settlement.Type.Physical, Settlement.Method.PhysicalOTC);

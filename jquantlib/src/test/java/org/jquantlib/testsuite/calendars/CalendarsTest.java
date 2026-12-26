@@ -700,6 +700,7 @@ public class CalendarsTest {
         QL.info("Testing holidays for SOFR...");
 
         final Calendar sofr = new UnitedStates(UnitedStates.Market.SOFR);
+        assertEquals("SOFR fixing calendar", sofr.name());
 
         final Date[] goodFridays = {
                 new Date(14, Month.April, 2017),
@@ -736,6 +737,7 @@ public class CalendarsTest {
         QL.info("Testing holiday occurrence of Juneteenth for US Federal Reserve calendar...");
 
         final Calendar fedCalendar = new UnitedStates(UnitedStates.Market.FederalReserve);
+        assertEquals("Federal Reserve Bankwire System", fedCalendar.name());
 
         final List<Date> expectedHol = new ArrayList<>();
         // Sunday, moved to Monday 20th: (19, June, 2022) skipped
@@ -850,6 +852,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.FrankfurtStockExchange);
+        assertEquals("Frankfurt stock exchange", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -883,6 +886,7 @@ public class CalendarsTest {
                 new Date(31, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Eurex);
+        assertEquals("Eurex", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -914,6 +918,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Xetra);
+        assertEquals("Xetra", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -1380,55 +1385,21 @@ public class CalendarsTest {
     public void testTASECalendar() {
         QL.info("Testing TASE calendar...");
 
-        final List<Date> expected2013 = dateList(
-                new Date(24, Month.February, 2013),
-                new Date(25, Month.March, 2013),
-                new Date(26, Month.March, 2013),
-                new Date(31, Month.March, 2013),
-                new Date(1, Month.April, 2013),
-                new Date(15, Month.April, 2013),
-                new Date(16, Month.April, 2013),
-                new Date(14, Month.May, 2013),
-                new Date(15, Month.May, 2013),
-                new Date(16, Month.July, 2013),
-                new Date(4, Month.September, 2013),
-                new Date(5, Month.September, 2013),
-                new Date(18, Month.September, 2013),
-                new Date(19, Month.September, 2013),
-                new Date(25, Month.September, 2013),
-                new Date(26, Month.September, 2013)
-        );
+        checkTaseHolidays(2013, dates(
+                "2013: 24/2 25/3 26/3 31/3 1/4 15/4 16/4 14/5 15/5 16/7 4/9 5/9 18/9 19/9 25/9 26/9"));
+        checkTaseHolidays(2025, dates(
+                "2025: 13/4 30/4 1/5 2/6 3/8 23/9 24/9 1/10 2/10 6/10 7/10 13/10 14/10"));
+    }
 
-        // C++ QuantLib v1.43 moved the TASE weekend from Friday+Saturday to
-        // Saturday+Sunday, pinned to 5-Jan-2026. TelAvivImpl::isWeekend now
-        // reports the POST-switch weekend unconditionally, while isBusinessDay
-        // applies the date-dependent rule. Consequently, for dates before the
-        // switch a Friday is a non-business day that isWeekend() no longer
-        // calls a weekend, so Calendar.holidayList(..., false) reports every
-        // pre-2026 Friday as a holiday.
-        //
-        // This is upstream behaviour, not a port artifact: the v1.43-generated
-        // reference (migration-harness references, time/calendars/all.json)
-        // lists 53 Fridays among Israel's 64 holidays for 2021, versus 4 in
-        // 2026. Expect them here so the test asserts v1.43 semantics.
-        for (Date d = new Date(1, Month.January, 2013);
-                d.le(new Date(31, Month.December, 2013));
-                d = d.add(1)) {
-            if (d.weekday() == Weekday.Friday) {
-                expected2013.add(d);
-            }
-        }
-        // ...and by the same token Sunday is now reported as a weekend, so a
-        // pre-switch holiday falling on a Sunday is filtered OUT of the list.
-        // The v1.43 reference confirms it: Israel's 2021 holidays break down as
-        // Fri 53 / Wed 3 / Mon 3 / Tue 3 / Thu 2 — no Sunday entries at all.
-        expected2013.removeIf(d -> d.weekday() == Weekday.Sunday);
-
-        final Calendar c = new Israel();
-        final List<Date> computed = Calendar.holidayList(c,
-                new Date(1, Month.January, 2013),
-                new Date(31, Month.December, 2013), false);
-        checkHolidays(computed, expected2013);
+    /** The holidays without the weekends, which were Friday and Saturday until 5 January 2026. */
+    private static void checkTaseHolidays(final int year, final List<Date> expected) {
+        final List<Date> holidays = Calendar.holidayList(new Israel(Israel.Market.TASE),
+                new Date(1, Month.January, year), new Date(31, Month.December, year), true);
+        final Date change = new Date(5, Month.January, 2026);
+        checkHolidays(holidays.stream()
+                .filter(d -> d.weekday() != Weekday.Saturday
+                        && d.weekday() != (d.ge(change) ? Weekday.Sunday : Weekday.Friday))
+                .toList(), expected);
     }
 
     @Test

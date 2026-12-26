@@ -22,13 +22,16 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.function.DoubleUnaryOperator;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.interpolations.FlatExtrapolator;
@@ -128,6 +131,55 @@ public class FlatExtrapolatorTest {
         final FlatExtrapolator f = new FlatExtrapolator(decorated);
         f.enableExtrapolation();
         return f;
+    }
+
+    /** {@code testFlatExtrapolation} of {@code test-suite/interpolations.cpp}. */
+    @Test
+    public void testFlatExtrapolation() {
+        final int n = X.length;
+        final CubicInterpolation cubic = naturalCubic();
+        cubic.enableExtrapolation();
+        final FlatExtrapolator f = new FlatExtrapolator(cubic);
+        final double tolerance = 1.0e-12;
+
+        assertThrows(LibraryException.class, () -> f.op(-1.0));
+        f.enableExtrapolation();
+
+        for ( int i = 0; i < n; ++i ) {
+            assertEquals(Y_CUBIC[i], f.op(X[i]), tolerance);
+        }
+        for ( int i = 0; i < n - 1; ++i ) {
+            final double mid = (X[i] + X[i + 1]) / 2.0;
+            assertEquals(cubic.op(mid), f.op(mid), tolerance);
+        }
+        for ( final double p : new double[] { -2.0, -1.0, -0.01 } ) {
+            assertEquals(Y_CUBIC[0], f.op(p), tolerance);
+        }
+        for ( final double p : new double[] { 4.01, 5.0, 10.0 } ) {
+            assertEquals(Y_CUBIC[n - 1], f.op(p), tolerance);
+        }
+
+        for ( final double p : new double[] { -1.0, 5.0 } ) {
+            assertEquals(0.0, f.derivative(p), tolerance);
+            assertEquals(0.0, f.secondDerivative(p), tolerance);
+        }
+        for ( final double p : new double[] { 0.5, 1.5, 2.5, 3.5 } ) {
+            assertEquals(cubic.derivative(p), f.derivative(p), tolerance);
+            assertEquals(cubic.secondDerivative(p), f.secondDerivative(p), tolerance);
+            assertEquals(cubic.primitive(p), f.primitive(p), tolerance);
+        }
+
+        assertEquals(cubic.primitive(X[0], true) + Y_CUBIC[0] * (-1.0 - X[0]), f.primitive(-1.0), tolerance);
+        assertEquals(cubic.primitive(X[n - 1], true) + Y_CUBIC[n - 1] * (5.0 - X[n - 1]), f.primitive(5.0), tolerance);
+
+        assertArrayEquals(X, f.xValues(), tolerance);
+        assertArrayEquals(Y_CUBIC, f.yValues(), tolerance);
+
+        assertTrue(f.isInRange(2.0));
+        assertFalse(f.isInRange(-1.0));
+
+        f.update();
+        assertEquals(cubic.op(2.0), f.op(2.0), tolerance);
     }
 
     //
