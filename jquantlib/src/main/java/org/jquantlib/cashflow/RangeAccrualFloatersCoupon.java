@@ -39,6 +39,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
@@ -128,7 +129,7 @@ public class RangeAccrualFloatersCoupon extends FloatingRateCoupon {
     }
 
     public List< Date > observationDates() {
-        return observationDates_;
+        return Dates.copy(observationDates_);
     }
 
     public List< Double > observationTimes() {

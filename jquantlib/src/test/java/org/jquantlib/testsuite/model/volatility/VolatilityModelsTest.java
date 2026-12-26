@@ -56,6 +56,7 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.TimeSeries;
@@ -98,29 +99,11 @@ public class VolatilityModelsTest {
     }
 
     /**
-     * Phase 5e.5b-CFC-d-190 body-fill: cross-validates the Java analytic
-     * GJR-GARCH(1,1) engine ({@link AnalyticGJRGARCHEngine}) against the
-     * C++ v1.42.1 oracle via the migration-harness probe
-     * {@code models/equity/gjrgarch_engine_probe.cpp}.
-     *
-     * <p>The fixture mirrors the test-suite {@code garch.cpp testEngines}
-     * parameter grid (omega=2e-6, alpha=0.024, beta=0.93, gamma=0.059,
-     * daysPerYear=365.0; strikes {35..60} in steps of 5; maturities
-     * {90, 180}; lambdas {0.0, 0.1, 0.2}). 36 calls and 6 puts are
-     * cross-validated. The unconditional variance {@code v0} is derived
-     * from {@code omega / (1 - m1)} per the C++ test driver.
-     *
-     * <p>Tolerance: LOOSE (1e-3). The Duan-Gauthier-Simonato-Sasseville
-     * (2006) Edgeworth approximation truncates after the fourth
-     * standardized moment; the C++ test-suite's own published reference
-     * values (analytic[k][i][j]) are quoted to 4 significant digits and
-     * agree with the engine output to roughly 5e-4. The Java port follows
-     * the identical formulas and therefore agrees with the C++ probe to
-     * many more digits in practice, but 1e-3 is the appropriate published
-     * inherent-noise tier for an Edgeworth approximation.
+     * The analytic GJR-GARCH(1,1) engine ({@link AnalyticGJRGARCHEngine}) against C++, with the parameters of
+     * {@code garch.cpp testEngines}: strikes 35 to 60, maturities of 90 and 180 days, lambda 0, 0.1 and 0.2.
      */
     @Test
-    public void testGjrGarchModelDeferred() {
+    public void testAnalyticGjrGarchEngine() {
         QL.info("Testing analytic GJR-GARCH(1,1) Edgeworth engine vs C++ probe...");
 
         final ReferenceReader ref = ReferenceReader.load("models/equity/gjrgarch_engine");
@@ -136,8 +119,6 @@ public class VolatilityModelsTest {
                 new FlatForward(eval, 0.0,  dayCounter));
 
         final List<String> failures = new ArrayList<>();
-        // Engine-inherent tier: see method Javadoc for justification.
-        final double tolerance = 1.0e-3;
 
         for (final String name : ref.caseNames()) {
             final ReferenceReader.Case c = ref.getCase(name);
@@ -181,10 +162,8 @@ public class VolatilityModelsTest {
             option.setPricingEngine(engine);
             final double javaNpv = option.NPV();
 
-            final double diff = Math.abs(javaNpv - cppNpv);
-            if (diff > tolerance) {
-                failures.add(name + ": Java=" + javaNpv + " cpp=" + cppNpv
-                        + " diff=" + diff + " tol=" + tolerance);
+            if (!Tolerance.tight(javaNpv, cppNpv)) {
+                failures.add(name + ": Java=" + javaNpv + " cpp=" + cppNpv + " diff=" + (javaNpv - cppNpv));
             }
         }
 

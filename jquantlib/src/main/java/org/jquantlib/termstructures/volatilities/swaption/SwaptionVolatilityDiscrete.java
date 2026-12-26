@@ -39,6 +39,7 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
@@ -163,7 +164,7 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
         for ( int i = 0; i < nOptionTenors_; ++i ) {
             this.optionTenors_.add(null);
         }
-        this.optionDates_ = new ArrayList<>(optionDates);
+        this.optionDates_ = Dates.copy(optionDates);
         this.optionTimes_ = new double[nOptionTenors_];
         this.optionDatesAsReal_ = new double[nOptionTenors_];
         this.optionInterpolatorTimes_ = new double[nOptionTenors_ + 1];
@@ -198,7 +199,7 @@ public abstract class SwaptionVolatilityDiscrete extends SwaptionVolatilityStruc
     //
 
     public List< Date > optionDates() {
-        return optionDates_;
+        return Dates.copy(optionDates_);
     }
 
     public double[] optionTimes() {

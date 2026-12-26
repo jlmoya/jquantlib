@@ -21,7 +21,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
 import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
-import org.jquantlib.experimental.basismodels.SwaptionCashFlows;
+import org.jquantlib.experimental.basismodels.IborLegCashFlows;
 import org.jquantlib.experimental.callablebonds.CallableBond;
 import org.jquantlib.experimental.callablebonds.CallableBondVolatilityStructure;
 import org.jquantlib.experimental.catbonds.BetaRisk;
@@ -357,11 +357,8 @@ public class ExperimentalMessagesTest {
     public void swaptionCashFlows() {
         final Leg leg = new FixedRateLeg(schedule, new Actual360()).withNotionals(100.0).withCouponRates(0.02).Leg();
         leg.add(2, new SimpleCashFlow(1.0, leg.get(1).date()));
-        check.error("no coupon", expected("swaption cash flows").get("no coupon"), () -> new SwaptionCashFlows() {
-            {
-                initIborLeg(leg, curve, true);
-            }
-        });
+        check.error("no coupon", expected("swaption cash flows").get("no coupon"),
+                () -> new IborLegCashFlows(leg, curve));
         check.assertNoDifference();
     }
 

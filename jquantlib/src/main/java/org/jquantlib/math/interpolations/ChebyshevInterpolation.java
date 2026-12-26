@@ -21,21 +21,22 @@
 
 package org.jquantlib.math.interpolations;
 
+import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.transcendental.JQuantMath;
 
+import java.util.stream.DoubleStream;
+
 /**
  * Chebyshev interpolation between discrete Chebyshev nodes.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/math/interpolations/chebyshevinterpolation.hpp/.cpp}.
+ * <p>Java port of {@code ql/math/interpolations/chebyshevinterpolation.hpp/.cpp} (QuantLib v1.44.1).
  *
  * <p>Reference: S.A. Sarra, <i>Chebyshev Interpolation: An Interactive Tour</i>.
  *
- * <p>The implementation reuses the barycentric {@link LagrangeInterpolation}
- * over the Chebyshev nodes, which is exactly what the C++ implementation does (it instantiates
- * {@code detail::LagrangeInterpolationImpl} on top of the Chebyshev grid).
+ * <p>This is the barycentric {@link LagrangeInterpolation} over the Chebyshev nodes; C++ instantiates
+ * {@code detail::LagrangeInterpolationImpl} for them.
  *
  * <p>Two flavours of Chebyshev nodes are supported:
  * <ul>
@@ -44,14 +45,9 @@ import org.jquantlib.math.transcendental.JQuantMath;
  *   <li>{@link PointsType#SecondKind}: {@code t_i = -cos(i * pi / (n - 1))},
  *       {@code i = 0..n-1} (includes the endpoints {@code -1, +1}).</li>
  * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-96.
  */
-public class ChebyshevInterpolation {
+public class ChebyshevInterpolation extends LagrangeInterpolation {
 
-    private final double[] x_;
-    private final double[] y_;
-    private final LagrangeInterpolation impl_;
     /**
      * Construct from an array of y-values; nodes are generated automatically (second-kind by default to match the C++
      * constructor's default argument).
@@ -62,9 +58,7 @@ public class ChebyshevInterpolation {
 
     /** Construct from an array of y-values with the given node flavour. */
     public ChebyshevInterpolation(final double[] y, final PointsType pointsType) {
-        this.x_ = nodes(y.length, pointsType);
-        this.y_ = y.clone();
-        this.impl_ = new LagrangeInterpolation(this.x_, this.y_);
+        super(nodes(y.length, pointsType), y);
     }
 
     /**
@@ -76,12 +70,7 @@ public class ChebyshevInterpolation {
 
     /** Construct by sampling {@code f} at the {@code n} Chebyshev nodes. */
     public ChebyshevInterpolation(final int n, final Ops.DoubleOp f, final PointsType pointsType) {
-        this.x_ = nodes(n, pointsType);
-        this.y_ = new double[n];
-        for ( int i = 0; i < n; ++i ) {
-            this.y_[i] = f.op(this.x_[i]);
-        }
-        this.impl_ = new LagrangeInterpolation(this.x_, this.y_);
+        this(DoubleStream.of(nodes(n, pointsType)).map(f::op).toArray(), pointsType);
     }
 
     /**
@@ -106,28 +95,17 @@ public class ChebyshevInterpolation {
         return t;
     }
 
-    /** The value at {@code x}, which must lie between the first and the last node. */
-    public double op(final double x) {
-        return op(x, false);
-    }
-
-    /** The value at {@code x}, also outside of the nodes if extrapolation is allowed. */
-    public double op(final double x, final boolean allowExtrapolation) {
-        return impl_.op(x, allowExtrapolation);
-    }
-
     /** Replace the y-values in-place; the new array must have the same length. */
     public void updateY(final double[] y) {
-        if ( y.length != y_.length ) {
-            throw new LibraryException("interpolation override has the wrong length");
+        QL.require(y.length == impl.vy.size(), "interpolation override has the wrong length");
+        for ( int i = 0; i < y.length; ++i ) {
+            impl.vy.set(i, y[i]);
         }
-        System.arraycopy(y, 0, y_, 0, y.length);
-        impl_.setY(y_);
     }
 
     /** Return the Chebyshev nodes for this interpolation (a defensive copy). */
     public double[] nodes() {
-        return x_.clone();
+        return xValues();
     }
 
     /** Chebyshev node flavour. */

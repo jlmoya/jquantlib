@@ -28,6 +28,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.JointCalendar;
@@ -85,6 +86,7 @@ public class FxSwapRateHelper extends RelativeDateRateHelper {
             final boolean endOfMonth, final boolean isFxBaseCurrencyCollateralCurrency,
             final Handle< YieldTermStructure > collateralCurve, final Calendar tradingCalendar) {
         super(fwdPoint);
+        beginConstruction();
         this.spot_ = spotFx;
         this.tenor_ = tenor;
         this.fixingDays_ = fixingDays;
@@ -110,6 +112,7 @@ public class FxSwapRateHelper extends RelativeDateRateHelper {
         }
 
         initializeDates();
+        endConstruction();
     }
 
     /** Tenor-based ctor with empty tradingCalendar (C++ default). */
@@ -130,6 +133,7 @@ public class FxSwapRateHelper extends RelativeDateRateHelper {
             final Date endDate, final boolean isFxBaseCurrencyCollateralCurrency,
             final Handle< YieldTermStructure > coll) {
         super(fwdPoint, false);
+        beginConstruction();
         this.spot_ = spotFx;
         this.tenor_ = null;
         this.fixingDays_ = 0;
@@ -147,8 +151,9 @@ public class FxSwapRateHelper extends RelativeDateRateHelper {
         if ( this.collHandle_ != null ) {
             this.collHandle_.addObserver(this);
         }
-        this.earliestDate = startDate;
-        this.latestDate = endDate;
+        this.earliestDate = Dates.copy(startDate);
+        this.latestDate = Dates.copy(endDate);
+        endConstruction();
     }
 
     //

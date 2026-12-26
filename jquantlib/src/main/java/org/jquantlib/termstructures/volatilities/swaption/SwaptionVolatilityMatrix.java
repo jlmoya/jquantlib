@@ -236,7 +236,7 @@ public class SwaptionVolatilityMatrix extends SwaptionVolatilityDiscrete {
 
     @Override
     public Date maxDate() {
-        return optionDates_.get(optionDates_.size() - 1);
+        return optionDates_.get(optionDates_.size() - 1).clone();
     }
 
     @Override

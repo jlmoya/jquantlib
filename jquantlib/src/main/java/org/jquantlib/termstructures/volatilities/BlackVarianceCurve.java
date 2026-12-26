@@ -51,6 +51,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.BlackVarianceTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.BlackVolTimeExtrapolation;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -112,8 +113,8 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
 
         this.dayCounter = dayCounter;
         this.timeExtrapolationType = timeExtrapolationType;
-        this.dates = dates.clone();
-        this.maxDate = dates[dates.length - 1];
+        this.dates = Dates.copy(dates);
+        this.maxDate = Dates.copy(dates[dates.length - 1]);
 
         variances = /*@Variance*/ new Array(this.dates.length + 1);
         times = /*@Time*/     new Array(this.dates.length + 1);
@@ -121,7 +122,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
         times.set(0, 0.0);
         for ( int j = 1; j <= blackVolCurve.length; j++ ) {
             times.set(j, timeFromReference(this.dates[j - 1]));
-            QL.require(times.get(j) > times.get(j - 1), "times must be sorted unique");
+            QL.require(times.get(j) > times.get(j - 1), "dates must be sorted unique!");
             final double value = times.get(j) * blackVolCurve[j - 1] * blackVolCurve[j - 1];
             variances.set(j, value);
             QL.require(variances.get(j) >= variances.get(j - 1) || !forceMonotoneVariance,
@@ -159,7 +160,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
 
     @Override
     public final Date maxDate() {
-        return maxDate;
+        return Dates.copy(maxDate);
     }
 
     //

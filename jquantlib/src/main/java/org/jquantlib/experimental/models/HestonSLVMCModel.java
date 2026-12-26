@@ -25,6 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.equity.HestonModel;
@@ -36,6 +37,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.FixedLocalVolSurface;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeGrid;
 import org.jquantlib.util.LazyObject;
 
@@ -81,12 +83,10 @@ public class HestonSLVMCModel extends LazyObject {
         this.localVol = localVol;
         this.hestonModel = hestonModel;
         this.brownianGeneratorFactory = brownianGeneratorFactory;
-        this.endDate = endDate;
+        this.endDate = Dates.copy(endDate);
         this.nBins = nBins;
         this.calibrationPaths = calibrationPaths;
-        this.mandatoryDates = (mandatoryDates != null)
-                ? new ArrayList<>(mandatoryDates)
-                : new ArrayList<>();
+        this.mandatoryDates = mandatoryDates != null ? Dates.copy(mandatoryDates) : new ArrayList<>();
         this.mixingFactor = mixingFactor;
 
         localVol.addObserver(this);
@@ -256,7 +256,7 @@ public class HestonSLVMCModel extends LazyObject {
 
                 s = e;
             }
-            leverageFunction.setLinearInterpolation();
+            leverageFunction.setInterpolation(new Linear());
         }
     }
 }

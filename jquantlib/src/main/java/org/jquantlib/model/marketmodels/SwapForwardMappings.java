@@ -38,9 +38,6 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
  *
  * <p>Java port of {@code ql/models/marketmodels/swapforwardmappings.{hpp,cpp}}
  * (QuantLib v1.42.1).
- *
- * <p>Phase 3j L0.5 — {@link #swaptionImpliedVolatility} now active (depends on
- * {@link MarketModel}, which lands in Phase 3i).
  */
 public final class SwapForwardMappings {
 

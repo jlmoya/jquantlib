@@ -86,12 +86,19 @@ public class EnergySwap extends EnergyCommodity {
         return pricingPeriods_;
     }
 
+    /** With dates that the caller can change. */
+    private static < T > Map< Date, T > copy(final Map< Date, T > byDate) {
+        final Map< Date, T > copy = new TreeMap<>();
+        byDate.forEach((date, value) -> copy.put(date.clone(), value));
+        return copy;
+    }
+
     public Map< Date, EnergyDailyPosition > dailyPositions() {
-        return dailyPositions_;
+        return copy(dailyPositions_);
     }
 
     public Map< Date, CommodityCashFlow > paymentCashFlows() {
-        return paymentCashFlows_;
+        return copy(paymentCashFlows_);
     }
 
     /** The commodity type of the first pricing period. */

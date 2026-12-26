@@ -44,9 +44,7 @@ import org.junit.Test;
  * {@link OvernightLeg#withCaps(double)}/{@code withFloors}/{@code withNakedOption}/
  * {@code withDailyCapFloor} builder methods.
  *
- * <p>Phase 5e.5b-CFC initial coverage. Full reference-driven test cases (cross
- * validated against C++ v1.42.1 BlackCompoundingOvernightIndexedCouponPricer)
- * are deferred to Phase 5e.5b-CFC-b.
+ * <p>The comparison with C++ is {@link CappedFlooredOvernightCouponReferenceTest}.
  */
 public class CappedFlooredOvernightIndexedCouponSmokeTest {
 

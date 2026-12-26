@@ -47,7 +47,7 @@ import org.junit.Test;
 /**
  * Cross-validates the calendars introduced by C++ QuantLib v1.43 against the
  * {@code time/calendars/all} probe reference (holidays for 2020-2030, weekends
- * excluded).
+ * excluded), and against the lists of 2026 and 2027 in {@code test-suite/calendars.cpp}.
  * <p>
  * The probe is new: JQuantLib previously had no calendar reference at all, so
  * its calendar tables were never cross-validated against C++. That is exactly
@@ -93,6 +93,9 @@ public class NewV143CalendarsTest {
     public void testCroatia() {
         QL.info("Testing Croatia (ZSE) calendar against C++ v1.43...");
         checkAgainstCpp("croatia", new Croatia());
+        CalendarUtil.checkHolidayList(new Croatia(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 6/1 3/4 6/4 1/5 4/6 22/6 5/8 18/11 24/12 25/12 31/12",
+                "2027: 1/1 6/1 26/3 29/3 27/5 22/6 5/8 18/11 24/12 31/12");
     }
 
     @Test
@@ -102,24 +105,36 @@ public class NewV143CalendarsTest {
         // though it derives from WesternImpl. Almost certainly an upstream
         // quirk, but C++ is the ground truth and the port mirrors it.
         checkAgainstCpp("malta", new Malta());
+        CalendarUtil.checkHolidayList(new Malta(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 10/2 19/3 31/3 6/4 29/6 8/9 21/9 8/12 13/12 24/12 31/12",
+                "2027: 10/2 29/3 31/3 29/6 15/8 8/9 21/9 8/12 13/12 26/12");
     }
 
     @Test
     public void testMontenegro() {
         QL.info("Testing Montenegro (MNSE) calendar against C++ v1.43...");
         checkAgainstCpp("montenegro", new Montenegro());
+        CalendarUtil.checkHolidayList(new Montenegro(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 2/1 1/5 21/5 22/5 13/7 14/7 13/11",
+                "2027: 1/1 21/5 13/7 14/7");
     }
 
     @Test
     public void testSerbia() {
         QL.info("Testing Serbia (BSE) calendar against C++ v1.43...");
         checkAgainstCpp("serbia", new Serbia());
+        CalendarUtil.checkHolidayList(new Serbia(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 2/1 7/1 16/2 3/4 6/4 1/5 11/11 31/12",
+                "2027: 1/1 7/1 15/2 16/2 26/3 29/3 11/11 31/12");
     }
 
     @Test
     public void testSlovenia() {
         QL.info("Testing Slovenia (LSE) calendar against C++ v1.43...");
         checkAgainstCpp("slovenia", new Slovenia());
+        CalendarUtil.checkHolidayList(new Slovenia(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 2/1 3/4 6/4 1/5 25/6 24/12 25/12 31/12",
+                "2027: 1/1 26/3 29/3 25/6 24/12 31/12");
     }
 
     @Test
@@ -129,12 +144,18 @@ public class NewV143CalendarsTest {
         // Monday follows the Orthodox (Julian) computation — e.g. 3-May-2021
         // rather than the Western 5-Apr-2021.
         checkAgainstCpp("north_macedonia", new NorthMacedonia());
+        CalendarUtil.checkHolidayList(new NorthMacedonia(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 7/1 20/3 13/4 1/5 27/5 8/9 23/10 8/12",
+                "2027: 1/1 7/1 10/3 3/5 17/5 24/5 2/8 8/9 11/10 8/12");
     }
 
     @Test
     public void testUzbekistan() {
         QL.info("Testing Uzbekistan (UZSE) calendar against C++ v1.43...");
         checkAgainstCpp("uzbekistan", new Uzbekistan());
+        CalendarUtil.checkHolidayList(new Uzbekistan(), new Date(1, Month.January, 2026), new Date(31, Month.December, 2027),
+                "2026: 1/1 20/3 27/5 1/9 1/10 8/12",
+                "2027: 1/1 8/3 10/3 17/5 1/9 1/10 8/12");
     }
     /**
      * The Telbor fixing calendar, new in C++ QuantLib v1.43. It shares Israel's Jewish-holiday tables with TASE and

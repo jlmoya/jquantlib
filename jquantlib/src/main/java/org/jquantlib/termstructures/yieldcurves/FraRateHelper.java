@@ -125,6 +125,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
             final boolean endOfMonth, final DayCounter dayCounter,
             final Pillar.Choice pillar, final Date customPillarDate, final boolean useIndexedCoupon) {
         super(rate);
+        beginConstruction();
         this.periodToStart = periodToStart;
         this.immOffsetStart = null;
         this.immOffsetEnd = null;
@@ -132,8 +133,9 @@ public class FraRateHelper extends RelativeDateRateHelper {
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = new IborIndex("no-fix", new Period(lengthInMonths, TimeUnit.Months), fixingDays, new Currency(),
                 calendar, convention, endOfMonth, dayCounter, termStructureHandle);
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
+        endConstruction();
     }
 
     public FraRateHelper(final Handle< Quote > rate, final Period periodToStart, final IborIndex i) {
@@ -147,6 +149,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
     public FraRateHelper(final Handle< Quote > rate, final Period periodToStart, final IborIndex i,
             final Pillar.Choice pillar, final Date customPillarDate, final boolean useIndexedCoupon) {
         super(rate);
+        beginConstruction();
         this.periodToStart = periodToStart;
         this.immOffsetStart = null;
         this.immOffsetEnd = null;
@@ -154,12 +157,14 @@ public class FraRateHelper extends RelativeDateRateHelper {
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initialize(customPillarDate);
+        endConstruction();
     }
 
     /** Between the n-th and the m-th IMM date after the spot date. */
     public FraRateHelper(final Handle< Quote > rate, final int immOffsetStart, final int immOffsetEnd, final IborIndex i,
             final Pillar.Choice pillar, final Date customPillarDate, final boolean useIndexedCoupon) {
         super(rate);
+        beginConstruction();
         this.periodToStart = null;
         this.immOffsetStart = immOffsetStart;
         this.immOffsetEnd = immOffsetEnd;
@@ -167,28 +172,31 @@ public class FraRateHelper extends RelativeDateRateHelper {
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = i.clone(termStructureHandle).currentLink();
         initialize(customPillarDate);
+        endConstruction();
     }
 
     /** Between two dates, which the evaluation date does not move. */
     public FraRateHelper(final Handle< Quote > rate, final Date startDate, final Date endDate, final IborIndex i,
             final Pillar.Choice pillar, final Date customPillarDate, final boolean useIndexedCoupon) {
         super(rate, false);
+        beginConstruction();
         this.periodToStart = null;
         this.immOffsetStart = null;
         this.immOffsetEnd = null;
         this.pillarChoice = pillar;
         this.useIndexedCoupon = useIndexedCoupon;
         this.iborIndex = i.clone(termStructureHandle).currentLink();
-        this.earliestDate = startDate;
-        this.maturityDate = endDate;
+        this.earliestDate = Dates.copy(startDate);
+        this.maturityDate = Dates.copy(endDate);
         initialize(customPillarDate);
+        endConstruction();
     }
 
     private void initialize(final Date customPillarDate) {
         // fixings notify; the curve that is bootstrapped must not: it would interfere with the bootstrap
         termStructureHandle.deleteObserver(iborIndex);
         iborIndex.addObserver(this);
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
     }
 

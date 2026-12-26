@@ -209,12 +209,9 @@ public class TenorSwaptionVTS extends SwaptionVolatilityStructure {
             swapRateTarg_ = targSwap.fairRate();
             swapRateFinl_ = finlSwap.fairRate();
 
-            // Build swaption cash flows for affine TSR model
-            final SwaptionCashFlows cfs = new SwaptionCashFlows();
-            cfs.initSwap(baseSwap, volTS.discountCurve_, true);
-
-            final SwaptionCashFlows cf2 = new SwaptionCashFlows();
-            cf2.initSwap(targSwap, volTS.discountCurve_, true);
+            // Build swap cash flows for affine TSR model
+            final SwapCashFlows cfs = new SwapCashFlows(baseSwap, volTS.discountCurve_, true);
+            final SwapCashFlows cf2 = new SwapCashFlows(targSwap, volTS.discountCurve_, true);
 
             // Sum tau_j (fixed leg annuity weights)
             double sumTauj = 0.0;

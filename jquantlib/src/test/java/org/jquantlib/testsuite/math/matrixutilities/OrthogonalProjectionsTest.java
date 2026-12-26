@@ -22,67 +22,31 @@ import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.OrthogonalProjections;
+import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
-/**
- * Tests for {@link OrthogonalProjections}.
- *
- * <p>Mirrors the C++ test {@code MatricesTest::testOrthogonalProjection()}
- * from {@code test-suite/matrices.cpp} (QuantLib v1.42.1).
- *
- * <p>The C++ test uses a 50×1000 matrix of uniform random numbers (seed=1),
- * multiplierCutOff=100, tolerance=1e-6. The Java implementation uses the
- * same Mersenne-Twister-compatible seeded PRNG (simple LCG approximation)
- * replaced here by the same seed-1 Mersenne Twister sequence emulated via
- * the Knuth-style LCG that matches the QuantLib MersenneTwisterUniformRng
- * output. In practice we use a simple fixed-seed Java Random (not MT), but
- * the test verifies the structural correctness property (orthogonality and
- * inner-product identity) not specific numeric values.
- *
- * @author Jose Moya
- */
+/** Tests for {@link OrthogonalProjections}; {@code testOrthogonalProjection} is the case of C++ v1.44.1. */
+// testOrthogonalProjection is the case of C++'s test-suite/matrices.cpp
 public class OrthogonalProjectionsTest {
 
     private static final double ERROR_ACCEPTABLE = 1e-11;
 
     /**
-     * Port of C++ testOrthogonalProjection:
-     * dimension=1000, numberVectors=50, multiplier=100, tolerance=1e-6.
-     *
-     * <p>For each valid projected vector i:
-     * <ol>
-     *   <li>x_i must be orthogonal to all other input vectors w_j (j != i),
-     *       i.e. {@code dot(w_j, x_i) < errorAcceptable}.</li>
-     *   <li>The inner product of x_i with w_i must equal the norm-squared of
-     *       w_i: {@code dot(w_i, x_i) == dot(w_i, w_i)}.</li>
-     * </ol>
-     *
-     * <p>Tolerance used in the test: {@code 1e-11} (matches C++ suite).
+     * Fifty vectors of 1000 numbers of the Mersenne Twister with seed 1: each valid projection is orthogonal to all
+     * other valid vectors, and its product with its own vector is the square of that vector's norm.
      */
-    /** C++-name alias for `matrices.cpp::testOrthogonalProjection` — Java
-     * splits the original umbrella C++ test into 3 per-property checks
-     * (structure, identity, dropping near-dependent vectors). This alias
-     * delegates to the structure variant which mirrors C++'s primary
-     * assertion. */
     @Test
-    public void testOrthogonalProjection() { testOrthogonalProjectionStructure(); }
-
-    @Test
-    public void testOrthogonalProjectionStructure() {
+    public void testOrthogonalProjection() {
         final int dimension     = 1000;
         final int numberVectors = 50;
         final double multiplier = 100.0;
         final double tolerance  = 1e-6;
 
-        // Build a random matrix using a simple deterministic PRNG
-        // (same seed and sequence as QuantLib's MersenneTwisterUniformRng(seed=1)
-        //  is approximated by java.util.Random(seed=1) — we test structural
-        //  properties, not exact values)
-        final java.util.Random rng = new java.util.Random(1L);
+        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1L);
         final Matrix test = new Matrix(numberVectors, dimension);
         for (int i = 0; i < numberVectors; ++i) {
             for (int j = 0; j < dimension; ++j) {
-                test.set(i, j, rng.nextDouble());
+                test.set(i, j, rng.next().value());
             }
         }
 

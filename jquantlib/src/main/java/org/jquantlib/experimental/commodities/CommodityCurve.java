@@ -29,6 +29,8 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.termstructures.AbstractTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
+import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -130,11 +132,19 @@ public class CommodityCurve extends AbstractTermStructure {
     }
 
     public final List< Date > dates() {
-        return dates_;
+        return Dates.copy(dates_);
     }
 
     public final List< Double > prices() {
         return data_;
+    }
+
+    public final List< Pair< Date, Double > > nodes() {
+        final List< Pair< Date, Double > > nodes = new ArrayList<>(dates_.size());
+        for ( int i = 0; i < dates_.size(); ++i ) {
+            nodes.add(new Pair<>(dates_.get(i).clone(), data_.get(i)));
+        }
+        return nodes;
     }
 
     public final boolean empty() {

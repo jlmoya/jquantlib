@@ -47,6 +47,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 
 /**
@@ -100,7 +101,7 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
             final int assetSteps, final double z_min, final double z_max) {
         this.process_ = process;
         this.currentAverage_ = currentAverage;
-        this.startDate_ = startDate;
+        this.startDate_ = Dates.copy(startDate);
         this.timeSteps_ = timeSteps;
         this.assetSteps_ = assetSteps;
         this.z_min_ = z_min;

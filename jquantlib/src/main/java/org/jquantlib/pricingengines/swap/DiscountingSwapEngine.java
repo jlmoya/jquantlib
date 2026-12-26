@@ -10,6 +10,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observer;
 
@@ -39,8 +40,8 @@ public class DiscountingSwapEngine extends Swap.EngineImpl implements /* Swap.En
             final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) /* @ReadOnly */ {
         this.discountCurve = discountCurve;
         this.includeSettlementDateFlows = includeSettlementDateFlows;
-        this.settlementDate = settlementDate;
-        this.npvDate = npvDate;
+        this.settlementDate = Dates.copy(settlementDate);
+        this.npvDate = Dates.copy(npvDate);
         this.discountCurve.addObserver(this);
     }
 

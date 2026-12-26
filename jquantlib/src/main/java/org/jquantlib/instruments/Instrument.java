@@ -71,7 +71,7 @@ public abstract class Instrument extends LazyObject {
     //
 
     private static final String SHOULD_DEFINE_PRICING_ENGINE = "null pricing engine";
-    private static final String SETUP_ARGUMENTS_NOT_IMPLEMENTED = "Instrument#setupArguments() not implemented";
+    private static final String SETUP_ARGUMENTS_NOT_IMPLEMENTED = "Instrument::setupArguments() not implemented";
 
     //
     // protected fields
@@ -157,6 +157,11 @@ public abstract class Instrument extends LazyObject {
         if ( this.engine != null )
             this.engine.addObserver(this);
         update();
+    }
+
+    /** The engine set last, null if there is none (instrument.hpp:57-58). */
+    public final PricingEngine pricingEngine() {
+        return engine;
     }
 
     /**

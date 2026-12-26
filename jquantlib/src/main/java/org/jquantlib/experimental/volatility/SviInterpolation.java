@@ -400,17 +400,17 @@ public class SviInterpolation extends AbstractInterpolation {
 
         @Override
         public double primitive(final double x) {
-            throw new LibraryException("SVI primitive not implemented");
+            return xabrImpl_.primitive(x);
         }
 
         @Override
         public double derivative(final double x) {
-            throw new LibraryException("SVI derivative not implemented");
+            return xabrImpl_.derivative(x);
         }
 
         @Override
         public double secondDerivative(final double x) {
-            throw new LibraryException("SVI secondDerivative not implemented");
+            return xabrImpl_.secondDerivative(x);
         }
     }
 }

@@ -15,6 +15,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.processes.ForwardMeasureProcess1D;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 import static org.jquantlib.util.DataFormatters.number;
 
@@ -81,7 +82,7 @@ public class GsrProcess extends ForwardMeasureProcess1D {
             final Date referenceDate, final DayCounter dc) {
         super(T);
         this.core_ = new GsrProcessCore(times, vols, reversions, T);
-        this.referenceDate_ = referenceDate;
+        this.referenceDate_ = Dates.copy(referenceDate);
         this.dc_ = dc;
         flushCache();
     }

@@ -573,7 +573,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -581,7 +582,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -589,7 +591,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -597,7 +600,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -611,6 +615,446 @@
         "x_min": 0.0
       },
       "name": "Bisection/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Bisection/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Bisection/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Bisection/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 6,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 6,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 6,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 6,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 18,
+            "guess": 0.5,
+            "last": 0.9999858398437501,
+            "root": 0.9999858398437501
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 18,
+            "guess": 1.5,
+            "last": 0.9999316406249995,
+            "root": 0.9999316406249995
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 32,
+            "guess": 0.5,
+            "last": 0.9999999977052213,
+            "root": 0.9999999977052213
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 32,
+            "guess": 1.5,
+            "last": 0.9999999972581858,
+            "root": 0.9999999972581858
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Bisection/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.2000000000000002,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.2000000000000002,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.2000000000000002,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.2000000000000002,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Bisection/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -1149,7 +1593,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.0472527472527473
+            "last": 1.0472527472527473,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1157,7 +1602,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.2435897435897436
+            "last": 1.2435897435897436,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1165,7 +1611,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.0472527472527473
+            "last": 1.0472527472527473,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1173,7 +1620,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.2435897435897436
+            "last": 1.2435897435897436,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1181,7 +1629,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1189,7 +1638,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1197,7 +1647,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1205,7 +1656,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -1219,6 +1671,446 @@
         "x_min": 0.0
       },
       "name": "Brent/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.6666666666666667,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.6666666666666667,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Brent/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Brent/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Brent/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 1.0000003914260167,
+            "root": 1.0000003914260167
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 9,
+            "guess": 1.5,
+            "last": 1.0000139724307868,
+            "root": 1.0000139724307868
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 11,
+            "guess": 0.5,
+            "last": 0.9999999998546634,
+            "root": 0.9999999998546634
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 11,
+            "guess": 1.5,
+            "last": 1.000000000000013,
+            "root": 1.000000000000013
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 0.9999926685150945,
+            "root": 0.9999926685150945
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 0.9999921469970771,
+            "root": 0.9999921469970771
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 11,
+            "guess": 0.5,
+            "last": 1.0000000022771174,
+            "root": 1.0000000022771174
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 11,
+            "guess": 1.5,
+            "last": 1.0000000019365207,
+            "root": 1.0000000019365207
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Brent/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8064516129032258,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.4736842105263157,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8064516129032258,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.4736842105263157,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Brent/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -1757,7 +2649,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1765,7 +2658,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1773,7 +2667,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1781,7 +2676,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1789,7 +2685,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9474940334128877
+            "last": 0.9474940334128877,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -1797,7 +2694,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9621342512908777
+            "last": 0.9621342512908777,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1805,7 +2703,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9474940334128877
+            "last": 0.9474940334128877,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -1813,7 +2712,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9621342512908777
+            "last": 0.9621342512908777,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -1827,6 +2727,446 @@
         "x_min": 0.0
       },
       "name": "FalsePosition/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FalsePosition/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FalsePosition/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FalsePosition/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 12,
+            "guess": 0.5,
+            "last": 0.9999851363684956,
+            "root": 0.9999851363684956
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 12,
+            "guess": 1.5,
+            "last": 0.9999851363684956,
+            "root": 0.9999851363684956
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 19,
+            "guess": 0.5,
+            "last": 0.9999999972652911,
+            "root": 0.9999999972652911
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 19,
+            "guess": 1.5,
+            "last": 0.9999999972652911,
+            "root": 0.9999999972652911
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 0.9999886610813921,
+            "root": 0.9999886610813921
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 11,
+            "guess": 1.5,
+            "last": 0.9999854033020604,
+            "root": 0.9999854033020604
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 14,
+            "guess": 0.5,
+            "last": 0.9999999998315249,
+            "root": 0.9999999998315249
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 18,
+            "guess": 1.5,
+            "last": 0.9999999989363304,
+            "root": 0.9999999989363304
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "FalsePosition/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.7681159420289854,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.7681159420289854,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.7681159420289854,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.7681159420289854,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "FalsePosition/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -2374,7 +3714,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.027027027027027
+            "last": 1.027027027027027,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -2391,7 +3732,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.027027027027027
+            "last": 1.027027027027027,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -2399,7 +3741,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -2407,7 +3750,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -2415,7 +3759,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -2423,7 +3768,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -2437,6 +3783,446 @@
         "x_min": 0.0
       },
       "name": "FiniteDifferenceNewtonSafe/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1428571428571428,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1428571428571428,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FiniteDifferenceNewtonSafe/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FiniteDifferenceNewtonSafe/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "FiniteDifferenceNewtonSafe/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 0.5,
+            "last": 1.0000221673486536,
+            "root": 0.9999999748487339
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 7,
+            "guess": 1.5,
+            "last": 1.000040294818485,
+            "root": 1.000000058188627
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 0.9999999999996155,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 9,
+            "guess": 1.5,
+            "last": 1.000000000001617,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0000066543394313,
+            "root": 0.9999999963323051
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 8,
+            "guess": 1.5,
+            "last": 1.0000280874831948,
+            "root": 0.9999999608124966
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 0.9999999963323051,
+            "root": 0.9999999999999831
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 0.9999999999992409,
+            "root": 1.0
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "FiniteDifferenceNewtonSafe/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1176470588235297,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1176470588235297,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "FiniteDifferenceNewtonSafe/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -2975,7 +4761,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 0.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -2983,7 +4770,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 1.5,
-            "last": 1.0161290322580645
+            "last": 1.0161290322580645,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -2991,7 +4779,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 0.5,
-            "last": 0.9285714285714286
+            "last": 0.9285714285714286,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -2999,7 +4788,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 1.5,
-            "last": 1.0161290322580645
+            "last": 1.0161290322580645,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -3007,7 +4797,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 0.5,
-            "last": 1.1760000000000002
+            "last": 1.1760000000000002,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -3015,7 +4806,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 1.5,
-            "last": 0.8239999999999994
+            "last": 0.8239999999999994,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3023,7 +4815,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 0.5,
-            "last": 1.1760000000000002
+            "last": 1.1760000000000002,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3031,7 +4824,8 @@
             "error": true,
             "evaluations": 4,
             "guess": 1.5,
-            "last": 0.8239999999999994
+            "last": 0.8239999999999994,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -3045,6 +4839,446 @@
         "x_min": 0.0
       },
       "name": "Halley/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Halley/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Halley/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Halley/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 7,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 6,
+            "guess": 1.5,
+            "last": 1.0000000000000002,
+            "root": 1.0000000000000002
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 7,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 8,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 8,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 8,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Halley/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Halley/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -3583,7 +5817,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.025
+            "last": 1.025,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -3591,7 +5826,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.0032051282051282
+            "last": 1.0032051282051282,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3599,7 +5835,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.025
+            "last": 1.025,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3607,7 +5844,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.0032051282051282
+            "last": 1.0032051282051282,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -3615,7 +5853,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -3623,7 +5862,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3631,7 +5871,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -3639,7 +5880,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -3653,6 +5895,446 @@
         "x_min": 0.0
       },
       "name": "Newton/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.25,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0833333333333333,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.25,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0833333333333333,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Newton/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Newton/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Newton/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 0.5,
+            "last": 1.000000001742821,
+            "root": 1.000000001742821
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 7,
+            "guess": 1.5,
+            "last": 1.0000000005062142,
+            "root": 1.0000000005062142
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0000000000000058,
+            "root": 1.0000000000000058
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 1.5,
+            "last": 1.0000000000000002,
+            "root": 1.0000000000000002
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Newton/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.5555555555555556,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1020408163265307,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.5555555555555556,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1020408163265307,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Newton/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -4191,7 +6873,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.025
+            "last": 1.025,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -4199,7 +6882,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.0032051282051282
+            "last": 1.0032051282051282,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4207,7 +6891,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 1.025
+            "last": 1.025,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4215,7 +6900,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.0032051282051282
+            "last": 1.0032051282051282,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -4223,7 +6909,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -4231,7 +6918,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4239,7 +6927,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8380000000000001
+            "last": 0.8380000000000001,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4247,7 +6936,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 1.1619999999999997
+            "last": 1.1619999999999997,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -4261,6 +6951,446 @@
         "x_min": 0.0
       },
       "name": "NewtonSafe/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.25,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0833333333333333,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.25,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0833333333333333,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "NewtonSafe/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "NewtonSafe/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 0.5,
+            "last": 0.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 3,
+            "guess": 1.5,
+            "last": 1.5,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "NewtonSafe/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 0.5,
+            "last": 1.0000000000002676,
+            "root": 1.0000000000002676
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 7,
+            "guess": 1.5,
+            "last": 1.0000000005062142,
+            "root": 1.0000000005062142
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 8,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 1.0000000000000058,
+            "root": 1.0000000000000058
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 1.5,
+            "last": 1.0000000000000002,
+            "root": 1.0000000000000002
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "NewtonSafe/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1020408163265307,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 0.8,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.1020408163265307,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "NewtonSafe/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -4835,7 +7965,8 @@
             "error": true,
             "evaluations": 6,
             "guess": 0.5,
-            "last": 1.0021521096919737
+            "last": 1.0021521096919737,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -4843,7 +7974,8 @@
             "error": true,
             "evaluations": 6,
             "guess": 1.5,
-            "last": 0.9984531718169005
+            "last": 0.9984531718169005,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4851,7 +7983,8 @@
             "error": true,
             "evaluations": 6,
             "guess": 0.5,
-            "last": 1.0021521096919737
+            "last": 1.0021521096919737,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -4859,7 +7992,8 @@
             "error": true,
             "evaluations": 6,
             "guess": 1.5,
-            "last": 0.9984531718169005
+            "last": 0.9984531718169005,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -4873,6 +8007,446 @@
         "x_min": 0.0
       },
       "name": "Ridder/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0,
+            "root": 1.0
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Ridder/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Ridder/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Ridder/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 1.0000001384276551,
+            "root": 1.0000001384276551
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 1.0000001384276551,
+            "root": 1.0000001384276551
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 12,
+            "guess": 0.5,
+            "last": 1.0000000000221045,
+            "root": 1.0000000000221045
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 12,
+            "guess": 1.5,
+            "last": 1.0000000000221045,
+            "root": 1.0000000000221045
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 12,
+            "guess": 0.5,
+            "last": 1.0000000118364125,
+            "root": 1.0000000118364125
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 12,
+            "guess": 1.5,
+            "last": 0.999999994465165,
+            "root": 0.999999994465165
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 14,
+            "guess": 0.5,
+            "last": 1.0000000000022424,
+            "root": 1.0000000000022424
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 14,
+            "guess": 1.5,
+            "last": 0.9999999999989859,
+            "root": 0.9999999999989859
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Ridder/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0548235957188128,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0548235957188128,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.0548235957188128,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 1.0548235957188128,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Ridder/out_of_bracket_three_evaluations"
     },
     {
       "expected": {
@@ -5411,7 +8985,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8
+            "last": 0.8,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -5419,7 +8994,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.8
+            "last": 0.8,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -5427,7 +9003,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.8
+            "last": 0.8,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -5435,7 +9012,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.8
+            "last": 0.8,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -5443,7 +9021,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9474940334128878
+            "last": 0.9474940334128878,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 0.0001,
@@ -5451,7 +9030,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9621342512908777
+            "last": 0.9621342512908777,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -5459,7 +9039,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 0.5,
-            "last": 0.9474940334128878
+            "last": 0.9474940334128878,
+            "message": "maximum number of function evaluations (4) exceeded"
           },
           {
             "accuracy": 1e-08,
@@ -5467,7 +9048,8 @@
             "error": true,
             "evaluations": 5,
             "guess": 1.5,
-            "last": 0.9621342512908777
+            "last": 0.9621342512908777,
+            "message": "maximum number of function evaluations (4) exceeded"
           }
         ]
       },
@@ -5481,11 +9063,451 @@
         "x_min": 0.0
       },
       "name": "Secant/few_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.75,0.382976])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.321024,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Secant/three_evaluations"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (1) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 1 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 1,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Secant/one_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 2.0,
+            "message": "maximum number of function evaluations (0) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 0.5,
+            "last": 0.6,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[0.5,0.6] -> [-0.75,-0.64])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 2,
+            "guess": 1.5,
+            "last": 1.4,
+            "message": "unable to bracket root in 0 function evaluations (last bracket attempt: f[1.4,1.5] -> [0.96,1.25])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 0,
+        "other": 1.0,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 2.0,
+        "x_min": 0.0
+      },
+      "name": "Secant/no_evaluation"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 16,
+            "guess": 0.5,
+            "last": -0.450000000061544,
+            "root": -0.450000000061544
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 16,
+            "guess": 1.5,
+            "last": -0.450000000061544,
+            "root": -0.450000000061544
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 17,
+            "guess": 0.5,
+            "last": -0.45,
+            "root": -0.45
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": false,
+            "evaluations": 17,
+            "guess": 1.5,
+            "last": -0.45,
+            "root": -0.45
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 0.5,
+            "last": 0.9999999988965897,
+            "root": 0.9999999988965897
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 9,
+            "guess": 1.5,
+            "last": 1.000000000213202,
+            "root": 1.000000000213202
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 0.5,
+            "last": 1.0000000000000024,
+            "root": 1.0000000000000024
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": false,
+            "evaluations": 10,
+            "guess": 1.5,
+            "last": 0.9999999999999998,
+            "root": 0.9999999999999998
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 100,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Secant/out_of_bracket"
+    },
+    {
+      "expected": {
+        "results": [
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": -3.7058823529411833,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": -3.7058823529411833,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": -3.7058823529411833,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": true,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": -3.7058823529411833,
+            "message": "maximum number of function evaluations (3) exceeded"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 0.0001,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 0.5,
+            "last": 1.1760000000000002,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.5,1.176] -> [-0.475,0.286176])"
+          },
+          {
+            "accuracy": 1e-08,
+            "bracketed": false,
+            "error": true,
+            "evaluations": 4,
+            "guess": 1.5,
+            "last": 0.8239999999999994,
+            "message": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.824,1.5] -> [-0.224224,0.975])"
+          }
+        ]
+      },
+      "inputs": {
+        "max_evaluations": 3,
+        "other": 0.45,
+        "root": 1.0,
+        "scale": 1.0,
+        "step": 0.1,
+        "x_max": 1.6,
+        "x_min": 0.0
+      },
+      "name": "Secant/out_of_bracket_three_evaluations"
     }
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:47:47Z",
+  "generated_at": "2026-12-26T12:02:05Z",
   "generated_by": "solvers_probe",
   "test_group": "math/solvers1d/solvers"
 }

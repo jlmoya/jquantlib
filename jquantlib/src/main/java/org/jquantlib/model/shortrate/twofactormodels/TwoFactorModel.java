@@ -55,10 +55,8 @@ public abstract class TwoFactorModel extends ShortRateModel {
 
         final ShortRateDynamics dyn = dynamics();
 
-        // Aligned to v1.42.1 twofactormodel.cpp: TrinomialTree built with
-        // default isPositive=false (Phase 2e WI-1; same divergence the
-        // Phase 2c WI-4 HullWhite.tree(grid) fix addressed for the
-        // one-factor case). isPositive=true sends the inner Branching
+        // TrinomialTree with the default isPositive=false, as in C++.
+        // isPositive=true sends the inner Branching
         // loop in TrinomialTree (lines 102-105) into a non-terminating
         // while when dx is small relative to x0_; even when it does
         // terminate, the resulting tree underlying values diverge from

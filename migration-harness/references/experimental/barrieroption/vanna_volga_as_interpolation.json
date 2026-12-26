@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "by the factory": 0.1032086393225382,
+        "derivative": "Vanna Volga derivative not implemented",
+        "four strikes": "Vanna Volga Interpolator only interpolates 3 volatilities in strike space",
+        "in range": [
+          false,
+          true,
+          false
+        ],
+        "outside": "interpolation range is [1.2, 1.45]: extrapolation at 1.1 not allowed",
+        "primitive": "Vanna Volga primitive not implemented",
+        "range": [
+          1.2,
+          1.45
+        ],
+        "second derivative": "Vanna Volga secondDerivative not implemented",
+        "two strikes": "not enough points to interpolate: at least 3 required, 2 provided",
+        "values": [
+          0.1316955259849133,
+          0.10999998441197338,
+          0.10213432875285265,
+          0.09999999999999985,
+          0.11072308786512572,
+          0.12777685780466913
+        ],
+        "values after an update": [
+          0.15042558061942818,
+          0.12509865318402547,
+          0.11713439171892186,
+          0.11499999999999987,
+          0.12588638141694208,
+          0.14564476619775052
+        ]
+      },
+      "inputs": {},
+      "name": "smile"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T13:52:10Z",
+  "generated_by": "vanna_volga_as_interpolation_probe",
+  "test_group": "experimental/barrieroption/vanna_volga_as_interpolation"
+}

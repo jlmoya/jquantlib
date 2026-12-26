@@ -43,16 +43,10 @@ import java.util.List;
  * <p>
  * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/fdmblackscholesmesher.{hpp,cpp}}.
  * <p>
- * The mesh is built in log(S) space. Forward prices are propagated through the dividend schedule (Spot model only —
- * Escrowed model deferred to Phase 2m.5) to derive the global min and max of the spot path. The grid boundaries are
- * then set to {@code log(min/max) ± sigmaSqrtT * normInvEps * scaleFactor}. The strike is used as an optional
- * concentration point (sinh mapping via {@link Concentrating1dMesher}).
- *
- * <h3>Quantified deviations from C++</h3>
- * <ul>
- *   <li>FdmQuantoHelper is not supported (Quanto option support deferred).</li>
- *   <li>{@code xMinConstraint}/{@code xMaxConstraint} support is included.</li>
- * </ul>
+ * The mesh is built in log(S) space. Forward prices are propagated through the dividend schedule to
+ * derive the global min and max of the spot path. The grid boundaries are then set to
+ * {@code log(min/max) ± sigmaSqrtT * normInvEps * scaleFactor}. The strike is used as an optional concentration point
+ * (sinh mapping via {@link Concentrating1dMesher}).
  *
  * @author Phase 2m Track A port
  */

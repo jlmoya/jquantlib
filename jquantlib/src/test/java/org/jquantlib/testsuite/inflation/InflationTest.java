@@ -382,7 +382,7 @@ public class InflationTest {
             quotes.add(q);
             helpers.add(new ZeroCouponInflationSwapHelper(
                     new Handle<>(q), observationLag, zcDates[i], calendar, bdc, dc,
-                    ii, CPI.InterpolationType.AsIndex));
+                    ii, CPI.InterpolationType.Flat));
         }
 
         // Lazy curve — supplier evaluated at performCalculations time.
@@ -430,8 +430,7 @@ public class InflationTest {
         final double[] eagerData = curve.data();
         for (int i = 0; i < eagerDates.length; ++i) {
             assertEquals("dates[" + i + "] mismatch", eagerDates[i], lazyDates[i]);
-            assertEquals("data[" + i + "] mismatch (LOOSE 1e-10)",
-                    eagerData[i], lazyData[i], 1.0e-10);
+            assertEquals("data[" + i + "] mismatch", eagerData[i], lazyData[i], 0.0);
         }
 
         // Clean up so subsequent tests start with a known-empty UK RPI.
@@ -1489,7 +1488,7 @@ public class InflationTest {
         for (final InflationCommonVars.Datum d : zcData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             zHelpers.add(new ZeroCouponInflationSwapHelper(quote, obsLagZero,
-                    d.date, calendar, bdc, dc, rpi, CPI.InterpolationType.AsIndex));
+                    d.date, calendar, bdc, dc, rpi, CPI.InterpolationType.Flat));
         }
 
         final Date baseDate = rpi.lastFixingDate();

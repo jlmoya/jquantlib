@@ -48,14 +48,10 @@ import java.util.List;
  * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
  * {@code BlackCompoundingOvernightIndexedCouponPricer}.
  * <p>
- * <b>Phase 5e.5b-CFC:</b> initial port supports the <em>global</em> cap/floor
- * path (cap on the period rate).
- * <p>
- * <b>Phase 5e.5b-CFC-b:</b> adds the <em>local</em> daily cap/floor path
- * ({@link #optionletRateLocal}). The local path computes the cap/floor as the difference between the compounded rate
- * with daily-capped fixings and the compounded rate without capping; the future portion is approximated using a single
- * Black/Bachelier valuation at the midpoint of the future period (per the C++ note "Ester / Daily Spread Curve Setup in
- * ORE").
+ * Caps and floors apply to the rate of the period or to each daily fixing ({@link #optionletRateLocal}). The local path
+ * computes the cap/floor as the difference between the compounded rate with daily-capped fixings and the compounded
+ * rate without capping; the future portion is approximated using a single Black/Bachelier valuation at the midpoint of
+ * the future period (per the C++ note "Ester / Daily Spread Curve Setup in ORE").
  *
  * @author JQuantLib migration team
  * @category cashflows
@@ -151,9 +147,9 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
         final double absStrike = coupon_.compoundSpreadDaily() ? effStrike + coupon_.spread() : effStrike;
 
         final OvernightIndex index = coupon_.overnightIndex();
-        final List< Date > fixingDates = coupon_.fixingDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
         final double[] dt = coupon_.dt();
-        final List< Date > dates = coupon_.valueDates();
+        final List< Date > dates = coupon_.valueDates_;
 
         final int n = dt.length;
         final int lockoutDays = coupon_.lockoutDays();
@@ -295,7 +291,7 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
         // not yet fixed: Black model
         QL.require(capletVolatility() != null && !capletVolatility().empty(),
                 "BlackCompoundingOvernightIndexedCouponPricer: missing optionlet volatility");
-        final List< Date > fixingDates = coupon_.fixingDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
         QL.require(!fixingDates.isEmpty(), "BlackCompoundingOvernightIndexedCouponPricer: empty fixing dates");
         final OptionletVolatilityStructure vol = capletVolatility().currentLink();
         final boolean shiftedLn = vol.volatilityType() == VolatilityType.ShiftedLognormal;

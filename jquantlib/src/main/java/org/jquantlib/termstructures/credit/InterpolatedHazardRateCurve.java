@@ -45,6 +45,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -122,7 +123,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = (interpolator != null) ? interpolator : constructInterpolator(classI);
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = hazardRates.clone();
         initialize();
     }
@@ -193,7 +194,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
 
     @Override
     public Date maxDate() {
-        return dates[dates.length - 1];
+        return Dates.copy(dates[dates.length - 1]);
     }
 
     //
@@ -229,7 +230,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
     //
 
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     public /*@Time*/ double[] times() {
@@ -247,7 +248,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
         for ( int i = 0; i < dates.length; ++i ) {
-            result.add(new Pair<>(dates[i], data[i]));
+            result.add(new Pair<>(dates[i].clone(), data[i]));
         }
         return result;
     }
@@ -277,7 +278,7 @@ public class InterpolatedHazardRateCurve< I extends Interpolator > extends Hazar
     }
 
     protected void setDates(final Date[] newDates) {
-        this.dates = newDates;
+        this.dates = Dates.copy(newDates);
     }
 
     protected void setTimes(final double[] newTimes) {

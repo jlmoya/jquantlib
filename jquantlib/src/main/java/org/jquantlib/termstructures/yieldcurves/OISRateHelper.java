@@ -36,6 +36,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
@@ -153,6 +154,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate);
+        beginConstruction();
         this.settlementDays_ = settlementDays;
         this.tenor_ = tenor;
         this.startDate_ = new Date();
@@ -180,6 +182,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.convention_ = convention;
         this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     public OISRateHelper(final Date startDate, final Date endDate, final Handle< Quote > fixedRate,
@@ -234,10 +237,11 @@ public class OISRateHelper extends RelativeDateRateHelper {
             final DateGeneration.Rule rule, final Calendar overnightCalendar,
             final BusinessDayConvention convention, final DayCounter fixedDayCount) {
         super(fixedRate, false);
+        beginConstruction();
         this.settlementDays_ = Constants.NULL_NATURAL;
         this.tenor_ = new Period();
-        this.startDate_ = startDate;
-        this.endDate_ = endDate;
+        this.startDate_ = Dates.copy(startDate);
+        this.endDate_ = Dates.copy(endDate);
         this.forwardStart_ = new Period();
         this.overnightIndex_ = (OvernightIndex) overnightIndex.clone(termStructureHandle_).currentLink();
         this.discountHandle_ = discountingCurve;
@@ -261,6 +265,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         this.convention_ = convention;
         this.fixedDayCount_ = fixedDayCount;
         initialize(customPillarDate);
+        endConstruction();
     }
 
     private void initialize(final Date customPillarDate) {
@@ -271,7 +276,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
         discountHandle_.addObserver(this);
         overnightSpread_.addObserver(this);
 
-        this.pillarDate = customPillarDate;
+        this.pillarDate = Dates.copy(customPillarDate);
         initializeDates();
     }
 

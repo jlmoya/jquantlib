@@ -30,6 +30,7 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 
 import java.util.ArrayList;
@@ -203,7 +204,7 @@ public class CapFloorTermVolCurve extends CapFloorTermVolatilityStructure {
 
     public List< Date > optionDates() {
         calculate();
-        return List.of(optionDates_);
+        return List.of(Dates.copy(optionDates_));
     }
 
     public double[] optionTimes() {

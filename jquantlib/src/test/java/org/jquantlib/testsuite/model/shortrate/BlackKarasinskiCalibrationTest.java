@@ -1,7 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for BlackKarasinski arguments_-indirection (Phase 2b WI-3) and
- the unstubbed tree(grid) calibration (Phase 2c WI-5). The reflection
+ Tests for BlackKarasinski arguments_-indirection and the tree(grid) calibration. The reflection
  test verifies the indirection structurally; the fingerprint test
  cross-validates the tree-pricing path against C++ v1.42.1.
  */
@@ -43,8 +42,8 @@ import static org.junit.Assert.fail;
  *   <li>{@code parameterAccessors_routeThroughArguments} — Phase 2b WI-3
  *       reflection test that {@code aParam()} / {@code sigmaParam()} return
  *       the live {@code arguments_[i]} instances.</li>
- *   <li>{@code treeFingerprint_matchesCpp} — Phase 2c WI-5 fingerprint
- *       cross-validating the now-unstubbed {@code tree(grid)} calibration
+ *   <li>{@code treeFingerprint_matchesCpp} — fingerprint
+ *       cross-validating the {@code tree(grid)} calibration
  *       against C++ v1.42.1 reference values (tight tier post Phase 2g
  *       WI-1 Brent.solveImpl alignment; see inline justification).</li>
  * </ul>

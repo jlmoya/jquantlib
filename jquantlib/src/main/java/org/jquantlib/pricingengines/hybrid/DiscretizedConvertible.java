@@ -128,8 +128,8 @@ public class DiscretizedConvertible extends DiscretizedAsset {
         final DayCounter dayCounter = this.process.riskFreeRate().currentLink().dayCounter();
         final Date bondSettlement = this.arguments.settlementDate;
 
-        stoppingTimes = new ArrayList<>(this.arguments.exercise.dates().size());
-        for ( int i = 0; i < this.arguments.exercise.dates().size(); ++i )
+        stoppingTimes = new ArrayList<>(this.arguments.exercise.size());
+        for ( int i = 0; i < this.arguments.exercise.size(); ++i )
             stoppingTimes.add(dayCounter.yearFraction(bondSettlement, this.arguments.exercise.date(i)));
 
         callabilityTimes = new ArrayList<>(this.arguments.callabilityDates.size());

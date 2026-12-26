@@ -34,6 +34,7 @@ import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Continuous-partial-fixed lookback option.
@@ -60,7 +61,7 @@ public class ContinuousPartialFixedLookbackOption extends ContinuousFixedLookbac
         QL.require(ContinuousPartialFixedLookbackOption.Arguments.class.isAssignableFrom(arguments.getClass()),
                 "wrong argument type");
         final ContinuousPartialFixedLookbackOption.ArgumentsImpl a = (ContinuousPartialFixedLookbackOption.ArgumentsImpl) arguments;
-        a.lookbackPeriodStart = lookbackPeriodStart;
+        a.lookbackPeriodStart = Dates.copy(lookbackPeriodStart);
     }
 
     //

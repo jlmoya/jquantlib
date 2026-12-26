@@ -52,7 +52,7 @@ public class Bkbm extends IborIndex {
                 BusinessDayConvention.ModifiedFollowing, true,
                 new Actual365Fixed(), h);
         QL.require(tenor().units() != TimeUnit.Days,
-                "for daily tenors dedicated DailyTenor constructor must be used");
+                "for daily tenors (" + tenor() + ") dedicated DailyTenor constructor must be used");
     }
 
     public Bkbm(final Period tenor) {

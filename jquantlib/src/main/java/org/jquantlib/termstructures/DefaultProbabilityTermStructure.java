@@ -43,6 +43,7 @@ import org.jquantlib.termstructures.credit.HazardRateStructure;
 import org.jquantlib.termstructures.credit.SurvivalProbabilityStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Month;
 
 import java.util.ArrayList;
@@ -89,7 +90,7 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
             final List< Date > jumpDates) {
         super(dc);
         this.jumps = (jumps != null) ? new ArrayList<>(jumps) : new ArrayList<>();
-        this.jumpDates = (jumpDates != null) ? new ArrayList<>(jumpDates) : new ArrayList<>();
+        this.jumpDates = jumpDates != null ? Dates.copy(jumpDates) : new ArrayList<>();
         this.jumpTimes = new ArrayList<>(this.jumpDates.size());
         for ( int i = 0; i < this.jumpDates.size(); ++i ) {
             this.jumpTimes.add(0.0);
@@ -109,7 +110,7 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
             final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
         super(referenceDate, cal, dc);
         this.jumps = (jumps != null) ? new ArrayList<>(jumps) : new ArrayList<>();
-        this.jumpDates = (jumpDates != null) ? new ArrayList<>(jumpDates) : new ArrayList<>();
+        this.jumpDates = jumpDates != null ? Dates.copy(jumpDates) : new ArrayList<>();
         this.jumpTimes = new ArrayList<>(this.jumpDates.size());
         for ( int i = 0; i < this.jumpDates.size(); ++i ) {
             this.jumpTimes.add(0.0);
@@ -129,7 +130,7 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
             final List< Handle< Quote > > jumps, final List< Date > jumpDates) {
         super(settlementDays, cal, dc);
         this.jumps = (jumps != null) ? new ArrayList<>(jumps) : new ArrayList<>();
-        this.jumpDates = (jumpDates != null) ? new ArrayList<>(jumpDates) : new ArrayList<>();
+        this.jumpDates = jumpDates != null ? Dates.copy(jumpDates) : new ArrayList<>();
         this.jumpTimes = new ArrayList<>(this.jumpDates.size());
         for ( int i = 0; i < this.jumpDates.size(); ++i ) {
             this.jumpTimes.add(0.0);
@@ -300,7 +301,7 @@ public abstract class DefaultProbabilityTermStructure extends AbstractTermStruct
     //
 
     public List< Date > jumpDates() {
-        return new ArrayList<>(jumpDates);
+        return Dates.copy(jumpDates);
     }
 
     public List< Double > jumpTimes() {

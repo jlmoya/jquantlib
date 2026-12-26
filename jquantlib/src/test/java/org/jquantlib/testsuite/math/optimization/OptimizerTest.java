@@ -67,6 +67,8 @@ public class OptimizerTest {
         final Map<String, OptimizationMethod> methods = new LinkedHashMap<>();
         methods.put("Simplex", new Simplex(0.1));
         methods.put("Levenberg Marquardt", new LevenbergMarquardt(1.0e-8, 1.0e-8, 1.0e-8));
+        methods.put("Levenberg Marquardt (cost function's jacobian)",
+                new LevenbergMarquardt(1.0e-8, 1.0e-8, 1.0e-8, true));
         methods.put("Conjugate Gradient", new ConjugateGradient());
         methods.put("BFGS", new Bfgs());
         methods.put("L-BFGS-B", new LBFGSB());

@@ -182,7 +182,7 @@ public class GaussianQuadraturesAdditionalTest {
         final int[] order = { 6, 7, 12, 20 };
         final TabulatedGaussLegendre quad = new TabulatedGaussLegendre();
         for (final int i : order) {
-            quad.setOrder(i);
+            quad.order(i);
             final double realised = quad.evaluate(f);
             if (Math.abs(realised - expected) > tolerance) {
                 fail(" integrating " + tag

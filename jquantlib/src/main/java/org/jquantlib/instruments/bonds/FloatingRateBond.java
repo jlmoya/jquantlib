@@ -59,6 +59,10 @@ import org.jquantlib.time.*;
  */
 //TEST: calculations are tested by checking results against cached values.
 public class FloatingRateBond extends Bond {
+
+    /** The index of the constructors that take a handle; an observable does not keep itself alive. */
+    private Handle< IborIndex > index_;
+
     public FloatingRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
             final IborIndex index, final DayCounter paymentDayCounter, final BusinessDayConvention paymentConvention,
             final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
@@ -261,7 +265,8 @@ public class FloatingRateBond extends Bond {
         QL.ensure(!cashflows().isEmpty(), "bond with no cashflows!");
         QL.ensure(redemptions_.size() == 1, "multiple redemptions created");
 
-        index.addObserver(this);
+        index_ = index;
+        index_.addObserver(this);
     }
 
     public FloatingRateBond(final int settlementDays, final double faceAmount, final Date startDate,

@@ -29,6 +29,7 @@ package org.jquantlib.util;
 
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import java.lang.ref.ReferenceQueue;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -68,16 +69,19 @@ public final class ObservableSettings {
 
     private static final ObservableSettings INSTANCE = new ObservableSettings();
     /**
-     * A linked set, so that deferred updates come in the order in which they were asked for.
+     * A linked set, so that deferred updates come in the order in which they were asked for. It does not keep an
+     * observer that nobody else holds: in C++ the destructor of an observer takes it out.
      *
      * <p>All access is synchronized on this object: see
      * {@link #registerDeferredObserver(Observer)},
      * {@link #unregisterDeferredObserver(Observer)} and the snapshot
      * block inside {@link #enableUpdates()}.
      */
-    private final Set< DefaultObservable.Entry > deferredObservers = new LinkedHashSet<>();
+    private final Set< WeakReferenceObservable.WeakEntry > deferredObservers = new LinkedHashSet<>();
     /** The ones that {@link #enableUpdates()} has still to update; guarded by the same object. */
-    private final Set< DefaultObservable.Entry > waitingObservers = new HashSet<>();
+    private final Set< WeakReferenceObservable.WeakEntry > waitingObservers = new HashSet<>();
+    /** The entries of both sets whose observers were collected; they are removed at the next registration. */
+    private final ReferenceQueue< Observer > collectedObservers = new ReferenceQueue<>();
     private volatile boolean updatesEnabled = true;
     private volatile boolean updatesDeferred = false;
     private volatile boolean runningDeferredUpdates = false;
@@ -116,7 +120,7 @@ public final class ObservableSettings {
         this.updatesEnabled = true;
         this.updatesDeferred = false;
 
-        final List< DefaultObservable.Entry > snapshot;
+        final List< WeakReferenceObservable.WeakEntry > snapshot;
         synchronized ( deferredObservers ) {
             if ( deferredObservers.isEmpty() ) {
                 return;
@@ -131,15 +135,19 @@ public final class ObservableSettings {
         runningDeferredUpdates = true;
         RuntimeException exception = null;
         try {
-            for ( final DefaultObservable.Entry entry : snapshot ) {
+            for ( final WeakReferenceObservable.WeakEntry entry : snapshot ) {
                 synchronized ( deferredObservers ) {
                     if ( !waitingObservers.remove(entry) ) {
                         // unregistered by an observer that was updated before
                         continue;
                     }
                 }
+                final Observer observer = entry.get();
+                if ( observer == null ) {
+                    continue;
+                }
                 try {
-                    entry.observer().update();
+                    observer.update();
                 } catch ( final RuntimeException e ) {
                     exception = e;
                 }
@@ -172,7 +180,8 @@ public final class ObservableSettings {
     void registerDeferredObserver(final Observer observer) {
         if ( updatesDeferred && observer != null ) {
             synchronized ( deferredObservers ) {
-                deferredObservers.add(new DefaultObservable.Entry(observer));
+                removeCollectedObservers();
+                deferredObservers.add(new WeakReferenceObservable.WeakEntry(observer, collectedObservers));
             }
         }
     }
@@ -183,11 +192,18 @@ public final class ObservableSettings {
      */
     void unregisterDeferredObserver(final Observer observer) {
         if ( updatesDeferred || runningDeferredUpdates ) {
-            final DefaultObservable.Entry entry = new DefaultObservable.Entry(observer);
+            final WeakReferenceObservable.WeakEntry entry = new WeakReferenceObservable.WeakEntry(observer, null);
             synchronized ( deferredObservers ) {
                 deferredObservers.remove(entry);
                 waitingObservers.remove(entry);
             }
+        }
+    }
+
+    private void removeCollectedObservers() {
+        for ( Object entry = collectedObservers.poll(); entry != null; entry = collectedObservers.poll() ) {
+            deferredObservers.remove(entry);
+            waitingObservers.remove(entry);
         }
     }
 

@@ -193,7 +193,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             this.jumps = jumps.clone();
         }
         if ( jumpDates != null ) {
-            this.jumpDates = jumpDates.clone();
+            this.jumpDates = Dates.copy(jumpDates);
         }
         if ( this.jumps.length == 0 && this.jumpDates.length == 0 ) {
             return;
@@ -221,10 +221,12 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
         latestReference = referenceDate.clone();
     }
 
+    @Override
     public Date[] jumpDates() {
-        return jumpDates.clone();
+        return Dates.copy(jumpDates);
     }
 
+    @Override
     public /*@Time*/ double[] jumpTimes() {
         return jumpTimes.clone();
     }

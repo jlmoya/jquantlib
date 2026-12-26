@@ -45,15 +45,7 @@ import org.junit.Test;
 /** Port of {@code test-suite/multipleresetscoupons.cpp}. */
 public class MultipleResetsCouponsTest {
 
-    /**
-     * Mirrors C++ {@code multipleresetscoupons.cpp::CommonVars}. As of
-     * Phase 5e.5b-CFC-d-302 the full ex-coupon flow lights up:
-     * {@link MultipleResetsCoupon} threads {@code exCouponDate} onto the
-     * inherited {@code Coupon.exCouponDate_} field (Phase 5e.5b-CFC-d-203)
-     * and {@link CashFlows#npv(Leg, YieldTermStructure, boolean, Date, Date)}
-     * skips cashflows for which {@code tradingExCoupon(settlementDate)} is
-     * {@code true} (cashflows.cpp:441-443).
-     */
+    /** {@code CommonVars} of {@code multipleresetscoupons.cpp}. */
     private static final class CommonVars {
         final Date today;
         final Calendar calendar;
@@ -90,9 +82,6 @@ public class MultipleResetsCouponsTest {
             return new IborLeg(schedule, euribor)
                     .withNotionals(1.0)
                     .withSpreads(spread)
-                    // ex-coupon is recorded on the IborLeg builder (Java
-                    // does not thread it through to coupon construction
-                    // yet) — kept here to mirror the C++ test verbatim.
                     .withExCouponPeriod(new Period(2, TimeUnit.Days),
                             calendar, businessConvention)
                     .withPaymentLag(1)
@@ -108,13 +97,14 @@ public class MultipleResetsCouponsTest {
             final Date paymentDate = paymentCalendar.advance(
                     schedule.dates().get(schedule.size() - 1),
                     new Period(1, TimeUnit.Days), paymentBdc);
+            final Date exCouponDate = paymentCalendar.advance(paymentDate, new Period(-2, TimeUnit.Days), paymentBdc);
             final MultipleResetsCoupon cpn = new MultipleResetsCoupon(
                     paymentDate, /* nominal */ 1.0, schedule,
                     /* fixingDays */ euribor.fixingDays(), euribor,
                     /* gearing */ 1.0, /* couponSpread */ 0.0,
                     /* rateSpread */ rateSpread,
                     /* refStart */ new Date(), /* refEnd */ new Date(),
-                    new DayCounter());
+                    new DayCounter(), exCouponDate);
             switch (averaging) {
                 case Compound:
                     cpn.setPricer(new CompoundingMultipleResetsPricer());
@@ -246,12 +236,7 @@ public class MultipleResetsCouponsTest {
      * {@code today - 2 business days}. With settlement on {@code today},
      * the cashflow is in its ex-coupon window, so
      * {@code CashFlows.npv(leg, curve, false, today, today)} must return
-     * {@code 0.0} once {@link CashFlows} honours
-     * {@code tradingExCoupon(settlementDate)} (cashflows.cpp:441-443).
-     *
-     * <p>Phase 5e.5b-CFC-d-302 — un-ignore + body-fill following the
-     * {@link CashFlows#npv(Leg, YieldTermStructure, boolean, Date, Date)}
-     * ex-coupon filter alignment.
+     * {@code 0.0} (cashflows.cpp:441-443).
      */
     @Test
     public void testExCouponCashFlow() {
@@ -424,15 +409,12 @@ public class MultipleResetsCouponsTest {
     }
 
     /**
-     * Phase Body-Fill (2026-05-09) — port of C++
+     * Port of C++
      * {@code multipleresetscoupons.cpp::testMultipleResetsLegRegression}.
      *
      * <p>Builds a 1Y monthly schedule with {@code resetsPerCoupon = 3}
      * (so each coupon spans 3 sub-periods) and asserts every coupon in
      * the resulting leg has exactly 3 fixing dates.
-     *
-     * <p>This is a pure structural test that does not depend on cached
-     * reference values or pricing-engine integration.
      */
     @Test
     public void testMultipleResetsLegRegression() {

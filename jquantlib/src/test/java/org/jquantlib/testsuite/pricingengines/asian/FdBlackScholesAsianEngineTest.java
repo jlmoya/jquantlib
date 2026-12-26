@@ -40,12 +40,6 @@ import org.junit.Test;
 /**
  * Cross-validation tests for {@link FdBlackScholesAsianEngine}.
  *
- * <p>Engine and prerequisite step condition
- * ({@link org.jquantlib.methods.finitedifferences.stepconditions.FdmArithmeticAverageCondition})
- * were ported in SKIP-E1 (commit 205f8b4b). This file (SKIP-E1-FOLLOWUP)
- * adds the strict numerical cross-validation against the published Levy 1997
- * reference values that was deferred when SKIP-E1 landed.
- *
  * <h2>Levy 1997 cross-validation</h2>
  *
  * <p>{@link #testCases4LevyReferenceValues} mirrors the first 5 entries of

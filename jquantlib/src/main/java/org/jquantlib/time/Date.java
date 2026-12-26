@@ -30,6 +30,10 @@ import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.Calendar;
 import java.util.Formatter;
 import java.util.List;
@@ -353,6 +357,22 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
         this(day, month.value(), year, hours, minutes, seconds, 0, 0);
     }
 
+    /** The day and the time of day of {@code localTime}, down to microseconds as in C++ (date.cpp:564-565). */
+    public Date(final LocalDateTime localTime) {
+        this(localTime.getDayOfMonth(), localTime.getMonthValue(), localTime.getYear(), localTime.getHour(),
+                localTime.getMinute(), localTime.getSecond(), 0, localTime.getNano() / 1000);
+    }
+
+    /** The present date and time in the time zone of the computer, date.cpp:717-719. */
+    public static Date localDateTime() {
+        return new Date(LocalDateTime.now());
+    }
+
+    /** The present date and time in UTC, date.cpp:721-723. */
+    public static Date universalDateTime() {
+        return new Date(LocalDateTime.now(ZoneOffset.UTC));
+    }
+
     //
     // public methods :: inspectors
     //
@@ -544,7 +564,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     min = curr;
                 }
             }
-            return min;
+            return min.clone();
         }
     }
 
@@ -563,7 +583,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                     max = curr;
                 }
             }
-            return max;
+            return max.clone();
         }
     }
 
@@ -789,10 +809,13 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     /**
      * Fractional part of the day in {@code [0.0, 1.0)}, computed from the
      * intraday {@code hh:mm:ss.SSSS}. Mirrors C++ {@code Date::fractionOfDay()}
-     * (ql/time/date.cpp:590-598). For a day-only Date this returns 0.0.
+     * (ql/time/date.cpp:620). For a day-only Date this returns 0.0.
      */
     public double fractionOfDay() /* @ReadOnly */ {
-        return ((double) timeOfDayNanos) / (double) NANOS_PER_DAY;
+        if ( timeOfDayNanos == 0L ) {
+            return 0.0;
+        }
+        return (timeOfDayNanos / 1_000_000_000L + fractionOfSecond()) / 86400.0;
     }
 
     /**
@@ -801,6 +824,11 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     public double fractionOfSecond() /* @ReadOnly */ {
         return ((double) (timeOfDayNanos % 1_000_000_000L)) / 1.0e9;
+    }
+
+    /** The day with its time of day, date.cpp:658. */
+    public LocalDateTime dateTime() /* @ReadOnly */ {
+        return LocalDate.of(year(), month().value(), dayOfMonth()).atTime(LocalTime.ofNanoOfDay(timeOfDayNanos));
     }
 
     /**
@@ -914,7 +942,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator+(BigInteger days) const;
     public Date add(final int days) /* @ReadOnly */ {
-        return new Date(checked(this.serialNumber + days));
+        return atTimeOfDay(checked(this.serialNumber + days));
     }
 
     /**
@@ -931,7 +959,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
             d.timeOfDayNanos = result[1];
             return d;
         }
-        return new Date(advance(this, period.length(), period.units()));
+        return atTimeOfDay(advance(this, period.length(), period.units()));
     }
 
     /**
@@ -941,7 +969,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     //-- Date operator-(BigInteger days) const;
     public Date sub(final int days) /* @ReadOnly */ {
-        return new Date(checked(this.serialNumber - days));
+        return atTimeOfDay(checked(this.serialNumber - days));
     }
 
     /**
@@ -958,7 +986,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
             d.timeOfDayNanos = result[1];
             return d;
         }
-        return new Date(advance(this, -1 * period.length(), period.units()));
+        return atTimeOfDay(advance(this, -1 * period.length(), period.units()));
     }
 
     //
@@ -970,6 +998,17 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     public long sub(final Date another) {
         return serialNumber - another.serialNumber;
+    }
+
+    /** The days from one date to another one with the part of a day that their times of day make, date.cpp:749. */
+    public static double daysBetween(final Date d1, final Date d2) {
+        return (d2.serialNumber - d1.serialNumber) + d2.fractionOfDay() - d1.fractionOfDay();
+    }
+
+    /** Compares the times of day too, as the operators of C++ do when it is built with QL_HIGH_RESOLUTION_DATE. */
+    public int compareExact(final Date another) {
+        final int days = Long.compare(serialNumber, another.serialNumber);
+        return days != 0 ? days : Long.compare(timeOfDayNanos, another.timeOfDayNanos);
     }
 
     //-- bool operator==(const Date&, const Date&);
@@ -1066,6 +1105,12 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      */
     public java.util.Date isoDate() {
         return new ISODate();
+    }
+
+    /** The date and the time of day in ISO format, {@code 2015-02-07T01:04:02,003004}: C++ {@code io::iso_datetime}. */
+    public String isoDateTime() {
+        return String.format(Locale.US, "%sT%02d:%02d:%02d,%03d%03d", isoDate(), hours(), minutes(), seconds(),
+                milliseconds(), microseconds());
     }
 
     @Override
@@ -1185,6 +1230,13 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     protected final Date assign(final long serialNumber) {
         this.serialNumber = serialNumber;
         return this;
+    }
+
+    /** Another day at the time of this one. */
+    private Date atTimeOfDay(final long serialNumber) {
+        final Date date = new Date(serialNumber);
+        date.timeOfDayNanos = timeOfDayNanos;
+        return date;
     }
 
     private void checkSerialNumber() {

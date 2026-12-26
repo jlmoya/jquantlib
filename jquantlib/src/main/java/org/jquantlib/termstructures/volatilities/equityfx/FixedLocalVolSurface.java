@@ -25,14 +25,14 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.interpolations.Interpolation;
-import org.jquantlib.math.interpolations.LinearInterpolation;
+import org.jquantlib.math.interpolations.Interpolation.Interpolator;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
-import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.calendars.NullCalendar;
 
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ import java.util.List;
  *
  * <p>The volatility is interpolated between the strikes of a time slice and linearly between two slices. Between two
  * slices, {@link Extrapolation} controls the values outside the strikes. The surface shares the matrix with its
- * caller; call {@link #setLinearInterpolation()} after changing it.
+ * caller; call {@link #setInterpolation(Interpolator)} after changing it.
  */
 public class FixedLocalVolSurface extends LocalVolTermStructure {
 
@@ -69,7 +69,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(!dates.isEmpty(), "empty date vector");
         QL.require(dates.get(0).ge(referenceDate), "cannot have dates[0] < referenceDate");
 
-        this.maxDate_ = dates.get(dates.size() - 1);
+        this.maxDate_ = Dates.copy(dates.get(dates.size() - 1));
         this.localVolMatrix_ = localVolMatrix;
         this.times_ = new ArrayList<>(dates.size());
         for ( final Date d : dates ) {
@@ -88,7 +88,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -106,7 +106,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
 
     /**
      * Time-based constructor — strikes shared across all times. The maxDate is approximated via
-     * {@link #yearFractionToDate}.
+     * {@link DayCounter#yearFractionToDate}.
      */
     public FixedLocalVolSurface(final Date referenceDate, final double[] times, final double[] strikes,
             final Matrix localVolMatrix, final DayCounter dayCounter, final Extrapolation lowerExtrapolation,
@@ -116,7 +116,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(times.length > 0, "empty time vector");
         QL.require(times[0] >= 0.0, "cannot have times[0] < 0");
 
-        this.maxDate_ = yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
+        this.maxDate_ = DayCounter.yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
         this.times_ = new ArrayList<>(times.length);
         for ( final double t : times ) {
             this.times_.add(Double.valueOf(t));
@@ -135,7 +135,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -164,7 +164,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         QL.require(times[0] >= 0.0, "cannot have times[0] < 0");
         QL.require(times.length == strikes.size(), "need strikes for every time step");
 
-        this.maxDate_ = yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
+        this.maxDate_ = DayCounter.yearFractionToDate(dayCounter, referenceDate, times[times.length - 1]);
         this.times_ = new ArrayList<>(times.length);
         for ( final double t : times ) {
             this.times_.add(Double.valueOf(t));
@@ -179,7 +179,7 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
         this.upperExtrapolation_ = upperExtrapolation;
 
         checkSurface();
-        setLinearInterpolation();
+        setInterpolation(new Linear());
     }
 
     /** Constant volatilities outside of the strikes. */
@@ -195,53 +195,9 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
                 Extrapolation.ConstantExtrapolation);
     }
 
-    /**
-     * Convert a year-fraction {@code t} (with respect to the supplied day counter and reference date) into a
-     * {@link Date} approximation.
-     *
-     * <p>Port of C++ {@code ql/time/daycounters/yearfractiontodate.cpp}.
-     * Two-step refinement: initial guess at {@code +round(t * 365.25) days}, then refine by year/month/day until the
-     * year-fraction is within one day.
-     */
-    public static Date yearFractionToDate(final DayCounter dayCounter, final Date referenceDate, final double tIn) {
-        Date guessDate = referenceDate.add(new Period((int) Math.round(tIn * 365.25), TimeUnit.Days));
-        double guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-
-        guessDate = guessDate.add(new Period((int) Math.round((tIn - guessTime) * 365.25), TimeUnit.Days));
-        guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-
-        if ( Closeness.isCloseEnough(guessTime, tIn) ) {
-            return guessDate;
-        }
-
-        final int searchDirection = (tIn - guessTime) >= 0.0 ? 1 : -1;
-        // Bias by ~100 epsilons in the search direction (mirrors C++ tweak).
-        final double t = tIn + searchDirection * 100 * org.jquantlib.math.Constants.QL_EPSILON;
-
-        for ( final TimeUnit u : new TimeUnit[] { TimeUnit.Years, TimeUnit.Months, TimeUnit.Days } ) {
-            Date next;
-            while ( true ) {
-                next = guessDate.add(new Period(searchDirection, u));
-                final double yf = dayCounter.yearFraction(referenceDate, next);
-                if ( searchDirection * (yf - t) >= 0.0 )
-                    break;
-                guessDate = next;
-            }
-        }
-
-        guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-        final Date plusOne = guessDate.add(new Period(searchDirection, TimeUnit.Days));
-        if ( Closeness.isCloseEnough(guessTime, tIn)
-                || Math.abs(dayCounter.yearFraction(referenceDate, plusOne) - tIn) > Math.abs(guessTime - tIn) ) {
-            return guessDate;
-        } else {
-            return plusOne;
-        }
-    }
-
     @Override
     public Date maxDate() {
-        return maxDate_;
+        return Dates.copy(maxDate_);
     }
 
     @Override
@@ -262,24 +218,19 @@ public class FixedLocalVolSurface extends LocalVolTermStructure {
     }
 
     /**
-     * Build the linear interpolation of every time slice from the present strikes and volatilities. Port of C++
-     * {@code setInterpolation<Linear>()}.
+     * Interpolates every time slice again, from the present strikes and volatilities, and tells the observers
+     * (fixedlocalvolsurface.hpp:73-81).
      */
-    public final void setLinearInterpolation() {
+    public final void setInterpolation(final Interpolator interpolator) {
         for ( int j = 0; j < times_.size(); ++j ) {
-            final double[] xs = strikes_.get(j);
-            final Array xa = new Array(xs.length);
-            for ( int k = 0; k < xs.length; ++k ) {
-                xa.set(k, xs[k]);
+            final double[] strikes = strikes_.get(j);
+            final Array vols = new Array(strikes.length);
+            for ( int k = 0; k < strikes.length; ++k ) {
+                vols.set(k, localVolMatrix_.get(k, j));
             }
-            // Pull the j-th column from the matrix
-            final Array ya = new Array(xs.length);
-            for ( int k = 0; k < xs.length; ++k ) {
-                ya.set(k, localVolMatrix_.get(k, j));
-            }
-            final LinearInterpolation lin = new LinearInterpolation(xa, ya);
-            lin.update();
-            localVolInterpol_.set(j, lin);
+            final Interpolation interpolation = interpolator.interpolate(new Array(strikes.clone()), vols);
+            interpolation.update();
+            localVolInterpol_.set(j, interpolation);
         }
         notifyObservers();
     }

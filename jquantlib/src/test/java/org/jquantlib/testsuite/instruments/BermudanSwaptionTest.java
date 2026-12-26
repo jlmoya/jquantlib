@@ -11,6 +11,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.Coupon;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.RateAveraging;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -121,6 +122,11 @@ public class BermudanSwaptionTest {
         return fixedLeg.stream().map(coupon -> ((Coupon) coupon).accrualStartDate()).toArray(Date[]::new);
     }
 
+    /** The reference of the coupons that are in use: at par or indexed. */
+    private static JSONObject cached(final String name) {
+        return expected(IborCoupon.Settings.getInstance().usingAtParCoupons() ? name : name + "_indexed_coupons");
+    }
+
     private static double npv(final Swaption swaption, final PricingEngine engine) {
         swaption.setPricingEngine(engine);
         return swaption.NPV();
@@ -129,7 +135,7 @@ public class BermudanSwaptionTest {
     @Test
     public void testCachedValues() {
         final CommonVars vars = in2002();
-        final JSONObject cpp = expected("cached_hw");
+        final JSONObject cpp = cached("cached_hw");
         final ReferenceCheck check = new ReferenceCheck();
         final double atmRate = vars.makeSwap(0.0).fairRate();
         final HullWhite model = new HullWhite(vars.termStructure, 0.048696, 0.0058904);
@@ -159,7 +165,7 @@ public class BermudanSwaptionTest {
     public void testCachedG2Values() {
         final CommonVars vars = new CommonVars(new Date(15, Month.September, 2016),
                 new Date(19, Month.September, 2016), 0.04875825);
-        final JSONObject cpp = expected("cached_g2");
+        final JSONObject cpp = cached("cached_g2");
         final ReferenceCheck check = new ReferenceCheck();
         final double atmRate = vars.makeSwap(0.0).fairRate();
         check.value("atm_rate", cpp.get("atm_rate"), () -> atmRate);

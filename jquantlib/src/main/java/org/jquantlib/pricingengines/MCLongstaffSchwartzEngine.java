@@ -171,7 +171,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
         if ( exercise.type() == Exercise.Type.American ) {
             requiredTimes.add(process.time(exercise.lastDate()));
         } else {
-            for ( int i = 0; i < exercise.dates().size(); ++i ) {
+            for ( int i = 0; i < exercise.size(); ++i ) {
                 final double t = process.time(exercise.date(i));
                 if ( t > 0.0 ) {
                     requiredTimes.add(t);

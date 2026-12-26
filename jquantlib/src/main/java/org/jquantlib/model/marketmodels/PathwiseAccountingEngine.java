@@ -27,7 +27,7 @@
 package org.jquantlib.model.marketmodels;
 
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.GenericSequenceStatistics;
 import org.jquantlib.model.marketmodels.evolvers.LogNormalFwdRateEuler;
 
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ import java.util.List;
  * the chain-rule via the pseudoRoot, LIBOR ratios, taus, and step-discounts.
  *
  * <p><b>Note:</b> the companion {@code PathwiseVegasAccountingEngine}
- * (Greek-vega variant) is deferred to Phase 3k.5 — it has the same structure but adds bump-cluster machinery and a
+ * (Greek-vega variant) has the same structure but adds bump-cluster machinery and a
  * {@link org.jquantlib.model.marketmodels.pathwisegreeks.RatePseudoRootJacobian} propagation.
  *
  * @author Jose Moya
@@ -332,8 +332,12 @@ public class PathwiseAccountingEngine {
         return 1.0;
     }
 
-    /** Runs many paths and accumulates per-product means + Greeks into stats. */
-    public void multiplePathValues(final SequenceStatistics stats, final int numberOfPaths) {
+    /**
+     * Runs many paths and accumulates per-product means + Greeks into stats.
+     * <p>
+     * C++ v1.44.1 takes a {@code SequenceStatisticsInc}, which keeps no samples; the other types are allowed as well.
+     */
+    public void multiplePathValues(final GenericSequenceStatistics stats, final int numberOfPaths) {
         final double[] values = new double[numberProducts_ * (numberRates_ + 1)];
         for ( int i = 0; i < numberOfPaths; ++i ) {
             final double weight = singlePathValues(values);

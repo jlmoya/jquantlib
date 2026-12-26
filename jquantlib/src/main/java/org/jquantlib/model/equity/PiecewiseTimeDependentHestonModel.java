@@ -56,8 +56,7 @@ import org.jquantlib.time.TimeGrid;
  * {@code sigma}, {@code rho} as a {@link Parameter} that can be queried at
  * any time {@code t}. The variance {@code v0} remains a constant.
  *
- * <p>Used as the model argument for {@code AnalyticPTDHestonEngine} (Phase
- * 5h.5b carry-forward — engine port deferred).
+ * <p>Used as the model argument for {@code AnalyticPTDHestonEngine}.
  */
 public class PiecewiseTimeDependentHestonModel extends CalibratedModel {
 

@@ -1,0 +1,891 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "imm, wednesday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "imm, wednesday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "end date (December 16th, 2015) must be greater than start date (December 16th, 2015)",
+        "quotes": "end date (December 16th, 2015) must be greater than start date (December 16th, 2015)"
+      },
+      "inputs": {},
+      "name": "imm, wednesday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "end date (December 9th, 2015) must be greater than start date (December 16th, 2015)",
+        "quotes": "end date (December 9th, 2015) must be greater than start date (December 16th, 2015)"
+      },
+      "inputs": {},
+      "name": "imm, wednesday, to past"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "imm, wednesday, months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "imm, wednesday, index"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, to past"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, months"
+    },
+    {
+      "expected": {
+        "numbers": "December 11th, 2015 is not a valid IMM date",
+        "quotes": "December 11th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, friday, index"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, to past"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, months"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid IMM date",
+        "quotes": "December 7th, 2015 is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "imm, monday, index"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, to past"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, months"
+    },
+    {
+      "expected": {
+        "numbers": "December 16th, 2015 is not a valid ASX date",
+        "quotes": "December 16th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, wednesday, index"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "asx, friday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "asx, friday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "end date (December 11th, 2015) must be greater than start date (December 11th, 2015)",
+        "quotes": "end date (December 11th, 2015) must be greater than start date (December 11th, 2015)"
+      },
+      "inputs": {},
+      "name": "asx, friday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "end date (December 4th, 2015) must be greater than start date (December 11th, 2015)",
+        "quotes": "end date (December 4th, 2015) must be greater than start date (December 11th, 2015)"
+      },
+      "inputs": {},
+      "name": "asx, friday, to past"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "asx, friday, months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "asx, friday, index"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, to no end"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, to start"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, to past"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, months"
+    },
+    {
+      "expected": {
+        "numbers": "December 7th, 2015 is not a valid ASX date",
+        "quotes": "December 7th, 2015 is not a valid ASX date"
+      },
+      "inputs": {},
+      "name": "asx, monday, index"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, wednesday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": "NaN",
+          "latest": 42354,
+          "latest relevant": 42354,
+          "maturity": 42354,
+          "pillar": 42354,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": "NaN",
+          "latest": 42354,
+          "latest relevant": 42354,
+          "maturity": 42354,
+          "pillar": 42354,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, wednesday, to start"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 97.0019469187862,
+          "latest": 42347,
+          "latest relevant": 42347,
+          "maturity": 42347,
+          "pillar": 42347,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 97.0019469187862,
+          "latest": 42347,
+          "latest relevant": 42347,
+          "maturity": 42347,
+          "pillar": 42347,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, wednesday, to past"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, wednesday, months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.99000276010106,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, wednesday, index"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, friday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": "NaN",
+          "latest": 42349,
+          "latest relevant": 42349,
+          "maturity": 42349,
+          "pillar": 42349,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": "NaN",
+          "latest": 42349,
+          "latest relevant": 42349,
+          "maturity": 42349,
+          "pillar": 42349,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, friday, to start"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 97.0019469187845,
+          "latest": 42342,
+          "latest relevant": 42342,
+          "maturity": 42342,
+          "pillar": 42342,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 97.0019469187845,
+          "latest": 42342,
+          "latest relevant": 42342,
+          "maturity": 42342,
+          "pillar": 42342,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, friday, to past"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, friday, months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42349,
+          "implied": 96.99000276010116,
+          "latest": 42440,
+          "latest relevant": 42440,
+          "maturity": 42440,
+          "pillar": 42440,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, friday, index"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, monday, to three months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": "NaN",
+          "latest": 42345,
+          "latest relevant": 42345,
+          "maturity": 42345,
+          "pillar": 42345,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": "NaN",
+          "latest": 42345,
+          "latest relevant": 42345,
+          "maturity": 42345,
+          "pillar": 42345,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, monday, to start"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 97.0019469187845,
+          "latest": 42338,
+          "latest relevant": 42338,
+          "maturity": 42338,
+          "pillar": 42338,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 97.0019469187845,
+          "latest": 42338,
+          "latest relevant": 42338,
+          "maturity": 42338,
+          "pillar": 42338,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, monday, to past"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, monday, months"
+    },
+    {
+      "expected": {
+        "numbers": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        },
+        "quotes": {
+          "convexity": 0.0004,
+          "earliest": 42345,
+          "implied": 96.99000276010116,
+          "latest": 42436,
+          "latest relevant": 42436,
+          "maturity": 42436,
+          "pillar": 42436,
+          "quote": 97.5
+        }
+      },
+      "inputs": {},
+      "name": "custom, monday, index"
+    },
+    {
+      "expected": {
+        "end": {
+          "convexity": 0.0,
+          "earliest": 42354,
+          "implied": 97.02975833303701,
+          "latest": 42447,
+          "latest relevant": 42447,
+          "maturity": 42447,
+          "pillar": 42447,
+          "quote": 97.5
+        },
+        "end, convexity": {
+          "convexity": 0.0004,
+          "earliest": 42354,
+          "implied": 96.98975833303702,
+          "latest": 42447,
+          "latest relevant": 42447,
+          "maturity": 42447,
+          "pillar": 42447,
+          "quote": 97.5
+        },
+        "end, monday": "December 7th, 2015 is not a valid IMM date",
+        "index": {
+          "convexity": 0.0,
+          "earliest": 42354,
+          "implied": 97.03000276010107,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "index, monday": "December 7th, 2015 is not a valid IMM date",
+        "months": {
+          "convexity": 0.0,
+          "earliest": 42354,
+          "implied": 97.03000276010107,
+          "latest": 42445,
+          "latest relevant": 42445,
+          "maturity": 42445,
+          "pillar": 42445,
+          "quote": 97.5
+        },
+        "months, monday": "December 7th, 2015 is not a valid IMM date",
+        "no date": "null date is not a valid IMM date"
+      },
+      "inputs": {},
+      "name": "defaults"
+    },
+    {
+      "expected": {
+        "convexity": true,
+        "new convexity": 0.0005,
+        "no curve": "term structure not set",
+        "price": true
+      },
+      "inputs": {},
+      "name": "notifications"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T13:31:52Z",
+  "generated_by": "futures_rate_helper_probe",
+  "test_group": "termstructures/yield/futures_rate_helper"
+}

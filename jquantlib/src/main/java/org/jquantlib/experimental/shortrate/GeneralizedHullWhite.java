@@ -47,7 +47,6 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.SimpsonIntegral;
 import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
-import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.PositiveConstraint;
@@ -55,7 +54,6 @@ import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.methods.lattices.TrinomialTree;
-import org.jquantlib.model.NullParameter;
 import org.jquantlib.model.Parameter;
 import org.jquantlib.model.TermStructureFittingParameter;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
@@ -67,6 +65,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.TimeGrid;
 
@@ -76,8 +75,7 @@ import java.util.List;
 /**
  * Generalized Hull-White model.
  *
- * <p>Phase 4c port of {@code QuantLib::GeneralizedHullWhite}
- * (v1.42.1 ql/experimental/shortrate/generalizedhullwhite.{hpp,cpp}).
+ * <p>C++ parity: v1.44.1 ql/experimental/shortrate/generalizedhullwhite.{hpp,cpp}.
  *
  * <p>Implements the Black-Karasinski-style model defined by
  * d f(r_t) = (theta(t) - alpha f(r_t)) dt + sigma dW_t, where {@code alpha} and {@code sigma} are piecewise functions
@@ -87,28 +85,13 @@ import java.util.List;
  * matches the C++ second constructor and exercises the affine analytic formulas {@link #A(double, double)},
  * {@link #B(double, double)} and {@link #discountBondOption(Option.Type, double, double, double)}.
  *
- * <p>The piecewise constructor accepts arbitrary date schedules and
- * interpolation traits via {@link Linear} / {@link BackwardFlat}; see the
- * {@link #GeneralizedHullWhite(Handle, java.util.List, java.util.List, double[], double[], InterpolationFactory,
- * InterpolationFactory, Ops.DoubleOp, Ops.DoubleOp)} 9-arg form for the full power.
+ * <p>Speed and volatility can also be given at several dates, with an interpolation such as {@link LinearFlat},
+ * {@link org.jquantlib.math.interpolations.factories.Linear} or {@link BackwardFlat} between them.
  *
  * @category shortrate
  */
 public class GeneralizedHullWhite extends OneFactorAffineModel implements TermStructureConsistentModel {
 
-    /** Adapter from {@code Interpolation.Interpolator} to {@link InterpolationFactory}. */
-    public static final InterpolationFactory LINEAR_FACTORY = (vx, vy) -> new Linear().interpolate(vx, vy);
-    public static final InterpolationFactory BACKWARD_FLAT_FACTORY = (vx, vy) -> new BackwardFlat().interpolate(vx, vy);
-    /**
-     * Factory matching the C++ {@code LinearFlat} traits — linear inside [xMin, xMax], flat at the endpoint values
-     * outside. Used as the default convenience-overload factory because the C++ piecewise GHW constructor uses
-     * {@code LinearFlat}.
-     */
-    public static final InterpolationFactory LINEAR_FLAT_FACTORY = (vx, vy) -> {
-        final Interpolation linear = new Linear().interpolate(vx, vy);
-        linear.enableExtrapolation();
-        return new LinearFlatInterpolationAdapter(linear, vx, vy);
-    };
     private final TermStructureConsistentModelClass termStructureConsistentModelClass;
     private final List< Date > speedstructure_;
     private final List< Date > volstructure_;
@@ -119,6 +102,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
     private Parameter phi_;
     private Ops.DoubleOp f_;
     private Ops.DoubleOp fInverse_;
+
     /**
      * Piecewise-linear (or other-traits) constructor.
      *
@@ -134,13 +118,13 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
      */
     public GeneralizedHullWhite(final Handle< YieldTermStructure > yieldtermStructure,
             final List< Date > speedstructure, final List< Date > volstructure, final double[] speed,
-            final double[] vol, final InterpolationFactory speedTraits, final InterpolationFactory volTraits,
-            final Ops.DoubleOp f, final Ops.DoubleOp fInverse) {
+            final double[] vol, final Interpolation.Interpolator speedTraits,
+            final Interpolation.Interpolator volTraits, final Ops.DoubleOp f, final Ops.DoubleOp fInverse) {
 
         super(2);
         this.termStructureConsistentModelClass = new TermStructureConsistentModelClass(yieldtermStructure);
-        this.speedstructure_ = new ArrayList<>(speedstructure);
-        this.volstructure_ = new ArrayList<>(volstructure);
+        this.speedstructure_ = Dates.copy(speedstructure);
+        this.volstructure_ = Dates.copy(volstructure);
         this.speedperiods_ = new ArrayList<>();
         this.volperiods_ = new ArrayList<>();
         this.f_ = f;
@@ -148,18 +132,31 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         initialize(yieldtermStructure, speedstructure, volstructure, speed, vol, speedTraits, volTraits);
     }
 
-    /** Convenience overload: linear traits, identity transform. */
+    /** As the constructor with {@code f} and {@code fInverse}, without a transformation of the rate. */
+    public GeneralizedHullWhite(final Handle< YieldTermStructure > yieldtermStructure,
+            final List< Date > speedstructure, final List< Date > volstructure, final double[] speed,
+            final double[] vol, final Interpolation.Interpolator speedTraits,
+            final Interpolation.Interpolator volTraits) {
+        this(yieldtermStructure, speedstructure, volstructure, speed, vol, speedTraits, volTraits, null, null);
+    }
+
+    /** Linear interpolation of speed and volatility, flat outside of the given dates. */
+    public GeneralizedHullWhite(final Handle< YieldTermStructure > yieldtermStructure,
+            final List< Date > speedstructure, final List< Date > volstructure, final double[] speed,
+            final double[] vol, final Ops.DoubleOp f, final Ops.DoubleOp fInverse) {
+        this(yieldtermStructure, speedstructure, volstructure, speed, vol, new LinearFlat(), new LinearFlat(), f,
+                fInverse);
+    }
+
+    /** Linear interpolation of speed and volatility, without a transformation of the rate. */
     public GeneralizedHullWhite(final Handle< YieldTermStructure > yieldtermStructure,
             final List< Date > speedstructure, final List< Date > volstructure, final double[] speed,
             final double[] vol) {
-        // Auto-pad single-point inputs (Java factories require >= 2 points;
-        // C++ LinearFlat / BackwardFlat both accept 1).
-        this(yieldtermStructure, padDates(speedstructure, yieldtermStructure),
-                padDates(volstructure, yieldtermStructure), padValues(speed), padValues(vol), LINEAR_FLAT_FACTORY,
-                LINEAR_FLAT_FACTORY, null, null);
+        this(yieldtermStructure, speedstructure, volstructure, speed, vol, new LinearFlat(), new LinearFlat(), null,
+                null);
     }
 
-    /** Classical (constant a, sigma) Hull-White entry point. */
+    /** Classical Hull-White: one constant speed and one constant volatility. */
     public GeneralizedHullWhite(final Handle< YieldTermStructure > yieldtermStructure, final double a,
             final double sigma) {
         super(2);
@@ -168,27 +165,9 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         this.volstructure_ = new ArrayList<>();
         this.speedperiods_ = new ArrayList<>();
         this.volperiods_ = new ArrayList<>();
-        this.f_ = null;
-        this.fInverse_ = null;
-
-        // Java's BackwardFlat / Linear factories require 2 points
-        // (C++ LinearFlat / BackwardFlat allow 1). For the classical-mode
-        // entry point we duplicate the single sample at ref + 100y so the
-        // resulting flat interpolation is constant over the entire
-        // practical-use horizon — semantically equivalent to the C++ path.
-        final Date ref = yieldtermStructure.currentLink().referenceDate();
-        final Date refPlus = ref.add(100 * 365);
-        speedstructure_.add(ref);
-        speedstructure_.add(refPlus);
-        volstructure_.add(ref);
-        volstructure_.add(refPlus);
-        // The C++ classical-mode constructor uses BackwardFlat traits, but
-        // its requiredPoints=1 lets a single sample yield a flat curve.
-        // Java's BackwardFlat factory rejects single-point inputs, so we
-        // pad the schedule and use LinearFlat — over the [ref, ref+100y]
-        // interval with identical y-values, both produce the same constant.
-        initialize(yieldtermStructure, speedstructure_, volstructure_, new double[] { a, a },
-                new double[] { sigma, sigma }, LINEAR_FLAT_FACTORY, LINEAR_FLAT_FACTORY);
+        final List< Date > ref = List.of(yieldtermStructure.currentLink().referenceDate());
+        initialize(yieldtermStructure, ref, ref, new double[] { a }, new double[] { sigma }, new BackwardFlat(),
+                new BackwardFlat());
     }
 
     /** Classical Hull-White with default {@code a=0.1, sigma=0.01}. */
@@ -198,22 +177,6 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
 
     private static double identity(final double x) {
         return x;
-    }
-
-    private static List< Date > padDates(final List< Date > ds, final Handle< YieldTermStructure > ts) {
-        if ( ds.size() != 1 )
-            return ds;
-        final List< Date > padded = new ArrayList<>(ds);
-        // Use a far-future date so the resulting flat interpolation is
-        // constant over the entire practical-use horizon.
-        padded.add(ds.get(0).add(100 * 365));
-        return padded;
-    }
-
-    private static double[] padValues(final double[] xs) {
-        if ( xs.length != 1 )
-            return xs;
-        return new double[] { xs[0], xs[0] };
     }
 
     private static Array toArray(final List< Double > xs) {
@@ -234,7 +197,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
 
     private void initialize(final Handle< YieldTermStructure > yieldtermStructure, final List< Date > speedstructure,
             final List< Date > volstructure, final double[] speed, final double[] vol,
-            final InterpolationFactory speedTraits, final InterpolationFactory volTraits) {
+            final Interpolation.Interpolator speedTraits, final Interpolation.Interpolator volTraits) {
 
         QL.require(speedstructure.size() == speed.length, "mean reversion inputs inconsistent");
         QL.require(volstructure.size() == vol.length, "volatility inputs inconsistent");
@@ -254,12 +217,11 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
             volperiods_.add(dc.yearFraction(ref, d));
         }
 
-        // a_ slot: NoConstraint, x = speed values.
+        // the interpolation reads the values of the parameter itself, so that it follows setParams()
         final InterpolationParameter aParam = new InterpolationParameter(speedperiods_.size(), new NoConstraint());
         for ( int i = 0; i < speedperiods_.size(); i++ ) {
             aParam.setParam(i, speed[i]);
         }
-        // The Java-side BackwardFlat / Linear factory takes Array.
         final Array speedX = toArray(speedperiods_);
         final Array speedY = aParam.params();
         speed_ = speedTraits.interpolate(speedX, speedY);
@@ -268,7 +230,6 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         // arguments_ slot 0 (preallocated by CalibratedModel(2) as NullParameter).
         arguments_.set(0, aParam);
 
-        // sigma_ slot: PositiveConstraint, x = vol values.
         final InterpolationParameter sigmaParam = new InterpolationParameter(volperiods_.size(),
                 new PositiveConstraint());
         for ( int i = 0; i < volperiods_.size(); i++ ) {
@@ -281,26 +242,14 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         sigmaParam.reset(vol_);
         arguments_.set(1, sigmaParam);
 
-        // Pre-fill any remaining slots with NullParameter for safety.
-        for ( int i = 2; i < arguments_.size(); i++ ) {
-            if ( arguments_.get(i) == null ) {
-                arguments_.set(i, new NullParameter());
-            }
-        }
-
         generateArguments();
         termStructureConsistentModelClass.termStructure().addObserver(this);
     }
 
     @Override
     protected void generateArguments() {
-        // C++ calls speed_.update() / vol_.update(), then phi_ = FittingParameter.
-        if ( speed_ != null ) {
-            speed_.update();
-        }
-        if ( vol_ != null ) {
-            vol_.update();
-        }
+        speed_.update();
+        vol_.update();
         phi_ = new FittingParameter(termStructureConsistentModelClass.termStructure(), a(), sigma());
     }
 
@@ -323,11 +272,6 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
     /** Analytical Hull-White short-rate dynamics (classical mode). */
     public ShortRateDynamics HWdynamics() /*@ReadOnly*/ {
         return new Dynamics(phi_, a(), sigma());
-    }
-
-    /** Time-varying-coefficient short-rate dynamics (numerical mode). */
-    public ShortRateDynamics numericDynamics(final Parameter fitting) /*@ReadOnly*/ {
-        return new Dynamics(fitting, speedFunction(), volFunction(), f_, fInverse_);
     }
 
     /**
@@ -354,10 +298,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         final double lnEt = integrateMeanReversion(speed_, 0.0, t);
         final double Et = JQuantMath.exp(lnEt);
         double B = 0.0;
-        int N = (int) Math.min((double) ((long) (T - t) * 365L), 2000.0);
-        // The C++ code is `Size N = std::min<Size>(Size((T-t)*365), 2000);`
-        // which is integer truncation of (T-t)*365 capped at 2000.
-        N = (int) Math.min(2000L, (long) ((T - t) * 365.0));
+        int N = (int) Math.min(2000L, (long) ((T - t) * 365.0));
         if ( N == 0 )
             N = 1;
         final double dt = 0.5 * (T - t) / N;
@@ -439,7 +380,7 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
     public Lattice tree(final TimeGrid grid) {
         final TermStructureFittingParameter phi = new TermStructureFittingParameter(
                 termStructureConsistentModelClass.termStructure());
-        final ShortRateDynamics numericDynamics = new Dynamics(phi, speedFunction(), volFunction(), f_, fInverse_);
+        final ShortRateDynamics numericDynamics = new Dynamics(phi, speed(), vol(), f_, fInverse_);
         final TrinomialTree trinomial = new TrinomialTree(numericDynamics.process(), grid);
         final ShortRateTree numericTree = new ShortRateTree(trinomial, numericDynamics, grid);
 
@@ -485,132 +426,14 @@ public class GeneralizedHullWhite extends OneFactorAffineModel implements TermSt
         return termStructureConsistentModelClass.termStructure();
     }
 
-    /** Returns {@code speed_} as an {@link Ops.DoubleOp}. */
-    public Ops.DoubleOp speedFunction() /*@ReadOnly*/ {
+    /** The speed of mean reversion as a function of time. */
+    public Ops.DoubleOp speed() /*@ReadOnly*/ {
         return speed_;
     }
 
-    /** Returns {@code vol_} as an {@link Ops.DoubleOp}. */
-    public Ops.DoubleOp volFunction() /*@ReadOnly*/ {
+    /** The volatility as a function of time. */
+    public Ops.DoubleOp vol() /*@ReadOnly*/ {
         return vol_;
-    }
-
-    /**
-     * Tiny strategy interface for interpolation factories. Mirrors the C++ traits-template parameters
-     * {@code SpeedInterpolationTraits} and {@code VolInterpolationTraits}. {@link Linear} and {@link BackwardFlat} both
-     * implement {@link org.jquantlib.math.interpolations.Interpolation.Interpolator}, which has the same
-     * {@code interpolate(vx, vy)} contract.
-     */
-    public interface InterpolationFactory {
-        Interpolation interpolate(Array vx, Array vy);
-    }
-
-    /**
-     * Adapter wrapping a base {@link Interpolation} so values outside [xMin, xMax] are clamped to
-     * {@code yMin}/{@code yMax}, matching the C++ {@code LinearFlat} traits behaviour.
-     */
-    private static final class LinearFlatInterpolationAdapter implements Interpolation {
-        private final Interpolation base;
-        private final double xMin;
-        private final double xMax;
-        private final double yMin;
-        private final double yMax;
-
-        LinearFlatInterpolationAdapter(final Interpolation base, final Array vx, final Array vy) {
-            this.base = base;
-            this.xMin = vx.first();
-            this.xMax = vx.last();
-            this.yMin = vy.first();
-            this.yMax = vy.last();
-        }
-
-        @Override
-        public double op(final double x) {
-            if ( x <= xMin )
-                return yMin;
-            if ( x >= xMax )
-                return yMax;
-            return base.op(x, true);
-        }
-
-        @Override
-        public double op(final double x, final boolean allowExtrapolation) {
-            return op(x);
-        }
-
-        @Override
-        public double primitive(final double x) {
-            return base.primitive(x, true);
-        }
-
-        @Override
-        public double primitive(final double x, final boolean allowExtrapolation) {
-            return primitive(x);
-        }
-
-        @Override
-        public double derivative(final double x) {
-            if ( x < xMin || x > xMax )
-                return 0.0;
-            return base.derivative(x, true);
-        }
-
-        @Override
-        public double derivative(final double x, final boolean allowExtrapolation) {
-            return derivative(x);
-        }
-
-        @Override
-        public double secondDerivative(final double x) {
-            if ( x < xMin || x > xMax )
-                return 0.0;
-            return base.secondDerivative(x);
-        }
-
-        @Override
-        public double secondDerivative(final double x, final boolean allowExtrapolation) {
-            return secondDerivative(x);
-        }
-
-        @Override
-        public double xMin() {
-            return xMin;
-        }
-
-        @Override
-        public double xMax() {
-            return xMax;
-        }
-
-        @Override
-        public boolean isInRange(final double x) {
-            return true;
-        }
-
-        @Override
-        public boolean empty() {
-            return false;
-        }
-
-        @Override
-        public void update() {
-            base.update();
-        }
-
-        @Override
-        public void enableExtrapolation() {
-            base.enableExtrapolation();
-        }
-
-        @Override
-        public void disableExtrapolation() {
-            base.disableExtrapolation();
-        }
-
-        @Override
-        public boolean allowsExtrapolation() {
-            return true;
-        }
     }
 
     /**

@@ -100,6 +100,11 @@ public class Libor extends IborIndex {
                 new Handle< YieldTermStructure >());
     }
 
+    /** The holidays of London and of the financial centre. */
+    public Calendar jointCalendar() {
+        return jointCalendar;
+    }
+
     /**
      * Date calculations
      *

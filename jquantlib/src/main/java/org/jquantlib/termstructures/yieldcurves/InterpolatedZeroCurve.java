@@ -54,6 +54,7 @@ import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.util.Pair;
 
@@ -142,7 +143,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
         QL.require(dates.length >= this.interpolator.requiredPoints(), "not enough input dates given");
         QL.require(yields.length == dates.length, "dates/data count mismatch");
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = yields.clone();
         this.times = InterpolatedCurve.times(dates, dates[0], dc);
         if ( compounding != Compounding.Continuous ) {
@@ -237,19 +238,19 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
-            return maxDate;
+            return Dates.copy(maxDate);
         final int last = dates.length - 1;
-        return dates[last];
+        return Dates.copy(dates[last]);
     }
 
     @Override
     public void setMaxDate(final Date maxDate) {
-        this.maxDate = maxDate;
+        this.maxDate = Dates.copy(maxDate);
     }
 
     @Override
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     @Override
@@ -261,7 +262,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > nodes = new ArrayList<>();
         for ( int i = 0; i < dates.length; ++i ) {
-            nodes.add(new Pair< Date, Double >(dates[i], data[i]));
+            nodes.add(new Pair< Date, Double >(dates[i].clone(), data[i]));
         }
         return nodes;
     }
@@ -269,6 +270,11 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     @Override
     public double[] data() {
         return data;
+    }
+
+    /** A copy of the continuous zero rates of the nodes. */
+    public double[] zeroRates() {
+        return data.clone();
     }
 
     @Override
@@ -288,7 +294,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     @Override
     public void setDates(final Date[] dates) {
-        this.dates = dates;
+        this.dates = Dates.copy(dates);
     }
 
     @Override
@@ -299,25 +305,6 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    /**
-     * Trait-interface accessor. Zero-rate curves do not expose the
-     * instantaneous forward as a primitive (C++ has no analogous method on
-     * {@code InterpolatedZeroCurve}); callers should go through the public
-     * {@link org.jquantlib.termstructures.YieldTermStructure#forwardRate}
-     * API which derives it from {@link #zeroYield(double)} numerically.
-     */
-    @Override
-    public double forward(final double t) {
-        throw new UnsupportedOperationException(
-                "InterpolatedZeroCurve.forward(t): not a primitive of a zero curve — "
-                        + "use forwardRate(d1,d2,...) on the parent YieldTermStructure");
-    }
-
-    @Override
-    public double zeroYield(final double t) {
-        return zeroYieldImpl(t);
     }
 
     //

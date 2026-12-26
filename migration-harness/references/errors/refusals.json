@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "capletPrice": "MultipleResetsPricer::capletPrice not implemented",
+        "capletRate": "MultipleResetsPricer::capletRate not implemented",
+        "floorletPrice": "MultipleResetsPricer::floorletPrice not implemented",
+        "floorletRate": "MultipleResetsPricer::floorletRate not implemented",
+        "swapletPrice": "MultipleResetsPricer::swapletPrice not implemented"
+      },
+      "inputs": {},
+      "name": "averaging multiple resets"
+    },
+    {
+      "expected": {
+        "capletPrice": "MultipleResetsPricer::capletPrice not implemented",
+        "capletRate": "MultipleResetsPricer::capletRate not implemented",
+        "floorletPrice": "MultipleResetsPricer::floorletPrice not implemented",
+        "floorletRate": "MultipleResetsPricer::floorletRate not implemented",
+        "swapletPrice": "MultipleResetsPricer::swapletPrice not implemented"
+      },
+      "inputs": {},
+      "name": "compounding multiple resets"
+    },
+    {
+      "expected": {
+        "capletPrice": "RangeAccrualPricer::capletPrice not implemented",
+        "capletRate": "RangeAccrualPricer::capletRate not implemented",
+        "floorletPrice": "RangeAccrualPricer::floorletPrice not implemented",
+        "floorletRate": "RangeAccrualPricer::floorletRate not implemented"
+      },
+      "inputs": {},
+      "name": "range accrual"
+    },
+    {
+      "expected": {
+        "bbsw": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "bibor": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "bkbm": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "euribor": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "euribor365": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "eurlibor": "for daily tenors (3D) dedicated DailyTenor constructor must be used",
+        "usdlibor": "for daily tenors (3D) dedicated DailyTenor constructor must be used"
+      },
+      "inputs": {},
+      "name": "daily tenors"
+    },
+    {
+      "expected": {
+        "derivative": "XABR derivative not implemented",
+        "primitive": "XABR primitive not implemented",
+        "secondDerivative": "XABR secondDerivative not implemented"
+      },
+      "inputs": {},
+      "name": "sabr"
+    },
+    {
+      "expected": {
+        "derivative": "XABR derivative not implemented",
+        "primitive": "XABR primitive not implemented",
+        "secondDerivative": "XABR secondDerivative not implemented"
+      },
+      "inputs": {},
+      "name": "no-arbitrage sabr"
+    },
+    {
+      "expected": {
+        "derivative": "XABR derivative not implemented",
+        "primitive": "XABR primitive not implemented",
+        "secondDerivative": "XABR secondDerivative not implemented"
+      },
+      "inputs": {},
+      "name": "svi"
+    },
+    {
+      "expected": {
+        "derivative": "XABR derivative not implemented",
+        "primitive": "XABR primitive not implemented",
+        "secondDerivative": "XABR secondDerivative not implemented"
+      },
+      "inputs": {},
+      "name": "zabr"
+    },
+    {
+      "expected": {
+        "correlation of drezner, high": "rho must be <= 1.0 (1.5 not allowed)",
+        "correlation of drezner, low": "rho must be >= -1.0 (-1.5 not allowed)",
+        "correlation of west, high": "rho must be <= 1.0 (1.5 not allowed)",
+        "correlation of west, low": "rho must be >= -1.0 (-1.5 not allowed)",
+        "moneyness out of order": "moneyness grid should contain strictly increasing values (1,0.5 at indices 1, 2)",
+        "negative moneyness": "moneyness grid should only contain non negative values (-0.5)",
+        "sabr section with five parameters": "accepted",
+        "variance curve, same date twice": "dates must be sorted unique!"
+      },
+      "inputs": {},
+      "name": "arguments"
+    },
+    {
+      "expected": {
+        "date": {
+          "time": 1.095890410958904,
+          "variance": 0.058773098796782955,
+          "volatility": 0.23158249642851778
+        },
+        "day counter": {
+          "time": 1.367123287671233,
+          "variance": 0.07389823851000878,
+          "volatility": 0.23249477791085554
+        },
+        "reference date": {
+          "time": 1.36986301369863,
+          "variance": 0.07405220096297056,
+          "volatility": 0.23250399287532358
+        },
+        "shift": {
+          "time": 1.36986301369863,
+          "variance": 0.05603709585857005,
+          "volatility": 0.20225498752010082
+        },
+        "time and shift": {
+          "time": 1.5,
+          "variance": 0.06158784938521341,
+          "volatility": 0.20262913476795222
+        }
+      },
+      "inputs": {},
+      "name": "sabr sections"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T13:36:06Z",
+  "generated_by": "refusals_probe",
+  "test_group": "errors/refusals"
+}

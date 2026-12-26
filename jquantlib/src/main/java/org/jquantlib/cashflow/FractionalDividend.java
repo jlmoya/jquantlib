@@ -59,4 +59,13 @@ public final class FractionalDividend extends Dividend {
         return rate * nominal;
     }
 
+    public double rate() {
+        return rate;
+    }
+
+    /** {@code Constants.NULL_REAL} if none was given. */
+    public double nominal() {
+        return nominal;
+    }
+
 }

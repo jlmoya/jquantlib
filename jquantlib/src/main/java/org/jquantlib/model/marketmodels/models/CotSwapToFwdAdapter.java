@@ -35,8 +35,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  * <p>Java port of {@code ql/models/marketmodels/models/cotswaptofwdadapter.{hpp,cpp}}
  * (QuantLib v1.42.1).
  *
- * <p>Phase 3j Track B forward-declared: ported here so {@link CTSMMCapletCalibration#calibrate}
- * can use it. Track A may extend with {@code CotSwapToFwdAdapterFactory} (lands as A.4).
+ * @see CotSwapToFwdAdapterFactory
  */
 public final class CotSwapToFwdAdapter extends MarketModel {
 

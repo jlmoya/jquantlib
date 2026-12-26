@@ -40,7 +40,9 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.util.DataFormatters;
@@ -198,6 +200,19 @@ public class InflationCapFloor extends Instrument {
      */
     public double atmRate(final YieldTermStructure discountCurve) {
         return CashFlows.atmRate(yoyLeg_, discountCurve, false, discountCurve.referenceDate(), null, null);
+    }
+
+    /** Refused with every argument, see the other form. */
+    public double impliedVolatility(final double price, final Handle< YoYInflationTermStructure > yoyCurve,
+            final double guess) {
+        return impliedVolatility(price, yoyCurve, guess, 1.0e-4, 100, 1.0e-7, 4.0);
+    }
+
+    /** C++ v1.44.1 declares this and refuses it, inflationcapfloor.hpp:159-168. */
+    public double impliedVolatility(final double price, final Handle< YoYInflationTermStructure > yoyCurve,
+            final double guess, final double accuracy, final int maxEvaluations, final double minVol,
+            final double maxVol) {
+        throw new LibraryException("not implemented yet");
     }
 
     @Override

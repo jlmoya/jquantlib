@@ -45,6 +45,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.MakeSchedule;
@@ -112,6 +113,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
             final boolean paysAtDefaultTime, final Date startDate, final DayCounter lastPeriodDayCounter,
             final boolean rebatesAccrual, final PricingModel model, final Date tradeDate) {
         super(quote);
+        beginConstruction();
         this.tenor_ = tenor;
         this.settlementDays_ = settlementDays;
         this.calendar_ = calendar;
@@ -127,7 +129,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         this.rebatesAccrual_ = rebatesAccrual;
         this.model_ = model;
         this.probability_ = new RelinkableHandle< DefaultProbabilityTermStructure >();
-        this.startDate_ = startDate;
+        this.startDate_ = Dates.copy(startDate);
         this.tradeDate_ = tradeDate == null ? null : tradeDate.clone();
 
         initializeDates();
@@ -135,6 +137,7 @@ public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
         if ( discountCurve != null ) {
             discountCurve.addObserver(this);
         }
+        endConstruction();
     }
 
     /** With the number itself as the quote. */

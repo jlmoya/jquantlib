@@ -175,7 +175,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
      * {@code MultipleResetsCoupon::fixingDates() const}.
      */
     public List< Date > fixingDates() {
-        return fixingDates_;
+        return Dates.copy(fixingDates_);
     }
 
     /**
@@ -190,7 +190,7 @@ public class MultipleResetsCoupon extends FloatingRateCoupon {
      * {@code MultipleResetsCoupon::valueDates() const}.
      */
     public List< Date > valueDates() {
-        return valueDates_;
+        return Dates.copy(valueDates_);
     }
 
     /**

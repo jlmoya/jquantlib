@@ -50,8 +50,8 @@ import java.util.List;
  * where {@code v[i] = sigma^2(0.5*(t1+t2), exp(x[i]))}.
  *
  * <p>Used by {@link
- * org.jquantlib.methods.finitedifferences.utilities.LocalVolRNDCalculator} and the (deferred to Phase 5h.5-SLV)
- * HestonSLVFDMModel.
+ * org.jquantlib.methods.finitedifferences.utilities.LocalVolRNDCalculator} and
+ * {@link org.jquantlib.experimental.models.HestonSLVFDMModel}.
  *
  * @author Phase 5h.5-RND-b port
  */

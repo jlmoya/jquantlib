@@ -31,6 +31,7 @@ import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
@@ -78,12 +79,7 @@ public class ForwardSwapQuote extends LazyQuote {
         this.swapIndex_ = swapIndex;
         this.spread_ = spread;
         this.fwdStart_ = fwdStart;
-        // Mirror C++ registerWith(swapIndex_); registerWith(spread_);
-        // registerWith(Settings::instance().evaluationDate());
-        swapIndex_.addObserver(this);
-        spread_.addObserver(this);
         final Date evalDate = new Settings().evaluationDate();
-        evalDate.addObserver(this);
         // C++ (forwardswapquote.cpp:32) stores evaluationDate_ as a Date VALUE.
         // In JQuantLib, Settings.evaluationDate() returns the live thread-local
         // singleton (DateProxy), which setEvaluationDate(...) mutates IN PLACE.
@@ -93,6 +89,11 @@ public class ForwardSwapQuote extends LazyQuote {
         // so the guard genuinely detects the change — matching C++ semantics.
         this.evaluationDate_ = new Date(evalDate.serialNumber());
         initializeDates();
+
+        // last: an object that was refused must not be an observer
+        swapIndex_.addObserver(this);
+        spread_.addObserver(this);
+        evalDate.addObserver(this);
     }
 
     protected void initializeDates() {
@@ -122,17 +123,17 @@ public class ForwardSwapQuote extends LazyQuote {
 
     public Date valueDate() {
         calculate();
-        return valueDate_;
+        return Dates.copy(valueDate_);
     }
 
     public Date startDate() {
         calculate();
-        return startDate_;
+        return Dates.copy(startDate_);
     }
 
     public Date fixingDate() {
         calculate();
-        return fixingDate_;
+        return Dates.copy(fixingDate_);
     }
 
     public double value() {

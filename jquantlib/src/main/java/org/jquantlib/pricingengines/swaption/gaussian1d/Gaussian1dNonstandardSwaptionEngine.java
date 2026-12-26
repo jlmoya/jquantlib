@@ -557,7 +557,7 @@ public class Gaussian1dNonstandardSwaptionEngine
      */
     protected Date underlyingLastDate() {
         final List< Date > dates = ((NonstandardSwaption.ArgumentsImpl) arguments_).fixedPayDates;
-        return dates.get(dates.size() - 1);
+        return dates.get(dates.size() - 1).clone();
     }
 
     /**

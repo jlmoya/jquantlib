@@ -52,6 +52,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.Observer;
 
@@ -117,9 +118,9 @@ public class DiscountingConstNotionalCrossCurrencySwapEngine extends ConstNotion
         this.foreignCcyDiscountcurve = foreignCcyDiscountCurve;
         this.spotFX = spotFX;
         this.includeSettlementDateFlows = includeSettlementDateFlows;
-        this.settlementDate = settlementDate;
-        this.npvDate = npvDate;
-        this.spotFXSettleDate = spotFXSettleDate;
+        this.settlementDate = Dates.copy(settlementDate);
+        this.npvDate = Dates.copy(npvDate);
+        this.spotFXSettleDate = Dates.copy(spotFXSettleDate);
 
         this.domesticCcyDiscountcurve.addObserver(this);
         this.foreignCcyDiscountcurve.addObserver(this);

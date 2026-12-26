@@ -80,8 +80,8 @@ import java.util.Arrays;
  * <p>
  *
  * @author Richard Gomes
- * @todo implement missing schemes (FourthOrder and ModifiedParabolic) and missing boundary conditions (Periodic and
- * Lagrange).
+ * The scheme FourthOrder and the boundary condition Periodic are refused, as in C++ v1.44.1
+ * (cubicinterpolation.hpp:420-617).
  * @test to be adapted from old ones.
  */
 @SuppressWarnings("deprecation")
@@ -113,6 +113,20 @@ public class CubicInterpolation extends AbstractInterpolation {
         if ( update ) {
             super.impl.update();
         }
+    }
+
+    public Array primitiveConstants() /* @ReadOnly */ {
+        return new Array(((CubicInterpolationImpl) (super.impl)).vp_);
+    }
+
+    /** Takes effect at the next {@link #update()}. */
+    public void updateLeftConditionValue(final double value) {
+        ((CubicInterpolationImpl) (super.impl)).leftValue = value;
+    }
+
+    /** Takes effect at the next {@link #update()}. */
+    public void updateRightConditionValue(final double value) {
+        ((CubicInterpolationImpl) (super.impl)).rightValue = value;
     }
 
     public Array aCoefficients() /* @ReadOnly */ {
@@ -169,11 +183,6 @@ public class CubicInterpolation extends AbstractInterpolation {
          * Parabolic approximation (local, non-monotone, linear)
          */
         Parabolic,
-
-        /**
-         * Modified-Parabolic approximation (local, monotone, non-linear)
-         */
-        ModifiedParabolic,
 
         /**
          * Fritsch-Butland approximation (local, monotone, non-linear)
@@ -239,8 +248,8 @@ public class CubicInterpolation extends AbstractInterpolation {
         private final boolean monotonic;
         private final BoundaryCondition leftType;
         private final BoundaryCondition rightType;
-        private final double leftValue;
-        private final double rightValue;
+        private double leftValue;
+        private double rightValue;
 
         private final double[] vx_;
         private final double[] vy_;
@@ -495,8 +504,6 @@ public class CubicInterpolation extends AbstractInterpolation {
                                 ((2.0 * dx[n - 2] + dx[n - 3]) * S[n - 2] - dx[n - 2] * S[n - 3]) / (dx[n - 2] + dx[n
                                         - 3]);
                         break;
-                    case ModifiedParabolic:
-                        throw new LibraryException("ModifiedParabolic not implemented yet");
                     case FritschButland:
                         // Fritsch-Butland approximation (local, monotonic, non-linear).
                         // Mirrors C++ CubicInterpolation::FritschButland case

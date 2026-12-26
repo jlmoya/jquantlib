@@ -52,6 +52,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -126,7 +127,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
 
         QL.require(dates.length >= this.interpolator.requiredPoints(), "not enough input dates given");
         QL.require(forwards.length == dates.length, "dates/data count mismatch");
-        this.dates = dates.clone();
+        this.dates = Dates.copy(dates);
         this.data = forwards.clone();
         this.times = InterpolatedCurve.times(dates, dates[0], dc);
         this.interpolation = this.interpolator.interpolate(new Array(times), new Array(data));
@@ -216,19 +217,19 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
-            return maxDate;
+            return Dates.copy(maxDate);
         final int last = dates.length - 1;
-        return dates[last];
+        return Dates.copy(dates[last]);
     }
 
     @Override
     public void setMaxDate(final Date maxDate) {
-        this.maxDate = maxDate;
+        this.maxDate = Dates.copy(maxDate);
     }
 
     @Override
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     @Override
@@ -240,7 +241,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > nodes = new ArrayList<>();
         for ( int i = 0; i < dates.length; ++i ) {
-            nodes.add(new Pair< Date, Double >(dates[i], data[i]));
+            nodes.add(new Pair< Date, Double >(dates[i].clone(), data[i]));
         }
         return nodes;
     }
@@ -248,6 +249,11 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     @Override
     public double[] data() {
         return data;
+    }
+
+    /** A copy of the instantaneous forward rates of the nodes. */
+    public double[] forwards() {
+        return data.clone();
     }
 
     @Override
@@ -267,7 +273,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
 
     @Override
     public void setDates(final Date[] dates) {
-        this.dates = dates;
+        this.dates = Dates.copy(dates);
     }
 
     @Override
@@ -278,16 +284,6 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     @Override
     public void setData(final double[] data) {
         this.data = data;
-    }
-
-    @Override
-    public double forward(final double t) {
-        return forwardImpl(t);
-    }
-
-    @Override
-    public double zeroYield(final double t) {
-        return zeroYieldImpl(t);
     }
 
     //

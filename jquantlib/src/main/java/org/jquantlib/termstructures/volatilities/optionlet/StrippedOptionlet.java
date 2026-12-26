@@ -28,6 +28,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.TimeUnit;
 
 import java.util.ArrayList;
@@ -91,7 +92,7 @@ public class StrippedOptionlet extends StrippedOptionletBase {
         this.type_ = type;
         this.displacement_ = displacement;
         this.nOptionletDates_ = optionletDates.size();
-        this.optionletDates_ = new ArrayList<>(optionletDates);
+        this.optionletDates_ = Dates.copy(optionletDates);
         this.optionletTimes_ = new ArrayList<>(nOptionletDates_);
         this.optionletAtmRates_ = new ArrayList<>(nOptionletDates_);
         this.optionletStrikes_ = new ArrayList<>(strikes);
@@ -173,7 +174,7 @@ public class StrippedOptionlet extends StrippedOptionletBase {
     @Override
     public List< Date > optionletFixingDates() {
         calculate();
-        return optionletDates_;
+        return Dates.copy(optionletDates_);
     }
 
     @Override

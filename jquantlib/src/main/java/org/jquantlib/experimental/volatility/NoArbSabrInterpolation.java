@@ -25,7 +25,6 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.AbstractInterpolation;
 import org.jquantlib.math.interpolations.SABRInterpolation.SABRSpecs;
 import org.jquantlib.math.interpolations.XABRInterpolationImpl;
@@ -354,17 +353,17 @@ public class NoArbSabrInterpolation extends AbstractInterpolation {
 
         @Override
         public double primitive(final double x) {
-            throw new LibraryException("NoArbSabr primitive not implemented");
+            return xabrImpl_.primitive(x);
         }
 
         @Override
         public double derivative(final double x) {
-            throw new LibraryException("NoArbSabr derivative not implemented");
+            return xabrImpl_.derivative(x);
         }
 
         @Override
         public double secondDerivative(final double x) {
-            throw new LibraryException("NoArbSabr secondDerivative not implemented");
+            return xabrImpl_.secondDerivative(x);
         }
     }
 }

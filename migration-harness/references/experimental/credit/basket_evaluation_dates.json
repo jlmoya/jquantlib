@@ -1,0 +1,156 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "attachment": 0.0,
+        "cumulated_loss": 97.5,
+        "detachment": 0.0,
+        "keys": 3,
+        "live_list": [
+          0,
+          2,
+          4
+        ],
+        "names": [
+          "N0",
+          "N2",
+          "N4"
+        ],
+        "notional": 300.0,
+        "notionals": [
+          100.0,
+          150.0,
+          80.0
+        ],
+        "settled_loss": 97.5,
+        "size": 3
+      },
+      "inputs": {
+        "date": 45474
+      },
+      "name": "0"
+    },
+    {
+      "expected": {
+        "error": "could not notify one or more observers: Target date lies before basket inception"
+      },
+      "inputs": {
+        "date": 45301
+      },
+      "name": "1"
+    },
+    {
+      "expected": {
+        "attachment": 32.5,
+        "cumulated_loss": 0.0,
+        "detachment": 195.0,
+        "keys": 5,
+        "live_list": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "names": [
+          "N0",
+          "N1",
+          "N2",
+          "N3",
+          "N4"
+        ],
+        "notional": 650.0,
+        "notionals": [
+          100.0,
+          150.0,
+          80.0,
+          200.0,
+          120.0
+        ],
+        "settled_loss": 0.0,
+        "size": 5
+      },
+      "inputs": {
+        "date": 45306
+      },
+      "name": "2"
+    },
+    {
+      "expected": {
+        "attachment": 97.5,
+        "cumulated_loss": 97.5,
+        "detachment": 195.0,
+        "keys": 4,
+        "live_list": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "names": [
+          "N0",
+          "N2",
+          "N3",
+          "N4"
+        ],
+        "notional": 500.0,
+        "notionals": [
+          100.0,
+          150.0,
+          80.0,
+          200.0
+        ],
+        "settled_loss": 97.5,
+        "size": 4
+      },
+      "inputs": {
+        "date": 45413
+      },
+      "name": "3"
+    },
+    {
+      "expected": {
+        "error": "could not notify one or more observers: Target date lies before basket inception"
+      },
+      "inputs": {
+        "date": 45305
+      },
+      "name": "4"
+    },
+    {
+      "expected": {
+        "attachment": 97.5,
+        "cumulated_loss": 97.5,
+        "detachment": 195.0,
+        "keys": 3,
+        "live_list": [
+          0,
+          2,
+          4
+        ],
+        "names": [
+          "N0",
+          "N2",
+          "N4"
+        ],
+        "notional": 300.0,
+        "notionals": [
+          100.0,
+          150.0,
+          80.0
+        ],
+        "settled_loss": 97.5,
+        "size": 3
+      },
+      "inputs": {
+        "date": 45447
+      },
+      "name": "5"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T12:19:45Z",
+  "generated_by": "experimental/credit/basket_evaluation_dates_probe.cpp",
+  "test_group": "experimental/credit/basket_evaluation_dates"
+}

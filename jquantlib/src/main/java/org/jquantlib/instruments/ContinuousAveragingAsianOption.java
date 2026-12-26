@@ -49,6 +49,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Description of the terms and conditions of a discrete average out fixed strike option.
@@ -92,7 +93,7 @@ public class ContinuousAveragingAsianOption extends OneAssetOption {
                 "wrong argument type");
         final ContinuousAveragingAsianOption.ArgumentsImpl a = (ContinuousAveragingAsianOption.ArgumentsImpl) arguments;
         a.averageType = averageType;
-        a.startDate = startDate;
+        a.startDate = Dates.copy(startDate);
     }
 
     //

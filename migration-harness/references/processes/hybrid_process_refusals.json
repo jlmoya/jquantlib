@@ -1,0 +1,179 @@
+{
+  "cases": [
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "process, no Heston process"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "process, no Hull-White process"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "process, neither"
+    },
+    {
+      "expected": "correlation matrix is not positive definite",
+      "inputs": {},
+      "name": "process, correlations"
+    },
+    {
+      "expected": "correlation matrix is not positive definite",
+      "inputs": {},
+      "name": "process, correlation of the Heston process"
+    },
+    {
+      "expected": "correlation matrix is not positive definite",
+      "inputs": {},
+      "name": "process, correlation is not a number"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "process, full correlations"
+    },
+    {
+      "expected": "0: invalid value",
+      "inputs": {},
+      "name": "process, no volatility"
+    },
+    {
+      "expected": "negative volatility given",
+      "inputs": {},
+      "name": "process, negative volatility"
+    },
+    {
+      "expected": "time (3) is past max curve time (2)",
+      "inputs": {},
+      "name": "process, time beyond the curve"
+    },
+    {
+      "expected": "time (3) is past max curve time (2)",
+      "inputs": {},
+      "name": "process, time beyond the curve and correlations"
+    },
+    {
+      "expected": "0: invalid value",
+      "inputs": {},
+      "name": "process, negative time and no volatility"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "engine, no process"
+    },
+    {
+      "expected": "no time steps provided",
+      "inputs": {},
+      "name": "engine, no steps"
+    },
+    {
+      "expected": "no time steps provided",
+      "inputs": {},
+      "name": "engine, no process and no steps"
+    },
+    {
+      "expected": "both time steps and time steps per year were provided",
+      "inputs": {},
+      "name": "engine, both steps"
+    },
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "engine, zero steps"
+    },
+    {
+      "expected": "timeStepsPerYear must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "engine, zero steps per year"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "price, no process"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "price, no process, control variate"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "price, no process and no samples"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "price, no samples"
+    },
+    {
+      "expected": "neither tolerance nor number of samples set",
+      "inputs": {},
+      "name": "price, no samples, control variate"
+    },
+    {
+      "expected": "only european exercise is supported",
+      "inputs": {},
+      "name": "price, American"
+    },
+    {
+      "expected": "not an European option",
+      "inputs": {},
+      "name": "price, American, control variate"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "price"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "builder, no process"
+    },
+    {
+      "expected": "no error",
+      "inputs": {},
+      "name": "builder, no process, engine"
+    },
+    {
+      "expected": "number of steps not given",
+      "inputs": {},
+      "name": "builder, no steps"
+    },
+    {
+      "expected": "number of steps overspecified",
+      "inputs": {},
+      "name": "builder, both steps"
+    },
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "builder, zero steps"
+    },
+    {
+      "expected": "number of samples already set",
+      "inputs": {},
+      "name": "builder, tolerance after samples"
+    },
+    {
+      "expected": "tolerance already set",
+      "inputs": {},
+      "name": "builder, samples after tolerance"
+    },
+    {
+      "expected": "chosen random generator policy does not allow an error estimate",
+      "inputs": {},
+      "name": "builder, tolerance without error estimate"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T11:37:02Z",
+  "generated_by": "hybrid_process_refusals_probe",
+  "test_group": "processes/hybrid_process_refusals"
+}

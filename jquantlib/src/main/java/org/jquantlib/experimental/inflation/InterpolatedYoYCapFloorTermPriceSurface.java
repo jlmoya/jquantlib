@@ -149,7 +149,7 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
 
     @Override
     public Pair< Date[], double[] > atmYoYSwapDateRates() {
-        return atmYoYSwapDateRates_;
+        return new Pair<>(Dates.copy(atmYoYSwapDateRates_.first()), atmYoYSwapDateRates_.second().clone());
     }
 
     @Override

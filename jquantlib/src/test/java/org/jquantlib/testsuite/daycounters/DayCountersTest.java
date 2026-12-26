@@ -847,14 +847,66 @@ public class DayCountersTest {
         }
     }
 
+    /** The values of C++ v1.44.1 built with QL_HIGH_RESOLUTION_DATE. */
+    @Test
+    public void partsOfDaysCount() {
+        final Date a = new Date(7, Month.February, 2022, 11, 43, 12, 293, 32);
+        final Date later = new Date(7, Month.February, 2022, 18, 1, 22, 927, 832);
+        final Date b = new Date(23, Month.August, 2025, 18, 1, 22, 927, 832);
+        final Date c = new Date(23, Month.August, 2032, 2, 23, 22, 0, 636);
+        assertEquals(0.48833672490740743, a.fractionOfDay(), 0.0);
+        assertEquals(0.75095981287037039, b.fractionOfDay(), 0.0);
+
+        final DayCounter isma = new ActualActual(ActualActual.Convention.ISMA);
+        final DayCounter[] dayCounters = { isma, new ActualActual(ActualActual.Convention.ISDA),
+                new ActualActual(ActualActual.Convention.AFB), new Actual365Fixed(), new Actual364(), new Actual366(),
+                new Actual366(true), new Actual36525(), new Actual36525(true), new Actual360(), new Actual360(true) };
+        final double[][] expected = {
+                { 0.00071951530948756979, 3.5833333333333335, 10.583333333333334, -10.583333333333334 },
+                { 0.00071951530948752285, 3.5404455427067476, 10.539640753267186, -10.539640753267186 },
+                { 0.00071951530948756979, 3.540445542706748, 10.538660886212709, -10.538660886212709 },
+                { 0.00071951530948756979, 3.543185268734145, 10.546880064294902, -10.546880064294902 },
+                { 0.00072149199989824991, 3.5529192941977006, 10.575855009526482, -10.575855009526482 },
+                { 0.00071754942066383325, 3.5335044346665656, 10.518063452097374, -10.518063452097374 },
+                { 0.0034497898578223032, 3.5362366751037242, 10.520795692534534, -10.515331211660216 },
+                { 0.00071902282809846126, 3.5407600905899055, 10.539661118323448, -10.539661118323448 },
+                { 0.0034568736152305627, 3.5434979413770376, 10.542398969110581, -10.536923267536316 },
+                { 0.00072950857767489709, 3.5923961752443416, 10.693364509632332, -10.693364509632332 },
+                { 0.0035072863554526748, 3.5951739530221194, 10.69614228741011, -10.690586731854554 },
+        };
+        for ( int i = 0; i < expected.length; i++ ) {
+            final String name = dayCounters[i].name();
+            assertEquals(name, expected[i][0], dayCounters[i].yearFraction(a, later), 0.0);
+            assertEquals(name, expected[i][1], dayCounters[i].yearFraction(a, b), 0.0);
+            assertEquals(name, expected[i][2], dayCounters[i].yearFraction(a, c), 0.0);
+            assertEquals(name, expected[i][3], dayCounters[i].yearFraction(c, a), 0.0);
+        }
+
+        final Date start = new Date(7, Month.February, 2022, 9, 0, 0);
+        final Date end = new Date(7, Month.August, 2022, 9, 0, 0);
+        final Date within = new Date(23, Month.June, 2022, 2, 23, 22, 0, 636);
+        assertEquals(0.37461663941336709, isma.yearFraction(a, within, start, end), 0.0);
+        assertEquals(-0.00072547814354409663, isma.yearFraction(later, a, start, end), 0.0);
+
+        final DayCounter canadian = new Actual365Fixed(Actual365Fixed.Convention.Canadian);
+        assertEquals(0.37153759854147644, canadian.yearFraction(a, within, start, end), 0.0);
+        assertEquals(0.00071951530948756979, canadian.yearFraction(a, later, start, end), 0.0);
+        assertEquals(0.49467055767909685,
+                canadian.yearFraction(a, new Date(7, Month.August, 2022, 1, 2, 3), start, end), 0.0);
+    }
+
     /**
-     * Port of v1.42.1 test-suite/daycounters.cpp::testActualConsistency (lines 1267-1313).
+     * Port of {@code testActualConsistency} of {@code test-suite/daycounters.cpp}, with the times of day of its build
+     * with QL_HIGH_RESOLUTION_DATE.
      */
     @Test
     public void testActualConsistency() {
         QL.info("Testing consistency between different actual day-counters...");
 
-        final Date[] todayDates = { new Date(12, Month.January, 2022) };
+        final Date[] todayDates = {
+                new Date(12, Month.January, 2022),
+                new Date(7, Month.February, 2022, 11, 43, 12, 293, 32)
+        };
         final Date[] testDates = {
                 new Date( 1, Month.February, 2023),
                 new Date( 4, Month.February, 2023),
@@ -865,7 +917,9 @@ public class DayCountersTest {
                 new Date( 2, Month.January, 2027),
                 new Date(13, Month.March, 2028),
                 new Date(15, Month.May, 2028),
-                new Date(26, Month.July, 2036)
+                new Date(26, Month.July, 2036),
+                new Date(23, Month.August, 2025, 18, 1, 22, 927, 832),
+                new Date(23, Month.August, 2032, 2, 23, 22, 0, 636)
         };
         final DayCounter actual365 = new Actual365Fixed();
         final DayCounter actual366 = new Actual366();

@@ -69,6 +69,15 @@ public interface Interpolation2D extends Extrapolator, Ops.BinaryDoubleOp {
 
     double yMax() /*@ReadOnly*/;
 
+    /** A copy of the abscissas, interpolation2d.hpp:152-172. */
+    double[] xValues() /*@ReadOnly*/;
+
+    /** A copy of the ordinates, interpolation2d.hpp:152-172. */
+    double[] yValues() /*@ReadOnly*/;
+
+    /** A copy of the interpolated values, a row for each ordinate, interpolation2d.hpp:152-172. */
+    Matrix zData() /*@ReadOnly*/;
+
     int locateX(double x) /*@ReadOnly*/;
 
     int locateY(double y) /*@ReadOnly*/;

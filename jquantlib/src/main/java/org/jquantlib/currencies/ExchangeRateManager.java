@@ -47,6 +47,7 @@ import org.jquantlib.currencies.America.PENCurrency;
 import org.jquantlib.currencies.Europe.*;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Month;
 
 import java.util.ArrayList;
@@ -379,7 +380,7 @@ public class ExchangeRateManager {
         Date d;
 
         public Valid_at(final Date d) {
-            this.d = d;
+            this.d = Dates.copy(d);
         }
 
         public boolean operator(final Entry e) {
@@ -410,8 +411,8 @@ public class ExchangeRateManager {
          */
         public Entry(final ExchangeRate rate, final Date start, final Date end) {
             this.rate = (rate);
-            this.startDate = (start);
-            this.endDate = (end);
+            this.startDate = Dates.copy(start);
+            this.endDate = Dates.copy(end);
         }
 
     }

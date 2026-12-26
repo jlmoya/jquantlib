@@ -1,0 +1,181 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "-1": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "0": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "1": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "2": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "3": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "4": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "5": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "null": [
+          false,
+          false,
+          false
+        ]
+      },
+      "inputs": {},
+      "name": "between"
+    },
+    {
+      "expected": {
+        "-9 to -1": [
+          "Null<DateInterval>()",
+          "Null<DateInterval>()",
+          false,
+          true,
+          true
+        ],
+        "-9 to 0": [
+          "September 16th, 2015 to September 16th, 2015",
+          "September 16th, 2015 to September 16th, 2015",
+          false,
+          true,
+          false
+        ],
+        "-9 to 2": [
+          "September 16th, 2015 to September 18th, 2015",
+          "September 16th, 2015 to September 18th, 2015",
+          false,
+          true,
+          false
+        ],
+        "-9 to 9": [
+          "September 16th, 2015 to September 20th, 2015",
+          "September 16th, 2015 to September 20th, 2015",
+          true,
+          false,
+          false
+        ],
+        "0 to 4": [
+          "September 16th, 2015 to September 20th, 2015",
+          "September 16th, 2015 to September 20th, 2015",
+          true,
+          false,
+          false
+        ],
+        "1 to 2": [
+          "September 17th, 2015 to September 18th, 2015",
+          "September 17th, 2015 to September 18th, 2015",
+          false,
+          true,
+          false
+        ],
+        "3 to 9": [
+          "September 19th, 2015 to September 20th, 2015",
+          "September 19th, 2015 to September 20th, 2015",
+          false,
+          true,
+          false
+        ],
+        "4 to 9": [
+          "September 20th, 2015 to September 20th, 2015",
+          "September 20th, 2015 to September 20th, 2015",
+          false,
+          true,
+          false
+        ],
+        "5 to 9": [
+          "Null<DateInterval>()",
+          "Null<DateInterval>()",
+          false,
+          true,
+          true
+        ],
+        "nothing": [
+          "Null<DateInterval>()",
+          "Null<DateInterval>()"
+        ]
+      },
+      "inputs": {},
+      "name": "intersections"
+    },
+    {
+      "expected": {
+        "neither": "Null<DateInterval>()",
+        "no end": "error: end date must be >= start date",
+        "no start": "Null<DateInterval>()",
+        "same day": "September 16th, 2015 to September 16th, 2015",
+        "wrong order": "error: end date must be >= start date"
+      },
+      "inputs": {},
+      "name": "constructor"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T11:41:36Z",
+  "generated_by": "date_interval_probe",
+  "test_group": "experimental/commodities/date_interval"
+}

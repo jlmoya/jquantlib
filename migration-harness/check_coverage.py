@@ -92,17 +92,6 @@ ALLOWLIST = {
     # --- case-rename: Java has the class under a different case/spelling ---
     "Error": "case-rename -> lang.exceptions.LibraryException",
     "BFGS": "case-rename -> math.optimization.Bfgs",
-    # NOT a case-rename: termstructures.volatilities.Sabr ports the free
-    # functions of ql/termstructures/volatility/sabr.hpp, a different C++
-    # entity. `SABR` (sabrinterpolation.hpp:198) is the XABR traits-factory tag
-    # -- a parameter bag whose interpolate() forwards to SABRInterpolation --
-    # and nothing in QuantLib itself instantiates it. Same shape as NoArbSabr,
-    # VannaVolga and LinearFlat below. Note the deliberate asymmetry with
-    # `Zabr`, which IS ported (experimental.volatility.Zabr): porting it was
-    # what carried ZabrInterpolation's calibration path into a probe-backed
-    # test for the first time. Porting these four to match is open work, not a
-    # settled design -- see docs/migration/v1.43-progress.md.
-    "SABR": "cpp-idiom -> XABR interpolation traits-factory tag (SABRInterpolation ported)",
     "BiCGstab": "case-rename -> math.matrixutilities.BiCGStab",
     "TARGET": "case-rename -> time.calendars.Target",
     "Solver1D": "case-rename -> math.AbstractSolver1D",
@@ -155,7 +144,6 @@ ALLOWLIST = {
     "SingleStepCalibrationResult": "inner-of -> AndreasenHugeVolatilityInterpl.StepResult",
     "FdmVPPStepConditionMesher": "inner-of -> experimental.finitedifferences.FdmVPPStepCondition.Mesher",
     "FdmVPPStepConditionParams": "inner-of -> experimental.finitedifferences.FdmVPPStepCondition.Params",
-    "LinearFlatInterpolation": "inner-of -> experimental.shortrate.GeneralizedHullWhite (LinearFlatInterpolationAdapter)",
     "InterpolationData": "inner-of -> experimental.models.NormalCLVModel (private impl helper; NormalCLVModel tested)",
 
     # --- cpp-idiom: C++ template / CRTP / proxy / tag / policy / detail helper ---
@@ -171,7 +159,6 @@ ALLOWLIST = {
     "Null": "cpp-idiom -> utilities/null type-specific sentinel (Java boxed/null)",
     "Tracing": "cpp-idiom -> utilities/tracing debug singleton (Java uses SLF4J)",
     "AbcdCoeffHolder": "cpp-idiom -> detail Impl base folded into AbcdInterpolation inner Impl",
-    "BackwardflatLinear": "cpp-idiom -> template factory-traits functor (interpolator ported)",
     "BicubicSplineDerivatives": "cpp-idiom -> detail abstract accessor folded into BicubicSplineInterpolation",
     "CubicInterpolationBaseImpl": "cpp-idiom -> detail template Impl base folded into CubicInterpolation",
     "UpdatedYInterpolation": "cpp-idiom -> detail Impl mixin folded into LagrangeInterpolation",
@@ -187,29 +174,20 @@ ALLOWLIST = {
     "DataTable": "cpp-idiom -> multicubicspline.hpp:48 detail recursively-nested value table (Java flat double[] + strides; MultiCubicSplineCrossValidationTest)",
     "Point": "cpp-idiom -> multicubicspline.hpp:122 detail compile-time cons-list for the arg/result/dimension tuples (Java double[]/int[]; MultiCubicSplineCrossValidationTest)",
     "Int2Type": "cpp-idiom -> multicubicspline.hpp:372 detail integer->type recursion-depth dispatch, the reason C++ caps at 15 dims (Java runtime recursion; MultiCubicSplineCrossValidationTest)",
-    "LagrangeInterpolationImpl": "cpp-idiom -> lagrangeinterpolation.hpp:43 detail Impl folded into math.interpolations.LagrangeInterpolation (LagrangeInterpolationCrossValidationTest)",
-    "LinearFlatInterpolationImpl": "cpp-idiom -> generalizedhullwhite.hpp:341 detail pimpl folded into GeneralizedHullWhite.LinearFlatInterpolationAdapter (GeneralizedHullWhiteTest.piecewiseTwoSegments)",
-    "VannaVolgaInterpolationImpl": "cpp-idiom -> vannavolgainterpolation.hpp:82 detail pimpl folded into experimental.barrieroption.VannaVolgaInterpolation (VannaVolgaInterpolationCrossValidationTest)",
     "LinearFct": "cpp-idiom -> details template functor folded into LinearRegression",
     "LinearFcts": "cpp-idiom -> details template builder folded into LinearRegression",
     "EarlyExerciseTraits": "cpp-idiom -> montecarlo template traits struct (Java generics)",
     "OperatorTraits": "cpp-idiom -> finitedifferences template traits struct (Java inlines typedefs)",
     "FdmSimple3dExtOUJumpSolver": "cpp-idiom -> inlined into FdSimpleExtOUJumpSwingEngine (SwingOptionTest covers)",
     "Ziggurat": "cpp-idiom -> RNG traits struct (generator ZigguratRng is ported)",
-    "NoArbSabr": "cpp-idiom -> interpolation traits-factory tag (NoArbSabrInterpolation ported)",
     "SwaptionVolCubeNoArbSabrModel": "cpp-idiom -> template tag folded into NoArbSabrSwaptionVolatilityCube",
-    "VannaVolga": "cpp-idiom -> interpolation traits-factory tag (VannaVolgaInterpolation ported)",
-    "LinearFlat": "cpp-idiom -> interpolation traits-factory tag folded into GeneralizedHullWhite",
     "PrivateObserver": "cpp-idiom -> SabrSwaptionVolatilityCube rebuilds guard in performCalculations()",
 
     # --- traits-folded: C++ traits/policy struct folded into Java generics/class ---
-    "AffineHazardRate": "traits-folded -> experimental.credit.InterpolatedAffineHazardRateCurve",
     "SwaptionVolCubeSabrModel": "traits-folded -> SabrSwaptionVolatilityCube (policy struct)",
     "SwaptionVolCubeZabrModel": "traits-folded -> ZabrSwaptionVolatilityCube (policy struct)",
     "XabrModelTraits": "traits-folded -> the 3 concrete swaption vol cubes",
     "YoYInflationVolatilityTraits": "traits-folded -> experimental.inflation.PiecewiseYoYOptionletVolatility",
-    "IborLegCashFlows": "traits-folded -> experimental.basismodels.SwaptionCashFlows (base fields collapsed)",
-    "SwapCashFlows": "traits-folded -> experimental.basismodels.SwaptionCashFlows (base fields collapsed)",
     "MixedInterpolation": "traits-folded -> MixedLinearCubicInterpolation.Behavior enum-holder",
 
     # --- commented-out-upstream: inside /* */ or // upstream (never compiled) ---
@@ -231,6 +209,9 @@ def main() -> int:
         sub = cpp_subsystem(hpp)
         for name in CPP_DECL.findall(CPP_BLOCK_COMMENT.sub("", hpp.read_text(errors="ignore"))):
             cpp.setdefault(name, sub)
+
+    if not cpp:
+        sys.exit(f"no C++ headers in {CPP}: run git submodule update --init migration-harness/cpp/quantlib")
 
     java: set[str] = set()
     for root in JAVA_ROOTS:

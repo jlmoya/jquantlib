@@ -22,8 +22,11 @@
 package org.jquantlib.math.integrals;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.matrixutilities.Array;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -125,6 +128,16 @@ public class MultiDimGaussianIntegration {
     /** Number of tensor-product samples. */
     public int size() {
         return weights_.length;
+    }
+
+    /** A copy of all weights. */
+    public Array weights() {
+        return new Array(weights_);
+    }
+
+    /** A copy of all points of the grid. */
+    public List< Array > x() {
+        return Arrays.stream(x_).map(Array::new).toList();
     }
 
     /** Read-only access to a tensor-product weight. */

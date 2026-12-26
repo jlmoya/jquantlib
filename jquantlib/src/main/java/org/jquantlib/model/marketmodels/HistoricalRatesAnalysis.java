@@ -36,6 +36,7 @@ import org.jquantlib.math.statistics.SequenceStatistics;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.time.Period;
 
 import java.util.ArrayList;
@@ -163,7 +164,7 @@ public class HistoricalRatesAnalysis {
 
     /** @return dates whose fixing lookup threw (parallel to {@link #skippedDatesErrorMessage()}). */
     public List< Date > skippedDates() {
-        return Collections.unmodifiableList(skippedDates_);
+        return Dates.copy(skippedDates_);
     }
 
     /** @return error messages for {@link #skippedDates()}, in matching order. */

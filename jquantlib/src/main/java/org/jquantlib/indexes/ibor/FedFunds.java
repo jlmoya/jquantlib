@@ -34,11 +34,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 /**
  * Federal Funds rate fixed by the FED (for balances held at the Federal Reserve).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/fedfunds.hpp/cpp}.
- * <p>
- * <b>Divergence note:</b> C++ v1.42.1 uses
- * {@code UnitedStates(UnitedStates::FederalReserve)}; this Java port uses {@code Market.GOVERNMENTBOND} as the Java
- * {@code UnitedStates} calendar does not yet expose a FederalReserve-specific market enum value.
+ * C++ parity: v1.44.1 {@code ql/indexes/ibor/fedfunds.cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

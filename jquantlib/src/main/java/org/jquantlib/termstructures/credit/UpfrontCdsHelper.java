@@ -85,9 +85,11 @@ public class UpfrontCdsHelper extends CdsHelper {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
                 model, tradeDate);
+        beginConstruction();
         this.upfrontSettlementDays_ = upfrontSettlementDays;
         this.runningSpread_ = runningSpread;
         this.upfrontDate_ = computeUpfrontDate();
+        endConstruction();
     }
 
     /** Upfront-as-double overload. */
@@ -113,9 +115,11 @@ public class UpfrontCdsHelper extends CdsHelper {
         super(upfront, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter, recoveryRate,
                 discountCurve, settlesAccrual, paysAtDefaultTime, startDate, lastPeriodDayCounter, rebatesAccrual,
                 model, tradeDate);
+        beginConstruction();
         this.upfrontSettlementDays_ = upfrontSettlementDays;
         this.runningSpread_ = runningSpread;
         this.upfrontDate_ = computeUpfrontDate();
+        endConstruction();
     }
 
     /**
@@ -123,6 +127,15 @@ public class UpfrontCdsHelper extends CdsHelper {
      * paysAtDefaultTime=true, startDate=null, lastPeriodDayCounter=null, rebatesAccrual=true, model=Midpoint).
      */
     public UpfrontCdsHelper(final double upfront, final double runningSpread, final Period tenor,
+            final int settlementDays, final Calendar calendar, final Frequency frequency,
+            final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule, final DayCounter dayCounter,
+            final double recoveryRate, final Handle< YieldTermStructure > discountCurve) {
+        this(upfront, runningSpread, tenor, settlementDays, calendar, frequency, paymentConvention, rule, dayCounter,
+                recoveryRate, discountCurve, 3, true, true, null, null, true, PricingModel.Midpoint);
+    }
+
+    /** With the default arguments of C++, as for an upfront given as a number. */
+    public UpfrontCdsHelper(final Handle< Quote > upfront, final double runningSpread, final Period tenor,
             final int settlementDays, final Calendar calendar, final Frequency frequency,
             final BusinessDayConvention paymentConvention, final DateGeneration.Rule rule, final DayCounter dayCounter,
             final double recoveryRate, final Handle< YieldTermStructure > discountCurve) {
@@ -178,7 +191,7 @@ public class UpfrontCdsHelper extends CdsHelper {
     }
 
     public Date upfrontDate() {
-        return upfrontDate_;
+        return Dates.copy(upfrontDate_);
     }
 
     public int upfrontSettlementDays() {

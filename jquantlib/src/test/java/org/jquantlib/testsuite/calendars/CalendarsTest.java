@@ -45,8 +45,6 @@ import org.jquantlib.time.calendars.Germany;
 import org.jquantlib.time.calendars.India;
 import org.jquantlib.time.calendars.Israel;
 import org.jquantlib.time.calendars.Italy;
-import org.jquantlib.time.calendars.JointCalendar;
-import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Mexico;
 import org.jquantlib.time.calendars.NewZealand;
 import org.jquantlib.time.calendars.NorthMacedonia;
@@ -91,99 +89,6 @@ public class CalendarsTest {
     public void resetCalendarStateAfter() {
         new Target().resetAddedAndRemovedHolidays();
         new UnitedStates(UnitedStates.Market.NYSE).resetAddedAndRemovedHolidays();
-    }
-
-    /**
-     * Tests calendar modification: addHoliday / removeHoliday on a single
-     * calendar instance and isolation from other calendar types. Mirrors
-     * test-suite/calendars.cpp:73-131. With the Phase 5e.5b-CFC-d-305
-     * shared-Impl refactor, the cross-instance assertions now exercise
-     * static-shared state per concrete calendar subclass; see also
-     * {@link #testModifiedCalendarsShared}.
-     */
-    @Test
-    public void testModifiedCalendars() {
-        QL.info("Testing calendar modification...");
-
-        final Calendar c1 = new Target();
-        final Calendar c2 = new UnitedStates(UnitedStates.Market.NYSE);
-        final Date d1 = new Date(1, Month.May, 2004);    // holiday for both calendars
-        final Date d2 = new Date(26, Month.April, 2004); // business day
-
-        assertTrue("wrong assumption — c1.isHoliday(d1)", c1.isHoliday(d1));
-        assertTrue("wrong assumption — c1.isBusinessDay(d2)", c1.isBusinessDay(d2));
-        assertTrue("wrong assumption — c2.isHoliday(d1)", c2.isHoliday(d1));
-        assertTrue("wrong assumption — c2.isBusinessDay(d2)", c2.isBusinessDay(d2));
-
-        // modify the TARGET calendar
-        c1.removeHoliday(d1);
-        c1.addHoliday(d2);
-
-        if (c1.isHoliday(d1)) {
-            fail(d1 + " still a holiday for original TARGET instance");
-        }
-        if (c1.isBusinessDay(d2)) {
-            fail(d2 + " still a business day for original TARGET instance");
-        }
-
-        // ...but not other calendars
-        if (c2.isBusinessDay(d1)) {
-            fail(d1 + " business day for New York");
-        }
-        if (c2.isHoliday(d2)) {
-            fail(d2 + " holiday for New York");
-        }
-
-        // restore original holiday set — test the other way around
-        c1.addHoliday(d1);
-        c1.removeHoliday(d2);
-
-        if (c1.isBusinessDay(d1)) {
-            fail(d1 + " still a business day after re-add");
-        }
-        if (c1.isHoliday(d2)) {
-            fail(d2 + " still a holiday after re-remove");
-        }
-    }
-
-    /**
-     * Tests {@link JointCalendar} consistency for the 4-calendar variant
-     * (TARGET, UK, NYSE, Japan) over one year starting today, with both
-     * JoinHolidays and JoinBusinessDays rules.
-     *
-     * The 2- and 3-calendar variants are covered by
-     * {@link CalendarTest#testJointCalendars()}; this re-asserts the
-     * 4-calendar variant in the v1.42.1 form. The variant with a
-     * list of five calendars is {@link #testJointCalendars5()}.
-     *
-     * Reference: test-suite/calendars.cpp:133-205.
-     */
-    @Test
-    public void testJointCalendars4() {
-        QL.info("Testing 4-calendar JointCalendar consistency...");
-
-        final Calendar c1 = new Target();
-        final Calendar c2 = new UnitedKingdom();
-        final Calendar c3 = new UnitedStates(UnitedStates.Market.NYSE);
-        final Calendar c4 = new org.jquantlib.time.calendars.Japan();
-
-        final Calendar c1234h = new JointCalendar(c1, c2, c3, c4, JointCalendarRule.JoinHolidays);
-        final Calendar c1234b = new JointCalendar(c1, c2, c3, c4, JointCalendarRule.JoinBusinessDays);
-
-        final Date firstDate = Date.todaysDate();
-        final Date endDate = firstDate.add(new Period(1, TimeUnit.Years));
-
-        for (Date d = firstDate.clone(); d.lt(endDate); d.inc()) {
-            final boolean b1 = c1.isBusinessDay(d);
-            final boolean b2 = c2.isBusinessDay(d);
-            final boolean b3 = c3.isBusinessDay(d);
-            final boolean b4 = c4.isBusinessDay(d);
-
-            assertEquals("JoinHolidays inconsistency at " + d,
-                    b1 && b2 && b3 && b4, c1234h.isBusinessDay(d));
-            assertEquals("JoinBusinessDays inconsistency at " + d,
-                    b1 || b2 || b3 || b4, c1234b.isBusinessDay(d));
-        }
     }
 
     @Test
@@ -508,87 +413,10 @@ public class CalendarsTest {
                 c1.isHoliday(d2Mock));
     }
 
-    /**
-     * Covers the {@code addedHolidays()} / {@code removedHolidays()}
-     * std::set checks from test-suite/calendars.cpp:93-103 that were
-     * skipped in {@link #testModifiedCalendars()}.
-     */
+    /** Every instance of a calendar sees the holidays that were added or removed through another one. */
     @Test
-    public void testModifiedCalendarsAccessors() {
-        QL.info("Testing calendar modification accessors...");
-
-        final Calendar c1 = new Target();
-        final Date d1 = new Date(1, Month.May, 2004);    // holiday for TARGET
-        final Date d2 = new Date(26, Month.April, 2004); // business day
-
-        assertTrue("wrong assumption — c1.isHoliday(d1)", c1.isHoliday(d1));
-        assertTrue("wrong assumption — c1.isBusinessDay(d2)", c1.isBusinessDay(d2));
-
-        c1.removeHoliday(d1);
-        c1.addHoliday(d2);
-
-        final java.util.Set<Date> added = c1.addedHolidays();
-        final java.util.Set<Date> removed = c1.removedHolidays();
-
-        assertFalse("did not expect to find " + d1 + " in addedHolidays", added.contains(d1));
-        assertTrue("expected to find " + d2 + " in addedHolidays", added.contains(d2));
-        assertTrue("expected to find " + d1 + " in removedHolidays", removed.contains(d1));
-        assertFalse("did not expect to find " + d2 + " in removedHolidays", removed.contains(d2));
-    }
-
-    /**
-     * Tests {@link JointCalendar} consistency for the 5-calendar variant
-     * (TARGET, UK, NYSE, Japan, Germany) constructed from a {@link
-     * java.util.List List&lt;Calendar&gt;}, mirroring v1.42.1
-     * test-suite/calendars.cpp:140-205 (the {@code cvh} JoinHolidays branch).
-     */
-    @Test
-    public void testJointCalendars5() {
-        QL.info("Testing 5-calendar JointCalendar (list constructor)...");
-
-        final Calendar c1 = new Target();
-        final Calendar c2 = new UnitedKingdom();
-        final Calendar c3 = new UnitedStates(UnitedStates.Market.NYSE);
-        final Calendar c4 = new org.jquantlib.time.calendars.Japan();
-        final Calendar c5 = new Germany();
-
-        final java.util.List<Calendar> calendarList = new java.util.ArrayList<Calendar>(5);
-        calendarList.add(c1);
-        calendarList.add(c2);
-        calendarList.add(c3);
-        calendarList.add(c4);
-        calendarList.add(c5);
-
-        final Calendar cvh = new JointCalendar(calendarList, JointCalendarRule.JoinHolidays);
-
-        final Date firstDate = Date.todaysDate();
-        final Date endDate = firstDate.add(new Period(1, TimeUnit.Years));
-
-        for (Date d = firstDate.clone(); d.lt(endDate); d.inc()) {
-            final boolean b1 = c1.isBusinessDay(d);
-            final boolean b2 = c2.isBusinessDay(d);
-            final boolean b3 = c3.isBusinessDay(d);
-            final boolean b4 = c4.isBusinessDay(d);
-            final boolean b5 = c5.isBusinessDay(d);
-
-            assertEquals("JoinHolidays inconsistency at " + d,
-                    b1 && b2 && b3 && b4 && b5, cvh.isBusinessDay(d));
-        }
-    }
-
-    /**
-     * Tests cross-instance state sharing for concrete calendar subclasses,
-     * mirroring v1.42.1 test-suite/calendars.cpp:111-130. In C++ each
-     * concrete calendar constructor installs a {@code static
-     * ext::shared_ptr<Impl>}, so a fresh {@code TARGET} reflects mutations
-     * made through a sibling {@code TARGET} instance. The Phase
-     * 5e.5b-CFC-d-305 Java refactor aligns by routing {@code
-     * addedHolidays}/{@code removedHolidays} through static maps keyed by
-     * {@code Impl.sharingKey()} (default: {@code getClass()}).
-     */
-    @Test
-    public void testModifiedCalendarsShared() {
-        QL.info("Testing cross-instance calendar modification sharing...");
+    public void testModifiedCalendars() {
+        QL.info("Testing calendar modification...");
 
         final Calendar c1 = new Target();
         final Calendar c2 = new UnitedStates(UnitedStates.Market.NYSE);
@@ -700,6 +528,7 @@ public class CalendarsTest {
         QL.info("Testing holidays for SOFR...");
 
         final Calendar sofr = new UnitedStates(UnitedStates.Market.SOFR);
+        assertEquals("SOFR fixing calendar", sofr.name());
 
         final Date[] goodFridays = {
                 new Date(14, Month.April, 2017),
@@ -736,6 +565,7 @@ public class CalendarsTest {
         QL.info("Testing holiday occurrence of Juneteenth for US Federal Reserve calendar...");
 
         final Calendar fedCalendar = new UnitedStates(UnitedStates.Market.FederalReserve);
+        assertEquals("Federal Reserve Bankwire System", fedCalendar.name());
 
         final List<Date> expectedHol = new ArrayList<>();
         // Sunday, moved to Monday 20th: (19, June, 2022) skipped
@@ -850,6 +680,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.FrankfurtStockExchange);
+        assertEquals("Frankfurt stock exchange", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -883,6 +714,7 @@ public class CalendarsTest {
                 new Date(31, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Eurex);
+        assertEquals("Eurex", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -914,6 +746,7 @@ public class CalendarsTest {
                 new Date(24, Month.December, 2004));
 
         final Calendar c = new Germany(Germany.Market.Xetra);
+        assertEquals("Xetra", c.name());
         final List<Date> computed = Calendar.holidayList(c,
                 new Date(1, Month.January, 2003), new Date(31, Month.December, 2004), false);
         checkHolidays(computed, expectedHol);
@@ -1380,55 +1213,21 @@ public class CalendarsTest {
     public void testTASECalendar() {
         QL.info("Testing TASE calendar...");
 
-        final List<Date> expected2013 = dateList(
-                new Date(24, Month.February, 2013),
-                new Date(25, Month.March, 2013),
-                new Date(26, Month.March, 2013),
-                new Date(31, Month.March, 2013),
-                new Date(1, Month.April, 2013),
-                new Date(15, Month.April, 2013),
-                new Date(16, Month.April, 2013),
-                new Date(14, Month.May, 2013),
-                new Date(15, Month.May, 2013),
-                new Date(16, Month.July, 2013),
-                new Date(4, Month.September, 2013),
-                new Date(5, Month.September, 2013),
-                new Date(18, Month.September, 2013),
-                new Date(19, Month.September, 2013),
-                new Date(25, Month.September, 2013),
-                new Date(26, Month.September, 2013)
-        );
+        checkTaseHolidays(2013, dates(
+                "2013: 24/2 25/3 26/3 31/3 1/4 15/4 16/4 14/5 15/5 16/7 4/9 5/9 18/9 19/9 25/9 26/9"));
+        checkTaseHolidays(2025, dates(
+                "2025: 13/4 30/4 1/5 2/6 3/8 23/9 24/9 1/10 2/10 6/10 7/10 13/10 14/10"));
+    }
 
-        // C++ QuantLib v1.43 moved the TASE weekend from Friday+Saturday to
-        // Saturday+Sunday, pinned to 5-Jan-2026. TelAvivImpl::isWeekend now
-        // reports the POST-switch weekend unconditionally, while isBusinessDay
-        // applies the date-dependent rule. Consequently, for dates before the
-        // switch a Friday is a non-business day that isWeekend() no longer
-        // calls a weekend, so Calendar.holidayList(..., false) reports every
-        // pre-2026 Friday as a holiday.
-        //
-        // This is upstream behaviour, not a port artifact: the v1.43-generated
-        // reference (migration-harness references, time/calendars/all.json)
-        // lists 53 Fridays among Israel's 64 holidays for 2021, versus 4 in
-        // 2026. Expect them here so the test asserts v1.43 semantics.
-        for (Date d = new Date(1, Month.January, 2013);
-                d.le(new Date(31, Month.December, 2013));
-                d = d.add(1)) {
-            if (d.weekday() == Weekday.Friday) {
-                expected2013.add(d);
-            }
-        }
-        // ...and by the same token Sunday is now reported as a weekend, so a
-        // pre-switch holiday falling on a Sunday is filtered OUT of the list.
-        // The v1.43 reference confirms it: Israel's 2021 holidays break down as
-        // Fri 53 / Wed 3 / Mon 3 / Tue 3 / Thu 2 — no Sunday entries at all.
-        expected2013.removeIf(d -> d.weekday() == Weekday.Sunday);
-
-        final Calendar c = new Israel();
-        final List<Date> computed = Calendar.holidayList(c,
-                new Date(1, Month.January, 2013),
-                new Date(31, Month.December, 2013), false);
-        checkHolidays(computed, expected2013);
+    /** The holidays without the weekends, which were Friday and Saturday until 5 January 2026. */
+    private static void checkTaseHolidays(final int year, final List<Date> expected) {
+        final List<Date> holidays = Calendar.holidayList(new Israel(Israel.Market.TASE),
+                new Date(1, Month.January, year), new Date(31, Month.December, year), true);
+        final Date change = new Date(5, Month.January, 2026);
+        checkHolidays(holidays.stream()
+                .filter(d -> d.weekday() != Weekday.Saturday
+                        && d.weekday() != (d.ge(change) ? Weekday.Sunday : Weekday.Friday))
+                .toList(), expected);
     }
 
     @Test

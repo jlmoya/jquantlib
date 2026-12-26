@@ -937,9 +937,6 @@ public class OvernightIndexedCouponTest {
 
     /**
      * Mirror of C++ {@code testErrorWhenTelescopicValueDatesEnforcedWithLookback} (cpp:741-748).
-     * Currently passes because the Java ctor guard rejects {@code lookbackDays != 0}
-     * as MVP-unsupported; once the lookback machinery is ported the guard becomes
-     * a lookback+telescopic compatibility check that still throws here.
      */
     @Test
     public void testErrorWhenTelescopicValueDatesEnforcedWithLookback() {

@@ -36,6 +36,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.InterpolatedCurve;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
@@ -94,6 +95,15 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
             final DayCounter dayCounter, final OneFactorAffineModel model) {
         this(classI, dates, hazardRates, dayCounter, model, new Calendar(),
                 Collections.emptyList(), Collections.emptyList());
+    }
+
+    /** For derived classes that set the nodes themselves. */
+    protected InterpolatedAffineHazardRateCurve(final Class< I > classI, final DayCounter dayCounter,
+            final OneFactorAffineModel model) {
+        super(model, dayCounter);
+        QL.require(classI != null, "Generic type for Interpolation is null");
+        this.classI = classI;
+        this.interpolator = constructInterpolator(classI);
     }
 
     static private Interpolator constructInterpolator(final Class< ? > klass) {
@@ -182,7 +192,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
     }
 
     public Date[] dates() {
-        return dates;
+        return Dates.copy(dates);
     }
 
     public double[] times() {
@@ -200,7 +210,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
     public List< Pair< Date, Double > > nodes() {
         final List< Pair< Date, Double > > result = new ArrayList<>(dates.length);
         for ( int i = 0; i < dates.length; ++i ) {
-            result.add(new Pair<>(dates[i], data[i]));
+            result.add(new Pair<>(dates[i].clone(), data[i]));
         }
         return result;
     }

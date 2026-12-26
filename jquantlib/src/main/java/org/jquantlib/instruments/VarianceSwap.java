@@ -32,6 +32,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Variance swap instrument.
@@ -129,8 +130,8 @@ public class VarianceSwap extends Instrument {
         a.position = position_;
         a.strike = strike_;
         a.notional = notional_;
-        a.startDate = startDate_;
-        a.maturityDate = maturityDate_;
+        a.startDate = Dates.copy(startDate_);
+        a.maturityDate = Dates.copy(maturityDate_);
     }
 
     @Override

@@ -250,8 +250,7 @@ public class OvernightLeg {
      * Explicit payment dates, one for each period, instead of the payment lag and calendar.
      */
     public OvernightLeg withPaymentDates(final List< Date > paymentDates) {
-        paymentDates_ = new ArrayList<>(paymentDates);
-        paymentDates_.replaceAll(Date::clone);
+        paymentDates_ = Dates.copy(paymentDates);
         return this;
     }
 

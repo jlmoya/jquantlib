@@ -111,10 +111,7 @@ public class Vasicek extends OneFactorAffineModel {
         return arguments_.get(3);
     }
 
-    // Aligned to v1.42.1 vasicek.hpp lines 54-57: a(), b(), sigma() are
-    // declared {@code public} in C++. Elevated from {@code protected} to
-    // {@code public} in Phase 2h WI-1 so the modern Fdm framework operators
-    // (FdmHullWhiteOp) can read HW model parameters from a different package.
+    // public as in C++ v1.44.1, vasicek.hpp:54-58
     public double a() /* @ReadOnly */ {
         return aParam().get(0.0);
     }
@@ -123,7 +120,7 @@ public class Vasicek extends OneFactorAffineModel {
         return bParam().get(0.0);
     }
 
-    protected double lambda() /* @ReadOnly */ {
+    public double lambda() /* @ReadOnly */ {
         return lambdaParam().get(0.0);
     }
 

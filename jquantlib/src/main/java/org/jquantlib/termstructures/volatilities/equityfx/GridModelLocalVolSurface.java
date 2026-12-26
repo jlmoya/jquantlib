@@ -28,6 +28,7 @@ import org.jquantlib.model.ConstantParameter;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 
 /**
  * Parameterized (calibratable) grid local-volatility surface.
@@ -99,7 +100,7 @@ public class GridModelLocalVolSurface extends LocalVolTermStructure {
         super(referenceDate, new org.jquantlib.time.calendars.NullCalendar(), BusinessDayConvention.Following,
                 dayCounter);
 
-        this.referenceDate_ = referenceDate;
+        this.referenceDate_ = Dates.copy(referenceDate);
         this.strikes_ = new ArrayList<>(strikes.size());
         for ( final double[] s : strikes ) {
             this.strikes_.add(s.clone());

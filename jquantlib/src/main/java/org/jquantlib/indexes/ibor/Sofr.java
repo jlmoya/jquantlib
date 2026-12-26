@@ -34,14 +34,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 /**
  * SOFR (Secured Overnight Financing Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/sofr.hpp/cpp}.
- * <p>
- * <b>Divergence note:</b> C++ v1.42.1 uses
- * {@code UnitedStates(UnitedStates::SOFR)}; this Java port uses {@code Market.GOVERNMENTBOND}. The SOFR market enum +
- * {@code SofrImpl} are also available in Java (Phase 5e.5b-CFC-d) but kept off the Sofr index for now: GovernmentBond's
- * Good Friday rule (full closure) matches SOFR's behavior on the date set tested in v1.42.1's overnight pricing test
- * fixtures, and switching to SOFR exposes the missing NFP-carve-out difference in GovernmentBond which would itself
- * need closing first.
+ * C++ parity: v1.44.1 {@code ql/indexes/ibor/sofr.cpp:27-30}.
  *
  * @author JQuantLib migration team
  * @category indexes
@@ -49,11 +42,10 @@ import org.jquantlib.time.calendars.UnitedStates;
 public class Sofr extends OvernightIndex {
 
     public Sofr(final Handle< YieldTermStructure > h) {
-        // C++ v1.43 ql/indexes/ibor/sofr.cpp:27-30 uses UnitedStates(UnitedStates::SOFR),
-        // i.e. the government-bond calendar plus the Good Friday closure — not the plain
-        // government-bond calendar. The distinction is load-bearing: Good Friday is the one
-        // day that is a SOFR fixing holiday but a Federal Reserve business day, so it drives
-        // the value-date schedule of any coupon spanning it.
+        // UnitedStates(UnitedStates::SOFR), i.e. the government-bond calendar plus the Good Friday closure — not the
+        // plain government-bond calendar. The distinction is load-bearing: Good Friday is the one day that is a SOFR
+        // fixing holiday but a Federal Reserve business day, so it drives the value-date schedule of any coupon
+        // spanning it.
         super("SOFR", 0, new USDCurrency(), new UnitedStates(UnitedStates.Market.SOFR), new Actual360(), h);
     }
 

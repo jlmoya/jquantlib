@@ -46,6 +46,7 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Dates;
 import org.jquantlib.util.*;
 
 import java.util.List;
@@ -97,6 +98,8 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      */
     protected Date pillarDate;
 
+    private boolean underConstruction = false;
+
     public BootstrapHelper(final Handle< Quote > quote) {
         this.quote = quote;
         this.quote.addObserver(this);
@@ -104,6 +107,23 @@ public abstract class BootstrapHelper< TS extends TermStructure >
 
     public BootstrapHelper(final double quote) {
         this.quote = new Handle< Quote >(new SimpleQuote(quote));
+    }
+
+    /**
+     * Called first in a constructor that can refuse its arguments, {@link #endConstruction()} last. In between, and for ever if the
+     * constructor fails, the helper does not react to notifications: C++ destroys such an object, but here it stays an observer of
+     * its quote and indexes until it is collected.
+     */
+    protected final void beginConstruction() {
+        underConstruction = true;
+    }
+
+    protected final void endConstruction() {
+        underConstruction = false;
+    }
+
+    protected final boolean isUnderConstruction() {
+        return underConstruction;
     }
 
     public abstract double impliedQuote();
@@ -126,7 +146,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     }
 
     public Date earliestDate() {
-        return this.earliestDate;
+        return Dates.copy(this.earliestDate);
     }
 
     /**
@@ -139,7 +159,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date maturityDate() {
         if ( this.maturityDate == null || this.maturityDate.isNull() )
             return latestRelevantDate();
-        return this.maturityDate;
+        return Dates.copy(this.maturityDate);
     }
 
     /**
@@ -153,7 +173,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date latestRelevantDate() {
         if ( this.latestRelevantDate == null || this.latestRelevantDate.isNull() )
             return latestDate();
-        return this.latestRelevantDate;
+        return Dates.copy(this.latestRelevantDate);
     }
 
     /**
@@ -166,7 +186,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     public Date pillarDate() {
         if ( this.pillarDate == null || this.pillarDate.isNull() )
             return latestDate();
-        return this.pillarDate;
+        return Dates.copy(this.pillarDate);
     }
 
     //
@@ -181,8 +201,8 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      */
     public Date latestDate() {
         if ( this.latestDate == null || this.latestDate.isNull() )
-            return this.pillarDate;
-        return this.latestDate;
+            return Dates.copy(this.pillarDate);
+        return Dates.copy(this.latestDate);
     }
 
     //
@@ -190,7 +210,9 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     //
 
     public void update() {
-        this.notifyObservers();
+        if ( !underConstruction ) {
+            this.notifyObservers();
+        }
     }
 
     @Override

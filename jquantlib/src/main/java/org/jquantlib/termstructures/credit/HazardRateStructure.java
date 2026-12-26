@@ -36,6 +36,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Natural;
 import org.jquantlib.lang.annotation.Time;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.integrals.GaussChebyshevIntegration;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
@@ -45,20 +47,17 @@ import org.jquantlib.time.Date;
 import java.util.List;
 
 /**
- * Hazard-rate term structure — Java port of QuantLib v1.42.1 {@code HazardRateStructure}
+ * Hazard-rate term structure — Java port of QuantLib v1.44.1 {@code HazardRateStructure}
  * ({@code ql/termstructures/credit/hazardratestructure.{hpp,cpp}}).
  *
  * <p>Abstract adapter on {@link DefaultProbabilityTermStructure}; subclasses
  * implement {@link #hazardRateImpl(double)} and survival probability / default density are derived.
  *
- * <p>Hazard rates are defined with annual frequency and continuous
- * compounding. The default {@link #survivalProbabilityImpl(double)} would use Gauss-Chebyshev quadrature in the C++
- * source; the JQuantLib port intentionally throws {@link UnsupportedOperationException} for the non-overridden
- * numerical-fallback path because the ported subclasses (e.g. {@code FlatHazardRate},
- * {@code InterpolatedHazardRateCurve}) all supply closed-form overrides. A future port can wire in
- * {@link org.jquantlib.math.integrals.GaussianQuadrature} if needed.
+ * <p>Hazard rates are defined with annual frequency and continuous compounding.
  */
 public abstract class HazardRateStructure extends DefaultProbabilityTermStructure {
+
+    private static final GaussChebyshevIntegration INTEGRAL = new GaussChebyshevIntegration(48);
 
     public HazardRateStructure(final DayCounter dayCounter) {
         super(dayCounter);
@@ -96,14 +95,13 @@ public abstract class HazardRateStructure extends DefaultProbabilityTermStructur
     }
 
     /**
-     * Default implementation: numerical integration of {@code -h(t)} via Gauss-Chebyshev quadrature in C++. Java port
-     * currently requires subclasses to override (closed-form path); the numerical fallback is deferred until a derived
-     * class needs it.
+     * {@code exp(-integral of h from 0 to t)} by numerical integration, which might be slow and inaccurate; derived
+     * classes should override it if they can do better.
      */
     @Override
     protected double survivalProbabilityImpl(final @Time double t) {
-        throw new LibraryException("default numerical survivalProbabilityImpl(Time) not yet ported; "
-                + "derived class must override (Gauss-Chebyshev fallback deferred)");
+        // the quadrature integrates over [-1, 1], hence the change of variable and the factor t/2
+        return JQuantMath.exp(-INTEGRAL.op(x -> hazardRateImpl((x + 1.0) * t / 2.0)) * t / 2.0);
     }
 
     /**

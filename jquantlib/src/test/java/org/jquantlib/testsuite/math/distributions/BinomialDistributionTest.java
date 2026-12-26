@@ -22,7 +22,7 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
-import static org.junit.Assert.fail;
+import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.BinomialDistribution;
@@ -34,49 +34,22 @@ import org.junit.Test;
 
 public class BinomialDistributionTest {
 
+    /** The numbers of ways to choose 0 to 16 out of 16; their sum is 2^16. */
+    private static final int[] COEFFICIENTS = { 1, 16, 120, 560, 1820, 4368, 8008, 11440, 12870, 11440, 8008, 4368, 1820, 560,
+            120, 16, 1 };
+
     public BinomialDistributionTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
 
     @Test
     public void testBinomialDistribution() {
-
-        // Expected values with n = 16 trials and p = 0.5
-        final double[]testvalues = {	1.52587890625E-5,
-                2.44140625E-4,
-                0.0018310546875,
-                0.008544921875,
-                0.02777099609375,
-                0.066650390625,
-                0.1221923828125,
-                0.174560546875,
-                0.19638061523438,
-                0.174560546875,
-                0.1221923828125,
-                0.066650390625,
-                0.02777099609375,
-                0.008544921875,
-                0.0018310546875,
-                2.44140625E-4,
-        };
-
-        final double p = 0.5; 		   // p = probability
-        final int n = testvalues.length; // n = number of trials
-
-        final BinomialDistribution binomdist = new BinomialDistribution(p,n);
-
-        for(int i=0;i<n;i++){
-            final int z = i;
-            final double expected = testvalues[i];
-            final double computed = binomdist.op(z);
-
-            // double tolerance = (z<6 ) ? 1.0e-15: 1.0e-10;
-            final double tolerance = 1.0e-15; // try to to get 1.0e-15 accuracy whenever possible
-
-            //assertEquals(expected, computed, tolerance);
-            if(computed - expected > tolerance){
-                fail("expected: " +  expected + " but was: " + computed);
-            }
+        final int n = 16;
+        final BinomialDistribution binomial = new BinomialDistribution(0.5, n);
+        for (int i = 0; i <= n; i++) {
+            final double expected = COEFFICIENTS[i] / 65536.0;
+            assertEquals(i + " successes", expected, binomial.op(i), 1.0e-12 * expected);
         }
+        assertEquals(n + 1 + " successes", 0.0, binomial.op(n + 1), 0.0);
     }
 }

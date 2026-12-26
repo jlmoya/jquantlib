@@ -50,7 +50,7 @@ public class Actual364 extends DayCounter {
         @Override
         public /*@Time*/ double yearFraction(final Date d1, final Date d2,
                 final Date refPeriodStart, final Date refPeriodEnd) /* @ReadOnly */ {
-            return dayCount(d1, d2) / 364.0;
+            return Date.daysBetween(d1, d2) / 364.0;
         }
     }
 }

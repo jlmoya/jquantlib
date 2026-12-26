@@ -168,9 +168,9 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
         final Date today = new Settings().evaluationDate();
         final OvernightIndex index = coupon_.overnightIndex();
 
-        final List< Date > fixingDates = coupon_.fixingDates();
-        final List< Date > valueDates = coupon_.valueDates();
-        final List< Date > interestDates = coupon_.interestDates();
+        final List< Date > fixingDates = coupon_.fixingDates_;
+        final List< Date > valueDates = coupon_.valueDates_;
+        final List< Date > interestDates = coupon_.interestDates_;
         final double[] dt = coupon_.dt();
         // C++ v1.43: observation shift only bites when the coupon actually has a
         // lookback; with fixingDays() == 0 value dates and interest dates coincide

@@ -18,8 +18,7 @@ import org.jquantlib.daycounters.SimpleDayCounter;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.GenericSequenceStatistics;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.AccountingEngine;
 import org.jquantlib.model.marketmodels.BrownianGeneratorFactory;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
@@ -466,13 +465,13 @@ public final class MarketModelTestSetup {
      * {@link AccountingEngine} multi-path simulation and returns the
      * collected sequence statistics.
      */
-    public static SequenceStatistics simulate(final MarketModelEvolver evolver,
+    public static SequenceStatisticsInc simulate(final MarketModelEvolver evolver,
             final MarketModelMultiProduct product) {
         final int initialNumeraire = evolver.numeraires()[0];
         final double initialNumeraireValue = todaysDiscounts[initialNumeraire];
 
         final AccountingEngine engine = new AccountingEngine(evolver, product, initialNumeraireValue);
-        final SequenceStatistics stats = new SequenceStatistics(product.numberOfProducts());
+        final SequenceStatisticsInc stats = new SequenceStatisticsInc(product.numberOfProducts());
         engine.multiplePathValues(stats, paths_);
         return stats;
     }
@@ -492,7 +491,7 @@ public final class MarketModelTestSetup {
      * <p>Throws {@link AssertionError} on failure so JUnit reports a
      * test failure with the full discrepancy table.
      */
-    public static void checkForwardsAndOptionlets(final GenericSequenceStatistics stats,
+    public static void checkForwardsAndOptionlets(final SequenceStatisticsInc stats,
             final double[] forwardStrikes,
             final List<StrikedTypePayoff> displacedPayoffs,
             final String config) {
@@ -565,7 +564,7 @@ public final class MarketModelTestSetup {
      * the {@link BlackFormula#bachelierBlackFormula bachelierBlackFormula}
      * (normal model) instead of {@link BlackCalculator} (lognormal model).
      */
-    public static void checkNormalForwardsAndOptionlets(final GenericSequenceStatistics stats,
+    public static void checkNormalForwardsAndOptionlets(final SequenceStatisticsInc stats,
             final double[] forwardStrikes,
             final List<PlainVanillaPayoff> displacedPayoffs,
             final String config) {

@@ -82,4 +82,22 @@ public final class JQuantMath {
     public static double pow(double x, double y) {
         return PowKernel.pow(x, y);
     }
+
+    /**
+     * {@code std::hypot(x, y)} to the last bit: the square of the smaller number is added to that of the larger one with one
+     * rounding. Very large and very small numbers are scaled before.
+     */
+    public static double hypot(double x, double y) {
+        final double a = Math.abs(x);
+        final double b = Math.abs(y);
+        if (Double.isInfinite(a) || Double.isInfinite(b)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        final double large = Math.max(a, b);
+        final double small = Math.min(a, b);
+        final double scale = large > 0x1.0p500 ? 0x1.0p-600 : large < 0x1.0p-450 ? 0x1.0p600 : 1.0;
+        final double p = large * scale;
+        final double q = small * scale;
+        return Math.sqrt(Math.fma(q, q, p * p)) / scale;
+    }
 }
