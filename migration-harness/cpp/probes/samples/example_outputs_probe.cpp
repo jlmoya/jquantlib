@@ -31,7 +31,13 @@ namespace fra {
 namespace repo {
 #include <Examples/Repo/Repo.cpp>
 }
+// This one starts from the date of today. Here that is always 16 September 2015.
 namespace convertible_bonds {
+struct Date : QuantLib::Date {
+    using QuantLib::Date::Date;
+    Date(const QuantLib::Date& d) : QuantLib::Date(d) {}
+    static Date todaysDate() { return Date(16, QuantLib::September, 2015); }
+};
 #include <Examples/ConvertibleBonds/ConvertibleBonds.cpp>
 }
 // The tree of 300 steps takes nearly all of the time of this example. Here no engine gets more than 50.

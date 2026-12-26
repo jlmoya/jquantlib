@@ -359,7 +359,7 @@
       "expected": [
         "",
         "option type = Put",
-        "Time to maturity = 5.00274",
+        "Time to maturity = 5.00548",
         "Underlying price = 36",
         "Risk-free interest rate = 6.000000 %",
         "Dividend yield = 2.000000 %",
@@ -371,13 +371,13 @@
         "===============================================================",
         "Tree type                          European      American      ",
         "---------------------------------------------------------------",
-        "Jarrow-Rudd                        105.708063    108.155438    ",
-        "Cox-Ross-Rubinstein                105.713778    108.173283    ",
-        "Additive equiprobabilities         105.644653    108.099183    ",
-        "Trigeorgis                         105.714271    108.173728    ",
-        "Tian                               105.731103    108.182563    ",
-        "Leisen-Reimer                      105.681870    108.174856    ",
-        "Joshi                              105.681871    108.174857    ",
+        "Jarrow-Rudd                        105.692613    108.148840    ",
+        "Cox-Ross-Rubinstein                105.698402    108.171962    ",
+        "Additive equiprobabilities         105.629169    108.092283    ",
+        "Trigeorgis                         105.698896    108.172408    ",
+        "Tian                               105.715761    108.166291    ",
+        "Leisen-Reimer                      105.666261    108.144894    ",
+        "Joshi                              105.666262    108.144895    ",
         "==============================================================="
       ],
       "inputs": null,
@@ -386,7 +386,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-26T07:05:43Z",
+  "generated_at": "2026-12-26T07:07:50Z",
   "generated_by": "example_outputs_probe",
   "test_group": "samples/example_outputs"
 }

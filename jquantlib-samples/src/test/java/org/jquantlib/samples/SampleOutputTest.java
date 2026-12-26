@@ -36,6 +36,7 @@ import java.util.stream.IntStream;
 import org.jquantlib.Settings;
 import org.jquantlib.indexes.IndexManager;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -87,9 +88,25 @@ public class SampleOutputTest {
         sameLines("Bonds", new Bonds());
     }
 
+    /** The example starts from the date of today; the expected lines are for this one. */
+    @Test
+    public void convertibleBonds() throws IOException {
+        sameLines("ConvertibleBonds", new ConvertibleBonds(new Date(16, Month.September, 2015)));
+    }
+
     @Test
     public void equityOption() throws IOException {
         sameLines("EquityOption", new EquityOptions());
+    }
+
+    @Test
+    public void fra() throws IOException {
+        sameLines("FRA", new FRA());
+    }
+
+    @Test
+    public void repo() throws IOException {
+        sameLines("Repo", new Repo());
     }
 
     @Test

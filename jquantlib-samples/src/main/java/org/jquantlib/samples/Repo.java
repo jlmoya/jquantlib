@@ -74,6 +74,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.util.DataFormatters;
 
 public class Repo implements Runnable {
 
@@ -157,38 +158,39 @@ public class Repo implements Runnable {
                 repoSettlementDays, repoDayCountConvention, bondCalendar,
                 bondBusinessDayConvention, bond, repoCurve, repoCurve);
 
-        System.out.println("Underlying bond clean price: " + bond.cleanPrice());
-        System.out.println("Underlying bond dirty price: " + bond.dirtyPrice());
+        System.out.println();
+        System.out.println("Underlying bond clean price: " + DataFormatters.number(bond.cleanPrice()));
+        System.out.println("Underlying bond dirty price: " + DataFormatters.number(bond.dirtyPrice()));
         System.out.println("Underlying bond accrued at settlement: "
-                + bond.accruedAmount(repoSettlementDate));
+                + DataFormatters.number(bond.accruedAmount(repoSettlementDate)));
         System.out.println("Underlying bond accrued at delivery:   "
-                + bond.accruedAmount(repoDeliveryDate));
-        System.out.println("Underlying bond spot income: " + bondFwd.spotIncome(repoCurve));
+                + DataFormatters.number(bond.accruedAmount(repoDeliveryDate)));
+        System.out.println("Underlying bond spot income: " + DataFormatters.number(bondFwd.spotIncome(repoCurve)));
         System.out.println("Underlying bond fwd income:  "
-                + bondFwd.spotIncome(repoCurve) / repoCurve.currentLink().discount(repoDeliveryDate));
-        System.out.println("Repo strike: " + dummyStrike);
-        System.out.println("Repo NPV:    " + bondFwd.NPV());
-        System.out.println("Repo clean forward price: " + bondFwd.cleanForwardPrice());
-        System.out.println("Repo dirty forward price: " + bondFwd.forwardPrice());
+                + DataFormatters.number(bondFwd.spotIncome(repoCurve) / repoCurve.currentLink().discount(repoDeliveryDate)));
+        System.out.println("Repo strike: " + DataFormatters.number(dummyStrike));
+        System.out.println("Repo NPV:    " + DataFormatters.number(bondFwd.NPV()));
+        System.out.println("Repo clean forward price: " + DataFormatters.number(bondFwd.cleanForwardPrice()));
+        System.out.println("Repo dirty forward price: " + DataFormatters.number(bondFwd.forwardPrice()));
         System.out.println("Repo implied yield: "
                 + bondFwd.impliedYield(bond.dirtyPrice(),
                                        dummyStrike,
                                        repoSettlementDate,
                                        repoCompounding,
-                                       repoDayCountConvention).rate());
+                                       repoDayCountConvention));
         System.out.println("Market repo rate:   "
                 + repoCurve.currentLink().zeroRate(repoDeliveryDate,
                                                    repoDayCountConvention,
                                                    repoCompounding,
-                                                   repoCompoundFreq).rate());
+                                                   repoCompoundFreq));
         System.out.println();
 
-        System.out.println("Compare with example given at");
+        System.out.println("Compare with example given at ");
         System.out.println("http://www.fincad.com/support/developerFunc/mathref/BFWD.htm");
         System.out.println("Clean forward price = 88.2408");
         System.out.println();
         System.out.println("In that example, it is unknown what bond calendar they are");
-        System.out.println("using, as well as settlement Days. For that reason, we have");
+        System.out.println("using, as well as settlement Days. For that reason, I have");
         System.out.println("made the simplest possible assumptions here: NullCalendar");
         System.out.println("and 0 settlement days.");
     }

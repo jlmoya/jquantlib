@@ -101,6 +101,7 @@ public class FRA implements Runnable {
         final int fixingDays = euribor3m.fixingDays();
         final Date settlementDate = calendar.advance(todaysDate, fixingDays, TimeUnit.Days);
 
+        System.out.println();
         System.out.println("Today: "+ todaysDate.weekday() + ", " + todaysDate);
 
         System.out.println("Settlement date: " + settlementDate.weekday() + ", " + settlementDate);
@@ -206,7 +207,9 @@ public class FRA implements Runnable {
             final ForwardRateAgreement fra =
                     new ForwardRateAgreement(index, valueDate, Position.Long, strike, notional);
 
-            System.out.println("3m Term FRA, 100 notional, Months to Start: " + months);
+            System.out.println(shift == 0.0
+                    ? "3m Term FRA, Months to Start: " + months
+                    : "3m Term FRA, 100 notional, Months to Start = " + months);
             System.out.println("strike FRA rate: " + DataFormatters.rate(strike));
             System.out.println("FRA 3m forward rate: " + fra.forwardRate());
             System.out.println("FRA market quote: " + DataFormatters.rate(quotes[months]));
