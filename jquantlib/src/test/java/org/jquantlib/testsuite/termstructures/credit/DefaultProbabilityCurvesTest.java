@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -40,6 +41,8 @@ import org.jquantlib.termstructures.credit.UpfrontCdsHelper;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -51,6 +54,7 @@ import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.WeekendsOnly;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -156,13 +160,26 @@ public class DefaultProbabilityCurvesTest {
     private static <I extends org.jquantlib.math.interpolations.Interpolation.Interpolator>
     void testBootstrapFromSpread(final PiecewiseDefaultCurve.Flavor flavor,
                                  final Class<I> interpClass) {
+        checkInputSpreads(fairSpreads(flavor, interpClass, false));
+    }
+
+    private static final double[] SPREADS = {0.005, 0.006, 0.007, 0.009};
+    private static final int[] TENORS = {1, 2, 3, 5};
+
+    private static void checkInputSpreads(final double[] rates) {
+        for (int i = 0; i < TENORS.length; ++i) {
+            assertEquals("Failed to reproduce fair spread for " + TENORS[i] + "Y CDS",
+                    SPREADS[i], rates[i], 1.0e-6);
+        }
+    }
+
+    private static <I extends org.jquantlib.math.interpolations.Interpolation.Interpolator>
+    double[] fairSpreads(final PiecewiseDefaultCurve.Flavor flavor, final Class<I> interpClass,
+                         final boolean fromProtectionStart) {
         final Calendar calendar = new Target();
         final Date today = new Settings().evaluationDate().clone();
-
         final int settlementDays = 1;
-        final double[] quote = {0.005, 0.006, 0.007, 0.009};
-        final int[] n = {1, 2, 3, 5};
-
+        final double[] rates = new double[TENORS.length];
         final Frequency frequency = Frequency.Quarterly;
         final BusinessDayConvention convention = BusinessDayConvention.Following;
         final DateGeneration.Rule rule = DateGeneration.Rule.TwentiethIMM;
@@ -173,9 +190,9 @@ public class DefaultProbabilityCurvesTest {
                 new Handle<YieldTermStructure>(new FlatForward(today, 0.06, new Actual360()));
 
         final List<DefaultProbabilityHelper> helpers = new ArrayList<>();
-        for (int i = 0; i < n.length; ++i) {
+        for (int i = 0; i < TENORS.length; ++i) {
             helpers.add(new SpreadCdsHelper(
-                    quote[i], new Period(n[i], TimeUnit.Years),
+                    SPREADS[i], new Period(TENORS[i], TimeUnit.Years),
                     settlementDays, calendar, frequency, convention, rule,
                     dayCounter, recoveryRate, discountCurve));
         }
@@ -187,16 +204,16 @@ public class DefaultProbabilityCurvesTest {
                 new Handle<DefaultProbabilityTermStructure>(piecewiseCurve);
 
         final double notional = 1.0;
-        final double tolerance = 1.0e-6;
 
         final Settings s = new Settings();
         final Boolean prevIncludeTodaysCashFlows = s.includeTodaysCashFlows();
         s.setIncludeTodaysCashFlows(true);
         try {
-            for (int i = 0; i < n.length; ++i) {
+            for (int i = 0; i < TENORS.length; ++i) {
                 final Date protectionStart = today.add(settlementDays);
                 final Date startDate = calendar.adjust(protectionStart, convention);
-                final Date endDate = today.add(new Period(n[i], TimeUnit.Years));
+                final Date anchor = fromProtectionStart ? protectionStart : today;
+                final Date endDate = anchor.add(new Period(TENORS[i], TimeUnit.Years));
 
                 final Schedule schedule = new Schedule(
                         startDate, endDate, new Period(frequency), calendar,
@@ -204,20 +221,15 @@ public class DefaultProbabilityCurvesTest {
                         rule, false);
 
                 final CreditDefaultSwap cds = new CreditDefaultSwap(
-                        Protection.Side.Buyer, notional, quote[i],
+                        Protection.Side.Buyer, notional, SPREADS[i],
                         schedule, convention, dayCounter,
                         true, true, protectionStart);
                 cds.setPricingEngine(new MidPointCdsEngine(
                         probabilityHandle, recoveryRate, discountCurve));
 
-                final double inputRate = quote[i];
-                final double computedRate = cds.fairSpread();
-                if (Math.abs(inputRate - computedRate) > tolerance) {
-                    fail("Failed to reproduce fair spread for " + n[i]
-                            + "Y CDS\n  computed=" + computedRate
-                            + "\n  input=" + inputRate);
-                }
+                rates[i] = cds.fairSpread();
             }
+            return rates;
         } finally {
             s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
         }
@@ -299,6 +311,42 @@ public class DefaultProbabilityCurvesTest {
         } finally {
             s.setIncludeTodaysCashFlows(prevIncludeTodaysCashFlows);
         }
+    }
+
+    @Test
+    public void testQuarterlyRollDates() {
+        final ReferenceReader refs = ReferenceReader.load("termstructures/credit/cds_roll_dates");
+        assertEquals(24, refs.caseNames().size());
+        final ReferenceCheck check = new ReferenceCheck();
+        try (SavedSettings ignored = new SavedSettings()) {
+            for (final String serial : refs.caseNames()) {
+                new Settings().setEvaluationDate(new Date(Long.parseLong(serial)));
+                final JSONObject cpp = (JSONObject) refs.getCase(serial).expectedRaw();
+                checkRoll(check, cpp, "flatHazard", PiecewiseDefaultCurve.Flavor.HAZARD_RATE, BackwardFlat.class);
+                checkRoll(check, cpp, "flatDensity", PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, BackwardFlat.class);
+                checkRoll(check, cpp, "linearDensity", PiecewiseDefaultCurve.Flavor.DEFAULT_DENSITY, Linear.class);
+                checkRoll(check, cpp, "logLinearSurvival", PiecewiseDefaultCurve.Flavor.SURVIVAL_PROBABILITY,
+                        LogLinear.class);
+            }
+        }
+        check.assertNoDifference();
+    }
+
+    private static <I extends org.jquantlib.math.interpolations.Interpolation.Interpolator>
+    void checkRoll(final ReferenceCheck check, final JSONObject cpp, final String name,
+                   final PiecewiseDefaultCurve.Flavor flavor, final Class<I> interpClass) {
+        // v1.44.1 defaultprobabilitycurves.cpp:205 counts from today. In
+        // defaultprobabilityhelpers.cpp:92-93 the tenor starts one day later.
+        final double[] original = fairSpreads(flavor, interpClass, false);
+        final double[] matched = fairSpreads(flavor, interpClass, true);
+        final double[] pairs = new double[2 * TENORS.length];
+        for (int i = 0; i < TENORS.length; ++i) {
+            pairs[2 * i] = original[i];
+            pairs[2 * i + 1] = matched[i];
+        }
+        check.values(name + " on " + new Settings().evaluationDate(), cpp.getJSONArray(name), () -> pairs);
+        checkInputSpreads(matched);
+        testBootstrapFromUpfront(flavor, interpClass);
     }
 
     /** Java port of {@code BOOST_AUTO_TEST_CASE(testFlatHazardConsistency)}. */

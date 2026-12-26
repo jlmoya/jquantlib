@@ -257,6 +257,18 @@ public class RateHelperDatesTest {
     }
 
     @Test
+    public void vanillaSwapHelpersInAYear() {
+        final Handle<Quote> rate = new Handle<>(new SimpleQuote(0.03));
+        year("swap/Euribor6M", () -> new SwapRateHelper(rate, years(5), target, Frequency.Annual,
+                BusinessDayConvention.Unadjusted, new Actual360(), new Euribor6M()));
+        year("swap/Euribor6M/2d", () -> new SwapRateHelper(rate, years(5), target, Frequency.Annual,
+                BusinessDayConvention.Unadjusted, new Actual360(), new Euribor6M(), new Handle<Quote>(),
+                new Period(0, TimeUnit.Days), new Handle<YieldTermStructure>(), 2, Pillar.Choice.LastRelevantDate,
+                new Date(), false, null, null, null));
+        check.assertNoDifference();
+    }
+
+    @Test
     public void overnightIndexedSwapHelpersInAYear() {
         year("ois/Estr", () -> ois(2, years(1), new Estr(), 0));
         year("ois/Sofr", () -> ois(2, years(2), new Sofr(), 2));

@@ -175,6 +175,11 @@ public class AndreasenHugeVolatilityInterplTest {
 
     private void testAndreasenHugeVolatilityInterpolation(final CalibrationData data,
             final CalibrationResults expected) {
+        testAndreasenHugeVolatilityInterpolation(data, expected, expected.lvAvgError);
+    }
+
+    private void testAndreasenHugeVolatilityInterpolation(final CalibrationData data,
+            final CalibrationResults expected, final double localVolAverageLimit) {
         final YieldTermStructure rTS = data.rTS.currentLink();
         final YieldTermStructure qTS = data.qTS.currentLink();
         final Date today = rTS.referenceDate();
@@ -220,8 +225,10 @@ public class AndreasenHugeVolatilityInterplTest {
             lvSumError += lvError;
         }
         assertEquals("maximum local volatility error", 0.0, lvMaxError, expected.lvMaxError);
+        // v1.44.1 andreasenhugevolatilityinterpl.cpp:253 checks the calibration average here.
+        assertEquals("calibration average against local volatility limit", 0.0, avgError, expected.lvAvgError);
         assertEquals("average local volatility error", 0.0, lvSumError / data.calibrationSet.size(),
-                expected.lvAvgError);
+                localVolAverageLimit);
     }
 
     /**
@@ -312,10 +319,10 @@ public class AndreasenHugeVolatilityInterplTest {
 
     @Test
     public void testPiecewiseConstantInterpolation() {
-        // C++ states 0.00035 for the last bound but compares it with the average calibration error;
-        // its average local volatility error is 0.000489, as here
+        // v1.44.1 lines 463-467 give 0.00035 for the calibration check.
+        // The independent local volatility average is 0.000489 in C++ and Java.
         testAndreasenHugeVolatilityInterpolation(andreasenHugeExampleData(), new CalibrationResults(
-                CalibrationType.CallPut, InterpolationType.PiecewiseConstant, 0.0025, 0.00025, 0.0040, 0.0005));
+                CalibrationType.CallPut, InterpolationType.PiecewiseConstant, 0.0025, 0.00025, 0.0040, 0.00035), 0.0005);
     }
 
     @Test
