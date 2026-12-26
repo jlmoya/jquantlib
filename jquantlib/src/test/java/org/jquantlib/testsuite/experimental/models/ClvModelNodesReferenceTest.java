@@ -6,8 +6,10 @@
  */
 package org.jquantlib.testsuite.experimental.models;
 
+import java.util.Arrays;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -93,6 +95,25 @@ public class ClvModelNodesReferenceTest {
         compareModels("upper", 0.99, Constants.NULL_REAL);
         compareModels("lower", Constants.NULL_REAL, 0.02);
         compareModels("both", 0.99, 0.02);
+        check.assertNoDifference();
+    }
+
+    /** Far below the forward C++ gives a tiny negative probability. */
+    @Test
+    public void distributionOfTheAssetPrice() {
+        final SquareRootCLVModel root = new SquareRootCLVModel(blackScholes, squareRoot, DATES, 5);
+        final NormalCLVModel normal = new NormalCLVModel(blackScholes, ornsteinUhlenbeck, DATES, 5);
+        final double[] strikes = IntStream.range(0, 15).mapToDouble(i -> 10.0 + 20.0 * i).toArray();
+        final double[] quantiles = {1e-10, 0.01, 0.3, 0.5, 0.9, 0.9999};
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase("distribution").expectedRaw();
+        check.values("square root, cdf", cpp.get("cdf"), () -> Arrays.stream(DATES)
+                .flatMapToDouble(d -> Arrays.stream(strikes).map(k -> root.cdf(d, k))).toArray());
+        check.values("square root, inverse", cpp.get("inverse"), () -> Arrays.stream(DATES)
+                .flatMapToDouble(d -> Arrays.stream(quantiles).map(q -> root.invCDF(d, q))).toArray());
+        check.values("normal, cdf", cpp.get("cdf"), () -> Arrays.stream(DATES)
+                .flatMapToDouble(d -> Arrays.stream(strikes).map(k -> normal.cdf(d, k))).toArray());
+        check.values("normal, inverse", cpp.get("inverse"), () -> Arrays.stream(DATES)
+                .flatMapToDouble(d -> Arrays.stream(quantiles).map(q -> normal.invCDF(d, q))).toArray());
         check.assertNoDifference();
     }
 

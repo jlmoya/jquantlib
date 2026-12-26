@@ -192,44 +192,6 @@ public class SquareRootCLVModelTest {
         }
     }
 
-    /**
-     * CDF monotonicity test for SquareRootCLVModel: cdf(maturity, k) should be
-     * non-decreasing in k.
-     */
-    @Test
-    public void testCDFMonotonicity() {
-        final DayCounter dc = new Actual365Fixed();
-        final Date today    = new Date(5, Month.October, 2016);
-        final Date maturity = today.add(new Period(3, TimeUnit.Months));
-
-        final double s0  = 100.0;
-        final double r   = 0.08;
-        final double q   = 0.03;
-        final double vol = 0.30;
-
-        final GeneralizedBlackScholesProcess bsProcess =
-                makeFlatBSProcess(today, s0, r, q, vol, dc);
-
-        final double kappa = 1.0;
-        final double theta = 0.06;
-        final double sigma = 0.2;
-        final double x0    = 0.09;
-
-        final SquareRootProcess sqrtProcess = new SquareRootProcess(theta, kappa, sigma, x0);
-        final SquareRootCLVModel model = new SquareRootCLVModel(
-                bsProcess, sqrtProcess, new Date[]{maturity}, 14,
-                1.0 - 1e-14, 1e-14);
-
-        double prevCdf = -1.0;
-        for (double x = 10.0; x < 300.0; x += 20.0) {
-            final double cdf = model.cdf(maturity, x);
-            assertTrue("CDF must be >= 0 at x=" + x, cdf >= 0.0);
-            assertTrue("CDF must be <= 1 at x=" + x, cdf <= 1.0);
-            assertTrue("CDF must be non-decreasing at x=" + x, cdf >= prevCdf - 1e-9);
-            prevCdf = cdf;
-        }
-    }
-
     // -----------------------------------------------------------------------
     //  Phase 1 D5-D R3 — faithful ports of v1.42.1 squarerootclvmodel.cpp.
     //  Replaces the existing smoke tests above with stronger semantics:

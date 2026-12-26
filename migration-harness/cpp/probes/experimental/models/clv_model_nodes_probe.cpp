@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/experimental/models/clv_model_nodes_probe.cpp
 // Collocation points and mapping of NormalCLVModel and SquareRootCLVModel, with and without limits of the quantiles, and
-// what the two refuse. A time after the last date is left out for the square-root model, which reads behind the end of
+// what the two refuse, and the distribution of the asset price. A time after the last date is left out for the square-root model, which reads behind the end of
 // its map there before it checks.
 
 #include "../../common.hpp"
@@ -76,6 +76,15 @@ int main() {
         out.addCase("square root, " + l.name, json::object(),
                     points(SquareRootCLVModel(bs, cir, dates, 5, l.pMax, l.pMin), dates, times, {4.0, 8.0, 15.0}));
     }
+    json cdf = json::array(), inverse = json::array();
+    const SquareRootCLVModel model(bs, cir, dates, 5);
+    for (const Date& d : dates) {
+        for (Real k = 10.0; k < 300.0; k += 20.0)
+            cdf.push_back(model.cdf(d, k));
+        for (const Real q : {1e-10, 0.01, 0.3, 0.5, 0.9, 0.9999})
+            inverse.push_back(model.invCDF(d, q));
+    }
+    out.addCase("distribution", json::object(), {{"cdf", cdf}, {"inverse", inverse}});
     out.addCase("errors", json::object(),
                 {{"dates in the wrong order", result([&]() -> json {
                       NormalCLVModel(bs, ou, {dates[1], dates[0]}, 5);
