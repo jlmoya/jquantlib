@@ -49,7 +49,7 @@ import java.util.List;
  * the default-event variables; rows {@code [N, 2N)} are the recovery-rate
  * variables. The constructor enforces the equal-split convention.
  *
- * <p>Java vs C++ differences:
+ * <p>Implementation differences from C++ v1.42.1
  * <ul>
  * <li>{@code conditionalExpLossRRInv} uses {@link #expCondRecoveryInvPinvRR(double, double, int, double[])}
  *     for the conditional recovery rate in equation 44 of Li (2009).</li>

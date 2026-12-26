@@ -51,7 +51,6 @@ import static org.jquantlib.math.Constants.NULL_REAL;
  * <p>The model maps from the OU process to the BS process via a collocation
  * mapping {@code g(t, x)} built using barycentric Lagrange interpolation at Gauss-Hermite quadrature nodes.
  *
- * @author Phase 4j port
  */
 public class NormalCLVModel extends LazyObject {
 
