@@ -137,8 +137,8 @@ public class BasketGeneratingEngineReferenceTest {
             final Gaussian1dNonstandardSwaptionEngine engine = new Gaussian1dNonstandardSwaptionEngine(
                     new Gsr(curve, new ArrayList<Date>(), new double[] {0.01}, new double[] {0.01}, 60.0));
             swaption.setPricingEngine(engine);
-            // 1e-11: the last bit of the model's volatility moves the value that C++ finds by 3e-12
-            check.value(c.getString("name") + " npv", c.get("npv"), 1.0e-11, swaption::NPV);
+            // The last bit of the model's volatility moves the value that C++ finds by 3e-12
+            check.value(c.getString("name") + " npv", c.get("npv"), 3.1e-12, swaption::NPV);
             compare(check, c, engine.calibrationBasket(exercise, swapIndex(index), volatility,
                     CalibrationBasketType.MaturityStrikeByDeltaGamma));
         }

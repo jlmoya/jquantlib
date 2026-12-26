@@ -167,7 +167,7 @@ public class Gaussian1dExoticSwaptionsTest {
         final JSONArray expected = (JSONArray) cpp;
         if (expected.length() > 0) {
             // what is left of terms of size 1 that cancel: the small ones differ by up to 2.5e-14, which is 3.3e-12 of them
-            check.values(what, expected, 5.0e-12, () -> (double[]) calculated);
+            check.values(what, expected, 3.4e-12, () -> (double[]) calculated);
         } else {
             check.same(what, "none", () -> calculated == null ? "none" : "some");
         }

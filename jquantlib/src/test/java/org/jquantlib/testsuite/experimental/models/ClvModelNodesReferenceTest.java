@@ -85,7 +85,7 @@ public class ClvModelNodesReferenceTest {
                 new double[] {99.9, 100.0, 100.2});
         final SquareRootCLVModel root = new SquareRootCLVModel(blackScholes, squareRoot, DATES, 5, pMax, pMin);
         // C++ itself moves these nodes by 1.3e-12 of their value when kappa changes by one ulp
-        compare("square root, " + limits, 5.0e-12, root::collocationPointsX, root::collocationPointsY, root.g(),
+        compare("square root, " + limits, 1.4e-12, root::collocationPointsX, root::collocationPointsY, root.g(),
                 new double[] {4.0, 8.0, 15.0});
     }
 

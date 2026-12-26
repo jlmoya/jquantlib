@@ -125,9 +125,9 @@ public class CalibratedModelLimitsReferenceTest {
             }
             check.value(c.getString("name") + " start value", c.get("start_value"),
                     () -> model.value(model.params(), helpers));
-            // 1e-8: the last bit of one price moves the parameters that C++ finds by up to 3e-9
+            // The last bit of one price moves the parameters that C++ finds by up to 3e-9
             compare(check, c, model, helpers, new EndCriteria(1000, 500, 1e-8, 1e-8, 1e-8), new NoConstraint(),
-                    1.0e-8);
+                    3.1e-9);
             // An error is a ratio of prices minus 1, so the ratios are compared: C++ moves them by up to 2.7e-12 when a
             // price or a start value changes in its last bit.
             final double[] ratios = Arrays.stream(doubles(c.getJSONArray("problem_values"))).map(e -> 1.0 + e).toArray();

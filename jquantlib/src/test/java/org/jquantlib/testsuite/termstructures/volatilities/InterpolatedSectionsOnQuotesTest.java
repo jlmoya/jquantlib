@@ -131,8 +131,8 @@ public class InterpolatedSectionsOnQuotesTest {
         final int count = notified;
         notified = 0;
         check.same(step + ": notified", expected.get("notified"), () -> count);
-        // C++'s own fit moves by 6e-11 when the forward and a strike change by their last bit, and the port's by 2e-10
-        final double tolerance = name.contains("fitted") ? 1.0e-9 : 1.0e-12;
+        // C++'s own fit moves by 6e-11 when the forward and a strike change by their last bit.
+        final double tolerance = name.contains("fitted") ? 6.1e-11 : 1.0e-12;
         check.value(step + ": exercise time", expected.get("exercise_time"), s.section::exerciseTime);
         check.value(step + ": min strike", expected.get("min_strike"), s.section::minStrike);
         check.value(step + ": max strike", expected.get("max_strike"), s.section::maxStrike);
