@@ -24,6 +24,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -36,6 +37,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.util.Pair;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.fail;
@@ -56,6 +58,13 @@ import static org.junit.Assert.fail;
  */
 public class YoYCapFloorTermPriceSurfaceTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
+    @After
+    public void releaseYoYHelpers() {
+        yoyHelpers.close();
+    }
+
     private static final String REF_GROUP =
             "experimental/inflation/yoy_cap_floor_term_price_surface";
 
@@ -69,6 +78,7 @@ public class YoYCapFloorTermPriceSurfaceTest {
         final FlatForward euriborTS = new FlatForward(eval, 0.045, dc,
                 Compounding.Continuous, Frequency.Annual);
         final var nominalEUR = new Handle<YieldTermStructure>(euriborTS);
+        yoyHelpers.trackSurfaceCurve(nominalEUR);
 
         // YoY rates curve
         final double[] yoyEUrates = {

@@ -31,6 +31,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.termstructures.inflation.YoYHelperFixture;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
@@ -46,10 +47,13 @@ import org.junit.Test;
 
 public class YoYSliceProbeTest {
 
+    private final YoYHelperFixture yoyHelpers = new YoYHelperFixture();
+
     private final SavedSettings saved = new SavedSettings();
 
     @After
     public void restore() {
+        yoyHelpers.close();
         saved.close();
     }
 
@@ -90,7 +94,7 @@ public class YoYSliceProbeTest {
                 new InterpolatedYoYOptionletStripper<>(Linear.class), slope, null);
     }
 
-    private static final class Data {
+    private final class Data {
 
         private static final double[] NOMINAL_TIMES = {0.0109589, 0.0684932, 0.263014, 0.317808, 0.567123, 0.816438,
                 1.06575, 1.31507, 1.56438, 2.0137, 3.01918, 4.01644, 5.01644, 6.01644, 7.01644, 8.01644, 9.02192,
@@ -134,6 +138,7 @@ public class YoYSliceProbeTest {
             }
             nominal = new Handle<>(new InterpolatedZeroCurve<>(Cubic.class, nominalDates.toArray(new Date[0]),
                     NOMINAL_RATES, new Actual365Fixed()));
+            yoyHelpers.trackSurfaceCurve(nominal);
             final Target calendar = new Target();
             final Date start = calendar.advance(today, new Period(-2, TimeUnit.Months),
                     BusinessDayConvention.ModifiedFollowing);
