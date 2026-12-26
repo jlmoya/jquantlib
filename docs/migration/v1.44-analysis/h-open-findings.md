@@ -6,16 +6,12 @@ The Java lists are being worked on now. Most entries were found by reading, so c
 
 ## Java, cash flows and instruments
 
-The list is closed (branch `wip/v144-r3m1`, merged). What it turned up is in work on `wip/v144-r3m3`:
+The list and its ten follow-ups are closed (branches `wip/v144-r3m1` and `wip/v144-r3m3`, merged). In work on `wip/v144-r3m5`:
 
-1. `accept` asks for a visitor of the object's own class instead of the class it stands for, so a visitor of `Payoff` or `CashFlow` is refused.
-2. NaN is taken as a missing value in `ConvertibleBondOption`, `CPISwap`, `MakeMultipleResetsSwap`, `MakeVanillaSwap`, `MakeYoYInflationCapFloor`.
-3. Texts of `InterestRateIndex.valueDate`, `BusinessDayConvention` and `Calendar`; a missing pricer of a capped overnight coupon is not refused.
-4. The order of the arguments of `FixedRateCoupon`, the short constructors of `InterestRate`, `SwaptionCashFlows` on an overnight swap.
-5. The sample `FRA` stops with a null pointer; `RangeAccrualLeg` has no test.
-
-After that, together with the engines and curves: `FlatForward` as a lazy object, `simplifyNotificationGraph` in three swap helpers, one swap field in
-`Swaption` instead of two.
+1. Classes that keep the caller's `Date` without a copy (about 25; `Date` can be changed in Java, a C++ date is copied).
+2. `MakeVanillaSwap` builds an overnight leg for an overnight index; to be compared with C++.
+3. Default arguments of `FloatingRateCoupon` and `CappedFlooredYoYInflationCoupon`; the text of `InterestRate` for a frequency that is not allowed.
+4. The samples `Replication`, `BermudanSwaption`, `EquityOptions` and `Bonds` do not print what the C++ examples print.
 
 ## Java, the rest
 
