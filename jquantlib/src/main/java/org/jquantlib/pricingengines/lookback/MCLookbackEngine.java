@@ -17,7 +17,7 @@ package org.jquantlib.pricingengines.lookback;
 /**
  * Marker base for Monte Carlo lookback-option engines.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/lookback/mclookbackengine.hpp}
  * {@code MCLookbackEngine<I,RNG,S>}. The C++ template instantiates once per supported instrument type
  * {@code I} ({@code ContinuousFixedLookbackOption}, {@code ContinuousPartialFixedLookbackOption},

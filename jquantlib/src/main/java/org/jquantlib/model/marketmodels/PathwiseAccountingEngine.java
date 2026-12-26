@@ -39,7 +39,7 @@ import java.util.List;
  * of pseudo-roots and displacements.
  *
  * <p>Mirrors C++ {@code PathwiseAccountingEngine}
- * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp} v1.42.1). Tested in {@code testPathwiseGreeks}.
+ * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp}). Tested in {@code testPathwiseGreeks}.
  *
  * <p>The {@link #singlePathValues(double[])} routine implements the smoking-
  * adjoint algorithm: forward sweep gathering cash flows; backward sweep propagating per-rate sensitivities (V) using

@@ -44,7 +44,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * <p>P. Bjerksund and G. Stensland, "Closed form spread option valuation",
  * Quantitative Finance 14 (2014), pp. 1785-1794.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/bjerksundstenslandspreadengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

@@ -44,7 +44,7 @@ import org.jquantlib.time.Date;
 /**
  * Stochastic-volatility GJR-GARCH(1,1) process.
  *
- * <p>Faithful Java port of C++ QuantLib v1.42.1
+ * <p>Faithful Java port of C++ QuantLib
  * {@code ql/processes/gjrgarchprocess.{hpp,cpp}}. Parameters supplied to the constructor are daily constants and are
  * annualized internally via {@code daysPerYear} (default {@code 252.0}).
  *

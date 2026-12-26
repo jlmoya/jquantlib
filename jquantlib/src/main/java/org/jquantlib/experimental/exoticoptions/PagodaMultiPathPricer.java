@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Pagoda multi-path pricer.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp}}::{@code PagodaMultiPathPricer}.
  *
  * <p>The Pagoda payoff is {@code discount * fraction *

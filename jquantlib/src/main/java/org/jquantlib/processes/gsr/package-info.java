@@ -1,8 +1,7 @@
 /**
  * Gaussian Short Rate stochastic process for the Gsr model.
  *
- * <p>Ported from QuantLib v1.42.1 {@code ql/processes/gsrprocess*.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Ported from QuantLib {@code ql/processes/gsrprocess*.{hpp,cpp}}.
  *
  * <ul>
  *   <li>{@link org.jquantlib.processes.gsr.GsrProcessCore} — analytical

@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * Functor: probability of at least N default events.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::ProbabilityOfAtLeastNEvents}.
+ * <p>Java port of QuantLib {@code QuantLib::ProbabilityOfAtLeastNEvents}.
  *
  */
 public class ProbabilityOfAtLeastNEvents {

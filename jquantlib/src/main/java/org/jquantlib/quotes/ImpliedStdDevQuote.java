@@ -35,8 +35,7 @@ import org.jquantlib.pricingengines.BlackFormula;
  * Quote for the implied standard deviation of an underlying.
  *
  * <p>Faithful port of {@code ql/quotes/impliedstddevquote.hpp} +
- * {@code ql/quotes/impliedstddevquote.cpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/quotes/impliedstddevquote.cpp}.
  *
  * <p>Solves the Black 1976 implied stdev
  * problem via {@link BlackFormula#blackFormulaImpliedStdDev}. Per the C++

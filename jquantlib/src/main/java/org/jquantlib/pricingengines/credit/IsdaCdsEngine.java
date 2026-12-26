@@ -70,7 +70,7 @@ import java.util.TreeSet;
 /**
  * ISDA-standard pricing engine for credit default swaps.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::IsdaCdsEngine}
+ * <p>Java port of QuantLib {@code QuantLib::IsdaCdsEngine}
  * ({@code ql/pricingengines/credit/isdacdsengine.{hpp,cpp}}, 488 LOC C++). Implements the ISDA CDS Standard Model
  * pricing methodology described in
  *

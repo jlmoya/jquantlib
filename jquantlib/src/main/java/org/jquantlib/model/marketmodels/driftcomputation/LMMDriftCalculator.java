@@ -38,8 +38,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 /**
  * Drift computation for log-normal %Libor market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/driftcomputation/lmmdriftcalculator.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/driftcomputation/lmmdriftcalculator.{hpp,cpp}}.
  *
  * <p>Returns the drift {@code mu * dt}. See Mark Joshi, <i>Rapid Computation
  * of Drifts in a Reduced Factor Libor Market Model</i>, Wilmott Magazine, May 2003.

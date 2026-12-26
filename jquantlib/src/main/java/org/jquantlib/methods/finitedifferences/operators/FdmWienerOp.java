@@ -34,7 +34,7 @@ import java.util.List;
  * {@code -r*I} term is only applied when a (non-null) risk-free curve is supplied; European pricing zeroes the
  * {@code rTS} and applies the discount once at the end via {@code VectorBsmProcessExtractor.getInterestRateDf}.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmwienerop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmwienerop.{hpp,cpp}}.
  *
  */
 public final class FdmWienerOp implements FdmLinearOpComposite {

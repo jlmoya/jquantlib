@@ -33,8 +33,7 @@ import java.util.TreeSet;
  * on the path state.
  *
  * <p>Port of {@code QuantLib::LsmBasisSystem}
- * (v1.42.1 ql/methods/montecarlo/lsmbasissystem.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/methods/montecarlo/lsmbasissystem.{hpp,cpp}).
  *
  * <p>Two families:
  * <ol>

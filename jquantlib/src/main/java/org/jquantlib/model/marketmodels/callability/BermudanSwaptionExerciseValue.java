@@ -39,10 +39,10 @@ import java.util.Arrays;
  * Bermudan-swaption exercise value: at each evolution time, computes {@code annuity * payoff(coterminalSwapRate)}.
  *
  * <p>Java port of {@code BermudanSwaptionExerciseValue}
- * (ql/models/marketmodels/callability/bermudanswaptionexercisevalue.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/bermudanswaptionexercisevalue.{hpp,cpp}).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/bermudanswaptionexercisevalue.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/bermudanswaptionexercisevalue.hpp"
  */
 public class BermudanSwaptionExerciseValue implements MarketModelExerciseValue {
 

@@ -34,9 +34,8 @@ import org.jquantlib.time.Date;
  * Analytic Heston-model engine based on exponentially-fitted Gauss-Laguerre quadrature.
  *
  * <p>Port of
- * {@code QuantLib::ExponentialFittingHestonEngine} (v1.42.1
- * ql/pricingengines/vanilla/exponentialfittinghestonengine.{hpp,cpp}), pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code QuantLib::ExponentialFittingHestonEngine} (
+ * ql/pricingengines/vanilla/exponentialfittinghestonengine.{hpp,cpp}).
  *
  * <p>References:
  * <ul>

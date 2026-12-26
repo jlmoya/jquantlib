@@ -37,7 +37,7 @@ import org.jquantlib.time.Weekday;
  * Belgrade stock exchange calendar.
  * <p>
  * Faithful port of {@code ql/time/calendars/serbia.{hpp,cpp}} from
- * QuantLib v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}. This
+ * QuantLib. This
  * calendar is new in v1.43.
  *
  * @author Jose Moya

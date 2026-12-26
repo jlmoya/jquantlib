@@ -44,7 +44,7 @@ import java.util.List;
  * {@code theBumps} vector passed into {@code PathwiseVegasAccountingEngine}.
  *
  * <p>Mirrors C++ {@code OrthogonalizedBumpFinder}
- * (ql/models/marketmodels/pathwisegreeks/bumpinstrumentjacobian.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/bumpinstrumentjacobian.{hpp,cpp}).
  *
  * @author Jose Moya
  */

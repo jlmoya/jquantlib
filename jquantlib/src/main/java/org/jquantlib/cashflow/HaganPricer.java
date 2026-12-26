@@ -41,7 +41,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Base class for CMS-coupon pricing via Hagan static replication.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code HaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Concrete
+ * Mirrors C++ QuantLib {@code HaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Concrete
  * subclasses supply the {@code optionletPrice(Type, strike)} integral:
  * <ul>
  *   <li>{@link AnalyticHaganPricer} — Hagan eq. 3.5b/3.5c closed form.</li>

@@ -23,7 +23,7 @@ import java.util.List;
  * High-order finite-difference operator for the Heston PDE assembled from {@link NthOrderDerivativeOp} stencils
  * (Fornberg coefficients).
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code test-suite/nthorderderivativeop.cpp} inline class {@code FdmHestonNthOrderOp} (lines 395-477).
  *
  * <p>The PDE is the standard Heston log-spot/variance pricing PDE

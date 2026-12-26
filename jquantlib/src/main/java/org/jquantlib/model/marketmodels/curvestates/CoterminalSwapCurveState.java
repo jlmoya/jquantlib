@@ -36,8 +36,7 @@ import java.util.Arrays;
 /**
  * %Curve state for coterminal-swap market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/curvestates/coterminalswapcurvestate.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/curvestates/coterminalswapcurvestate.{hpp,cpp}}.
  *
  * <p>Initialized via {@link #setOnCoterminalSwapRates(double[], int)}.
  */

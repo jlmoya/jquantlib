@@ -27,7 +27,7 @@ import org.jquantlib.time.Frequency;
  * Forward (strike-resetting) performance vanilla-option engine.
  *
  * <p>Port of C++
- * {@code ForwardPerformanceVanillaEngine<AnalyticEuropeanEngine>} (v1.42.1
+ * {@code ForwardPerformanceVanillaEngine<AnalyticEuropeanEngine>} (
  * ql/pricingengines/forward/forwardperformanceengine.hpp).
  *
  * <p>Performance variant: NPV is the inner discounted price scaled by

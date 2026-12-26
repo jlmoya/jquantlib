@@ -25,8 +25,7 @@ import java.util.List;
 /**
  * ABCD-form implementation of {@link VolatilityInterpolationSpecifier}.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/volatilityinterpolationspecifierabcd.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/volatilityinterpolationspecifierabcd.{hpp,cpp}}.
  *
  */
 public final class VolatilityInterpolationSpecifierAbcd implements VolatilityInterpolationSpecifier {

@@ -48,7 +48,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Amortizing floating-rate bond (possibly capped and/or floored).
  *
- * Java port of QuantLib v1.42.1 {@code ql/instruments/bonds/amortizingfloatingratebond.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/instruments/bonds/amortizingfloatingratebond.{hpp,cpp}}.
  *
  * <p>The notional vector encodes the amortization schedule.
  *

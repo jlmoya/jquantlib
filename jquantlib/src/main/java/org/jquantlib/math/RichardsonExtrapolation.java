@@ -36,8 +36,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>Sequence acceleration technique for
  * {@code f(Δh) = f_0 + α · (Δh)^n + O((Δh)^{n+1})}.
  *
- * <p>Java port of {@code ql/math/richardsonextrapolation.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/math/richardsonextrapolation.{hpp,cpp}}.
  *
  * <p>The unknown-order overload uses {@link Brent} to solve for the
  * order of convergence, mirroring the C++ algorithm.

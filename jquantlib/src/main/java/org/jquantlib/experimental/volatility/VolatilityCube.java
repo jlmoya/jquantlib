@@ -35,14 +35,14 @@ import org.jquantlib.time.Period;
 /**
  * Interest rate (optionlet/swaption) volatility cube container.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/volcube.{hpp,cpp}}. Aggregates a list of
  * smile surfaces ({@link InterestRateVolSurface}) with a parallel list of ATM
  * curves ({@link AbcdAtmVolCurve}); enforces a shared reference date across
  * every member and requires at least two surfaces.
  *
  * <p>The C++ inline {@code minIndexTenor()} / {@code maxIndexTenor()}
- * accessors are declared but never defined in v1.42.1; we therefore expose
+ * accessors are declared but never defined in v1.44.1; we therefore expose
  * the surface and curve lists only (mirrors the {@code surfaces()} /
  * {@code curves()} inline accessors).
  */
@@ -85,7 +85,7 @@ public class VolatilityCube {
     }
 
     /**
-     * Declared by the C++ header but never defined in v1.42.1; provided here
+     * Declared by the C++ header but never defined in v1.44.1; provided here
      * for API parity and returns the empty period.
      */
     public Period minIndexTenor() {
@@ -93,7 +93,7 @@ public class VolatilityCube {
     }
 
     /**
-     * Declared by the C++ header but never defined in v1.42.1; provided here
+     * Declared by the C++ header but never defined in v1.44.1; provided here
      * for API parity and returns the empty period.
      */
     public Period maxIndexTenor() {

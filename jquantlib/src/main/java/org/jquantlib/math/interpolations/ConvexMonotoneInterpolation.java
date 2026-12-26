@@ -39,7 +39,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Convex-monotone yield-curve interpolation method.
  * <p>
- * Faithful port of QuantLib v1.42.1 C++ template
+ * Faithful port of QuantLib C++ template
  * {@code ConvexMonotoneInterpolation} and the supporting
  * {@code detail::SectionHelper} hierarchy from
  * {@code ql/math/interpolations/convexmonotoneinterpolation.hpp}.

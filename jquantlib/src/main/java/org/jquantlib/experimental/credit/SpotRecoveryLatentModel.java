@@ -31,10 +31,9 @@ import java.util.List;
 /**
  * Random spot-recovery latent variable portfolio model.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class SpotRecoveryLatentModel} (declared in
- * {@code ql/experimental/credit/spotlosslatentmodel.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/credit/spotlosslatentmodel.hpp}).
  *
  * <p>The model adds a stochastic-recovery layer on top of the default-only
  * Latent Model. References:
@@ -49,7 +48,7 @@ import java.util.List;
  * the default-event variables; rows {@code [N, 2N)} are the recovery-rate
  * variables. The constructor enforces the equal-split convention.
  *
- * <p>Implementation differences from C++ v1.42.1
+ * <p>Implementation differences from C++
  * <ul>
  * <li>{@code conditionalExpLossRRInv} uses {@link #expCondRecoveryInvPinvRR(double, double, int, double[])}
  *     for the conditional recovery rate in equation 44 of Li (2009).</li>

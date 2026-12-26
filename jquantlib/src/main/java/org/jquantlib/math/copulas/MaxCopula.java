@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * copulas (it is an upper bound), even though its value at {@code (u, v)} is
  * the minimum of the marginals.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/maxcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/maxcopula.{hpp,cpp}}.
  */
 public final class MaxCopula implements Copula {
 

@@ -19,8 +19,7 @@ package org.jquantlib.model.marketmodels.models;
 /**
  * Parametric form for alpha-based caplet calibration.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/alphaform.hpp}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/alphaform.hpp}.
  *
  * <p>C++ {@code Real operator()(Integer i)} maps to Java {@link #apply(int)}.
  *

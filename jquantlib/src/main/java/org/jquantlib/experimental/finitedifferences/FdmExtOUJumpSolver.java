@@ -35,7 +35,7 @@ import org.jquantlib.util.LazyObject;
  * Lazy 2D solver for the Kluge OU + exp-jumps model, built around the {@link FdmExtOUJumpOp} composite operator and a
  * {@link Fdm2DimSolver}.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/fdmextoujumpsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/fdmextoujumpsolver.{hpp,cpp}}.
  *
  * <p>The C++ default scheme is {@link FdmSchemeDesc#Hundsdorfer()}; the
  * default Gauss–Laguerre integration order for the jump-density transform is 32 — both values are preserved in the Java

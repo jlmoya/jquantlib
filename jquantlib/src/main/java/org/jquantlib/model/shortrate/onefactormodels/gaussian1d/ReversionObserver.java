@@ -37,7 +37,7 @@ import org.jquantlib.util.Observer;
  * update routine.
  *
  * <p>Java port of the nested C++ struct in
- * {@code ql/models/shortrate/onefactormodels/gsr.hpp} lines 181-185 (v1.42.1 @ 099987f0):
+ * {@code ql/models/shortrate/onefactormodels/gsr.hpp} lines 181-185:
  * <pre>
  *   struct ReversionObserver : public Observer {
  *       explicit ReversionObserver(Gsr *p) : p_(p) {}

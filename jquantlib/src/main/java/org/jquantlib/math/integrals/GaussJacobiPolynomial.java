@@ -26,8 +26,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Gauss-Jacobi polynomial with weight {@code w(x; alpha, beta) = (1-x)^alpha * (1+x)^beta} on {@code [-1,1]}.
  *
  * <p>Port of {@code QuantLib::GaussJacobiPolynomial}
- * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}).
  *
  * <p>Three-term recurrence coefficients per the standard Gauss-Jacobi
  * derivation. {@code alpha(i)} and {@code beta(i)} mirror C++ exactly, including the L'Hospital fallback when the

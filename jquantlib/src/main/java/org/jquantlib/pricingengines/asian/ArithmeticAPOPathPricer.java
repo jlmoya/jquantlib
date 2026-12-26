@@ -32,7 +32,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Path pricer for discrete arithmetic-average-price Asian payoffs.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/mc_discr_arith_av_price.{hpp,cpp}} {@code ArithmeticAPOPathPricer}.
  *
  * @author JQuantLib

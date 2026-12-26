@@ -39,7 +39,7 @@ package org.jquantlib.instruments;
  * Weighted-average basket payoff: applies the base payoff to a weighted sum of the underlying asset values at
  * exercise.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/instruments/basketoption.hpp::AverageBasketPayoff}.</p>
  *
  * @author Jose Moya

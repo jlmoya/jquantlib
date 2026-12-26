@@ -33,7 +33,7 @@ import org.jquantlib.util.LazyObject;
  * Lazy 1D wrapper around {@link FdmBackwardSolver} that interpolates the rolled-back state as a function of the
  * underlying.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdm1dimsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdm1dimsolver.{hpp,cpp}}.
  *
  * <p>The Java port uses {@link MonotonicNaturalCubicInterpolation} as a
  * direct equivalent of C++ {@code MonotonicCubicNaturalSpline} (both wrap the same underlying

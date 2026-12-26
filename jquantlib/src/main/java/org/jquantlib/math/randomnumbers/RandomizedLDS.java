@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 /**
  * Randomized (random-shift) low-discrepancy sequence generator.
  *
- * <p>Direct port of C++ v1.42.1
+ * <p>Direct port of C++
  * {@code ql/math/randomnumbers/randomizedlds.hpp}. Random-shifts a uniform low-discrepancy sequence of dimension
  * {@code N} by adding (modulo 1 per coordinate) a pseudo-random uniform deviate in {@code (0,1)^N}. Used to implement
  * Randomized Quasi Monte Carlo.
@@ -152,7 +152,7 @@ public class RandomizedLDS {
         final double[] sample = ldsg_.nextSequence();
         // Weight follows C++: x.weight = randomizer_.weight * sample.weight.
         // The Lds adapter does not expose per-call weight, so we assume 1.0
-        // (matches Sobol, Halton, Lattice in QuantLib v1.42.1).
+        // (matches Sobol, Halton, Lattice in QuantLib).
         weight_ = randomizerWeight_;
         for ( int i = 0; i < dimension_; i++ ) {
             double v = randomizer_[i] + sample[i];

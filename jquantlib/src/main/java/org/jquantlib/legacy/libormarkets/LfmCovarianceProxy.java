@@ -21,7 +21,7 @@ import org.jquantlib.processes.LfmCovarianceParameterization;
  * Covariance proxy that combines an {@link LmVolatilityModel} and an {@link LmCorrelationModel} into a single
  * {@link LfmCovarianceParameterization}.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lfmcovarproxy.{hpp,cpp}}.
  */
 public class LfmCovarianceProxy extends LfmCovarianceParameterization {

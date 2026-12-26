@@ -45,7 +45,7 @@ import org.jquantlib.time.TimeUnit;
  * Base pricer for capped/floored YoY-inflation coupons (and ordinary swaplets — capless/floorless YoY coupons use this
  * pricer directly).
  *
- * <p>Java port of QuantLib v1.42.1 {@code YoYInflationCouponPricer}
+ * <p>Java port of QuantLib {@code YoYInflationCouponPricer}
  * ({@code ql/cashflows/inflationcouponpricer.{hpp,cpp}}).
  *
  * <p>The optionlet path is {@link #optionletRate},

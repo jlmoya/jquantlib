@@ -48,7 +48,7 @@ import java.util.List;
 /**
  * Abstract base for {@link RangeAccrualFloatersCoupon} pricers.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RangeAccrualPricer}
+ * <p>Java port of QuantLib {@code RangeAccrualPricer}
  * defined in {@code ql/cashflows/rangeaccrual.hpp}.</p>
  *
  * <p>{@link #initialize(FloatingRateCoupon)} caches all the per-coupon

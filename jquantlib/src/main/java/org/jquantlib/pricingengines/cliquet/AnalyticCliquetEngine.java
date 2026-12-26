@@ -56,7 +56,7 @@ import java.util.List;
 /**
  * Pricing engine for Cliquet options using analytical formulae.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticCliquetEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticCliquetEngine} in
  * {@code ql/pricingengines/cliquet/analyticcliquetengine.{hpp,cpp}}.
  *
  * @author Jose Moya

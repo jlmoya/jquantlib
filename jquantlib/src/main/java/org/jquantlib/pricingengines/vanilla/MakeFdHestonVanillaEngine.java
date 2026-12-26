@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * Fluent builder for {@link FdHestonVanillaEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/vanilla/fdhestonvanillaengine.{hpp,cpp}}
  * {@code MakeFdHestonVanillaEngine}.
  *

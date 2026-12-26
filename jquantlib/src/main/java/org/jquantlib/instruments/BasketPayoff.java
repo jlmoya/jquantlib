@@ -45,10 +45,10 @@ package org.jquantlib.instruments;
  * scalar before being fed to the base payoff. Concrete subclasses ({@link MinBasketPayoff}, {@link MaxBasketPayoff},
  * {@link AverageBasketPayoff}, {@link SpreadBasketPayoff}) implement {@link #accumulate(double[])}.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/instruments/basketoption.hpp::BasketPayoff}.</p>
  *
- * <p>JDK 25 sealed (JEP 409): permits the four v1.42.1 basket combinators
+ * <p>JDK 25 sealed (JEP 409): permits the four v1.44.1 basket combinators
  * (min, max, average, spread). All sub-types live in this package.</p>
  *
  * @author Jose Moya

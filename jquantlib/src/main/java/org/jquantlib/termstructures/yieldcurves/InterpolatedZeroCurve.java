@@ -83,7 +83,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
      * Optional override of the curve's max date, normally the last node. Set by the bootstrap when an instrument's
      * latest relevant date falls after its pillar, so the curve is allowed to extrapolate that far.
      * <p>
-     * Mirrors C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
+     * Mirrors C++ {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
      */
     private Date maxDate;
     private /*@Time*/ double[] times;
@@ -202,7 +202,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
     protected InterpolatedZeroCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // Use the supplied calendar for settlement-date adjustment (v1.42.1).
+        // Use the supplied calendar for settlement-date adjustment.
         super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
@@ -233,7 +233,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     @Override
     public Date maxDate() {
-        // C++ v1.43 discountcurve.hpp:111-115:
+        // C++ discountcurve.hpp:111-115:
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
@@ -312,7 +312,7 @@ public class InterpolatedZeroCurve< I extends Interpolator > extends ZeroYieldSt
 
     @Override
     protected double zeroYieldImpl(final double t) {
-        // Mirror C++ InterpolatedZeroCurve<T>::zeroYieldImpl (v1.42.1
+        // Mirror C++ InterpolatedZeroCurve<T>::zeroYieldImpl (
         // ql/termstructures/yield/zerocurve.hpp:159-169): inside the
         // curve's last pillar use the interpolator directly; PAST the
         // last pillar use FLAT-FORWARD extrapolation. Cubic-extrapolating

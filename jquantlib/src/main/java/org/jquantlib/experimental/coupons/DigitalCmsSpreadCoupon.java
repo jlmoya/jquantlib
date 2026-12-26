@@ -43,7 +43,7 @@ import org.jquantlib.util.Visitor;
  * digital payoff (cash-or-nothing or asset-or-nothing) is replicated through a tight call/put-spread around the strike,
  * controlled by the {@link DigitalReplication} parameters.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/coupons/digitalcmsspreadcoupon.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/coupons/digitalcmsspreadcoupon.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)
  */

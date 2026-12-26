@@ -39,7 +39,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Risk-neutral terminal density calculator for the Generalized Black-Scholes-Merton model with strike-dependent (skew)
  * volatility.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/utilities/gbsmrndcalculator.{hpp,cpp}}.
  *
  * <p>The CDF uses the Breeden-Litzenberger formula:

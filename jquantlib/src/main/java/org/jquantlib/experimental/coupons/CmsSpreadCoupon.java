@@ -42,7 +42,7 @@ import org.jquantlib.util.Visitor;
  * Coupon paying {@latex$ g_1 R_1 + g_2 R_2 } where {@latex$ R_1, R_2 } are the swap-rate fixings of the two underlying
  * CMS indices (referenced via {@link SwapSpreadIndex}).
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/experimental/coupons/cmsspreadcoupon.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/coupons/cmsspreadcoupon.hpp/cpp}.
  *
  * <p><b>Warning:</b> this class does not perform any date adjustment, i.e.,
  * the start and end date passed upon construction should be already rolled to a business day.

@@ -41,7 +41,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Helper class building a sequence of digital CMS-rate coupons.
  * <p>
- * Port of C++ QuantLib v1.43 {@code DigitalCmsLeg} in
+ * Port of C++ QuantLib {@code DigitalCmsLeg} in
  * {@code ql/cashflows/digitalcmscoupon.hpp/cpp}.
  *
  * @author Cristina Duminuco (C++ original)

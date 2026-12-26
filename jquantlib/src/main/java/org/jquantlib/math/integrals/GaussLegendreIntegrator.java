@@ -27,8 +27,7 @@ import org.jquantlib.math.Ops;
  * {@code x = c1*t + c2} with {@code c1 = 0.5*(b-a)}, {@code c2 = 0.5*(a+b)}.
  *
  * <p>Port of {@code QuantLib::GaussLegendreIntegrator}
- * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianquadratures.{hpp,cpp}).
  *
  * <p>C++ defines this via the {@code detail::GaussianQuadratureIntegrator<>}
  * class template; Java erases the template into a thin concrete class

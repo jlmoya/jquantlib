@@ -36,7 +36,7 @@ import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct;
  * per-rate vectors and exposes only the scalar payoff (amount[0]).
  * <p>
  * Mirrors C++ {@code class MultiProductPathwiseWrapper}
- * (ql/models/marketmodels/products/multistep/multisteppathwisewrapper.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multisteppathwisewrapper.{hpp,cpp}).
  *
  * @author Jose Moya
  */

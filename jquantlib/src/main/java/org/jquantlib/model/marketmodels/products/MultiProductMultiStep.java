@@ -34,15 +34,14 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
 /**
  * Multiple-step market-model product abstract base.
  * <p>
- * Mirrors C++ {@code class MultiProductMultiStep} (ql/models/marketmodels/products/multiproductmultistep.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiProductMultiStep} (ql/models/marketmodels/products/multiproductmultistep.{hpp,cpp}).
  * <p>
  * This is the abstract base class that encapsulates the notion of a {@link MarketModelMultiProduct} which can be
  * evaluated in more than one step (aka Rebonato's long jump). Each evolution step corresponds to one rate fixing time;
  * the suggested numeraire is MoneyMarketPlus(1).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/multiproductmultistep.hpp" v1.42.1
+ * @see "ql/models/marketmodels/products/multiproductmultistep.hpp"
  */
 public abstract class MultiProductMultiStep extends MarketModelMultiProduct {
 

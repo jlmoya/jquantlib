@@ -34,7 +34,7 @@ import org.jquantlib.time.Month;
  * Islamic holiday date tables, new in C++ QuantLib v1.43.
  * <p>
  * Faithful port of {@code ql/time/calendars/islamicholidays.{hpp,cpp}} from
- * QuantLib v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}.
+ * QuantLib.
  *
  * <p>C++ exposes these as free functions in the
  * {@code QuantLib::MoonSightingMethod} namespace; Java models the namespace as
@@ -53,7 +53,7 @@ public final class IslamicHolidays {
     /**
      * Moon-sighting calendar, used across South Asia, Central Asia, the Middle
      * East and North Africa. (Saudi Arabia and some Gulf states instead use the
-     * Umm al-Qura calendar, which C++ v1.43 does not tabulate here.)
+     * Umm al-Qura calendar, which C++ does not tabulate here.)
      */
     public static final class MoonSightingMethod {
 

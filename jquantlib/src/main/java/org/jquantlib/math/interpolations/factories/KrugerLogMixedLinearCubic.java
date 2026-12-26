@@ -29,7 +29,7 @@ import org.jquantlib.math.interpolations.MixedLinearCubicInterpolation;
  * Kruger log-mixed-linear-cubic interpolation factory.
  * <p>
  * Mirrors C++ {@code KrugerLogMixedLinearCubic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 330-339).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 330-339).
  *
  * @author JQuantLib migration contributors
  */

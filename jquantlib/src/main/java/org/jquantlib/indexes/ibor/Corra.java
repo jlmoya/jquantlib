@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Canada;
 /**
  * CORRA (Canadian Overnight Repo Rate Average) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/corra.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/corra.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

@@ -28,7 +28,7 @@ import org.jquantlib.math.integrals.MomentBasedGaussianPolynomial;
 /**
  * Orthogonal polynomial for Gaussian quadrature over the non-central chi-squared distribution.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/gaussiannoncentralchisquaredpolynomial.{hpp,cpp}}.
  *
  * <p>The raw moments {@code E[X^i]} of the non-central chi-squared distribution

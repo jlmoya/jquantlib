@@ -29,7 +29,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * One-dimensional FDM mesher for the Black-Scholes process (log-spot) that spans a strip wide enough to cover the
  * densities of a vector of strikes.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/fdmblackscholesmultistrikemesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/fdmblackscholesmultistrikemesher.{hpp,cpp}}.
  * <p>
  * Given a set of strikes {@code K_i}, the mesher computes a single log-spot grid whose boundaries are wide enough to
  * cover the {@code ±sigma*sqrt(T)* normInv(1-eps)*scaleFactor} envelopes evaluated at the extremal strikes (smallest
@@ -51,7 +51,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param size          number of grid points
      * @param process       Black-Scholes process (used for spot, rate, dividend, and vol surface)

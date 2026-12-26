@@ -32,7 +32,7 @@ import java.util.Map;
 /**
  * Abstract energy-commodity instrument base.
  * <p>
- * Java port of QuantLib v1.42.1 {@code energycommodity.{hpp,cpp}}.
+ * Java port of QuantLib {@code energycommodity.{hpp,cpp}}.
  * <p>
  * Subclasses implement {@link #quantity()} and the standard {@code Instrument} hooks (NPV calculation via a pricing
  * engine). All subclasses calculate their own value, so the classes for the arguments and results of an engine, which C++

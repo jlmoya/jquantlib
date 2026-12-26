@@ -30,7 +30,7 @@ package org.jquantlib.processes;
  * <pre>  dx = a (b - x_t) dt + sigma sqrt(x_t) dW_t</pre>
  * where {@code b} is the long-run mean, {@code a} is the speed of mean reversion, and {@code sigma} is the volatility.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/processes/squarerootprocess.{hpp,cpp}}.
  *
  */

@@ -23,7 +23,7 @@ import java.util.List;
  * <p>Per-tenor calibration weights {@code k_i} are stored as additional
  * {@link Parameter parameters} appended after the four base {@code (a,b,c,d)} parameters.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmextlinexpvolmodel.{hpp,cpp}}.
  */
 public class LmExtLinearExponentialVolModel extends LmLinearExponentialVolatilityModel {
@@ -58,7 +58,7 @@ public class LmExtLinearExponentialVolModel extends LmLinearExponentialVolatilit
 
     /**
      * Convenience overload of {@link #integratedVariance(int, int, double, Array)} matching the C++ default
-     * argument {@code x = {}} on the v1.42.1 signature
+     * argument {@code x = {}} on the v1.44.1 signature
      * {@code Real integratedVariance(Size i, Size j, Time u, const Array& x = {})}.
      *
      * <p>Java has no default arguments, so callers that ignore {@code x} must use this 3-arg form.

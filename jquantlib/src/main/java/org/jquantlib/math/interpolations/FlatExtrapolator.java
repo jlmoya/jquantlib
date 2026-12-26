@@ -31,7 +31,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Decorator that turns any 1-D {@link Interpolation} into one that extrapolates flat — clamping to the boundary values
  * — outside the original data range.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/math/interpolations/flatextrapolation.hpp} — new in that release.
+ * Ported from C++ QuantLib {@code ql/math/interpolations/flatextrapolation.hpp} — new in that release.
  * <p>
  * Three details of the C++ semantics are easy to get wrong and are reproduced deliberately:
  * <ul>

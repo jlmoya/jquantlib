@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * Arbitrage-free smile section using Kahale C^1 inter- and extrapolation.
  *
- * <p>Mirrors C++ QuantLib v1.42.1 {@code KahaleSmileSection}
+ * <p>Mirrors C++ QuantLib {@code KahaleSmileSection}
  * (kahalesmilesection.hpp/.cpp). Shifted-lognormal input only; Normal input sections are rejected at construction.
  *
  *
@@ -89,7 +89,7 @@ public class KahaleSmileSection extends SmileSection {
     private double f_;
     private int leftIndex_;
     private int rightIndex_;
-    /** Full constructor mirroring C++ v1.42.1 {@code KahaleSmileSection}. */
+    /** Full constructor mirroring C++ {@code KahaleSmileSection}. */
     public KahaleSmileSection(final SmileSection source, final double atm, final boolean interpolate,
             final boolean exponentialExtrapolation, final boolean deleteArbitragePoints, final double[] moneynessGrid,
             final double gap, final int forcedLeftIndex, final int forcedRightIndex) {

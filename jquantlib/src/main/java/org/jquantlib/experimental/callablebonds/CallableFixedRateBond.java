@@ -22,10 +22,10 @@ import org.jquantlib.time.*;
 /**
  * Callable / puttable fixed-rate bond.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}} (the {@code CallableFixedRateBond}
+ * Port of C++ {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}} (the {@code CallableFixedRateBond}
  * portion).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>the five-extra-arg ex-coupon ctor overload
  *     ({@code exCouponPeriod, exCouponCalendar, exCouponConvention,
@@ -80,7 +80,7 @@ public class CallableFixedRateBond extends CallableBond {
     }
 
     /**
-     * Full ctor — mirrors C++ v1.42.1
+     * Full ctor — mirrors C++
      * {@code CallableFixedRateBond(Natural settlementDays, Real faceAmount, const Schedule&, const std::vector<Rate>&,
      * const DayCounter&, BusinessDayConvention, Real redemption, const Date& issueDate, const CallabilitySchedule&,
      * const Period& exCouponPeriod, const Calendar& exCouponCalendar, BusinessDayConvention exCouponConvention, bool

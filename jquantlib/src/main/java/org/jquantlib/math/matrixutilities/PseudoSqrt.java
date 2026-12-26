@@ -461,7 +461,7 @@ public class PseudoSqrt {
     }
 
     /**
-     * Higham iteration for nearest correlation matrix. Java port of QuantLib v1.42.1 {@code highamImplementation} in
+     * Higham iteration for nearest correlation matrix. Java port of QuantLib {@code highamImplementation} in
      * {@code ql/math/matrixutilities/pseudosqrt.cpp:312}.
      */
     private static Matrix highamImplementation(final Matrix A, final int maxIterations, final double tolerance) {

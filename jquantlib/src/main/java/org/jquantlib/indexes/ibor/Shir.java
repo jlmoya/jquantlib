@@ -35,7 +35,7 @@ import org.jquantlib.time.calendars.Israel;
  * the overnight rate for the day (same-day fixing).
  * <p>
  * Faithful port of {@code ql/indexes/ibor/shir.{hpp,cpp}} from QuantLib
- * v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}. New in v1.43.
+ * . New in v1.43.
  *
  * @see <a href="https://www.boi.org.il/en/economic-roles/financial-markets/shir/">Bank of Israel — SHIR</a>
  * @author Jose Moya

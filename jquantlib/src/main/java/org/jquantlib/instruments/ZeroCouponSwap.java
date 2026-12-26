@@ -45,7 +45,7 @@ import org.jquantlib.time.*;
  *   N^FLT = N * [ prod_{k=0..K-1} (1 + alpha(T_k, T_{k+1}) * L(T_k, T_{k+1})) - 1 ]
  * </pre>
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code ZeroCouponSwap}
+ * <p>Faithful port of QuantLib {@code ZeroCouponSwap}
  * (ql/instruments/zerocouponswap.{hpp,cpp}). The floating leg is built as a single {@link MultipleResetsCoupon} with a
  * {@link CompoundingMultipleResetsPricer}.
  *

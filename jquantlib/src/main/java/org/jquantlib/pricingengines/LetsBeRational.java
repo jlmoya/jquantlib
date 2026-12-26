@@ -37,11 +37,11 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code OptionletStripperTest.testTermVolatilityStripping*} 30-year-tenor
  * regression cases require an implied-vol per-call accuracy materially
  * better than the NewtonSafe {@code |dx|<1e-6} stopping criterion baked
- * into C++ QuantLib v1.42.1's {@code blackFormulaImpliedStdDev}. Routing
+ * into C++ QuantLib's {@code blackFormulaImpliedStdDev}. Routing
  * the per-caplet inversion through Jäckel's closed-form eliminates the
  * solver as a source of accumulated 60-caplet drift.
  *
- * <p><strong>Caveat — divergence from C++ v1.42.1:</strong> v1.42.1 does
+ * <p><strong>Caveat — divergence from C++:</strong> v1.44.1 does
  * NOT ship "Let's Be Rational" (it was contributed upstream in 2017 and
  * later removed); the C++ engine uses {@code Brent}/{@code NewtonSafe}.
  * Per-call output of this Java solver therefore intentionally diverges

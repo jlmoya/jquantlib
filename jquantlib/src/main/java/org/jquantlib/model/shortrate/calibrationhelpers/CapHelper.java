@@ -48,7 +48,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Calibration helper for ATM caps. Port of C++ v1.42.1 ql/models/shortrate/calibrationhelpers/caphelper.{hpp,cpp}.
+ * Calibration helper for ATM caps. Port of C++ ql/models/shortrate/calibrationhelpers/caphelper.{hpp,cpp}.
  */
 public class CapHelper extends BlackCalibrationHelper {
 

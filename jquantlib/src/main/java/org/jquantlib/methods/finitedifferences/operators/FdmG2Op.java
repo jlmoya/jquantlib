@@ -34,7 +34,7 @@ import java.util.List;
  * <p>
  * {@code dx = -a*x*dt + sigma dW1, dy = -b*y*dt + eta dW2, dW1 dW2 = rho dt}.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmg2op.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmg2op.{hpp,cpp}.
  *
  */
 public final class FdmG2Op implements FdmLinearOpComposite {

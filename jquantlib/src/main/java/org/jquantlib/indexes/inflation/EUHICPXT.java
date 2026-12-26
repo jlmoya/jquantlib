@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * EU HICPXT (Harmonised Index of Consumer Prices, eXcluding Tobacco) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::EUHICPXT}
+ * <p>Mirrors C++ {@code QuantLib::EUHICPXT}
  * ({@code ql/indexes/inflation/euhicp.hpp:48-58}).
  *
  * <p>Family name is {@code "HICPXT"}, region EU, currency EUR, frequency

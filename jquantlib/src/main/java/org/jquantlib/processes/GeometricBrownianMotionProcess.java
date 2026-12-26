@@ -39,7 +39,7 @@ public class GeometricBrownianMotionProcess extends StochasticProcess1D {
     protected double sigma_;
 
     public GeometricBrownianMotionProcess(final double initialValue, final double mue, final double sigma) {
-        // Mirrors C++ v1.42.1 ql/processes/geometricbrownianprocess.cpp:
+        // Mirrors C++ ql/processes/geometricbrownianprocess.cpp:
         // StochasticProcess1D(ext::shared_ptr<discretization>(new EulerDiscretization)).
         // Without it, the inherited expectation/stdDeviation/variance/evolve
         // chain throws NPE on discretization1D.

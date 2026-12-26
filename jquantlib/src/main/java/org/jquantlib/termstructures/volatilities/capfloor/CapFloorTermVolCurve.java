@@ -39,11 +39,11 @@ import java.util.List;
 /**
  * Cap/floor at-the-money term-volatility vector.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/capfloor/capfloortermvolcurve.{hpp,cpp}}. Provides
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/capfloor/capfloortermvolcurve.{hpp,cpp}}. Provides
  * ATM cap/floor vol via cubic-spline interpolation (natural BC: zero second derivative at both ends) over the
  * {@code (optionTime[i], vol[i])} grid.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>The C++ class multiply-inherits from {@code LazyObject} +
  *      {@code CapFloorTermVolatilityStructure}; Java composes lazy semantics

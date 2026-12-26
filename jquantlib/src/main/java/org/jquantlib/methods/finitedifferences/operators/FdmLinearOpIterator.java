@@ -26,7 +26,7 @@ import java.util.Arrays;
 /**
  * Per-cell iterator for an N-d {@link FdmLinearOpLayout}.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmlinearopiterator.hpp.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmlinearopiterator.hpp.
  * <p>
  * Holds the current flat {@link #index()} and the matching N-d {@link #coordinates()}. Walks the layout in column-major
  * (row-fastest) order, which matches C++ where {@code coordinates_[0]} is the inner-most loop index.

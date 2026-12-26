@@ -60,7 +60,7 @@ public class Tibor extends IborIndex {
     }
 
     public Tibor(final Period tenor, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 tibor.hpp settlementDays=2
+        // align(indexes.ibor): match C++ tibor.hpp settlementDays=2
         // (was 0). Tokyo Interbank Offered Rate (TIBOR) is fixed by JBA with
         // the standard 2-day Tokyo value-date convention; Java port's 0
         // caused fixing/value/maturity-date misalignment of the same shape

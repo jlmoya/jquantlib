@@ -27,7 +27,7 @@ import org.jquantlib.math.Ops;
 /**
  * Fixed-grid trapezoidal-rule integrator on a uniform grid.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/math/integrals/discreteintegrals.{hpp,cpp} :: DiscreteTrapezoidIntegrator}. Samples the integrand at
  * {@code n = maxEvaluations - 1} equally-spaced sub-intervals between {@code a} and {@code b}, then applies the
  * composite trapezoidal rule

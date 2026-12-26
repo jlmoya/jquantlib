@@ -30,7 +30,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * Outer wrapper for XABR-family interpolations.
  *
  * <p>Mirrors the {@code XABRInterpolation<I1, I2, Model>} class in C++
- * v1.42.1 {@code ql/math/interpolations/xabrinterpolation.hpp}; the C++ version is a thin facade around an
+ * {@code ql/math/interpolations/xabrinterpolation.hpp}; the C++ version is a thin facade around an
  * {@code XABRInterpolationImpl} held via {@code shared_ptr}. The Java port composes a {@link XABRInterpolationImpl} via
  * the {@link #impl()} accessor.
  *

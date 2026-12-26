@@ -37,7 +37,7 @@ import java.util.List;
 /**
  * Inner value calculator for the OU + exp-jumps (Kluge) model on a 2D mesh.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/fdmextoujumpmodelinnervalue.hpp}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/fdmextoujumpmodelinnervalue.hpp}.
  * <p>
  * The mesh stores {@code (X, Y)} where {@code S = exp(f(t) + X + Y)}; the inner value is
  * {@code payoff(exp(f(t) + X + Y))}, with {@code f} read from a piecewise-constant shape sorted by time. {@code X} is

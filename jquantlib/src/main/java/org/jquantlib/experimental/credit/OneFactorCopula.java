@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Abstract base class for one-factor copula models.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::OneFactorCopula}
+ * <p>Java port of QuantLib {@code QuantLib::OneFactorCopula}
  * ({@code ql/experimental/credit/onefactorcopula.{hpp,cpp}}).
  *
  * <p>Reference: John Hull and Alan White, <i>The Perfect Copula</i>, 2006.

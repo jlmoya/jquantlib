@@ -32,7 +32,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Lazy 1-D FDM solver for the Black-Scholes PDE in log-space.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmblackscholessolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmblackscholessolver.{hpp,cpp}}.
  * <p>
  * Wires {@link FdmBlackScholesOp} into a {@link Fdm1DimSolver}. The solver interpolates in log(S) space; the public API
  * ({@link #valueAt}, {@link #deltaAt}, {@link #gammaAt}, {@link #thetaAt}) accepts the raw spot price S and converts to

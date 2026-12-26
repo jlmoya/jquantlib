@@ -27,7 +27,7 @@ import org.jquantlib.math.Constants;
 /**
  * One-dimensional simple uniform grid mesher.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/uniform1dmesher.hpp}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/uniform1dmesher.hpp}.
  * <p>
  * Creates a uniformly spaced grid of {@code size} points from {@code start} to {@code end} (inclusive). The step size
  * is {@code (end - start) / (size - 1)}. The boundary cells have {@code dplus = Constants.NULL_REAL} (last) and {@code

@@ -43,7 +43,7 @@ import org.jquantlib.util.Visitor;
  * end date minus the observation lag; that is, if the start and end dates are, e.g., in June and the observation lag is
  * three months, the ratio will be taken between March fixings.
  *
- * <p>Mirrors C++ {@code QuantLib::ZeroInflationCashFlow} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::ZeroInflationCashFlow}
  * (cashflows/zeroinflationcashflow.{hpp,cpp}).
  *
  * @author JQuantLib migration team

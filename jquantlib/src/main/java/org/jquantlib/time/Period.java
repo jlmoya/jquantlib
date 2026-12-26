@@ -124,7 +124,7 @@ public class Period implements Cloneable {
             length = 0;
             break;
         case Once:
-            // C++ v1.42.1 distinguishes Once (0 Years) from NoFrequency (0 Days)
+            // C++ distinguishes Once (0 Years) from NoFrequency (0 Days)
             // so that frequency() can round-trip via the units sentinel.
             units = TimeUnit.Years;
             length = 0;
@@ -415,7 +415,7 @@ public class Period implements Cloneable {
         final int length = Math.abs(this.length);
 
         if ( length == 0 ) {
-            // C++ v1.42.1 distinguishes Once (length=0, units=Years) from
+            // C++ distinguishes Once (length=0, units=Years) from
             // NoFrequency (length=0, units=Days/anything else) via units sentinel.
             return units == TimeUnit.Years ? Frequency.Once : Frequency.NoFrequency;
         }

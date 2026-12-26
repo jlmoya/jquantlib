@@ -43,11 +43,11 @@ import static org.jquantlib.util.DataFormatters.rate;
 /**
  * Cap/floor smile-volatility surface.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/capfloor/capfloortermvolsurface.{hpp,cpp}}.
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/capfloor/capfloortermvolsurface.{hpp,cpp}}.
  * Bicubic-spline interpolation over the {@code (strike, optionTime) → vol} grid (the strike axis is x, the option-time
  * axis is y) — mirrors C++ which uses {@code BicubicSpline(strikes_, optionTimes_, vols_)}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>Lazy semantics composed inline (calculated_ flag) rather than via
  *      LazyObject multi-inheritance — same pattern used by the curve sibling.</li>

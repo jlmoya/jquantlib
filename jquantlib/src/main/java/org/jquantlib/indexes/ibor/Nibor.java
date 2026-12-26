@@ -34,8 +34,7 @@ import org.jquantlib.time.calendars.Norway;
 /**
  * NOK-NIBOR — the Norwegian Interbank Offered Rate published via Oslo Boers.
  * <p>
- * Faithful port of {@code ql/indexes/ibor/nibor.hpp} from QuantLib v1.43 @
- * {@code 6b57206e04598f092efee66e3b367efc84771995}. New in v1.43.
+ * Faithful port of {@code ql/indexes/ibor/nibor.hpp} from QuantLib. New in v1.43.
  *
  * <p><b>Note:</b> upstream carries a {@code \warning Check roll convention and
  * EOM.} caveat on this index; the port reproduces its settings verbatim

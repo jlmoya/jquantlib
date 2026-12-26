@@ -32,7 +32,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Brownian-bridge corrected MC barrier path pricer.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp}}
  * {@code BarrierPathPricer}. Detects whether the underlying crossed the barrier between two grid points
  * via the Beaglehole-Dybvig-Zhou (1997) / El Babsiri-Noel (1998) Brownian-bridge correction (a separate uniform sample

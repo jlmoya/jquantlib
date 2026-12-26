@@ -44,7 +44,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Black delta calculator class.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/pricingengines/blackdeltacalculator.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/pricingengines/blackdeltacalculator.{hpp,cpp}}.
  *
  * <p>The class includes many operations needed for different applications in
  * FX markets, which have special quotation mechanisms, since every price can be expressed in both numeraires. It

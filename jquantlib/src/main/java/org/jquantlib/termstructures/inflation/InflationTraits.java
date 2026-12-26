@@ -35,7 +35,7 @@ import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.time.Date;
 
 /**
- * Bootstrap traits for {@code PiecewiseZeroInflationCurve} — Java port of QuantLib v1.42.1
+ * Bootstrap traits for {@code PiecewiseZeroInflationCurve} — Java port of QuantLib
  * {@code ZeroInflationTraits}.
  *
  * <p>Traits encode the curve-specific decisions a generic bootstrap loop needs:

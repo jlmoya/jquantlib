@@ -62,7 +62,7 @@ import org.jquantlib.util.Visitor;
  * gap around the strike, controlled by the {@link DigitalReplication}
  * parameters (Sub, Central or Super).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/digitalcoupon.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/cashflows/digitalcoupon.hpp/cpp}.
  *
  * @author Cristina Duminuco (C++ original)
  * @author Giorgio Facchinetti (C++ original)

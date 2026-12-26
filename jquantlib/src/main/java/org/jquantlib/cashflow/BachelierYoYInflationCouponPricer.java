@@ -38,7 +38,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 /**
  * Bachelier-formula pricer for capped/floored YoY inflation coupons.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::BachelierYoYInflationCouponPricer}
+ * <p>Mirrors C++ {@code QuantLib::BachelierYoYInflationCouponPricer}
  * ({@code ql/cashflows/inflationcouponpricer.{hpp,cpp}}).
  *
  * <p>Uses the normal-vol (Bachelier) closed form, appropriate when YoY

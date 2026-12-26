@@ -39,7 +39,7 @@ import org.jquantlib.time.*;
  *   <li>{@code fixingDate()} goes back on the {@code valueCalendar}.</li>
  * </ul>
  *
- * <p>ported from C++ v1.42.1
+ * <p>ported from C++
  * ql/indexes/ibor/custom.{hpp,cpp}.
  *
  * @author Jose Moya
@@ -71,7 +71,7 @@ public class CustomIborIndex extends IborIndex {
     //
 
     /**
-     * Mirrors C++ v1.42.1 ql/indexes/ibor/custom.cpp:23-27. Walks back {@code fixingDays} on the {@code valueCalendar},
+     * Mirrors C++ ql/indexes/ibor/custom.cpp:23-27. Walks back {@code fixingDays} on the {@code valueCalendar},
      * then snaps the result to a {@code fixingCalendar} business day with {@link BusinessDayConvention#Preceding}.
      */
     @Override
@@ -81,7 +81,7 @@ public class CustomIborIndex extends IborIndex {
     }
 
     /**
-     * Mirrors C++ v1.42.1 ql/indexes/ibor/custom.cpp:29-36. Advances forward {@code fixingDays} on the
+     * Mirrors C++ ql/indexes/ibor/custom.cpp:29-36. Advances forward {@code fixingDays} on the
      * {@code valueCalendar}, then adjusts onto a {@code maturityCalendar} business day (Following).
      */
     @Override
@@ -92,7 +92,7 @@ public class CustomIborIndex extends IborIndex {
     }
 
     /**
-     * Mirrors C++ v1.42.1 ql/indexes/ibor/custom.cpp:38-41. Advances {@code tenor} on the {@code maturityCalendar}
+     * Mirrors C++ ql/indexes/ibor/custom.cpp:38-41. Advances {@code tenor} on the {@code maturityCalendar}
      * using the configured business-day convention and end-of-month flag.
      */
     @Override
@@ -105,7 +105,7 @@ public class CustomIborIndex extends IborIndex {
     //
 
     /**
-     * Mirrors C++ v1.42.1 ql/indexes/ibor/custom.cpp:43-49.
+     * Mirrors C++ ql/indexes/ibor/custom.cpp:43-49.
      */
     @Override
     public Handle< IborIndex > clone(final Handle< YieldTermStructure > h) {

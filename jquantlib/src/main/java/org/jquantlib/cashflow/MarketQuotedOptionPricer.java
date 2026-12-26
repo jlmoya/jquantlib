@@ -34,7 +34,7 @@ import org.jquantlib.time.Period;
 /**
  * Vanilla-option pricer driven by a swaption smile section.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code MarketQuotedOptionPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Used
+ * Mirrors C++ QuantLib {@code MarketQuotedOptionPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Used
  * internally by Hagan/CMS pricers (e.g. {@code AnalyticHaganPricer}, {@code NumericHaganPricer}) to evaluate the
  * conundrum integrand.
  * <p>

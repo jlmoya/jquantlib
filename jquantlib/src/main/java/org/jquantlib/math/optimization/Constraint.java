@@ -86,7 +86,7 @@ public abstract class Constraint {
     /**
      * Per-component upper bound for the constraint at the supplied parameter vector.
      *
-     * <p>Mirrors C++ v1.42.1 {@code Constraint::upperBound(const Array&)}: delegates to
+     * <p>Mirrors C++ {@code Constraint::upperBound(const Array&)}: delegates to
      * {@link Constraint.Impl#upperBound(Array)} which defaults to {@code +QL_MAX_REAL} for unconstrained dimensions.
      */
     public Array upperBound(final Array params) /* @ReadOnly */ {
@@ -99,7 +99,7 @@ public abstract class Constraint {
     /**
      * Per-component lower bound for the constraint at the supplied parameter vector.
      *
-     * <p>Mirrors C++ v1.42.1 {@code Constraint::lowerBound(const Array&)}: delegates to
+     * <p>Mirrors C++ {@code Constraint::lowerBound(const Array&)}: delegates to
      * {@link Constraint.Impl#lowerBound(Array)} which defaults to {@code -QL_MAX_REAL} for unconstrained dimensions.
      */
     public Array lowerBound(final Array params) /* @ReadOnly */ {
@@ -148,7 +148,7 @@ public abstract class Constraint {
 
         /**
          * Per-component upper bound. Default: an array of size {@code params.size()} filled with {@code +QL_MAX_REAL},
-         * matching C++ v1.42.1 default behavior.
+         * matching C++ default behavior.
          */
         public Array upperBound(final Array params) /* @ReadOnly */ {
             final double[] data = new double[params.size()];
@@ -160,7 +160,7 @@ public abstract class Constraint {
 
         /**
          * Per-component lower bound. Default: an array of size {@code params.size()} filled with {@code -QL_MAX_REAL},
-         * matching C++ v1.42.1 default behavior.
+         * matching C++ default behavior.
          */
         public Array lowerBound(final Array params) /* @ReadOnly */ {
             final double[] data = new double[params.size()];

@@ -39,7 +39,7 @@ import org.jquantlib.time.Date;
  * Smile section that allows for alternate specification of the ATM level and
  * recenters the source volatility accordingly.
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code ql/termstructures/volatility/atmadjustedsmilesection.{hpp,cpp}} —
  * a thin wrapper around an underlying {@link SmileSection} that:
  * <ul>

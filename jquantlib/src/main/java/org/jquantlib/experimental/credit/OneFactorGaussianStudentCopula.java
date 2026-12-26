@@ -32,7 +32,7 @@ import org.jquantlib.quotes.Quote;
 /**
  * One-factor Gaussian-Student t-copula.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::OneFactorGaussianStudentCopula} ({@code ql/experimental/credit/onefactorstudentcopula.{hpp,cpp}}).
  *
  * <p>{@code Z} follows a Student-T with {@code nz} dof; {@code M} is

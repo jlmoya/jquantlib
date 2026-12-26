@@ -47,7 +47,7 @@ import org.jquantlib.time.Period;
 /**
  * Integral engine for credit default swaps.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::IntegralCdsEngine} ({@code ql/pricingengines/credit/integralcdsengine.{hpp,cpp}}, ~200 LOC).
  *
  * <p>Computes coupon-leg and default-leg NPVs by numerically integrating the

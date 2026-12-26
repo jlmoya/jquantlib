@@ -65,7 +65,7 @@ import org.jquantlib.time.Period;
  * <p>We do not inherit from {@link Option}, although that would be reasonable,
  * because we do not have that degree of generality.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPICapFloor}
+ * <p>Mirrors C++ {@code QuantLib::CPICapFloor}
  * ({@code ql/instruments/cpicapfloor.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

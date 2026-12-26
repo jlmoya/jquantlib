@@ -40,7 +40,7 @@ import java.util.Objects;
  * from a {@link SwapIndex} template by {@link Gaussian1dModel#underlyingSwap}.
  *
  * <p>Java port of the C++ nested {@code QuantLib::Gaussian1dModel::CachedSwapKey} struct in
- * {@code ql/models/shortrate/onefactormodels/gaussian1d.hpp} lines 156-164 (v1.42.1 @ 099987f0).
+ * {@code ql/models/shortrate/onefactormodels/gaussian1d.hpp} lines 156-164.
  *
  * <p>The C++ struct provides a custom {@code operator==} that compares the SwapIndex by
  * <i>name</i> (not by object identity) so that two SwapIndex instances with the same

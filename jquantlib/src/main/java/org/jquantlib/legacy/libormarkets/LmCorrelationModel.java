@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * Abstract base class for libor-market-model correlation models.
  *
- * <p>Java port of QuantLib v1.42.1 {@code legacy/libormarketmodels/lmcorrmodel.hpp}.
+ * <p>Java port of QuantLib {@code legacy/libormarketmodels/lmcorrmodel.hpp}.
  */
 public abstract class LmCorrelationModel {
 

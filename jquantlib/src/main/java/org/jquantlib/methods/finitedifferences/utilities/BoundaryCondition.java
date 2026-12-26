@@ -25,7 +25,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOp;
 /**
  * Boundary condition for an Fdm-shape (modern) finite-difference operator.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/boundarycondition.hpp (the {@code BoundaryCondition<Operator>}
+ * Java port of C++ ql/methods/finitedifferences/boundarycondition.hpp (the {@code BoundaryCondition<Operator>}
  * template, instantiated for {@link FdmLinearOp}-shape operators used by the Fdm framework).
  * <p>
  * <strong>Note:</strong> the legacy

@@ -33,7 +33,7 @@ package org.jquantlib.instruments;
 /**
  * StickyMax payoff (double option).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::StickyMaxPayoff} ({@code stickyratchet.hpp:133-148}).
+ * <p>Mirrors C++ {@code QuantLib::StickyMaxPayoff} ({@code stickyratchet.hpp:133-148}).
  * Special-case of {@link DoubleStickyRatchetPayoff} with {@code type1=+1, type2=-1}.
  *
  * @author JQuantLib migration team

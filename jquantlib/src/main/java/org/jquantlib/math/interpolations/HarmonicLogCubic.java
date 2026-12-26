@@ -34,7 +34,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Hyman monotonicity filtering disabled.
  * <p>
  * Mirrors C++ {@code HarmonicLogCubic} in {@code ql/math/interpolations/loginterpolation.hpp}
- * (v1.42.1, lines 191-202).
+ * (v1.44.1, lines 191-202).
  *
  * @author JQuantLib migration contributors
  */

@@ -29,7 +29,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 /**
  * Zero inner-value calculator: returns {@code 0.0} unconditionally.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.hpp::FdmZeroInnerValue}.
  *
  * <p>Used by engines whose terminal payoff is identically zero (e.g.,

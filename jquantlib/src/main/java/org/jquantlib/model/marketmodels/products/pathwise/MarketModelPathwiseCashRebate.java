@@ -39,13 +39,13 @@ import org.jquantlib.model.marketmodels.Utilities;
  * forward rate is zero.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseCashRebate}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductcashrebate.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductcashrebate.{hpp,cpp}).
  *
  * <p>Although fairly useless on its own, it becomes the standard "rebate" leg
  * of a {@code CallSpecified} pathwise product when modelling breakable swaps.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/pathwise/pathwiseproductcashrebate" v1.42.1
+ * @see "ql/models/marketmodels/products/pathwise/pathwiseproductcashrebate"
  */
 public class MarketModelPathwiseCashRebate extends MarketModelPathwiseMultiProduct {
 

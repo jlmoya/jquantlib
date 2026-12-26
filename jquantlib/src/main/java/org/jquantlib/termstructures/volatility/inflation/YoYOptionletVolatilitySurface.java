@@ -44,7 +44,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * YoY-inflation optionlet volatility surface (abstract).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}}.
  *
  * <p>This abstract class mirrors C++ {@code YoYOptionletVolatilitySurface}:

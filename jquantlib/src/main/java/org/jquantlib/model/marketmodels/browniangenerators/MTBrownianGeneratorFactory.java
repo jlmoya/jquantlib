@@ -33,7 +33,7 @@ import org.jquantlib.model.marketmodels.BrownianGeneratorFactory;
  * Factory producing {@link MTBrownianGenerator} instances with a stored seed.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/browniangenerators/mtbrowniangenerator.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/browniangenerators/mtbrowniangenerator.{hpp,cpp}"
  */
 public class MTBrownianGeneratorFactory extends BrownianGeneratorFactory {
 

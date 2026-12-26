@@ -41,7 +41,7 @@ import org.jquantlib.processes.HestonProcess;
 /**
  * One-dimensional grid mesher for the variance part of the Heston model.
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/methods/finitedifferences/meshers/fdmhestonvariancemesher.{hpp,cpp}}.
  * <p>
  * Builds a 1D variance mesh based on the non-central chi-squared distribution

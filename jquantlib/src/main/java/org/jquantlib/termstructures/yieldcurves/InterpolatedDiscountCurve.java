@@ -84,7 +84,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
      * Optional override of the curve's max date, normally the last node. Set by the bootstrap when an instrument's
      * latest relevant date falls after its pillar, so the curve is allowed to extrapolate that far.
      * <p>
-     * Mirrors C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
+     * Mirrors C++ {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
      */
     private Date maxDate;
     private /*@Time*/ double[] times;
@@ -188,7 +188,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
     protected InterpolatedDiscountCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // align to v1.42.1 — C++ passes the supplied Calendar to the
+        // align to v1.44.1 — C++ passes the supplied Calendar to the
         // base curve so AbstractTermStructure.advance(...) works. Earlier
         // Java port passed `new Calendar()` (impl == null), causing NPE in
         // any callsite that uses settlementDays+calendar instead of an
@@ -223,7 +223,7 @@ public class InterpolatedDiscountCurve< I extends Interpolator > extends Abstrac
 
     @Override
     public Date maxDate() {
-        // C++ v1.43 discountcurve.hpp:111-115:
+        // C++ discountcurve.hpp:111-115:
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )

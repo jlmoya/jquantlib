@@ -24,7 +24,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 //-- class LeastSquareProblem; in ql/math/optimization/leastsquare.hpp:38
 
 /**
- * Abstract base class for least-square problems — a port of QuantLib C++ v1.42.1 {@code LeastSquareProblem}. Subclasses
+ * Abstract base class for least-square problems — a port of QuantLib C++ {@code LeastSquareProblem}. Subclasses
  * supply the target vector and the model function (optionally with its Jacobian) for fitting.
  */
 public abstract class LeastSquareProblem {

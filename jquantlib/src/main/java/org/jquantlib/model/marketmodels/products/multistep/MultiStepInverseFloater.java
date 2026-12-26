@@ -36,7 +36,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Multi-step Inverse Floater.
  * <p>
  * Mirrors C++ {@code class MultiStepInverseFloater}
- * (ql/models/marketmodels/products/multistep/multistepinversefloater.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multistepinversefloater.{hpp,cpp}).
  * <p>
  * Per step emits one cash flow:
  * {@code multiplier * (max(strike - mult*rate, 0)*fixedAccrual - (rate+spread)*floatAccrual)} with the {@code payer}

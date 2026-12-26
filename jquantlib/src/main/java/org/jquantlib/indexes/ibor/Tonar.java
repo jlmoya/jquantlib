@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Japan;
 /**
  * TONAR (Tokyo Overnight Average Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/tonar.hpp}. Fixed by the Bank of Japan (BOJ).
+ * Port of C++ QuantLib {@code ql/indexes/ibor/tonar.hpp}. Fixed by the Bank of Japan (BOJ).
  *
  * @author JQuantLib migration team
  * @category indexes

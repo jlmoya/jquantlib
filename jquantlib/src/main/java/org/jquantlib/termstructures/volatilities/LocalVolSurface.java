@@ -145,7 +145,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
         final double dq = dTS.discount(time, true);
         final double forwardValue = u.value() * (dq / dr);
 
-        // strike derivatives — mirrors C++ v1.42.1
+        // strike derivatives — mirrors C++
         // ql/termstructures/volatility/equityfx/localvolsurface.cpp:90-101.
         /*@Real*/
         double strike;
@@ -157,7 +157,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
         double w, wp, wm, dwdy, d2wdy2;
         strike = underlyingLevel;
         y = JQuantMath.log(strike / forwardValue);
-        // Scale the moneyness bump away from zero to limit cancellation in the variance derivatives (v1.42.1).
+        // Scale the moneyness bump away from zero to limit cancellation in the variance derivatives.
         dy = (Math.abs(y) > 0.001) ? y * 0.0001 : 0.000001;
         strikep = strike * JQuantMath.exp(dy);
         strikem = strike / JQuantMath.exp(dy);
@@ -167,7 +167,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
         dwdy = (wp - wm) / (2.0 * dy);
         d2wdy2 = (wp - 2.0 * w + wm) / (dy * dy);
 
-        // time derivative — mirrors C++ v1.42.1 lines 104-137.
+        // time derivative — mirrors C++ lines 104-137.
         // The time-derivative is evaluated along the *forward strike trajectory*
         // K(t) = K * (dr * dq(t+dt)) / (dr(t+dt) * dq), which preserves the
         // forward-moneyness. Holding the strike fixed would bias the derivative on a skewed surface.

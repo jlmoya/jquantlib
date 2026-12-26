@@ -27,7 +27,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * Plain-old descriptor bundling the parameters of an FDM rollback problem.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmsolverdesc.hpp} — a {@code struct} on the C++
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmsolverdesc.hpp} — a {@code struct} on the C++
  * side. Fields are deliberately public and final; instances are immutable POD passed into solver constructors. Mirrors
  * the C++ struct field-by-field with no behavioural changes.
  *

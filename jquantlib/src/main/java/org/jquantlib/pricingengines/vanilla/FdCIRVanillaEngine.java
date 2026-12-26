@@ -45,7 +45,7 @@ import org.jquantlib.time.Date;
  * Finite-differences vanilla-option engine with stochastic short rate (Cox-Ingersoll-Ross) and Black-Scholes equity
  * dynamics.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/vanilla/fdcirvanillaengine.{hpp,cpp}}.
+ * Java port of C++ {@code ql/pricingengines/vanilla/fdcirvanillaengine.{hpp,cpp}}.
  * <p>
  * The 2-D PDE is rolled back on a (log-S, r) grid using a configurable ADI scheme (default ModifiedHundsdorfer per
  * C++). Greeks {@code delta}, {@code gamma}, and {@code theta} come from the bicubic-spline derivatives of

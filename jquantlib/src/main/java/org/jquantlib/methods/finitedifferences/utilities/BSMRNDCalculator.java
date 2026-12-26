@@ -33,7 +33,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Risk-neutral terminal density calculator for the Black-Scholes-Merton model with possibly strike-dependent
  * volatility.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/utilities/bsmrndcalculator.{hpp,cpp}}.
  *
  * <p>The terminal log-spot {@code x = ln(S_T)} under the risk-neutral measure

@@ -88,7 +88,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
     }
 
     /**
-     * Constructor mirroring the v1.42.1 C++ overload at
+     * Constructor mirroring the v1.44.1 C++ overload at
      * {@code blackscholesprocess.hpp:64} taking an explicit local-vol surface.
      * When supplied, {@link #localVolatility()} returns this surface directly,
      * bypassing the Dupire derivation from the Black-vol surface. Required by
@@ -181,7 +181,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
     }
 
     public final Handle< LocalVolTermStructure > localVolatility() {
-        // Mirror C++ v1.42.1 blackscholesprocess.cpp:180-182 — if an external
+        // Mirror C++ blackscholesprocess.cpp:180-182 — if an external
         // local-vol surface was supplied at construction, return it directly
         // (bypasses the Dupire-from-Black derivation below).
         if ( hasExternalLocalVol ) {
@@ -212,7 +212,7 @@ public class GeneralizedBlackScholesProcess extends StochasticProcess1D {
 
             // ok, so it's strike-dependent. Never mind — fall back to the
             // generic LocalVolSurface (Dupire-from-Black-vol). Matches C++
-            // v1.42.1 ql/processes/blackscholesprocess.cpp:213-217 which uses
+            // ql/processes/blackscholesprocess.cpp:213-217 which uses
             // LocalVolSurface as the catch-all branch (no exception).
             localVolatility.linkTo(new LocalVolSurface(blackVolatility, riskFreeRate, dividendYield, x0));
             updated = true;

@@ -22,7 +22,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 /**
  * C++-named alias for {@link InflationCapFloorEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/inflation/inflationcapfloorengines.hpp}
  * {@code YoYInflationCapFloorEngine}.
  *

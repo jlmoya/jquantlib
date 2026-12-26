@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 /**
  * Nine-point cross-derivative linear operator on an N-d mesh.
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * ql/methods/finitedifferences/operators/ninepointlinearop.{hpp,cpp}.
  * <p>
  * Two directions {@code d0_, d1_} are explicitly named; for each cell, we

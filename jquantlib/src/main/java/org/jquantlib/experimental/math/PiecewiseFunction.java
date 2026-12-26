@@ -24,7 +24,7 @@ package org.jquantlib.experimental.math;
 /**
  * Piecewise constant function helper.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/piecewisefunction.hpp}.
  *
  * <p>Defines a piecewise constant, RCLL function which takes the values

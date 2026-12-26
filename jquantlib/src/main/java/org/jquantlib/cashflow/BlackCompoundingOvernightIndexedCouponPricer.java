@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * Black-formula pricer for capped/floored compounded overnight-indexed coupons.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
+ * Port of C++ QuantLib {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
  * {@code BlackCompoundingOvernightIndexedCouponPricer}.
  * <p>
  * Caps and floors apply to the rate of the period or to each daily fixing ({@link #optionletRateLocal}). The local path
@@ -143,7 +143,7 @@ public class BlackCompoundingOvernightIndexedCouponPricer extends CompoundingOve
                         + "input.");
 
         // Back out the absolute strike on the daily fixing (cf. C++ comment
-        // block at overnightindexedcouponpricer.cpp:117).
+        // block at blackovernightindexedcouponpricer.cpp:111-121).
         final double absStrike = coupon_.compoundSpreadDaily() ? effStrike + coupon_.spread() : effStrike;
 
         final OvernightIndex index = coupon_.overnightIndex();

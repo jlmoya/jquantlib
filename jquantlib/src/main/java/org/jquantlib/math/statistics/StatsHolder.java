@@ -23,8 +23,7 @@ package org.jquantlib.math.statistics;
  * when only mean/sigma are known up front (no underlying sample stream).
  *
  * <p>Faithful Java port of {@code QuantLib::StatsHolder}
- * (v1.42.1 {@code ql/math/statistics/gaussianstatistics.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/statistics/gaussianstatistics.hpp}).
  *
  * <p>The class is intentionally minimal — it only exposes {@code mean()} and
  * {@code standardDeviation()}, matching the C++ struct exactly. Used to wrap

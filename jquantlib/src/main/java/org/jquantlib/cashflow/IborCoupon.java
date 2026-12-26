@@ -234,14 +234,14 @@ public class IborCoupon extends FloatingRateCoupon {
 
     //
     // nested Settings class — mirrors C++ IborCoupon::Settings singleton
-    // (cashflows/iborcoupon.hpp:110-133)
+    // (cashflows/iborcoupon.hpp:111-134)
     //
 
     /**
      * Per-session settings for the {@link IborCoupon} class. Mirrors the C++ {@code IborCoupon::Settings} singleton.
      *
      * <p>The C++ default depends on the compile-time flag
-     * {@code QL_USE_INDEXED_COUPON}. v1.42.1 ships with that flag NOT set, so {@code usingAtParCoupons_ = true} by
+     * {@code QL_USE_INDEXED_COUPON}. v1.44.1 ships with that flag NOT set, so {@code usingAtParCoupons_ = true} by
      * default. The value itself lives in {@link org.jquantlib.Settings#isUseIndexedCoupon()}.
      */
     public static final class Settings {
@@ -279,7 +279,7 @@ public class IborCoupon extends FloatingRateCoupon {
         }
 
         /**
-         * If true, IborCoupons are created as par coupons; otherwise indexed. The default (matching v1.42.1 without
+         * If true, IborCoupons are created as par coupons; otherwise indexed. The default (matching C++ without
          * QL_USE_INDEXED_COUPON) is {@code true}.
          *
          * <p>Mirrors C++

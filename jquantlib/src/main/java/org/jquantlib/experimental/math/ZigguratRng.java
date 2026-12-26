@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Ziggurat random-number generator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/zigguratrng.{hpp,cpp}}.
  *
  * <p>Returns standard normal variates using the Ziggurat method described in

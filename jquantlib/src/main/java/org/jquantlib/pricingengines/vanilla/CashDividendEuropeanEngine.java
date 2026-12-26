@@ -77,9 +77,8 @@ import org.jquantlib.time.Date;
  * Dividends as a Classic Vanilla Basket Option Problem</i>,
  * <a href="https://arxiv.org/pdf/2106.12971">arXiv:2106.12971</a>.</p>
  *
- * <p>Faithful port of C++ v1.42.1
- * {@code ql/pricingengines/vanilla/cashdividendeuropeanengine.{hpp,cpp}}.
- * Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.</p>
+ * <p>Faithful port of C++
+ * {@code ql/pricingengines/vanilla/cashdividendeuropeanengine.{hpp,cpp}}..</p>
  *
  * <p>The {@code Escrowed} branch (and the single-dividend-at-settlement edge case)
  * defers to {@link AnalyticDividendEuropeanEngine}. The {@code Spot} branch (with

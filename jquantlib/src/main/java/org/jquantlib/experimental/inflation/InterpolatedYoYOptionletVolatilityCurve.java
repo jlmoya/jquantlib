@@ -46,7 +46,7 @@ import java.util.List;
 /**
  * Interpolated flat-smile YoY-inflation optionlet volatility curve.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/inflation/yoyinflationoptionletvolatilitystructure2.hpp}. Interpolated in T direction,
  * constant in K direction (the "smile" is flat).
  *

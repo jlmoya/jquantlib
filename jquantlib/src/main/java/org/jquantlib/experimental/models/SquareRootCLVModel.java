@@ -43,7 +43,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * CLV (Collocation Local Volatility) model with a square-root (CIR-type) kernel process.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/models/squarerootclvmodel.{hpp,cpp}}.
  *
  * <p>References: A. Grzelak, 2016, "The CLV Framework – A Fresh Look at

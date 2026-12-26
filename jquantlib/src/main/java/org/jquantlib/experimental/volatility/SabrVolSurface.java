@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * SABR volatility (smile) surface.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/sabrvolsurface.{hpp,cpp}}. Constructs a
  * {@link SabrInterpolatedSmileSection} at every option time on demand. ATM
  * vol is obtained from an external {@link BlackAtmVolCurve}; vol spreads at

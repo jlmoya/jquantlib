@@ -26,7 +26,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Constraint imposing the i-th argument to be in {@code [low_i, high_i]} for all i.
  * <p>
- * Faithful port of QuantLib v1.42.1 {@code ql/math/optimization/constraint.hpp}
+ * Faithful port of QuantLib {@code ql/math/optimization/constraint.hpp}
  * ({@code NonhomogeneousBoundaryConstraint}).
  *
  * @author Jose Moya

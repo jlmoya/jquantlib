@@ -39,7 +39,7 @@ import static org.jquantlib.time.Weekday.Tuesday;
  * Australian calendar
  * <p>
  * Faithful port of {@code ql/time/calendars/australia.{hpp,cpp}} from C++
- * QuantLib v1.43.
+ * QuantLib.
  * <p>
  * Holidays:
  * <ul>
@@ -71,7 +71,7 @@ public class Australia extends Calendar {
     // public constructors
     //
 
-    /** C++ v1.43 defaults {@code Australia::Market} to {@link Market#Settlement}. */
+    /** C++ defaults {@code Australia::Market} to {@link Market#Settlement}. */
     public Australia() {
         this(Market.Settlement);
     }

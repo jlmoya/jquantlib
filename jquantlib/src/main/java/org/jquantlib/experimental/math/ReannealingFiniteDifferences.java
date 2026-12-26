@@ -31,7 +31,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * this strategy rescales the per-dimension step counter so the search concentrates more on the more sensitive
  * dimensions.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ReannealingFiniteDifferences}.
+ * <p>Java port of QuantLib {@code ReannealingFiniteDifferences}.
  */
 public final class ReannealingFiniteDifferences implements Reannealing {
 

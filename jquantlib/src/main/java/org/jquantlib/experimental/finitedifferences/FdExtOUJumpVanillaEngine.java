@@ -46,7 +46,7 @@ import java.util.List;
 /**
  * Finite-differences vanilla option engine for the Kluge (OU + exp-jumps) model.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/experimental/finitedifferences/fdextoujumpvanillaengine.{hpp,cpp}}.
  *
  * <p>Builds a 2D mesh ({@code xGrid} log-OU points × {@code yGrid} jump
@@ -54,7 +54,7 @@ import java.util.List;
  * {@code f} is the optional piecewise-constant time shape, and rolls back with the {@link FdmExtOUJumpSolver}
  * (Hundsdorfer scheme by default).
  *
- * <h3>Defaults (matching C++ v1.42.1)</h3>
+ * <h3>Defaults (matching C++)</h3>
  * {@code tGrid = 50, xGrid = 200, yGrid = 50, shape = null, scheme = Hundsdorfer}.
  *
  * <p>The engine is typed against {@link OneAssetOption} arguments/results
@@ -99,7 +99,7 @@ public class FdExtOUJumpVanillaEngine extends GenericEngine< OneAssetOption.Argu
         this(process, rTS, tGrid, xGrid, 50);
     }
 
-    /** Full constructor mirroring C++ v1.42.1. */
+    /** Full constructor mirroring C++. */
     public FdExtOUJumpVanillaEngine(final ExtOUWithJumpsProcess process, final YieldTermStructure rTS, final int tGrid,
             final int xGrid, final int yGrid, final List< ShapePoint > shape, final FdmSchemeDesc schemeDesc) {
         super(new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());

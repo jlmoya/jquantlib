@@ -38,7 +38,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 /**
  * Black-formula pricer for capped/floored YoY inflation coupons.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::BlackYoYInflationCouponPricer}
+ * <p>Mirrors C++ {@code QuantLib::BlackYoYInflationCouponPricer}
  * ({@code ql/cashflows/inflationcouponpricer.{hpp,cpp}}).
  *
  * <p>The optionlet rate uses the standard Black formula on

@@ -48,7 +48,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * priced via {@link BjerksundStenslandApproximationEngine}.
  *
  * <p>Port of {@code QuantLib::AnalyticAmericanMargrabeEngine}
- * (v1.42.1 ql/pricingengines/exotic/analyticamericanmargrabeengine.{hpp,cpp}).
+ * (ql/pricingengines/exotic/analyticamericanmargrabeengine.{hpp,cpp}).
  */
 public class AnalyticAmericanMargrabeEngine extends MargrabeOption.EngineImpl {
 

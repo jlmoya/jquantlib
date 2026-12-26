@@ -26,7 +26,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * L'Ecuyer uniform random-number generator with Bays-Durham shuffle (ran2 in Numerical Recipes in C, 2nd ed., §7.1).
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/lecuyeruniformrng.{hpp,cpp}}.
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/lecuyeruniformrng.{hpp,cpp}}.
  * Two combined linear-congruential streams (m1=2147483563, m2=2147483399) feed a 32-element shuffle table.
  * Cross-validated against C++ output (probe at /tmp/l1c_rng_probe).
  * <p>

@@ -27,8 +27,7 @@ import org.jquantlib.time.Date;
 /**
  * 1/1 day count convention.
  * <p>
- * Faithful port of {@code ql/time/daycounters/one.hpp} from QuantLib v1.42.1
- * @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/time/daycounters/one.hpp} from QuantLib.
  *
  * <p>The day count is the sign between the two dates (+1 or -1) and the year
  * fraction equals the day count.

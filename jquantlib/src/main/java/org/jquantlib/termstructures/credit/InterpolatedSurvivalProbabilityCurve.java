@@ -51,7 +51,7 @@ import java.util.List;
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * Default-probability term structure based on interpolation of survival probabilities — Java port of QuantLib v1.42.1
+ * Default-probability term structure based on interpolation of survival probabilities — Java port of QuantLib
  * {@code InterpolatedSurvivalProbabilityCurve<Interpolator>}
  * ({@code ql/termstructures/credit/interpolatedsurvivalprobabilitycurve.hpp}).
  *

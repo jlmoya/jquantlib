@@ -51,7 +51,7 @@ import java.util.List;
 /**
  * Finite-differences engine for simple swing options driven by the Kluge (OU + exp-jumps) model.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/experimental/finitedifferences/fdsimpleextoujumpswingengine.{hpp,cpp}}.
  *
  * <p>Builds a 3D mesh
@@ -60,7 +60,7 @@ import java.util.List;
  * condition), wires a Bermudan {@link FdmSimpleSwingCondition} on the exercise dates, and rolls back with a
  * {@link Fdm3DimSolver}.
  *
- * <h3>Defaults (matching C++ v1.42.1)</h3>
+ * <h3>Defaults (matching C++)</h3>
  * {@code tGrid = 50, xGrid = 200, yGrid = 50, shape = null, scheme = Hundsdorfer}.
  *
  * <p>The C++ {@code FdSimple3dExtOUJumpSolver} wrapper around the operator
@@ -107,7 +107,7 @@ public class FdSimpleExtOUJumpSwingEngine
         this(process, rTS, tGrid, xGrid, 50);
     }
 
-    /** Full constructor mirroring C++ v1.42.1. */
+    /** Full constructor mirroring C++. */
     public FdSimpleExtOUJumpSwingEngine(final ExtOUWithJumpsProcess process, final YieldTermStructure rTS,
             final int tGrid, final int xGrid, final int yGrid, final List< ShapePoint > shape,
             final FdmSchemeDesc schemeDesc) {

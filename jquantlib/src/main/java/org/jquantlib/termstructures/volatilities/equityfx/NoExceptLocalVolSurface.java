@@ -31,7 +31,7 @@ import org.jquantlib.termstructures.volatilities.LocalVolSurface;
  * Wrapper around {@link LocalVolSurface} that, instead of throwing when the Dupire formula yields a negative
  * local-variance, returns a user-supplied fallback volatility {@code illegalLocalVolOverwrite}.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/termstructures/volatility/equityfx/noexceptlocalvolsurface.hpp} (header-only). Used by the Heston-SLV
  * calibration test infrastructure (test-suite/hestonslvmodel.cpp) where the implied-vol surface is built from a sparse
  * grid and Dupire's denominator can occasionally turn negative on the coarse pre-calibration grid.

@@ -37,7 +37,7 @@ import java.util.Map;
 /**
  * Energy basis swap.
  * <p>
- * Java port of QuantLib v1.42.1 {@code energybasisswap.{hpp,cpp}}.
+ * Java port of QuantLib {@code energybasisswap.{hpp,cpp}}.
  */
 public class EnergyBasisSwap extends EnergySwap {
 
@@ -105,7 +105,7 @@ public class EnergyBasisSwap extends EnergySwap {
     }
 
     /**
-     * Faithful port of C++ v1.42.1 energybasisswap.cpp performCalculations.
+     * Faithful port of C++ energybasisswap.cpp performCalculations.
      * <p>
      * Same per-day stepping pattern as {@link EnergyVanillaSwap} but differences:
      * <ul>

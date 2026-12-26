@@ -49,9 +49,8 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Monte-Carlo Heston / Hull-White vanilla option engine.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/pricingengines/vanilla/mchestonhullwhiteengine.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib
+ * {@code ql/pricingengines/vanilla/mchestonhullwhiteengine.{hpp,cpp}}.
  *
  * <p>The C++ class is a template
  * {@code MCHestonHullWhiteEngine<RNG=PseudoRandom, S=Statistics>} inheriting from

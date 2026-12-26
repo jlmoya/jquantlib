@@ -48,7 +48,7 @@ import java.util.List;
  * Default-probability term structure based on interpolation of a deterministic hazard-rate component plus a stochastic
  * one-factor rate.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::InterpolatedAffineHazardRateCurve}
+ * <p>Java port of QuantLib {@code QuantLib::InterpolatedAffineHazardRateCurve}
  * ({@code ql/experimental/credit/interpolatedaffinehazardratecurve.hpp}).
  *
  * <p>The hazard rate here refers to the deterministic term structure added

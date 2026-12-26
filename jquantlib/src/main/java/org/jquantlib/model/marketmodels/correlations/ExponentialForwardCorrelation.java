@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.sequence;
  * and {@code gamma} is the exponent on time-to-go.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/correlations/expcorrelations.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/correlations/expcorrelations.{hpp,cpp}"
  */
 public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation {
 
@@ -107,7 +107,7 @@ public class ExponentialForwardCorrelation extends PiecewiseConstantCorrelation 
             final Matrix c = exponentialCorrelations(rateTimes_, longTermCorr_, beta_, 1.0, 0.0);
             this.correlations_ = TimeHomogeneousForwardCorrelation.evolvedMatrices(c);
         } else {
-            // As in C++ v1.42.1 expcorrelations.cpp:105-106, check the last correlation time
+            // As in C++ expcorrelations.cpp:105-106, check the last correlation time
             // without requiring every intermediate rate time to be present.
             if ( !(this.times_.get(this.times_.size() - 1) <= rateTimes_.get(numberOfRates_)) ) {
                 throw new LibraryException("last corr time " + number(this.times_.get(this.times_.size() - 1))

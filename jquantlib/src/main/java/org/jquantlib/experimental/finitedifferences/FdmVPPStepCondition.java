@@ -34,7 +34,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * Virtual power plant (VPP) step condition for FD models.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdmvppstepcondition.{hpp,cpp}}.</p>
  *
  * <p>At every time step the condition adds the current-state running-spread

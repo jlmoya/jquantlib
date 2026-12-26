@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Gaussian Latent Model's copula policy.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/gaussiancopulapolicy.{hpp,cpp}}.
  *
  * <p>Its simplicity is a result of the convolution stability of the Gaussian

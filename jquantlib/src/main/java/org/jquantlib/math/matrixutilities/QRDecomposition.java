@@ -179,7 +179,7 @@ public class QRDecomposition {
     }
 
     /**
-     * Free-function port of QuantLib v1.42.1 {@code qrSolve} from
+     * Free-function port of QuantLib {@code qrSolve} from
      * {@code ql/math/matrixutilities/qrdecomposition.cpp:125-159}. Solves {@code A*x = b} with optional column pivoting
      * and LM damping.
      */

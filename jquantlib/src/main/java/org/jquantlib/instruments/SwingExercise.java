@@ -38,7 +38,7 @@ import java.util.List;
  * Swing exercise: a Bermudan-style exercise that supports fractional-day granularity via an array of "seconds-into-day"
  * offsets associated with each exercise date.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/instruments/vanillaswingoption.hpp::SwingExercise}.</p>
  *
  * <p>A swing option may be exercised at a discrete set of date-times. The

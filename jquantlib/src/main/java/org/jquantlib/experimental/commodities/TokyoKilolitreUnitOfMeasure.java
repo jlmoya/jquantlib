@@ -22,7 +22,7 @@ package org.jquantlib.experimental.commodities;
 /**
  * Tokyo kilolitre unit of measure (KL_tk).
  * <p>
- * Java port of QuantLib v1.42.1 {@code TokyoKilolitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
+ * Java port of QuantLib {@code TokyoKilolitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
  */
 public class TokyoKilolitreUnitOfMeasure extends UnitOfMeasure {
 

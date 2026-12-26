@@ -54,7 +54,7 @@ import java.util.List;
 /**
  * Finite-differences Black-Scholes barrier-option engine.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/barrier/fdblackscholesbarrierengine.{hpp,cpp}}.
+ * Java port of C++ {@code ql/pricingengines/barrier/fdblackscholesbarrierengine.{hpp,cpp}}.
  * Supports European-style barrier options (down-in/out, up-in/out) with optional
  * discrete cash dividends.
  *

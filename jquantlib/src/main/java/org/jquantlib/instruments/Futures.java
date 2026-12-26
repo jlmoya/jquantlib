@@ -28,7 +28,7 @@ package org.jquantlib.instruments;
 /**
  * Futures-type enumeration.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/futures.hpp} {@code Futures::Type}.
+ * Port of C++ QuantLib {@code ql/instruments/futures.hpp} {@code Futures::Type}.
  * These conventions specify the kind of futures type used by FuturesRateHelper
  * and related bootstrap helpers.
  *

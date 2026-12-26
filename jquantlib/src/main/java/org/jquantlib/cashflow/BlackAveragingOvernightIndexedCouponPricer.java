@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * Black-formula pricer for capped/floored arithmetically-averaged overnight-indexed coupons.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
+ * Port of C++ QuantLib {@code ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}}
  * {@code BlackAveragingOvernightIndexedCouponPricer}.
  * <p>
  * companion to
@@ -67,7 +67,7 @@ import java.util.List;
  * The Lyashenko-Mercurio dampening of the volatility (linear weight from
  * 1 at fixing-start to 0 at fixing-end) follows the same recipe as in
  * {@link BlackCompoundingOvernightIndexedCouponPricer}; see the C++ comment block
- * (overnightindexedcouponpricer.cpp:319-331) for the derivation.
+ * (blackovernightindexedcouponpricer.cpp:320-334) for the derivation.
  *
  * @author JQuantLib migration team
  * @category cashflows
@@ -316,7 +316,7 @@ public class BlackAveragingOvernightIndexedCouponPricer extends ArithmeticAverag
 
         // Period accrual: in C++ averaging variant the guard uses
         // coupon_->fixingDays() == 0 (not lockoutDays==0). This mirrors
-        // overnightindexedcouponpricer.cpp:470-472.
+        // blackovernightindexedcouponpricer.cpp:470-472.
         final double tauPeriod = coupon_.fixingDays() == 0
                 ? coupon_.accrualPeriod()
                 : coupon_.dayCounter().yearFraction(dates.get(0), dates.get(dates.size() - 1));

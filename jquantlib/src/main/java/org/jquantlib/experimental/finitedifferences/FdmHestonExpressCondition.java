@@ -28,7 +28,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 /**
  * Knock-out / auto-call step condition for Heston-style FDM problems pricing express certificates.
  * <p>
- * Java port of v1.42.1 {@code test-suite/fdmlinearop.cpp} test-local helper class {@code FdmHestonExpressCondition}
+ * Java port of C++ {@code test-suite/fdmlinearop.cpp} test-local helper class {@code FdmHestonExpressCondition}
  * (lines 86-116). Although declared inline in the C++ test, the class is general-purpose enough to live in production
  * code under {@code org.jquantlib.experimental.finitedifferences} so other Heston FDM pricers can reuse it.
  * <p>

@@ -25,7 +25,7 @@ package org.jquantlib.math.randomnumbers;
  * block-size {@code P} and used-count {@code R} (a {@code discard_block_engine}
  * wrapping a {@code subtract_with_carry_engine<uint_fast64_t, 48, 10, 24>}).
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/ranluxuniformrng.hpp}
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/ranluxuniformrng.hpp}
  * (Klaus Spanderen, 2009).
  * <p>
  * The C++ source declares this as a class template:

@@ -25,7 +25,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Projected constraint — wraps another {@link Constraint} so it operates on the projected (free-only) parameter space.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/optimization/projectedconstraint.hpp}. Used by {@code CalibratedModel::calibrate} when a
  * {@code fixParameters} mask (or a {@code Projection}) is supplied to freeze some calibration parameters.
  */

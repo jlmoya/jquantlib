@@ -33,7 +33,7 @@ import org.jquantlib.processes.StochasticProcess1D;
 /**
  * Geman-Roncoroni process.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/gemanroncoroniprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/gemanroncoroniprocess.{hpp,cpp}}.
  * <p>
  * Models a power-spot process with seasonal mean reversion plus signed jumps. The drift incorporates a periodic mean
  * {@code mu(t) = alpha + beta t + gamma cos(eps + 2 pi t) + delta cos(zeta + 4 pi t)} and the jumps are conditional on

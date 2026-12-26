@@ -28,7 +28,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Boltzmann logarithmic cooling: {@code T_i(k) = T0_i / log(k_i)}. For use with {@link SamplerGaussian}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code TemperatureBoltzmann}.
+ * <p>Java port of QuantLib {@code TemperatureBoltzmann}.
  */
 public final class TemperatureBoltzmann implements Temperature {
 

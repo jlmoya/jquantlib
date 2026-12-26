@@ -25,7 +25,7 @@ import org.jquantlib.math.Constants;
 /**
  * One-dimensional mesher built from a caller-supplied set of points.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/meshers/predefined1dmesher.hpp} (header-only in C++).
  *
  * <p>The locations array is copied verbatim; the {@code dplus} / {@code dminus}

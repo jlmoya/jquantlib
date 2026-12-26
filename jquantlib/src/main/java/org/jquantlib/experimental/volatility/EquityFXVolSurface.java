@@ -37,7 +37,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Equity / FX volatility (smile) surface.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/equityfxvolsurface.{hpp,cpp}}. Concrete classes provide the actual smile-section
  * implementation; this base layer adds the forward (at-the-money) volatility and variance accessors used in
  * delta-strike conventions.

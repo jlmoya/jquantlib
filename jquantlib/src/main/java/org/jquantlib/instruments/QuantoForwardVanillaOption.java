@@ -28,7 +28,7 @@ import org.jquantlib.time.Date;
  * Quanto version of a forward vanilla option.
  *
  * <p>Port of {@code QuantLib::QuantoForwardVanillaOption}
- * (v1.42.1 ql/instruments/quantoforwardvanillaoption.{hpp,cpp}).
+ * (ql/instruments/quantoforwardvanillaoption.{hpp,cpp}).
  */
 public class QuantoForwardVanillaOption extends ForwardVanillaOption {
 

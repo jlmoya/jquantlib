@@ -40,7 +40,7 @@ import org.jquantlib.time.Weekday;
  * Malta Stock Exchange calendar.
  * <p>
  * Faithful port of {@code ql/time/calendars/malta.{hpp,cpp}} from
- * QuantLib v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}. This
+ * QuantLib. This
  * calendar is new in v1.43.
  *
  * @author Jose Moya
@@ -76,7 +76,7 @@ public class Malta extends Calendar {
          * Saturday+Sunday weekend with Friday+Saturday, even though the impl
          * derives from {@code Calendar::WesternImpl}. That is almost certainly
          * an upstream quirk — Malta observes a Saturday/Sunday weekend — but
-         * v1.43 defines it this way and C++ is the ground truth, so the port
+         * v1.44.1 defines it this way and C++ is the ground truth, so the port
          * mirrors it exactly.
          */
         @Override

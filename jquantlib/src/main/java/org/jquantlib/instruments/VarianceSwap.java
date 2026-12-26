@@ -37,7 +37,7 @@ import org.jquantlib.time.Dates;
 /**
  * Variance swap instrument.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/instruments/varianceswap.{hpp,cpp}}.
  *
  * <p>A variance swap pays {@code position * notional * (realized_variance

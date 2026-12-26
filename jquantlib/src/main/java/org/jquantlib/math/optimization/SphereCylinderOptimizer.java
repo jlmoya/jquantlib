@@ -22,7 +22,7 @@ import org.jquantlib.QL;
  * Finds the point on the intersection of a sphere (centred at origin, radius {@code r}) and a vertical cylinder
  * (centred at {@code (alpha, 0)}, radius {@code s}) closest to a reference point {@code z = (z1, z2, z3)} in R^3.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/optimization/spherecylinder.hpp|cpp}.
  *
  * <p>The C++ API mutates caller-supplied {@code Real&} parameters for the

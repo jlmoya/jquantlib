@@ -94,7 +94,7 @@ public class BlackCalculator {
     }
 
     /**
-     * Convenience constructor matching C++ v1.42.1 — internally builds a {@link PlainVanillaPayoff}.
+     * Convenience constructor matching C++ — internally builds a {@link PlainVanillaPayoff}.
      */
     public BlackCalculator(final Option.Type optionType, final double strike, final double forward,
             final double stdDev) {
@@ -102,7 +102,7 @@ public class BlackCalculator {
     }
 
     /**
-     * Convenience constructor matching C++ v1.42.1 — internally builds a {@link PlainVanillaPayoff}.
+     * Convenience constructor matching C++ — internally builds a {@link PlainVanillaPayoff}.
      */
     public BlackCalculator(final Option.Type optionType, final double strike, final double forward, final double stdDev,
             final double discount) {
@@ -149,7 +149,7 @@ public class BlackCalculator {
                 n_d2 = f.derivative(D2);
             }
         } else {
-            // Zero-volatility case: align with C++ v1.42.1 (initialize d1/d2/cum/n
+            // Zero-volatility case: align with C++ (initialize d1/d2/cum/n
             // for the three sub-cases ATM / ITM-call (forward>strike) / OTM-call).
             if ( Closeness.isClose(forward, strike) ) {
                 D1 = 0.0;
@@ -228,7 +228,7 @@ public class BlackCalculator {
 
         requirePositiveSpot(spot);
 
-        // Zero-volatility case (C++ v1.42.1 blackcalculator.cpp:202-235).
+        // Zero-volatility case (C++ blackcalculator.cpp:201-234).
         if ( stdDev <= Constants.QL_EPSILON ) {
             final double DforwardDsZero = forward / spot;
             if ( Closeness.isClose(forward, strike) ) {
@@ -254,7 +254,7 @@ public class BlackCalculator {
      */
     public/* @Real */double deltaForward() /* @ReadOnly */ {
 
-        // Zero-volatility case (C++ v1.42.1 blackcalculator.cpp:248-277).
+        // Zero-volatility case (C++ blackcalculator.cpp:247-276).
         if ( stdDev <= Constants.QL_EPSILON ) {
             if ( Closeness.isClose(forward, strike) ) {
                 return alpha >= 0 ? discount * 0.5 : discount * (-0.5);
@@ -313,7 +313,7 @@ public class BlackCalculator {
 
         requirePositiveSpot(spot);
 
-        // Zero volatility ⇒ no convexity (C++ v1.42.1 blackcalculator.cpp:319-323).
+        // Zero volatility ⇒ no convexity (C++ blackcalculator.cpp:318-322).
         if ( stdDev <= Constants.QL_EPSILON ) {
             return 0.0;
         }
@@ -334,7 +334,7 @@ public class BlackCalculator {
      */
     public double gammaForward() /* @ReadOnly */ {
 
-        // Zero volatility ⇒ no convexity (C++ v1.42.1 blackcalculator.cpp:342-346).
+        // Zero volatility ⇒ no convexity (C++ blackcalculator.cpp:341-345).
         if ( stdDev <= Constants.QL_EPSILON ) {
             return 0.0;
         }
@@ -391,7 +391,7 @@ public class BlackCalculator {
     public double vega(final/* @Time */double maturity) /* @ReadOnly */ {
         QL.require(maturity >= 0.0, "negative maturity not allowed");
 
-        // Zero volatility ⇒ no vol sensitivity (C++ v1.42.1 blackcalculator.cpp:376-379).
+        // Zero volatility ⇒ no vol sensitivity (C++ blackcalculator.cpp:375-378).
         if ( stdDev <= Constants.QL_EPSILON ) {
             return 0.0;
         }
@@ -412,7 +412,7 @@ public class BlackCalculator {
         QL.require(maturity >= 0.0, "negative maturity not allowed");
 
         // Zero volatility ⇒ rho = T * (delta_forward * forward - value/discount)
-        // (C++ v1.42.1 blackcalculator.cpp:395-400).
+        // (C++ blackcalculator.cpp:394-399).
         if ( stdDev <= Constants.QL_EPSILON ) {
             final double deltaFwd = deltaForward();
             return maturity * (deltaFwd * forward - value());
@@ -433,7 +433,7 @@ public class BlackCalculator {
         QL.require(maturity >= 0.0, "negative maturity not allowed");
 
         // Zero volatility ⇒ dividendRho = -T * discount * delta_forward * forward
-        // (C++ v1.42.1 blackcalculator.cpp:413-419).
+        // (C++ blackcalculator.cpp:412-418).
         if ( stdDev <= Constants.QL_EPSILON ) {
             final double deltaFwd = deltaForward() / discount;  // remove discount to get pure delta
             return -maturity * discount * deltaFwd * forward;
@@ -472,7 +472,7 @@ public class BlackCalculator {
      */
     public double strikeSensitivity() /* @ReadOnly */ {
 
-        // Zero-volatility case (C++ v1.42.1 blackcalculator.cpp:432-459).
+        // Zero-volatility case (C++ blackcalculator.cpp:431-458).
         // Call: -N(d2) where d2 -> 1 (ITM), 0 (OTM), 0.5 (ATM)
         // Put : N(-d2) = 1 - N(d2)
         if ( stdDev <= Constants.QL_EPSILON ) {
@@ -496,11 +496,11 @@ public class BlackCalculator {
     /**
      * Gamma w.r.t. strike (second derivative of value w.r.t. strike).
      *
-     * <p>Java port of C++ v1.42.1 {@code BlackCalculator::strikeGamma}.
+     * <p>Java port of C++ {@code BlackCalculator::strikeGamma}.
      */
     public double strikeGamma() /* @ReadOnly */ {
 
-        // Zero volatility ⇒ no convexity (C++ v1.42.1 blackcalculator.cpp:474-478).
+        // Zero volatility ⇒ no convexity (C++ blackcalculator.cpp:473-477).
         if ( stdDev <= Constants.QL_EPSILON ) {
             return 0.0;
         }
@@ -520,7 +520,7 @@ public class BlackCalculator {
     /**
      * Sensitivity of vega to spot (Vanna).
      *
-     * <p>Java port of C++ v1.42.1 {@code BlackCalculator::vanna}.
+     * <p>Java port of C++ {@code BlackCalculator::vanna}.
      */
     public double vanna(final double spot, final/* @Time */double maturity) /* @ReadOnly */ {
         requirePositiveSpot(spot);
@@ -538,7 +538,7 @@ public class BlackCalculator {
     /**
      * Sensitivity of vega to volatility (Volga / Vomma).
      *
-     * <p>Java port of C++ v1.42.1 {@code BlackCalculator::volga}.
+     * <p>Java port of C++ {@code BlackCalculator::volga}.
      */
     public double volga(final/* @Time */double maturity) /* @ReadOnly */ {
         QL.require(maturity >= 0.0, "negative maturity not allowed");

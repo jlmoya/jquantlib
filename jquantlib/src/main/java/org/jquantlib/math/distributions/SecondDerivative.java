@@ -26,7 +26,7 @@ package org.jquantlib.math.distributions;
  * Functor that exposes both first and second derivatives.
  *
  * <p>Java port of the implicit C++ requirement on functors used by
- * {@code QuantLib v1.42.1 ql/math/solvers1d/halley.hpp}: the functor must implement {@code Real operator()(Real)},
+ * {@code QuantLib ql/math/solvers1d/halley.hpp}: the functor must implement {@code Real operator()(Real)},
  * {@code Real derivative(Real)}, and {@code Real secondDerivative(Real)}.
  *
  * <p>Mirrors {@link Derivative} (which adds {@code derivative(double)} on top

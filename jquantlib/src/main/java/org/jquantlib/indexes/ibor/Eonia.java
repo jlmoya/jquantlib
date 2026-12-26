@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Target;
 /**
  * Eonia (Euro Overnight Index Average) rate fixed by the ECB.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/eonia.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/eonia.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

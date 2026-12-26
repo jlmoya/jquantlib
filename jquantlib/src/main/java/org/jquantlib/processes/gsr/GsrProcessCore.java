@@ -1,8 +1,7 @@
 /*
  Copyright (C) 2015 Peter Caspers
 
- Ported to Java from QuantLib v1.42.1 ql/processes/gsrprocesscore.hpp + .cpp
- (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5).
+ Ported to Java from QuantLib ql/processes/gsrprocesscore.hpp + .cpp.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -29,8 +28,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p><strong>Warning:</strong> results are cached for performance. Call
  * {@link #flushCache()} after any parameter change.
  *
- * <p>Ported from QuantLib v1.42.1 {@code ql/processes/gsrprocesscore.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Ported from QuantLib {@code ql/processes/gsrprocesscore.{hpp,cpp}}.
  *
  */
 public class GsrProcessCore {

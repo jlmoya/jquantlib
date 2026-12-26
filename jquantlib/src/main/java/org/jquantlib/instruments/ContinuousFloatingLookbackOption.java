@@ -41,7 +41,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Continuous-floating lookback option.
  *
- * <p>Port of QuantLib v1.42.1 {@code QuantLib::ContinuousFloatingLookbackOption}
+ * <p>Port of QuantLib {@code QuantLib::ContinuousFloatingLookbackOption}
  * ({@code ql/instruments/lookbackoption.hpp}).
  */
 public class ContinuousFloatingLookbackOption extends OneAssetOption {

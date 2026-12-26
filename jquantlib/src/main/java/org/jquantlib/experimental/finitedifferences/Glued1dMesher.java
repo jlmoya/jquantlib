@@ -34,7 +34,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * One-dimensional grid mesher combining two existing ones.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/glued1dmesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/glued1dmesher.{hpp,cpp}}.
  * <p>
  * If the rightmost point of {@code leftMesher} equals the leftmost point of {@code rightMesher}, that point is included
  * only once (the two meshes share a boundary node). Otherwise all points from both meshes are concatenated.

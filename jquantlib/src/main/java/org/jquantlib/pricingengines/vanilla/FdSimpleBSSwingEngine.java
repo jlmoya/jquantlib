@@ -51,7 +51,7 @@ import java.util.List;
 /**
  * Finite-differences Black-Scholes engine for vanilla swing options.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/pricingengines/vanilla/fdsimplebsswingengine.{hpp,cpp}}.
  *
  * <p>Builds a 2D mesh ({@code xGrid} log-spot points × {@code maxRights+1}
@@ -60,7 +60,7 @@ import java.util.List;
  * zero ({@link FdmZeroInnerValue}); cash flows accrue only at exercise times via {@link FdmLogInnerValue} applied to
  * the {@link StrikedTypePayoff}.
  *
- * <h3>Defaults (matching C++ v1.42.1)</h3>
+ * <h3>Defaults (matching C++)</h3>
  * {@code tGrid = 50, xGrid = 100, scheme = Douglas}.
  *
  */
@@ -83,7 +83,7 @@ public class FdSimpleBSSwingEngine extends GenericEngine< VanillaSwingOption.Arg
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      */
     public FdSimpleBSSwingEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final FdmSchemeDesc schemeDesc) {

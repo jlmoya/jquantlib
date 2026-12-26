@@ -33,7 +33,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * Factory for VPP step conditions.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdmvppstepconditionfactory.{hpp,cpp}}.</p>
  *
  * <p>Selects between vanilla, start-limited, and running-hour-limited

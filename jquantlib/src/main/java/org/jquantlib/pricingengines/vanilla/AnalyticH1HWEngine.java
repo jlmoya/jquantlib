@@ -32,8 +32,7 @@ import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
  * Analytic Heston-Hull-White engine based on the H1-HW (Grzelak-Oosterlee) approximation.
  *
  * <p>Port of {@code QuantLib::AnalyticH1HWEngine}
- * (v1.42.1 ql/pricingengines/vanilla/analytich1hwengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/analytich1hwengine.{hpp,cpp}).
  *
  * <p>Prices a European option on the joint dynamics where the equity rate
  * correlation is non-zero (extending the basic Heston-HW engine which assumes that correlation is zero):

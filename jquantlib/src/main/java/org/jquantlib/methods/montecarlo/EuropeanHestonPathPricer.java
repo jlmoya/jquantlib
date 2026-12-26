@@ -31,7 +31,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
  * trajectory.
  *
  * <p>Java port of the inline {@code EuropeanHestonPathPricer} class
- * declared in QuantLib v1.42.1 {@code ql/pricingengines/vanilla/mceuropeanhestonengine.hpp}.
+ * declared in QuantLib {@code ql/pricingengines/vanilla/mceuropeanhestonengine.hpp}.
  *
  * <p>Mirrors C++ {@code Real EuropeanHestonPathPricer::operator()(const
  * MultiPath&)}: the payoff is evaluated at the asset's terminal value (sub-path 0) and discounted by the precomputed

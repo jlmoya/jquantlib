@@ -27,7 +27,7 @@ package org.jquantlib.termstructures;
 /**
  * Pillar-date choice for a rate helper.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/yield/ratehelpers.hpp} {@code Pillar::Choice}. Controls which
+ * Port of C++ QuantLib {@code ql/termstructures/yield/ratehelpers.hpp} {@code Pillar::Choice}. Controls which
  * date is used as the curve pillar (anchor) when bootstrapping a yield curve from this helper.
  *
  * <ul>

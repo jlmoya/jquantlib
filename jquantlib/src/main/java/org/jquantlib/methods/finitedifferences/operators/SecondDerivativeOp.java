@@ -26,7 +26,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 /**
  * Central-difference second derivative on a non-uniform 1D grid.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/secondderivativeop.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/secondderivativeop.{hpp,cpp}.
  * <p>
  * At interior cells: {@code u''(x) ~= 2/(h_-(h_-+h_+)) u_{i-1} - 2/(h_-h_+) u_i + 2/(h_+(h_-+h_+)) u_{i+1}}. Boundary
  * cells are zeroed out (Dirichlet contribution comes from the boundary-condition pass, not the operator).

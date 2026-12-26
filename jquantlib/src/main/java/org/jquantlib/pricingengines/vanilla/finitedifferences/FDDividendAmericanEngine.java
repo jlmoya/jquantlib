@@ -61,8 +61,8 @@ import java.util.List;
 /*
  * NOTE: this finite-difference dividend-option engine family (FDDividendEngine,
  * FDAmericanCondition, FDEngineAdapter) was deprecated and removed from C++
- * QuantLib in version 1.17; it has no counterpart in the pinned v1.42.1 source and
- * survives only in JQuantLib. The v1.42.1 way to price American options with
+ * QuantLib in version 1.17; it has no counterpart in the pinned v1.44.1 source and
+ * survives only in JQuantLib. The v1.44.1 way to price American options with
  * discrete dividends by finite differences is FdBlackScholesVanillaEngine with
  * CashDividendModel.Spot.
  *

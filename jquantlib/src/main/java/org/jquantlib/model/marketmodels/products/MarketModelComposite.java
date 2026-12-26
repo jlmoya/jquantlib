@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Composition of two or more market-model products.
  * <p>
- * Mirrors C++ {@code class MarketModelComposite} (ql/models/marketmodels/products/compositeproduct.{hpp,cpp} v1.42.1).
+ * Mirrors C++ {@code class MarketModelComposite} (ql/models/marketmodels/products/compositeproduct.{hpp,cpp}).
  * <p>
  * Instances of this class build a market-model product by composing one or more sub-products. <b>All sub-products must
  * have the same rate times.</b> After all sub-products have been added via {@link #add} or {@link #subtract},

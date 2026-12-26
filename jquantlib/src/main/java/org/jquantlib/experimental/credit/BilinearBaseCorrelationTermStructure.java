@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * BaseCorrelationTermStructure with bilinear 2D interpolation.
  *
- * <p>Java port of QuantLib v1.42.1 template specialisation
+ * <p>Java port of QuantLib template specialisation
  * {@code BaseCorrelationTermStructure<BilinearInterpolation>}
  * ({@code ql/experimental/credit/basecorrelationstructure.cpp}).
  *

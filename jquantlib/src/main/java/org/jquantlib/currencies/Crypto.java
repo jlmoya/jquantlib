@@ -51,7 +51,7 @@ import org.jquantlib.math.Rounding;
  * Crypto currencies.
  * <p>
  * Mirrors C++ QuantLib {@code ql/currencies/crypto.hpp} / {@code crypto.cpp}
- * (v1.42.1 @ 099987f0). Each crypto unit is sub-divided into 100000 fractions.
+ * . Each crypto unit is sub-divided into 100000 fractions.
  *
  * @category currencies
  */

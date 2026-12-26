@@ -55,7 +55,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Bachelier calculator class.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/pricingengines/bacheliercalculator.{hpp,cpp}}.
+ * <p>Java port of QuantLib {@code ql/pricingengines/bacheliercalculator.{hpp,cpp}}.
  * Mirrors the Bachelier-model (normal absolute-vol) analogue of {@link BlackCalculator}. All formulas use the single
  * parameter {@code d = (F - K) / sigma} (no log) and accept both positive and negative forwards/strikes.
  *
@@ -94,7 +94,7 @@ public class BachelierCalculator {
     }
 
     /**
-     * Convenience constructor matching C++ v1.42.1 — internally builds a {@link PlainVanillaPayoff}.
+     * Convenience constructor matching C++ — internally builds a {@link PlainVanillaPayoff}.
      */
     public BachelierCalculator(final Option.Type optionType, final double strike, final double forward,
             final double stdDev) {
@@ -102,7 +102,7 @@ public class BachelierCalculator {
     }
 
     /**
-     * Convenience constructor matching C++ v1.42.1 — internally builds a {@link PlainVanillaPayoff}.
+     * Convenience constructor matching C++ — internally builds a {@link PlainVanillaPayoff}.
      */
     public BachelierCalculator(final Option.Type optionType, final double strike, final double forward,
             final double stdDev, final double discount) {
@@ -194,7 +194,7 @@ public class BachelierCalculator {
      * </ul>
      */
     public /* @Real */ double value() /* @ReadOnly */ {
-        // Mirror C++ v1.42.1 bacheliercalculator.cpp:169-189 exactly.
+        // Mirror C++ bacheliercalculator.cpp:169-189 exactly.
         // Note: C++ value() always uses the vanilla closed-form path,
         // branching only on the sign of alpha_. For cash-or-nothing /
         // asset-or-nothing / gap payoffs the visitor updates the

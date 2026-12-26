@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Everest multi-path pricer.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}}::{@code EverestMultiPathPricer}.
  *
  * <p>The Everest payoff is {@code (1 + min(yield) + guarantee) * notional},

@@ -46,7 +46,7 @@ import org.jquantlib.time.Period;
 /**
  * Year-on-year inflation-volatility bootstrap helper.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYOptionletHelper}
+ * <p>Mirrors C++ {@code QuantLib::YoYOptionletHelper}
  * ({@code ql/experimental/inflation/yoyoptionlethelpers.{hpp,cpp}}).
  *
  * <p>Bootstraps the volatility of a YoY-inflation optionlet by reproducing

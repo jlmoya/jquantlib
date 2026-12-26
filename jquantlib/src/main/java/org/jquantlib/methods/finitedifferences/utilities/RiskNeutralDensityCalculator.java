@@ -28,7 +28,7 @@ import org.jquantlib.math.solvers1D.Brent;
 /**
  * Interface for a single-asset risk-neutral terminal density calculator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/utilities/riskneutraldensitycalculator.{hpp,cpp}}.
  *
  * <p>Mirrors the C++ abstract base + nested {@code InvCDFHelper}; the

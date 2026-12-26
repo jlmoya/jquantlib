@@ -72,9 +72,9 @@ import java.util.List;
 /**
  * Base class for cap-like instruments
  *
- * <p>Mirrors C++ v1.42.1 ql/instruments/capfloor.{hpp,cpp} except that the
+ * <p>Mirrors C++ ql/instruments/capfloor.{hpp,cpp} except that the
  * Java {@code termStructure} carryover field is preserved on the public constructors so older call-sites continue to
- * compile. v1.42.1 dropped the curve from the {@code CapFloor} constructor; the curve travels through the engine
+ * compile. v1.44.1 dropped the curve from the {@code CapFloor} constructor; the curve travels through the engine
  * instead. The Java retained field is unused by {@link #setupArguments(PricingEngine.Arguments)} and is purely an
  * observation point preserved from earlier JQuantLib API.
  *
@@ -292,7 +292,7 @@ public class CapFloor extends Instrument {
     }
 
     //
-    // implied volatility — mirrors C++ v1.42.1 capfloor.cpp lines 323-340
+    // implied volatility — mirrors C++ capfloor.cpp lines 323-340
     // plus the anonymous-namespace ImpliedCapVolHelper (capfloor.cpp:37-108).
     //
 
@@ -315,7 +315,7 @@ public class CapFloor extends Instrument {
     }
 
     /**
-     * Mirrors C++ v1.42.1 capfloor.cpp lines 210-269.
+     * Mirrors C++ capfloor.cpp lines 210-269.
      */
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) {

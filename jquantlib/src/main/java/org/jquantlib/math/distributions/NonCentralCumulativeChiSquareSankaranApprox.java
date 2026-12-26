@@ -42,7 +42,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Sankaran approximation for the non-central chi-squared cumulative distribution function.
  * <p>
- * Java port of {@code QuantLib::NonCentralCumulativeChiSquareSankaranApprox} (v1.42.1,
+ * Java port of {@code QuantLib::NonCentralCumulativeChiSquareSankaranApprox} (v1.44.1,
  * {@code ql/math/distributions/chisquaredistribution.{hpp,cpp}}). Provides a closed-form normal-CDF based approximation
  * to the non-central chi-squared CDF, accurate to roughly 1e-2 for typical parameter ranges (cf. C++ test
  * {@code testSankaranApproximation} which targets a 0.01 tolerance vs. the exact AS-275 series).
@@ -61,7 +61,7 @@ public class NonCentralCumulativeChiSquareSankaranApprox implements Ops.DoubleOp
     public double op(final double x) {
         // Direct port of the body of
         //   QuantLib::NonCentralCumulativeChiSquareSankaranApprox::operator()(Real x)
-        // in v1.42.1 chisquaredistribution.cpp:93-103.
+        // in C++ chisquaredistribution.cpp:93-103.
         final double dfPlusNcp = df_ + ncp_;
         final double dfPlus2Ncp = df_ + 2.0 * ncp_;
         final double dfPlus3Ncp = df_ + 3.0 * ncp_;

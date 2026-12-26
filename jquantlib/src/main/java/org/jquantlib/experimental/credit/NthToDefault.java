@@ -40,7 +40,7 @@ import org.jquantlib.time.Schedule;
 /**
  * N-th to default swap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::NthToDefault}
+ * <p>Java port of QuantLib {@code QuantLib::NthToDefault}
  * ({@code ql/experimental/credit/nthtodefault.{hpp,cpp}}).
  *
  * <p>An NTD instrument exchanges protection against the n-th default in

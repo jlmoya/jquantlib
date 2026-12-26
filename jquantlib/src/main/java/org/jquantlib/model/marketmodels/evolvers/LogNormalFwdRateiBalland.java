@@ -42,7 +42,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * Runs in terminal measure only (verified at construction).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdrateiballand.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdrateiballand.{hpp,cpp}"
  */
 public class LogNormalFwdRateiBalland extends MarketModelEvolver {
 

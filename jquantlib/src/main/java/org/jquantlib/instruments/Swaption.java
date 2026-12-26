@@ -42,7 +42,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * %Swaption class.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/swaption.hpp}.
+ * Port of C++ QuantLib {@code ql/instruments/swaption.hpp}.
  * <p>
  * The underlying is any swap of a fixed against a floating leg. Only some engines are made for overnight swaps; the
  * others take the floating leg as a vanilla one.

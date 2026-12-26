@@ -356,8 +356,8 @@ public class SwapRateHelper extends RelativeDateRateHelper {
      */
     @Override
     public void setTermStructure(final YieldTermStructure t) {
-        // do not set the relinkable handle as an observer (matches C++ v1.42.1
-        // ratehelpers.cpp:608-622); observer=false guarantees we don't get
+        // do not set the relinkable handle as an observer (matches C++
+        // ratehelpers.cpp:616-630); observer=false guarantees we don't get
         // notifications from the bootstrap curve mid-iteration.
         this.termStructureHandle.linkTo(t, false);
         // Route the exogenous discount handle into the relinkable handle that

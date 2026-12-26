@@ -41,7 +41,7 @@ import org.jquantlib.time.Date;
 import java.util.List;
 
 /**
- * Survival-probability term structure — Java port of QuantLib v1.42.1 {@code SurvivalProbabilityStructure}
+ * Survival-probability term structure — Java port of QuantLib {@code SurvivalProbabilityStructure}
  * ({@code ql/termstructures/credit/survivalprobabilitystructure.{hpp,cpp}}).
  *
  * <p>Abstract adapter on {@link DefaultProbabilityTermStructure}; subclasses

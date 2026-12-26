@@ -52,7 +52,7 @@ import org.jquantlib.time.Date;
 /**
  * Finite-differences rebate engine for barrier options.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/barrier/fdblackscholesrebateengine.{hpp,cpp}}.
+ * Java port of C++ {@code ql/pricingengines/barrier/fdblackscholesrebateengine.{hpp,cpp}}.
  * Used internally by {@link FdBlackScholesBarrierEngine} to value the rebate cash-flow leg of
  * an in-barrier (down-in / up-in) option.
  *

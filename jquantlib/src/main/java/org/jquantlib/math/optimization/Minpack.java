@@ -114,7 +114,7 @@ public class Minpack {
     }
 
     /**
-     * Euclidean norm with overflow/underflow protection. Fresh v1.42.1 port of QuantLib::MINPACK::enorm from
+     * Euclidean norm with overflow/underflow protection. Fresh v1.44.1 port of QuantLib::MINPACK::enorm from
      * ql/math/optimization/lmdif.cpp lines 79-209. Computes sqrt(sum(x[i]^2)) safely across extreme magnitudes by
      * partitioning components into small / intermediate / large accumulators.
      */
@@ -190,8 +190,8 @@ public class Minpack {
     }
 
     /**
-     * QR factorization with optional column pivoting (Householder transforms). Fresh v1.42.1 port of
-     * QuantLib::MINPACK::qrfac from ql/math/optimization/lmdif.cpp lines 369-574.
+     * QR factorization with optional column pivoting (Householder transforms). Fresh v1.44.1 port of
+     * QuantLib::MINPACK::qrfac from ql/math/optimization/lmdif.cpp lines 369-577.
      * <p>
      * Array overload for {@code lmdif}.
      *
@@ -313,8 +313,8 @@ public class Minpack {
     }
 
     /**
-     * Least-squares solve on a QR-factored upper-triangular system with damping. Fresh v1.42.1 port of
-     * QuantLib::MINPACK::qrsolv from ql/math/optimization/lmdif.cpp lines 576-808.
+     * Least-squares solve on a QR-factored upper-triangular system with damping. Fresh v1.44.1 port of
+     * QuantLib::MINPACK::qrsolv from ql/math/optimization/lmdif.cpp lines 579-811.
      * <p>
      * Given an m-by-n matrix a, an n-by-n diagonal matrix d, and an m-vector b, determines x solving
      * {@code a*x = b, d*x = 0} in the least-squares sense, using the QR factorisation from {@link #qrfac} (expected as
@@ -448,8 +448,8 @@ public class Minpack {
     }
 
     /**
-     * Compute the Levenberg-Marquardt parameter. Fresh v1.42.1 port of QuantLib::MINPACK::lmpar from
-     * ql/math/optimization/lmdif.cpp lines 810-1123.
+     * Compute the Levenberg-Marquardt parameter. Fresh v1.44.1 port of QuantLib::MINPACK::lmpar from
+     * ql/math/optimization/lmdif.cpp lines 813-1126.
      * <p>
      * Given an m-by-n matrix a, an n-by-n nonsingular diagonal d, an m-vector b, and a positive delta, determines
      * {@code par} such that if x solves {@code a*x = b, sqrt(par)*d*x = 0} in the least-squares sense, then either par
@@ -654,8 +654,8 @@ public class Minpack {
 
     /**
      * MINPACK {@code lmdif} — minimize the sum of squares of {@code m} nonlinear functions in {@code n} variables by a
-     * modification of the Levenberg-Marquardt algorithm. Fresh v1.42.1 port of QuantLib::MINPACK::lmdif from
-     * ql/math/optimization/lmdif.cpp lines 1130-1668.
+     * modification of the Levenberg-Marquardt algorithm. Fresh v1.44.1 port of QuantLib::MINPACK::lmdif from
+     * ql/math/optimization/lmdif.cpp lines 1133-1671.
      * <p>
      * Control flow mirrors the C++ goto structure: the C++ outer {@code L30} loop maps to a labeled {@code outer}
      * while(true); the inner {@code L200} loop maps to a labeled {@code inner} while(true); the C++ {@code L300}
@@ -1014,7 +1014,7 @@ public class Minpack {
     }
 
     /**
-     * Forward-difference approximation to the Jacobian. Fresh v1.42.1
+     * Forward-difference approximation to the Jacobian. Fresh v1.44.1
      * port of QuantLib::MINPACK::fdjac2 from ql/math/optimization/
      * lmdif.cpp lines 255-368.
      * <p>

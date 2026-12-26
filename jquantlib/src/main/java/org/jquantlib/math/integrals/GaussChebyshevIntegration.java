@@ -22,8 +22,7 @@ package org.jquantlib.math.integrals;
  * {@code w(x) = (1 - x^2)^{-1/2}}.
  *
  * <p>Faithful Java port of {@code QuantLib::GaussChebyshevIntegration}
- * (v1.42.1 {@code ql/math/integrals/gaussianquadratures.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/integrals/gaussianquadratures.hpp}).
  *
  * <p>Equivalent to {@code GaussianQuadrature(n, GaussJacobiPolynomial(-0.5, -0.5))}.
  *

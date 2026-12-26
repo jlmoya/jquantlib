@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Java analogue of the C++ {@code GenericGaussianStatistics<StatsHolder>}
- * instantiation used in v1.42.1 {@code test-suite/riskstats.cpp} (lines 343-351).
+ * instantiation used in C++ {@code test-suite/riskstats.cpp} (lines 343-351).
  *
  * <p>C++ has a single class template {@code GenericGaussianStatistics<Stat>}
  * that only needs {@code mean()} and {@code standardDeviation()} from

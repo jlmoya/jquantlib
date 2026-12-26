@@ -21,7 +21,7 @@
 
 /*! \file sparsematrix.hpp
     \brief Java port of the boost compressed_matrix used as SparseMatrix in
-           QuantLib v1.42.1.
+           QuantLib.
 */
 
 package org.jquantlib.math.matrixutilities;
@@ -52,7 +52,7 @@ import java.util.Arrays;
  * counts allocated entries.  See {@code testSparseMatrixZeroAssignment} in the
  * C++ test-suite (fdmlinearop.cpp) for the contract.
  *
- * <p>Ported from QuantLib v1.42.1 source-of-truth boost {@code compressed_matrix}
+ * <p>Ported from QuantLib source-of-truth boost {@code compressed_matrix}
  * usage in {@code ql/math/matrixutilities/sparsematrix.hpp}.
  *
  */

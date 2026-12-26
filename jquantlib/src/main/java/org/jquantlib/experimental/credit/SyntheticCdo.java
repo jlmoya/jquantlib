@@ -51,7 +51,7 @@ import java.util.List;
 /**
  * Synthetic Collateralized Debt Obligation.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::SyntheticCDO}
+ * <p>Java port of QuantLib {@code QuantLib::SyntheticCDO}
  * ({@code ql/experimental/credit/syntheticcdo.{hpp,cpp}}).
  *
  * <p>Prices a mezzanine CDO tranche between attachment {@code D_1} and

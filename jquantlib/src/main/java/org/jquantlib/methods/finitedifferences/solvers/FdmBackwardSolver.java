@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Time-stepping rollback driver for the Fdm framework.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmbackwardsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmbackwardsolver.{hpp,cpp}}.
  *
  * <p>The driver accepts a scheme descriptor and dispatches to the matching
  * scheme implementation, then rolls the state from {@code from} down to {@code to} in {@code steps} (+ optional

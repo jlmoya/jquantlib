@@ -78,7 +78,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
     /**
      * Single-schedule, multi-nominal (amortizing) constructor.
      * <p>Mirror of C++ overload taking {@code std::vector<Real> nominals}
-     * (overnightindexedswap.hpp:60-74).
+     * (overnightindexedswap.hpp:63-78).
      */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] nominals, final Schedule schedule,
             final double fixedRate, final DayCounter fixedDC, final OvernightIndex overnightIndex) {
@@ -276,7 +276,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
     /**
      * Full single-nominal constructor with lookback / lockout / observation-shift.
      * <p>Mirror of C++ overload taking {@code lookbackDays / lockoutDays /
-     * applyObservationShift} (overnightindexedswap.hpp:42-58 and 76-91).
+     * applyObservationShift} (overnightindexedswap.hpp:44-61 and 76-91).
      */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double nominal, final Schedule fixedSchedule,
             final double fixedRate, final DayCounter fixedDC, final Schedule overnightSchedule,
@@ -364,7 +364,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
     /**
      * Multi-nominal, single-schedule constructor with separate fixed and overnight schedules. Mirrors C++ overload
      * taking {@code std::vector<Real> fixedNominals + std::vector<Real> overnightNominals}
-     * (overnightindexedswap.hpp:93-109).
+     * (overnightindexedswap.hpp:98-115).
      */
     public OvernightIndexedSwap(final VanillaSwap.Type type, final double[] fixedNominals, final Schedule fixedSchedule,
             final double fixedRate, final DayCounter fixedDC, final double[] overnightNominals,

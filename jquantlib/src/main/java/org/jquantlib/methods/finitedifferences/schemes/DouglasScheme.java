@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Douglas-Rachford ADI operator-splitting scheme.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/schemes/douglasscheme.hpp + .cpp.
+ * Java port of C++ ql/methods/finitedifferences/schemes/douglasscheme.hpp + .cpp.
  * <p>
  * Predictor (explicit Euler) followed by an implicit per-direction sweep; no corrector pass. With {@code theta = 0.5}
  * this coincides with Crank-Nicolson on a 1D problem.

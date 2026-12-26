@@ -35,7 +35,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductOneStep;
  * One-step Co-initial Swaps (all swaps share the same start, varying tenors).
  * <p>
  * Mirrors C++ {@code class OneStepCoinitialSwaps}
- * (ql/models/marketmodels/products/onestep/onestepcoinitialswaps.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/onestep/onestepcoinitialswaps.{hpp,cpp}).
  * <p>
  * Each product i is a swap from t_0 to t_{i+1}; all i swaps' cash flows are generated in a single evolution step.
  *

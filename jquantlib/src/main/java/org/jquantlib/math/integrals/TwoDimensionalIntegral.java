@@ -36,9 +36,9 @@ import org.jquantlib.math.Ops;
  * {@code x in [a_x, b_x]}, and for each {@code x} the inner integrator
  * integrates {@code y in [a_y, b_y]}.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/integrals/twodimensionalintegral.hpp} (Klaus Spanderen,
- * 2013). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * 2013).
  *
  * <p>Unlike {@link MultidimIntegral} (tensor product with one integrator per
  * dimension as a homogeneous array), {@code TwoDimensionalIntegral} matches

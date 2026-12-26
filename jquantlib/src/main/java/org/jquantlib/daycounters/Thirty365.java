@@ -40,7 +40,7 @@ import org.jquantlib.time.Date;
 /**
  * 30/365 day count convention.
  *
- * <p>Port of v1.42.1 {@code ql/time/daycounters/thirty365.{hpp,cpp}}. The day
+ * <p>Port of C++ {@code ql/time/daycounters/thirty365.{hpp,cpp}}. The day
  * adjustment rule matches ISO 20022: if either {@code dayOfMonth} is 31, it is
  * collapsed to 30 before the count {@code 360*(yy2-yy1) + 30*(mm2-mm1) + (dd2-dd1)}.
  * Year fraction is {@code dayCount/365.0}.

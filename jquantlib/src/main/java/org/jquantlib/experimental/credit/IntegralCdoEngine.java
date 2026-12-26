@@ -42,7 +42,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * Integral CDO engine — performs intra-coupon-period integration of the protection / premium legs in {@code stepSize}
  * sub-intervals.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::IntegralCDOEngine}
+ * <p>Java port of QuantLib {@code QuantLib::IntegralCDOEngine}
  * ({@code ql/experimental/credit/integralcdoengine.{hpp,cpp}}).
  *
  */

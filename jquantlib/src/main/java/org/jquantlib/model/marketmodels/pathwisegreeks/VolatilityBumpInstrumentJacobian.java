@@ -40,8 +40,7 @@ import java.util.List;
  * exactly one instrument's implied vol by 1% while leaving the others fixed.
  *
  * <p>Mirrors C++ {@code VolatilityBumpInstrumentJacobian} and
- * {@code OrthogonalizedBumpFinder} from {@code ql/models/marketmodels/pathwisegreeks/bumpinstrumentjacobian.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * {@code OrthogonalizedBumpFinder} from {@code ql/models/marketmodels/pathwisegreeks/bumpinstrumentjacobian.{hpp,cpp}}.
  *
  * @author Jose Moya
  */

@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * Helper class building a sequence of overnight-indexed coupons, fluent Java translation of C++ {@code OvernightLeg}.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/cashflows/overnightindexedcoupon.hpp/cpp} {@code OvernightLeg}.
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcoupon.hpp/cpp} {@code OvernightLeg}.
  *
  * @author JQuantLib migration team
  * @category cashflows
@@ -182,7 +182,7 @@ public class OvernightLeg {
      * Rounds the coupon rate to {@code roundingPrecision} decimal places before computing the coupon amount.
      * <p>
      * Mirror of C++ {@code OvernightLeg::withRoundingPrecision(Integer)} (overnightindexedcoupon.cpp:494-497), new in
-     * v1.43.
+     * v1.44.1.
      */
     public OvernightLeg withRoundingPrecision(final int roundingPrecision) {
         roundingPrecision_ = Integer.valueOf(roundingPrecision);

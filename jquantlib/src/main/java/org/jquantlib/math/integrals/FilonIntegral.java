@@ -26,8 +26,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Filon's formulae for sine and cosine integrals.
  *
  * <p>Port of {@code QuantLib::FilonIntegral}
- * (v1.42.1 ql/math/integrals/filonintegral.{hpp,cpp}; pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/math/integrals/filonintegral.{hpp,cpp};).
  *
  * <p>Given a number {@code N} of even intervals, the integral of
  * {@code f(x) * cos(t*x)} (or {@code f(x) * sin(t*x)}) between {@code a}

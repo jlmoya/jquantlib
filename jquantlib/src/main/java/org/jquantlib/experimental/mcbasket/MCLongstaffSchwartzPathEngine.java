@@ -46,9 +46,8 @@ import java.util.List;
 /**
  * Longstaff-Schwartz Monte Carlo engine base for early-exercise basket options.
  *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/experimental/mcbasket/mclongstaffschwartzpathengine.hpp}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of C++ QuantLib
+ * {@code ql/experimental/mcbasket/mclongstaffschwartzpathengine.hpp}.
  *
  * <p>The C++ class is templated on
  * {@code <GenericEngine, MC, RNG, S = Statistics>} and inherits from {@code McSimulation<MC,RNG,S>}. The Java port

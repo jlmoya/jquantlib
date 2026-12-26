@@ -38,7 +38,7 @@ package org.jquantlib.model.marketmodels;
  *
  * @author Ueli Hofstetter
  * @author Jose Moya
- * @see "ql/models/marketmodels/browniangenerator.hpp" v1.42.1
+ * @see "ql/models/marketmodels/browniangenerator.hpp"
  */
 // nextStep() → nextStep(double[]) to match C++
 //   virtual Real nextStep(std::vector<Real>&) = 0

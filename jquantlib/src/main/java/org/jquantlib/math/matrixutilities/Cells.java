@@ -57,7 +57,7 @@ public abstract class Cells< T extends Address > implements Cloneable {
     //
     // protected fields
     //
-    // Non-final to support {@link Array#resize(int)} which mirrors C++ v1.42.1
+    // Non-final to support {@link Array#resize(int)} which mirrors C++
     // {@code Array::resize(Size)} — that method mutates {@code n_} when shrinking
     // and replaces the underlying buffer when growing. The Java port updates
     // {@code size} / {@code cols} accordingly. Fields remain {@code protected};

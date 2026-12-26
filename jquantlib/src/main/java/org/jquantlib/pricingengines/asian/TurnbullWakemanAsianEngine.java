@@ -67,7 +67,7 @@ import java.util.Map;
  * Engine (https://github.com/OpenSourceRisk/Engine).
  *
  * <p>Port of {@code ql/pricingengines/asian/turnbullwakemanasianengine.{hpp,cpp}}
- * from QuantLib v1.42.1.
+ * from QuantLib.
  */
 public class TurnbullWakemanAsianEngine extends DiscreteAveragingAsianOption.EngineImpl {
 

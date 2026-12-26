@@ -33,8 +33,7 @@ import java.util.List;
 /**
  * Alpha-form CTSMM caplet calibration — uses AlphaFinder per rate.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalalphacalibration.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalalphacalibration.{hpp,cpp}}.
  *
  * <p>Depends on {@link AlphaFinder} (B.7) and
  * {@link AlphaFormLinearHyperbolic} default form (B.1).

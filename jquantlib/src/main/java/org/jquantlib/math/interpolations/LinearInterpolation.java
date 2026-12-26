@@ -114,7 +114,7 @@ public class LinearInterpolation extends AbstractInterpolation {
 
         @Override
         public double primitive(final double x) {
-            // C++ v1.42.1
+            // C++
             // (math/interpolations/linearinterpolation.hpp) uses
             //   primitiveConst_[i] + dx*(yBegin_[i] + 0.5*dx*s_[i])
             // where i = locate(x).

@@ -63,7 +63,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * inflation term structure base date are the same. Otherwise there can be an inconsistency with quoted rates. This is
  * enforced if the frequency is lower than daily.
  *
- * <p>Mirrors C++ {@code QuantLib::MultiplicativePriceSeasonality} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::MultiplicativePriceSeasonality}
  * (termstructures/inflation/seasonality.{hpp,cpp}).
  *
  * @author JQuantLib migration team

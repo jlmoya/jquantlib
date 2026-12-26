@@ -52,9 +52,8 @@ import java.util.List;
 /**
  * Monte Carlo engine for path-dependent basket options.
  *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/experimental/mcbasket/mcpathbasketengine.{hpp,cpp}}:: {@code MCPathBasketEngine}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of C++ QuantLib
+ * {@code ql/experimental/mcbasket/mcpathbasketengine.{hpp,cpp}}:: {@code MCPathBasketEngine}.
  *
  * <p>The C++ engine is templated on
  * {@code <RNG = PseudoRandom, S = Statistics>} and inherits from {@code McSimulation<MultiVariate,RNG,S>}. In the

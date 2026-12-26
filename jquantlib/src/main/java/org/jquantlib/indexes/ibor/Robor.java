@@ -33,7 +33,7 @@ import org.jquantlib.time.calendars.Romania;
 /**
  * ROBOR (Romanian Interbank Offered Rate) index, fixed by BNR.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/robor.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/robor.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

@@ -37,7 +37,7 @@ import org.jquantlib.time.Date;
 /**
  * Analytic engine for cap/floor.
  *
- * <p>Mirrors C++ QuantLib v1.42.1
+ * <p>Mirrors C++ QuantLib
  * {@code ql/pricingengines/capfloor/analyticcapfloorengine.{hpp,cpp}} (the C++ class is
  * {@code GenericModelEngine<AffineModel, CapFloor::arguments, CapFloor::results>}). Java's {@link CapFloor.Engine}
  * already extends {@code GenericEngine<CapFloor.Arguments, CapFloor.Results>}; this class adds the {@link AffineModel}

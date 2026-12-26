@@ -24,8 +24,7 @@ import org.jquantlib.math.Ops;
  * incomplete gamma function.
  *
  * <p>Faithful Java port of {@code QuantLib::CumulativeGammaDistribution}
- * (v1.42.1 {@code ql/math/distributions/gammadistribution.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/distributions/gammadistribution.{hpp,cpp}}, pinned).
  *
  * <p>The historical JQuantLib class {@link GammaDistribution} also computes
  * the cumulative form — its name is a long-standing misnomer; this class

@@ -39,7 +39,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct.CashFlow;
  *
  * @author Ueli Hofstetter
  * @author Jose Moya
- * @see "ql/models/marketmodels/accountingengine.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/accountingengine.{hpp,cpp}"
  */
 public class AccountingEngine {
 

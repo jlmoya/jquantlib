@@ -91,7 +91,7 @@ public interface Traits {
      * possible constraints based on previous values.
      * <p>
      * Phase Bug-Fix-Curve: signature extended to take {@code times[]} and {@code validData} so that {@link Discount},
-     * {@link ZeroYield} and {@link ForwardRate} can implement the C++ v1.42.1 pillar-aware bounds (see
+     * {@link ZeroYield} and {@link ForwardRate} can implement the C++ pillar-aware bounds (see
      * {@code ql/termstructures/yield/bootstraptraits.hpp}). Callers (currently only
      * {@link org.jquantlib.termstructures.IterativeBootstrap}) pass {@code validData = validCurve || iteration > 0}
      * matching C++.
@@ -151,7 +151,7 @@ public interface Traits {
         /**
          * Overrides the curve's max date, which is normally the last node.
          * <p>
-         * Mirrors the C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} slot
+         * Mirrors the C++ {@code InterpolatedCurve<T>::maxDate_} slot
          * ({@code ql/termstructures/interpolatedcurve.hpp:137}), written by
          * {@code IterativeBootstrap::initialize()} ({@code ql/termstructures/iterativebootstrap.hpp:215}). It exists
          * because a bit of extrapolation is used by construction when an instrument's last relevant date falls after

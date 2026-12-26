@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *                / (2*(theta-1))}
  * for {@code theta >= 0, theta != 1}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/plackettcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/plackettcopula.{hpp,cpp}}.
  */
 public final class PlackettCopula implements Copula {
 

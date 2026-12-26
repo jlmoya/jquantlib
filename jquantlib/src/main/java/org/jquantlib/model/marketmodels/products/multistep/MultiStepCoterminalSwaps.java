@@ -35,7 +35,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Multi-step Co-terminal Swaps.
  * <p>
  * Mirrors C++ {@code class MultiStepCoterminalSwaps}
- * (ql/models/marketmodels/products/multistep/multistepcoterminalswaps.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multistepcoterminalswaps.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -41,7 +41,7 @@ import org.jquantlib.util.Visitor;
  * carries no extra state beyond {@link SimpleCashFlow}; the distinct type lets a {@link Visitor} dispatch an amortizing
  * principal payment differently from a generic {@link CashFlow}.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/simplecashflow.hpp:76} ({@code class AmortizingPayment}).
+ * Port of C++ QuantLib {@code ql/cashflows/simplecashflow.hpp:76} ({@code class AmortizingPayment}).
  *
  * @author StatPro Italia (C++ original)
  */

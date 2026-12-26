@@ -16,7 +16,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * <p>Forwards every call to a held {@link LmVolatilityModel}; its own
  * {@code arguments_} list is empty so it does not participate in calibration.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmconstwrappervolmodel.hpp}.
  */
 public class LmConstWrapperVolatilityModel extends LmVolatilityModel {

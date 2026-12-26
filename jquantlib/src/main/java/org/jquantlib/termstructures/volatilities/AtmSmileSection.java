@@ -29,7 +29,7 @@ import org.jquantlib.math.Constants;
  * {@link #atmLevel()} with a caller-supplied value while delegating all other queries ({@code volatility},
  * {@code variance}, {@code minStrike}, {@code maxStrike}, etc.) to the underlying source section.
  *
- * <p>Mirrors C++ QuantLib v1.42.1 {@code AtmSmileSection}
+ * <p>Mirrors C++ QuantLib {@code AtmSmileSection}
  * (atmsmilesection.hpp/.cpp).  Used by {@code MarkovFunctional::updateSmiles()}.
  *
  *

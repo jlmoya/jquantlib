@@ -49,7 +49,7 @@ import org.jquantlib.time.Date;
  * 2D {@link ExtOUWithJumpsProcess}) with a correlated extended
  * Ornstein–Uhlenbeck process for gas (direction 2).
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/experimental/finitedifferences/fdmklugeextouop.{hpp,cpp}}.
  * <p>
  * Composition mirrors the C++ class verbatim:

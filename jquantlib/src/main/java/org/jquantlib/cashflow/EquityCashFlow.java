@@ -45,7 +45,7 @@ import org.jquantlib.util.Visitor;
  * <p>As in C++ only the plain index ratio is kept. An amount that comes from a pricer is worked out each time, and the
  * flow then passes on no change to its observers.
  *
- * <p>Mirrors C++ {@code QuantLib::EquityCashFlow} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::EquityCashFlow}
  * ({@code ql/cashflows/equitycashflow.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

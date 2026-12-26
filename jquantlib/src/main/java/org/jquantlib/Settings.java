@@ -58,14 +58,14 @@ public class Settings {
     private static final String ENFORCES_TODAYS_HISTORIC_FIXINGS = "ENFORCES_TODAYS_HISTORIC_FIXINGS";
 
     /**
-     * Mirrors C++ {@code Settings::includeReferenceDateEvents()} (settings.hpp v1.42.1 lines 95-96, 113). When
+     * Mirrors C++ {@code Settings::includeReferenceDateEvents()} (settings.hpp v1.44.1 lines 95-96, 113). When
      * {@code true}, an {@link org.jquantlib.cashflow.Event} occurring on the reference date is treated as <em>not
      * yet</em> happened (i.e., still pending). Default is {@code false}, matching C++.
      */
     private static final String INCLUDE_REFERENCE_DATE_EVENTS = "INCLUDE_REFERENCE_DATE_EVENTS";
 
     /**
-     * Mirrors C++ {@code Settings::includeTodaysCashFlows()} (settings.hpp v1.42.1 lines 105-106, 114). Java's nullable
+     * Mirrors C++ {@code Settings::includeTodaysCashFlows()} (settings.hpp v1.44.1 lines 105-106, 114). Java's nullable
      * {@link Boolean} corresponds to C++ {@code ext::optional<bool>}: {@code null} means unset (no override),
      * {@code true}/{@code false} apply the override at the evaluation date. Default is {@code null} (unset), matching
      * C++ default-constructed {@code optional}.
@@ -124,7 +124,7 @@ public class Settings {
     }
 
     /**
-     * Mirrors C++ {@code Settings::includeReferenceDateEvents() const} (settings.hpp v1.42.1 line 96).
+     * Mirrors C++ {@code Settings::includeReferenceDateEvents() const} (settings.hpp v1.44.1 line 96).
      *
      * @return whether events occurring on the reference date should be considered as not-yet-happened. Default is
      * {@code false}.
@@ -135,7 +135,7 @@ public class Settings {
     }
 
     /**
-     * Mirrors C++ {@code Settings::includeReferenceDateEvents()} (mutable reference, settings.hpp v1.42.1 line 95).
+     * Mirrors C++ {@code Settings::includeReferenceDateEvents()} (mutable reference, settings.hpp v1.44.1 line 95).
      * Java exposes this as a fluent setter returning {@code this} for chaining.
      */
     public Settings setIncludeReferenceDateEvents(final boolean v) {
@@ -144,7 +144,7 @@ public class Settings {
     }
 
     /**
-     * Mirrors C++ {@code Settings::includeTodaysCashFlows() const} (settings.hpp v1.42.1 line 106). Returns
+     * Mirrors C++ {@code Settings::includeTodaysCashFlows() const} (settings.hpp v1.44.1 line 106). Returns
      * {@code null} when unset (Java's nullable {@link Boolean} = C++ {@code ext::optional<bool>}).
      */
     public Boolean includeTodaysCashFlows() {
@@ -152,7 +152,7 @@ public class Settings {
     }
 
     /**
-     * Mirrors C++ {@code Settings::includeTodaysCashFlows()} (mutable reference, settings.hpp v1.42.1 line 105). Pass
+     * Mirrors C++ {@code Settings::includeTodaysCashFlows()} (mutable reference, settings.hpp v1.44.1 line 105). Pass
      * {@code null} to unset (equivalent to assigning {@code ext::nullopt} in C++).
      */
     public Settings setIncludeTodaysCashFlows(final Boolean v) {
@@ -226,7 +226,7 @@ public class Settings {
             map.put(USE_INDEXED_COUPON, false);
             map.put(REFINE_TO_FULL_MACHINE_PRECISION_USING_HALLEYS_METHOD, false);
             map.put(EVALUATION_DATE, new DateProxy());
-            // C++-aligned defaults (settings.hpp v1.42.1 lines 113-114):
+            // C++-aligned defaults (settings.hpp v1.44.1 lines 113-114):
             //   includeReferenceDateEvents_ = false
             //   includeTodaysCashFlows_ = ext::optional<bool>{} (unset)
             map.put(INCLUDE_REFERENCE_DATE_EVENTS, false);
@@ -281,7 +281,7 @@ public class Settings {
         }
 
         private void assign(final Date date) {
-            // Align with C++ QuantLib v1.42.1 (settings.hpp:141-145):
+            // Align with C++ QuantLib (settings.hpp:136-140):
             // 'if (value() != d) ObservableValue<Date>::operator=(d);'
             // — suppress notifications when assigning the same date.
             //

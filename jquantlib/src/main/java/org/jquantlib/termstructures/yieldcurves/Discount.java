@@ -47,7 +47,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
 /*
- * Phase Bug-Fix-Curve: minValueAfter/maxValueAfter ported from C++ v1.42.1
+ * Phase Bug-Fix-Curve: minValueAfter/maxValueAfter ported from C++
  * ql/termstructures/yield/bootstraptraits.hpp (struct Discount). The previous
  * Java port returned loose constants (Constants.QL_EPSILON / 3.0) because the
  * Java Traits interface did not expose times[]. Now that the interface is
@@ -129,8 +129,8 @@ public class Discount implements Traits {
 
     @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // Discount::minValueAfter (bootstraptraits.hpp lines 81-93).
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // Discount::minValueAfter (bootstraptraits.hpp lines 98-110).
         if ( validData ) {
             // min over data[]/2.0
             double minVal = data[0];
@@ -147,8 +147,8 @@ public class Discount implements Traits {
 
     @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // Discount::maxValueAfter (bootstraptraits.hpp lines 94-102). C++
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // Discount::maxValueAfter (bootstraptraits.hpp lines 111-119). C++
         // does NOT branch on validData here — it always returns
         // data[i-1] * exp(+maxRate * dt). This permits discount factors
         // above 1 for negative rates while bounding the bootstrap search interval.
@@ -158,7 +158,7 @@ public class Discount implements Traits {
 
     @Override
     public void updateGuess(final double[] data, final double value, final int i) {
-        // align to v1.42.1 — C++ Discount::updateGuess sets only
+        // align to v1.44.1 — C++ Discount::updateGuess sets only
         // data[i]; the Java port had Arrays.fill which clobbered all earlier
         // bootstrapped points each iteration, breaking PiecewiseYieldCurve
         // bootstrap on multi-helper inputs.
@@ -177,8 +177,8 @@ public class Discount implements Traits {
 
     @Override
     public int maxIterations() {
-        // Phase Bug-Fix-3: align to v1.42.1 — C++ Discount::maxIterations
-        // returns 100 (bootstraptraits.hpp:123). The Java port had 50,
+        // C++ Discount::maxIterations
+        // returns 100 (bootstraptraits.hpp:140). The Java port had 50,
         // which is too tight for slow-converging combinations like
         // LogCubic+Discount where the iteration loop oscillates over
         // ~50 steps (testLogCubicDiscountConsistency).

@@ -46,7 +46,7 @@ import org.jquantlib.time.Date;
 /**
  * Mid-point engine for credit default swaps.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::MidPointCdsEngine} ({@code ql/pricingengines/credit/midpointcdsengine.{hpp,cpp}}, 239 LOC).
  *
  * <p>The engine computes coupon-leg and default-leg NPVs by approximating each

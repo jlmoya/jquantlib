@@ -52,7 +52,7 @@ import org.jquantlib.time.*;
  * <p>Swap type ({@code Payer} / {@code Receiver}) refers to the equity
  * leg.
  *
- * <p>Mirrors C++ {@code QuantLib::EquityTotalReturnSwap} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::EquityTotalReturnSwap}
  * ({@code ql/instruments/equitytotalreturnswap.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

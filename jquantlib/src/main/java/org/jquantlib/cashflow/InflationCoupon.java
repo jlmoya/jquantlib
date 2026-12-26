@@ -51,7 +51,7 @@ import org.jquantlib.util.Visitor;
  *
  * <p>Note: inflation indices do not contain day counters or calendars.
  *
- * <p>Mirrors C++ {@code QuantLib::InflationCoupon} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::InflationCoupon}
  * (cashflows/inflationcoupon.{hpp,cpp}).
  *
  * @author JQuantLib migration team

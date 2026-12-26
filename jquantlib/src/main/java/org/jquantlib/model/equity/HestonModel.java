@@ -119,7 +119,7 @@ public class HestonModel extends CalibratedModel {
      * Feller-condition constraint for Heston-model calibration: requires {@code sigma >= 0} and
      * {@code sigma * sigma < 2 * kappa * theta}.
      *
-     * <p>Mirrors C++ v1.42.1 {@code HestonModel::FellerConstraint} (nested class declared in
+     * <p>Mirrors C++ {@code HestonModel::FellerConstraint} (nested class declared in
      * {@code ql/models/equity/hestonmodel.hpp}).
      */
     public static class FellerConstraint extends Constraint {

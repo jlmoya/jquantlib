@@ -45,7 +45,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>{@code kappa} can be passed a fixed value (via {@link #fixedKappa(double)}),
  * in which case it is excluded from optimization.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code ExponentialSplinesFitting}
+ * <p>Faithful port of QuantLib {@code ExponentialSplinesFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
  *

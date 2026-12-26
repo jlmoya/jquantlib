@@ -46,8 +46,7 @@ import org.jquantlib.time.Weekday;
 /**
  * Chilean calendars.
  * <p>
- * Faithful port of {@code ql/time/calendars/chile.{hpp,cpp}} from QuantLib
- * v1.42.1 @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/time/calendars/chile.{hpp,cpp}} from QuantLib.
  *
  * <p>Holidays for the Santiago Stock Exchange
  * (data from <a href="https://en.wikipedia.org/wiki/Public_holidays_in_Chile">Wikipedia</a>):

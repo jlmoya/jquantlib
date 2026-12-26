@@ -222,11 +222,11 @@ public class ZabrModel {
      * {@link BicubicSplineInterpolation}.
      */
     public double fullFdPrice(final double strike) {
-        // Grid parameter constants — mirror C++ zabr.cpp lines 203-225.
+        // Grid parameter constants — mirror C++ zabr.cpp lines 206-228.
         final double eps = 0.01;
         final double scaleFactor = 1.5;
         final double normInvEps = new InverseCumulativeNormal().op(1.0 - eps);
-        // alphaI used for forward-grid scaling — see zabr.cpp line 206.
+        // alphaI used for forward-grid scaling — see zabr.cpp line 209.
         final double alphaI = alpha_ * JQuantMath.pow(forward_, beta_ - 1.0);
         // nu_ has already been transformed in the constructor (== nu * alpha^(1-gamma)).
         final double sqrtT = Math.sqrt(expiryTime_);
@@ -252,7 +252,7 @@ public class ZabrModel {
 
         // Forward mesher — two concentrating pieces glued at midpoint
         // x0 = min(forward, strike), x1 = max(forward, strike).
-        // Mirror zabr.cpp lines 240-252.
+        // Mirror zabr.cpp lines 243-255.
         final double x0 = Math.min(forward_, strike);
         final double x1 = Math.max(forward_, strike);
         final int sizefa = Math.max(4, (int) Math.ceil(((x0 + x1) / 2.0 - f0) / (f1 - f0) * (double) sizef));
@@ -401,7 +401,7 @@ public class ZabrModel {
     }
 
     /**
-     * Mirrors C++ {@code ZabrModel::y(strike)} (zabr.cpp lines 363-375).
+     * Mirrors C++ {@code ZabrModel::y(strike)} (zabr.cpp lines 368-380).
      */
     private double y(final double strike) {
         if ( Closeness.isClose(beta_, 1.0) ) {
@@ -414,7 +414,7 @@ public class ZabrModel {
     }
 
     /**
-     * Mirrors C++ {@code ZabrModel::F(y, u)} (zabr.cpp lines 377-385). RHS of the ODE driving {@code u(y)} for the
+     * Mirrors C++ {@code ZabrModel::F(y, u)} (zabr.cpp lines 382-390). RHS of the ODE driving {@code u(y)} for the
      * gamma != 1 case.
      */
     private double F(final double y, final double u) {

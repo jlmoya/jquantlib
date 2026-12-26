@@ -43,7 +43,7 @@ import java.util.List;
  * implied vol and caplet implied vols is non-trivial — handled here via a Brent solve on {@link QuickCap}.
  *
  * <p>Mirrors C++ {@code CapPseudoDerivative}
- * (ql/models/marketmodels/pathwisegreeks/swaptionpseudojacobian.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/swaptionpseudojacobian.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -58,7 +58,7 @@ import java.util.List;
  * VOLATILITIES,
  * AND THE IMPLEMENTATION OF THE LIBOR MARKET MODEL</a>
  */
-// C++ v1.42.1 ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp}
+// C++ ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp}
 public class LiborForwardModelProcess extends StochasticProcess {
 
     //Exception messages
@@ -138,7 +138,7 @@ public class LiborForwardModelProcess extends StochasticProcess {
 
     /**
      * Mirror of C++ {@code Leg LiborForwardModelProcess::cashFlows(Real amount) const}
-     * (ql/legacy/libormarketmodels/lfmprocess.cpp v1.42.1). Builds an {@link IborLeg} of unit-tenor coupons over the
+     * (ql/legacy/libormarketmodels/lfmprocess.cpp). Builds an {@link IborLeg} of unit-tenor coupons over the
      * {@code size_} rolling forward periods of the index.
      */
     public Leg cashFlows(final /*@Real*/ double amount) {

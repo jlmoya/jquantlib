@@ -34,7 +34,7 @@ import org.jquantlib.util.Pair;
 /**
  * Concrete multi-dimensional {@link FdmMesher} over a uniform grid.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/uniformgridmesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/uniformgridmesher.{hpp,cpp}}.
  *
  * <p>Each direction {@code i} is meshed uniformly between {@code boundaries[i].first} and {@code boundaries[i].second}
  * with {@code layout.dim()[i]} points, so the constant per-direction spacing is

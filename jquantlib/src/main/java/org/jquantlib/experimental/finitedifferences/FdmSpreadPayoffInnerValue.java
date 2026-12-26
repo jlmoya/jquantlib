@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * Inner-value calculator for a two-asset spread payoff on an FD mesh.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdmspreadpayoffinnervalue.hpp}.</p>
  *
  * <p>Composes two inner-value calculators (one per asset) and applies a

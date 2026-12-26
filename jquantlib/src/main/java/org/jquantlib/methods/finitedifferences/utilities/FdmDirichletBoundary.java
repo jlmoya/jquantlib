@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOp;
 /**
  * Constant-value Dirichlet boundary condition for the modern Fdm framework.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmdirichletboundary.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmdirichletboundary.{hpp,cpp}}.
  *
  * <p>Sets every cell on the chosen boundary hyperplane (lower or upper, in a given direction) to a fixed scalar
  * {@code valueOnBoundary} after the operator is applied / the system is solved. The boundary indices are computed via

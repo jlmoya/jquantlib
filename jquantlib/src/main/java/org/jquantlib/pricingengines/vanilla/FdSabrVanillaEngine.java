@@ -56,7 +56,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@link FdmCEV1dMesher}) and direction 1 for {@code x = log(alpha)} (built by {@link Concentrating1dMesher} around
  * {@code log(alpha)}).
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/pricingengines/vanilla/fdsabrvanillaengine.{hpp,cpp}}.
  *
  */

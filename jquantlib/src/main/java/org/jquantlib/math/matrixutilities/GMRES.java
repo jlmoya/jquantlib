@@ -21,7 +21,7 @@
 
 /*! \file gmres.hpp
     \brief Generalized minimal residual method
-    Ported from QuantLib v1.42.1.
+    Ported from QuantLib.
 
     References:
     Saad, Yousef. 1996, Iterative methods for sparse linear systems,
@@ -45,7 +45,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
  * <p>Solves the linear system A*x = b using the GMRES(m) algorithm with
  * optional left preconditioning. Supports restart via {@link #solveWithRestart(int, Array, Array)}.
  *
- * <p>Ported from QuantLib v1.42.1
+ * <p>Ported from QuantLib
  * {@code ql/math/matrixutilities/gmres.hpp} and {@code .cpp}.
  */
 public class GMRES {
@@ -218,7 +218,7 @@ public class GMRES {
 
     /**
      * Core GMRES implementation (one cycle, no restart, no convergence check). Mirrors {@code GMRES::solveImpl} in
-     * QuantLib v1.42.1.
+     * QuantLib.
      */
     protected Result solveImpl(final Array b, final Array x0) {
         final double bn = norm2(b);

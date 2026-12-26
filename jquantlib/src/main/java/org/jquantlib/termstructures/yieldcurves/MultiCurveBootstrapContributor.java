@@ -34,8 +34,8 @@ import org.jquantlib.math.matrixutilities.Array;
  * Five-method protocol that lets a bootstrapper participate in a multi-curve global optimisation driven by
  * {@link MultiCurveBootstrap}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MultiCurveBootstrapContributor}
- * ({@code ql/termstructures/globalbootstrap.hpp:40-49}). The protocol splits the contributor's bootstrap into five
+ * <p>Java port of QuantLib {@code MultiCurveBootstrapContributor}
+ * ({@code ql/termstructures/globalbootstrap.hpp:42-51}). The protocol splits the contributor's bootstrap into five
  * hooks so {@link MultiCurveBootstrap} can drive a single concatenated Levenberg-Marquardt problem across multiple
  * contributing curves plus their observers.
  *

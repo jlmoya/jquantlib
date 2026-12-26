@@ -37,7 +37,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Formula: {@code C(u, v) = max((u^-theta + v^-theta - 1)^(-1/theta), 0)}
  * for {@code theta >= -1, theta != 0}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/claytoncopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/claytoncopula.{hpp,cpp}}.
  */
 public final class ClaytonCopula implements Copula {
 

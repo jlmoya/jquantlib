@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 /**
  * Banded linear operator with three diagonals (lower, diag, upper) along a single direction of an N-d mesh.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/triplebandlinearop.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/triplebandlinearop.{hpp,cpp}.
  * <p>
  * Storage uses primitive {@code double[]} for the diagonals and {@code int[]} for the index lookup tables — direct
  * equivalent of the C++ {@code std::unique_ptr<Real[]>} / {@code std::unique_ptr<Size[]>} buffers.

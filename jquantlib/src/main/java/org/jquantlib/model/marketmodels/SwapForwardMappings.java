@@ -36,8 +36,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 /**
  * Utility functions for mapping between swap rates and forward rates.
  *
- * <p>Java port of {@code ql/models/marketmodels/swapforwardmappings.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/swapforwardmappings.{hpp,cpp}}.
  */
 public final class SwapForwardMappings {
 

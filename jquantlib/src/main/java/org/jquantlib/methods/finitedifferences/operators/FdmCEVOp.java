@@ -44,7 +44,7 @@ import java.util.List;
  * <pre>  0.5 * alpha^2 * f^{2*beta} * d^2/df^2  -  r * I</pre>
  * along direction {@code direction}.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/fdmcevop.{hpp,cpp}}.
  *
  */

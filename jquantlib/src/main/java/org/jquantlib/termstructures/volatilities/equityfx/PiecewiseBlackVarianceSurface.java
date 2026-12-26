@@ -49,7 +49,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Black volatility surface built from smile sections.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/termstructures/volatility/equityfx/piecewiseblackvariancesurface.{hpp,cpp}}.
  *
  * <p>This class builds a Black volatility surface from a set of smile

@@ -23,11 +23,11 @@ import org.jquantlib.math.solvers1D.Brent;
 /**
  * Inverse non-central chi-squared cumulative distribution.
  * <p>
- * Direct port of {@code QuantLib::InverseNonCentralCumulativeChiSquareDistribution} (v1.42.1,
+ * Direct port of {@code QuantLib::InverseNonCentralCumulativeChiSquareDistribution} (v1.44.1,
  * ql/math/distributions/chisquaredistribution.{hpp,cpp}). Uses a Brent root-finder against
  * {@link NonCentralCumulativeChiSquareDistribution}.
  * <p>
- * The constructor mirrors v1.42.1's defaults: {@code maxEvaluations = 10} and {@code accuracy = 1e-8}. These are
+ * The constructor mirrors v1.44.1's defaults: {@code maxEvaluations = 10} and {@code accuracy = 1e-8}. These are
  * intentionally tight bounds and may need to be raised for large {@code ncp} (the upper-bracket search doubles the
  * guess until the CDF reaches the target, consuming evaluations from the same budget that Brent later uses).
  */

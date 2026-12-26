@@ -29,14 +29,14 @@ import org.jquantlib.time.Date;
 /**
  * Spreaded caplet/floorlet volatility — adds a constant additive spread to a base optionlet vol surface.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/optionlet/spreadedoptionletvol.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>{@code smileSectionImpl} wraps the base smile in a
  *      {@link SpreadedSmileSection}. Mirrors
- *      C++ v1.42.1 SpreadedOptionletVolatility::smileSectionImpl.</li>
+ *      C++ SpreadedOptionletVolatility::smileSectionImpl.</li>
  *  <li>Java cannot multi-inherit; we extend {@link OptionletVolatilityStructure}
  *      and forward all inspector methods to {@code baseVol_} so that
  *      {@code referenceDate}, {@code maxDate}, {@code calendar}, etc., reflect
@@ -135,7 +135,7 @@ public class SpreadedOptionletVolatility extends OptionletVolatilityStructure {
     //
 
     /**
-     * Mirrors C++ v1.42.1 SpreadedOptionletVolatility::smileSectionImpl (time-based overload, lines 44-49 of
+     * Mirrors C++ SpreadedOptionletVolatility::smileSectionImpl (time-based overload, lines 44-49 of
      * spreadedoptionletvol.cpp):
      * <pre>
      *   baseSmile = baseVol_.smileSection(optionTime, true)

@@ -24,7 +24,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Abstract base class for line-search strategies.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/optimization/linesearch.hpp|cpp}. In C++ {@code operator()} is pure-virtual; Java makes the equivalent
  * {@link #evaluate} abstract. Subclasses such as {@link ArmijoLineSearch} override it.
  */
@@ -110,7 +110,7 @@ public abstract class LineSearch {
     //-- Real update(Array& params, const Array& direction,
     //--             Real beta, const Constraint& constraint);
     //-- in ql/math/optimization/linesearch.cpp (header-only implementation; body
-    //-- in the class body of the hpp for older releases, .cpp in v1.42.1)
+    //-- in the class body of the hpp for older releases, .cpp in v1.44.1)
 
     /**
      * Halve {@code beta} until {@code params + beta*direction} satisfies {@code constraint}, then apply the step to

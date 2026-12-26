@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Base class for Monte Carlo engines.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/mcsimulation.hpp}.
  *
  * <p>Deriving from {@code McSimulation} gives an easy way to write a

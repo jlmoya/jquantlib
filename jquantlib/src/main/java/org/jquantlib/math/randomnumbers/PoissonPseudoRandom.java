@@ -32,7 +32,7 @@ import org.jquantlib.math.distributions.InverseCumulativePoisson;
  *   typedef GenericPseudoRandom&lt;MersenneTwisterUniformRng,
  *                                InverseCumulativePoisson&gt; PoissonPseudoRandom;
  * </pre>
- * defined in {@code ql/math/randomnumbers/rngtraits.hpp} (v1.42.1).
+ * defined in {@code ql/math/randomnumbers/rngtraits.hpp}.
  *
  * <p>The C++ class template carries:
  * <ul>

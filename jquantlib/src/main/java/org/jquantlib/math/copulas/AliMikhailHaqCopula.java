@@ -37,7 +37,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Formula: {@code C(u, v) = (u*v) / (1 - theta*(1-u)*(1-v))} for
  * {@code theta in [-1, 1]}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/alimikhailhaqcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/alimikhailhaqcopula.{hpp,cpp}}.
  */
 public final class AliMikhailHaqCopula implements Copula {
 

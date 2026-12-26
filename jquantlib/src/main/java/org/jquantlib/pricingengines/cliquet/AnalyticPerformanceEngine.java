@@ -56,7 +56,7 @@ import java.util.List;
 /**
  * Pricing engine for performance options using analytical formulae.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticPerformanceEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticPerformanceEngine} in
  * {@code ql/pricingengines/cliquet/analyticperformanceengine.{hpp,cpp}}.
  *
  * @author Jose Moya

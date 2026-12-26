@@ -22,8 +22,7 @@ package org.jquantlib.math.integrals;
  * {@code w(x) = 1} on {@code [-1, 1]}.
  *
  * <p>Port of {@code QuantLib::GaussLegendrePolynomial}
- * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}).
  */
 public final class GaussLegendrePolynomial extends GaussJacobiPolynomial {
 

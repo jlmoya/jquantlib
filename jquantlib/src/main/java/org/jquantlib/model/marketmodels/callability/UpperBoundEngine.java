@@ -42,7 +42,7 @@ import java.util.List;
  * Market-model engine for upper-bound estimation of callable products.
  *
  * <p>Java port of {@code UpperBoundEngine}
- * (ql/models/marketmodels/callability/upperboundengine.{hpp,cpp}, 430 LOC, v1.42.1).
+ * (ql/models/marketmodels/callability/upperboundengine.{hpp,cpp}, 430 LOC, v1.44.1).
  *
  * <p>Pre-condition: {@code product} and {@code hedge} must share the same
  * rate times and exercise times. The engine internally builds a {@link MultiProductComposite} of:
@@ -65,7 +65,7 @@ import java.util.List;
  * of the upper bound.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/upperboundengine.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/upperboundengine.hpp"
  */
 public class UpperBoundEngine {
 

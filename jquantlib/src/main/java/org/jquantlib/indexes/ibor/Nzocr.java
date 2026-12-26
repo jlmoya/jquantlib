@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.NewZealand;
 /**
  * NZOCR (New Zealand Official Cash Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/nzocr.hpp}. Fixed by the Reserve Bank of New Zealand (RBNZ).
+ * Port of C++ QuantLib {@code ql/indexes/ibor/nzocr.hpp}. Fixed by the Reserve Bank of New Zealand (RBNZ).
  *
  * @author JQuantLib migration team
  * @category indexes

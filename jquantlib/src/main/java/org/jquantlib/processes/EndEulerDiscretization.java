@@ -47,7 +47,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * <p>
  * Identical to {@link EulerDiscretization} except that the drift and diffusion
  * are evaluated at the <b>end</b> of the time step, {@code t0 + dt}, rather
- * than at {@code t0}. Mirrors C++ v1.42.1
+ * than at {@code t0}. Mirrors C++
  * {@code ql/processes/endeulerdiscretization.cpp}.
  *
  * @author Frank Hövermann

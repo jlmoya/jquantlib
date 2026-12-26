@@ -26,7 +26,7 @@ package org.jquantlib.math.copulas;
  * Java SAM (single-abstract-method) interface for a bivariate copula C(u, v)
  * where {@code u, v} are marginal CDF values in {@code [0, 1]}.
  *
- * <p>Mirrors the C++ QuantLib v1.42.1 copula function-object idiom (each copula
+ * <p>Mirrors the C++ QuantLib copula function-object idiom (each copula
  * header declares {@code Real operator()(Real, Real) const}). Java uses an
  * explicit SAM so call sites can pass copulas as lambdas or method references.
  *

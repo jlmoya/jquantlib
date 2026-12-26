@@ -61,7 +61,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Interpolated YoY cap/floor term-price surface — concrete subclass.
  *
- * <p>Mirrors C++ v1.42.1 {@code InterpolatedYoYCapFloorTermPriceSurface}
+ * <p>Mirrors C++ {@code InterpolatedYoYCapFloorTermPriceSurface}
  * ({@code ql/experimental/inflation/yoycapfloortermpricesurface.hpp:148}).
  *
  * <p>Interpolators are passed by class (factory-pattern) — {@code I2D} is

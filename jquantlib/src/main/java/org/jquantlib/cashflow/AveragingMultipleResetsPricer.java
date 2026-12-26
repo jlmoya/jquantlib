@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * Multiple-reset pricer that averages sub-period fixings (simple convention).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::AveragingMultipleResetsPricer}
+ * <p>Mirrors C++ {@code QuantLib::AveragingMultipleResetsPricer}
  * in {@code ql/cashflows/multipleresetscoupon.cpp}:
  *
  * <pre>

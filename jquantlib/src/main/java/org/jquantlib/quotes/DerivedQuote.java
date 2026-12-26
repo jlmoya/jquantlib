@@ -37,8 +37,7 @@ import org.jquantlib.util.Observer;
 /**
  * Market quote whose value depends on another quote.
  *
- * <p>Faithful port of {@code ql/quotes/derivedquote.hpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful port of {@code ql/quotes/derivedquote.hpp}.
  *
  * <p>The C++ template parameter {@code UnaryFunction} (typically a free function
  * of signature {@code Real(Real)}) maps to {@link DoubleUnaryOperator} in Java,

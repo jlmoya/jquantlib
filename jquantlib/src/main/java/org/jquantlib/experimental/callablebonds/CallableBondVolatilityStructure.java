@@ -28,7 +28,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Callable-bond volatility structure (abstract).
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/callablebondvolstructure.{hpp,cpp}}.
+ * Port of C++ {@code ql/experimental/callablebonds/callablebondvolstructure.{hpp,cpp}}.
  * <p>
  * This class is purely abstract and defines the interface of concrete callable-bond volatility structures which derive
  * from it.

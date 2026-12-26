@@ -26,7 +26,7 @@ import org.jquantlib.time.Date;
 /**
  * Constant cap/floor term volatility — no time-strike dependence.
  *
- * <p>Java port of C++ QuantLib v1.42.1
+ * <p>Java port of C++ QuantLib
  * {@code ql/termstructures/volatility/capfloor/constantcapfloortermvol.{hpp,cpp}} — class
  * {@code ConstantCapFloorTermVolatility}.
  *

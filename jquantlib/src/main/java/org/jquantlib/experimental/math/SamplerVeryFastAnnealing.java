@@ -30,7 +30,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Very-Fast-Annealing {@link Sampler}. Designed for use with {@link TemperatureVeryFastAnnealing}; requires the
  * parameter space to be bounded above and below.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerVeryFastAnnealing}. The
+ * <p>Java port of QuantLib {@code SamplerVeryFastAnnealing}. The
  * draw rule is
  * {@code y = sign · T · ((1 + 1/T)^|2u-1| - 1)}, {@code x_new = x + y·(upper - lower)},
  * rejecting any out-of-bounds draw.

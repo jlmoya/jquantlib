@@ -30,9 +30,8 @@ import org.jquantlib.math.interpolations.LagrangeInterpolation;
 /**
  * Stochastic collocation inverse cumulative distribution function.
  *
- * <p>Faithful Java port of QuantLib v1.42.1
- * {@code ql/math/randomnumbers/stochasticcollocationinvcdf.{hpp,cpp}}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Faithful Java port of QuantLib
+ * {@code ql/math/randomnumbers/stochasticcollocationinvcdf.{hpp,cpp}}.
  *
  * <p>The class builds a barycentric Lagrange interpolant of an expensive
  * inverse CDF on the Gauss–Hermite abscissae (rescaled by {@code √2}), with an optional sigma rescaling so that the

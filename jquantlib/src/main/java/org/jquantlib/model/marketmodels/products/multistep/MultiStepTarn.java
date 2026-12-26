@@ -34,7 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
 /**
  * Multi-step Target Accrual Redemption Note (TARN).
  * <p>
- * Mirrors C++ {@code class MultiStepTarn} (ql/models/marketmodels/products/multistep/multisteptarn.{hpp,cpp} v1.42.1).
+ * Mirrors C++ {@code class MultiStepTarn} (ql/models/marketmodels/products/multistep/multisteptarn.{hpp,cpp}).
  * <p>
  * Pays a floating coupon and an inverse-floating coupon each step until accumulated inverse-floating coupons reach the
  * target {@code totalCoupon}; the final payment is truncated to ensure exactly {@code totalCoupon} has been paid.

@@ -35,7 +35,7 @@ import org.jquantlib.util.LazyObject;
  * Lazy 2D solver for the extended Ornstein-Uhlenbeck PDE built around {@link FdmExtendedOrnsteinUhlenbeckOp} and a
  * {@link Fdm2DimSolver}.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/experimental/finitedifferences/fdmsimple2dextousolver.hpp} (header-only in C++).</p>
  *
  * <p>The C++ default scheme is {@link FdmSchemeDesc#Hundsdorfer()}; the

@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Libor forward model — exact-cap pricing + Rebonato swaption approximation.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/liborforwardmodel.{hpp,cpp}}.
  *
  * <p>References:

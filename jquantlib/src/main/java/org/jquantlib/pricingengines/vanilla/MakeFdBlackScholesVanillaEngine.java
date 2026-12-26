@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Fluent builder for {@link FdBlackScholesVanillaEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}
  * {@code MakeFdBlackScholesVanillaEngine}.
  *

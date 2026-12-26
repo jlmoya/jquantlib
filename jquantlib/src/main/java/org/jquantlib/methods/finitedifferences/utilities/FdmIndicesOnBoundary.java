@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
 /**
  * Helper class to extract the flat indices on a given boundary of an Fdm layout.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmindicesonboundary.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmindicesonboundary.{hpp,cpp}}.
  *
  * <p>Given an {@link FdmLinearOpLayout}, a {@code direction}, and a
  * {@link BoundaryCondition.Side}, collects the flat indices of all grid cells lying on the lower

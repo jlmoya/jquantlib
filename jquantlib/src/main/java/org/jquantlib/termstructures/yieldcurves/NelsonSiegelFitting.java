@@ -36,7 +36,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * </pre>
  * with parameters {@code (c0, c1, c2, kappa)}.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code NelsonSiegelFitting}
+ * <p>Faithful port of QuantLib {@code NelsonSiegelFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
  *

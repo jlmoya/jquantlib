@@ -56,7 +56,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Vanna/Volga single-barrier option engine.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/experimental/barrieroption/vannavolgabarrierengine.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/experimental/barrieroption/vannavolgabarrierengine.{hpp,cpp}}.
  *
  * <p>The Vanna/Volga approach derives a smile-corrected barrier-option price by
  * blending an analytic flat-vol Black price with vega/vanna/volga adjustments computed from a smile defined by three FX

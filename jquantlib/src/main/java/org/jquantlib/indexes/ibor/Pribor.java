@@ -33,7 +33,7 @@ import org.jquantlib.time.calendars.CzechRepublic;
 /**
  * PRIBOR (Prague Interbank Offered Rate) index, fixed by CFBF.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/pribor.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/pribor.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

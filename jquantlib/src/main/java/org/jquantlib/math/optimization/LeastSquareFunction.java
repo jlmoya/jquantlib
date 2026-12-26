@@ -25,7 +25,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 //-- class LeastSquareFunction; in ql/math/optimization/leastsquare.hpp:60
 
 /**
- * Cost function adapter for least-square problems — a port of QuantLib C++ v1.42.1 {@code LeastSquareFunction}. Wraps a
+ * Cost function adapter for least-square problems — a port of QuantLib C++ {@code LeastSquareFunction}. Wraps a
  * {@link LeastSquareProblem} and exposes it through the {@link CostFunction} interface so that the generic optimization
  * framework can minimize it.
  *
@@ -38,7 +38,7 @@ public class LeastSquareFunction extends CostFunction {
     protected final LeastSquareProblem lsp_;
 
     //-- LeastSquareFunction(LeastSquareProblem& lsp) : lsp_(lsp) {}
-    //-- in ql/math/optimization/leastsquare.hpp:63
+    //-- in ql/math/optimization/leastsquare.hpp:64
     public LeastSquareFunction(final LeastSquareProblem lsp) {
         this.lsp_ = lsp;
     }

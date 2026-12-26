@@ -36,7 +36,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Multi-step Co-terminal Swaptions — one swaption per rate, each ending at the last rate.
  * <p>
  * Mirrors C++ {@code class MultiStepCoterminalSwaptions}
- * (ql/models/marketmodels/products/multistep/multistepcoterminalswaptions.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multistepcoterminalswaptions.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -43,7 +43,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * Pays a payoff based on the value at exercise of the second asset and its corresponding strike, but only if the first
  * instrument is also in the money with respect to its own strike; if not, the payoff is 0.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code TwoAssetCorrelationOption} in
+ * Mirrors C++ QuantLib {@code TwoAssetCorrelationOption} in
  * {@code ql/instruments/twoassetcorrelationoption.{hpp,cpp}}.
  *
  * @author Jose Moya
@@ -70,7 +70,7 @@ public class TwoAssetCorrelationOption extends MultiAssetOption {
     /**
      * Two-asset correlation option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code TwoAssetCorrelationOption::arguments}.
+     * Mirrors C++ QuantLib {@code TwoAssetCorrelationOption::arguments}.
      */
     public static class ArgumentsImpl extends MultiAssetOption.ArgumentsImpl implements MultiAssetOption.Arguments {
 

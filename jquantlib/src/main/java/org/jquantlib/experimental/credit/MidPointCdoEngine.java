@@ -38,7 +38,7 @@ import org.jquantlib.time.Date;
 /**
  * MidPoint CDO engine — mezzanine CDO tranche pricing on schedule steps.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::MidPointCDOEngine}
+ * <p>Java port of QuantLib {@code QuantLib::MidPointCDOEngine}
  * ({@code ql/experimental/credit/midpointcdoengine.{hpp,cpp}}).
  *
  * <p>Reads the basket reference from the {@code SyntheticCdo.Arguments}

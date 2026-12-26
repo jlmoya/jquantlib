@@ -21,8 +21,7 @@ import java.util.List;
 /**
  * Volatility-interpolation specifier interface.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/volatilityinterpolationspecifier.hpp}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/volatilityinterpolationspecifier.hpp}.
  *
  * <p>Specifies how to derive the volatility structure for additional synthetic
  * rates which are interleaved between the original "big" rates.

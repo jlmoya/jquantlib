@@ -57,7 +57,7 @@ public class CADLibor extends Libor {
     }
 
     public CADLibor(final Period tenor, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 cadlibor.hpp settlementDays=0
+        // align(indexes.ibor): match C++ cadlibor.hpp settlementDays=0
         // (was 2) and dayCounter=Actual365Fixed (was Actual360). Per OpenGamma
         // "Interest Rate Instruments and Market Conventions Guide", BBG, IKON
         // — CAD LIBOR (London BBA fixing, discontinued 2013) used CAD

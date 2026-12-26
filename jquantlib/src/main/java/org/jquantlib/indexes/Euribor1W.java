@@ -23,7 +23,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * 1-week Euribor index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/euribor.hpp} ({@code Euribor1W}).
+ * Port of C++ QuantLib {@code ql/indexes/ibor/euribor.hpp} ({@code Euribor1W}).
  *
  * @author JQuantLib migration team
  * @category indexes

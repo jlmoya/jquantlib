@@ -27,7 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * "Greedy" acceptance rule — only points that strictly improve on the current solution are accepted. Depending on the
  * problem, this makes it very unlikely that the optimizer will be able to escape a local optimum.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ProbabilityAlwaysDownhill}.
+ * <p>Java port of QuantLib {@code ProbabilityAlwaysDownhill}.
  */
 public final class ProbabilityAlwaysDownhill implements Probability {
 

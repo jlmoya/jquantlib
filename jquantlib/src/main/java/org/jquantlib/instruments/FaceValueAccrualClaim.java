@@ -34,9 +34,8 @@ import org.jquantlib.time.Date;
 /**
  * Claim on the notional of a reference security, including accrued interest.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::FaceValueAccrualClaim}
- * ({@code ql/instruments/claim.{hpp,cpp}}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Mirrors C++ {@code QuantLib::FaceValueAccrualClaim}
+ * ({@code ql/instruments/claim.{hpp,cpp}}).
  *
  * <p>Computes the CDS settlement amount as
  * {@code notional * (1 - recoveryRate - accrued/refNotional)}, where {@code accrued}

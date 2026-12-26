@@ -35,7 +35,7 @@ package org.jquantlib.model.marketmodels;
  * products encompass the product and its exercise strategy.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/multiproduct.hpp" v1.42.1
+ * @see "ql/models/marketmodels/multiproduct.hpp"
  */
 public abstract class MarketModelMultiProduct {
 

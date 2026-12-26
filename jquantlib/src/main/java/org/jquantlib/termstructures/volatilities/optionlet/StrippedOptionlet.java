@@ -41,10 +41,10 @@ import static org.jquantlib.util.DataFormatters.rate;
  * Helper class to wrap in a {@link StrippedOptionletBase} object a matrix of exogenously calculated optionlet (i.e.
  * caplet/floorlet) volatilities (a.k.a. forward-forward volatilities).
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/optionlet/strippedoptionlet.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>{@code Handle<Quote>} → {@link Handle}{@code <}{@link Quote}{@code >}
  *      with bounded wildcard for compatibility with subclasses of Quote.</li>

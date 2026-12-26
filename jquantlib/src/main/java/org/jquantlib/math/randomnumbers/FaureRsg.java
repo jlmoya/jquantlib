@@ -34,7 +34,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Faure low-discrepancy sequence generator.
  *
- * <p>Direct port of C++ v1.42.1 {@code ql/math/randomnumbers/faurersg.{hpp,cpp}}.
+ * <p>Direct port of C++ {@code ql/math/randomnumbers/faurersg.{hpp,cpp}}.
  * Based on existing Fortran and C algorithms to calculate the Pascal matrix and gray transforms (E. Thiemard;
  * Algorithms 659, 647).
  *

@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Monte Carlo engine for Himalaya options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mchimalayaengine.{hpp,cpp}}.
  *
  * <p>The engine extends {@link HimalayaOption.EngineImpl} (single-inheritance) and embeds an

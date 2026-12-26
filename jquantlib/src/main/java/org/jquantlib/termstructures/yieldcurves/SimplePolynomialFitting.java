@@ -38,7 +38,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * simplifies the diagonal basis used by this method to {@code x[i] * t^(i+1)} (constrained) or {@code x[i] * t^i}
  * (unconstrained).
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code SimplePolynomialFitting}
+ * <p>Faithful port of QuantLib {@code SimplePolynomialFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}). The C++ implementation calls
  * {@code BernsteinPolynomial::get(i,n,t)} which for the diagonal case (i==n) reduces to t^i, written here directly.
  *

@@ -27,7 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * TR-BDF2 time-stepping scheme for the legacy (TridiagonalOperator) finite-difference framework.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/trbdf2.hpp} (the legacy
+ * Java port of C++ {@code ql/methods/finitedifferences/trbdf2.hpp} (the legacy
  * {@code template<class Operator> class TRBDF2}). See <a href="http://ssrn.com/abstract=1648878">SSRN 1648878</a> for
  * the derivation.
  *
@@ -36,7 +36,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * {@code org.jquantlib.methods.finitedifferences.schemes.TrBDF2Scheme} (which targets the {@code FdmLinearOpComposite}
  * framework). The passed operator must be linear and derived from the {@link Operator} contract.
  *
- * <p><strong>Note:</strong> this scheme has zero instantiations in C++ v1.42.1 (dead upstream); it is ported here for
+ * <p><strong>Note:</strong> this scheme has zero instantiations in C++ (dead upstream); it is ported here for
  * legacy-family completeness and cross-validated structurally against the C++ {@code TRBDF2<Operator>} on a trivial
  * linear operator.
  *

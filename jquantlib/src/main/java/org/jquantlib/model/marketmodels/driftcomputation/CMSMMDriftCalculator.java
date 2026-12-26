@@ -35,8 +35,7 @@ import org.jquantlib.model.marketmodels.curvestates.CMSwapCurveState;
 /**
  * Drift computation for constant-maturity-swap market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/driftcomputation/cmsmmdriftcalculator.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/driftcomputation/cmsmmdriftcalculator.{hpp,cpp}}.
  */
 public class CMSMMDriftCalculator {
 

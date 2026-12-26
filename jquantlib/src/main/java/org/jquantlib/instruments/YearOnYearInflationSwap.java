@@ -56,7 +56,7 @@ import java.util.List;
  * where {@code t_M} is the maturity time, {@code P_n(0,t)} is the nominal discount factor at time {@code t}, {@code N}
  * is the notional and {@code I(t)} is the inflation index value at time {@code t}.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YearOnYearInflationSwap}
+ * <p>Mirrors C++ {@code QuantLib::YearOnYearInflationSwap}
  * ({@code ql/instruments/yearonyearinflationswap.{hpp,cpp}}).
  *
  * <p>Type {@code Payer} / {@code Receiver} refers to the YoY (inflation) leg

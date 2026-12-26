@@ -37,7 +37,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * BRL-CDI overnight index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/cdi.hpp/cpp} ({@code Cdi}). Relevant for Brazilian swaps; see
+ * Port of C++ QuantLib {@code ql/indexes/ibor/cdi.hpp/cpp} ({@code Cdi}). Relevant for Brazilian swaps; see
  * <a href="https://en.wikipedia.org/wiki/Brazilian_Swap">Brazilian Swap</a>.
  * <p>
  * The forecast-fixing formula differs from the standard {@link OvernightIndex}: the discount-factor ratio is compounded

@@ -25,7 +25,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 /**
  * Conversion factor between two units of measure for a given commodity.
  * <p>
- * Java port of QuantLib v1.42.1 {@code unitofmeasureconversion.{hpp,cpp}}.
+ * Java port of QuantLib {@code unitofmeasureconversion.{hpp,cpp}}.
  */
 public class UnitOfMeasureConversion {
 

@@ -41,7 +41,7 @@ import org.jquantlib.util.Visitor;
  * carries no extra state beyond {@link SimpleCashFlow}; the distinct type lets a {@link Visitor} dispatch a redemption
  * differently from a generic {@link CashFlow}.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/simplecashflow.hpp:61} ({@code class Redemption}).
+ * Port of C++ QuantLib {@code ql/cashflows/simplecashflow.hpp:61} ({@code class Redemption}).
  *
  * @author StatPro Italia (C++ original)
  */

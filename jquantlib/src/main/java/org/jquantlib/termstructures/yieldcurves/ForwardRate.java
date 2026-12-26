@@ -83,8 +83,8 @@ public class ForwardRate implements Traits {
 
     @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // ForwardRate::minValueAfter (bootstraptraits.hpp lines 258-272).
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // ForwardRate::minValueAfter (bootstraptraits.hpp lines 283-297).
         if ( validData ) {
             double r = data[0];
             for ( int k = 1; k < data.length; ++k ) {
@@ -100,8 +100,8 @@ public class ForwardRate implements Traits {
 
     @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // ForwardRate::maxValueAfter (bootstraptraits.hpp lines 273-286).
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // ForwardRate::maxValueAfter (bootstraptraits.hpp lines 298-311).
         if ( validData ) {
             double r = data[0];
             for ( int k = 1; k < data.length; ++k ) {
@@ -135,8 +135,8 @@ public class ForwardRate implements Traits {
 
     @Override
     public int maxIterations() {
-        // Phase Bug-Fix-3: align to v1.42.1 — C++ ForwardRate::maxIterations
-        // returns 100 (bootstraptraits.hpp:309). The Java port had 30.
+        // C++ ForwardRate::maxIterations
+        // returns 100 (bootstraptraits.hpp:322). The Java port had 30.
         return 100;
     }
 

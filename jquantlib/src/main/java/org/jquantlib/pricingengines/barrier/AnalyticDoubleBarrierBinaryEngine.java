@@ -41,7 +41,7 @@ import org.jquantlib.time.Frequency;
  * Analytic pricing engine for double barrier binary options.
  * <p>
  * Mirrors {@code QuantLib::AnalyticDoubleBarrierBinaryEngine} from
- * {@code ql/pricingengines/barrier/analyticdoublebarrierbinaryengine.cpp} (v1.42.1).
+ * {@code ql/pricingengines/barrier/analyticdoublebarrierbinaryengine.cpp}.
  * <p>
  * Implements C.H.Hui series ("One-Touch Double Barrier Binary Option Values", Applied Financial Economics 6/1996), as
  * described in "The complete guide to option pricing formulas 2nd Ed", E.G. Haug, McGraw-Hill, p.180.

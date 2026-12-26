@@ -41,7 +41,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *                * v^Phi(1/theta + theta/2 * log(-log v / -log u))}
  * for {@code theta >= 0}, where {@code Phi} is the standard-normal CDF.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/huslerreisscopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/huslerreisscopula.{hpp,cpp}}.
  */
 public final class HuslerReissCopula implements Copula {
 

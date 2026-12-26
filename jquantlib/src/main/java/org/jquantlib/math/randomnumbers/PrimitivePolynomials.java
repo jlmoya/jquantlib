@@ -145,7 +145,7 @@ public class PrimitivePolynomials {
     // Alternative primitive polynomials
     //
     // Port of the {@code AltPrimitivePolynomials} table embedded in C++
-    // {@code QuantLib/ql/math/randomnumbers/sobolrsg.cpp} (v1.42.1, file-
+    // {@code QuantLib/ql/math/randomnumbers/sobolrsg.cpp} (v1.44.1, file-
     // scope anonymous namespace, lines 35-106). C++ defines
     // {@code N_ALT_MAX_DEGREE == 8} and {@code maxAltDegree == 52}; the
     // table covers degrees 1..8 with a hand-picked subset of primitive

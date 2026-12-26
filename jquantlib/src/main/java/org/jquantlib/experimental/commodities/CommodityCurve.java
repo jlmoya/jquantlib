@@ -40,7 +40,7 @@ import java.util.SortedMap;
 /**
  * Commodity term structure.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commoditycurve.{hpp,cpp}}.
+ * Java port of QuantLib {@code commoditycurve.{hpp,cpp}}.
  * <p>
  * Stores a set of dates and prices interpolated with a {@link ForwardFlat} scheme. Optionally references a basis curve
  * whose prices are added (after a UoM conversion) when {@link #price(Date, ExchangeContracts, int)} is called.

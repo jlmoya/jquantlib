@@ -62,7 +62,7 @@ import org.jquantlib.util.Visitor;
  * interpolation is used as default; this can be changed by the
  * {@link #setInterpolation(Interpolation2D.Interpolator2D)} method.
  *
- * <p>Mirrors C++ v1.42.1
+ * <p>Mirrors C++
  * {@code ql/termstructures/volatility/equityfx/blackvariancesurface.{hpp,cpp}}. The ctor pads the time axis with a
  * leading {@code t=0.0} sentinel so the variance surface interpolates correctly down to the reference date. The
  * variance matrix is padded along the time (column) axis with a leading column of zeros; the strike (row) axis is NOT

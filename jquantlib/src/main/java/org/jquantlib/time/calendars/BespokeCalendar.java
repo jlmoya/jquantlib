@@ -45,7 +45,7 @@ import org.jquantlib.time.Weekday;
  * This calendar has no predefined set of business days. Holidays and weekdays can be defined by means of the provided
  * interface.
  * <p>
- * ported from C++ v1.42.1 ql/time/calendars/bespokecalendar.{hpp,cpp}.
+ * ported from C++ ql/time/calendars/bespokecalendar.{hpp,cpp}.
  * <p>
  * Note on linked-instances semantics: the C++ port keeps a {@code shared_ptr} to a single {@code BespokeCalendar::Impl}
  * so that copies remain linked. Java does not have copy constructors; each {@code new BespokeCalendar(name)} carries
@@ -61,7 +61,7 @@ public class BespokeCalendar extends Calendar {
      * <p>
      * <b>Warning:</b> different bespoke calendars created with the same name
      * (or different bespoke calendars created with no name) will compare as equal under
-     * {@link Calendar#eq(Calendar, Calendar)} (mirrors C++ v1.42.1 ql/time/calendars/bespokecalendar.hpp:55-58).
+     * {@link Calendar#eq(Calendar, Calendar)} (mirrors C++ ql/time/calendars/bespokecalendar.hpp:55-58).
      *
      * @param name the calendar name; defaults to empty string
      */
@@ -79,7 +79,7 @@ public class BespokeCalendar extends Calendar {
     /**
      * Marks the passed day as part of the weekend.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendars/bespokecalendar.cpp:51-53.
+     * Mirrors C++ ql/time/calendars/bespokecalendar.cpp:51-53.
      */
     public void addWeekend(final Weekday w) {
         ((Impl) impl).addWeekend(w);
@@ -93,7 +93,7 @@ public class BespokeCalendar extends Calendar {
 
         private final String name;
         // Bitmask: bit i (1-based, Sunday=1..Saturday=7) is set when that
-        // weekday is part of the weekend. Mirrors C++ v1.42.1
+        // weekday is part of the weekend. Mirrors C++
         // ql/time/calendars/bespokecalendar.hpp:48-52 (unsigned int weekend_mask_).
         private int weekendMask = 0;
 
@@ -125,7 +125,7 @@ public class BespokeCalendar extends Calendar {
          * weekend mask + holidays state and must NOT share added/removed
          * holiday sets with sibling BespokeCalendar instances.
          * <p>
-         * Mirrors C++ v1.42.1 ql/time/calendars/bespokecalendar.cpp:45-49,
+         * Mirrors C++ ql/time/calendars/bespokecalendar.cpp:45-49,
          * which calls {@code make_shared<BespokeCalendar::Impl>(name)} per
          * construction (each instance owns its own Impl, not a static-shared
          * one as in {@code TARGET}/{@code UnitedStates}).

@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.evolvers.MarketModelVolProcess;
  * Used as the {@code volProcess_} input of {@link org.jquantlib.model.marketmodels.evolvers.SVDDFwdRatePc}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/volprocesses/squarerootandersen.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/volprocesses/squarerootandersen.{hpp,cpp}"
  */
 public class SquareRootAndersen extends MarketModelVolProcess {
 

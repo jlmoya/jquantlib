@@ -33,7 +33,7 @@ import org.jquantlib.cashflow.Leg;
 /**
  * Concrete year-on-year inflation collar.
  *
- * <p>Mirrors C++ v1.42.1 inline class {@code QuantLib::YoYInflationCollar}
+ * <p>Mirrors C++ inline class {@code QuantLib::YoYInflationCollar}
  * ({@code ql/instruments/inflationcapfloor.hpp:122-129}). Calls the
  * {@link YoYInflationCapFloor} constructor with {@code type = Collar} and both
  * cap and floor rates.

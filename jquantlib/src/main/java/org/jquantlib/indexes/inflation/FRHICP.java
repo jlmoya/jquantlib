@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * French HICP (Harmonised Index of Consumer Prices) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::FRHICP}
+ * <p>Mirrors C++ {@code QuantLib::FRHICP}
  * ({@code ql/indexes/inflation/frhicp.hpp:34-39}).
  *
  * <p>Family name is {@code "HICP"}, region France, currency EUR, frequency

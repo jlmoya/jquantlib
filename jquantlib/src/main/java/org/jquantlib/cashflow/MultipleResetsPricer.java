@@ -51,7 +51,7 @@ import java.util.List;
 /**
  * Base pricer for {@link MultipleResetsCoupon}.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::MultipleResetsPricer} in
+ * <p>Mirrors C++ {@code QuantLib::MultipleResetsPricer} in
  * {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}}.
  *
  */

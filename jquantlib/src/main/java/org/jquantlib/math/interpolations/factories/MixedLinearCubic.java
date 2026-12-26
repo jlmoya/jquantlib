@@ -37,7 +37,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Mixed linear/cubic interpolation factory and traits.
  * <p>
- * Mirrors C++ {@code MixedLinearCubic} in {@code ql/math/interpolations/mixedinterpolation.hpp} (v1.42.1, lines
+ * Mirrors C++ {@code MixedLinearCubic} in {@code ql/math/interpolations/mixedinterpolation.hpp} (v1.44.1, lines
  * 96-130).
  *
  * @see MixedLinearCubicInterpolation

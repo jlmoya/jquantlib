@@ -45,7 +45,7 @@ import org.jquantlib.util.Observer;
  * A soft barrier option gets knocked in/out proportionally over the barrier range instead of being knocked in/out in
  * full at a hard barrier. Currently only available with European payoff style.
  * <p>
- * Mirrors {@code QuantLib::SoftBarrierOption} from {@code ql/instruments/softbarrieroption.hpp} (v1.42.1).
+ * Mirrors {@code QuantLib::SoftBarrierOption} from {@code ql/instruments/softbarrieroption.hpp}.
  *
  * @author JQuantLib migration
  */

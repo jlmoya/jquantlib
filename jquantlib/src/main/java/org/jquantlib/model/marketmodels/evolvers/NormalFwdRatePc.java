@@ -41,7 +41,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMNormalDriftCalculato
  * for forward rates.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/normalfwdratepc.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/normalfwdratepc.{hpp,cpp}"
  */
 public class NormalFwdRatePc extends MarketModelEvolver {
 

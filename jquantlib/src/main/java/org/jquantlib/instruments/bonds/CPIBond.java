@@ -43,7 +43,7 @@ import org.jquantlib.time.*;
  * <p>If there is only one date in the schedule it is a zero bond returning an
  * inflated notional.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPIBond}
+ * <p>Mirrors C++ {@code QuantLib::CPIBond}
  * ({@code ql/instruments/bonds/cpibond.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

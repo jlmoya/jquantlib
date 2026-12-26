@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * with second-derivative natural boundary conditions and Hyman monotonicity filtering disabled.
  * <p>
  * Mirrors C++ {@code CubicSplineOvershootingMinimization2} in
- * {@code ql/math/interpolations/cubicinterpolation.hpp} (v1.42.1, lines 245-256).
+ * {@code ql/math/interpolations/cubicinterpolation.hpp} (v1.44.1, lines 245-256).
  *
  * @author JQuantLib migration contributors
  */

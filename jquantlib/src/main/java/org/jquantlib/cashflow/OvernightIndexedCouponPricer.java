@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Base pricer for {@link OvernightIndexedCoupon}.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category cashflows
@@ -123,7 +123,7 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
     // Base class does NOT provide swapletPrice / capletPrice / capletRate /
     // floorletPrice / floorletRate. These remain abstract from
     // FloatingRateCouponPricer; each derived pricer decides whether they apply.
-    // Mirrors C++ v1.42.1 overnightindexedcouponpricer.hpp where the base
+    // Mirrors C++ overnightindexedcouponpricer.hpp where the base
     // OvernightIndexedCouponPricer leaves them pure-virtual and only the
     // CompoundingOvernightIndexedCouponPricer / ArithmeticAveragedOvernightIndexedCouponPricer
     // subclasses install the QL_FAIL "not available" stubs (overnightindexedcouponpricer.hpp:113-117, 155-159).
@@ -135,14 +135,14 @@ public abstract class OvernightIndexedCouponPricer extends FloatingRateCouponPri
     /**
      * Helper: determine the number of fixings used up to {@code date}.
      * <p>
-     * Mirror of the C++ v1.43 anonymous-namespace helper
+     * Mirror of the C++ anonymous-namespace helper
      * (ql/cashflows/overnightindexedcouponpricer.cpp:32-37):
      * <pre>
      *   std::lower_bound(interestDates.begin(), interestDates.end()-1, date) - interestDates.begin()
      * </pre>
      * The search range stops one short of the end, so the result never exceeds the number of fixing dates (which is
-     * always one less than the number of interest dates). v1.42.1 searched the full range and clamped afterwards, but
-     * only when observation shift was on; v1.43 clamps unconditionally.
+     * always one less than the number of interest dates). v1.44.1 searched the full range and clamped afterwards, but
+     * only when observation shift was on; v1.44.1 clamps unconditionally.
      */
     protected int determineNumberOfFixings(final List< Date > interestDates, final Date date) {
         final int upperBound = interestDates.size() - 1;

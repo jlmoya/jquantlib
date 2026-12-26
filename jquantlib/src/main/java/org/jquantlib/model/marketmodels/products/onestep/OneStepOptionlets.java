@@ -36,8 +36,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductOneStep;
 /**
  * One-step Optionlets.
  * <p>
- * Mirrors C++ {@code class OneStepOptionlets} (ql/models/marketmodels/products/onestep/onestepoptionlets.{hpp,cpp}
- * v1.42.1). Each product i emits one cash flow {@code payoff[i](forwardRate(i)) * accrual[i]} (only when the payoff is
+ * Mirrors C++ {@code class OneStepOptionlets} (ql/models/marketmodels/products/onestep/onestepoptionlets.{hpp,cpp}). Each product i emits one cash flow {@code payoff[i](forwardRate(i)) * accrual[i]} (only when the payoff is
  * strictly positive) at paymentTime[i].
  *
  * @author Jose Moya

@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Hundsdorfer-Verwer ADI operator-splitting scheme.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/schemes/hundsdorferscheme.hpp + .cpp.
+ * Java port of C++ ql/methods/finitedifferences/schemes/hundsdorferscheme.hpp + .cpp.
  * <p>
  * The algorithm is a predictor-corrector ADI: an explicit Euler predictor followed by an implicit per-direction sweep,
  * then an explicit corrector using {@code mu} and a second per-direction sweep.

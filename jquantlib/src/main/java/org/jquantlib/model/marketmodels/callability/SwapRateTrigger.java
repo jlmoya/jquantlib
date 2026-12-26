@@ -35,13 +35,13 @@ import org.jquantlib.model.marketmodels.Utilities;
  * Naif callable exercise strategy: exercise when the coterminal swap rate exceeds a per-exercise trigger.
  *
  * <p>Java port of {@code SwapRateTrigger}
- * (ql/models/marketmodels/callability/swapratetrigger.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/swapratetrigger.{hpp,cpp}).
  *
  * <p>Used by {@code testCallableSwapNaif} as a simple alternative to a
  * Longstaff-Schwartz strategy.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/swapratetrigger.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/swapratetrigger.hpp"
  */
 public class SwapRateTrigger implements ExerciseStrategy {
 

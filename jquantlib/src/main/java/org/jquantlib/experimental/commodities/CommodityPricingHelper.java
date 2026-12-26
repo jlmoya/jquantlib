@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * Static commodity-pricing helpers (FX/UoM conversion and unit cost).
  * <p>
- * Java port of QuantLib v1.42.1 {@code commoditypricinghelpers.{hpp,cpp}}.
+ * Java port of QuantLib {@code commoditypricinghelpers.{hpp,cpp}}.
  */
 public final class CommodityPricingHelper {
 
@@ -89,7 +89,7 @@ public final class CommodityPricingHelper {
      * {@code deliverySchedule}, scaling the period quantity according to {@code qtyPeriodicity}, and computing payment
      * dates via {@code paymentTerm}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code CommodityPricingHelper::createPricingPeriods} which currently supports {@code Daily}
+     * Mirrors C++ {@code CommodityPricingHelper::createPricingPeriods} which currently supports {@code Daily}
      * and {@code Monthly} delivery schedules; any other schedule adds no period.
      * <p>
      * The resulting {@link PricingPeriod} instances are appended to {@code pricingPeriods}.

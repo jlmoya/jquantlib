@@ -37,7 +37,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Base class for overnight rate indexes (e.g. Eonia, Sonia, SOFR, Fed Funds).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/iborindex.hpp/cpp} {@code OvernightIndex}. An overnight index is a
+ * Port of C++ QuantLib {@code ql/indexes/iborindex.hpp/cpp} {@code OvernightIndex}. An overnight index is a
  * one-business-day-tenor IborIndex with {@link BusinessDayConvention#Following} and {@code endOfMonth=false}. It is the
  * foundation of OIS swaps and overnight- compounded coupons.
  *

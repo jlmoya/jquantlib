@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Monte Carlo engine for Pagoda options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp}}.
  *
  * @author JQuantLib

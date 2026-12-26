@@ -37,7 +37,7 @@ import org.jquantlib.time.Period;
 /**
  * Heston-model calibration helper.
  * <p>
- * Java port of v1.42.1 {@code ql/models/equity/hestonmodelhelper.{hpp,cpp}}.
+ * Java port of C++ {@code ql/models/equity/hestonmodelhelper.{hpp,cpp}}.
  * <p>
  * Wraps a vanilla European call/put used as a market reference during Heston/Bates calibration. The C++ implementation
  * auto-selects the option type so the chosen leg is in-the-money under the discounted-forward comparison

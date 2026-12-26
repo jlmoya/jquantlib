@@ -36,7 +36,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Differential Evolution global optimizer.
  *
- * <p>Java port of v1.42.1 {@code ql/math/optimization/differentialevolution.{hpp,cpp}}
+ * <p>Java port of C++ {@code ql/math/optimization/differentialevolution.{hpp,cpp}}
  * (Schreyer/Kapturski, 2012).
  *
  * <p>Reference: Price, K., Storn, R., 1997. <em>Differential Evolution &mdash; A
@@ -554,7 +554,7 @@ public class DifferentialEvolution extends OptimizationMethod {
     }
 
     /**
-     * Fluent configuration object. Defaults mirror C++ v1.42.1.
+     * Fluent configuration object. Defaults mirror C++.
      */
     public static final class Configuration {
         public Strategy strategy = Strategy.BestMemberWithJitter;

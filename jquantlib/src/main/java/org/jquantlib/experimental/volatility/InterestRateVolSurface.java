@@ -36,7 +36,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Interest rate volatility (smile) surface.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/interestratevolsurface.{hpp,cpp}}. Concrete subclasses implement
  * {@link BlackVolSurface#smileSectionImpl(double)} for the actual SABR / smile representation.
  */

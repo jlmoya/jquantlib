@@ -41,7 +41,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * longest forward backwards, drift D2_i is computed from the running {@code g[]} values of subsequent forwards.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdrateipc.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdrateipc.{hpp,cpp}"
  */
 public class LogNormalFwdRateIpc extends MarketModelEvolver {
 

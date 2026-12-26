@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Halton low-discrepancy sequence generator.
  *
- * <p>Direct port of C++ v1.42.1 {@code ql/math/randomnumbers/haltonrsg.{hpp,cpp}}.
+ * <p>Direct port of C++ {@code ql/math/randomnumbers/haltonrsg.{hpp,cpp}}.
  * For algorithmic details see chapter 8, paragraph 2 of "Monte Carlo Methods in Finance" by Peter J&auml;ckel.
  *
  * <p>Each call to {@link #nextSequence()} returns a {@link Sample} whose

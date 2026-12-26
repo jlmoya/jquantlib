@@ -35,7 +35,7 @@ import org.jquantlib.util.Visitor;
  * Strips the embedded option from cap floored coupons.
  *
  * <p>Port of {@code ql/experimental/coupons/strippedcapflooredcoupon.{hpp,cpp}}
- * from C++ QuantLib v1.42.1.
+ * from C++ QuantLib.
  *
  * <p>Given a {@link CappedFlooredCoupon}, returns the value of just the embedded
  * option(s): floor-cap collar when both are present, or the long floor / long cap

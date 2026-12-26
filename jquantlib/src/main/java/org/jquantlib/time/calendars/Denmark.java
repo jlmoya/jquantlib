@@ -52,9 +52,9 @@ import static org.jquantlib.time.Month.*;
  *  <li>New Year's Eve, December 31st</li>
  *  </ul>
  *
- * <p>Aligned to C++ QuantLib v1.42.1
+ * <p>Aligned to C++ QuantLib
  * ({@code ql/time/calendars/denmark.cpp}). Compared to the legacy 2008-era
- * JQuantLib rules, the following v1.42.1 changes are folded in:
+ * JQuantLib rules, the following v1.44.1 changes are folded in:
  * <ul>
  *   <li>"Day after Ascension" (em+39) is observed for all years
  *       {@code y >= 2009}.</li>

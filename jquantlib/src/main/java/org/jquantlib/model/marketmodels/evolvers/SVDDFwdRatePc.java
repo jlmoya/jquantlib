@@ -45,7 +45,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * Brace dubbed this "Shifted BGM with Heston vol" in <i>Engineering BGM</i>.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/svddfwdratepc.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/svddfwdratepc.{hpp,cpp}"
  */
 public class SVDDFwdRatePc extends MarketModelEvolver {
 

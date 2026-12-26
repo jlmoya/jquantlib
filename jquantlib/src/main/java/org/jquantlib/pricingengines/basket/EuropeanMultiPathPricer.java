@@ -36,7 +36,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * European-basket multi-path pricer.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/basket/mceuropeanbasketengine.{hpp,cpp}}::{@code EuropeanMultiPathPricer}.
  *
  * <p>Computes {@code basketPayoff(finalPrices) * discount} where

@@ -39,7 +39,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * for {@code a1, a2 >= 0}. C++ stores {@code a1_ = 1 - a1} and
  * {@code a2_ = 1 - a2}, applied as {@code min(y * x^a1_, x * y^a2_)}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/marshallolkincopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/marshallolkincopula.{hpp,cpp}}.
  */
 public final class MarshallOlkinCopula implements Copula {
 

@@ -45,7 +45,7 @@ import org.jquantlib.time.Period;
  * Spread overlay on a base {@link SwaptionVolatilityStructure}: adds a constant additive volatility spread (via a
  * {@link Quote}) to every vol/smile returned by the base.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/swaption/spreadedswaptionvol.{hpp,cpp}}.
  */
 public class SpreadedSwaptionVolatility extends SwaptionVolatilityStructure {

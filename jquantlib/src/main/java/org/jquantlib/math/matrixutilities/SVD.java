@@ -592,14 +592,14 @@ public class SVD {
 
     /**
      * Least-squares solver for the original matrix {@code A}. Mirrors C++
-     * {@code SVD::solveFor} (ql/math/matrixutilities/svd.cpp v1.42.1):
+     * {@code SVD::solveFor} (ql/math/matrixutilities/svd.cpp):
      * builds the truncated pseudo-inverse {@code V * W * Uᵀ} (where {@code W}
      * is diagonal with {@code 1/sᵢ} on the first {@code rank()} entries and
      * zero elsewhere) and applies it to {@code b}.
      *
      * @param b right-hand side of length {@code m}
      * @return the minimum-norm least-squares solution to {@code A x = b}
-     * @see "ql/math/matrixutilities/svd.cpp" v1.42.1 line 528
+     * @see "ql/math/matrixutilities/svd.cpp" v1.44.1 line 528
      */
     public Array solveFor(final Array b) {
         final Matrix W = new Matrix(n, n);

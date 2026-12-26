@@ -95,7 +95,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
      * Projection mask that freezes the mean-reversion {@code a} parameter while leaving {@code sigma} free for
      * calibration.
      *
-     * <p>Faithful port of QuantLib C++ v1.42.1
+     * <p>Faithful port of QuantLib C++
      * {@code HullWhite::FixedReversion()} (see {@code ql/models/shortrate/onefactormodels/hullwhite.hpp}). Returns a
      * 2-element {@code boolean[]} (the HullWhite calibration parameter vector is {@code [a, sigma]} — {@code b} and
      * {@code lambda} are {@code NullParameter}s with size 0 and contribute nothing to
@@ -143,7 +143,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
         }
 
         // temp(x) = (1 - exp(-a*x)) / a, with a small-a Taylor fallback to x.
-        // Aligned to v1.42.1 hullwhite.cpp convexityBias.
+        // Aligned to v1.44.1 hullwhite.cpp convexityBias.
         final double /* @Time */deltaT = (T - t);
         final double /* @Real */tempDeltaT = (a < Constants.QL_EPSILON) ? deltaT : (1.0 - JQuantMath.exp(-a * deltaT))
                 / a;
@@ -199,7 +199,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
     /**
      * 5-argument overload for European option on a forward-starting discount bond.
      * <p>
-     * Aligned to v1.42.1 hullwhite.cpp: option matures at {@code maturity}, written on a discount bond running from
+     * Aligned to v1.44.1 hullwhite.cpp: option matures at {@code maturity}, written on a discount bond running from
      * {@code bondStart} to {@code bondMaturity}.
      */
     public double discountBondOption(final Option.Type type, final double strike, final double /* @Time */ maturity,
@@ -217,7 +217,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
                     - JQuantMath.exp(-2.0 * _a * bondMaturity);
             // The above should always be positive, but due to numerical
             // errors it can be a very small negative number. Floor at 0
-            // to avoid NaNs (matches v1.42.1 hullwhite.cpp).
+            // to avoid NaNs (matches C++ hullwhite.cpp).
             v = sigma() / (_a * Math.sqrt(2.0 * _a)) * Math.sqrt(Math.max(c, 0.0));
         }
         final double /* @Real */f = termStructureConsistentModelClass.termStructure().currentLink()
@@ -238,7 +238,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
                 termStructureConsistentModelClass.termStructure());
         // needed to activate the above constructor
         final ShortRateDynamics numericDynamics = (new Dynamics(phi, a(), sigma()));
-        // Aligned to v1.42.1 hullwhite.cpp: TrinomialTree built with default
+        // Aligned to v1.44.1 hullwhite.cpp: TrinomialTree built with default
         // isPositive=false because the Gaussian state can be negative.
         final TrinomialTree trinomial = new TrinomialTree(numericDynamics.process(), grid);
         final ShortRateTree numericTree = new OneFactorModel.ShortRateTree(trinomial, numericDynamics, grid);
@@ -260,7 +260,7 @@ public class HullWhite extends Vasicek implements TermStructureConsistentModel {
                 x += dx;
             }
             value = JQuantMath.log(value / discountBond) / dt;
-            // Aligned to v1.42.1 hullwhite.cpp tree(grid) — key is the time
+            // Aligned to v1.44.1 hullwhite.cpp tree(grid) — key is the time
             // value at index i, not the grid index. C++ uses grid[i] which
             // returns Time; Java equivalent is grid.at(i).
             impl.set(grid.at(i), value);

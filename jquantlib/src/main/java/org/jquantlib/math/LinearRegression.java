@@ -37,9 +37,8 @@ import java.util.List;
 /**
  * Linear regression {@code y_i = a_0 + a_1*x_0 + ... + a_n*x_{n-1} + eps}, solved via SVD-based least squares.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/math/linearleastsquaresregression.hpp::LinearRegression}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of {@code QuantLib
+ * ql/math/linearleastsquaresregression.hpp::LinearRegression}.
  *
  * <p>Convenience wrapper over {@link GeneralLinearLeastSquares} that builds
  * a default basis from the input. The basis layout matches C++ {@code details::LinearFcts}:

@@ -41,7 +41,7 @@ import org.jquantlib.util.Observer;
 /**
  * Double Barrier option on a single asset.
  * <p>
- * Mirrors {@code QuantLib::DoubleBarrierOption} from {@code ql/instruments/doublebarrieroption.hpp} (v1.42.1).
+ * Mirrors {@code QuantLib::DoubleBarrierOption} from {@code ql/instruments/doublebarrieroption.hpp}.
  *
  * @author JQuantLib migration
  */
@@ -199,7 +199,7 @@ public class DoubleBarrierOption extends OneAssetOption {
         }
 
         /**
-         * Mirrors {@code DoubleBarrierOption::engine::triggered} (v1.42.1): underlying is at or beyond either barrier.
+         * Mirrors {@code DoubleBarrierOption::engine::triggered}: underlying is at or beyond either barrier.
          */
         protected boolean triggered(final double underlying) {
             return underlying <= a.barrier_lo || underlying >= a.barrier_hi;

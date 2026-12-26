@@ -36,12 +36,12 @@ import org.jquantlib.time.Date;
 /**
  * SmileSection that adds a constant additive volatility spread to an underlying smile section.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/spreadedsmilesection.{hpp,cpp}}.
  *
  * <p>volatility(k) = underlying.volatility(k) + spread.value().
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *   <li>C++ inherits {@link SmileSection} and overrides every inspector
  *       (minStrike, maxStrike, atmLevel, exerciseDate, exerciseTime,

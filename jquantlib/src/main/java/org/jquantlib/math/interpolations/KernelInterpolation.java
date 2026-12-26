@@ -33,7 +33,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 /**
  * Kernel interpolation between discrete points.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/interpolations/kernelinterpolation.hpp}.
  *
  * <p>Implementation of the kernel interpolation approach described in

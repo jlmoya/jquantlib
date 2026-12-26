@@ -35,7 +35,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <p>Formula: {@code C(u, v) = u * v}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/independentcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/independentcopula.{hpp,cpp}}.
  */
 public final class IndependentCopula implements Copula {
 

@@ -105,7 +105,7 @@ public class NormalDistribution implements Derivative {
      */
     @Override
     public double op(final double x) /* @ReadOnly */ {
-        // Mirrors C++ v1.42.1 normaldistribution.hpp NormalDistribution::operator():
+        // Mirrors C++ normaldistribution.hpp NormalDistribution::operator():
         //   delta = x - mean
         //   exponent = -delta^2 / (2*sigma^2)
         //   pdf = M_SQRT_2 * M_1_SQRTPI / sigma * exp(exponent)

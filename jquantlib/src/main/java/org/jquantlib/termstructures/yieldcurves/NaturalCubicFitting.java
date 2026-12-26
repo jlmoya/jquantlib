@@ -37,7 +37,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * at ends) is used. If {@code constrainAtZero} is true (always true in C++), {@code d(0)} is
  * fixed to 1.0 and the parameter vector {@code x} contains the remaining nodal values.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code NaturalCubicFitting}
+ * <p>Faithful port of QuantLib {@code NaturalCubicFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
  */

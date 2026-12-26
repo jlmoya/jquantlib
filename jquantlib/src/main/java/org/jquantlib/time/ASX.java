@@ -37,7 +37,7 @@ import org.jquantlib.Settings;
 /**
  * Main cycle of the Australian Securities Exchange (ASX) months.
  *
- * <p>Port of v1.42.1 ql/time/asx.{hpp,cpp}.
+ * <p>Port of C++ ql/time/asx.{hpp,cpp}.
  */
 public final class ASX {
 

@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * Discretized callable fixed-rate bond used by tree pricing.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/discretizedcallablefixedratebond.{hpp,cpp}}.
+ * Port of C++ {@code ql/experimental/callablebonds/discretizedcallablefixedratebond.{hpp,cpp}}.
  */
 public class DiscretizedCallableFixedRateBond extends DiscretizedAsset {
 

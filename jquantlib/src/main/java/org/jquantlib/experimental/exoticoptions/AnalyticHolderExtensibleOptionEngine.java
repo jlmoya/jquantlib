@@ -53,7 +53,7 @@ import org.jquantlib.time.Frequency;
  * <p>
  * Formulas from Haug, "Option Pricing Formulas".
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticHolderExtensibleOptionEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticHolderExtensibleOptionEngine} in
  * {@code ql/pricingengines/exotic/analyticholderextensibleoptionengine.{hpp,cpp}}.
  *
  * @author Jose Moya

@@ -28,7 +28,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Modified Cauchy cooling rescaled by inverse dimension: {@code T_i(k) = T0_i / k_i^{1/N}}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code TemperatureCauchy1D}.
+ * <p>Java port of QuantLib {@code TemperatureCauchy1D}.
  */
 public final class TemperatureCauchy1D implements Temperature {
 

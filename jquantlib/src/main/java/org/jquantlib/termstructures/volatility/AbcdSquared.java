@@ -34,7 +34,7 @@ package org.jquantlib.termstructures.volatility;
  * {@code f(T - t) * f(S - t)}. Helper used by unit tests / numerical integrators (e.g.
  * {@code SegmentIntegral}) to cross-check the analytic primitive in {@link AbcdFunction}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/abcd.{hpp,cpp}}
+ * <p>Java port of QuantLib {@code ql/termstructures/volatility/abcd.{hpp,cpp}}
  * (the {@code AbcdSquared} helper section).
  */
 public class AbcdSquared {

@@ -51,7 +51,7 @@ import org.jquantlib.util.Visitor;
  * <p>The other currency in the pair (other than the collateral one) must be discounted using
  * {@code fwdPoints}.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code FxSwapRateHelper}
+ * <p>Faithful port of QuantLib {@code FxSwapRateHelper}
  * (ql/termstructures/yield/ratehelpers.{hpp,cpp}).
  *
  */

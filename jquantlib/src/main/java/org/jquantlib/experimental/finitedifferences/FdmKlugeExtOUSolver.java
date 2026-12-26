@@ -34,7 +34,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Kluge / extended Ornstein-Uhlenbeck 3D FDM solver.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdmklugeextousolver.hpp}
  * (header-only template). C++ templates the solver on its dimension
  * ({@code N >= 3}); the Java port uses {@link FdmNdimSolver}, whose

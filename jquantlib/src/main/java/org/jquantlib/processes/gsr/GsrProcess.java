@@ -1,8 +1,7 @@
 /*
  Copyright (C) 2013, 2015 Peter Caspers
 
- Ported to Java from QuantLib v1.42.1 ql/processes/gsrprocess.hpp + .cpp
- (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5).
+ Ported to Java from QuantLib ql/processes/gsrprocess.hpp + .cpp.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -33,8 +32,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>If a single reversion value is provided it is treated as constant.
  * Results are cached; call {@link #flushCache()} after parameter changes.
  *
- * <p>Ported from QuantLib v1.42.1 {@code ql/processes/gsrprocess.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Ported from QuantLib {@code ql/processes/gsrprocess.{hpp,cpp}}.
  *
  * @see GsrProcessCore
  */

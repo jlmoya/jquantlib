@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * Square-root (CIR) Fokker-Planck forward operator.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmsquarerootfwdop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmsquarerootfwdop.{hpp,cpp}}.
  * <p>
  * Discretizes the forward operator {@code dp/dt = d/dv[ kappa*(v - theta)*p ] + 0.5 * sigma^2 * d^2/dv^2 [v*p]} for a
  * Cox-Ingersoll-Ross variance process. Three transformations of the unknown are supported:

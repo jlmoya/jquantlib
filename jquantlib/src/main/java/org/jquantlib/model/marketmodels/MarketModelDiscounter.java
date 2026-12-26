@@ -39,7 +39,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * at the bracketing rate indices vs the numeraire.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/discounter.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/discounter.{hpp,cpp}"
  */
 public class MarketModelDiscounter {
 

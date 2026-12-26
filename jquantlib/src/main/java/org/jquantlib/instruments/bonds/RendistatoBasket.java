@@ -49,7 +49,7 @@ import org.jquantlib.util.WeakReferenceObservable;
  * Basket of Italian BTPs used by the Rendistato (Italian-bond average-yield)
  * index calculator.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RendistatoBasket}
+ * <p>Java port of QuantLib {@code RendistatoBasket}
  * (ql/instruments/bonds/btp.{hpp,cpp}).
  *
  * <p>Acts as both Observer (of the input clean-price quotes — forwards

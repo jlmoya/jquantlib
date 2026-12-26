@@ -42,7 +42,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * subclasses may override to provide a more efficient implementation.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/marketmodel.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/marketmodel.{hpp,cpp}"
  */
 public abstract class MarketModel {
 

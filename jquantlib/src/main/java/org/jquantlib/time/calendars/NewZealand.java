@@ -59,7 +59,7 @@ import static org.jquantlib.time.Weekday.Tuesday;
  * Additional holidays for {@link Market#Auckland}:
  * <ul><li>Anniversary Day, Monday nearest January 29th</li></ul>
  *
- * <p>Aligned to C++ QuantLib v1.42.1 ({@code ql/time/calendars/newzealand.{hpp,cpp}}).
+ * <p>Aligned to C++ QuantLib ({@code ql/time/calendars/newzealand.{hpp,cpp}}).
  * Compared to the legacy 2008-era JQuantLib rules:
  * <ul>
  *   <li>{@link Market} enum added (Wellington / Auckland);</li>

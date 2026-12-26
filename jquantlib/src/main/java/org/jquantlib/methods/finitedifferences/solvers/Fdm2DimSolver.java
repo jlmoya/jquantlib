@@ -38,7 +38,7 @@ import org.jquantlib.util.LazyObject;
  * Lazy 2D wrapper around {@link FdmBackwardSolver} that interpolates the rolled-back state as a function of two
  * underlyings.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdm2dimsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdm2dimsolver.{hpp,cpp}}.
  *
  * <p>The Java port uses {@link BicubicSplineInterpolation} as the direct
  * equivalent of C++ {@code BicubicSpline}. {@code BicubicSplineInterpolation} only exposes the {@code op(x,y)} value
@@ -128,7 +128,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Finite-difference theta estimate at {@code (x, y)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code Fdm2DimSolver::thetaAt}: returns {@link Constants#NULL_REAL} (matching C++
+     * Mirrors C++ {@code Fdm2DimSolver::thetaAt}: returns {@link Constants#NULL_REAL} (matching C++
      * {@code Null<Real>()}) if the first stopping time is exactly zero. Otherwise, builds a fresh
      * {@link BicubicSplineInterpolation} from the snapshot recorded by {@link #thetaCondition} and returns
      * {@code (snap(x,y) - interpolateAt(x,y)) / thetaCondition.getTime()}.
@@ -165,7 +165,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Analytic first partial derivative of the bicubic spline along x at {@code (xq, yq)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code BicubicSplineImpl::derivativeX} (lines 81–93 of
+     * Mirrors C++ {@code BicubicSplineImpl::derivativeX} (lines 81–93 of
      * {@code bicubicsplineinterpolation.hpp}): build a 1D x-section by evaluating the bicubic spline at every x-grid
      * node for the fixed query y, then return the first derivative of a fresh cubic spline through that section
      * evaluated at xq.
@@ -179,7 +179,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Analytic second partial derivative of the bicubic spline along x at {@code (xq, yq)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code BicubicSplineImpl::secondDerivativeX} (lines 95–108 of
+     * Mirrors C++ {@code BicubicSplineImpl::secondDerivativeX} (lines 95–108 of
      * {@code bicubicsplineinterpolation.hpp}): same x-section construction as {@link #derivativeX}, returning the
      * second derivative of the section spline at xq.
      */
@@ -207,7 +207,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Analytic first partial derivative of the bicubic spline along y at {@code (xq, yq)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code BicubicSplineImpl::derivativeY} (lines 110–121 of
+     * Mirrors C++ {@code BicubicSplineImpl::derivativeY} (lines 110–121 of
      * {@code bicubicsplineinterpolation.hpp}). Same idea as {@link #derivativeX} but along the y-axis: build a 1D cubic
      * spline by sampling the bicubic value at every y-grid node for the fixed query x, then return the first derivative
      * of that section at yq.
@@ -221,7 +221,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Analytic second partial derivative of the bicubic spline along y at {@code (xq, yq)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code BicubicSplineImpl::secondDerivativeY} (lines 123–135 of
+     * Mirrors C++ {@code BicubicSplineImpl::secondDerivativeY} (lines 123–135 of
      * {@code bicubicsplineinterpolation.hpp}).
      */
     public double derivativeYY(final double xq, final double yq) {
@@ -233,7 +233,7 @@ public class Fdm2DimSolver extends LazyObject {
     /**
      * Mixed partial derivative {@code d^2/dxdy} of the bicubic spline at {@code (xq, yq)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code BicubicSplineImpl::derivativeXY} (lines 137–149 of
+     * Mirrors C++ {@code BicubicSplineImpl::derivativeXY} (lines 137–149 of
      * {@code bicubicsplineinterpolation.hpp}): build a 1D section in x by evaluating the y-derivative at every x-grid
      * node for the fixed query y, then return the x-derivative of a fresh cubic spline through that section.
      */

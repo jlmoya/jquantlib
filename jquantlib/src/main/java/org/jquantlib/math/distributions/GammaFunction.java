@@ -52,7 +52,7 @@ public class GammaFunction {
     //
 
     /**
-     * The Gamma function value itself. Mirrors C++ v1.42.1 {@code QuantLib::GammaFunction::value(Real)}: uses
+     * The Gamma function value itself. Mirrors C++ {@code QuantLib::GammaFunction::value(Real)}: uses
      * {@link #logValue} for {@code x >= 1}, the recurrence {@code Γ(x) = Γ(x+1)/x} for {@code x ∈ (-20, 1)}, and the
      * reflection formula {@code Γ(-x) = -π / (Γ(x)·x·sin(πx))} for very negative arguments.
      *

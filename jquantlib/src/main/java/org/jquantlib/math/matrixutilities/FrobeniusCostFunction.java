@@ -24,8 +24,7 @@ import org.jquantlib.math.optimization.CostFunction;
  * Cost function associated with the Frobenius matrix norm.
  *
  * <p>Faithful Java port of {@code QuantLib::FrobeniusCostFunction}
- * (v1.42.1 {@code ql/math/matrixutilities/tapcorrelations.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/matrixutilities/tapcorrelations.{hpp,cpp}}, pinned).
  *
  * <p>Given a target matrix and a parameterized matrix-building function
  * {@code f(x, matrixSize, rank)}, the cost is

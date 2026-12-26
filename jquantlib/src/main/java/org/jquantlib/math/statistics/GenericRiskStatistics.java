@@ -133,7 +133,7 @@ public class GenericRiskStatistics extends GaussianStatistics implements Cloneab
     public /*@Real*/ double regret(final /*@Real*/ double target) /*@ReadOnly*/ {
         // average over the range below the target
         //
-        // C++ (riskstatistics.hpp v1.42.1):
+        // C++ (riskstatistics.hpp):
         //   expectationValue([=](Real xi){ Real d = xi - target; return d*d; },
         //                    [=](Real xi){ return xi < target; });
         //
@@ -219,7 +219,7 @@ public class GenericRiskStatistics extends GaussianStatistics implements Cloneab
     public /*@Real*/ double shortfall(final /*@Real*/ double target) /*@ReadOnly*/ {
         QL.ensure(samples() != 0, EMPTY_SAMPLE_SET);
 
-        // C++ (riskstatistics.hpp v1.42.1):
+        // C++ (riskstatistics.hpp):
         //   expectationValue([=](Real x){ return x < target ? 1.0 : 0.0; }).first
         //
         // History: pre-2026-05-23 this used Clipped(less, Constant(1.0)) which
@@ -234,7 +234,7 @@ public class GenericRiskStatistics extends GaussianStatistics implements Cloneab
      * averaged shortfallness, defined as {@latex[ \mathrm{E}\left[ t-x \;|\; x<t \right] }
      */
     public /*@Real*/ double averageShortfall(final /*@Real*/ double target) /*@ReadOnly*/ {
-        // C++ (riskstatistics.hpp v1.42.1):
+        // C++ (riskstatistics.hpp):
         //   expectationValue([=](Real xi){ return target - xi; },
         //                    [=](Real xi){ return xi < target; });
         //

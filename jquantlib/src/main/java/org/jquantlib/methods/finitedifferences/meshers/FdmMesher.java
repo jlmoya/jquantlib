@@ -28,7 +28,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
 /**
  * Multi-dimensional Fdm grid mesher.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/meshers/fdmmesher.hpp.
+ * Java port of C++ ql/methods/finitedifferences/meshers/fdmmesher.hpp.
  * <p>Finite-difference operators use the mesh to locate points and measure grid spacing.
  *
  */

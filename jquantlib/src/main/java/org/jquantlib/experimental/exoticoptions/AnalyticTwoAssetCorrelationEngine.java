@@ -46,7 +46,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Analytic engine for two-asset correlation option (Zhang 1995 closed-form, from Haug "Option Pricing Formulas").
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticTwoAssetCorrelationEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticTwoAssetCorrelationEngine} in
  * {@code ql/pricingengines/exotic/analytictwoassetcorrelationengine.{hpp,cpp}}.
  *
  * @author Jose Moya

@@ -43,9 +43,8 @@ import java.util.List;
 /**
  * Least-square Monte Carlo engine for American-style multi-asset path options.
  *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/experimental/mcbasket/mcamericanpathengine.hpp}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of C++ QuantLib
+ * {@code ql/experimental/mcbasket/mcamericanpathengine.hpp}.
  *
  * <p>Per the C++ docstring: "This method is intrinsically weak for
  * out-of-the-money options."

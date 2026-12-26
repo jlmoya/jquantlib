@@ -30,7 +30,7 @@ import java.util.Map;
 /**
  * Unit-of-measure specification.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/experimental/commodities/unitofmeasure.hpp}.
+ * Java port of QuantLib {@code ql/experimental/commodities/unitofmeasure.hpp}.
  * <p>
  * Default-constructed instances have undefined behaviour and act only as placeholders until reassigned.
  */

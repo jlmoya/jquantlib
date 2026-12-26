@@ -45,7 +45,7 @@ import java.lang.reflect.InvocationTargetException;
 /**
  * Pricing engine for barrier options using binomial trees.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/barrier/binomialbarrierengine.hpp}
  * {@code BinomialBarrierEngine<T,D>}. C++ is templated on a tree class {@code T} and a discretized-asset
  * class {@code D} (either {@link DiscretizedBarrierOption} or {@link DiscretizedDermanKaniBarrierOption}); Java carries

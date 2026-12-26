@@ -38,8 +38,7 @@ import org.jquantlib.time.Weekday;
 /**
  * Romanian calendars.
  * <p>
- * Faithful port of {@code ql/time/calendars/romania.{hpp,cpp}} from QuantLib
- * v1.42.1 @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/time/calendars/romania.{hpp,cpp}} from QuantLib.
  *
  * <p>Public holidays:
  * <ul>

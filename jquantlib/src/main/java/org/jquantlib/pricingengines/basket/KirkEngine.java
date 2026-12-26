@@ -43,7 +43,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * <p>Kirk, E. "Correlation in the Energy Markets", in <i>Managing Energy
  * Price Risk</i>, London: Risk Publications and Enron, pp. 71-78.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/kirkengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

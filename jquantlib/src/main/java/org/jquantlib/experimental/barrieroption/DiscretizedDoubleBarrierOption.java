@@ -42,7 +42,7 @@ import java.util.List;
  * Used with {@link BinomialDoubleBarrierEngine} to implement a standard binomial algorithm for double barrier options.
  * <p>
  * Mirrors {@code QuantLib::DiscretizedDoubleBarrierOption} from
- * {@code ql/experimental/barrieroption/discretizeddoublebarrieroption.hpp} (v1.42.1).
+ * {@code ql/experimental/barrieroption/discretizeddoublebarrieroption.hpp}.
  *
  * @author JQuantLib migration
  */

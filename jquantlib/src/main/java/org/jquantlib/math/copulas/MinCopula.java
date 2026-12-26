@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code max(u + v - 1, 0)}; this is the minimum copula in the partial order
  * of copulas (it is a lower bound).
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/mincopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/mincopula.{hpp,cpp}}.
  */
 public final class MinCopula implements Copula {
 

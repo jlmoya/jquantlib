@@ -44,9 +44,8 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Random default times using a one-factor Gaussian copula.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::GaussianRandomDefaultModel}
- * ({@code ql/experimental/credit/randomdefaultmodel.{hpp,cpp}}). Pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code QuantLib::GaussianRandomDefaultModel}
+ * ({@code ql/experimental/credit/randomdefaultmodel.{hpp,cpp}}). Pinned.
  *
  * <p>For each name {@code j}, a systemic factor {@code M = values[0]} and an
  * idiosyncratic factor {@code Z_j = values[j+1]} (both standard normal) are

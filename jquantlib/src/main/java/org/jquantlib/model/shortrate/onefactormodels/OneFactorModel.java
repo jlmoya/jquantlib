@@ -85,7 +85,7 @@ public abstract class OneFactorModel extends ShortRateModel {
     /**
      * <p>Base class describing the short-rate dynamics. </p>
      * <p>
-     * Aligned to v1.42.1 onefactormodel.hpp lines 54-55: {@code class OneFactorModel::ShortRateDynamics} is declared
+     * Aligned to v1.44.1 onefactormodel.hpp lines 54-55: {@code class OneFactorModel::ShortRateDynamics} is declared
      * {@code public} in C++. Elevated from {@code protected} to {@code public} so the modern Fdm
      * framework operators (FdmHullWhiteOp) can refer to the dynamics return type from outside the
      * {@code onefactormodels} package.
@@ -138,7 +138,7 @@ public abstract class OneFactorModel extends ShortRateModel {
      * <p>
      * Visibility-widened to {@code public} so cross-package callers (callable-bond engines) can downcast a
      * {@code Lattice} returned from {@link #tree(TimeGrid)} and invoke {@link #setSpread} for OAS pricing. Mirrors C++
-     * v1.42.1 onefactormodel.hpp line 75 where the class is declared {@code public} on {@code OneFactorModel}.
+     * onefactormodel.hpp line 75 where the class is declared {@code public} on {@code OneFactorModel}.
      */
     public class ShortRateTree extends TreeLattice1D {
 
@@ -149,7 +149,7 @@ public abstract class OneFactorModel extends ShortRateModel {
         private final TrinomialTree tree_;
         private final ShortRateDynamics dynamics_;
         /**
-         * Continuously-compounded spread added to the model short-rate when computing discounts. Mirrors C++ v1.42.1
+         * Continuously-compounded spread added to the model short-rate when computing discounts. Mirrors C++
          * onefactormodel.hpp:113 {@code Spread spread_;}. Default 0.0.
          */
         private double spread_ = 0.0;
@@ -204,7 +204,7 @@ public abstract class OneFactorModel extends ShortRateModel {
         @Override
         public /* @DiscountFactor */ double discount(final int i, final int index) /* @ReadOnly */ {
             final double x = tree_.underlying(i, index);
-            // Mirrors C++ v1.42.1 onefactormodel.hpp:91-94 —
+            // Mirrors C++ onefactormodel.hpp:91-94 —
             //   Rate r = dynamics_->shortRate(timeGrid()[i], x) + spread_;
             /*@Rate*/
             final double r = dynamics_.shortRate(timeGrid().get(i), x) + spread_;
@@ -213,7 +213,7 @@ public abstract class OneFactorModel extends ShortRateModel {
 
         /**
          * Set a continuously-compounded spread to be added to the model short-rate when computing discount factors.
-         * Used by callable-bond engines to support OAS pricing. Mirrors C++ v1.42.1 onefactormodel.hpp:105-108
+         * Used by callable-bond engines to support OAS pricing. Mirrors C++ onefactormodel.hpp:105-108
          * {@code setSpread(Spread)}.
          */
         public void setSpread(final double spread) {

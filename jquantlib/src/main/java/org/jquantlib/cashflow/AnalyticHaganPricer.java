@@ -34,7 +34,7 @@ import org.jquantlib.time.Date;
 /**
  * Closed-form Hagan CMS-coupon pricer (eq. 3.5b/3.5c, 3.4c).
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticHaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}.
+ * Mirrors C++ QuantLib {@code AnalyticHaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}.
  * Implements the second-order static-replication formulas using only G' at the forward swap rate.
  */
 public class AnalyticHaganPricer extends HaganPricer {

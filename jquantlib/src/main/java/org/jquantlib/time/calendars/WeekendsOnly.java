@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
 /**
  * "Weekends only" calendar.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::WeekendsOnly} ({@code ql/time/calendars/weekendsonly.{hpp,cpp}}).
  *
  * <p>This calendar has no bank holidays except for Saturdays and Sundays. It

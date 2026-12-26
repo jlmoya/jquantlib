@@ -39,7 +39,7 @@ import org.jquantlib.time.TimeGrid;
  * <p>Generates random paths with drift({@code S},{@code t}) and variance(
  * {@code S},{@code t}) using a Gaussian sequence generator.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/methods/montecarlo/pathgenerator.hpp}. The Java version is type-erased over the GSG
  * parameter (any {@link RandomSequenceGeneratorIntf} works) and is specialised to a single-factor
  * {@link StochasticProcess1D}, mirroring the C++ dynamic_pointer_cast that is performed in the constructor.

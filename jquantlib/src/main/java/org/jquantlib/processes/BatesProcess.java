@@ -30,7 +30,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * Square-root stochastic-volatility Bates process — Heston SV plus a compound-Poisson process with log-normal jump
  * sizes.
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code ql/processes/batesprocess.{hpp,cpp}}.
  *
  * <p>Stochastic differential equations:

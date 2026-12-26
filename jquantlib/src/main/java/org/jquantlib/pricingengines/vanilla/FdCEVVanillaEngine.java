@@ -58,7 +58,7 @@ import org.jquantlib.time.Date;
  * absorbing-at-zero boundary is relevant); for {@code delta >= 2.0} no lower BC is needed because zero is not
  * reachable.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/pricingengines/vanilla/fdcevvanillaengine.{hpp,cpp}}.
  *
  */

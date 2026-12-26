@@ -31,7 +31,7 @@ import java.util.TreeSet;
 /**
  * Arbitrary {@code n}-th order finite-difference linear operator on a 1D direction of an N-d {@link FdmMesher}.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/nthorderderivativeop.{hpp,cpp}}.
  *
  * <p>Builds a {@link SparseMatrix} of stencil weights computed by

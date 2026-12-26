@@ -36,8 +36,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Adapts a {@link MarketModelExerciseValue} into a {@link MarketModelMultiProduct}, presenting the exercise cash flow
  * as a rebate-style product.
  * <p>
- * Mirrors C++ {@code class ExerciseAdapter} (ql/models/marketmodels/products/multistep/exerciseadapter.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class ExerciseAdapter} (ql/models/marketmodels/products/multistep/exerciseadapter.{hpp,cpp}).
  *
  * @author Jose Moya
  */

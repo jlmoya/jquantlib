@@ -44,7 +44,7 @@ import org.jquantlib.time.Date;
 /**
  * Finite-differences Black-Scholes shout-option engine.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/vanilla/fdblackscholesshoutengine.{hpp,cpp}}.
+ * Java port of C++ {@code ql/pricingengines/vanilla/fdblackscholesshoutengine.{hpp,cpp}}.
  * Prices a shout option — a European-style option whose holder is granted a single
  * opportunity to "shout" (lock in) the current intrinsic value while retaining the option
  * to receive the better of the locked-in payoff or the European payoff at maturity.
@@ -111,7 +111,7 @@ public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
     }
 
     /**
-     * Full ctor mirroring C++ v1.42.1 second constructor.
+     * Full ctor mirroring C++ second constructor.
      *
      * @param process      GBS process (non-null)
      * @param dividends    discrete cash dividends; {@code null} = empty schedule

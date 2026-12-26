@@ -35,7 +35,7 @@ import java.util.Map;
  * Bankruptcy event. Stronger than every other event type and triggers matching for any contract event
  * ({@link #matchesEventType} returns {@code true} unconditionally).
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::BankruptcyEvent}
+ * <p>Java port of QuantLib {@code QuantLib::BankruptcyEvent}
  * ({@code ql/experimental/credit/defaultevent.{hpp,cpp}}).
  *
  */

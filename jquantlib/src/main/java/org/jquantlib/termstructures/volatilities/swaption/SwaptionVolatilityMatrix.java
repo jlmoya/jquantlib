@@ -58,7 +58,7 @@ import java.util.List;
 /**
  * At-the-money swaption-volatility matrix.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp}}.
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp}}.
  *
  * <p>The volatility matrix {@code M} is laid out so that:
  * <ul>
@@ -72,7 +72,7 @@ import java.util.List;
  * shifts grid (used for shifted-lognormal vol type) is interpolated via the
  * same 2-D scheme; default-zero when no shifts are supplied.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>The C++ {@code performCalculations()} pulls fresh values from the
  *      {@code Handle<Quote>} grid; we do the same. Tests that hand-roll a

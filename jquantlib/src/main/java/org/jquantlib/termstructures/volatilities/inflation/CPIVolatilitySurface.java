@@ -33,7 +33,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Zero-inflation (i.e. CPI/RPI/HICP/etc.) volatility surface (abstract).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/termstructures/volatility/inflation/cpivolatilitystructure.{hpp,cpp}} — class
  * {@code CPIVolatilitySurface}.
  *

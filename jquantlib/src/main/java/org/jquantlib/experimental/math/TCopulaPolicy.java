@@ -34,7 +34,7 @@ import org.jquantlib.math.distributions.StudentDistribution;
 /**
  * Student-T Latent Model's copula policy.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/tcopulapolicy.{hpp,cpp}}.
  *
  * <p>Describes the copula of a set of normalised Student-T independent random

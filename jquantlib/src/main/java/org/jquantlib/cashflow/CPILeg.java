@@ -47,7 +47,7 @@ import org.jquantlib.time.*;
  * is only one date in the schedule). If the fixed rate is zero you get a {@link FixedRateCoupon}; otherwise you get a
  * {@link CPICoupon}. Always emits a terminal {@link CPICashFlow} for the notional.
  *
- * <p>Mirrors C++ {@code QuantLib::CPILeg} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::CPILeg}
  * (cashflows/cpicoupon.{hpp,cpp}). The C++ class uses an {@code operator Leg() const} implicit conversion; the Java
  * port exposes {@link #Leg()} as the explicit terminal builder method (mirroring {@link IborLeg#Leg()}).
  *

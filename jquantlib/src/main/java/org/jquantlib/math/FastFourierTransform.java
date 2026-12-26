@@ -43,7 +43,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Fast Fourier Transform (radix-2, in-place, Cooley–Tukey).
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/math/fastfouriertransform.hpp}.
+ * <p>Java port of QuantLib {@code ql/math/fastfouriertransform.hpp}.
  * Based on public-domain code by Christopher Diggins.
  *
  * <p>The transform operates on {@code 2^order} complex samples. The input
@@ -71,7 +71,7 @@ public final class FastFourierTransform {
         this.sn_ = new double[order];
         if ( order == 0 ) {
             // A size-1 transform is a copy: there are no twiddle factors to compute, and computing them anyway
-            // writes to cs_[-1] / sn_[-1]. Mirrors C++ v1.43 ({@code ql/math/fastfouriertransform.hpp}), which added
+            // writes to cs_[-1] / sn_[-1]. Mirrors C++ ({@code ql/math/fastfouriertransform.hpp}), which added
             // the same early return. Note minOrder(1) is 0, so this order is reachable from ordinary code.
             return;
         }

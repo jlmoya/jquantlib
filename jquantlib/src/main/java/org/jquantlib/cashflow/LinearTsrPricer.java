@@ -49,7 +49,7 @@ import org.jquantlib.time.Period;
 /**
  * CMS-coupon pricer using the Linear Terminal Swap Rate (TSR) model.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code LinearTsrPricer} in {@code ql/cashflows/lineartsrpricer.{hpp,cpp}}. The slope
+ * Mirrors C++ QuantLib {@code LinearTsrPricer} in {@code ql/cashflows/lineartsrpricer.{hpp,cpp}}. The slope
  * parameter is tied to a Gaussian short-rate model (cf. Andersen-Piterbarg ch. 16.3.2).
  *
  * <p>Integration cut-off is set by one of:
@@ -367,7 +367,7 @@ public class LinearTsrPricer extends CmsCouponPricer implements MeanRevertingPri
         }
         case PriceThreshold: {
             // C++ uses settings_.vegaRatio_ as the price threshold here too
-            // (an apparent typo in v1.42.1, mirrored verbatim).
+            // (an apparent typo in v1.44.1, mirrored verbatim).
             final double bound = strikeFromPrice(settings_.vegaRatio_, optionType, strike);
             if ( optionType == Option.Type.Call ) {
                 upper = Math.min(bound, adjustedUpperBound_);

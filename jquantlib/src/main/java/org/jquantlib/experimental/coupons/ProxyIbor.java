@@ -35,7 +35,7 @@ import org.jquantlib.time.Period;
 /**
  * IborIndex calculated as a proxy of some other IborIndex.
  *
- * <p>Port of {@code ql/experimental/coupons/proxyibor.hpp} from C++ QuantLib v1.42.1.
+ * <p>Port of {@code ql/experimental/coupons/proxyibor.hpp} from C++ QuantLib.
  *
  * <p>Given a gearing g and spread s (both observable {@link Quote}s) and an underlying
  * {@link IborIndex}, the proxy forecasts a fixing as

@@ -53,7 +53,7 @@ import java.util.List;
  * Multiple-reset coupon.
  *
  * <p>Coupon paying a rate calculated by compounding or averaging multiple
- * fixings during its accrual period.  Mirrors C++ v1.42.1 {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}} (Toyin
+ * fixings during its accrual period.  Mirrors C++ {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}} (Toyin
  * Akin 2008, Marcin Rybacki 2021).
  *
  *

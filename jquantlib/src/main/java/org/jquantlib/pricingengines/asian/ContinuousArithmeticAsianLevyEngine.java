@@ -65,7 +65,7 @@ import org.jquantlib.time.Frequency;
  * matches the first two moments of the arithmetic continuous average distribution against a lognormal.
  *
  * <p>Port of {@code ql/pricingengines/asian/continuousarithmeticasianlevyengine.{hpp,cpp}}
- * from QuantLib v1.42.1.
+ * from QuantLib.
  *
  * @author Jose Moya
  */

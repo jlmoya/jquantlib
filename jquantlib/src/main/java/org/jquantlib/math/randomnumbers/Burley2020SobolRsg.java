@@ -45,7 +45,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Scrambled Sobol sequence following Burley, 2020.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/randomnumbers/burley2020sobolrsg.hpp,cpp}.
  *
  * <p>Reference: Brent Burley, "Practical Hash-based Owen Scrambling",

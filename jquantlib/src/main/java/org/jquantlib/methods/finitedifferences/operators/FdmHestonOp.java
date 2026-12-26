@@ -42,7 +42,7 @@ import java.util.List;
 /**
  * 2-D finite-difference operator for the Heston model PDE.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmhestonop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmhestonop.{hpp,cpp}}.
  * <p>
  * The two dimensions are:
  * <ul>
@@ -168,7 +168,7 @@ public class FdmHestonOp implements FdmLinearOpComposite {
 
     @Override
     public Matrix toMatrix() {
-        // Mirrors C++ v1.42.1 FdmLinearOpComposite::toMatrix default:
+        // Mirrors C++ FdmLinearOpComposite::toMatrix default:
         //   std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))
         // Sum of the per-direction matrices returned by toMatrixDecomp().
         final List< Matrix > dcmp = toMatrixDecomp();
@@ -263,7 +263,7 @@ public class FdmHestonOp implements FdmLinearOpComposite {
         /**
          * Compute the L(t,S) slice over all grid points.
          * <p>
-         * Mirrors C++ v1.42.1 {@code FdmHestonEquityPart::getLeverageFctSlice}: for {@code v}-coordinate zero, evaluate
+         * Mirrors C++ {@code FdmHestonEquityPart::getLeverageFctSlice}: for {@code v}-coordinate zero, evaluate
          * {@code L(t̄, max(min, min(max, exp(x))))} with a {@code 0.01} floor and
          * {@code t̄ = min(maxTime, 0.5*(t1+t2))}; other variance coordinates copy the equity-row value (L is
          * variance-independent in C++).

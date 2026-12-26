@@ -42,7 +42,7 @@ import java.util.List;
 /**
  * Survival probability term structure based on a one-factor stochastic model of the default intensity.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::OneFactorAffineSurvivalStructure} ({@code ql/experimental/credit/onefactoraffinesurvival.hpp}).
  *
  * <p>The hazard-rate-structure inherited path is for the deterministic

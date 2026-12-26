@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Australian CPI (Consumer Price Index) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::AUCPI}
+ * <p>Mirrors C++ {@code QuantLib::AUCPI}
  * ({@code ql/indexes/inflation/aucpi.hpp:34-41}).
  *
  * <p>Frequency is configurable (Australia publishes quarterly headline CPI but

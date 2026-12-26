@@ -60,7 +60,7 @@ public class Cdor extends IborIndex {
     }
 
     public Cdor(final Period tenor, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 cdor.hpp settlementDays=0
+        // align(indexes.ibor): match C++ cdor.hpp settlementDays=0
         // (was 2) and dayCounter=Actual365Fixed (was Actual360). CDOR is the
         // Canadian Dollar Offered Rate fixed in Canada by IDA — same
         // Canadian Actual/365 day count and same-day value-date convention

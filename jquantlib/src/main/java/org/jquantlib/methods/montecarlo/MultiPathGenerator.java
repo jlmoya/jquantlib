@@ -39,7 +39,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Generates a multi-path from a random number generator.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/methods/montecarlo/multipathgenerator.hpp}.
  *
  * <p>{@code RSG} is a sample generator which returns a random

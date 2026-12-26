@@ -30,7 +30,7 @@ import org.jquantlib.QL;
 /**
  * Atomic credit-event type. Encapsulates the ISDA default contractual types and their combinations.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::DefaultType}
+ * <p>Java port of QuantLib {@code QuantLib::DefaultType}
  * ({@code ql/experimental/credit/defaulttype.{hpp,cpp}}).
  *
  * <p>Equality is the criteria for indexing the curves and depends only on

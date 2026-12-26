@@ -34,8 +34,7 @@ import org.jquantlib.pricingengines.BlackFormula;
  * Quote for the Eurodollar-future implied standard deviation.
  *
  * <p>Faithful port of {@code ql/quotes/eurodollarfuturesquote.hpp} +
- * {@code ql/quotes/eurodollarfuturesquote.cpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/quotes/eurodollarfuturesquote.cpp}.
  *
  * <p>Given a futures-price forward handle, a call-price handle and a put-price
  * handle (plus a futures {@code strike} quoted in price terms), inverts the

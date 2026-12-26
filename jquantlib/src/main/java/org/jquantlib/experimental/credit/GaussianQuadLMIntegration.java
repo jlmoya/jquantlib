@@ -27,9 +27,9 @@ import java.util.function.Function;
 /**
  * {@link LMIntegration} backed by N-dimensional Gauss-Hermite quadrature.
  *
- * <p>Java port of QuantLib v1.42.1 specialisation
+ * <p>Java port of QuantLib specialisation
  * {@code IntegrationBase<GaussianQuadMultidimIntegrator>} (declared inline in
- * {@code ql/experimental/math/latentmodel.hpp}). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/math/latentmodel.hpp}).
  *
  * <p>The C++ specialisation participates in a CRTP-style hierarchy via
  * multiple inheritance; Java composes the underlying integrator instead.

@@ -126,7 +126,7 @@ public abstract class CostFunction {
     /**
      * Method to overload to compute the cost function value in {@latex$ x }.
      *
-     * <p>Default implementation matches C++ v1.42.1
+     * <p>Default implementation matches C++
      * {@code ql/math/optimization/costfunction.hpp:38} — RMS over
      * {@link #values}: {@code sqrt(sum(v[i]²)/N)}. Subclasses may override
      * for a custom scalar reduction, but the default is what the optimizers

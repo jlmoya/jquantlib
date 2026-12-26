@@ -45,7 +45,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Pricing engine for European discrete geometric average-strike Asian options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/analytic_discr_geom_av_strike.{hpp,cpp}}
  * {@code AnalyticDiscreteGeometricAverageStrikeAsianEngine}.
  *

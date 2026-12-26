@@ -28,7 +28,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Multi-path pricer for the Heston-driven discrete arithmetic-average-price Asian.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/mc_discr_arith_av_price_heston.{hpp,cpp}} {@code ArithmeticAPOHestonPathPricer}.
  *
  * @author JQuantLib

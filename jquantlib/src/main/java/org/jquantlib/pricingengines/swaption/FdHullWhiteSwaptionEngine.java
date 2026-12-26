@@ -56,19 +56,19 @@ import java.util.Map;
 /**
  * Finite-difference Hull-White swaption engine.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/pricingengines/swaption/fdhullwhiteswaptionengine.{hpp,cpp}}. Discretises the
+ * Java port of QuantLib {@code ql/pricingengines/swaption/fdhullwhiteswaptionengine.{hpp,cpp}}. Discretises the
  * Hull-White short-rate PDE on a 1-D mesh in the Ornstein-Uhlenbeck state variable {@code x = r - phi(t)} and rolls
  * back the intrinsic value of the underlying swap from the exercise date to the evaluation date with an ADI
  * scheme (default {@link FdmSchemeDesc#Douglas()} matching C++).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>The exercise dates -&gt; {@code t2d} mapping uses Java {@code Double}
  *     keys (year-fraction times). C++ uses {@code std::map<Time, Date>}
  *     with the same key type.
  * </ul>
  *
- * <h3>Default constructor parameters (matching C++ v1.42.1)</h3>
+ * <h3>Default constructor parameters (matching C++)</h3>
  * <p>{@code tGrid = 100}, {@code xGrid = 100}, {@code dampingSteps = 0},
  * {@code invEps = 1e-5}, scheme = {@code FdmSchemeDesc::Douglas()}.
  *
@@ -86,7 +86,7 @@ public class FdHullWhiteSwaptionEngine
     private final FdmSchemeDesc schemeDesc_;
 
     /**
-     * Convenience: defaults match C++ v1.42.1 (tGrid=100, xGrid=100, dampingSteps=0, invEps=1e-5, scheme=Douglas).
+     * Convenience: defaults match C++ (tGrid=100, xGrid=100, dampingSteps=0, invEps=1e-5, scheme=Douglas).
      */
     public FdHullWhiteSwaptionEngine(final HullWhite model) {
         this(model, 100, 100, 0, 1.0e-5, FdmSchemeDesc.Douglas());
@@ -101,7 +101,7 @@ public class FdHullWhiteSwaptionEngine
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1 {@code FdHullWhiteSwaptionEngine::FdHullWhiteSwaptionEngine}.
+     * Full constructor mirroring C++ {@code FdHullWhiteSwaptionEngine::FdHullWhiteSwaptionEngine}.
      *
      * @param model        Hull-White short-rate model.
      * @param tGrid        number of time steps in the rollback.

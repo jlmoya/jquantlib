@@ -27,7 +27,7 @@ package org.jquantlib.experimental.credit;
 /**
  * Pair of loss time and amount, sortable by loss time.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Loss}
+ * <p>Java port of QuantLib {@code QuantLib::Loss}
  * ({@code ql/experimental/credit/loss.hpp}). The C++ class is a tiny POD with two public fields and free comparison
  * operators that order by {@code time} only. The Java port keeps the public fields, adds a {@code compareTo}-style
  * ordering helper, and equality / hash on {@code time} alone (matching C++ {@code operator==}).

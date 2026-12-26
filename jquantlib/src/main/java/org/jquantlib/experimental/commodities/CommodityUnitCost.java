@@ -24,7 +24,7 @@ import org.jquantlib.currencies.Money;
 /**
  * Money amount per unit of measure.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commodityunitcost.{hpp,cpp}}.
+ * Java port of QuantLib {@code commodityunitcost.{hpp,cpp}}.
  */
 public class CommodityUnitCost {
 

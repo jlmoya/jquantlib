@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 /**
  * 2-D kernel interpolation between discrete points.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/interpolations/kernelinterpolation2d.hpp}.
  *
  * <p>Grid layout (as in C++):

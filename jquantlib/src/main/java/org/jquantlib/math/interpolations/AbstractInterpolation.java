@@ -349,7 +349,7 @@ public abstract class AbstractInterpolation implements Interpolation {
 
         /**
          * Faithful port of C++ {@code LogInterpolation::primitive}
-         * (loginterpolation.hpp:384-385) which is
+         * (loginterpolation.hpp:389-390) which is
          * {@code QL_FAIL("LogInterpolation primitive not implemented")}.
          * The exp-of-linear primitive has no closed form and is not used
          * by any QuantLib pricing path.

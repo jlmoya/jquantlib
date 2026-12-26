@@ -64,7 +64,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * Black-Scholes implied total standard deviation with {@link BlackFormula#blackFormulaImpliedStdDev}, and (c) returns
  * the implied volatility {@code sigma_BS(t, K)}. Variance is exposed via {@code sigma_BS^2 * t}.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/termstructures/volatility/equityfx/hestonblackvolsurface.{hpp,cpp}} (170 LOC). C++ takes a
  * handle to the model; the constructors from a model put it into a handle.
  *
@@ -78,7 +78,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  *       C++ verbatim.</li>
  * </ul>
  *
- * <p>Source: QuantLib v1.42.1 @ {@code 099987f0ca}.
+ * <p>Source: QuantLib.
  *
  * @see AnalyticHestonEngine
  * @see HestonModel
@@ -98,7 +98,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param hestonModel   Heston model providing process, calibrated parameters and the underlying yield curves.
      * @param cpxLogFormula complex-log formula or control variate of the {@link AnalyticHestonEngine}.
@@ -154,7 +154,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
     }
 
     /**
-     * At-the-money level at time {@code t}. Mirrors C++ v1.43
+     * At-the-money level at time {@code t}. Mirrors C++
      * ({@code hestonblackvolsurface.cpp}):
      *
      * <pre>

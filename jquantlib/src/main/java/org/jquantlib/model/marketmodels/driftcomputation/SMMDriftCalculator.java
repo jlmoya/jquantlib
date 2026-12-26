@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.curvestates.CoterminalSwapCurveState;
 /**
  * Drift computation for coterminal-swap market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/driftcomputation/smmdriftcalculator.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/driftcomputation/smmdriftcalculator.{hpp,cpp}}.
  *
  * <p>See Mark Joshi, Lorenzo Liesch, <i>Effective Implementation Of Generic
  * Market Models</i>.

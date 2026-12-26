@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 /**
  * Drift computation for normal %Libor market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/driftcomputation/lmmnormaldriftcalculator.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/driftcomputation/lmmnormaldriftcalculator.{hpp,cpp}}.
  *
  * <p>Same structure as {@link LMMDriftCalculator} but for the normal (additive)
  * forward-rate dynamic — no displacement, and the precomputed "tmp_" factor is {@code 1/(oneOverTau + forward)} instead

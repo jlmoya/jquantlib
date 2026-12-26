@@ -32,7 +32,7 @@ import java.awt.print.Book;
 /**
  * Halley 1-D solver.
  *
- * <p>Java port of {@code QuantLib v1.42.1 ql/math/solvers1d/halley.hpp}. The Halley update uses both the first and second derivatives of the function:
+ * <p>Java port of {@code QuantLib ql/math/solvers1d/halley.hpp}. The Halley update uses both the first and second derivatives of the function:
  *
  * <pre>
  *   L_f(x) = f(x) * f''(x) / (f'(x))^2

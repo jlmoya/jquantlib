@@ -45,7 +45,7 @@ import org.jquantlib.time.Date;
 /**
  * Forward contract on a bond.
  *
- * Java port of QuantLib v1.42.1 {@code ql/instruments/bondforward.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/instruments/bondforward.{hpp,cpp}}.
  *
  * <p>Notes
  * <ol>

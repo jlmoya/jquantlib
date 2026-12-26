@@ -41,7 +41,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 /**
  * European Central Bank reserve maintenance dates.
  *
- * <p>Port of v1.42.1 {@code ql/time/ecb.{hpp,cpp}}.
+ * <p>Port of C++ {@code ql/time/ecb.{hpp,cpp}}.
  *
  * <p>The {@link #knownDates()} catalogue (serial-number form) is copied
  * verbatim from {@code ecb.cpp:76-156}, sourced from the ECB's reserve

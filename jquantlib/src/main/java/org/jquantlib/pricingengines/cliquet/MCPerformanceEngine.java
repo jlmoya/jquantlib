@@ -59,7 +59,7 @@ import java.util.List;
 /**
  * Pricing engine for performance (cliquet) options using Monte Carlo simulation.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code MCPerformanceEngine} in
+ * Mirrors C++ QuantLib {@code MCPerformanceEngine} in
  * {@code ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp}}. The template argument {@code RNG} is an argument of
  * the constructor.
  *

@@ -46,7 +46,7 @@ import java.util.List;
 /**
  * K-interpolated year-on-year inflation optionlet volatility surface.
  *
- * <p>Mirrors C++ v1.42.1
+ * <p>Mirrors C++
  * {@code QuantLib::KInterpolatedYoYOptionletVolatilitySurface}
  * ({@code ql/experimental/inflation/kinterpolatedyoyoptionletvolatilitysurface.hpp}).
  *

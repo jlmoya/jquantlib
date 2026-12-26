@@ -28,7 +28,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
  * Helper that fans out boundary-condition calls to every {@link BoundaryCondition} in an
  * {@link FdmBoundaryConditionSet}.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/schemes/boundaryconditionschemehelper.hpp.
+ * Java port of C++ ql/methods/finitedifferences/schemes/boundaryconditionschemehelper.hpp.
  *
  */
 final class BoundaryConditionSchemeHelper {

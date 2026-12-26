@@ -39,7 +39,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
 
 /**
- * Risky pricing engine for bonds — Java port of QuantLib v1.42.1 {@code RiskyBondEngine}
+ * Risky pricing engine for bonds — Java port of QuantLib {@code RiskyBondEngine}
  * ({@code ql/pricingengines/bond/riskybondengine.{hpp,cpp}}).
  *
  * <p>The value of each cashflow is contingent on issuer survival; default

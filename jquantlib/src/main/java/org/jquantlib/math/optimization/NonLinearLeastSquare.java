@@ -16,13 +16,13 @@ package org.jquantlib.math.optimization;
 
 import org.jquantlib.math.matrixutilities.Array;
 
-//-- class NonLinearLeastSquare; in ql/math/optimization/leastsquare.hpp:97
+//-- class NonLinearLeastSquare; in ql/math/optimization/leastsquare.hpp:98
 
 /**
  * Non-linear least-square method. Given an optimization algorithm (default is {@link ConjugateGradient}), solves
  * {@code min { r(x) : x in R^n }} where {@code r(x) = |f(x)|^2} is the Euclidean norm of the residual.
  *
- * <p>Port of QuantLib C++ v1.42.1 {@code NonLinearLeastSquare}.
+ * <p>Port of QuantLib C++ {@code NonLinearLeastSquare}.
  */
 public class NonLinearLeastSquare {
 
@@ -45,7 +45,7 @@ public class NonLinearLeastSquare {
     private int nbIterations_;
 
     //-- NonLinearLeastSquare(Constraint& c, Real accuracy = 1e-4, Size maxiter = 100);
-    //-- in ql/math/optimization/leastsquare.hpp:100 / .cpp:79
+    //-- in ql/math/optimization/leastsquare.hpp:101 / .cpp:79
     public NonLinearLeastSquare(final Constraint c, final double accuracy, final int maxiter) {
         this.exitFlag_ = -1;
         this.accuracy_ = accuracy;
@@ -64,7 +64,7 @@ public class NonLinearLeastSquare {
 
     //-- NonLinearLeastSquare(Constraint& c, Real accuracy, Size maxiter,
     //--                      ext::shared_ptr<OptimizationMethod> om);
-    //-- in ql/math/optimization/leastsquare.hpp:104 / .cpp:87
+    //-- in ql/math/optimization/leastsquare.hpp:105 / .cpp:87
     public NonLinearLeastSquare(final Constraint c, final double accuracy, final int maxiter,
             final OptimizationMethod om) {
         this.exitFlag_ = -1;

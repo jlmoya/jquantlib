@@ -22,7 +22,7 @@ import org.jquantlib.math.Quadratic;
  * Alpha solver for the alpha-form caplet calibration.
  *
  * <p>Java port of {@code ql/models/marketmodels/models/alphafinder.{hpp,cpp}}
- * (QuantLib v1.42.1, ~659 LOC C++).
+ * (QuantLib, ~659 LOC C++).
  *
  * <p>The C++ API uses {@code Real&} out-parameters; Java uses length-1
  * {@code double[]} holders or a length-3 result tuple where convenient. Caller-mutable {@code ratetwovols} is a

@@ -271,7 +271,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         final double y1 = JQuantMath.log(barrier() * HS / strike()) / stdDeviation() + muSigma();
         final double N1 = f.op(eta * y1);
         final double N2 = f.op(eta * (y1 - stdDeviation()));
-        // v1.42.1 align: when N1 or N2 are zero the corresponding powHS may be infinity (e.g. at very low
+        // v1.44.1 align: when N1 or N2 are zero the corresponding powHS may be infinity (e.g. at very low
         // vol the lognormal pdf collapses); the limit of 0*inf is 0.
         return phi * (underlying() * dividendDiscount() * ((N1 == 0.0) ? 0.0 : powHS1 * N1)
                 - strike() * riskFreeDiscount() * ((N2 == 0.0) ? 0.0 : powHS0 * N2));
@@ -285,7 +285,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
         final double y2 = JQuantMath.log(barrier() / underlying()) / stdDeviation() + muSigma();
         final double N1 = f.op(eta * y2);
         final double N2 = f.op(eta * (y2 - stdDeviation()));
-        // v1.42.1 align: 0*inf = 0 (see C() comment).
+        // v1.44.1 align: 0*inf = 0 (see C() comment).
         return phi * (underlying() * dividendDiscount() * ((N1 == 0.0) ? 0.0 : powHS1 * N1)
                 - strike() * riskFreeDiscount() * ((N2 == 0.0) ? 0.0 : powHS0 * N2));
     }
@@ -298,7 +298,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
             final double y2 = JQuantMath.log(barrier() / underlying()) / stdDeviation() + muSigma();
             final double N1 = f.op(eta * (x2 - stdDeviation()));
             final double N2 = f.op(eta * (y2 - stdDeviation()));
-            // v1.42.1 align: 0*inf = 0.
+            // v1.44.1 align: 0*inf = 0.
             return rebate() * riskFreeDiscount() * (N1 - ((N2 == 0.0) ? 0.0 : powHS0 * N2));
         } else {
             return 0.0;
@@ -320,7 +320,7 @@ public class AnalyticBarrierEngine extends BarrierOption.EngineImpl {
 
             final double N1 = f.op(eta * z);
             final double N2 = f.op(eta * (z - 2.0 * lambda * sigmaSqrtT));
-            // v1.42.1 align: 0*inf = 0.
+            // v1.44.1 align: 0*inf = 0.
             return rebate() * (((N1 == 0.0) ? 0.0 : powHSplus * N1) + ((N2 == 0.0) ? 0.0 : powHSminus * N2));
         } else {
             return 0.0;

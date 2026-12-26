@@ -41,8 +41,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Market-model evolution description.
  *
- * <p>Java port of {@code ql/models/marketmodels/evolutiondescription.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/evolutiondescription.{hpp,cpp}}.
  *
  * <p>This class stores:
  * <ul>

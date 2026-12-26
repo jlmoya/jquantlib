@@ -31,7 +31,7 @@ import java.util.Base64;
 /**
  * Absorption-probability lookup table for the no-arbitrage SABR model.
  *
- * <p>Direct port of QuantLib v1.42.1
+ * <p>Direct port of QuantLib
  * {@code ql/experimental/volatility/noarbsabrabsprobs.cpp}. Holds the
  * verbatim 1,209,600-entry {@code sabrabsprob} absorption-count table.
  *

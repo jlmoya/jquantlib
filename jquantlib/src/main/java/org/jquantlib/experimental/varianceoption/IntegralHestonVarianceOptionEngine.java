@@ -65,7 +65,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Integral Heston-model variance-option engine.
  *
  * <p>Port of {@code QuantLib::IntegralHestonVarianceOptionEngine}
- * (v1.42.1 ql/experimental/varianceoption/integralhestonvarianceoptionengine.{hpp,cpp}).
+ * (ql/experimental/varianceoption/integralhestonvarianceoptionengine.{hpp,cpp}).
  *
  * <p>The pricer evaluates the realised-variance option price via a
  * Bailey-Swarztrauber DFT-based oscillatory integral, as described in Recchioni et al., "An explicitly solvable Heston
@@ -94,8 +94,8 @@ public class IntegralHestonVarianceOptionEngine extends VarianceOption.EngineImp
     @Override
     public void calculate() /*@ReadOnly*/ {
 
-        // C++ has required this since well before v1.43 — the guard is verbatim in v1.42.1 at
-        // integralhestonvarianceoptionengine.cpp:368, and v1.43 only modernised the file's types. The Java port had
+        // C++ has required this since well before v1.43 — the guard is verbatim in C++ at
+        // integralhestonvarianceoptionengine.cpp:368, and v1.44.1 only modernised the file's types. The Java port had
         // removed it, on the stated grounds that "the Java HestonProcess does not accept an empty handle"; it does.
         // The engine's analytic formula has no dividend term at all, so a non-empty dividend curve would be silently
         // ignored — which is exactly the kind of quiet wrong answer worth refusing.

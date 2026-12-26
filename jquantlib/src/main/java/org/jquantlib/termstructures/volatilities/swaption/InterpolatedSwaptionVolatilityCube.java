@@ -55,10 +55,10 @@ import java.util.List;
  * "Fit-later-interpolate-early" swaption volatility cube — bilinear interpolation across the (option-time, swap-length)
  * plane at each strike spread, then a per-section {@link InterpolatedSmileSection} across strikes at query time.
  *
- * <p>Port of C++ QuantLib v1.42.1 {@code
+ * <p>Port of C++ QuantLib {@code
  * ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>C++ instantiates one {@code InterpolatedSmileSection<Linear>} per
  *      query (template + factory). Java uses

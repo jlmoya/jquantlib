@@ -34,7 +34,7 @@ import org.jquantlib.time.*;
 /**
  * Risky-asset-swap helper for default-probability curve bootstrap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::AssetSwapHelper}
+ * <p>Java port of QuantLib {@code QuantLib::AssetSwapHelper}
  * ({@code ql/experimental/credit/riskyassetswap.{hpp,cpp}}).
  *
  */

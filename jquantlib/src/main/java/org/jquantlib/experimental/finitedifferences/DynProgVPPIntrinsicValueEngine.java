@@ -36,7 +36,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * VPP intrinsic value engine using dynamic programming.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/dynprogvppintrinsicvalueengine.{hpp,cpp}}.</p>
  *
  * <p>Prices a {@link VanillaVPPOption} on a fixed deterministic spot-price

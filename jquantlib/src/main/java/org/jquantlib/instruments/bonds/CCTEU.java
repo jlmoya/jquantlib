@@ -50,7 +50,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * Italian CCTEU (Certificato di Credito del Tesoro) Euribor6M-indexed
  * floating-rate bond.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/instruments/bonds/btp.{hpp,cpp}} (CCTEU class).
  *
  * <p>CCTEUs settle on a 2-business-day cycle, use a {@link NullCalendar}
@@ -109,7 +109,7 @@ public class CCTEU extends FloatingRateBond {
 
     /**
      * Accrued amount at a given date, rounded to 5 decimal places (closest).
-     * Mirrors C++ inline override (btp.hpp:193-196) — wraps
+     * Mirrors C++ inline override (btp.hpp:195-198) — wraps
      * {@link FloatingRateBond#accruedAmount(Date)} with {@link Rounding.ClosestRounding}(5).
      */
     @Override

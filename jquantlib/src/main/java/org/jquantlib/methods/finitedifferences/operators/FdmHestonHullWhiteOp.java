@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * 3-D finite-difference operator for the Heston-Hull-White hybrid model.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmhestonhullwhiteop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmhestonhullwhiteop.{hpp,cpp}}.
  * <p>
  * The three dimensions are:
  * <ul>
@@ -111,7 +111,7 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
         // cross-correlation coefficient {@code rho*sigma*v} above
         // preserves the genuine model sigma so the analytic limit
         // (no v-S correlation, deterministic vol) is unchanged.  C++
-        // QuantLib v1.42.1 does not need this guard because its ADI
+        // QuantLib does not need this guard because its ADI
         // tridiagonal solver tolerates near-zero second-derivative
         // coefficients differently; the floor is a Java-only numerical
         // stabilizer that adds at most a 1e-6 perturbation to the v-PDE
@@ -181,7 +181,7 @@ public class FdmHestonHullWhiteOp implements FdmLinearOpComposite {
 
     @Override
     public Matrix toMatrix() {
-        // Mirrors C++ v1.42.1 FdmLinearOpComposite::toMatrix default:
+        // Mirrors C++ FdmLinearOpComposite::toMatrix default:
         //   std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))
         // Sum of the per-direction matrices returned by toMatrixDecomp().
         final List< Matrix > dcmp = toMatrixDecomp();

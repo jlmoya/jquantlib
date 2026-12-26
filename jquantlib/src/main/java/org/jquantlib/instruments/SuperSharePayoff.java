@@ -39,9 +39,8 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Binary supershare payoff.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::SuperSharePayoff}
- * ({@code ql/instruments/payoffs.{hpp,cpp}:232-256 / 208-224}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Mirrors C++ {@code QuantLib::SuperSharePayoff}
+ * ({@code ql/instruments/payoffs.{hpp,cpp}:232-256 / 208-224}).
  *
  * <p>Pays a fixed {@code cashPayoff} when the underlying lies in {@code [strike, secondStrike)},
  * otherwise zero.

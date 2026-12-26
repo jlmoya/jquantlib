@@ -89,12 +89,12 @@ public abstract class Option extends Instrument {
         };
     }
 
-    /** Returns the exercise object (aligns with v1.42.1 direct field access). */
+    /** Returns the exercise object (aligns with C++ direct field access). */
     public Exercise exercise() {
         return exercise;
     }
 
-    /** Returns the payoff object (aligns with v1.42.1 direct field access). */
+    /** Returns the payoff object (aligns with C++ direct field access). */
     public Payoff payoff() {
         return payoff;
     }

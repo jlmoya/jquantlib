@@ -34,9 +34,8 @@ import java.util.function.IntFunction;
 /**
  * Tensor-product multi-dimensional Gaussian quadrature.
  *
- * <p>Java port of {@code QuantLib::MultiDimGaussianIntegration} from
- * v1.42.1 {@code ql/math/integrals/gaussianquadratures.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of {@code QuantLib::MultiDimGaussianIntegration} from C++
+ * {@code ql/math/integrals/gaussianquadratures.{hpp,cpp}}.
  *
  * <p>Given a list of per-dimension orders {@code ns[j]} and a factory
  * {@code genQuad(n)} that builds a 1-D {@link GaussianQuadrature} of that order, the constructor builds the

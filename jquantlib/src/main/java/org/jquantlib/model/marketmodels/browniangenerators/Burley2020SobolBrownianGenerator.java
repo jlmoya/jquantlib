@@ -39,7 +39,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  * mapping followed by Brownian-bridge ordering per the chosen
  * {@link SobolBrownianGenerator.Ordering ordering}.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code Burley2020SobolBrownianGenerator}
+ * <p>Faithful port of QuantLib {@code Burley2020SobolBrownianGenerator}
  * ({@code ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}}, Klaus Spanderen et al.).
  *
  * @author Jose Moya

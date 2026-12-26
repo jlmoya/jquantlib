@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Local-volatility risk-neutral terminal density calculator via Fokker-Planck PDE.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/utilities/localvolrndcalculator.{hpp,cpp}}.
  *
  * <p>The terminal density is computed by forward-evolving a Gaussian initial
@@ -131,7 +131,7 @@ public class LocalVolRNDCalculator extends LazyObject implements RiskNeutralDens
     }
 
     /**
-     * TimeGrid-input constructor — mirrors C++ v1.42.1 overload taking an external {@link TimeGrid}. Required by the
+     * TimeGrid-input constructor — mirrors C++ overload taking an external {@link TimeGrid}. Required by the
      * Heston SLV FDM calibration loop, which uses an exponential-decay step schedule synchronised
      * with the FDM iteration time grid.
      *

@@ -38,7 +38,7 @@ import org.jquantlib.time.Frequency;
  * Extended Black-Scholes-Merton process with selectable evolution discretization (Euler / Milstein /
  * Predictor-Corrector).
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/extendedblackscholesprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/extendedblackscholesprocess.{hpp,cpp}}.
  *
  */
 public class ExtendedBlackScholesMertonProcess extends GeneralizedBlackScholesProcess {

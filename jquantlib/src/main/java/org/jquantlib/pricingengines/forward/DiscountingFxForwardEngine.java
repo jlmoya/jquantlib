@@ -43,19 +43,19 @@ import org.jquantlib.time.Date;
  * Discounting engine for FX Forwards.
  *
  * <p>The two legs of an FX forward are discounted using their respective
- * currency discount curves. The NPV (in source-currency terms) is:
+ * currency discount curves. The settlement value (in source-currency terms) is:
  * <pre>
- *   NPV = +/- N_source * D_source(T,S) +/- N_target * D_target(T,S) / spotFx
+ *   PV(S) = +/- N_source * D_source(T,S) +/- N_target * D_target(T,S) / spotFx
  * </pre>
  * with the sign chosen by {@code paySourceCurrency}, where {@code D_*(T,S) = D_*(T) / D_*(S)} is the forward discount
- * factor from settlement {@code S} to maturity {@code T}.
+ * factor from settlement {@code S} to maturity {@code T}. The NPV is PV(S) times the source discount factor at S.
  *
  * <p>The fair forward rate is:
  * <pre>
- *   F = spotFx * D_target(T,S) / D_source(T,S)
+ *   F = spotFx * D_source(T,S) / D_target(T,S)
  * </pre>
  *
- * <p>Port of C++ v1.42.1
+ * <p>Port of C++
  * {@code ql/pricingengines/forward/discountingfxforwardengine.hpp} and {@code discountingfxforwardengine.cpp}
  * (Copyright 2026 Chirag Desai).
  */
@@ -135,13 +135,13 @@ public class DiscountingFxForwardEngine extends FxForward.EngineImpl {
         final double dfTarget = targetCurrencyDiscountCurve_.currentLink().discount(maturityDate)
                 / targetCurrencyDiscountCurve_.currentLink().discount(settlementDate);
 
-        // Discount factors to settlement — v1.43 reports the NPV as of the
+        // Discount factors to settlement — v1.44.1 reports the NPV as of the
         // curve reference date, so the settlement-date PV is discounted back.
         final double dfSourceSettlement = sourceCurrencyDiscountCurve_.currentLink().discount(settlementDate);
         final double dfTargetSettlement = targetCurrencyDiscountCurve_.currentLink().discount(settlementDate);
 
         // Fair forward rate: F = S * dfSource / dfTarget.
-        // v1.43 INVERTED this ratio (v1.42.1 used S * dfTarget / dfSource).
+        // QuantLib 1.43 inverted the ratio used in 1.42.1.
         r.fairForwardRate = spotFxRate * dfSource / dfTarget;
 
         // Present values of each leg (in their own currency).
@@ -160,7 +160,7 @@ public class DiscountingFxForwardEngine extends FxForward.EngineImpl {
             npvAtSettlementInSourceCurrency = pvSource - pvTargetInSourceCurrency;
         }
 
-        // v1.43: discount the settlement-date PV back to the curve reference
+        // Discount the settlement-date PV back to the curve reference
         // date, each in its own currency's numeraire.
         final double npvInSourceCurrency = npvAtSettlementInSourceCurrency * dfSourceSettlement;
         final double npvInTargetCurrency = npvAtSettlementInSourceCurrency * spotFxRate * dfTargetSettlement;

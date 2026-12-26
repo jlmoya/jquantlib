@@ -49,7 +49,7 @@ import org.jquantlib.time.Date;
 /**
  * Term structure based on linear interpolation of zero yields.
  *
- * <p>Faithful Java port of the C++ v1.42.1 typedef
+ * <p>Faithful Java port of the C++ typedef
  * {@code typedef InterpolatedZeroCurve<Linear> ZeroCurve;}
  * in {@code ql/termstructures/yield/zerocurve.hpp:112}.
  *

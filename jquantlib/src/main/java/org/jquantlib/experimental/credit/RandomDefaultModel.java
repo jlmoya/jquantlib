@@ -37,9 +37,8 @@ import java.util.List;
 /**
  * Base class for random default models.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::RandomDefaultModel}
- * ({@code ql/experimental/credit/randomdefaultmodel.{hpp,cpp}}). Pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code QuantLib::RandomDefaultModel}
+ * ({@code ql/experimental/credit/randomdefaultmodel.{hpp,cpp}}). Pinned.
  *
  * <p>Provides sequences of random default times for each name in a
  * {@link Pool}. Concrete subclasses (e.g. {@link GaussianRandomDefaultModel})

@@ -30,7 +30,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Analytic pricing engine for American vanilla options with digital payoff.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/pricingengines/vanilla/analyticdigitalamericanengine.{hpp,cpp}}.
  */
 public class AnalyticDigitalAmericanEngine extends VanillaOption.EngineImpl {

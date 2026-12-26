@@ -32,7 +32,7 @@ import org.jquantlib.util.Visitor;
  * Forward-style {@link StrikedTypePayoff} returning a signed difference between spot and strike (no max-with-zero
  * floor).
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/instruments/vanillaswingoption.hpp::VanillaForwardPayoff}.
  *
  * <p>For a CALL: {@code price - strike}. For a PUT: {@code strike - price}.

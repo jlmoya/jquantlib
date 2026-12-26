@@ -43,8 +43,7 @@ import org.jquantlib.util.Observer;
  * A particular type of barrier option in which the barrier is only monitored for a part of the option's lifetime;
  * either from start to a so-called cover event, or from the cover event to the exercise date.
  * <p>
- * Mirrors {@code QuantLib::PartialTimeBarrierOption} from {@code ql/instruments/partialtimebarrieroption.hpp}
- * (v1.42.1).
+ * Mirrors {@code QuantLib::PartialTimeBarrierOption} from {@code ql/instruments/partialtimebarrieroption.hpp}.
  *
  * @author JQuantLib migration
  */

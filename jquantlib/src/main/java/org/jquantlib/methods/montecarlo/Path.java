@@ -48,7 +48,7 @@ import org.jquantlib.time.TimeGrid;
  *
  * <p>The path includes the initial asset value as its first point.
  *
- * <p>Java port of {@code QuantLib v1.42.1 ql/methods/montecarlo/path.hpp}. The legacy {@code getValues_()} accessors are retained for backward source compatibility with
+ * <p>Java port of {@code QuantLib ql/methods/montecarlo/path.hpp}. The legacy {@code getValues_()} accessors are retained for backward source compatibility with
  * the few in-tree call-sites; new code must use the C++-aligned API ({@code get}, {@code at}, {@code value},
  * {@code front}, {@code back}, {@code set}, {@code timeGrid}).
  *

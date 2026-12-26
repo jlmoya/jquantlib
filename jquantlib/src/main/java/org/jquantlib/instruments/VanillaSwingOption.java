@@ -31,7 +31,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Vanilla swing option.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/instruments/vanillaswingoption.{hpp,cpp}::VanillaSwingOption}.
  *
  * <p>A swing option is an early-exercise option with a fixed number of

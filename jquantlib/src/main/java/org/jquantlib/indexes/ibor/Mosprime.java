@@ -33,7 +33,7 @@ import org.jquantlib.time.calendars.Russia;
 /**
  * MOSPRIME (Moscow Prime Offered Rate) index, fixed by NFEA.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/mosprime.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/mosprime.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

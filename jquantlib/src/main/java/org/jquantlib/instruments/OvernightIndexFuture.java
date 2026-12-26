@@ -219,7 +219,7 @@ public class OvernightIndexFuture extends Instrument {
     @Override
     protected void performCalculations() {
         // Bypass the PricingEngine machinery: this instrument computes its
-        // own NPV (mirrors C++ overnightindexfuture.cpp:142-145).
+        // own NPV (mirrors C++ overnightindexfuture.cpp:143-146).
         final double R = convexityAdjustment() + rate();
         this.NPV = 100.0 * (1.0 - R);
     }

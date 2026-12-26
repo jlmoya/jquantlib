@@ -32,7 +32,7 @@ import org.jquantlib.processes.StochasticProcess;
 /**
  * Joint Kluge process and Extended Ornstein-Uhlenbeck process.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/klugeextouprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/klugeextouprocess.{hpp,cpp}}.
  * <p>
  * Three-dimensional state combining a {@link ExtOUWithJumpsProcess} (Kluge model for power) with a separate
  * {@link ExtendedOrnsteinUhlenbeckProcess} (gas spot), correlated through {@code rho} between the diffusive

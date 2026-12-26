@@ -47,7 +47,7 @@ import java.util.List;
  * point the underlying runs normally.
  *
  * <p>Mirrors C++ {@code CallSpecifiedPathwiseMultiProduct}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductcallspecified.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductcallspecified.{hpp,cpp}).
  *
  * <p>Depends on {@link ExerciseStrategy} (L0.1) and
  * {@link MarketModelPathwiseCashRebate}.

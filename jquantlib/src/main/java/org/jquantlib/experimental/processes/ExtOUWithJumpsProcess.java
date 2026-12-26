@@ -36,7 +36,7 @@ import org.jquantlib.processes.StochasticProcess;
 /**
  * Ornstein Uhlenbeck plus exponential jumps process (Kluge model).
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/extouwithjumpsprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/extouwithjumpsprocess.{hpp,cpp}}.
  * <p>
  * The process state is {@code (X, Y)} with {@code S = exp(X + Y)} where {@code X} is the
  * {@link ExtendedOrnsteinUhlenbeckProcess} component and {@code Y} is a mean-reverting (rate {@code beta}) jump

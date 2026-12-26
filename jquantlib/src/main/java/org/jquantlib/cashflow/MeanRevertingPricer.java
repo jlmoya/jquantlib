@@ -27,7 +27,7 @@ import org.jquantlib.quotes.Quote;
 /**
  * Mix-in for CMS coupon pricers parameterised by a mean-reversion quote.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code MeanRevertingPricer} in {@code ql/cashflows/couponpricer.hpp}:
+ * Mirrors C++ QuantLib {@code MeanRevertingPricer} in {@code ql/cashflows/couponpricer.hpp}:
  * <pre>{@code
  * class MeanRevertingPricer {
  *   public:

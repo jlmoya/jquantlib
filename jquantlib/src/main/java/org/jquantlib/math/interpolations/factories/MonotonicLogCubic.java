@@ -32,7 +32,7 @@ import org.jquantlib.math.interpolations.CubicInterpolation.DerivativeApprox;
  * scheme to {@code Spline} with monotonicity enforced and symmetric
  * second-derivative boundary conditions equal to zero. This mirrors the
  * QuantLib C++ {@code MonotonicLogCubic} class in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1).
+ * {@code ql/math/interpolations/loginterpolation.hpp}.
  */
 public class MonotonicLogCubic extends LogCubic {
 

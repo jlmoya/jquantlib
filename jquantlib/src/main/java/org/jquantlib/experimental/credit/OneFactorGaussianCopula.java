@@ -33,7 +33,7 @@ import org.jquantlib.quotes.Quote;
 /**
  * One-factor Gaussian copula.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::OneFactorGaussianCopula}
+ * <p>Java port of QuantLib {@code QuantLib::OneFactorGaussianCopula}
  * ({@code ql/experimental/credit/onefactorgaussiancopula.{hpp,cpp}}).
  *
  * <p>Specifies the densities of M, Z, and Y to the standard normal

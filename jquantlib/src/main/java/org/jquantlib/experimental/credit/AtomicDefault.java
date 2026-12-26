@@ -28,7 +28,7 @@ package org.jquantlib.experimental.credit;
 /**
  * Atomic (single contractual event) default events.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::AtomicDefault::Type}
+ * <p>Java port of QuantLib {@code QuantLib::AtomicDefault::Type}
  * (struct + nested enum) from {@code ql/experimental/credit/defaulttype.hpp}. The C++ wrapping struct exists to scope
  * the enum; in Java we materialise the enclosing struct as a class with a nested {@code enum Type} so call sites read
  * identically: {@code AtomicDefault.Type.Bankruptcy}.

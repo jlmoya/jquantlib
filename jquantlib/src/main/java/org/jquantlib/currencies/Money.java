@@ -141,7 +141,7 @@ public class Money implements Cloneable {
      * Returns {@code true} iff this > money (using the active conversion
      * policy when the currencies differ).
      * <p>
-     * Aligns with C++ v1.42.1 {@code operator>(Money,Money)} which is
+     * Aligns with C++ {@code operator>(Money,Money)} which is
      * {@code m1.value() > m2.value()} after converting m2 to m1's currency.
      * Equivalent to {@code money.less(this)}.
      */
@@ -151,7 +151,7 @@ public class Money implements Cloneable {
 
     /**
      * Returns {@code true} iff this >= money.  Equivalent to
-     * {@code money.lessEquals(this)}; mirrors C++ v1.42.1
+     * {@code money.lessEquals(this)}; mirrors C++
      * {@code operator>=(Money,Money)}.
      */
     public boolean greaterEqual(final Money money) {
@@ -256,7 +256,7 @@ public class Money implements Cloneable {
             tmp1.convertToBase();
             final Money tmp2 = money.clone();
             tmp2.convertToBase();
-            // recurse on the converted lhs (aligns with C++ v1.42.1 money.hpp
+            // recurse on the converted lhs (aligns with C++ money.hpp
             // operator/(Money,Money)).
             return tmp1.div(tmp2);
         } else if ( conversionType == Money.ConversionType.AutomatedConversion ) {
@@ -317,7 +317,7 @@ public class Money implements Cloneable {
             return value() <= money.value();
         else if ( conversionType == Money.ConversionType.BaseCurrencyConversion ) {
             // Clone the rhs and recurse via lessEquals (not less) to honor the
-            // C++ v1.42.1 semantics of operator<=.
+            // C++ semantics of operator<=.
             final Money tmp1 = this.clone();
             tmp1.convertToBase();
             final Money tmp2 = money.clone();

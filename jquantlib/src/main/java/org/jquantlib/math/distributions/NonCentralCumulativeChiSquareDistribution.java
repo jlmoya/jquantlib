@@ -26,7 +26,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Non-central chi-squared cumulative distribution.
  * <p>
- * Direct port of {@code QuantLib::NonCentralCumulativeChiSquareDistribution} (v1.42.1,
+ * Direct port of {@code QuantLib::NonCentralCumulativeChiSquareDistribution} (v1.44.1,
  * ql/math/distributions/chisquaredistribution.{hpp,cpp}). Implements the AS-275-style series for the non-central
  * chi-squared CDF with {@code df} degrees of freedom and non-centrality {@code ncp}.
  */
@@ -47,7 +47,7 @@ public class NonCentralCumulativeChiSquareDistribution implements Ops.DoubleOp {
     public double op(final double x) {
         // Ported line-by-line from
         //   QuantLib::NonCentralCumulativeChiSquareDistribution::operator()(Real x)
-        // in v1.42.1 chisquaredistribution.cpp. The original uses two
+        // in C++ chisquaredistribution.cpp. The original uses two
         // gotos (L10 and L_End) to thread an outer-loop bracket-search
         // phase (flag=false) into a convergence-checking phase
         // (flag=true). Java has no goto, so the structure is preserved

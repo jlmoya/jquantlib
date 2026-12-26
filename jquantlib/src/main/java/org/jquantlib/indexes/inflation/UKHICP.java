@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * UK HICP (Harmonised Index of Consumer Prices) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::UKHICP}
+ * <p>Mirrors C++ {@code QuantLib::UKHICP}
  * ({@code ql/indexes/inflation/ukhicp.hpp:33-38}).
  *
  * <p>Family name is {@code "HICP"}, region UK, currency GBP, frequency Monthly,

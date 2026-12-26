@@ -38,13 +38,13 @@ import java.util.Arrays;
  * Trivial exercise value provider that always returns zero.
  *
  * <p>Java port of {@code NothingExerciseValue}
- * (ql/models/marketmodels/callability/nothingexercisevalue.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/nothingexercisevalue.{hpp,cpp}).
  *
  * <p>Used as a "null" rebate in callable products where the holder simply
  * loses all future cash flows on exercise (no terminal payoff).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/nothingexercisevalue.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/nothingexercisevalue.hpp"
  */
 public class NothingExerciseValue implements MarketModelExerciseValue {
 

@@ -30,7 +30,7 @@ import java.util.Comparator;
  * Case-insensitive string comparator used by {@link IndexManager} for index
  * name lookups; index names are case insensitive.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/indexmanager.hpp}
+ * Port of C++ QuantLib {@code ql/indexes/indexmanager.hpp}
  * nested struct {@code CaseInsensitiveCompare}, which performs a
  * lexicographical comparison after {@code std::toupper}-ing each character.
  *

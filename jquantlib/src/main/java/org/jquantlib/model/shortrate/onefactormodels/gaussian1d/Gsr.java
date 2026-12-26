@@ -65,8 +65,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * One-factor GSR (Gaussian Short Rate) model in the forward measure.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/gsr.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * Java port of QuantLib {@code ql/models/shortrate/onefactormodels/gsr.{hpp,cpp}}.
  * <p>
  * <b>Multiple-inheritance note.</b> The C++ {@code Gsr} inherits from both
  * {@code Gaussian1dModel} and {@code CalibratedModel}. The Java base class delegates calibration

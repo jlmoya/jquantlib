@@ -1,6 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Ported from C++ v1.42.1:
+ Ported from C++:
  QuantLib/ql/math/solvers1d/finitedifferencenewtonsafe.hpp
  Copyright (C) 2011 Ferdinando Ametrano
 
@@ -33,7 +33,7 @@ import org.jquantlib.math.Ops;
 /**
  * Safe (bracketed) Newton 1-D solver with finite-difference derivatives.
  *
- * <p>Direct Java port of C++ v1.42.1
+ * <p>Direct Java port of C++
  * {@code QuantLib::FiniteDifferenceNewtonSafe} in {@code ql/math/solvers1d/finitedifferencenewtonsafe.hpp}.
  *
  * <p>The algorithm is a hybrid bisection / Newton method:
@@ -51,7 +51,7 @@ import org.jquantlib.math.Ops;
  * {@code PiecewiseYoYInflationCurve}.
  *
  * @see org.jquantlib.math.AbstractSolver1D
- * @see <a href="https://quantlib.org">QuantLib v1.42.1</a>
+ * @see <a href="https://quantlib.org">QuantLib</a>
  */
 public class FiniteDifferenceNewtonSafe extends AbstractSolver1D< Ops.DoubleOp > {
 

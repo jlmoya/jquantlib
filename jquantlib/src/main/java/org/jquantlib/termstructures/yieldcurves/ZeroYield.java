@@ -83,8 +83,8 @@ public class ZeroYield implements Traits {
 
     @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // ZeroYield::minValueAfter (bootstraptraits.hpp lines 165-179).
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // ZeroYield::minValueAfter (bootstraptraits.hpp lines 192-206).
         if ( validData ) {
             double r = data[0];
             for ( int k = 1; k < data.length; ++k ) {
@@ -100,8 +100,8 @@ public class ZeroYield implements Traits {
 
     @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Phase Bug-Fix-Curve: pillar-aware bound matching C++ v1.42.1
-        // ZeroYield::maxValueAfter (bootstraptraits.hpp lines 180-193).
+        // Phase Bug-Fix-Curve: pillar-aware bound matching C++
+        // ZeroYield::maxValueAfter (bootstraptraits.hpp lines 207-220).
         if ( validData ) {
             double r = data[0];
             for ( int k = 1; k < data.length; ++k ) {
@@ -135,8 +135,8 @@ public class ZeroYield implements Traits {
 
     @Override
     public int maxIterations() {
-        // Phase Bug-Fix-3: align to v1.42.1 — C++ ZeroYield::maxIterations
-        // returns 100 (bootstraptraits.hpp:216). The Java port had 30.
+        // C++ ZeroYield::maxIterations
+        // returns 100 (bootstraptraits.hpp:231). The Java port had 30.
         return 100;
     }
 

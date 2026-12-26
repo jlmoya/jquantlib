@@ -65,9 +65,8 @@ import java.util.List;
  * <p>Reference: Jaehyuk Choi, "Sum of all Black-Scholes-Merton Models: An
  * efficient Pricing Method for Spread, Basket and Asian Options", https://arxiv.org/pdf/1805.03172 (2018).</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
- * {@code ql/pricingengines/basket/singlefactorbsmbasketengine.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.</p>
+ * <p>Ported from C++ QuantLib
+ * {@code ql/pricingengines/basket/singlefactorbsmbasketengine.{hpp,cpp}}..</p>
  *
  * @author Jose Moya
  */

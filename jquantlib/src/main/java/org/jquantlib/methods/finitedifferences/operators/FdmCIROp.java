@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * 2-D finite-difference operator for the equity/CIR-short-rate model PDE.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmcirop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmcirop.{hpp,cpp}}.
  *
  * <p>The two dimensions are:
  * <ul>
@@ -121,7 +121,7 @@ public class FdmCIROp implements FdmLinearOpComposite {
 
     @Override
     public Matrix toMatrix() {
-        // Mirrors C++ v1.42.1 FdmLinearOpComposite::toMatrix default:
+        // Mirrors C++ FdmLinearOpComposite::toMatrix default:
         //   std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))
         // Sum of the per-direction matrices returned by toMatrixDecomp().
         final List< Matrix > dcmp = toMatrixDecomp();

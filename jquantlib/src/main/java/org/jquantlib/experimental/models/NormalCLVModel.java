@@ -42,7 +42,7 @@ import static org.jquantlib.math.Constants.NULL_REAL;
 /**
  * CLV (Collocation Local Volatility) model with a normally distributed kernel process (Ornstein-Uhlenbeck).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/models/normalclvmodel.{hpp,cpp}}.
  *
  * <p>References: A. Grzelak, 2016, "The CLV Framework – A Fresh Look at

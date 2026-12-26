@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * South African CPI (Consumer Price Index) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::ZACPI}
+ * <p>Mirrors C++ {@code QuantLib::ZACPI}
  * ({@code ql/indexes/inflation/zacpi.hpp:34-39}).
  *
  * <p>Family name is {@code "CPI"}, region South Africa, currency ZAR,

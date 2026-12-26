@@ -40,7 +40,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Everest option.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * ql/experimental/exoticoptions/everestoption.{hpp,cpp}.</p>
  *
  * @author Jose Moya

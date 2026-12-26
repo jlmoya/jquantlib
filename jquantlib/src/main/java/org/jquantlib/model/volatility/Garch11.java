@@ -46,7 +46,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * GARCH(1,1) volatility model — faithful port of QuantLib v1.42.1 {@code ql/models/volatility/garch.{hpp,cpp}}.
+ * GARCH(1,1) volatility model — faithful port of QuantLib {@code ql/models/volatility/garch.{hpp,cpp}}.
  *
  * <p>Volatilities are assumed to be expressed on an annual basis.
  *

@@ -58,7 +58,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Italian Rendistato (average yield of a fixed-tenor BTP basket) calculator.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RendistatoCalculator}
+ * <p>Java port of QuantLib {@code RendistatoCalculator}
  * (ql/instruments/bonds/btp.{hpp,cpp}).
  *
  * <p>Performs two parallel sweeps each {@link #performCalculations()}:

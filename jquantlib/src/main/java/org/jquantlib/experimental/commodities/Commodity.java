@@ -29,7 +29,7 @@ import java.util.TreeMap;
 /**
  * Commodity base class.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commodity.{hpp,cpp}}.
+ * Java port of QuantLib {@code commodity.{hpp,cpp}}.
  * <p>
  * SecondaryCosts are modelled in C++ as {@code std::map<std::string, ext::any>}; in Java we use
  * {@code Map<String, Object>} where the value is expected to be either a {@link CommodityUnitCost} or a {@link Money}.

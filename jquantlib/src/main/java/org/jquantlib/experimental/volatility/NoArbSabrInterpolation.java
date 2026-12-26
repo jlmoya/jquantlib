@@ -40,7 +40,7 @@ import org.jquantlib.pricingengines.BlackFormula;
 /**
  * No-arbitrage SABR (Doust 2012) smile interpolation between discrete volatility points.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/noarbsabrinterpolation.hpp} ({@code detail::NoArbSabrSpecs} struct +
  * {@code NoArbSabrInterpolation} facade).
  *

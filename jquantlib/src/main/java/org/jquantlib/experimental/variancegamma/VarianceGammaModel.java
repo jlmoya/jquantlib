@@ -48,7 +48,7 @@ import org.jquantlib.model.ConstantParameter;
  * Variance Gamma model.
  *
  * <p>Port of {@code QuantLib::VarianceGammaModel}
- * (v1.42.1 ql/experimental/variancegamma/variancegammamodel.{hpp,cpp}).
+ * (ql/experimental/variancegamma/variancegammamodel.{hpp,cpp}).
  *
  * <p>References:
  * Dilip B. Madan, Peter Carr, Eric C. Chang (1998), "The variance gamma process and option pricing," European Finance

@@ -39,7 +39,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code C(u, v) = u*v*exp(((-log u)^-theta + (-log v)^-theta)^(-1/theta))}
  * for {@code theta >= 0}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/galamboscopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/galamboscopula.{hpp,cpp}}.
  */
 public final class GalambosCopula implements Copula {
 

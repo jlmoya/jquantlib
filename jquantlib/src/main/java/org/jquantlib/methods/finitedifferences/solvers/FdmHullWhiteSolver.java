@@ -28,7 +28,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Hull-White short-rate FDM solver.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmhullwhitesolver.{hpp,cpp}}. Wires
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmhullwhitesolver.{hpp,cpp}}. Wires
  * {@link FdmHullWhiteOp} into a {@link Fdm1DimSolver}.
  *
  */

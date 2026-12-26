@@ -54,7 +54,7 @@ import static org.jquantlib.time.Weekday.Monday;
  * <li>Christmas, December 25th</li>
  * </ul>
  *
- * <p>Aligned to C++ QuantLib v1.42.1 ({@code ql/time/calendars/mexico.cpp}).
+ * <p>Aligned to C++ QuantLib ({@code ql/time/calendars/mexico.cpp}).
  * Compared to the legacy 2008-era JQuantLib rules:
  * <ul>
  *   <li>Constitution Day moved to first Monday of February for {@code y >= 2006};</li>

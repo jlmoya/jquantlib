@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.SparseMatrix;
 /**
  * Linear operator for a multi-dimensional pde system on an N-d mesh.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmlinearop.hpp.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmlinearop.hpp.
  * <p>
  * The C++ class returns
  * {@code SparseMatrix} from {@code toMatrix()}.  The Java port keeps {@link #toMatrix()} returning dense {@link Matrix}

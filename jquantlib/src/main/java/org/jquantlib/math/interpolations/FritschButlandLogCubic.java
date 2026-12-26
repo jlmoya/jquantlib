@@ -29,7 +29,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * over the log of y.
  * <p>
  * Mirrors C++ {@code FritschButlandLogCubic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 204-215).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 204-215).
  *
  * @author JQuantLib migration contributors
  */

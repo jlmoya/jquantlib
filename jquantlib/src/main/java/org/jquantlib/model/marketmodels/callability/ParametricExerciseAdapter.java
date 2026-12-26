@@ -37,7 +37,7 @@ import java.util.List;
  * parameter vectors.
  *
  * <p>Java port of {@code ParametricExerciseAdapter}
- * (ql/models/marketmodels/callability/parametricexerciseadapter.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/parametricexerciseadapter.{hpp,cpp}).
  *
  * <p>Behaviour:
  * <ul>
@@ -51,7 +51,7 @@ import java.util.List;
  * </ul>
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/parametricexerciseadapter.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/parametricexerciseadapter.hpp"
  */
 public class ParametricExerciseAdapter implements ExerciseStrategy {
 

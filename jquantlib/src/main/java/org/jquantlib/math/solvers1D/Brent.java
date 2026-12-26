@@ -51,7 +51,7 @@ public class Brent extends AbstractSolver1D< Ops.DoubleOp > {
         double min1, min2;
         double froot, p, q, r, s, xAcc1, xMid;
 
-        // align with C++ v1.42.1 brent.hpp pre-loop init.
+        // align with C++ brent.hpp pre-loop init.
         // Evaluate f at root_ (which equals the guess set by AbstractSolver1D.solve)
         // before entering the main loop. This seeds the Brent state on the
         // correct side of the bracket and changes downstream Dekker-Brent

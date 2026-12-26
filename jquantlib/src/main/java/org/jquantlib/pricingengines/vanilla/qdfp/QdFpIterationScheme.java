@@ -23,8 +23,7 @@ import org.jquantlib.math.integrals.Integrator;
  * Iteration scheme strategy for the QD fixed-point American engine.
  *
  * <p>Port of {@code QuantLib::QdFpIterationScheme}
- * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.hpp; pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/pricingengines/vanilla/qdfpamericanengine.hpp;).
  *
  * <p>The QD fixed-point American option engine (Andersen-Lake-Offengenden
  * 2015; Andersen-Lake 2021) parameterises the early-exercise boundary via

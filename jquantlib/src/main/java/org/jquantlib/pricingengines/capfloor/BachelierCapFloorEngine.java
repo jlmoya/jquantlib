@@ -43,7 +43,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Bachelier-Black-formula cap/floor engine.
  *
- * <p>Mirrors C++ QuantLib v1.42.1
+ * <p>Mirrors C++ QuantLib
  * {@code ql/pricingengines/capfloor/bacheliercapfloorengine.{hpp,cpp}}. Identical structurally to
  * {@link BlackCapFloorEngine} except that each optionlet is priced with {@link BlackFormula#bachelierBlackFormula}
  * (additive-normal Bachelier) rather than the lognormal Black-76 form.
@@ -96,7 +96,7 @@ public class BachelierCapFloorEngine extends CapFloor.Engine {
     }
 
     /**
-     * Mirrors C++ bacheliercapfloorengine.cpp::calculate() (v1.42.1 lines 62-149).
+     * Mirrors C++ bacheliercapfloorengine.cpp::calculate() (v1.44.1 lines 62-149).
      *
      * <p>Populates {@code results.value} plus the named additionalResults
      * (vega, optionletsPrice, optionletsVega, optionletsDelta, optionletsDiscountFactor, optionletsAtmForward,

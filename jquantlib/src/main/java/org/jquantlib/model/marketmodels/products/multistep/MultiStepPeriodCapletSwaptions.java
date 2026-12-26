@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * (period-aggregated structures).
  * <p>
  * Mirrors C++ {@code class MultiStepPeriodCapletSwaptions}
- * (ql/models/marketmodels/products/multistep/multistepperiodcapletswaptions.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multistepperiodcapletswaptions.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -62,7 +62,7 @@ import static org.jquantlib.time.Weekday.Sunday;
  * <li>Harvest Moon Day (Chuseok)</li>
  * </ul>
  *
- * <p>Aligned to C++ QuantLib v1.42.1 ({@code ql/time/calendars/southkorea.{hpp,cpp}}).
+ * <p>Aligned to C++ QuantLib ({@code ql/time/calendars/southkorea.{hpp,cpp}}).
  * Compared to the legacy 2008-era JQuantLib rules, the holiday tables now
  * extend through 2050 and post-2013 / post-2020 / post-2022 Monday-shift rules
  * are folded in.

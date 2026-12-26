@@ -50,7 +50,7 @@ import org.jquantlib.model.Parameter;
  * Parameter that holds an {@link Interpolation} object.
  *
  * <p>Port of {@code QuantLib::InterpolationParameter}
- * (declared at the top of v1.42.1 ql/experimental/shortrate/generalizedhullwhite.hpp).
+ * (declared at the top of v1.44.1 ql/experimental/shortrate/generalizedhullwhite.hpp).
  *
  * <p>This is the storage class for piecewise-linear (or other) parameters
  * in {@link GeneralizedHullWhite}: parameter values live as ordinates in {@link Parameter#params()}, and the abscissae

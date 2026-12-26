@@ -53,7 +53,7 @@ import java.util.List;
 /**
  * Bates linear FD operator: Heston FD operator + jump-integro term.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/operators/fdmbatesop.{hpp,cpp}}.
  *
  * <p>Decomposes into:

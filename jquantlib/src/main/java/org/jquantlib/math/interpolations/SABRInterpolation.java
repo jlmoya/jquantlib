@@ -66,7 +66,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>The per-instance calibration state and the
  * Halton multi-restart loop now live in {@link XABRInterpolationImpl} via the generic {@link XABRSpecs} contract;
  * {@link SABRSpecs} (a static nested class) supplies the SABR-specific dimension, default values, guess synthesis,
- * parameter transformations, and volatility evaluation. This mirrors C++ v1.42.1
+ * parameter transformations, and volatility evaluation. This mirrors C++
  * {@code ql/math/interpolations/sabrinterpolation.hpp} lines 41-149 (the {@code detail::SABRSpecs} struct + the
  * {@code SABRInterpolation} facade).
  *
@@ -94,7 +94,7 @@ public class SABRInterpolation extends AbstractInterpolation {
     }
 
     /**
-     * Full-arity constructor mirroring C++ v1.42.1 {@code SABRInterpolation::SABRInterpolation} (sabrinterpolation.hpp
+     * Full-arity constructor mirroring C++ {@code SABRInterpolation::SABRInterpolation} (sabrinterpolation.hpp
      * lines 152-181) including the {@code errorAccept}, {@code useMaxError}, {@code maxGuesses}, and {@code shift}
      * parameters that drive the Halton multi-restart loop.
      */
@@ -108,7 +108,7 @@ public class SABRInterpolation extends AbstractInterpolation {
     }
 
     /**
-     * Full-arity constructor with explicit {@link VolatilityType} — mirrors C++ v1.42.1
+     * Full-arity constructor with explicit {@link VolatilityType} — mirrors C++
      * {@code SABRInterpolation::SABRInterpolation} (sabrinterpolation.hpp lines 152-181) including the {@code shift}
      * and {@code volatilityType} parameters. Pass {@link VolatilityType#Normal} to calibrate against Bachelier (normal)
      * vols; the default is {@link VolatilityType#ShiftedLognormal}.

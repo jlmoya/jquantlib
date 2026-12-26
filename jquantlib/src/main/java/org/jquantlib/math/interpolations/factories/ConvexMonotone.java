@@ -31,7 +31,7 @@ import java.util.TreeMap;
 /**
  * Convex-monotone interpolation factory and traits.
  * <p>
- * Mirrors the QuantLib v1.42.1 C++ {@code ConvexMonotone} traits/factory class
+ * Mirrors the QuantLib C++ {@code ConvexMonotone} traits/factory class
  * from {@code ql/math/interpolations/convexmonotoneinterpolation.hpp}.
  * <p>
  * Default constructor values match C++: {@code quadraticity=0.3},
@@ -95,9 +95,9 @@ public class ConvexMonotone implements Interpolation.Interpolator {
     }
 
     /**
-     * Faithful port of v1.42.1
+     * Faithful port of C++
      * {@code ConvexMonotone::localInterpolate(...)} from
-     * {@code ql/math/interpolations/convexmonotoneinterpolation.hpp:109-152}.
+     * {@code ql/math/interpolations/convexmonotoneinterpolation.hpp:112-155}.
      * <p>
      * Two regimes:
      * <ul>

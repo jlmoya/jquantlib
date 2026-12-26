@@ -47,13 +47,13 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Callable bond base class.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}}.
+ * Port of C++ {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}}.
  * <p>
  * Base callable bond class for fixed and zero coupon bonds. Defines commonalities between fixed and zero coupon
  * callable bonds. At present, only European and Bermudan put/call schedules are supported (no American optionality), as
  * defined by the {@link Callability} class.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>The C++ {@code class CallableBond::engine} is a typedef for
  *     {@code GenericEngine<arguments,results>}; in Java the engine class is
@@ -65,7 +65,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <li>the {@code tradingExCoupon} ex-coupon
  *     filter on coupon dates/amounts and the ex-coupon branch of the
  *     Call-price clean→dirty conversion (mirroring C++
- *     {@code callablebond.cpp:426-430} and {@code :463-464}) are now
+ *     {@code callablebond.cpp:432-436} and {@code :463-464}) are now
  *     wired so OAS stays continuous through the ex-coupon window
  *     (see QL GitHub issue #2236).
  * </ul>
@@ -172,7 +172,7 @@ public class CallableBond extends Bond {
     /**
      * Calculate the Option Adjusted Spread (OAS).
      * <p>
-     * Mirrors C++ v1.42.1 callablebond.cpp::OAS — solves for the continuously-compounded spread that, when added to the
+     * Mirrors C++ callablebond.cpp::OAS — solves for the continuously-compounded spread that, when added to the
      * engine's short-rate, reproduces the dirty target price; the result is then converted to the requested
      * compounding/frequency convention.
      */
@@ -219,7 +219,7 @@ public class CallableBond extends Bond {
 
     /**
      * Calculate the clean price based on the given option-adjust-spread (oas) over the given yield term structure
-     * (engineTS). Mirrors C++ v1.42.1 callablebond.cpp::cleanPriceOAS.
+     * (engineTS). Mirrors C++ callablebond.cpp::cleanPriceOAS.
      */
     public double cleanPriceOAS(final double oas, final Handle< YieldTermStructure > engineTS,
             final DayCounter dayCounter, final Compounding compounding, final Frequency frequency,
@@ -319,7 +319,7 @@ public class CallableBond extends Bond {
             if ( cf == redemptionCf ) {
                 continue;
             }
-            // Mirrors C++ callablebond.cpp:426-430 — exclude cashflows that
+            // Mirrors C++ callablebond.cpp:432-436 — exclude cashflows that
             // either have already occurred OR are trading ex-coupon at the
             // settlement date. The engine uses the ex-coupon
             // filter so that OAS continuity holds across the ex-coupon
@@ -357,7 +357,7 @@ public class CallableBond extends Bond {
                         if ( !cf.hasOccurred(callDate, false) ) {
                             if (cf instanceof Coupon coupon) {
                                 double acc = coupon.accruedAmount(callDate);
-                                // Mirrors C++ callablebond.cpp:463-464 — when
+                                // Mirrors C++ callablebond.cpp:469-470 — when
                                 // the call date falls in the coupon's ex-coupon
                                 // window, accruedAmount returns the *negative*
                                 // ex-coupon accrual; add back the full coupon

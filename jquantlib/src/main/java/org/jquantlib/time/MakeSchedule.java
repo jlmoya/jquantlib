@@ -33,7 +33,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>
  * This class provides a more comfortable interface to the argument list of Schedule's constructor.
  *
- * <p>Mirrors C++ {@code MakeSchedule} (ql/time/schedule.{hpp,cpp} v1.42.1).
+ * <p>Mirrors C++ {@code MakeSchedule} (ql/time/schedule.{hpp,cpp}).
  * Use the five-argument constructor or set the dates, tenor, calendar and conventions on the builder.
  *
  * @author Zahid Hussain

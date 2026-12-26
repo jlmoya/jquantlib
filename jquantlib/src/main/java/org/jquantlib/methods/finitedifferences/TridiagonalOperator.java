@@ -223,7 +223,7 @@ public class TridiagonalOperator implements Operator {
     /**
      * Solve linear system with SOR (Successive Over-Relaxation) approach.
      * <p>
-     * Java port of QuantLib v1.42.1 {@code ql/methods/finitedifferences/tridiagonaloperator.cpp}
+     * Java port of QuantLib {@code ql/methods/finitedifferences/tridiagonaloperator.cpp}
      * {@code Array TridiagonalOperator::SOR(const Array& rhs, Real tol) const}. Uses fixed relaxation factor omega=1.5
      * and iteration cap 100000 (mirrors C++ exactly).
      */
@@ -272,7 +272,7 @@ public class TridiagonalOperator implements Operator {
     /**
      * Solve linear system for a given right-hand side, writing into the supplied {@code result} array (no allocation).
      * <p>
-     * Java port of QuantLib v1.42.1 {@code void TridiagonalOperator::solveFor( const Array& rhs, Array& result) const}.
+     * Java port of QuantLib {@code void TridiagonalOperator::solveFor( const Array& rhs, Array& result) const}.
      * As in C++, {@code rhs} and {@code result} may alias (the same Array); in that case {@code rhs} is effectively
      * overwritten.
      */

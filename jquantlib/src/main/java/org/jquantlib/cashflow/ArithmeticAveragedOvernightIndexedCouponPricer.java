@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * Arithmetic-averaging overnight-indexed coupon pricer.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}
  * {@code ArithmeticAveragedOvernightIndexedCouponPricer}.
  * <p>
  * Reference: Katsumi Takada 2011, Valuation of Arithmetically Average of Fed Funds Rates and Construction of the US
@@ -65,7 +65,7 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1
+     * Full constructor mirroring C++
      * {@code ArithmeticAveragedOvernightIndexedCouponPricer(meanReversion, volatility, byApprox, v,
      * effectiveVolatilityInput)}.
      * <p>
@@ -197,7 +197,7 @@ public class ArithmeticAveragedOvernightIndexedCouponPricer extends OvernightInd
     // averaged overnight coupon, use the dedicated Black pricer
     // {@link BlackAveragingOvernightIndexedCouponPricer}.
     //
-    // Mirrors C++ v1.42.1 ql/cashflows/overnightindexedcouponpricer.hpp:155-159
+    // Mirrors C++ ql/cashflows/overnightindexedcouponpricer.hpp:155-159
     // (QL_FAIL("swapletPrice not available") etc.).
 
     @Override

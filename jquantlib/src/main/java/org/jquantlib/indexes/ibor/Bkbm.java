@@ -38,7 +38,7 @@ import org.jquantlib.time.calendars.NewZealand;
 /**
  * BKBM (NZ Bank Bill Reference Rate) index, fixed by the NZ Financial Markets Association.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/bkbm.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/bkbm.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

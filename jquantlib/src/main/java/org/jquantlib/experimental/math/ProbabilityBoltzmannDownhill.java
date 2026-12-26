@@ -29,7 +29,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Boltzmann acceptance rule with a "downhill" short-circuit: if {@code newValue < currentValue} the point is always
  * accepted; otherwise the standard Boltzmann probability is used.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ProbabilityBoltzmannDownhill}.
+ * <p>Java port of QuantLib {@code ProbabilityBoltzmannDownhill}.
  */
 public final class ProbabilityBoltzmannDownhill implements Probability {
 

@@ -62,7 +62,7 @@ public class Actual360 extends DayCounter {
 
     /**
      * Actual360 with optional inclusion of the last day in the day count — mirror of C++
-     * {@code Actual360(bool includeLastDay)} (ql/time/daycounters/actual360.hpp:60-62).
+     * {@code Actual360(bool includeLastDay)} (ql/time/daycounters/actual360.hpp:60-61).
      *
      * <p>When {@code includeLastDay = true} the {@code dayCount} formula
      * adds 1 to the actual difference and {@code yearFraction} divides {@code (daysBetween + 1) / 360.0}; this is the

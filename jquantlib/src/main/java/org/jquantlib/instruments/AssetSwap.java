@@ -101,7 +101,7 @@ public class AssetSwap extends Swap {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1 {@code AssetSwap::AssetSwap}.
+     * Full constructor mirroring C++ {@code AssetSwap::AssetSwap}.
      *
      * @param payBondCoupon    if {@code true}, pay the bond leg (receive floating); else receive bond (pay floating).
      * @param bond             the underlying bullet bond.

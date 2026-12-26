@@ -58,7 +58,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * In case of exercise the holder receives a rebate (if positive) or pays it (if negative)
  * on the rebate settlement date.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/rebatedexercise.hpp} / {@code ql/rebatedexercise.cpp}
+ * Port of C++ QuantLib {@code ql/rebatedexercise.hpp} / {@code ql/rebatedexercise.cpp}
  * (Copyright 2013 Peter Caspers). It wraps a base {@link Exercise}, copying its type and
  * exercise dates, and augments it with per-date rebate amounts plus a rebate payment
  * calendar/convention used to derive the rebate payment dates.

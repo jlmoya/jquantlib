@@ -33,8 +33,8 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Quoted year-on-year EU HICPXT (i.e. NOT a ratio of EUHICPXT).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YYEUHICPXT}
- * ({@code ql/indexes/inflation/euhicp.hpp:95-125}).
+ * <p>Mirrors C++ {@code QuantLib::YYEUHICPXT}
+ * ({@code ql/indexes/inflation/euhicp.hpp:75-85}).
  *
  * <p>Family name is {@code "YY_HICPXT"}, region EU, currency EUR, frequency
  * Monthly, availability lag 1 month, {@code ratio = false}.

@@ -53,7 +53,7 @@ import java.util.Set;
  * cap/floor-lets as usually defined, i.e. pay out if underlying is above/below a strike. The non-inverse (usual)
  * versions are from a coupon point of view (a capped coupon has a maximum at the strike).
  *
- * <p>Mirrors C++ {@code QuantLib::InflationCouponPricer} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::InflationCouponPricer}
  * (cashflows/inflationcouponpricer.{hpp,cpp}).
  *
  * @author JQuantLib migration team

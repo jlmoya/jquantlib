@@ -33,8 +33,8 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Quoted year-on-year South African CPI (i.e. NOT a ratio of ZACPI).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YYZACPI}
- * ({@code ql/indexes/inflation/zacpi.hpp:43-73}).
+ * <p>Mirrors C++ {@code QuantLib::YYZACPI}
+ * ({@code ql/indexes/inflation/zacpi.hpp:43-53}).
  *
  * <p>Family name is {@code "YY_CPI"}, region South Africa, currency ZAR,
  * frequency Monthly, availability lag 1 month, {@code ratio = false}.

@@ -28,7 +28,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Modified Craig-Sneyd operator-splitting ADI scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/modifiedcraigsneydscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/modifiedcraigsneydscheme.{hpp,cpp}}.
  * <p>
  * References: K. J. in 't Hout and S. Foulon, ADI finite difference schemes for option pricing in the Heston model with
  * correlation, http://arxiv.org/pdf/0811.3427

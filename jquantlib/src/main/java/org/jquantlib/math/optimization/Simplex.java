@@ -108,7 +108,7 @@ public class Simplex extends OptimizationMethod {
      * the reflection/expansion/contraction logic. Java emulates this with a single-element {@code double[]} since
      * primitives are pass-by-value.
      *
-     * <p>As in v1.42.1, the caller observes changes to the extrapolation factor. The constraint loop
+     * <p>As in v1.44.1, the caller observes changes to the extrapolation factor. The constraint loop
      * halves the factor until the trial point is feasible, then restores one doubling.
      */
     public double extrapolate(final Problem P, final int iHighest, final double[] factor) {

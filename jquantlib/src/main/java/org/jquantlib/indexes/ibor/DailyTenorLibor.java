@@ -65,7 +65,7 @@ public class DailyTenorLibor extends IborIndex {
 
     public DailyTenorLibor(final String familyName, final int settlementDays, final Currency currency,
             final Calendar financialCenterCalendar, final DayCounter dayCounter, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 libor.cpp DailyTenorLibor —
+        // align(indexes.ibor): match C++ libor.cpp DailyTenorLibor —
         // fixingCalendar must be JointCalendar(UK::Exchange,
         // financialCenterCalendar, JoinHolidays). Both centers must be open.
         //   "no o/n or s/n fixings (as the case may be) will take place

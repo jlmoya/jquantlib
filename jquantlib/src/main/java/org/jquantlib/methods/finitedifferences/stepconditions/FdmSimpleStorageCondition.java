@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Bermudan step condition for a simple working-gas storage option.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/stepconditions/fdmsimplestoragecondition.{hpp,cpp}}.</p>
  *
  * <p>At each exercise date the holder can inject (buy) or withdraw (sell)

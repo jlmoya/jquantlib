@@ -61,7 +61,7 @@ public class JPYLibor extends Libor {
     }
 
     public JPYLibor(final Period tenor, final Handle< YieldTermStructure > h) {
-        // C++ v1.42.1 jpylibor.hpp uses a two-day lag between the London fixing and the value date.
+        // C++ jpylibor.hpp uses a two-day lag between the London fixing and the value date.
         super("JPYLibor", tenor, 2, new JPYCurrency(), new Japan(), new Actual360(), h);
     }
 

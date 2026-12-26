@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Black volatility curve modelled as variance curve, with quoted vol inputs.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/extendedblackvariancecurve.{hpp,cpp}}. Similar to
  * {@link org.jquantlib.termstructures.volatilities.BlackVarianceCurve} but extends it to use handles of quoted
  * volatilities rather than raw doubles.

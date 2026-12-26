@@ -41,7 +41,7 @@ import org.jquantlib.util.Pair;
 /**
  * Base class for zero inflation indices.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::ZeroInflationIndex}
+ * <p>Mirrors C++ {@code QuantLib::ZeroInflationIndex}
  * ({@code ql/indexes/inflationindex.{hpp,cpp}}). C++ exposes the class as concrete; the Java port follows suit (Phase
  * 2q L0 A.1) so that {@link #clone(Handle)} can return a new ZCII with the supplied curve handle without requiring a
  * concrete subclass.
@@ -97,8 +97,8 @@ public class ZeroInflationIndex extends InflationIndex {
     /**
      * Whether a forecast term-structure is needed to produce the fixing for {@code fixingDate}.
      *
-     * <p>Mirrors C++ v1.42.1 {@code ZeroInflationIndex::needsForecast(const Date&)}
-     * ({@code ql/indexes/inflationindex.cpp:197-220}).
+     * <p>Mirrors C++ {@code ZeroInflationIndex::needsForecast(const Date&)}
+     * ({@code ql/indexes/inflationindex.cpp:201-224}).
      *
      * <p>For zero-inflation indices, fixings are always non-interpolated:
      * {@code latestNeededDate = inflationPeriod(fixingDate, frequency).first}. If that date lies strictly before the
@@ -129,8 +129,8 @@ public class ZeroInflationIndex extends InflationIndex {
     /**
      * Return the date of the last stored fixing, adjusted to the first day of the corresponding inflation period.
      *
-     * <p>Mirrors C++ v1.42.1 {@code ZeroInflationIndex::lastFixingDate()}
-     * ({@code ql/indexes/inflationindex.cpp:190-194}).
+     * <p>Mirrors C++ {@code ZeroInflationIndex::lastFixingDate()}
+     * ({@code ql/indexes/inflationindex.cpp:194-198}).
      *
      * @throws IllegalArgumentException if no fixings are stored for this index
      */

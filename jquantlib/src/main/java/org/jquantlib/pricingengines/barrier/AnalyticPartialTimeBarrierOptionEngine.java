@@ -46,7 +46,7 @@ import org.jquantlib.time.Frequency;
  * Analytic engine for partial-time barrier options.
  * <p>
  * Mirrors {@code QuantLib::AnalyticPartialTimeBarrierOptionEngine} from
- * {@code ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp} (v1.42.1).
+ * {@code ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp}.
  * <p>
  * Formulas from Haug, "Option Pricing Formulas".
  * <p>

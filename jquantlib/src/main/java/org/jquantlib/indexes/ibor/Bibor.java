@@ -39,7 +39,7 @@ import org.jquantlib.time.calendars.Thailand;
 /**
  * Bangkok Interbank Offered Rate (BIBOR) index, fixed by the Bank of Thailand.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/bibor.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/bibor.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

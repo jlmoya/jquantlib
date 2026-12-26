@@ -162,14 +162,14 @@ public class CubicInterpolation extends AbstractInterpolation {
         /**
          * Overshooting minimization 1st derivative spline (non-local, global).
          * <p>
-         * Mirrors C++ {@code CubicInterpolation::SplineOM1} in {@code cubicinterpolation.hpp} (v1.42.1, line 119).
+         * Mirrors C++ {@code CubicInterpolation::SplineOM1} in {@code cubicinterpolation.hpp} (v1.44.1, line 119).
          */
         SplineOM1,
 
         /**
          * Overshooting minimization 2nd derivative spline (non-local, global).
          * <p>
-         * Mirrors C++ {@code CubicInterpolation::SplineOM2} in {@code cubicinterpolation.hpp} (v1.42.1, line 122).
+         * Mirrors C++ {@code CubicInterpolation::SplineOM2} in {@code cubicinterpolation.hpp} (v1.44.1, line 122).
          */
         SplineOM2,
 
@@ -201,7 +201,7 @@ public class CubicInterpolation extends AbstractInterpolation {
         /**
          * Weighted harmonic mean approximation (local, monotonic, non-linear).
          * <p>
-         * Mirrors C++ {@code CubicInterpolation::Harmonic} in {@code cubicinterpolation.hpp} (v1.42.1, line 140).
+         * Mirrors C++ {@code CubicInterpolation::Harmonic} in {@code cubicinterpolation.hpp} (v1.44.1, line 140).
          */
         Harmonic
     }
@@ -392,7 +392,7 @@ public class CubicInterpolation extends AbstractInterpolation {
             } else if ( da == CubicInterpolation.DerivativeApprox.SplineOM1 ) {
                 // Overshooting Minimization (1st derivative variant).
                 // Mirrors C++ CubicInterpolation::SplineOM1 case
-                // (cubicinterpolation.hpp lines 482-525, v1.42.1).
+                // (cubicinterpolation.hpp lines 490-533, v1.44.1).
                 final Matrix T = new Matrix(n - 2, n);
                 for ( int i = 0; i < n - 2; ++i ) {
                     T.set(i, i, dx[i] / 6.0);
@@ -440,7 +440,7 @@ public class CubicInterpolation extends AbstractInterpolation {
             } else if ( da == CubicInterpolation.DerivativeApprox.SplineOM2 ) {
                 // Overshooting Minimization (2nd derivative variant).
                 // Mirrors C++ CubicInterpolation::SplineOM2 case
-                // (cubicinterpolation.hpp lines 526-568, v1.42.1).
+                // (cubicinterpolation.hpp lines 534-576, v1.44.1).
                 final Matrix T = new Matrix(n - 2, n);
                 for ( int i = 0; i < n - 2; ++i ) {
                     T.set(i, i, dx[i] / 6.0);
@@ -493,7 +493,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                         throw new LibraryException("FourthOrder not implemented yet");
                     case Parabolic:
                         // Mirrors C++ CubicInterpolation::Parabolic case
-                        // (cubicinterpolation.hpp lines 577-584, v1.42.1).
+                        // (cubicinterpolation.hpp lines 585-592, v1.44.1).
                         // intermediate points
                         for ( int i = 1; i < n - 1; ++i )
                             tmp[i] = (dx[i - 1] * S[i] + dx[i] * S[i - 1]) / (dx[i] + dx[i - 1]);
@@ -506,7 +506,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                     case FritschButland:
                         // Fritsch-Butland approximation (local, monotonic, non-linear).
                         // Mirrors C++ CubicInterpolation::FritschButland case
-                        // (cubicinterpolation.hpp lines 585-604, v1.42.1).
+                        // (cubicinterpolation.hpp lines 593-612, v1.44.1).
                         // intermediate points
                         for ( int i = 1; i < n - 1; ++i ) {
                             final double Smin = Math.min(S[i - 1], S[i]);
@@ -532,7 +532,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                     case Akima:
                         // Akima approximation (local, non-monotone, non-linear).
                         // Mirrors C++ CubicInterpolation::Akima case
-                        // (cubicinterpolation.hpp lines 605-622, v1.42.1).
+                        // (cubicinterpolation.hpp lines 613-630, v1.44.1).
                         tmp[0] = (Math.abs(S[1] - S[0]) * 2 * S[0] * S[1]
                                 + Math.abs(2 * S[0] * S[1] - 4 * S[0] * S[0] * S[1]) * S[0])
                                 / (Math.abs(S[1] - S[0]) + Math.abs(2 * S[0] * S[1] - 4 * S[0] * S[0] * S[1]));
@@ -577,7 +577,7 @@ public class CubicInterpolation extends AbstractInterpolation {
                     case Harmonic:
                         // Weighted harmonic mean approximation (local, monotonic, non-linear).
                         // Mirrors C++ CubicInterpolation::Harmonic case
-                        // (cubicinterpolation.hpp lines 639-672, v1.42.1).
+                        // (cubicinterpolation.hpp lines 647-680, v1.44.1).
                         // intermediate points
                         for ( int i = 1; i < n - 1; ++i ) {
                             final double w1 = 2.0 * dx[i] + dx[i - 1];

@@ -25,7 +25,7 @@ package org.jquantlib.termstructures.yieldcurves;
 /**
  * Spread Discount-curve traits.
  * <p>
- * Java port of QuantLib v1.42.1 {@code detail::SpreadTraits<Discount>}
+ * Java port of QuantLib {@code detail::SpreadTraits<Discount>}
  * (see {@code ql/termstructures/yield/spreadbootstraptraits.hpp}).
  * <p>
  * In C++ this is a template specialization that inherits all of

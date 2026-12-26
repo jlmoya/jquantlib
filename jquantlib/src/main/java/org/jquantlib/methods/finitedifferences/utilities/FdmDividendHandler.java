@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Dividend step condition for the FDM framework on a single equity direction.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmdividendhandler.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmdividendhandler.{hpp,cpp}}.
  * <p>
  * The grid is assumed to be in log-space for the equity direction. {@code x_[k] = exp(location[k * spacing])} are the
  * physical stock prices. At each dividend time the values in the FDM array are interpolated at the post-dividend stock

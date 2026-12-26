@@ -26,7 +26,7 @@ import org.jquantlib.math.Constants;
 /**
  * Criteria to end optimization process.
  * <p>
- * Faithful port of QuantLib C++ v1.42.1 {@code ql/math/optimization/endcriteria.hpp|cpp}. C++ uses pass-by-reference
+ * Faithful port of QuantLib C++ {@code ql/math/optimization/endcriteria.hpp|cpp}. C++ uses pass-by-reference
  * ({@code Type&}, {@code Size&}) to let the caller see which criterion fired and to update the stationary-state
  * iteration counter. Java has no pass-by-reference for primitives/enums, so the Java API uses one-element arrays
  * ({@code Type[]}, {@code int[]}) as mutable holders. Callers supply a {@code Type[] ecType = { Type.None };} and read

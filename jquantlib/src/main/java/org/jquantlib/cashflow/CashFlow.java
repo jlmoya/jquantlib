@@ -84,7 +84,7 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
     public abstract double amount();
 
     /**
-     * Mirror of C++ {@code CashFlow::exCouponDate()} (ql/cashflow.hpp:66). Default implementation returns a
+     * Mirror of C++ {@code CashFlow::exCouponDate()} (ql/cashflow.hpp:68). Default implementation returns a
      * null/default {@link Date}, meaning "the cashflow has no ex-coupon date". Subclasses such as {@link Coupon}
      * override this.
      */
@@ -116,7 +116,7 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
     //
 
     /**
-     * Mirrors C++ {@code CashFlow::hasOccurred(refDate, includeRefDate)} (cashflow.cpp v1.42.1 lines 27-49). Adds the
+     * Mirrors C++ {@code CashFlow::hasOccurred(refDate, includeRefDate)} (cashflow.cpp v1.44.1 lines 27-49). Adds the
      * {@link Settings#includeTodaysCashFlows()} override to the base {@link Event#hasOccurred(Date, Boolean)}
      * behavior.
      *

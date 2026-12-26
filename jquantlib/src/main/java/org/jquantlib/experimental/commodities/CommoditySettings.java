@@ -25,7 +25,7 @@ import org.jquantlib.currencies.Currency;
 /**
  * Global repository for commodity-pricing run-time settings.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commoditysettings.{hpp,cpp}}.
+ * Java port of QuantLib {@code commoditysettings.{hpp,cpp}}.
  * <p>
  * Defaults: USD currency, barrels UoM (mirrors C++).
  */

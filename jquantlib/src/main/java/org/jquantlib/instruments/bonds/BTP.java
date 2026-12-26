@@ -50,7 +50,7 @@ import org.jquantlib.pricingengines.bond.BondFunctions;
 /**
  * Italian BTP (Buono Poliennali del Tesoro) fixed-rate bond.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/instruments/bonds/btp.{hpp,cpp}}.
  *
  * <p>BTPs settle on a 2-business-day cycle, use a {@link NullCalendar}
@@ -118,7 +118,7 @@ public class BTP extends FixedRateBond {
 
     /**
      * Accrued amount at a given date, rounded to 5 decimal places (closest).
-     * Mirrors C++ inline override (btp.hpp:198-201) — wraps
+     * Mirrors C++ inline override (btp.hpp:200-203) — wraps
      * {@link FixedRateBond#accruedAmount(Date)} with {@link Rounding.ClosestRounding}(5).
      */
     @Override

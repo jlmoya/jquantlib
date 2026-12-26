@@ -53,7 +53,7 @@ import java.util.List;
  * </ul>
  *
  * <p>Mirrors C++ {@code PathwiseVegasOuterAccountingEngine}
- * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp}).
  * Tested in MarketModelTest::testPathwiseVegas.
  *
  * @author Jose Moya

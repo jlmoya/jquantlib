@@ -21,7 +21,7 @@
 
 /*! \file sparseilupreconditioner.hpp
     \brief Preconditioner using the Incomplete LU algorithm and sparse matrices.
-    Ported from QuantLib v1.42.1.
+    Ported from QuantLib.
 
     Reference:
     Saad, Yousef. 1996, Iterative methods for sparse linear systems,
@@ -37,7 +37,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
  * Incomplete LU preconditioner with level-of-fill control (ILU(p)) for {@link SparseMatrix}.
  *
  * <p>Direct port of the algorithm in
- * {@code ql/math/matrixutilities/sparseilupreconditioner.cpp} from QuantLib v1.42.1 (originally by Ralph Schreyer,
+ * {@code ql/math/matrixutilities/sparseilupreconditioner.cpp} from QuantLib (originally by Ralph Schreyer,
  * 2009).
  *
  * <p>{@link #apply(Array)} computes {@code (LU)^{-1} b} via forward + backward

@@ -33,7 +33,7 @@ import java.util.function.DoubleUnaryOperator;
 /**
  * FDM inner-value calculator with cell-averaging via Simpson integration.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — the
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — the
  * {@code FdmCellAveragingInnerValue} class.
  *
  * <p>For interior cells the average payoff over {@code [loc - dminus/2,

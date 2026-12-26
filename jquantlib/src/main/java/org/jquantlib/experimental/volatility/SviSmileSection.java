@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
 /**
  * Stochastic Volatility Inspired (SVI) smile section.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/experimental/volatility/svismilesection.{hpp,cpp}}. The smile is fully described by 5 parameters
  * {@code (a, b, sigma, rho, m)} and the forward.
  *

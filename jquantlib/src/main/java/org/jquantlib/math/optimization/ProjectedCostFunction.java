@@ -25,7 +25,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Parameterized cost function — creates a proxy {@link CostFunction} that depends on any arbitrary subset of parameters
  * (the rest being fixed).
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/optimization/projectedcostfunction.hpp|cpp}. C++ uses multiple inheritance ({@code CostFunction} +
  * {@code Projection}); Java composes a {@link Projection} instance and delegates the projection-API methods.
  */

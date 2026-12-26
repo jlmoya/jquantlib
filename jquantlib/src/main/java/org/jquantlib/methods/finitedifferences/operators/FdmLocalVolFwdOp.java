@@ -36,7 +36,7 @@ import java.util.List;
 /**
  * Local-volatility linear operator for the Fokker-Planck forward equation.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/fdmlocalvolfwdop.{hpp,cpp}}.
  *
  * <p>Discretises the forward Kolmogorov equation

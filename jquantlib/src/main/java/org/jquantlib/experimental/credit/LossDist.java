@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Probability formulas and algorithms for portfolio loss distributions.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDist}
+ * <p>Java port of QuantLib {@code QuantLib::LossDist}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
  */

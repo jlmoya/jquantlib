@@ -31,7 +31,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Applies a {@link MixedLinearCubicInterpolation} on the natural logarithm of {@code y}.
  * <p>
  * Mirrors C++ {@code LogMixedLinearCubicInterpolation} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 245-265).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 245-265).
  *
  * @author JQuantLib migration contributors
  */

@@ -45,7 +45,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Analytic engine for simple chooser option (Rubinstein 1991 closed-form).
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticSimpleChooserEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticSimpleChooserEngine} in
  * {@code ql/pricingengines/exotic/analyticsimplechooserengine.{hpp,cpp}}.
  *
  * @author Jose Moya

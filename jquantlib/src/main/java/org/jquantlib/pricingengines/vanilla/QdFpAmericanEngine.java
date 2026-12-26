@@ -43,8 +43,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * fixed-point iteration over the exercise boundary.
  *
  * <p>Port of {@code QuantLib::QdFpAmericanEngine}
- * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned).
  *
  * <p>References:
  * <ul>
@@ -196,7 +195,7 @@ public class QdFpAmericanEngine extends QdPutCallParityEngine {
 
     /**
      * Common implementation of the QD fixed-point equation. Mirrors
-     * {@code QuantLib::DqFpEquation} (v1.42.1 qdfpamericanengine.cpp).
+     * {@code QuantLib::DqFpEquation} (v1.44.1 qdfpamericanengine.cpp).
      */
     abstract static class DqFpEquation {
         protected final double r;

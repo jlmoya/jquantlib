@@ -253,7 +253,7 @@ public class CashFlows {
     }
 
     /**
-     * Stepwise time-to-discount for one cashflow. Mirrors C++ {@code getStepwiseDiscountTime} (cashflows.cpp:568-600).
+     * Stepwise time-to-discount for one cashflow. Mirrors C++ {@code getStepwiseDiscountTime} (cashflows.cpp:561-593).
      * For a {@link Coupon} we accumulate using the coupon's reference period; for any other cashflow, fall back to
      * {@code dc.yearFraction(lastDate, cashFlowDate)}.
      */
@@ -1349,7 +1349,7 @@ public class CashFlows {
     /**
      * NPV of the cash flows under a Z-spread on the discount curve. Mirrors C++
      * {@code CashFlows::npv(leg, discountCurve, zSpread, comp, freq, includeSettlementDateFlows, settlementDate,
-     * npvDate)} (cashflows.cpp:1144-1173). The spread is added on top of the curve's zero rate under the given
+     * npvDate)} (cashflows.cpp:1176-1205). The spread is added on top of the curve's zero rate under the given
      * {@code (compounding, frequency)} pair.
      *
      */
@@ -1392,7 +1392,7 @@ public class CashFlows {
     /**
      * Implied Z-spread. Mirrors C++
      * {@code CashFlows::zSpread(leg, npv, discount, compounding, frequency, includeSettlementDateFlows, settlementDate,
-     * npvDate, accuracy, maxIterations, guess)} (cashflows.cpp:1188-1223): root-finds the spread such that the
+     * npvDate, accuracy, maxIterations, guess)} (cashflows.cpp:1220-1255): root-finds the spread such that the
      * z-spread-discounted NPV matches the target {@code npv}, using {@link Brent} with the canonical defaults
      * {@code (accuracy=1e-10, maxIterations=100, guess=0.0, step=0.01)}.
      *

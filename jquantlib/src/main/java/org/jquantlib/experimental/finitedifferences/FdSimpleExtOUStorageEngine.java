@@ -54,7 +54,7 @@ import java.util.TreeSet;
 /**
  * Finite-differences engine for a simple gas-storage option driven by the extended Ornstein-Uhlenbeck process.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/experimental/finitedifferences/fdsimpleextoustorageengine.{hpp,cpp}}.</p>
  *
  * <p>Pricing path (mirrors the C++ {@code calculate()} body):</p>

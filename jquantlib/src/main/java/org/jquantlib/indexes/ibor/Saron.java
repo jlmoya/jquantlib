@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Switzerland;
 /**
  * SARON (Swiss Average Rate Overnight) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/saron.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/saron.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

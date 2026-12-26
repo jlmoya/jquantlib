@@ -45,7 +45,7 @@ import org.jquantlib.time.Frequency;
  * expansion.
  * <p>
  * Mirrors {@code QuantLib::AnalyticDoubleBarrierEngine} from
- * {@code ql/pricingengines/barrier/analyticdoublebarrierengine.{hpp,cpp}} (v1.42.1).
+ * {@code ql/pricingengines/barrier/analyticdoublebarrierengine.{hpp,cpp}}.
  *
  * <p>The formulas are taken from "The complete guide to option pricing formulas
  * 2nd Ed", E.G. Haug, McGraw-Hill, p.156 and following, which itself implements the Ikeda and Kunitomo series (see

@@ -31,7 +31,7 @@ import org.jquantlib.QL;
 /**
  * B-spline basis functions.
  *
- * <p>Java port of {@code ql/math/bspline.{hpp,cpp}} (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/math/bspline.{hpp,cpp}}.
  *
  * <p>Follows treatment and notation from:
  * Weisstein, Eric W. "B-Spline." From MathWorld--A Wolfram Web Resource.

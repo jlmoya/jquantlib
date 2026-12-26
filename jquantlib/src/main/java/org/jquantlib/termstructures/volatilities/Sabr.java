@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.rate;
 /**
  * Implements the Black equivalent volatility for the S.A.B.R. model.
  *
- * <p>Mirrors QuantLib v1.42.1
+ * <p>Mirrors QuantLib
  * {@code ql/termstructures/volatility/sabr.{hpp,cpp}} surface: lognormal, shifted-lognormal, normal (Bachelier),
  * Floc'h-Kennedy expansions, and the dispatcher overloads.
  *
@@ -71,7 +71,7 @@ public class Sabr {
     }
 
     /**
-     * Black equivalent (lognormal) SABR volatility — mirrors C++ v1.42.1 {@code unsafeSabrLogNormalVolatility}
+     * Black equivalent (lognormal) SABR volatility — mirrors C++ {@code unsafeSabrLogNormalVolatility}
      * (sabr.cpp lines 37-76).
      *
      * <p>Hagan-Kumar-Lesniewski-Woodward 2002 closed-form. The Taylor branch
@@ -135,7 +135,7 @@ public class Sabr {
     }
 
     /**
-     * Normal (Bachelier-equivalent) SABR volatility — mirrors C++ v1.42.1 {@code unsafeSabrNormalVolatility} (sabr.cpp
+     * Normal (Bachelier-equivalent) SABR volatility — mirrors C++ {@code unsafeSabrNormalVolatility} (sabr.cpp
      * lines 94-132).
      *
      * <p>Reference: <a
@@ -180,7 +180,7 @@ public class Sabr {
     }
 
     /**
-     * Generic SABR volatility (lognormal or normal) — mirrors C++ v1.42.1
+     * Generic SABR volatility (lognormal or normal) — mirrors C++
      * {@code unsafeSabrVolatility(strike, forward, T, alpha, beta, nu, rho, volatilityType)}.
      */
     public double unsafeSabrVolatility(final double strike, final double forward, final double expiryTime,
@@ -252,7 +252,7 @@ public class Sabr {
     }
 
     /**
-     * Generic SABR volatility with explicit {@code VolatilityType} — mirrors C++ v1.42.1
+     * Generic SABR volatility with explicit {@code VolatilityType} — mirrors C++
      * {@code sabrVolatility(strike, ..., volatilityType)} (sabr.cpp lines 163-180).
      */
     public double sabrVolatility(final double strike, final double forward, final double expiryTime, final double alpha,
@@ -271,7 +271,7 @@ public class Sabr {
     }
 
     /**
-     * Shifted SABR volatility — mirrors C++ v1.42.1 {@code shiftedSabrVolatility} (sabr.cpp lines 182-200). Validates
+     * Shifted SABR volatility — mirrors C++ {@code shiftedSabrVolatility} (sabr.cpp lines 182-200). Validates
      * inputs and dispatches.
      */
     public double shiftedSabrVolatility(final double strike, final double forward, final double expiryTime,
@@ -302,7 +302,7 @@ public class Sabr {
     }
 
     /**
-     * Floc'h-Kennedy SABR expansion — mirrors C++ v1.42.1 {@code sabrFlochKennedyVolatility} (sabr.cpp lines 202-267).
+     * Floc'h-Kennedy SABR expansion — mirrors C++ {@code sabrFlochKennedyVolatility} (sabr.cpp lines 202-267).
      *
      * <p>Reference: Fabien Le Floc'h and Gary Kennedy,
      * "Explicit SABR Calibration through Simple Expansions",

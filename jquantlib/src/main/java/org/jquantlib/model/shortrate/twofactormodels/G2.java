@@ -139,7 +139,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
     /**
      * Two-factor discount bond closed form.
      * <p>
-     * Mirrors C++ v1.42.1 g2.cpp: {@code A(t,T) * exp(-B(a,T-t)*x - B(b,T-t)*y)}.
+     * Mirrors C++ g2.cpp: {@code A(t,T) * exp(-B(a,T-t)*x - B(b,T-t)*y)}.
      */
     public double discountBond(final double /* @Time */ t, final double /* @Time */ T, final double /* @Real */ x,
             final double /* @Real */ y) {
@@ -193,7 +193,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
     /**
      * Swaption pricing via the inner {@link SwaptionPricingFunction} integrated over the x-process axis.
      * <p>
-     * Mirrors C++ v1.42.1 g2.cpp lines 218-246 verbatim. The integration domain is {@code [mux ± range*sigmax]} and
+     * Mirrors C++ g2.cpp lines 218-246 verbatim. The integration domain is {@code [mux ± range*sigmax]} and
      * uses {@link SegmentIntegral} with {@code intervals} subdivisions. The inner Brent solver finds the y-root of the
      * bond-equality equation at each x sample.
      *

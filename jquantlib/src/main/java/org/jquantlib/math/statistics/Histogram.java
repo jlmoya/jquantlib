@@ -33,8 +33,8 @@ import java.util.List;
 /**
  * Histogram class.
  *
- * <p>Java port of QuantLib v1.42.1 {@code class Histogram} (declared in
- * {@code ql/math/statistics/histogram.hpp}). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code class Histogram} (declared in
+ * {@code ql/math/statistics/histogram.hpp}).
  *
  * <p>Computes the histogram of a given data set. The caller can specify
  * the number of bins, the breaks, or the algorithm for determining these quantities.

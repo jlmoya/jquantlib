@@ -43,7 +43,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  * ranks the best on the largest steps of all factors; {@link Ordering#Diagonal} uses a diagonal scheme.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}"
  */
 public class SobolBrownianGenerator extends SobolBrownianGeneratorBase {
 

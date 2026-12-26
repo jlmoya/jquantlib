@@ -33,7 +33,7 @@ package org.jquantlib.instruments;
 /**
  * RatchetMin payoff (double option).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::RatchetMinPayoff} ({@code stickyratchet.hpp:115-130}).
+ * <p>Mirrors C++ {@code QuantLib::RatchetMinPayoff} ({@code stickyratchet.hpp:115-130}).
  * Special-case of {@link DoubleStickyRatchetPayoff} with {@code type1=-1, type2=+1}.
  *
  * @author JQuantLib migration team

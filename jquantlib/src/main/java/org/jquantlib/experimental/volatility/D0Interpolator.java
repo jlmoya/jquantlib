@@ -32,7 +32,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Five-linear interpolator for the no-arbitrage SABR absorption probability {@code d0(beta, nu, rho, sigmaI, tau)}.
  *
- * <p>Line-by-line port of QuantLib v1.42.1
+ * <p>Line-by-line port of QuantLib
  * {@code ql/experimental/volatility/noarbsabr.cpp} lines 184-329 (the {@code detail::D0Interpolator} class). Reads the
  * absorption-count table from {@link NoArbSabrAbsorptions} and applies the multilinear weights described in Doust
  * 2012.

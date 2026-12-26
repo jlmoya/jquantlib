@@ -44,7 +44,7 @@ import org.jquantlib.pricingengines.GenericEngine;
  * values at exercise, combined into a single scalar by a {@link BasketPayoff} (min/max/average/spread) and then fed
  * into a base single-asset payoff (typically a {@link PlainVanillaPayoff}).</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/instruments/basketoption.hpp}.</p>
  *
  * @author Jose Moya

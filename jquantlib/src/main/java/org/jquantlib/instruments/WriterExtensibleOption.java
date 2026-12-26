@@ -50,7 +50,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * If out of the money at the original exercise date, this option is extended until a later exercise date with an
  * amended strike.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code WriterExtensibleOption} in
+ * Mirrors C++ QuantLib {@code WriterExtensibleOption} in
  * {@code ql/instruments/writerextensibleoption.{hpp,cpp}}.
  */
 public class WriterExtensibleOption extends OneAssetOption {
@@ -90,7 +90,7 @@ public class WriterExtensibleOption extends OneAssetOption {
     /**
      * Writer-extensible option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code WriterExtensibleOption::arguments}.
+     * Mirrors C++ QuantLib {@code WriterExtensibleOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

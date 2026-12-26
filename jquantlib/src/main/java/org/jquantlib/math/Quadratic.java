@@ -19,7 +19,7 @@ package org.jquantlib.math;
 /**
  * Quadratic-formula utility.
  *
- * <p>Java port of {@code ql/math/quadratic.{hpp,cpp}} (QuantLib v1.42.1; class
+ * <p>Java port of {@code ql/math/quadratic.{hpp,cpp}} (QuantLib; class
  * named {@code quadratic} lower-case in C++; renamed {@code Quadratic} per Java naming conventions).
  *
  */

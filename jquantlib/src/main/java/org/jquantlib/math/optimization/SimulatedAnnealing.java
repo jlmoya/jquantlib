@@ -31,7 +31,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Simulated Annealing optimizer (Numerical Recipes in C, 2nd ed., Chapter 10.9).
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/optimization/simulatedannealing.hpp}
+ * Faithful Java port of QuantLib {@code ql/math/optimization/simulatedannealing.hpp}
  * (Peter Caspers, 2013). The C++ class is templated on {@code RNG}; the Java port uses
  * {@link MersenneTwisterUniformRng} directly to match the C++ default
  * {@code SimulatedAnnealing<MersenneTwisterUniformRng>}. Other RNGs are easily wired

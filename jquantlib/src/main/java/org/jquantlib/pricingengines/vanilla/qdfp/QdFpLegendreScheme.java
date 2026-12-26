@@ -25,8 +25,7 @@ import org.jquantlib.math.integrals.Integrator;
  * Gauss-Legendre {@code (l,m,n)-p} scheme for the QD fixed-point engine.
  *
  * <p>Port of {@code QuantLib::QdFpLegendreScheme}
- * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned).
  *
  * <p>Parameters:
  * <ul>

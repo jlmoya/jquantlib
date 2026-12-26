@@ -32,7 +32,7 @@ package org.jquantlib.instruments;
 /**
  * Information on a default-protection contract.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::Protection}
+ * <p>Mirrors C++ {@code QuantLib::Protection}
  * ({@code ql/default.hpp}). The C++ {@code Protection} type is a struct exposing a single {@code Side} enum; in Java we
  * model it as a final non-instantiable class containing the {@code Side} enum, preserving the fully-qualified
  * {@code Protection.Side} access pattern from the C++ source.

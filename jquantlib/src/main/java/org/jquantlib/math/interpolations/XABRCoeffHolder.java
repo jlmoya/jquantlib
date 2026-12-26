@@ -32,7 +32,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Holder of XABR-family calibration coefficients and per-instance state.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/interpolations/xabrinterpolation.hpp} lines 51-98 (the {@code XABRCoeffHolder<Model>} template). The
  * C++ template parameter {@code Model} is replaced by a generic type {@code S} that extends {@link XABRSpecs}; an
  * instance of {@code S} is held in {@link #specs_} (rather than being default-constructed on demand as the C++ code

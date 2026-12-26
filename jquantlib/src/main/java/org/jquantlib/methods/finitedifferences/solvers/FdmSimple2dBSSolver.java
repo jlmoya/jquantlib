@@ -36,7 +36,7 @@ import org.jquantlib.util.LazyObject;
  * (number of exercise rights used) rather than a stochastic state, so the PDE operator only depends on the first (spot)
  * axis.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/solvers/fdmsimple2dbssolver.{hpp,cpp}}.
  *
  * <p>{@code valueAt(s, a)} interpolates the rolled-back grid at

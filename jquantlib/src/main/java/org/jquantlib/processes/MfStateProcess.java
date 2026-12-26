@@ -1,8 +1,7 @@
 /*
  Copyright (C) 2013 Peter Caspers
 
- Ported to Java from QuantLib v1.42.1 ql/processes/mfstateprocess.hpp + .cpp
- (commit 099987f0ca2c11c505dc4348cdb9ce01a598e1e5).
+ Ported to Java from QuantLib ql/processes/mfstateprocess.hpp + .cpp.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -23,8 +22,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code dx = sigma(t) e^{at} dW(t)}, where {@code a} is the mean reversion and {@code sigma(t)} is a
  * piecewise-constant volatility.
  *
- * <p>Ported from QuantLib v1.42.1 {@code ql/processes/mfstateprocess.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Ported from QuantLib {@code ql/processes/mfstateprocess.{hpp,cpp}}.
  *
  * @see org.jquantlib.model.shortrate.onefactormodels.MarkovFunctional
  */

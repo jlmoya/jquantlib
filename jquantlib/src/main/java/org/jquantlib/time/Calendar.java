@@ -73,7 +73,7 @@ public class Calendar {
     //
     // private static fields — shared holiday state keyed by Impl.sharingKey()
     //
-    // Mirrors C++ v1.42.1 ql/time/calendars/*.cpp which install per-subclass
+    // Mirrors C++ ql/time/calendars/*.cpp which install per-subclass
     // function-local statics (e.g. {@code TARGET::TARGET} stores a
     // {@code static ext::shared_ptr<Calendar::Impl>}). All instances of the
     // same concrete calendar share one Impl — including {@code addedHolidays}
@@ -276,7 +276,7 @@ public class Calendar {
     /**
      * Returns <tt>true</tt> iff in the given market, the date is on or before the first business day for that month.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendar.hpp:249-251.
+     * Mirrors C++ ql/time/calendar.hpp:249-251.
      */
     public boolean isStartOfMonth(final Date d) /* @ReadOnly */ {
         return d.le(startOfMonth(d));
@@ -285,7 +285,7 @@ public class Calendar {
     /**
      * Returns first business day of the month to which the given date belongs.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendar.hpp:253-255.
+     * Mirrors C++ ql/time/calendar.hpp:253-255.
      *
      * @param d
      * @return first business Date based on passed date
@@ -337,7 +337,7 @@ public class Calendar {
      * Returns the set of dates artificially added to the calendar as holidays via {@link #addHoliday(Date)}. The
      * returned set is sorted (ascending) and unmodifiable.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendar.hpp:94 / 217-221.
+     * Mirrors C++ ql/time/calendar.hpp:94 / 217-221.
      */
     public Set< Date > addedHolidays() /* @ReadOnly */ {
         requireImplementation();
@@ -355,7 +355,7 @@ public class Calendar {
      * Returns the set of dates artificially removed from the calendar's holiday set via {@link #removeHoliday(Date)}.
      * The returned set is sorted (ascending) and unmodifiable.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendar.hpp:97 / 223-227.
+     * Mirrors C++ ql/time/calendar.hpp:97 / 223-227.
      */
     public Set< Date > removedHolidays() /* @ReadOnly */ {
         requireImplementation();
@@ -374,7 +374,7 @@ public class Calendar {
     /**
      * Clears all dates artificially added or removed from the calendar.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendar.cpp:79-82
+     * Mirrors C++ ql/time/calendar.cpp:79-82
      * ({@code Calendar::resetAddedAndRemovedHolidays}). Useful in tests that
      * mutate shared per-class state and need to restore a known-clean
      * baseline before subsequent tests run.
@@ -424,7 +424,7 @@ public class Calendar {
                     return adjust(d, BusinessDayConvention.Preceding);
                 }
                 if ( c == BusinessDayConvention.HalfMonthModifiedFollowing ) {
-                    // mirrors C++ v1.42.1
+                    // mirrors C++
                     // ql/time/calendar.cpp:101-105.
                     if ( d.dayOfMonth() <= 15 && d1.dayOfMonth() > 15 ) {
                         return adjust(d, BusinessDayConvention.Preceding);
@@ -438,7 +438,7 @@ public class Calendar {
             if ( c == BusinessDayConvention.ModifiedPreceding && d1.month() != d.month() )
                 return adjust(d, BusinessDayConvention.Following);
         } else if ( c == BusinessDayConvention.Nearest ) {
-            // mirrors C++ v1.42.1
+            // mirrors C++
             // ql/time/calendar.cpp:113-123. Walks +1/-1 in lockstep until one
             // side lands on a business day; if both are still holidays the
             // Following branch wins by tie-break.
@@ -600,7 +600,7 @@ public class Calendar {
                 wd = -wd;
             }
         } else {
-            // C++ v1.42.1 ql/time/calendar.cpp:188 returns
+            // C++ ql/time/calendar.cpp:188 returns
             // 1 when from == to and both endpoints are included on a
             // business day.
             if ( includeFirst && includeLast && isBusinessDay(from) ) {
@@ -635,7 +635,7 @@ public class Calendar {
          * Returns the key used to look up shared added/removed-holiday sets in
          * the {@link Calendar}-level static cache. Default: {@code getClass()}
          * — all instances of the same concrete {@link Impl} subclass share
-         * one pair of holiday sets, mirroring C++ v1.42.1's per-subclass
+         * one pair of holiday sets, mirroring C++'s per-subclass
          * function-local static {@code ext::shared_ptr<Impl>} pattern
          * (e.g. {@code TARGET::TARGET}, {@code UnitedStates::UnitedStates}).
          * <p>

@@ -29,11 +29,10 @@ import org.jquantlib.math.optimization.Problem;
 /**
  * Hybrid simulated-annealing optimiser with optional local-search post-processing.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class Sampler, class Probability, class Temperature, class Reannealing>
  * class HybridSimulatedAnnealing} (declared in
- * {@code ql/experimental/math/hybridsimulatedannealing.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/math/hybridsimulatedannealing.hpp}).
  *
  * <p>Implementation based on Lester Ingber, <i>"Very Fast Simulated
  * Re-Annealing"</i>, Mathl. Comput. Modelling, 967-973, 1989.

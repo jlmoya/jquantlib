@@ -39,7 +39,7 @@ import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
 /**
- * Bootstrap helper for default-probability term structures — Java port of the C++ v1.42.1 typedef
+ * Bootstrap helper for default-probability term structures — Java port of the C++ typedef
  * {@code typedef BootstrapHelper<DefaultProbabilityTermStructure> DefaultProbabilityHelper}
  * ({@code ql/termstructures/credit/defaultprobabilityhelpers.hpp:42-43}).
  *

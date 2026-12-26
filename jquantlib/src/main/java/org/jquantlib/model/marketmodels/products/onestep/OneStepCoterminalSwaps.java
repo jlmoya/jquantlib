@@ -35,7 +35,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductOneStep;
  * One-step Co-terminal Swaps (all swaps share the same end, varying starts).
  * <p>
  * Mirrors C++ {@code class OneStepCoterminalSwaps}
- * (ql/models/marketmodels/products/onestep/onestepcoterminalswaps.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/onestep/onestepcoterminalswaps.{hpp,cpp}).
  *
  * @author Jose Moya
  */

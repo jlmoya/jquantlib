@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * Abstract pricer base for {@link EquityCashFlow}.
  *
- * <p>Mirrors C++ {@code EquityCashFlowPricer} at v1.42.1
+ * <p>Mirrors C++ {@code EquityCashFlowPricer}
  * ({@code ql/cashflows/equitycashflow.hpp:70-87}). Concrete implementations (e.g., {@link EquityQuantoCashFlowPricer})
  * compute the per-unit-notional price; the {@link EquityCashFlow#amount()} multiplies by notional.
  *

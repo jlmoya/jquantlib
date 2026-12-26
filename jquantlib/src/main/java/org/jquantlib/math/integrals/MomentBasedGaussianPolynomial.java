@@ -31,7 +31,7 @@ import java.util.List;
  * Gaussian quadrature polynomial defined by the moments of the distribution.
  *
  * <p>Java port of the {@code double}-specialization of the C++ template
- * {@code MomentBasedGaussianPolynomial<Real>} from QuantLib v1.42.1
+ * {@code MomentBasedGaussianPolynomial<Real>} from QuantLib
  * {@code ql/math/integrals/momentbasedgaussianpolynomial.hpp}. The arbitrary-precision template parameter
  * {@code mp_real} is not needed in the Java port; {@code double} is used throughout.
  *

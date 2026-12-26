@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Default loss-distribution convolution for a finite non-homogeneous pool.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class InhomogeneousPoolLossModel} (declared in
  * {@code ql/experimental/credit/inhomogeneouspooldef.hpp}).
  *

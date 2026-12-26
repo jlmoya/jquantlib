@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * American exercise step condition for multi-dimensional FDM problems.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/stepconditions/fdmamericanstepcondition.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/stepconditions/fdmamericanstepcondition.{hpp,cpp}}.
  * <p>
  * At each time step for {@code t >= exerciseStart_}, iterates over all mesh cells and replaces the value array entry
  * with the intrinsic (inner) value whenever the intrinsic value exceeds the current grid value. If

@@ -31,14 +31,14 @@ package org.jquantlib.model.marketmodels;
  * Base interface for market-model factories.
  *
  * <p>Java port of {@code MarketModelFactory} from
- * {@code ql/models/marketmodels/marketmodel.hpp} (QuantLib v1.42.1).
+ * {@code ql/models/marketmodels/marketmodel.hpp}.
  *
  * <p>C++ {@code MarketModelFactory} extends {@code Observable}; in Java
  * implementations may compose a {@link org.jquantlib.util.DefaultObservable} if observation is required (e.g.
  * {@code FlatVolFactory}).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/marketmodel.hpp" v1.42.1
+ * @see "ql/models/marketmodels/marketmodel.hpp"
  */
 public interface MarketModelFactory {
 

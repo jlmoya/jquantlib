@@ -101,7 +101,7 @@ public class GammaDistribution implements Ops.DoubleOp {
         } else {
             // Continued-fraction branch (Numerical Recipes gcf): produces
             // Q(a,x) * Γ(a) * exp(...) which equals (1 - P(a,x)). Therefore
-            // we must return 1 - h * exp(...) to get P(a,x). C++ v1.42.1
+            // we must return 1 - h * exp(...) to get P(a,x). C++
             // gammadistribution.cpp line 56 is correct; previous JQuantLib
             // code dropped the leading 1.0 -, returning Q(a,x) instead of
             // P(a,x) and breaking monotonicity at x = a + 1.

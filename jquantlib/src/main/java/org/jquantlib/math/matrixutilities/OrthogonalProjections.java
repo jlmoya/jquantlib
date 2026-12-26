@@ -35,8 +35,7 @@ package org.jquantlib.math.matrixutilities;
  * multiplier exceeds {@code multiplierCutOff}, vector j is marked invalid.
  *
  * <p>Mirrors C++ {@code OrthogonalProjections} declared in
- * {@code ql/math/matrixutilities/basisincompleteordered.hpp} and implemented in the corresponding .cpp (QuantLib
- * v1.42.1).
+ * {@code ql/math/matrixutilities/basisincompleteordered.hpp} and implemented in the corresponding .cpp (QuantLib).
  *
  * <p>Tested in MatricesTest::testOrthogonalProjection() in the C++ suite;
  * the Java equivalent is in {@link org.jquantlib.testsuite.math.matrixutilities.OrthogonalProjectionsTest}.

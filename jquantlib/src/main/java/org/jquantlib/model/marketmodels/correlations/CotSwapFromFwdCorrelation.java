@@ -43,8 +43,7 @@ import org.jquantlib.model.marketmodels.SwapForwardMappings;
  * Coterminal-swap-rate correlation structure derived from a forward-rate correlation structure via the zed-matrix
  * mapping.
  *
- * <p>Faithful port of {@code ql/models/marketmodels/correlations/cotswapfromfwdcorrelation.{hpp,cpp}} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful port of {@code ql/models/marketmodels/correlations/cotswapfromfwdcorrelation.{hpp,cpp}}.
  *
  * <p>For each step {@code k} where the underlying forward correlation has a matrix {@code F_k}, the coterminal-swap
  * correlation is computed as {@code Decomp(Z * F_k * Z^T).correlationMatrix()}, where {@code Z} is the zed matrix

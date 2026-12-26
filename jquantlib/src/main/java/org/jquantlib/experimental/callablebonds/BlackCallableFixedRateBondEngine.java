@@ -37,7 +37,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Black-formula callable fixed-rate bond engine.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}}.
+ * Port of C++ {@code ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}}.
  * <p>
  * The embedded (European) option follows the Black "European bond option" treatment in Hull, Fourth Edition, Chapter
  * 20.

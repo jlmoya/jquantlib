@@ -31,10 +31,9 @@ import org.jquantlib.time.Date;
 /**
  * {@link DefaultLossModel} adapter around {@link ConstantLossLatentModel}.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class ConstantLossModel} (declared in
- * {@code ql/experimental/credit/constantlosslatentmodel.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/experimental/credit/constantlosslatentmodel.hpp}).
  *
  * <p>The C++ class multiply-inherits from
  * {@code ConstantLossLatentmodel<copulaPolicy>} (which extends

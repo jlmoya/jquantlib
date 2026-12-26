@@ -66,7 +66,7 @@ public class Thirty360 extends DayCounter {
 
     /**
      * Termination-date-aware ctor (required by ISDA convention per
-     * v1.42.1 ql/time/daycounters/thirty360.{hpp,cpp}).
+     * v1.44.1 ql/time/daycounters/thirty360.{hpp,cpp}).
      */
     public Thirty360(final Thirty360.Convention c, final Date terminationDate) {
         switch ( c ) {
@@ -99,7 +99,7 @@ public class Thirty360 extends DayCounter {
     /**
      * 30/360 Calendar Conventions
      *
-     * <p>Aligned to v1.42.1 (ql/time/daycounters/thirty360.hpp:78-88):
+     * <p>Aligned to v1.44.1 (ql/time/daycounters/thirty360.hpp:78-88):
      * {USA, BondBasis, European, EurobondBasis, Italian, German, ISMA,
      *  ISDA, NASD}.
      */
@@ -120,7 +120,7 @@ public class Thirty360 extends DayCounter {
     //
 
     /**
-     * Implementation of Thirty360 class abstraction according to the v1.42.1
+     * Implementation of Thirty360 class abstraction according to the v1.44.1
      * US convention.
      *
      * <p>Distinct from {@link Impl_ISMA} (BondBasis): the US rule applies
@@ -163,7 +163,7 @@ public class Thirty360 extends DayCounter {
     }
 
     /**
-     * Implementation of Thirty360 class abstraction according to v1.42.1
+     * Implementation of Thirty360 class abstraction according to v1.44.1
      * Bond Basis / ISMA convention (no end-of-Feb adjustment).
      */
     private final class Impl_ISMA extends DayCounter.Impl {

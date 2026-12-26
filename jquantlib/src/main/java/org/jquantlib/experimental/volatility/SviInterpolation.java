@@ -41,7 +41,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * SVI (Stochastic Volatility Inspired) smile interpolation between discrete volatility points.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/experimental/volatility/sviinterpolation.hpp}, including the {@code detail::SviSpecs} struct, the
  * {@code detail::checkSviParameters} arbitrage-free test, and the {@code detail::sviTotalVariance} closed-form total
  * variance.

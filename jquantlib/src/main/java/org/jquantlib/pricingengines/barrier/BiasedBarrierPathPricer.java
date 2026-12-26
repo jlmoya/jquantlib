@@ -27,7 +27,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Biased (uncorrected) MC barrier path pricer.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp}}
  * {@code BiasedBarrierPathPricer}. Checks the barrier crossing only at the discrete sampling instants of
  * the path — biased low for knock-in / biased high for knock-out compared to the corrected continuous-monitoring

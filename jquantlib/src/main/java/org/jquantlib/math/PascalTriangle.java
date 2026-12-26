@@ -30,8 +30,7 @@ import java.util.List;
 /**
  * Pascal triangle coefficients calculator.
  * <p>
- * Faithful port of {@code ql/math/pascaltriangle.{hpp,cpp}} from QuantLib
- * v1.42.1 @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/math/pascaltriangle.{hpp,cpp}} from QuantLib.
  *
  * <p>Stores one vector of coefficients after another. The C++ implementation
  * uses {@code BigNatural} (unsigned long); we use {@code long} here, matching

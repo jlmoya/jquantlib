@@ -42,7 +42,7 @@ import java.util.List;
 /**
  * Integral N-th to default engine.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::IntegralNtdEngine}
+ * <p>Java port of QuantLib {@code QuantLib::IntegralNtdEngine}
  * ({@code ql/experimental/credit/integralntdengine.{hpp,cpp}}).
  *
  * <p>Allows for varying recoveries and heterogeneous notionals (the

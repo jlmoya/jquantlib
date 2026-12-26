@@ -48,8 +48,7 @@ import java.util.List;
  * fixings of a vector of {@link InterestRateIndex}es and feeds them into a
  * {@link SequenceStatistics} accumulator.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/models/marketmodels/historicalratesanalysis.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Java port of QuantLib {@code ql/models/marketmodels/historicalratesanalysis.{hpp,cpp}}.
  *
  * <p>Iterates over historical business dates between {@code startDate} and {@code endDate},
  * stepping by {@code step}, and records {@code rate[i] / prevRate[i] - 1.0} into the
@@ -91,7 +90,7 @@ public class HistoricalRatesAnalysis {
      * {@code (rate[i]/prevRate[i] - 1)} observations as it walks the historical dataset.
      * <p>
      * <strong>A20 discipline:</strong> the algorithm exactly mirrors {@code historicalratesanalysis.cpp}
-     * lines 27-80 of v1.42.1 — same iteration order, same {@code std::swap} of buffers,
+     * lines 27-80 of v1.44.1 — same iteration order, same {@code std::swap} of buffers,
      * same try/catch granularity on per-date fixing lookup.
      *
      * @param statistics                  accumulator (reset to {@code indexes.size()} on entry)

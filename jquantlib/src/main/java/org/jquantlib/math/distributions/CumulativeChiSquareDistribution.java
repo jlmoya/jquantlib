@@ -23,8 +23,7 @@ import org.jquantlib.math.Ops;
  * Central chi-squared cumulative distribution function.
  *
  * <p>Faithful Java port of {@code QuantLib::CumulativeChiSquareDistribution}
- * (v1.42.1 {@code ql/math/distributions/chisquaredistribution.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/distributions/chisquaredistribution.{hpp,cpp}}, pinned).
  *
  * <p>Implementation matches the C++ source one-liner
  * {@code return CumulativeGammaDistribution(0.5*df_)(0.5*x);}, i.e. the central

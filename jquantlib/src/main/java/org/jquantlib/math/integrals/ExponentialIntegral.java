@@ -31,7 +31,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Sine and cosine integrals (Si, Ci) for real and complex arguments, plus the complex exponential integrals {@code E1}
  * and {@code Ei}.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/math/integrals/exponentialintegrals.{hpp,cpp}}.
  *
  * <p>The implementation follows the rational-Chebyshev approximation from

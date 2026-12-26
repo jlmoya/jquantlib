@@ -40,8 +40,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * Analytic Heston engine for forward-starting European options.
  *
  * <p>Port of {@code QuantLib::AnalyticHestonForwardEuropeanEngine}
- * (v1.42.1 ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp}).
  *
  * <p>Implements the Kruse (2003) analytical solution for forward-starting
  * strike-reset options under the Heston stochastic volatility model. The pricer performs nested Gaussian-Legendre

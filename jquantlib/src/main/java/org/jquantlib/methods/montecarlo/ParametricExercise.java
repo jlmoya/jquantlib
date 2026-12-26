@@ -29,7 +29,7 @@ package org.jquantlib.methods.montecarlo;
 /**
  * Parametric exercise strategy interface.
  * <p>
- * Mirrors C++ {@code class ParametricExercise} (ql/methods/montecarlo/parametricexercise.hpp v1.42.1).
+ * Mirrors C++ {@code class ParametricExercise} (ql/methods/montecarlo/parametricexercise.hpp).
  * <p>
  * A parametric exercise strategy decides whether to exercise by evaluating a function of the state variables with a set
  * of optimisable parameters. The parameters are calibrated offline via {@link GenericEarlyExercise#optimize}, then used
@@ -40,7 +40,7 @@ package org.jquantlib.methods.montecarlo;
  *
  * @author Jose Moya
  * @see GenericEarlyExercise
- * @see "ql/methods/montecarlo/parametricexercise.hpp" v1.42.1
+ * @see "ql/methods/montecarlo/parametricexercise.hpp"
  */
 public interface ParametricExercise {
 

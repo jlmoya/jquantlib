@@ -34,11 +34,10 @@ import org.jquantlib.processes.StochasticProcessArray;
 /**
  * Monte Carlo American basket-option engine factory (fluent builder).
  *
- * <p>Java port of C++ QuantLib v1.42.1
+ * <p>Java port of C++ QuantLib
  * {@code ql/experimental/mcbasket/mcamericanpathengine.hpp}::
  * {@code template<class RNG = PseudoRandom> class MakeMCAmericanPathEngine}
- * (lines 62-85, builder bodies 164-269). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (lines 62-85, builder bodies 164-269).
  *
  * <p>The C++ class is templated on {@code <RNG = PseudoRandom>}; the Java port has
  * pseudo-random numbers unless {@link #withLowDiscrepancy()} is called. The terminal

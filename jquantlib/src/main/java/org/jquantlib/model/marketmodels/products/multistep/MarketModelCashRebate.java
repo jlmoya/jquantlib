@@ -40,8 +40,7 @@ import org.jquantlib.model.marketmodels.Utilities;
  * Cash-rebate market-model product — pays a fixed schedule of cash amounts once. Useful as a rebate received when
  * another product is cancelled.
  * <p>
- * Mirrors C++ {@code class MarketModelCashRebate} (ql/models/marketmodels/products/multistep/cashrebate.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MarketModelCashRebate} (ql/models/marketmodels/products/multistep/cashrebate.{hpp,cpp}).
  * <p>
  * Note: this class extends {@link MarketModelMultiProduct} <b>directly</b> (not
  * {@link org.jquantlib.model.marketmodels.products.MultiProductMultiStep}) because it uses an explicitly-supplied

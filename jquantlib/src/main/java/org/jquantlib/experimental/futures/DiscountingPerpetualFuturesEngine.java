@@ -57,7 +57,7 @@ import java.util.List;
 /**
  * Discounting engine for {@link PerpetualFutures}.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code DiscountingPerpetualFuturesEngine} in
+ * Mirrors C++ QuantLib {@code DiscountingPerpetualFuturesEngine} in
  * {@code ql/pricingengines/futures/discountingperpetualfuturesengine.{hpp,cpp}}.
  * <p>
  * Supports {@link PerpetualFutures.PayoffType#Linear} and {@link PerpetualFutures.PayoffType#Inverse} payoff types.

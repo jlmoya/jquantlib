@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
 /**
  * Multi-step Ratchet (full-ratchet variant).
  * <p>
- * Mirrors C++ {@code class MultiStepRatchet} (ql/models/marketmodels/products/multistep/multistepratchet.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiStepRatchet} (ql/models/marketmodels/products/multistep/multistepratchet.{hpp,cpp}).
  * <p>
  * Per step the coupon is {@code max(gearingOfFloor*floor + spreadOfFloor, gearingOfFixing*libor + spreadOfFixing)}; the
  * floor is then updated to this coupon (full-ratchet semantics).

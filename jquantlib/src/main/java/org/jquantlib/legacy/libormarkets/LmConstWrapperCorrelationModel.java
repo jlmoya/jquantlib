@@ -17,7 +17,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * <p>Forwards every call to a held {@link LmCorrelationModel}; its own
  * {@code arguments_} list is empty so it does not participate in calibration.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmconstwrappercorrmodel.hpp}.
  */
 public class LmConstWrapperCorrelationModel extends LmCorrelationModel {

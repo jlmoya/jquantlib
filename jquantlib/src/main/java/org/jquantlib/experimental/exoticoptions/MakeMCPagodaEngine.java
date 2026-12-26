@@ -30,11 +30,11 @@ import org.jquantlib.processes.StochasticProcessArray;
 /**
  * Fluent builder for {@link MCPagodaEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mcpagodaengine.hpp}'s {@code MakeMCPagodaEngine<RNG,S>} factory.
  * The template argument {@code RNG} is the choice {@link #withLowDiscrepancy()}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>{@code operator ext::shared_ptr<PricingEngine>()} → {@link #value()}
  *      (matches the JQuantLib {@code MakeCapFloor} / {@code MakeOIS}
@@ -45,8 +45,7 @@ import org.jquantlib.processes.StochasticProcessArray;
  *      ({@link Constants#NULL_REAL}).</li>
  * </ul>
  *
- * <p>Source: {@code ql/experimental/exoticoptions/mcpagodaengine.hpp}
- * v1.42.1 @ {@code 099987f0ca}.
+ * <p>Source: {@code ql/experimental/exoticoptions/mcpagodaengine.hpp}.
  */
 public class MakeMCPagodaEngine {
 

@@ -58,20 +58,20 @@ import java.util.Map;
 /**
  * Finite-difference G2++ two-factor swaption pricing engine.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/pricingengines/swaption/fdg2swaptionengine.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/pricingengines/swaption/fdg2swaptionengine.{hpp,cpp}}.
  *
  * <p>Builds a 2D non-uniform mesh from two {@link OrnsteinUhlenbeckProcess}
  * factors driving G2++, wires it into an {@link FdmG2Solver}, and reads off the swaption value at the OU origin
  * {@code (0, 0)}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>{@code dampingSteps = 0} by default. Higher values trigger an
  *     implicit-Euler damping pre-roll; this is supported by the
  *     {@link FdmG2Solver} damping path.</li>
  * </ul>
  *
- * <h3>Default constructor parameters (matching C++ v1.42.1)</h3>
+ * <h3>Default constructor parameters (matching C++)</h3>
  * <p>{@code tGrid = 100}, {@code xGrid = 50}, {@code yGrid = 50},
  * {@code dampingSteps = 0}, {@code invEps = 1e-5}, scheme =
  * {@code FdmSchemeDesc::Hundsdorfer()}.
@@ -91,7 +91,7 @@ public class FdG2SwaptionEngine
     private final FdmSchemeDesc schemeDesc_;
 
     /**
-     * Convenience: defaults match C++ v1.42.1 (tGrid=100, xGrid=50, yGrid=50, dampingSteps=0, invEps=1e-5,
+     * Convenience: defaults match C++ (tGrid=100, xGrid=50, yGrid=50, dampingSteps=0, invEps=1e-5,
      * scheme=Hundsdorfer).
      */
     public FdG2SwaptionEngine(final G2 model) {
@@ -108,7 +108,7 @@ public class FdG2SwaptionEngine
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1 {@code FdG2SwaptionEngine::FdG2SwaptionEngine}.
+     * Full constructor mirroring C++ {@code FdG2SwaptionEngine::FdG2SwaptionEngine}.
      *
      * @param model        G2++ short-rate model.
      * @param tGrid        number of time steps in the rollback.

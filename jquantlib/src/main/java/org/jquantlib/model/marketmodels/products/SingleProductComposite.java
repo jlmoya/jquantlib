@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
  * Composition of one or more market-model products presented as a single product (cash flows aggregated into one
  * product slot 0).
  * <p>
- * Mirrors C++ {@code class SingleProductComposite} (ql/models/marketmodels/products/singleproductcomposite.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class SingleProductComposite} (ql/models/marketmodels/products/singleproductcomposite.{hpp,cpp}).
  *
  * @author Jose Moya
  */

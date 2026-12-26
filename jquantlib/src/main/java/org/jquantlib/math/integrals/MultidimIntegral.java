@@ -30,8 +30,8 @@ import java.util.function.Function;
  * Integrates a scalar function of vector domain over a hyper-rectangle {@code [a_0,b_0] x ... x [a_{n-1},b_{n-1}]}
  * using a collection of arbitrary 1D integrators along each dimension (one per dimension).
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/experimental/math/multidimintegrator.{hpp,cpp}}
- * by Jose Aparicio (2014). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code ql/experimental/math/multidimintegrator.{hpp,cpp}}
+ * by Jose Aparicio (2014).
  *
  * <p>The C++ implementation uses template recursion over dimension to avoid
  * runtime depth tests; Java replaces this with a single recursive {@code integrateLevel} that dispatches on a mutable

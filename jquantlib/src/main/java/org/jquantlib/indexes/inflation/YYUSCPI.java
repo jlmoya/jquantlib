@@ -33,8 +33,8 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Quoted year-on-year US CPI (i.e. NOT a ratio of USCPI).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YYUSCPI}
- * ({@code ql/indexes/inflation/uscpi.hpp:48-78}).
+ * <p>Mirrors C++ {@code QuantLib::YYUSCPI}
+ * ({@code ql/indexes/inflation/uscpi.hpp:48-58}).
  *
  * <p>Family name is {@code "YY_CPI"}, region USA, currency USD, frequency
  * Monthly, availability lag 1 month, {@code ratio = false}.

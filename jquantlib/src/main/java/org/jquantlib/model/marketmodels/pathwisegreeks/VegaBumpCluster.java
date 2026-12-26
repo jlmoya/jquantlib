@@ -37,7 +37,7 @@ import org.jquantlib.model.marketmodels.MarketModel;
  * {@code [factorBegin, factorEnd) × [rateBegin, rateEnd) × [stepBegin, stepEnd)}.
  *
  * <p>Mirrors C++ {@code VegaBumpCluster}
- * (ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp}).
  *
  * @author Jose Moya
  */

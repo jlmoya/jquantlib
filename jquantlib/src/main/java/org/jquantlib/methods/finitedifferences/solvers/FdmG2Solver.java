@@ -28,7 +28,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * G2++ two-factor short-rate FDM solver.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmg2solver.{hpp,cpp}}. Wires {@link FdmG2Op} into a
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmg2solver.{hpp,cpp}}. Wires {@link FdmG2Op} into a
  * {@link Fdm2DimSolver}.
  *
  */

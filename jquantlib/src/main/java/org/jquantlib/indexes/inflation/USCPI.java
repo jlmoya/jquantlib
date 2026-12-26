@@ -33,7 +33,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * US CPI (Consumer Price Index) zero-inflation index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::USCPI}
+ * <p>Mirrors C++ {@code QuantLib::USCPI}
  * ({@code ql/indexes/inflation/uscpi.hpp:34-44}).
  *
  * <p>Family name is {@code "CPI"}, region USA, currency USD, frequency

@@ -23,7 +23,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Callable / puttable zero-coupon bond.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}} (the {@code CallableZeroCouponBond}
+ * Port of C++ {@code ql/experimental/callablebonds/callablebond.{hpp,cpp}} (the {@code CallableZeroCouponBond}
  * portion).
  */
 public class CallableZeroCouponBond extends CallableBond {

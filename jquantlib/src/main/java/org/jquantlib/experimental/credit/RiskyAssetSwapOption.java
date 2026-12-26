@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
 /**
  * Option on risky asset swap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::RiskyAssetSwapOption}
+ * <p>Java port of QuantLib {@code QuantLib::RiskyAssetSwapOption}
  * ({@code ql/experimental/credit/riskyassetswapoption.{hpp,cpp}}).
  *
  * <p>Uses a normal Black-style formula on the asset-swap spread:

@@ -32,7 +32,7 @@ package org.jquantlib.cashflow;
 /**
  * Replication parameters for {@link DigitalCoupon}.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/replication.hpp} (the {@code DigitalReplication} class).
+ * Port of C++ QuantLib {@code ql/cashflows/replication.hpp} (the {@code DigitalReplication} class).
  *
  * @author Cristina Duminuco (C++ original)
  */

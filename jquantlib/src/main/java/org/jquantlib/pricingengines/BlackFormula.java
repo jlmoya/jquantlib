@@ -474,7 +474,7 @@ public class BlackFormula {
 
     // -----------------------------------------------------------------------
     // LiRS (Li-Radovic-Stehlik) implied std-dev solver
-    // Port of C++ blackFormulaImpliedStdDevLiRS (v1.42.1 blackformula.cpp).
+    // Port of C++ blackFormulaImpliedStdDevLiRS (v1.44.1 blackformula.cpp).
     // Uses a fixed-point iteration based on the F/G functions from the paper.
     // -----------------------------------------------------------------------
 
@@ -946,7 +946,7 @@ public class BlackFormula {
         requireNonNegative("stdDev", stddev);
         requirePositive("discount", discount);
 
-        // Mirrors C++ v1.42.1 blackformula.cpp lines 705-727.
+        // Mirrors C++ blackformula.cpp lines 713-735.
         // optionType.toInteger() returns ±1 (Call=+1, Put=-1); the
         // pre-existing optionType.ordinal() form returned 0 for Call
         // and 1 for Put, which broke both the call and put branches.
@@ -1178,7 +1178,7 @@ public class BlackFormula {
 
     /**
      * Second derivative w.r.t. standard deviation of {@code blackFormula}. Mirrors C++
-     * {@code blackFormulaStdDevSecondDerivative} (blackformula.cpp:671-693).
+     * {@code blackFormulaStdDevSecondDerivative} (blackformula.cpp:679-701).
      */
     public static double blackFormulaStdDevSecondDerivative(final double strike, final double forward,
             final double stdDev, final double discount, final double displacement) {
@@ -1268,7 +1268,7 @@ public class BlackFormula {
 
     /**
      * Bachelier-style derivative of price w.r.t. forward. Mirrors C++ {@code bachelierBlackFormulaForwardDerivative}
-     * (blackformula.cpp:738-751).
+     * (blackformula.cpp:746-759).
      */
     public static double bachelierBlackFormulaForwardDerivative(final Option.Type optionType, final double strike,
             final double forward, final double stdDev, final double discount) {
@@ -1304,7 +1304,7 @@ public class BlackFormula {
 
     /**
      * Bachelier (normal-model) derivative of price w.r.t. {@code stdDev}. Mirrors C++
-     * {@code bachelierBlackFormulaStdDevDerivative} (blackformula.cpp:923-939). Used by
+     * {@code bachelierBlackFormulaStdDevDerivative} (blackformula.cpp:935-951). Used by
      * {@code BachelierCapFloorEngine} to compute per-optionlet vegas. Returns
      * {@code discount * phi'(d1)} with {@code d1 = (forward - strike) / stdDev}, and {@code 0.0} when
      * {@code stdDev == 0.0}.

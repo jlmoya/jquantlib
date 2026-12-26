@@ -34,7 +34,7 @@ import java.util.Map;
  * FailureToPay event. Records the defaulted amount and overrides {@link #matchesEventType(DefaultType)} with
  * FTP-specific logic.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::FailureToPayEvent}
+ * <p>Java port of QuantLib {@code QuantLib::FailureToPayEvent}
  * ({@code ql/experimental/credit/defaultevent.{hpp,cpp}}).
  *
  * <p>The C++ {@code matchesEventType} checks (a) the contract event type

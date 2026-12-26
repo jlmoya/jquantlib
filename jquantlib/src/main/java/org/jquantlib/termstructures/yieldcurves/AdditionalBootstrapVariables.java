@@ -29,8 +29,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * {@link GlobalBootstrap} optimisation.
  *
  * <p>Faithful port of the abstract base class declared inline in
- * {@code ql/termstructures/globalbootstrap.hpp:69} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}):
+ * {@code ql/termstructures/globalbootstrap.hpp:71}:
  *
  * <pre>{@code
  * class AdditionalBootstrapVariables {

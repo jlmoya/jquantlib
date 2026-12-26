@@ -153,7 +153,7 @@ public class CholeskyDecomposition {
     }
 
     /**
-     * Free-function port of QuantLib v1.42.1 {@code CholeskySolveFor(const Matrix& L, const Array& b)} in
+     * Free-function port of QuantLib {@code CholeskySolveFor(const Matrix& L, const Array& b)} in
      * {@code ql/math/matrixutilities/choleskydecomposition.cpp}. Solves {@code L * L^T * x = b}.
      */
     public static Array CholeskySolveFor(final Matrix L, final Array b) {

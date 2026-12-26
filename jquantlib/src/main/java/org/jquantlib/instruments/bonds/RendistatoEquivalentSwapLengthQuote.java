@@ -38,7 +38,7 @@ import org.jquantlib.quotes.Quote;
  * {@link Quote} adapter exposing the equivalent-swap length of a
  * {@link RendistatoCalculator}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RendistatoEquivalentSwapLengthQuote}
+ * <p>Java port of QuantLib {@code RendistatoEquivalentSwapLengthQuote}
  * (ql/instruments/bonds/btp.{hpp,cpp}).
  *
  * @author Jose Moya

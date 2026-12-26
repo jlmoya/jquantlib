@@ -39,8 +39,7 @@ import org.jquantlib.time.TimeGrid;
  * Piecewise-time-dependent Heston model.
  *
  * <p>Port of {@code QuantLib::PiecewiseTimeDependentHestonModel}
- * (v1.42.1 ql/models/equity/piecewisetimedependenthestonmodel.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/models/equity/piecewisetimedependenthestonmodel.{hpp,cpp}).
  *
  * <p>References:
  * <ul>

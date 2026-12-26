@@ -237,7 +237,7 @@ public class UnitedStates extends Calendar {
 
     /**
      * Veterans Day, with Saturday->Friday rollback (used by Settlement / GovBond).
-     * Mirrors C++ v1.42.1 unitedstates.cpp:68-77 {@code isVeteransDay}.
+     * Mirrors C++ unitedstates.cpp:68-77 {@code isVeteransDay}.
      */
     private static boolean isVeteransDay(final int d, final Month m, final int y, final Weekday w) {
         if ( y <= 1970 || y >= 1978 ) {
@@ -251,14 +251,14 @@ public class UnitedStates extends Calendar {
     }
 
     /**
-     * Labor Day — first Monday in September. Mirrors C++ v1.42.1 unitedstates.cpp:57-60.
+     * Labor Day — first Monday in September. Mirrors C++ unitedstates.cpp:57-60.
      */
     private static boolean isLaborDay(final int d, final Month m, final int y, final Weekday w) {
         return d <= 7 && w == Weekday.Monday && m == Month.September;
     }
 
     /**
-     * Columbus Day — second Monday in October, since 1971. Mirrors C++ v1.42.1 unitedstates.cpp:62-66.
+     * Columbus Day — second Monday in October, since 1971. Mirrors C++ unitedstates.cpp:62-66.
      */
     private static boolean isColumbusDay(final int d, final Month m, final int y, final Weekday w) {
         return (d >= 8 && d <= 14) && w == Weekday.Monday && m == Month.October && y >= 1971;
@@ -302,7 +302,7 @@ public class UnitedStates extends Calendar {
             final int d = date.dayOfMonth();
             final Month m = date.month();
             final int y = date.year();
-            // Mirrors C++ v1.42.1 ql/time/calendars/unitedstates.cpp:134-169
+            // Mirrors C++ ql/time/calendars/unitedstates.cpp:134-169
             // UnitedStates::SettlementImpl::isBusinessDay. Veterans Day falls on the fourth Monday
             // in October from 1971 through 1977.
             if ( isWeekend(w)
@@ -341,7 +341,7 @@ public class UnitedStates extends Calendar {
     /**
      * US calendar with the Independence Day "Libor impact" exemption.
      *
-     * <p>Mirrors C++ v1.42.1 ql/time/calendars/unitedstates.cpp
+     * <p>Mirrors C++ ql/time/calendars/unitedstates.cpp
      * {@code UnitedStates::LiborImpactImpl::isBusinessDay}.
      *
      * <p>Per ICE LIBOR holiday calendars
@@ -478,7 +478,7 @@ public class UnitedStates extends Calendar {
     //
     // private helpers — shared rules used by the FederalReserve calendar.
     //
-    // Mirrors the anonymous-namespace helpers in C++ v1.42.1
+    // Mirrors the anonymous-namespace helpers in C++
     // ql/time/calendars/unitedstates.cpp.
     //
 
@@ -551,7 +551,7 @@ public class UnitedStates extends Calendar {
 
     /**
      * SOFR fixing calendar — extends {@link GovernmentBondImpl} with full Good Friday closure (no NFP exception).
-     * Mirrors C++ v1.42.1 {@code UnitedStates::SofrImpl::isBusinessDay} (unitedstates.cpp:332-344).
+     * Mirrors C++ {@code UnitedStates::SofrImpl::isBusinessDay} (unitedstates.cpp:332-344).
      *
      * <p>From the C++ comment block: "so far (that is, up to 2023 at the
      * time of this change) SOFR never fixed on Good Friday. We're extrapolating that pattern. This might change if a
@@ -612,7 +612,7 @@ public class UnitedStates extends Calendar {
     /**
      * Federal Reserve Bankwire System holidays.
      *
-     * <p>Mirrors C++ v1.42.1 ql/time/calendars/unitedstates.cpp
+     * <p>Mirrors C++ ql/time/calendars/unitedstates.cpp
      * {@code UnitedStates::FederalReserveImpl::isBusinessDay}. Holiday set per
      * <https://www.frbservices.org/about/holiday-schedules>:
      * <ul>

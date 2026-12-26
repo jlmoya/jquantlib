@@ -38,7 +38,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Black at-the-money (no-smile) volatility curve.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/blackatmvolcurve.{hpp,cpp}}. Abstract base for ATM-only curves; concrete subclasses
  * implement {@link #atmVolImpl(double)} and {@link #atmVarianceImpl(double)}.
  *

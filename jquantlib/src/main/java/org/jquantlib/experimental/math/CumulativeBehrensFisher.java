@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * Cumulative (generalized) Behrens-Fisher distribution.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/convolvedstudentt.{hpp,cpp}}.
  *
  * <p>Exact analytical computation of the cumulative probability distribution

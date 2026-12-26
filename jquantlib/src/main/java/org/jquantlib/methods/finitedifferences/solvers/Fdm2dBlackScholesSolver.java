@@ -16,7 +16,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Lazy 2-D FDM solver for the two-asset Black-Scholes PDE in log-space.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdm2dblackscholessolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdm2dblackscholessolver.{hpp,cpp}}.
  * <p>
  * Wires {@link Fdm2dBlackScholesOp} into a {@link Fdm2DimSolver}. The solver interpolates in {@code (ln S1, ln S2)}
  * space; the public API ({@link #valueAt}, {@link #deltaXat}, {@link #deltaYat}, {@link #gammaXat}, {@link #gammaYat},

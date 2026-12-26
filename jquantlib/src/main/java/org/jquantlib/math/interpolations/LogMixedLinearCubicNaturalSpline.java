@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Log-mixed-linear-cubic natural spline (Spline derivative, non-monotonic) over the log of y.
  * <p>
  * Mirrors C++ {@code LogMixedLinearCubicNaturalSpline} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 342-354).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 342-354).
  *
  * @author JQuantLib migration contributors
  */

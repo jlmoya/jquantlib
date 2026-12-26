@@ -30,7 +30,7 @@ import org.jquantlib.QL;
 /**
  * Autocovariance, autocorrelation, and convolution utilities.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/math/autocovariance.hpp}.
+ * Java port of QuantLib {@code ql/math/autocovariance.hpp}.
  * <p>
  * The C++ original computes these statistics via the FFT (using the Wiener-Khinchin theorem: autocorrelation is the
  * inverse FFT of the power-spectrum, i.e. the magnitude-squared FFT of the signal). Because JQuantLib has no

@@ -29,7 +29,7 @@ import org.jquantlib.math.randomnumbers.SeedGenerator;
  * Gaussian {@link Sampler} with toroidal/ring wrap-around at upper/lower bounds: out-of-bounds draws are circled back
  * from the opposite side.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerRingGaussian}.
+ * <p>Java port of QuantLib {@code SamplerRingGaussian}.
  */
 public final class SamplerRingGaussian implements Sampler {
 

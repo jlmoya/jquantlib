@@ -21,8 +21,7 @@ package org.jquantlib.math.matrixutilities;
  * Top-level enumeration of pseudo-square-root salvaging algorithms.
  *
  * <p>Faithful Java port of {@code QuantLib::SalvagingAlgorithm}
- * (v1.42.1 {@code ql/math/matrixutilities/pseudosqrt.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/matrixutilities/pseudosqrt.hpp}).
  *
  * <p>This is a top-level convenience alias for {@link PseudoSqrt.SalvagingAlgorithm};
  * use the nested form in legacy call sites or this top-level form going forward.

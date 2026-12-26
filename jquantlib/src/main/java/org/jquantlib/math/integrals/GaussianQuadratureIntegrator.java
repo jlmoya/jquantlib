@@ -27,8 +27,7 @@ import org.jquantlib.math.Ops;
  * with {@code c1 = 0.5*(b-a)} and {@code c2 = 0.5*(a+b)}.
  *
  * <p>Faithful Java port of {@code QuantLib::detail::GaussianQuadratureIntegrator<Integration>}
- * (v1.42.1 {@code ql/math/integrals/gaussianquadratures.{hpp,cpp}}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/integrals/gaussianquadratures.{hpp,cpp}}).
  *
  * <p>C++ uses three explicit instantiations:
  * {@code GaussianQuadratureIntegrator<GaussLegendreIntegration>} (typedef

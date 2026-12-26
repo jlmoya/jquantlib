@@ -58,7 +58,7 @@ import org.jquantlib.time.calendars.NullCalendar;
  * <p>
  * It is a {@link GeneralizedBlackScholesProcess} with <b>no dividend yield</b>:
  * the dividend curve is pinned to a flat-forward zero curve, so the cost of
- * carry equals the risk-free rate. Mirrors C++ v1.42.1
+ * carry equals the risk-free rate. Mirrors C++
  * {@code ql/processes/blackscholesprocess.cpp:229-242}.
  *
  * @author Richard Gomes

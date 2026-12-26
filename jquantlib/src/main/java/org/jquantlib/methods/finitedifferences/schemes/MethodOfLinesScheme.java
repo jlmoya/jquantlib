@@ -29,7 +29,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Method-of-lines time-stepping scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/methodoflinesscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/methodoflinesscheme.{hpp,cpp}}.
  * <p>
  * Converts the spatial discretisation into a system of ODEs and integrates with an adaptive Runge-Kutta solver
  * ({@link AdaptiveRungeKutta}). This avoids choosing a fixed time step but may be expensive for large systems.

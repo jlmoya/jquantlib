@@ -36,7 +36,7 @@ import java.util.List;
  * that rate with respect to each pseudo-root element.
  *
  * <p>Mirrors C++ {@code RatePseudoRootJacobianAllElements}
- * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -50,7 +50,7 @@ import java.util.List;
 /**
  * Range-accrual floating-rate coupon.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RangeAccrualFloatersCoupon}
+ * <p>Java port of QuantLib {@code RangeAccrualFloatersCoupon}
  * defined in {@code ql/cashflows/rangeaccrual.hpp}.</p>
  *
  * <p>Tracks lower/upper triggers and an observation schedule; the actual

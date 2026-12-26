@@ -26,7 +26,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 /**
  * Central-difference first derivative on a non-uniform 1D grid.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/firstderivativeop.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/firstderivativeop.{hpp,cpp}.
  * <p>
  * At interior cells:
  * {@code u'(x) ~= (-h_+/(h_-(h_-+h_+))) u_{i-1} + ((h_+ - h_-)/(h_-h_+)) u_i + (h_-/(h_+(h_-+h_+))) u_{i+1}}.

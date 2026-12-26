@@ -43,7 +43,7 @@ import org.jquantlib.util.Visitor;
  * (cash-or-nothing or asset-or-nothing) is replicated through a tight call/put-spread around the strike, controlled by
  * the {@link DigitalReplication} parameters.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/digitalcmscoupon.hpp/cpp} ({@code class DigitalCmsCoupon}).
+ * Port of C++ QuantLib {@code ql/cashflows/digitalcmscoupon.hpp/cpp} ({@code class DigitalCmsCoupon}).
  *
  * @author Cristina Duminuco (C++ original)
  * @author Giorgio Facchinetti (C++ original)

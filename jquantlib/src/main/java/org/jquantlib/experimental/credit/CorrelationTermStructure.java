@@ -36,7 +36,7 @@ import org.jquantlib.time.Period;
  * Abstract correlation term structure: like a volatility TS, but with a known correlation range and no strike
  * reference.
  *
- * <p>Java port of QuantLib v1.42.1 abstract {@code QuantLib::CorrelationTermStructure}
+ * <p>Java port of QuantLib abstract {@code QuantLib::CorrelationTermStructure}
  * ({@code ql/experimental/credit/correlationstructure.{hpp,cpp}}).
  *
  * <p>Derived correlations TS may have elements with arbitrary

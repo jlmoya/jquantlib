@@ -56,7 +56,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>
  * It is a {@link GeneralizedBlackScholesProcess} where the <b>foreign</b>
  * risk-free curve plays the role of the dividend yield and the <b>domestic</b>
- * risk-free curve is the discounting curve. Mirrors C++ v1.42.1
+ * risk-free curve is the discounting curve. Mirrors C++
  * {@code ql/processes/blackscholesprocess.cpp:265-273}.
  *
  * @author Richard Gomes

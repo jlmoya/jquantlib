@@ -36,9 +36,8 @@ import java.util.List;
 /**
  * Path payoff that exposes an adapted-process valuation contract.
  *
- * <p>Port of C++ QuantLib v1.42.1
- * {@code ql/experimental/mcbasket/adaptedpathpayoff.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of C++ QuantLib
+ * {@code ql/experimental/mcbasket/adaptedpathpayoff.{hpp,cpp}}.
  *
  * <p>Subclasses override {@link #operatorImpl(ValuationData)} (mirrors C++
  * {@code operator()(ValuationData&)}) to fill payment/exercise data via the provided {@link ValuationData} accessor.
@@ -49,7 +48,7 @@ import java.util.List;
  * {@link ValuationData#setExerciseData(int, double, Array)} both require {@code time >= maximumTimeRead_}, ensuring the
  * payoff is adapted (does not peek into the future).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *   <li>The C++ {@code operator()} method is renamed to
  *       {@link #operatorImpl(ValuationData)} since Java has no operator

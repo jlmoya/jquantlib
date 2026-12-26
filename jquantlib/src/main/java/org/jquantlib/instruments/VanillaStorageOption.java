@@ -32,7 +32,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Vanilla gas-storage option.
  *
- * <p>Java port of v1.42.1 {@code ql/instruments/vanillastorageoption.hpp}.</p>
+ * <p>Java port of C++ {@code ql/instruments/vanillastorageoption.hpp}.</p>
  *
  * <p>A storage option is a Bermudan-exercise instrument over a working-gas
  * storage facility. At each exercise date the holder may inject (buy) or withdraw (sell) gas subject to a

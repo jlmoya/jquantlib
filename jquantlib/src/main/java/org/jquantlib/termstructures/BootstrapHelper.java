@@ -85,7 +85,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     /**
      * Instrument's maturity date. Unset ({@code null} / null date) means "same as {@link #latestRelevantDate()}".
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::maturityDate_} ({@code ql/termstructures/bootstraphelper.hpp:112}).
+     * Mirrors C++ {@code BootstrapHelper::maturityDate_} ({@code ql/termstructures/bootstraphelper.hpp:112}).
      */
     protected Date maturityDate;
     /**
@@ -94,14 +94,14 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      * pays after its pillar (payment lag, payment-calendar adjustment) still requires the curve to reach that far.
      * Unset means "same as {@link #latestDate()}".
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::latestRelevantDate_}
+     * Mirrors C++ {@code BootstrapHelper::latestRelevantDate_}
      * ({@code ql/termstructures/bootstraphelper.hpp:112}).
      */
     protected Date latestRelevantDate;
     /**
      * Date the curve node for this helper is placed at. Unset means "same as {@link #latestDate()}".
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::pillarDate_} ({@code ql/termstructures/bootstraphelper.hpp:112}).
+     * Mirrors C++ {@code BootstrapHelper::pillarDate_} ({@code ql/termstructures/bootstraphelper.hpp:112}).
      */
     protected Date pillarDate;
 
@@ -159,7 +159,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     /**
      * Instrument's maturity date.
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::maturityDate()}
+     * Mirrors C++ {@code BootstrapHelper::maturityDate()}
      * ({@code ql/termstructures/bootstraphelper.hpp:168-173}): falls back to {@link #latestRelevantDate()} when the
      * helper did not set a distinct maturity.
      */
@@ -173,7 +173,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
      * Latest date at which data are needed by the helper in order to provide a quote — i.e. how far the bootstrapped
      * curve must actually reach for this instrument, which may be past its {@link #pillarDate()}.
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::latestRelevantDate()}
+     * Mirrors C++ {@code BootstrapHelper::latestRelevantDate()}
      * ({@code ql/termstructures/bootstraphelper.hpp:175-180}): defaults to {@link #latestDate()}, so helpers that do
      * not distinguish the two are unaffected.
      */
@@ -186,7 +186,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     /**
      * Date the curve node for this helper is placed at by the bootstrap.
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::pillarDate()}
+     * Mirrors C++ {@code BootstrapHelper::pillarDate()}
      * ({@code ql/termstructures/bootstraphelper.hpp:182-187}): defaults to {@link #latestDate()}, so helpers that do
      * not distinguish the two are unaffected.
      */
@@ -203,7 +203,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     /**
      * Equal to {@link #pillarDate()} when the helper only set a pillar.
      * <p>
-     * Mirrors C++ v1.43 {@code BootstrapHelper::latestDate()}
+     * Mirrors C++ {@code BootstrapHelper::latestDate()}
      * ({@code ql/termstructures/bootstraphelper.hpp:189-194}).
      */
     public Date latestDate() {

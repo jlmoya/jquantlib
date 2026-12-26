@@ -37,7 +37,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Monte Carlo GJR-GARCH-model engine for European options.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp}.
  *
  * <p>The C++ class is a template

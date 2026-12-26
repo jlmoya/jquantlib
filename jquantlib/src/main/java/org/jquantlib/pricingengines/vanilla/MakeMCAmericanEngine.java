@@ -28,7 +28,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builder for {@link MCAmericanEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCAmericanEngine}
+ * <p>Java port of QuantLib {@code MakeMCAmericanEngine}
  * (ql/pricingengines/vanilla/mcamericanengine.hpp). C++ defaults: {@code polynomialOrder = 2},
  * {@code polynomialType = LsmBasisSystem::Monomial}, {@code calibrationSamples = 2048}.
  *

@@ -34,10 +34,10 @@ import java.util.List;
 /**
  * Adapter class for turning a {@link StrippedOptionletBase} object into an {@link OptionletVolatilityStructure}.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/optionlet/strippedoptionletadapter.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>{@code smileSectionImpl} builds an {@link InterpolatedSmileSection}
  *      with a Cubic spline interpolator per query (Lagrange BC for &gt;= 4
@@ -112,7 +112,7 @@ public class StrippedOptionletAdapter extends OptionletVolatilityStructure {
     }
 
     /**
-     * Builds an {@link InterpolatedSmileSection} per query. Mirrors C++ v1.42.1
+     * Builds an {@link InterpolatedSmileSection} per query. Mirrors C++
      * {@code StrippedOptionletAdapter::smileSectionImpl}:
      * <pre>
      *   strikes = optionletStripper_.optionletStrikes(0)

@@ -36,7 +36,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * One-dimensional grid mesher for the variance part of the Heston stochastic-local-volatility (SLV) model.
  * <p>
- * Java port of v1.42.1 {@code FdmHestonLocalVolatilityVarianceMesher} in
+ * Java port of C++ {@code FdmHestonLocalVolatilityVarianceMesher} in
  * {@code ql/methods/finitedifferences/meshers/fdmhestonvariancemesher.{hpp,cpp}}.
  *
  * <p>This is a leverage-aware variant of {@link FdmHestonVarianceMesher}: it first builds the plain Heston variance

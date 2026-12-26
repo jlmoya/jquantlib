@@ -32,7 +32,7 @@ import org.jquantlib.math.distributions.InverseCumulativeNormal;
  *   typedef GenericLowDiscrepancy&lt;SobolRsg,
  *                                  InverseCumulativeNormal&gt; LowDiscrepancy;
  * </pre>
- * defined in {@code ql/math/randomnumbers/rngtraits.hpp} (v1.42.1).
+ * defined in {@code ql/math/randomnumbers/rngtraits.hpp}.
  *
  * <p>C++ {@code GenericLowDiscrepancy} carries:
  * <ul>

@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Abcd-interpolated at-the-money (no-smile) volatility curve.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/abcdatmvolcurve.{hpp,cpp}}. Wraps an
  * {@link AbcdInterpolation} fit over the subset of (optionTenor, ATM vol) pairs
  * flagged for inclusion; queries at arbitrary times use the calibrated Abcd

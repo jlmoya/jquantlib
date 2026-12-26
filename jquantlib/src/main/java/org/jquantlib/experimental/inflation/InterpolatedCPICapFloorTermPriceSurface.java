@@ -50,7 +50,7 @@ import org.jquantlib.time.Period;
  * Interpolated CPI cap/floor term-price surface — fills out the surface across all strikes from the partial cap- and
  * floor-price grids using put/call parity, then 2D-interpolates over (time, strike).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::InterpolatedCPICapFloorTermPriceSurface}
+ * <p>Mirrors C++ {@code QuantLib::InterpolatedCPICapFloorTermPriceSurface}
  * ({@code ql/experimental/inflation/cpicapfloortermpricesurface.hpp:149}).
  *
  * <p>The C++ class is templated on a 2D interpolator; the Java port follows

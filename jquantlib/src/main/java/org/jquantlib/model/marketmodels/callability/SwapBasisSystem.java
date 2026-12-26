@@ -36,7 +36,7 @@ import java.util.Arrays;
  * Basis system using forward rate + coterminal swap rate per exercise time.
  *
  * <p>Java port of {@code SwapBasisSystem}
- * (ql/models/marketmodels/callability/swapbasissystem.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/swapbasissystem.{hpp,cpp}).
  *
  * <p>Per exercise opportunity, supplies basis function values:
  * {@code [1, forward(rateIndex), coterminalSwapRate(rateIndex+1)]} (3 functions), except at the last exercise where
@@ -44,7 +44,7 @@ import java.util.Arrays;
  * are returned.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/swapbasissystem.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/swapbasissystem.hpp"
  */
 public class SwapBasisSystem implements MarketModelBasisSystem {
 

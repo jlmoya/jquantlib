@@ -47,7 +47,7 @@ import org.jquantlib.util.Pair;
  * as the date crosses month boundaries; rates are corrected by raising this product to the inverse of the
  * time-from-curve-base.
  *
- * <p>Mirrors C++ {@code QuantLib::KerkhofSeasonality} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::KerkhofSeasonality}
  * (termstructures/inflation/seasonality.{hpp,cpp}).
  *
  * @author JQuantLib migration team

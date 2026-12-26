@@ -37,7 +37,7 @@ import java.util.List;
  * that get bumped together.
  *
  * <p>Mirrors C++ {@code VegaBumpCollection}
- * (ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp}).
  *
  * @author Jose Moya
  */

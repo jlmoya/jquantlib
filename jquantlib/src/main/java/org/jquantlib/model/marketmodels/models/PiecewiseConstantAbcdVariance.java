@@ -24,8 +24,7 @@ import org.jquantlib.termstructures.volatility.AbcdFunction;
 /**
  * Piecewise-constant ABCD-form variance for caplet calibration.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/piecewiseconstantabcdvariance.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/piecewiseconstantabcdvariance.{hpp,cpp}}.
  *
  * <p>Variance over each piecewise interval [rateTimes[i-1], rateTimes[i]] is
  * computed via {@link AbcdFunction#variance(double, double, double)} of the T-fixing rate at
