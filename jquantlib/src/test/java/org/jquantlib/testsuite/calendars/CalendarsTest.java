@@ -62,7 +62,7 @@ import org.junit.Test;
 
 /**
  * Port of {@code test-suite/calendars.cpp}. The holiday lists of some calendars are in classes of their own, such as
- * {@link UnitedStatesCalendarTest}, and {@link CalendarTest} has further cases for joint calendars.
+ * {@link UnitedStatesCalendarTest}, {@link NewV1441CalendarCasesTest} has the cases that v1.44.1 added, and {@link CalendarTest} has further cases for joint calendars.
  */
 public class CalendarsTest {
 
@@ -1018,11 +1018,13 @@ public class CalendarsTest {
 
     /**
      * Faithful port of {@code test-suite/calendars.cpp:686}
-     * {@code BOOST_AUTO_TEST_CASE(testItalyExchange)}.
+     * {@code BOOST_AUTO_TEST_CASE(testItalyExchange)}, which
+     * v1.44 removed when it deprecated the calendar.
      *
      * <p>Milan Stock Exchange holiday list for 2002-2004.
      */
     @Test
+    @SuppressWarnings("deprecation")
     public void testItalyExchange() {
         QL.info("Testing Milan Stock Exchange holiday list...");
 
@@ -1060,11 +1062,11 @@ public class CalendarsTest {
     }
 
     /**
-     * Faithful port of {@code test-suite/calendars.cpp:1313}
+     * Faithful port of {@code test-suite/calendars.cpp} (v1.44.1)
      * {@code BOOST_AUTO_TEST_CASE(testBrazil)}.
      *
-     * <p>Brazil settlement holiday list for 2005-2006 (default Brazil() ctor —
-     * settlement market).
+     * <p>Brazil settlement holiday list for 2005-2006, and a day on which only
+     * the exchange is closed.
      */
     @Test
     public void testBrazil() {
@@ -1097,10 +1099,15 @@ public class CalendarsTest {
                 new Date(15, Month.November, 2006),
                 new Date(25, Month.December, 2006));
 
-        final Calendar c = new Brazil();
-        final List<Date> computed = Calendar.holidayList(c,
+        final Calendar settlement = new Brazil(Brazil.Market.SETTLEMENT);
+        final List<Date> computed = Calendar.holidayList(settlement,
                 new Date(1, Month.January, 2005), new Date(31, Month.December, 2006), false);
         checkHolidays(computed, expectedHol);
+
+        final Calendar exchange = new Brazil(Brazil.Market.EXCHANGE);
+        final Date christmasEve = new Date(24, Month.December, 2024);
+        assertTrue(settlement.isBusinessDay(christmasEve));
+        assertTrue(exchange.isHoliday(christmasEve));
     }
 
     /**
@@ -1354,6 +1361,11 @@ public class CalendarsTest {
 
         final Calendar c = new Russia(Russia.Market.MOEX);
         checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2012), new Date(31, Month.December, 2016), true), expected);
+
+        final Calendar settlement = new Russia(Russia.Market.Settlement);
+        final Date holiday = new Date(6, Month.January, 2012);
+        assertTrue(settlement.isHoliday(holiday));
+        assertTrue(c.isBusinessDay(holiday));
     }
 
     /**
@@ -1718,6 +1730,13 @@ public class CalendarsTest {
 
         final Calendar c = new India();
         checkHolidays(Calendar.holidayList(c, new Date(1, Month.January, 2026), new Date(31, Month.December, 2026), false), expected);
+
+        for (final Date holiday : dates(
+                "2005: 21/1", "2006: 11/1", "2007: 1/1", "2008: 6/3", "2009: 8/1", "2010: 1/1", "2011: 2/3", "2012: 20/2",
+                "2013: 27/3", "2014: 27/2", "2019: 19/2", "2020: 19/2", "2021: 19/2", "2022: 1/3", "2023: 7/3",
+                "2024: 22/1", "2025: 19/2")) {
+            assertTrue(holiday + " is a business day", c.isHoliday(holiday));
+        }
     }
 
     /** The dates of one or more years, each given as {@code "year: day/month day/month ..."}. */

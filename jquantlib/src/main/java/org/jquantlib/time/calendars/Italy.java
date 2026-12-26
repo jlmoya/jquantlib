@@ -35,43 +35,35 @@ import static org.jquantlib.time.Month.*;
 
 /**
  *
- * Italian calendars Public holidays:
+ * Italian calendars.
+ * <p>
+ * Public holidays, also used for MOT (Mercato Obbligazionario Telematico):
  * <ul>
  * <li>Saturdays</li>
  * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
- * <li>Epiphany, JANUARY 6th</li>
+ * <li>New Year's Day, January 1st</li>
+ * <li>Epiphany, January 6th</li>
  * <li>Easter Monday</li>
  * <li>Liberation Day, April 25th</li>
  * <li>Labour Day, May 1st</li>
  * <li>Republic Day, June 2nd (since 2000)</li>
  * <li>Assumption, August 15th</li>
+ * <li>Saint Francis of Assisi, October 4th (since 2026)</li>
  * <li>All Saint's Day, November 1st</li>
  * <li>Immaculate Conception Day, December 8th</li>
  * <li>Christmas Day, December 25th</li>
  * <li>St. Stephen's Day, December 26th</li>
+ * <li>December 31st, 1999 only (not a public holiday; market holiday to allow millennium-bug deployments)</li>
  * </ul>
- *
- * Holidays for the stock exchange (data from http://www.borsaitalia.it):
- * <ul>
- * <li>Saturdays</li>
- * <li>Sundays</li>
- * <li>New Year's Day, JANUARY 1st</li>
- * <li>Good Friday</li>
- * <li>Easter Monday</li>
- * <li>Labour Day, May 1st</li>
- * <li>Assumption, August 15th</li>
- * <li>Christmas' Eve, December 24th</li>
- * <li>Christmas, December 25th</li>
- * <li>St. Stephen, December 26th</li>
- * <li>New Year's Eve, December 31st</li>
- * </ul>
+ * <p>
+ * The stock exchange follows the {@link Target} calendar instead. The old {@link Market#Exchange} was deprecated in C++
+ * version 1.44.
  *
  * @author Srinivas Hasti
  * @author Zahid Hussain
  * @test the correctness of the returned results is tested against a list of known holidays.
  * @category calendars
- * @see <a href="http://www.borsaitalia.it">Borsa Italiana</a>
+ * @see <a href="https://www.borsaitaliana.it/">Borsa Italiana</a>
  */
 
 @QualityAssurance( quality = Quality.Q3_DOCUMENTATION, version = Version.V097, reviewers = { "Zahid Hussain" } )
@@ -85,6 +77,7 @@ public class Italy extends Calendar {
     // public constructors
     //
 
+    @SuppressWarnings("deprecation")
     public Italy(final Market market) {
         switch ( market ) {
         case Settlement:
@@ -100,13 +93,16 @@ public class Italy extends Calendar {
 
     public enum Market {
         /**
-         * Generic settlement calendar
+         * Public holidays
          */
         Settlement,
 
         /**
-         * Milan stock-exchange calendar
+         * Old Milan stock-exchange calendar
+         *
+         * @deprecated use the {@link Target} calendar instead
          */
+        @Deprecated
         Exchange
     }
 
@@ -142,6 +138,8 @@ public class Italy extends Calendar {
                     && (d != 2 || m != June || y < 2000)
                     // Assumption
                     && (d != 15 || m != August)
+                    // Saint Francis of Assisi
+                    && (d != 4 || m != October || y < 2026)
                     // All Saints' Day
                     && (d != 1 || m != November)
                     // Immaculate Conception
