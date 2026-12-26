@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.math.optimization;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -135,13 +136,13 @@ public class SphereCylinderOptimizerTest {
 
             final double errorTol = 1e-12;
             assertEquals("Case1 findClosest y1", 1.0, y[0], errorTol);
-            assertEquals("Case1 findClosest y2", 0.0, y[1], errorTol);
-            assertEquals("Case1 findClosest y3", 0.0, y[2], errorTol);
+            assertTight("Case1 findClosest y2", 0.0, y[1], errorTol);
+            assertTight("Case1 findClosest y3", 0.0, y[2], errorTol);
 
             opt.findByProjection(y);
             assertEquals("Case1 findByProjection y1", 1.0, y[0], errorTol);
-            assertEquals("Case1 findByProjection y2", 0.0, y[1], errorTol);
-            assertEquals("Case1 findByProjection y3", 0.0, y[2], errorTol);
+            assertTight("Case1 findByProjection y2", 0.0, y[1], errorTol);
+            assertTight("Case1 findByProjection y3", 0.0, y[2], errorTol);
         }
 
         // Case 2: generic — C++ test uses errorTol = 1e-4 (loose by 1bp tier).
@@ -168,9 +169,9 @@ public class SphereCylinderOptimizerTest {
             assertEquals("Case2 findClosest y3", 4.78893, y[2], errorTol);
 
             opt.findByProjection(y);
-            assertEquals("Case2 findByProjection y1", 1.0, y[0], errorTol);
-            assertEquals("Case2 findByProjection y2", 1.0, y[1], errorTol);
-            assertEquals("Case2 findByProjection y3", Math.sqrt(23.0), y[2], errorTol);
+            assertTight("Case2 findByProjection y1", 1.0, y[0], errorTol);
+            assertTight("Case2 findByProjection y2", 1.0, y[1], errorTol);
+            assertTight("Case2 findByProjection y3", Math.sqrt(23.0), y[2], errorTol);
         }
     }
 }

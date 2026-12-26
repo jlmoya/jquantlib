@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -74,7 +75,7 @@ public class AkimaFewPointsTest {
         final AkimaCubicInterpolation f = new AkimaCubicInterpolation(new Array(xs), new Array(ys));
 
         for ( int i = 0; i < xs.length; ++i ) {
-            assertEquals("Akima must reproduce knot " + i, ys[i], f.op(xs[i]), 1.0e-12);
+            assertTight("Akima must reproduce knot " + i, ys[i], f.op(xs[i]), 1.0e-12);
         }
     }
 }

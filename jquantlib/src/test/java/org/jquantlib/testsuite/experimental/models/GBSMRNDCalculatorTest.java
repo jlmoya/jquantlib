@@ -26,6 +26,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
@@ -83,8 +84,7 @@ public class GBSMRNDCalculatorTest {
 
             final double calculated = calc.cdf(k, t);
 
-            assertEquals("CDF at k=" + k + " should match lognormal",
-                    expected, calculated, tol);
+            assertTight("CDF at k=" + k + " should match lognormal", expected, calculated, tol);
         }
     }
 
@@ -118,8 +118,7 @@ public class GBSMRNDCalculatorTest {
             final double q = calc.cdf(k, t);
             if (q > 1e-7 && q < 1 - 1e-7) {
                 final double kBack = calc.invcdf(q, t);
-                assertEquals("invCDF(cdf(k)) round-trip for k=" + k,
-                        k, kBack, tol * k);
+                assertTight("invCDF(cdf(k)) round-trip for k=" + k, k, kBack, tol * k);
             }
         }
     }

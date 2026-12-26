@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.experimental.math.MoorePenroseInverse;
@@ -33,8 +34,7 @@ public class MoorePenroseInverseTest {
         assertEquals("cols", expected.columns(), actual.columns());
         for (int r = 0; r < expected.rows(); ++r) {
             for (int c = 0; c < expected.columns(); ++c) {
-                assertEquals("(" + r + "," + c + ")",
-                        expected.get(r, c), actual.get(r, c), tol);
+                assertTight("(" + r + "," + c + ")", expected.get(r, c), actual.get(r, c), tol);
             }
         }
     }
@@ -58,10 +58,10 @@ public class MoorePenroseInverseTest {
         });
         final Matrix pinv = MoorePenroseInverse.moorePenroseInverse(A);
         // Diagonal => pinv has 1/2 and 1/4
-        assertEquals(0.5, pinv.get(0, 0), TOL);
-        assertEquals(0.25, pinv.get(1, 1), TOL);
-        assertEquals(0.0, pinv.get(0, 1), TOL);
-        assertEquals(0.0, pinv.get(1, 0), TOL);
+        assertTight(0.5, pinv.get(0, 0), TOL);
+        assertTight(0.25, pinv.get(1, 1), TOL);
+        assertTight(0.0, pinv.get(0, 1), TOL);
+        assertTight(0.0, pinv.get(1, 0), TOL);
     }
 
     @Test

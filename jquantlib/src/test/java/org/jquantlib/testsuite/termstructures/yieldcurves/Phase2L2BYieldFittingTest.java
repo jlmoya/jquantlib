@@ -13,6 +13,7 @@
 
 package org.jquantlib.testsuite.termstructures.yieldcurves;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -94,7 +95,7 @@ public class Phase2L2BYieldFittingTest {
             }
             coeff = 1.0 - coeff;
             expected += coeff * Math.exp(-kappa * t);
-            assertEquals("Exp splines (constrained, fixed kappa) at t=" + t, expected, curve.discount(t), TIGHT);
+            assertTight("Exp splines (constrained, fixed kappa) at t=" + t, expected, curve.discount(t), TIGHT);
         }
     }
 
@@ -120,7 +121,7 @@ public class Phase2L2BYieldFittingTest {
         final double[] times = { 0.5, 1.0, 2.0, 5.0, 10.0 };
         for ( final double t : times ) {
             final double expected = x0 * Math.exp(-kappa * t) + x1 * Math.exp(-2.0 * kappa * t);
-            assertEquals("Exp splines (unconstrained, free kappa) at t=" + t, expected, curve.discount(t), TIGHT);
+            assertTight("Exp splines (unconstrained, free kappa) at t=" + t, expected, curve.discount(t), TIGHT);
         }
     }
 
@@ -161,7 +162,7 @@ public class Phase2L2BYieldFittingTest {
             for ( int i = 0; i < 7; ++i ) {
                 expected += params.get(i) * fit.basisFunction(i, t);
             }
-            assertEquals("Cubic B-splines unconstrained at t=" + t, expected, curve.discount(t), TIGHT);
+            assertTight("Cubic B-splines unconstrained at t=" + t, expected, curve.discount(t), TIGHT);
         }
     }
 
@@ -203,9 +204,9 @@ public class Phase2L2BYieldFittingTest {
         final FittedBondDiscountCurve curve = new FittedBondDiscountCurve(today, fit, params, maxDate, dc);
 
         // At a knot the spline must take the nodal value exactly (interpolation property).
-        assertEquals("d(1) at knot",  0.97, curve.discount(1.0),  TIGHT);
-        assertEquals("d(5) at knot",  0.85, curve.discount(5.0),  TIGHT);
-        assertEquals("d(10) at knot", 0.70, curve.discount(10.0), TIGHT);
+        assertTight("d(1) at knot", 0.97, curve.discount(1.0), TIGHT);
+        assertTight("d(5) at knot", 0.85, curve.discount(5.0), TIGHT);
+        assertTight("d(10) at knot", 0.70, curve.discount(10.0), TIGHT);
         // d(0) is fixed to 1.0 (constraint).
         assertEquals("d(0)=1", 1.0, curve.discount(0.0), TIGHT);
         // Between-knot value must be in the [endpoint] range.
@@ -230,8 +231,7 @@ public class Phase2L2BYieldFittingTest {
         assertEquals("clone size matches", fit.size(), clone.size());
         // basis-function agreement at a probe point
         for ( int i = 0; i < fit.size(); ++i ) {
-            assertEquals("clone basis[" + i + "] match", fit.basisFunction(i, 3.5), clone.basisFunction(i, 3.5),
-                    TIGHT);
+            assertTight("clone basis[" + i + "] match", fit.basisFunction(i, 3.5), clone.basisFunction(i, 3.5), TIGHT);
         }
     }
 

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -198,8 +199,7 @@ public class CashFlowsTest {
                                  final boolean includeRef, final Date today,
                                  final double expected) {
         final double npv = CashFlows.npv(leg, noDiscount, includeRef, today, today);
-        assertEquals("NPV mismatch (includeRef=" + includeRef + ")",
-                expected, npv, 1e-6);
+        assertTight("NPV mismatch (includeRef=" + includeRef + ")", expected, npv, 1e-6);
     }
 
     /**
@@ -574,8 +574,7 @@ public class CashFlowsTest {
         }
         // C++ tolerance is boost::test_tools::tolerance<Real>(0.0001) =
         // 0.01% relative; first coupon amount is 0.9375.
-        assertEquals("First coupon amount mismatch", 0.9375,
-                firstCoupon.amount(), 0.9375 * 1.0e-4);
+        assertTight("First coupon amount mismatch", 0.9375, firstCoupon.amount(), 0.9375 * 1.0e-4);
     }
 
     /**

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.swaption.gaussian1d;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
@@ -135,8 +136,7 @@ public class Gaussian1dSwaptionEngineTest {
                 assertEquals(name, values.length(), actual.length);
                 // they jump from grid point to grid point: C++'s own move by up to 2.6e-12 with the last bit of its erf
                 for (int i = 0; i < actual.length; i++) {
-                    assertEquals(name + ", " + probabilities + " " + i, values.getDouble(i), actual[i],
-                            3e-12 * values.getDouble(i));
+                    assertTight(name + ", " + probabilities + " " + i, values.getDouble(i), actual[i], 3e-12 * values.getDouble(i));
                 }
             }
         }

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -232,7 +233,7 @@ public class BermudanSwaptionTest {
             final VanillaSwap vanilla = vars.makeSwap(multipliers[i] * atmRate);
             final double vanillaValue =
                     npv(new Swaption(vanilla, new BermudanExercise(exerciseDates(vanilla.fixedLeg()))), engine);
-            assertEquals(names[i] + ", vanilla swap", vanillaValue, value, 0.05 * vanillaValue);
+            assertTight(names[i] + ", vanilla swap", vanillaValue, value, 0.05 * vanillaValue);
         }
         check.assertNoDifference();
     }
@@ -251,7 +252,7 @@ public class BermudanSwaptionTest {
         final VanillaSwap vanilla = vars.makeSwap(atmRate);
         final double vanillaValue =
                 npv(new Swaption(vanilla, new BermudanExercise(exerciseDates(vanilla.fixedLeg()))), engine);
-        assertEquals("vanilla swap", vanillaValue, value, 0.05 * vanillaValue);
+        assertTight("vanilla swap", vanillaValue, value, 0.05 * vanillaValue);
     }
 
     @Test

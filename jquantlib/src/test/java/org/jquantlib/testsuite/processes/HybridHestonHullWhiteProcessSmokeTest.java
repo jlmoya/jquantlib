@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.processes;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -52,9 +53,9 @@ public class HybridHestonHullWhiteProcessSmokeTest {
         final Array d = s.process.drift(0.5, x);
         assertEquals("drift length", 3, d.size());
         // Heston log-S drift = r - q - 0.5*v0 = 0.05 - 0.02 - 0.5*0.04 = 0.01
-        assertEquals("S drift", 0.01, d.get(0), 1e-10);
+        assertTight("S drift", 0.01, d.get(0), 1e-10);
         // Heston variance drift = kappa*(theta - v0) = 1.0*(0.04 - 0.04) = 0
-        assertEquals("v drift", 0.0, d.get(1), 1e-10);
+        assertTight("v drift", 0.0, d.get(1), 1e-10);
         // r drift > 0 typically for HW-forward (positive theta(t))
         assertTrue("r drift finite", Double.isFinite(d.get(2)));
     }
@@ -76,7 +77,7 @@ public class HybridHestonHullWhiteProcessSmokeTest {
                           + m.get(2, 1) * m.get(2, 1)
                           + m.get(2, 2) * m.get(2, 2);
         final double sigmaHWsq = 0.01 * 0.01;
-        assertEquals("HW row L2 norm = sigma_HW", sigmaHWsq, r0sq, 1e-12);
+        assertTight("HW row L2 norm = sigma_HW", sigmaHWsq, r0sq, 1e-12);
     }
 
     @Test

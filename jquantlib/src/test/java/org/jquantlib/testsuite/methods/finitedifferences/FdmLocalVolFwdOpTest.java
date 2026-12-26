@@ -34,6 +34,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -108,9 +109,9 @@ public class FdmLocalVolFwdOpTest {
         final double expLower = diff / (h * h) - conv / (2.0 * h);
         final double expUpper = diff / (h * h) + conv / (2.0 * h);
 
-        assertEquals("diag",  expDiag,  M.get(i, i),     LOOSE);
-        assertEquals("lower", expLower, M.get(i, i - 1), LOOSE);
-        assertEquals("upper", expUpper, M.get(i, i + 1), LOOSE);
+        assertTight("diag", expDiag, M.get(i, i), LOOSE);
+        assertTight("lower", expLower, M.get(i, i - 1), LOOSE);
+        assertTight("upper", expUpper, M.get(i, i + 1), LOOSE);
     }
 
     @Test
@@ -139,7 +140,7 @@ public class FdmLocalVolFwdOpTest {
         final Array zero = new Array(n).fill(0.0);
         final Array out  = op.apply(zero);
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, out.get(i), TIGHT);
+            assertTight(0.0, out.get(i), TIGHT);
         }
     }
 
@@ -166,7 +167,7 @@ public class FdmLocalVolFwdOpTest {
         // direction 1 (inactive — only direction 0 is the local-vol direction)
         final Array out = op.applyDirection(1, r);
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, out.get(i), TIGHT);
+            assertTight(0.0, out.get(i), TIGHT);
         }
         assertTrue(op.size() == 1);
     }

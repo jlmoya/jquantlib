@@ -15,6 +15,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -195,8 +196,8 @@ public class HybridSimulatedAnnealingTest {
         assertEquals(1.0, out.get(1), 1e-12);
         // step = 3: T = 2.0 * 0.5^3 = 0.25
         temp.update(out, curr, new Array(new double[] { 3.0, 3.0 }));
-        assertEquals(0.25, out.get(0), 1e-12);
-        assertEquals(0.25, out.get(1), 1e-12);
+        assertTight(0.25, out.get(0), 1e-12);
+        assertTight(0.25, out.get(1), 1e-12);
     }
 
     @Test

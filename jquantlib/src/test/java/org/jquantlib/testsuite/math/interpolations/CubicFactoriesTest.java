@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math.interpolations;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -54,7 +55,7 @@ public class CubicFactoriesTest {
 
     private static void assertEquivalent(final CubicInterpolation reference, final CubicInterpolation wrapper) {
         for (final double t : PROBES) {
-            assertEquals(reference.op(t), wrapper.op(t), TIGHT);
+            assertTight(reference.op(t), wrapper.op(t), TIGHT);
         }
     }
 
@@ -98,11 +99,11 @@ public class CubicFactoriesTest {
     public void testInterpolatesAtKnots() {
         final AkimaCubicInterpolation akima = new AkimaCubicInterpolation(X, Y);
         for (int i = 0; i < X.size(); ++i) {
-            assertEquals(Y.get(i), akima.op(X.get(i)), TIGHT);
+            assertTight(Y.get(i), akima.op(X.get(i)), TIGHT);
         }
         final KrugerCubic kruger = new KrugerCubic(X, Y);
         for (int i = 0; i < X.size(); ++i) {
-            assertEquals(Y.get(i), kruger.op(X.get(i)), TIGHT);
+            assertTight(Y.get(i), kruger.op(X.get(i)), TIGHT);
         }
     }
 }

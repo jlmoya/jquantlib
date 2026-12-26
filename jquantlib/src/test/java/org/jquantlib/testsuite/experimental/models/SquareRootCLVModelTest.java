@@ -37,6 +37,7 @@ import org.junit.Test;
 
 import java.util.function.BiFunction;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
@@ -187,8 +188,7 @@ public class SquareRootCLVModelTest {
         final double tol = 1e-8;
         for (int i = 0; i < xPts.length; ++i) {
             final double gVal = g.apply(t, xPts[i]);
-            assertEquals("g at collocation x[" + i + "] should reproduce y[" + i + "]",
-                    yPts[i], gVal, tol);
+            assertTight("g at collocation x[" + i + "] should reproduce y[" + i + "]", yPts[i], gVal, tol);
         }
     }
 

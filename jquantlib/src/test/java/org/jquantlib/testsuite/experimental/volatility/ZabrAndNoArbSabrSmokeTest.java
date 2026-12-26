@@ -12,6 +12,7 @@ import org.jquantlib.experimental.volatility.ZabrModel;
 import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -31,7 +32,7 @@ public class ZabrAndNoArbSabrSmokeTest {
         assertEquals(0.10, m.alpha(), 0.0);
         assertEquals(0.5, m.beta(), 0.0);
         // nu_ stored is the C++ transformation: nu * alpha^(1-gamma)
-        assertEquals(0.40 * Math.pow(0.10, 0.5), m.nu(), TOL);
+        assertTight(0.40 * Math.pow(0.10, 0.5), m.nu(), TOL);
         assertEquals(-0.20, m.rho(), 0.0);
         assertEquals(0.5, m.gamma(), 0.0);
     }

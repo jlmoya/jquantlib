@@ -29,6 +29,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -967,12 +968,8 @@ public class CreditDefaultSwapTest {
             assertEquals("calculated upfront",
                     df * markitValue, calculatedUpfront,
                     Math.abs(df * markitValue) * tolerance / 100);
-            assertEquals("derived accrual",
-                    expectedAccrual, derivedAccrual,
-                    Math.abs(expectedAccrual) * tolerance / 100);
-            assertEquals("calculated accrual",
-                    expectedAccrual, calculatedAccrual,
-                    Math.abs(expectedAccrual) * tolerance / 100);
+            assertTight("derived accrual", expectedAccrual, derivedAccrual, Math.abs(expectedAccrual) * tolerance / 100);
+            assertTight("calculated accrual", expectedAccrual, calculatedAccrual, Math.abs(expectedAccrual) * tolerance / 100);
 
             final Date expectedSettlement = weekends.advance(tradeDate, 3, TimeUnit.Days);
             assertEquals("settlement date",

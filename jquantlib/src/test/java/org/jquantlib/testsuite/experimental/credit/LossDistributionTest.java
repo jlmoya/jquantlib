@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -59,9 +60,9 @@ public class LossDistributionTest {
         final List<Double> p = probs(0.0, 0.0, 0.0);
         final List<Double> probs = LossDist.probabilityOfNEvents(p);
         assertEquals(1.0, probs.get(0), TIGHT);
-        assertEquals(0.0, probs.get(1), TIGHT);
-        assertEquals(0.0, probs.get(2), TIGHT);
-        assertEquals(0.0, probs.get(3), TIGHT);
+        assertTight(0.0, probs.get(1), TIGHT);
+        assertTight(0.0, probs.get(2), TIGHT);
+        assertTight(0.0, probs.get(3), TIGHT);
     }
 
     @Test
@@ -70,9 +71,9 @@ public class LossDistributionTest {
         // probabilities for k < N are 0.
         final List<Double> p = probs(1.0, 1.0, 1.0);
         final List<Double> probs = LossDist.probabilityOfNEvents(p);
-        assertEquals(0.0, probs.get(0), TIGHT);
-        assertEquals(0.0, probs.get(1), TIGHT);
-        assertEquals(0.0, probs.get(2), TIGHT);
+        assertTight(0.0, probs.get(0), TIGHT);
+        assertTight(0.0, probs.get(1), TIGHT);
+        assertTight(0.0, probs.get(2), TIGHT);
         assertEquals(1.0, probs.get(3), TIGHT);
     }
 
@@ -84,7 +85,7 @@ public class LossDistributionTest {
         // P(>= 0) = 1 (always true)
         assertEquals(1.0, LossDist.probabilityOfAtLeastNEvents(0, p), TIGHT);
         // P(>= 5) = 0.3^5
-        assertEquals(Math.pow(0.3, 5), LossDist.probabilityOfAtLeastNEvents(5, p), 1.0e-10);
+        assertTight(Math.pow(0.3, 5), LossDist.probabilityOfAtLeastNEvents(5, p), 1.0e-10);
     }
 
     @Test
@@ -95,7 +96,7 @@ public class LossDistributionTest {
         for (int n = 0; n <= 6; ++n) {
             final double general = LossDist.probabilityOfNEvents(n, p);
             final double binomial = LossDist.binomialProbabilityOfNEvents(n, p);
-            assertEquals("n=" + n, binomial, general, 1.0e-10);
+            assertTight("n=" + n, binomial, general, 1.0e-10);
         }
     }
 
@@ -103,17 +104,14 @@ public class LossDistributionTest {
     public void functorsForwardToStaticMethods() {
         final List<Double> p = probs(0.3, 0.3, 0.3, 0.3);
         for (int n = 0; n <= 4; ++n) {
-            assertEquals(LossDist.probabilityOfNEvents(n, p),
-                    new ProbabilityOfNEvents(n).op(p), TIGHT);
-            assertEquals(LossDist.probabilityOfAtLeastNEvents(n, p),
-                    new ProbabilityOfAtLeastNEvents(n).op(p), TIGHT);
+            assertTight(LossDist.probabilityOfNEvents(n, p), new ProbabilityOfNEvents(n).op(p), TIGHT);
+            assertTight(LossDist.probabilityOfAtLeastNEvents(n, p), new ProbabilityOfAtLeastNEvents(n).op(p), TIGHT);
         }
         // Binomial-at-least functor calls 1 - CumulativeBinomial(n-1); for n=0
         // this hits a degenerate Beta-function arg and is naturally undefined.
         // Skip n=0 for this functor (matches QuantLib's caller-side discipline).
         for (int n = 1; n <= 4; ++n) {
-            assertEquals(LossDist.binomialProbabilityOfAtLeastNEvents(n, p),
-                    new BinomialProbabilityOfAtLeastNEvents(n).op(p), TIGHT);
+            assertTight(LossDist.binomialProbabilityOfAtLeastNEvents(n, p), new BinomialProbabilityOfAtLeastNEvents(n).op(p), TIGHT);
         }
     }
 
@@ -129,7 +127,7 @@ public class LossDistributionTest {
         // probability vector should sum to 1
         double sum = 0.0;
         for (final double v : ld.probability()) sum += v;
-        assertEquals(1.0, sum, LOOSE);
+        assertTight(1.0, sum, LOOSE);
         // excess probability is monotonically decreasing
         final List<Double> ex = ld.excessProbability();
         for (int i = 1; i < ex.size(); ++i) {
@@ -137,7 +135,7 @@ public class LossDistributionTest {
                     ex.get(i) <= ex.get(i - 1));
         }
         // excess at 0 = 1
-        assertEquals(1.0, ex.get(0), LOOSE);
+        assertTight(1.0, ex.get(0), LOOSE);
     }
 
     @Test
@@ -151,7 +149,7 @@ public class LossDistributionTest {
         bin.op(nominals, probabilities);
         hom.op(nominals, probabilities);
         for (int i = 0; i < 6; ++i) {
-            assertEquals("i=" + i, bin.probability().get(i), hom.probability().get(i), 1.0e-10);
+            assertTight("i=" + i, bin.probability().get(i), hom.probability().get(i), 1.0e-10);
         }
     }
 
@@ -166,7 +164,7 @@ public class LossDistributionTest {
         for (int i = 0; i < dist.size(); ++i) {
             sum += dist.density(i) * dist.dx(i);
         }
-        assertEquals(1.0, sum, 1.0e-6);
+        assertTight(1.0, sum, 1.0e-6);
     }
 
     @Test
@@ -189,7 +187,7 @@ public class LossDistributionTest {
             eM += dM.average(i) * dM.density(i) * dM.dx(i);
         }
         // Both should be close to 5*0.3 = 1.5
-        assertEquals("analytical EL", 1.5, eA, 1.0e-2);
+        assertTight("analytical EL", 1.5, eA, 1.0e-2);
         assertEquals("MC EL", 1.5, eM, 5.0e-2);
     }
 }

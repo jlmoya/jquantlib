@@ -14,6 +14,7 @@
  */
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -115,7 +116,7 @@ public class L1DMiscellaneousTest {
         final AdaptiveRungeKutta.OdeFct vectorOde = OdeFctWrapper.wrap(scalarOde);
         final double[] y2 = integrator.solve(vectorOde, new double[] { 1.0 }, 0.0, 1.0);
 
-        assertEquals("OdeFctWrapper round-trip", y1, y2[0], 1.0e-10);
+        assertTight("OdeFctWrapper round-trip", y1, y2[0], 1.0e-10);
         assertEquals("y(1) = 1/e", 1.0 / Math.E, y2[0], 1.0e-7);
         assertNotNull(vectorOde);
     }

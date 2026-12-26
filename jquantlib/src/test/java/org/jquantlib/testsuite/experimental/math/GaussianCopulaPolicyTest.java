@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -62,8 +63,8 @@ public class GaussianCopulaPolicyTest {
         weights.add(row);
         final GaussianCopulaPolicy policy = new GaussianCopulaPolicy(weights);
         // Standard normal CDF(0) = 0.5
-        assertEquals(0.5, policy.cumulativeY(0.0, 0), 1.0e-10);
-        assertEquals(0.5, policy.cumulativeZ(0.0), 1.0e-10);
+        assertTight(0.5, policy.cumulativeY(0.0, 0), 1.0e-10);
+        assertTight(0.5, policy.cumulativeZ(0.0), 1.0e-10);
     }
 
     @Test
@@ -106,7 +107,7 @@ public class GaussianCopulaPolicyTest {
     @Test
     public void testLevyFlightPdfBelowSupportIsZero() {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 1.5);
-        assertEquals(0.0, lfd.op(0.5), TOL);
+        assertTight(0.0, lfd.op(0.5), TOL);
     }
 
     @Test
@@ -114,7 +115,7 @@ public class GaussianCopulaPolicyTest {
         final LevyFlightDistribution lfd = new LevyFlightDistribution(1.0, 2.0);
         // For xm=1, alpha=2: p(x) = 2 * (1/x)^2 / x = 2/x^3
         // At x=2: p(2) = 2/8 = 0.25
-        assertEquals(0.25, lfd.op(2.0), TOL);
+        assertTight(0.25, lfd.op(2.0), TOL);
         // At x=1 (the boundary): p(1) = 2/1 = 2
         assertEquals(2.0, lfd.op(1.0), TOL);
     }

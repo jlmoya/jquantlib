@@ -4,6 +4,7 @@
  */
 package org.jquantlib.testsuite.math.copulas;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -17,11 +18,9 @@ public class HuslerReissCopulaTest {
         // C++ probe: HuslerReissCopula(1.0)(0.3, 0.6) = 0.22818066071420146
         // Tolerance loosened to 1e-12 to absorb cross-platform erfc-based
         // normal-CDF drift (Java/Apple libm differ at ~1e-15 ULP).
-        assertEquals(0.22818066071420146,
-                new HuslerReissCopula(1.0).apply(0.3, 0.6), 1.0e-12);
+        assertTight(0.22818066071420146, new HuslerReissCopula(1.0).apply(0.3, 0.6), 1.0e-12);
         // C++ probe: HuslerReissCopula(2.5)(0.3, 0.6) = 0.28731070239974565
-        assertEquals(0.28731070239974565,
-                new HuslerReissCopula(2.5).apply(0.3, 0.6), 1.0e-12);
+        assertTight(0.28731070239974565, new HuslerReissCopula(2.5).apply(0.3, 0.6), 1.0e-12);
     }
 
     @Test(expected = LibraryException.class)

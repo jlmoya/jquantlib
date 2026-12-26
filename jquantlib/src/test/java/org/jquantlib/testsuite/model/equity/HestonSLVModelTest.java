@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.model.equity;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -1341,8 +1342,7 @@ public class HestonSLVModelTest {
             option.setPricingEngine(slv);
             final double[] calculated = { option.NPV(), option.delta(), option.gamma(), option.theta() };
             for (int i = 0; i < expected.length; ++i) {
-                assertEquals("result " + i + ", strike " + strike, expected[i], calculated[i],
-                        1e-10 * Math.abs(expected[i]));
+                assertTight("result " + i + ", strike " + strike, expected[i], calculated[i], 1e-10 * Math.abs(expected[i]));
             }
         }
     }

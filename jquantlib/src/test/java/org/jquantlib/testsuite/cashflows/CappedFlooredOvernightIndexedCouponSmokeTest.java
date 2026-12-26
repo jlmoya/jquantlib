@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.cashflows;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -149,8 +150,7 @@ public class CappedFlooredOvernightIndexedCouponSmokeTest {
         cf.setPricer(under.pricer() instanceof BlackCompoundingOvernightIndexedCouponPricer
                 ? under.pricer()
                 : new BlackCompoundingOvernightIndexedCouponPricer());
-        assertEquals("rate matches underlying when cap/floor missing",
-                underRate, cf.rate(), 1e-12);
+        assertTight("rate matches underlying when cap/floor missing", underRate, cf.rate(), 1e-12);
     }
 
     @Test

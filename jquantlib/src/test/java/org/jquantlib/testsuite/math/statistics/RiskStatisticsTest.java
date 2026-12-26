@@ -29,6 +29,7 @@
 */
 package org.jquantlib.testsuite.math.statistics;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -152,24 +153,18 @@ public class RiskStatisticsTest {
 
                 // ---- min ----
                 tolerance = 1e-12;
-                assertEquals("IncrementalGaussianStatistics: wrong minimum value",
-                        dataMin, igs.min(), tolerance);
-                assertEquals("RiskStatistics: wrong minimum value",
-                        dataMin, s.min(), tolerance);
+                assertTight("IncrementalGaussianStatistics: wrong minimum value", dataMin, igs.min(), tolerance);
+                assertTight("RiskStatistics: wrong minimum value", dataMin, s.min(), tolerance);
 
                 // ---- max ----
-                assertEquals("IncrementalGaussianStatistics: wrong maximum value",
-                        dataMax, igs.max(), tolerance);
-                assertEquals("RiskStatistics: wrong maximum value",
-                        dataMax, s.max(), tolerance);
+                assertTight("IncrementalGaussianStatistics: wrong maximum value", dataMax, igs.max(), tolerance);
+                assertTight("RiskStatistics: wrong maximum value", dataMax, s.max(), tolerance);
 
                 // ---- mean ----
                 expected = averages[i];
                 tolerance = (expected == 0.0) ? 1.0e-13 : Math.abs(expected) * 1.0e-13;
-                assertEquals("IncrementalGaussianStatistics: wrong mean value" + tag,
-                        expected, igs.mean(), tolerance);
-                assertEquals("RiskStatistics: wrong mean value" + tag,
-                        expected, s.mean(), tolerance);
+                assertTight("IncrementalGaussianStatistics: wrong mean value" + tag, expected, igs.mean(), tolerance);
+                assertTight("RiskStatistics: wrong mean value" + tag, expected, s.mean(), tolerance);
 
                 // ---- variance ----
                 expected = sigmas[j] * sigmas[j];
@@ -206,12 +201,9 @@ public class RiskStatisticsTest {
                 // ---- percentile ----
                 expected = averages[i];
                 tolerance = (expected == 0.0) ? 1.0e-3 : Math.abs(expected * 1.0e-3);
-                assertEquals("IncrementalGaussianStatistics: wrong gaussianPercentile" + tag,
-                        expected, igs.gaussianPercentile(0.5), tolerance);
-                assertEquals("RiskStatistics: wrong gaussianPercentile" + tag,
-                        expected, s.gaussianPercentile(0.5), tolerance);
-                assertEquals("RiskStatistics: wrong percentile" + tag,
-                        expected, s.percentile(0.5), tolerance);
+                assertTight("IncrementalGaussianStatistics: wrong gaussianPercentile" + tag, expected, igs.gaussianPercentile(0.5), tolerance);
+                assertTight("RiskStatistics: wrong gaussianPercentile" + tag, expected, s.gaussianPercentile(0.5), tolerance);
+                assertTight("RiskStatistics: wrong percentile" + tag, expected, s.percentile(0.5), tolerance);
 
                 // ---- potentialUpside ----
                 final double upper_tail = averages[i] + 2.0 * sigmas[j];
@@ -308,8 +300,7 @@ public class RiskStatisticsTest {
                 // igs.downsideVariance() and igs.gaussianDownsideVariance().
                 expected = s.downsideVariance();
                 tolerance = (expected == 0.0) ? 1.0e-3 : Math.abs(expected * 1.0e-3);
-                assertEquals("IncrementalGaussianStatistics: wrong downsideVariance" + tag,
-                        expected, igs.downsideVariance(), tolerance);
+                assertTight("IncrementalGaussianStatistics: wrong downsideVariance" + tag, expected, igs.downsideVariance(), tolerance);
                 assertEquals("IncrementalGaussianStatistics: wrong gaussianDownsideVariance" + tag,
                         expected, igs.gaussianDownsideVariance(), tolerance);
 

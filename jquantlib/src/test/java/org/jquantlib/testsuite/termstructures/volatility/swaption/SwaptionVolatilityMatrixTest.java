@@ -8,6 +8,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatility.swaption;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -164,7 +165,7 @@ public class SwaptionVolatilityMatrixTest {
         if (Math.abs(expected) < ABS_NEAR_ZERO) {
             assertEquals(expected, actual, ABS_NEAR_ZERO);
         } else {
-            assertEquals(expected, actual, Math.abs(expected) * rel);
+            assertTight(expected, actual, Math.abs(expected) * rel);
         }
     }
 

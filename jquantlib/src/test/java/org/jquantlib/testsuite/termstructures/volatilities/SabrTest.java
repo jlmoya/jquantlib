@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -144,6 +145,6 @@ public class SabrTest {
         assertTrue("Floc'h-Kennedy at ATM finite", Double.isFinite(fkAtm));
         assertTrue("Hagan at ATM finite", Double.isFinite(haganAtm));
         // expansions agree to ~0.5% at ATM for moderate vol of vol
-        assertEquals("Floc'h-Kennedy ~ Hagan at ATM", haganAtm, fkAtm, 5e-3);
+        assertTight("Floc'h-Kennedy ~ Hagan at ATM", haganAtm, fkAtm, 5e-3);
     }
 }

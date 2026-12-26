@@ -21,6 +21,7 @@ import org.junit.Test;
 
 import java.util.List;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -51,14 +52,12 @@ public class ExtendedBlackVarianceCurveTest {
         // Black variance at first date should equal sigma^2 * t
         final double t1 = new Actual365Fixed().yearFraction(refDate, dates[0]);
         final double expected1 = 0.20 * 0.20 * t1;
-        assertEquals("variance at first knot", expected1,
-                curve.blackVariance(dates[0], 100.0), TOL);
+        assertTight("variance at first knot", expected1, curve.blackVariance(dates[0], 100.0), TOL);
 
         // At second date: 0.22^2 * t2
         final double t2 = new Actual365Fixed().yearFraction(refDate, dates[1]);
         final double expected2 = 0.22 * 0.22 * t2;
-        assertEquals("variance at second knot", expected2,
-                curve.blackVariance(dates[1], 100.0), TOL);
+        assertTight("variance at second knot", expected2, curve.blackVariance(dates[1], 100.0), TOL);
 
         // maxDate
         org.junit.Assert.assertEquals("maxDate", dates[2], curve.maxDate());
@@ -81,11 +80,11 @@ public class ExtendedBlackVarianceCurveTest {
 
         final double t1 = new Actual365Fixed().yearFraction(refDate, dates[0]);
         final double v1Before = curve.blackVariance(dates[0], 100.0);
-        assertEquals(0.20 * 0.20 * t1, v1Before, TOL);
+        assertTight(0.20 * 0.20 * t1, v1Before, TOL);
 
         // Update quote and verify the curve recomputes
         q1.setValue(0.30);
         final double v1After = curve.blackVariance(dates[0], 100.0);
-        assertEquals(0.30 * 0.30 * t1, v1After, TOL);
+        assertTight(0.30 * 0.30 * t1, v1After, TOL);
     }
 }

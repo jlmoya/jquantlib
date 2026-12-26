@@ -10,6 +10,7 @@ package org.jquantlib.testsuite.experimental.models;
 import org.jquantlib.math.interpolations.LagrangeInterpolation;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
@@ -34,8 +35,7 @@ public class LagrangeInterpolationTest {
         final LagrangeInterpolation interp = new LagrangeInterpolation(x, y);
 
         for (int i = 0; i < x.length; ++i) {
-            assertEquals("Should reproduce y-values at nodes for i=" + i,
-                    y[i], interp.op(x[i]), TOL);
+            assertTight("Should reproduce y-values at nodes for i=" + i, y[i], interp.op(x[i]), TOL);
         }
     }
 
@@ -57,7 +57,7 @@ public class LagrangeInterpolationTest {
         for (double xi = -1.5; xi <= 1.5; xi += 0.5) {
             final double expected = xi * xi * xi - 2.0 * xi + 1.0;
             final double computed = interp.op(xi);
-            assertEquals("Degree-3 polynomial at xi=" + xi, expected, computed, tol);
+            assertTight("Degree-3 polynomial at xi=" + xi, expected, computed, tol);
         }
     }
 
@@ -75,7 +75,7 @@ public class LagrangeInterpolationTest {
         final double fromOp   = interp.op(xi);
         final double fromValue = interp.value(y, xi);
 
-        assertEquals("value(y, x) should match op(x)", fromOp, fromValue, TOL);
+        assertTight("value(y, x) should match op(x)", fromOp, fromValue, TOL);
     }
 
     /**
@@ -87,8 +87,8 @@ public class LagrangeInterpolationTest {
         final double[] y = {3.0, 7.0};
         final LagrangeInterpolation interp = new LagrangeInterpolation(x, y);
 
-        assertEquals("Linear at 0.5", 5.0, interp.op(0.5), TOL);
-        assertEquals("Linear at 0.25", 4.0, interp.op(0.25), TOL);
-        assertEquals("Linear at 0.75", 6.0, interp.op(0.75), TOL);
+        assertTight("Linear at 0.5", 5.0, interp.op(0.5), TOL);
+        assertTight("Linear at 0.25", 4.0, interp.op(0.25), TOL);
+        assertTight("Linear at 0.75", 6.0, interp.op(0.75), TOL);
     }
 }

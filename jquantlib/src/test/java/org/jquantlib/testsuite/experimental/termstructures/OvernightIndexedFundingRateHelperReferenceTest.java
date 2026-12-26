@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.termstructures;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
@@ -182,7 +183,7 @@ public class OvernightIndexedFundingRateHelperReferenceTest {
             assertEquals("amount", exchanges.getJSONArray(i).getDouble(1), leg.get(i).amount(), 0.0);
         }
         // the value and the margin are what is left of flows of 100
-        assertEquals("NPV", expected.getDouble("npv"), helper.swap().NPV(), 1.0e-12 * 100.0);
+        assertTight("NPV", expected.getDouble("npv"), helper.swap().NPV(), 1.0e-12 * 100.0);
         assertEquals("implied quote", expected.getDouble("implied_quote"), helper.impliedQuote(), 1.0e-14);
         assertEquals("quote error", expected.getDouble("quote_error"), helper.quoteError(), 1.0e-14);
     }

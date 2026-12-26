@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.jquantlib.testsuite.termstructures.volatilities.SwaptionVolatilityMarket.ATM_OPTION_TENORS;
 import static org.jquantlib.testsuite.termstructures.volatilities.SwaptionVolatilityMarket.ATM_SWAP_TENORS;
 import static org.jquantlib.testsuite.termstructures.volatilities.SwaptionVolatilityMarket.OPTION_TENORS;
@@ -216,7 +217,7 @@ public class SwaptionVolatilityCubeTest {
         final Matrix denseMarketVols = volCube.volCubeAtmCalibrated();
         final double targetAtm = atm.volatility(targetTime, targetLength, targetForward, true);
         final double actual = denseMarketVols.get(findRow(denseMarketVols, targetTime, targetLength), 6);
-        assertEquals(targetAtm + interpolatedSpread[0], actual, 1.0e-12);
+        assertTight(targetAtm + interpolatedSpread[0], actual, 1.0e-12);
         final double oldRatioResult = targetAtm + interpolatedSpread[1];
         assertTrue("ratio moneyness " + oldRatioResult + ", actual " + actual,
                 Math.abs(actual - oldRatioResult) > 1.0e-8);
@@ -271,7 +272,7 @@ public class SwaptionVolatilityCubeTest {
                 assertEquals("atm vol, option " + option + ", swap " + swap,
                         atmVols.volatility(option, swap, strike, true),
                         volCube.volatility(option, swap, strike, true), 1.0e-10);
-                assertEquals(0.5, ((SabrSmileSection) volCube.smileSection(option, swap)).beta(), 1.0e-12);
+                assertTight(0.5, ((SabrSmileSection) volCube.smileSection(option, swap)).beta(), 1.0e-12);
             }
         }
 
@@ -292,8 +293,8 @@ public class SwaptionVolatilityCubeTest {
                 squaredError += error * error;
                 maxError = Math.max(maxError, Math.abs(error));
             }
-            assertEquals("rms error, row " + row, Math.sqrt(squaredError / (n - 1)), parameters.get(row, 7), 1.0e-12);
-            assertEquals("max error, row " + row, maxError, parameters.get(row, 8), 1.0e-12);
+            assertTight("rms error, row " + row, Math.sqrt(squaredError / (n - 1)), parameters.get(row, 7), 1.0e-12);
+            assertTight("max error, row " + row, maxError, parameters.get(row, 8), 1.0e-12);
 
             final double atmVol = atmVols.volatility(optionTime, swapLength, forward, true);
             for (int i = 0; i < smileSpreads.length; ++i) {
@@ -301,7 +302,7 @@ public class SwaptionVolatilityCubeTest {
                 if (lognormal) {
                     hasRatioMoneynessAdjustment = hasRatioMoneynessAdjustment || Math.abs(adjustment) > 1.0e-10;
                 } else {
-                    assertEquals("row " + row + ", strike " + i, 0.0, adjustment, 1.0e-12);
+                    assertTight("row " + row + ", strike " + i, 0.0, adjustment, 1.0e-12);
                 }
             }
         }
@@ -391,11 +392,11 @@ public class SwaptionVolatilityCubeTest {
         final SabrSmileSection section2 = (SabrSmileSection) volCube.smileSection(years(10), years(4));
         final SabrSmileSection section3 = (SabrSmileSection) volCube.smileSection(years(10), years(3));
         final double tolerance = 1.0e-4;
-        assertEquals("alpha", 0.5 * (section1.alpha() + section2.alpha()), section3.alpha(), tolerance);
-        assertEquals("beta", 0.5 * (section1.beta() + section2.beta()), section3.beta(), tolerance);
-        assertEquals("rho", 0.5 * (section1.rho() + section2.rho()), section3.rho(), tolerance);
-        assertEquals("nu", 0.5 * (section1.nu() + section2.nu()), section3.nu(), tolerance);
-        assertEquals("forward", 0.5 * (section1.atmLevel() + section2.atmLevel()), section3.atmLevel(), tolerance);
+        assertTight("alpha", 0.5 * (section1.alpha() + section2.alpha()), section3.alpha(), tolerance);
+        assertTight("beta", 0.5 * (section1.beta() + section2.beta()), section3.beta(), tolerance);
+        assertTight("rho", 0.5 * (section1.rho() + section2.rho()), section3.rho(), tolerance);
+        assertTight("nu", 0.5 * (section1.nu() + section2.nu()), section3.nu(), tolerance);
+        assertTight("forward", 0.5 * (section1.atmLevel() + section2.atmLevel()), section3.atmLevel(), tolerance);
     }
 
     @Test
@@ -426,15 +427,15 @@ public class SwaptionVolatilityCubeTest {
         final double forward2 = section2.atmLevel();
         final double forward3 = section3.atmLevel();
         final double tolerance = 1.0e-4;
-        assertEquals("forward", 0.5 * (forward1 + forward2), forward3, tolerance);
+        assertTight("forward", 0.5 * (forward1 + forward2), forward3, tolerance);
         assertEquals("atm volatility", 0.5 * (section1.volatility(forward1) + section2.volatility(forward2)),
                 section3.volatility(forward3), 5.0e-3);
         final ZabrModel model1 = section1.model();
         final ZabrModel model2 = section2.model();
         final ZabrModel model3 = section3.model();
-        assertEquals("alpha", 0.5 * (model1.alpha() + model2.alpha()), model3.alpha(), tolerance);
-        assertEquals("nu", 0.5 * (model1.nu() + model2.nu()), model3.nu(), tolerance);
-        assertEquals("rho", 0.5 * (model1.rho() + model2.rho()), model3.rho(), tolerance);
+        assertTight("alpha", 0.5 * (model1.alpha() + model2.alpha()), model3.alpha(), tolerance);
+        assertTight("nu", 0.5 * (model1.nu() + model2.nu()), model3.nu(), tolerance);
+        assertTight("rho", 0.5 * (model1.rho() + model2.rho()), model3.rho(), tolerance);
     }
 
     @Test

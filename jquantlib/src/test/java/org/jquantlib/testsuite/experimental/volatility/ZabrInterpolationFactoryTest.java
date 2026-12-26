@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.experimental.volatility;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -118,18 +119,12 @@ public class ZabrInterpolationFactoryTest {
                 interp instanceof ZabrInterpolation);
         final ZabrInterpolation zabr = (ZabrInterpolation) interp;
 
-        assertEquals(caseName + ": fitted alpha", expected.getDouble("fittedAlpha"),
-                zabr.alpha(), rel * Math.abs(expected.getDouble("fittedAlpha")));
-        assertEquals(caseName + ": fitted beta", expected.getDouble("fittedBeta"),
-                zabr.beta(), rel * Math.abs(expected.getDouble("fittedBeta")));
-        assertEquals(caseName + ": fitted nu", expected.getDouble("fittedNu"),
-                zabr.nu(), rel * Math.abs(expected.getDouble("fittedNu")));
-        assertEquals(caseName + ": fitted rho", expected.getDouble("fittedRho"),
-                zabr.rho(), rel * Math.abs(expected.getDouble("fittedRho")));
-        assertEquals(caseName + ": fitted gamma", expected.getDouble("fittedGamma"),
-                zabr.gamma(), rel * Math.abs(expected.getDouble("fittedGamma")));
-        assertEquals(caseName + ": rms error", expected.getDouble("rmsError"),
-                zabr.rmsError(), Math.max(1e-14, rel * Math.abs(expected.getDouble("rmsError"))));
+        assertTight(caseName + ": fitted alpha", expected.getDouble("fittedAlpha"), zabr.alpha(), rel * Math.abs(expected.getDouble("fittedAlpha")));
+        assertTight(caseName + ": fitted beta", expected.getDouble("fittedBeta"), zabr.beta(), rel * Math.abs(expected.getDouble("fittedBeta")));
+        assertTight(caseName + ": fitted nu", expected.getDouble("fittedNu"), zabr.nu(), rel * Math.abs(expected.getDouble("fittedNu")));
+        assertTight(caseName + ": fitted rho", expected.getDouble("fittedRho"), zabr.rho(), rel * Math.abs(expected.getDouble("fittedRho")));
+        assertTight(caseName + ": fitted gamma", expected.getDouble("fittedGamma"), zabr.gamma(), rel * Math.abs(expected.getDouble("fittedGamma")));
+        assertTight(caseName + ": rms error", expected.getDouble("rmsError"), zabr.rmsError(), Math.max(1e-14, rel * Math.abs(expected.getDouble("rmsError"))));
 
         final JSONArray rows = expected.getJSONArray("rows");
         assertTrue(caseName + ": probe produced no rows", rows.length() > 0);
@@ -137,8 +132,7 @@ public class ZabrInterpolationFactoryTest {
             final JSONObject row = rows.getJSONObject(r);
             final double k = row.getDouble("k");
             final double v = row.getDouble("vol");
-            assertEquals(caseName + " row " + r + " k=" + k, v, interp.op(k, true),
-                    Math.max(TIGHT_ABS, rel * Math.abs(v)));
+            assertTight(caseName + " row " + r + " k=" + k, v, interp.op(k, true), Math.max(TIGHT_ABS, rel * Math.abs(v)));
         }
     }
 

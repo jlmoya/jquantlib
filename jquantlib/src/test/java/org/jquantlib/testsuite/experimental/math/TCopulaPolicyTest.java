@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -88,9 +89,9 @@ public class TCopulaPolicyTest {
         final TCopulaPolicy.InitTraits traits = new TCopulaPolicy.InitTraits(5, 7, 9);
         final TCopulaPolicy p = new TCopulaPolicy(new ArrayList<>(), traits);
         final List<Double> vf = p.varianceFactors();
-        assertEquals(Math.sqrt(3.0 / 5.0), vf.get(0), TIGHT);
-        assertEquals(Math.sqrt(5.0 / 7.0), vf.get(1), TIGHT);
-        assertEquals(Math.sqrt(7.0 / 9.0), vf.get(2), TIGHT);
+        assertTight(Math.sqrt(3.0 / 5.0), vf.get(0), TIGHT);
+        assertTight(Math.sqrt(5.0 / 7.0), vf.get(1), TIGHT);
+        assertTight(Math.sqrt(7.0 / 9.0), vf.get(2), TIGHT);
     }
 
     @Test
@@ -102,7 +103,7 @@ public class TCopulaPolicyTest {
         weights.add(row);
         final TCopulaPolicy.InitTraits traits = new TCopulaPolicy.InitTraits(5, 5);
         final TCopulaPolicy p = new TCopulaPolicy(weights, traits);
-        assertEquals(0.5, p.cumulativeY(0.0, 0), TIGHT);
+        assertTight(0.5, p.cumulativeY(0.0, 0), TIGHT);
     }
 
     @Test
@@ -114,7 +115,7 @@ public class TCopulaPolicyTest {
         weights.add(row);
         final TCopulaPolicy.InitTraits traits = new TCopulaPolicy.InitTraits(5, 5);
         final TCopulaPolicy p = new TCopulaPolicy(weights, traits);
-        assertEquals(0.5, p.cumulativeZ(0.0), TIGHT);
+        assertTight(0.5, p.cumulativeZ(0.0), TIGHT);
     }
 
     @Test
@@ -128,7 +129,7 @@ public class TCopulaPolicyTest {
         final TCopulaPolicy p = new TCopulaPolicy(weights, traits);
         // can't easily round-trip cumulativeZ since varianceFactors get baked in.
         // Just confirm inverseZ at p=0.5 is 0
-        assertEquals(0.0, p.inverseCumulativeZ(0.5), LOOSE);
+        assertTight(0.0, p.inverseCumulativeZ(0.5), LOOSE);
     }
 
     @Test

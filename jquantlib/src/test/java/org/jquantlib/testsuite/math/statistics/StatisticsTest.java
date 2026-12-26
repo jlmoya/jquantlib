@@ -32,6 +32,7 @@
 */
 package org.jquantlib.testsuite.math.statistics;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.List;
@@ -161,11 +162,11 @@ public class StatisticsTest {
 
         assertEquals(name + ": wrong minimum value",  data.min(), s.min(), 0.0);
         assertEquals(name + ": wrong maximum value",  data.max(), s.max(), 0.0);
-        assertEquals(name + ": wrong mean value",     4.3,            s.mean(),              tolerance);
+        assertTight(name + ": wrong mean value", 4.3, s.mean(), tolerance);
         assertEquals(name + ": wrong variance",       2.23333333333,  s.variance(),          tolerance);
         assertEquals(name + ": wrong standard deviation",
                                                       1.4944341181,   s.standardDeviation(), tolerance);
-        assertEquals(name + ": wrong skewness",       0.359543071407, s.skewness(),          tolerance);
+        assertTight(name + ": wrong skewness", 0.359543071407, s.skewness(), tolerance);
         assertEquals(name + ": wrong kurtosis",      -0.151799637209, s.kurtosis(),          tolerance);
     }
 
@@ -226,8 +227,7 @@ public class StatisticsTest {
                 expectedSize1, calculatedSize);
 
         List<Pair<Integer, Double>> table = stats.convergenceTable();
-        assertEquals("ConvergenceStatistics<" + name + ">: wrong last value in convergence table",
-                4.0, table.get(table.size() - 1).second(), tolerance);
+        assertTight("ConvergenceStatistics<" + name + ">: wrong last value in convergence table", 4.0, table.get(table.size() - 1).second(), tolerance);
         assertEquals("ConvergenceStatistics<" + name + ">: wrong number of samples in convergence table",
                 7, (int) table.get(table.size() - 1).first());
 
@@ -246,8 +246,7 @@ public class StatisticsTest {
                 expectedSize2, calculatedSize);
 
         table = stats.convergenceTable();
-        assertEquals("ConvergenceStatistics<" + name + ">: wrong last value in convergence table (after reset)",
-                2.0, table.get(table.size() - 1).second(), tolerance);
+        assertTight("ConvergenceStatistics<" + name + ">: wrong last value in convergence table (after reset)", 2.0, table.get(table.size() - 1).second(), tolerance);
         assertEquals("ConvergenceStatistics<" + name + ">: wrong number of samples in convergence table (after reset)",
                 3, (int) table.get(table.size() - 1).first());
     }

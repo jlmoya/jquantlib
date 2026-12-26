@@ -19,6 +19,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -148,7 +149,7 @@ public class GaussianRandomDefaultModelTest {
         // default probability at tmax (the early-exit guard in nextSequence).
         final double dpExpected = REF.getCase("defprob_at_tmax").expectedDouble();
         final double dpActual = dts.defaultProbability(tmax, true);
-        assertEquals("defprob_at_tmax", dpExpected, dpActual, TIGHT);
+        assertTight("defprob_at_tmax", dpExpected, dpActual, TIGHT);
 
         assertTrue("Failures:\n" + String.join("\n", f), f.isEmpty());
     }

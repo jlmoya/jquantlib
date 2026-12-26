@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -224,7 +225,7 @@ public class FdHestonTest {
 
         final FdmHestonLocalVolatilityVarianceMesher constSlvMesher = new FdmHestonLocalVolatilityVarianceMesher(
                 5, process, new LocalConstantVol(today, 2.5, dc), 1.0);
-        assertEquals("constant local volatility", 2.5 * mesher.volaEstimate(), constSlvMesher.volaEstimate(), tol);
+        assertTight("constant local volatility", 2.5 * mesher.volaEstimate(), constSlvMesher.volaEstimate(), tol);
 
         final LocalVolTermStructure leverageFct = new ParableLocalVolatility(today, 100.0, 0.01, dc);
         final FdmHestonLocalVolatilityVarianceMesher slvMesher =

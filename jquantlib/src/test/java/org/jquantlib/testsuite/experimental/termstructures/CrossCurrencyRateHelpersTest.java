@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.termstructures;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -332,8 +333,7 @@ public class CrossCurrencyRateHelpersTest {
         for (int i = 0; i < instruments.size(); i++) {
             final XccyTestDatum datum = vars.basisData.get(i);
             final String what = datum.n + " " + datum.units;
-            assertEquals("zero rate at " + what, expectedZeros[i],
-                    zeroAtMaturity(curve, instruments.get(i), vars.dayCount), TIGHT_TOL);
+            assertTight("zero rate at " + what, expectedZeros[i], zeroAtMaturity(curve, instruments.get(i), vars.dayCount), TIGHT_TOL);
 
             final Swap baseLeg = vars.buildXccyBasisSwapLeg(datum, vars.baseCcyIdx, 1.0,
                     isBasisOnFxBaseCurrencyLeg, false);
@@ -380,7 +380,7 @@ public class CrossCurrencyRateHelpersTest {
                             + ": zR=" + zR + ", zC=" + zC,
                     Math.abs(zR - zC) <= LOOSE_TOL);
             if (expectedZeros != null) {
-                assertEquals("zero rate of the resetting curve at i=" + i, expectedZeros[i], zR, TIGHT_TOL);
+                assertTight("zero rate of the resetting curve at i=" + i, expectedZeros[i], zR, TIGHT_TOL);
             }
         }
     }
@@ -398,9 +398,7 @@ public class CrossCurrencyRateHelpersTest {
         final YieldTermStructure firstCurve = buildBootstrap(vars, first);
         final YieldTermStructure secondCurve = buildBootstrap(vars, second);
         for (int i = 0; i < first.size(); i++) {
-            assertEquals("zero rate at helper #" + i,
-                    zeroAtMaturity(firstCurve, first.get(i), vars.dayCount),
-                    zeroAtMaturity(secondCurve, first.get(i), vars.dayCount), TIGHT_TOL);
+            assertTight("zero rate at helper #" + i, zeroAtMaturity(firstCurve, first.get(i), vars.dayCount), zeroAtMaturity(secondCurve, first.get(i), vars.dayCount), TIGHT_TOL);
         }
     }
 
@@ -800,9 +798,9 @@ public class CrossCurrencyRateHelpersTest {
         final FxResetCoupon first = resetCoupons(helperLeg).get(0);
         assertEquals(today, first.fxResetDate());
         assertEquals(start, first.fxResetValueDate());
-        assertEquals(same.NPV(), helperSwap.NPV(), TIGHT_TOL);
-        assertEquals(same.fairFxQuoteSpread(), helperSwap.fairFxQuoteSpread(), TIGHT_TOL);
-        assertEquals(basis, helperSwap.fairFxQuoteSpread(), 1.0e-10);
+        assertTight(same.NPV(), helperSwap.NPV(), TIGHT_TOL);
+        assertTight(same.fairFxQuoteSpread(), helperSwap.fairFxQuoteSpread(), TIGHT_TOL);
+        assertTight(basis, helperSwap.fairFxQuoteSpread(), 1.0e-10);
 
         // without days between fixing and start the first rate is forecast instead of the one observed today
         final MtMCrossCurrencyBasisSwap zeroLag = standalone.apply(0, new Calendar());
@@ -915,14 +913,14 @@ public class CrossCurrencyRateHelpersTest {
                         vars.instrumentSettlementDays, vars.calendar, vars.businessConvention, vars.endOfMonth,
                         vars.baseCcyIdx, vars.quoteCcyIdx, vars.quoteCcyIdxHandle, false, true, null, 2);
         constant.setTermStructure(bootstrapped);
-        assertEquals(constant.swap().fairPaySpread(), constant.impliedQuote(), TIGHT_TOL);
+        assertTight(constant.swap().fairPaySpread(), constant.impliedQuote(), TIGHT_TOL);
 
         final MtMCrossCurrencyBasisSwapRateHelper resetting = new MtMCrossCurrencyBasisSwapRateHelper(
                 quote(-20.0 * BASIS_POINT), tenor, vars.instrumentSettlementDays, vars.calendar,
                 vars.businessConvention, vars.endOfMonth, vars.baseCcyIdx, vars.quoteCcyIdx, vars.quoteCcyIdxHandle,
                 false, true, false, null, 2);
         resetting.setTermStructure(bootstrapped);
-        assertEquals(resetting.swap().fairFxBaseSpread(), resetting.impliedQuote(), TIGHT_TOL);
+        assertTight(resetting.swap().fairFxBaseSpread(), resetting.impliedQuote(), TIGHT_TOL);
     }
 
     private static YieldTermStructure bootstrap(final Date today, final List<? extends RateHelper> helpers) {

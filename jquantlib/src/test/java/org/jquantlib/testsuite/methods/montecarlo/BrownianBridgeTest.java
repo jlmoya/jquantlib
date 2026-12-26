@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.methods.montecarlo;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -346,7 +347,7 @@ public class BrownianBridgeTest {
                                           final double[] actual) {
         assertEquals(label + ".length", expected.length, actual.length);
         for (int i = 0; i < expected.length; ++i) {
-            assertEquals(label + "[" + i + "]", expected[i], actual[i], TIGHT);
+            assertTight(label + "[" + i + "]", expected[i], actual[i], TIGHT);
         }
     }
 

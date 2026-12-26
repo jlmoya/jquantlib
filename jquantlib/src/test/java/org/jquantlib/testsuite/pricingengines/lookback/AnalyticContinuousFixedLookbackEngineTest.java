@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.lookback;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.Settings;
@@ -99,8 +100,7 @@ public class AnalyticContinuousFixedLookbackEngineTest {
         option.setPricingEngine(new AnalyticContinuousFixedLookbackEngine(process));
 
         final double npv = option.NPV();
-        assertEquals("npv mismatch for " + caseName,
-                expectedNpv, npv, ABS_TOL);
+        assertTight("npv mismatch for " + caseName, expectedNpv, npv, ABS_TOL);
     }
 
     @Test public void callStrike90Max100_1y_v20()    { runCase("call_strike90_max100_1y_v20"); }

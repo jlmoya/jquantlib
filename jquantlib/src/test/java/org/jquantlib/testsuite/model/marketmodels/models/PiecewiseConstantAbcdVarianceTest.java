@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -48,19 +49,19 @@ public class PiecewiseConstantAbcdVarianceTest {
         // Verify variances[i] for i=0..resetIndex
         final double T = rateTimes[resetIndex];
         // i=0: integration on (0, rateTimes[0])
-        assertEquals(abcd.variance(0.0, rateTimes[0], T), v.variances()[0], TOL);
+        assertTight(abcd.variance(0.0, rateTimes[0], T), v.variances()[0], TOL);
         // i=1: integration on (rateTimes[0], rateTimes[1])
-        assertEquals(abcd.variance(rateTimes[0], rateTimes[1], T), v.variances()[1], TOL);
+        assertTight(abcd.variance(rateTimes[0], rateTimes[1], T), v.variances()[1], TOL);
         // i=2: integration on (rateTimes[1], rateTimes[2])
-        assertEquals(abcd.variance(rateTimes[1], rateTimes[2], T), v.variances()[2], TOL);
+        assertTight(abcd.variance(rateTimes[1], rateTimes[2], T), v.variances()[2], TOL);
 
         // Volatilities
         final double v0 = v.variances()[0] / (rateTimes[0] - 0.0);
         final double v1 = v.variances()[1] / (rateTimes[1] - rateTimes[0]);
         final double v2 = v.variances()[2] / (rateTimes[2] - rateTimes[1]);
-        assertEquals(Math.sqrt(v0), v.volatilities()[0], TOL);
-        assertEquals(Math.sqrt(v1), v.volatilities()[1], TOL);
-        assertEquals(Math.sqrt(v2), v.volatilities()[2], TOL);
+        assertTight(Math.sqrt(v0), v.volatilities()[0], TOL);
+        assertTight(Math.sqrt(v1), v.volatilities()[1], TOL);
+        assertTight(Math.sqrt(v2), v.volatilities()[2], TOL);
     }
 
     /** Total variance / volatility cross-checks. */
@@ -77,7 +78,7 @@ public class PiecewiseConstantAbcdVarianceTest {
         }
         // totalVariance(2) = sum of all
         final double sum = v.variances()[0] + v.variances()[1] + v.variances()[2];
-        assertEquals(sum, v.totalVariance(2), TOL);
+        assertTight(sum, v.totalVariance(2), TOL);
     }
 
     /** Verify getABCD round-trip. */

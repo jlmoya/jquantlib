@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.driftcomputation;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -122,7 +123,7 @@ public class DriftCalculatorTest {
         expected[4] = 0.0;
 
         for (int i = 0; i < 5; i++) {
-            assertEquals("drift[" + i + "]", expected[i], drifts[i], TOL);
+            assertTight("drift[" + i + "]", expected[i], drifts[i], TOL);
         }
     }
 
@@ -150,7 +151,7 @@ public class DriftCalculatorTest {
         calc.computePlain(FLAT_FWDS, driftsP);
         calc.computeReduced(FLAT_FWDS, driftsR);
         for (int i = 0; i < 5; i++) {
-            assertEquals("plain vs reduced drift[" + i + "]", driftsP[i], driftsR[i], TOL);
+            assertTight("plain vs reduced drift[" + i + "]", driftsP[i], driftsR[i], TOL);
         }
     }
 
@@ -168,7 +169,7 @@ public class DriftCalculatorTest {
             final LMMDriftCalculator calc = new LMMDriftCalculator(pseudo, disp, taus, num, 0);
             final double[] driftsR = new double[5];
             calc.computeReduced(FLAT_FWDS, driftsR);
-            assertEquals("drift at num-1 (num=" + num + ")", 0.0, driftsR[num - 1], TOL);
+            assertTight("drift at num-1 (num=" + num + ")", 0.0, driftsR[num - 1], TOL);
         }
     }
 
@@ -184,7 +185,7 @@ public class DriftCalculatorTest {
         final double[] drifts = new double[5];
         calc.computePlain(FLAT_FWDS, drifts);
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.0, drifts[i], TOL);
+            assertTight(0.0, drifts[i], TOL);
         }
     }
 
@@ -211,7 +212,7 @@ public class DriftCalculatorTest {
         calc.compute(FLAT_FWDS, driftsAuto);
         calc.computeReduced(FLAT_FWDS, driftsR);
         for (int i = 0; i < 5; i++) {
-            assertEquals(driftsAuto[i], driftsR[i], TOL);
+            assertTight(driftsAuto[i], driftsR[i], TOL);
         }
     }
 
@@ -231,7 +232,7 @@ public class DriftCalculatorTest {
         calc.compute(cs, driftsCs);
         calc.compute(FLAT_FWDS, driftsArr);
         for (int i = 0; i < 5; i++) {
-            assertEquals(driftsArr[i], driftsCs[i], TOL);
+            assertTight(driftsArr[i], driftsCs[i], TOL);
         }
     }
 
@@ -254,9 +255,9 @@ public class DriftCalculatorTest {
         final double tmp = 1.0 / 1.05;      // = 20/21
         final double cii = 0.05;
         for (int i = 0; i < 4; i++) {
-            assertEquals("drift[" + i + "]", -(4 - i) * tmp * cii, drifts[i], TOL);
+            assertTight("drift[" + i + "]", -(4 - i) * tmp * cii, drifts[i], TOL);
         }
-        assertEquals(0.0, drifts[4], TOL);
+        assertTight(0.0, drifts[4], TOL);
     }
 
     /** Plain ≡ reduced equivalence for full-factor square pseudo. */
@@ -277,7 +278,7 @@ public class DriftCalculatorTest {
         calc.computePlain(FLAT_FWDS, driftsP);
         calc.computeReduced(FLAT_FWDS, driftsR);
         for (int i = 0; i < 5; i++) {
-            assertEquals(driftsP[i], driftsR[i], TOL);
+            assertTight(driftsP[i], driftsR[i], TOL);
         }
     }
 
@@ -360,7 +361,7 @@ public class DriftCalculatorTest {
         final double[] drifts = new double[5];
         calc.compute(cs, drifts);
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.0, drifts[i], TOL);
+            assertTight(0.0, drifts[i], TOL);
         }
     }
 
@@ -389,7 +390,7 @@ public class DriftCalculatorTest {
         final double[] drifts = new double[5];
         calc.compute(cs, drifts);
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.0, drifts[i], TOL);
+            assertTight(0.0, drifts[i], TOL);
         }
     }
 }

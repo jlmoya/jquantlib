@@ -7,6 +7,7 @@
 */
 package org.jquantlib.testsuite.termstructures.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -58,7 +59,7 @@ public class FlatHazardRateTest {
             final double t = dc.yearFraction(startDate, endDate);
             final double expected = 1.0 - Math.exp(-hazardRate * t);
             final double computed = flat.defaultProbability(t);
-            assertEquals("year " + (i + 1), expected, computed, tol);
+            assertTight("year " + (i + 1), expected, computed, tol);
         }
     }
 
@@ -85,19 +86,13 @@ public class FlatHazardRateTest {
             final double pEnd = flat.defaultProbability(endDate);
             final double pBetweenComputed = flat.defaultProbability(startDate, endDate);
             final double pBetween = pEnd - pStart;
-            assertEquals("p(d1,d2) " + i, pBetween, pBetweenComputed, tol);
+            assertTight("p(d1,d2) " + i, pBetween, pBetweenComputed, tol);
 
             final double t2 = dc.yearFraction(today, endDate);
-            assertEquals("p(t)/p(d) " + i,
-                    flat.defaultProbability(t2),
-                    flat.defaultProbability(endDate),
-                    tol);
+            assertTight("p(t)/p(d) " + i, flat.defaultProbability(t2), flat.defaultProbability(endDate), tol);
 
             final double t1 = dc.yearFraction(today, startDate);
-            assertEquals("p(t1,t2)/p(d1,d2) " + i,
-                    flat.defaultProbability(t1, t2),
-                    flat.defaultProbability(startDate, endDate),
-                    tol);
+            assertTight("p(t1,t2)/p(d1,d2) " + i, flat.defaultProbability(t1, t2), flat.defaultProbability(startDate, endDate), tol);
         }
     }
 

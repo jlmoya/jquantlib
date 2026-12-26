@@ -26,6 +26,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -67,8 +68,8 @@ public class ExtOUWithJumpsProcessTest {
         final ExtOUWithJumpsProcess p = new ExtOUWithJumpsProcess(ou, 0.1, 5.0, 4.0, 1.5);
         final Array iv = p.initialValues();
         assertEquals(2, iv.size());
-        assertEquals(0.04, iv.get(0), TIGHT);
-        assertEquals(0.1, iv.get(1), TIGHT);
+        assertTight(0.04, iv.get(0), TIGHT);
+        assertTight(0.1, iv.get(1), TIGHT);
     }
 
     @Test
@@ -80,8 +81,8 @@ public class ExtOUWithJumpsProcessTest {
         x.set(0, 0.05);
         x.set(1, 0.08);
         final Array d = p.drift(0.5, x);
-        assertEquals(ou.drift(0.5, 0.05), d.get(0), TIGHT);
-        assertEquals(-7.0 * 0.08, d.get(1), TIGHT);
+        assertTight(ou.drift(0.5, 0.05), d.get(0), TIGHT);
+        assertTight(-7.0 * 0.08, d.get(1), TIGHT);
     }
 
     @Test
@@ -95,10 +96,10 @@ public class ExtOUWithJumpsProcessTest {
         final Matrix m = p.diffusion(0.0, x);
         assertEquals(2, m.rows());
         assertEquals(2, m.columns());
-        assertEquals(0.3, m.get(0, 0), TIGHT);
-        assertEquals(0.0, m.get(0, 1), TIGHT);
-        assertEquals(0.0, m.get(1, 0), TIGHT);
-        assertEquals(0.0, m.get(1, 1), TIGHT);
+        assertTight(0.3, m.get(0, 0), TIGHT);
+        assertTight(0.0, m.get(0, 1), TIGHT);
+        assertTight(0.0, m.get(1, 0), TIGHT);
+        assertTight(0.0, m.get(1, 1), TIGHT);
     }
 
     @Test
@@ -121,6 +122,6 @@ public class ExtOUWithJumpsProcessTest {
         dw.set(2, 0.0);
         final double dt = 0.1;
         final Array result = p.evolve(0.0, x0, dt, dw);
-        assertEquals(0.2 * Math.exp(-5.0 * dt), result.get(1), 1e-10);
+        assertTight(0.2 * Math.exp(-5.0 * dt), result.get(1), 1e-10);
     }
 }

@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -694,8 +695,8 @@ public class AsianOptionsAdditionalTest {
                 fixingDates2, payoff, exercise, 100.0 * 0.8, 100.0 * 0.8);
         option1a.setPricingEngine(averagePrice);
         option2a.setPricingEngine(averagePrice);
-        assertEquals("no past fixings", option1.NPV(), option1a.NPV(), 1e-8);
-        assertEquals("two past fixings", option2.NPV(), option2a.NPV(), 1e-8);
+        assertTight("no past fixings", option1.NPV(), option1a.NPV(), 1e-8);
+        assertTight("two past fixings", option2.NPV(), option2a.NPV(), 1e-8);
 
         checkDifferent("average strike", new MakeMCDiscreteArithmeticASEngine(market.process).withLowDiscrepancy()
                 .withSamples(2047).value(), option1, option2);
@@ -757,7 +758,7 @@ public class AsianOptionsAdditionalTest {
             final double down = option.NPV();
             final String name = option == call ? "call" : "put";
             assertEquals(name + " delta", (up - down) / (2 * dS), delta, 1.0e-8);
-            assertEquals(name + " gamma", (up + down - 2 * price) / (dS * dS), gamma, 1.0e-8);
+            assertTight(name + " gamma", (up + down - 2 * price) / (dS * dS), gamma, 1.0e-8);
         }
     }
 

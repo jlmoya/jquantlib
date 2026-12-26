@@ -7,6 +7,7 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -556,7 +557,7 @@ public class IterativeSolversTest {
         assertTrue("gmres", relativeError(M1, u.x, b) <= relTol);
         for (final double error : u.errors) {
             final Array x = new GMRES(M1::mul, 10, 1.01 * error).solve(b, b).x;
-            assertEquals("solution error", error, relativeError(M1, x, b), relTol);
+            assertTight("solution error", error, relativeError(M1, x, b), relTol);
         }
 
         assertTrue("gmres with exact preconditioning",

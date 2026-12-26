@@ -14,6 +14,7 @@
  */
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -124,7 +125,7 @@ public class L1DIntegralsTest {
         final GaussianQuadratureIntegrator<GaussLegendreIntegration> integrator =
                 new GaussianQuadratureIntegrator<GaussLegendreIntegration>(new GaussLegendreIntegration(64));
         final double result = integrator.op(new NormalDistribution(), -10.0, 10.0);
-        assertEquals("normal density integrates to 1 on [-10,10]", 1.0, result, 1.0e-9);
+        assertTight("normal density integrates to 1 on [-10,10]", 1.0, result, 1.0e-9);
     }
 
     @Test
@@ -135,7 +136,7 @@ public class L1DIntegralsTest {
         final double result = integrator.op(new NormalDistribution(), -10.0, 10.0);
         // Chebyshev weight introduces (1-x^2)^{-1/2} but ints to the same value
         // for sufficiently regular f on bounded domain; tolerance loose.
-        assertEquals("non-trivial value (sanity)", 1.0, result, 1.0e-3);
+        assertTight("non-trivial value (sanity)", 1.0, result, 1.0e-3);
     }
 
     @Test
@@ -147,7 +148,7 @@ public class L1DIntegralsTest {
             @Override
             public double op(final double x) { return 1.2 * x * x + 3.2 * x + 3.1; }
         }, 0.0, 2.0);
-        assertEquals("polynomial integral", 15.8, result, 1.0e-10);
+        assertTight("polynomial integral", 15.8, result, 1.0e-10);
     }
 
     @Test
@@ -162,6 +163,6 @@ public class L1DIntegralsTest {
         }
         final DiscreteTrapezoidIntegral integrator = new DiscreteTrapezoidIntegral();
         final double result = integrator.evaluate(new Array(xs), new Array(fs));
-        assertEquals("integral of x on [0,1]", 0.5, result, 1.0e-10);
+        assertTight("integral of x on [0,1]", 0.5, result, 1.0e-10);
     }
 }

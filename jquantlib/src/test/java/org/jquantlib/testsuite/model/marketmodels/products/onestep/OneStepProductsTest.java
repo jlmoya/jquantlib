@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.products.onestep;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -89,7 +90,7 @@ public class OneStepProductsTest {
             assertEquals(1, nCF[i]);
             assertEquals(i, cf[i][0].timeIndex);
             final double expected = (forwardRates[i] - strikes[i]) * accruals[i];
-            assertEquals(expected, cf[i][0].amount, TOL);
+            assertTight(expected, cf[i][0].amount, TOL);
         }
 
         // verify clone
@@ -129,10 +130,10 @@ public class OneStepProductsTest {
         assertEquals(0, nCF[1]);
         // i=2: rate=0.05 → payoff=0.005 → cashflow=0.005*0.5=0.0025
         assertEquals(1, nCF[2]);
-        assertEquals(0.0025, cf[2][0].amount, TOL);
+        assertTight(0.0025, cf[2][0].amount, TOL);
         // i=3: rate=0.055 → payoff=0.01 → cashflow=0.005
         assertEquals(1, nCF[3]);
-        assertEquals(0.005, cf[3][0].amount, TOL);
+        assertTight(0.005, cf[3][0].amount, TOL);
     }
 
     /**
@@ -178,9 +179,9 @@ public class OneStepProductsTest {
 
         // Spot-check: product 3, indexOfTime=2 → cf[3][4]/cf[3][5]
         assertEquals(2, cf[3][4].timeIndex);
-        assertEquals(-fixedRate * fixedAccruals[2], cf[3][4].amount, TOL);
+        assertTight(-fixedRate * fixedAccruals[2], cf[3][4].amount, TOL);
         assertEquals(2, cf[3][5].timeIndex);
-        assertEquals(forwardRates[2] * floatingAccruals[2], cf[3][5].amount, TOL);
+        assertTight(forwardRates[2] * floatingAccruals[2], cf[3][5].amount, TOL);
     }
 
     /**
@@ -223,8 +224,8 @@ public class OneStepProductsTest {
 
         // Spot check product 3 at the only indexOfTime=3, slot (3-3)*2=0
         assertEquals(3, cf[3][0].timeIndex);
-        assertEquals(-fixedRate * fixedAccruals[3], cf[3][0].amount, TOL);
+        assertTight(-fixedRate * fixedAccruals[3], cf[3][0].amount, TOL);
         assertEquals(3, cf[3][1].timeIndex);
-        assertEquals(forwardRates[3] * floatingAccruals[3], cf[3][1].amount, TOL);
+        assertTight(forwardRates[3] * floatingAccruals[3], cf[3][1].amount, TOL);
     }
 }

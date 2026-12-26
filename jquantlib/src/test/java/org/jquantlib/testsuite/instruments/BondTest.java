@@ -53,6 +53,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -222,24 +223,16 @@ public class BondTest {
                                 + frequency + ", yield " + yield;
 
                         final double cleanPrice = bond.cleanPrice();
-                        assertEquals("clean price, " + name,
-                                BondFunctions.cleanPrice(bond, yield, bondDayCount, continuous, frequency), cleanPrice,
-                                tolerance);
-                        assertEquals("yield of the clean price, " + name, yield,
-                                BondFunctions.yield(bond, new Bond.Price(cleanPrice, Bond.Price.Type.Clean),
+                        assertTight("clean price, " + name, BondFunctions.cleanPrice(bond, yield, bondDayCount, continuous, frequency), cleanPrice, tolerance);
+                        assertTight("yield of the clean price, " + name, yield, BondFunctions.yield(bond, new Bond.Price(cleanPrice, Bond.Price.Type.Clean),
                                         bondDayCount, continuous, frequency, bond.settlementDate(), tolerance,
-                                        maxEvaluations),
-                                tolerance);
+                                        maxEvaluations), tolerance);
 
                         final double dirtyPrice = bond.dirtyPrice();
-                        assertEquals("dirty price, " + name,
-                                BondFunctions.dirtyPrice(bond, yield, bondDayCount, continuous, frequency), dirtyPrice,
-                                tolerance);
-                        assertEquals("yield of the dirty price, " + name, yield,
-                                BondFunctions.yield(bond, new Bond.Price(dirtyPrice, Bond.Price.Type.Dirty),
+                        assertTight("dirty price, " + name, BondFunctions.dirtyPrice(bond, yield, bondDayCount, continuous, frequency), dirtyPrice, tolerance);
+                        assertTight("yield of the dirty price, " + name, yield, BondFunctions.yield(bond, new Bond.Price(dirtyPrice, Bond.Price.Type.Dirty),
                                         bondDayCount, continuous, frequency, bond.settlementDate(), tolerance,
-                                        maxEvaluations, 0.05),
-                                tolerance);
+                                        maxEvaluations, 0.05), tolerance);
                     }
                 }
             }

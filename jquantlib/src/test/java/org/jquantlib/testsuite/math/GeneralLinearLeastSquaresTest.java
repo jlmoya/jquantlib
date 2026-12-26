@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -91,7 +92,7 @@ public class GeneralLinearLeastSquaresTest {
         assertEquals(n, lse.size());
         // residuals are zero
         for (int i = 0; i < n; ++i) {
-            assertEquals(0.0, lse.residuals().get(i), 1e-12);
+            assertTight(0.0, lse.residuals().get(i), 1e-12);
         }
     }
 
@@ -107,9 +108,9 @@ public class GeneralLinearLeastSquaresTest {
         }
         final GeneralLinearLeastSquares lse = new GeneralLinearLeastSquares(x, y, quadBasis());
         final Array c = lse.coefficients();
-        assertEquals(1.0, c.get(0), 1e-9);
-        assertEquals(-2.0, c.get(1), 1e-10);
-        assertEquals(0.5, c.get(2), 1e-11);
+        assertTight(1.0, c.get(0), 1e-9);
+        assertTight(-2.0, c.get(1), 1e-10);
+        assertTight(0.5, c.get(2), 1e-11);
         assertEquals(3, lse.dim());
     }
 
@@ -265,7 +266,7 @@ public class GeneralLinearLeastSquaresTest {
         // recovered ≈ true within a small constant times the noise scale
         assertEquals(a, coef.get(0), 0.01);
         assertEquals(b, coef.get(1), 0.01);
-        assertEquals(c, coef.get(2), 0.01);
+        assertTight(c, coef.get(2), 0.01);
 
         // standard errors are bounded above by something proportional to e
         final Array stdErr = lse.standardErrors();

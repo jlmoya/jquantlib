@@ -76,6 +76,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -253,10 +254,10 @@ public class CPISwapTest {
                 inflationLegNPV += flow.amount() * common.nominalTS.currentLink().discount(flow.date());
             }
             if (swap.cpiLeg().get(i) instanceof final CPICoupon coupon) {
-                assertEquals("coupon " + i, FIXED_RATE * (coupon.indexFixing() / BASE_CPI), coupon.rate(), 1e-8);
+                assertTight("coupon " + i, FIXED_RATE * (coupon.indexFixing() / BASE_CPI), coupon.rate(), 1e-8);
             }
         }
-        assertEquals("inflation leg", inflationLegNPV, swap.legNPV(0), 1e-5);
+        assertTight("inflation leg", inflationLegNPV, swap.legNPV(0), 1e-5);
         assertEquals("stored value", 1.0, swap.NPV() / 4191797.54,
                 IborCoupon.Settings.getInstance().usingAtParCoupons() ? 1e-5 : 3e-5);
     }
@@ -278,7 +279,7 @@ public class CPISwapTest {
                 common.evaluationDate, endDate, calendar, paymentConvention,
                 new ActualActual(ActualActual.Convention.ISDA), quote, common.ii, observationLag, interpolation);
         zciis.setPricingEngine(engine);
-        assertEquals("zero-coupon inflation swap", 0.0, zciis.NPV(), 1e-3);
+        assertTight("zero-coupon inflation swap", 0.0, zciis.NPV(), 1e-3);
 
         final Schedule oneDate = new Schedule(List.of(endDate), calendar, paymentConvention);
         final double baseCPI = CPI.laggedFixing(common.ii, common.evaluationDate, observationLag, interpolation);
@@ -286,10 +287,10 @@ public class CPISwapTest {
                 new DayCounter(), oneDate, paymentConvention, 0, null, 0.0, baseCPI, new DayCounter(), oneDate,
                 paymentConvention, observationLag, common.ii, interpolation, nominal);
         swap.setPricingEngine(engine);
-        assertEquals("CPI swap", 0.0, swap.NPV(), 1e-3);
+        assertTight("CPI swap", 0.0, swap.NPV(), 1e-3);
 
         for (int i = 0; i < 2; i++) {
-            assertEquals("leg " + i, zciis.legNPV(i), swap.legNPV(i), 1e-3);
+            assertTight("leg " + i, zciis.legNPV(i), swap.legNPV(i), 1e-3);
         }
     }
 
@@ -304,7 +305,7 @@ public class CPISwapTest {
                 BusinessDayConvention.ModifiedFollowing);
         bond.setPricingEngine(new DiscountingBondEngine(common.nominalTS));
 
-        assertEquals(swap.legNPV(0), bond.NPV(), 1e-5);
+        assertTight(swap.legNPV(0), bond.NPV(), 1e-5);
     }
 
     /** A swap of one payment on each leg, neither of which has a basis point value. */

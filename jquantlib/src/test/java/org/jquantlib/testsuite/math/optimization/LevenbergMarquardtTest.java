@@ -12,6 +12,7 @@ import org.jquantlib.math.optimization.NoConstraint;
 import org.jquantlib.math.optimization.Problem;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -62,9 +63,9 @@ public class LevenbergMarquardtTest {
 
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("a", 1.0, xFinal.get(0), 1.0e-6);
-        assertEquals("b", -2.0, xFinal.get(1), 1.0e-6);
-        assertEquals("c", 3.0, xFinal.get(2), 1.0e-6);
+        assertTight("a", 1.0, xFinal.get(0), 1.0e-6);
+        assertTight("b", -2.0, xFinal.get(1), 1.0e-6);
+        assertTight("c", 3.0, xFinal.get(2), 1.0e-6);
     }
 
     @Test
@@ -79,8 +80,8 @@ public class LevenbergMarquardtTest {
 
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("x[0]", 1.0, xFinal.get(0), 1.0e-4);
-        assertEquals("x[1]", 1.0, xFinal.get(1), 1.0e-4);
+        assertTight("x[0]", 1.0, xFinal.get(0), 1.0e-4);
+        assertTight("x[1]", 1.0, xFinal.get(1), 1.0e-4);
     }
 
     @Test

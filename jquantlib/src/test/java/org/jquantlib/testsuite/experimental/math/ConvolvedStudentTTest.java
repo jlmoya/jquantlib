@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.math;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -32,7 +33,7 @@ public class ConvolvedStudentTTest {
                 Arrays.asList(3, 5),
                 Arrays.asList(0.5, 0.5));
         // Symmetric distribution => CDF(0) = 0.5
-        assertEquals(0.5, c.op(0.0), 1.0e-12);
+        assertTight(0.5, c.op(0.0), 1.0e-12);
     }
 
     @Test
@@ -57,7 +58,7 @@ public class ConvolvedStudentTTest {
         // F(-x) + F(x) = 1 (symmetric distribution)
         for (double x = 0.5; x <= 3.0; x += 0.5) {
             final double sum = c.op(x) + c.op(-x);
-            assertEquals("Symmetry at x=" + x, 1.0, sum, 1.0e-10);
+            assertTight("Symmetry at x=" + x, 1.0, sum, 1.0e-10);
         }
     }
 
@@ -87,7 +88,7 @@ public class ConvolvedStudentTTest {
                 new InverseCumulativeBehrensFisher(
                         Arrays.asList(3, 5),
                         Arrays.asList(0.5, 0.5));
-        assertEquals(0.0, inv.op(0.5), 1.0e-12);
+        assertTight(0.0, inv.op(0.5), 1.0e-12);
     }
 
     @Test

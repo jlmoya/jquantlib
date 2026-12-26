@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -39,10 +40,10 @@ public class AlphaFormTest {
         final double[] times = {0.5, 1.0, 1.5, 2.0};
         final AlphaForm a = new AlphaFormInverseLinear(times, 0.5);
         // value(i) = 1 / (1 + 0.5 * times[i])
-        assertEquals(1.0 / (1.0 + 0.5 * 0.5), a.apply(0), TOL);
-        assertEquals(1.0 / (1.0 + 0.5 * 1.0), a.apply(1), TOL);
-        assertEquals(1.0 / (1.0 + 0.5 * 1.5), a.apply(2), TOL);
-        assertEquals(1.0 / (1.0 + 0.5 * 2.0), a.apply(3), TOL);
+        assertTight(1.0 / (1.0 + 0.5 * 0.5), a.apply(0), TOL);
+        assertTight(1.0 / (1.0 + 0.5 * 1.0), a.apply(1), TOL);
+        assertTight(1.0 / (1.0 + 0.5 * 1.5), a.apply(2), TOL);
+        assertTight(1.0 / (1.0 + 0.5 * 2.0), a.apply(3), TOL);
 
         // alpha = 0 → all values 1.0
         a.setAlpha(0.0);
@@ -57,7 +58,7 @@ public class AlphaFormTest {
         for (int i = 0; i < times.length; ++i) {
             final double at = 0.3 * times[i];
             final double expected = Math.sqrt(1.0 + at * (Math.atan(at) - 0.5 * Math.PI));
-            assertEquals(expected, a.apply(i), TOL);
+            assertTight(expected, a.apply(i), TOL);
         }
 
         // alpha = 0 → all values 1.0 (sqrt(1 + 0))

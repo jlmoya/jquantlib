@@ -17,6 +17,7 @@ import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -192,11 +193,7 @@ public class AtmAdjustedSmileSectionTest {
         final double k = 0.07;
         final double TOL_LOOSE = 1.0e-7;
         for (final Option.Type t : new Option.Type[] {Option.Type.Call, Option.Type.Put}) {
-            assertEquals(
-                    "optionPrice@" + k + "/" + t,
-                    src.optionPrice(k - 0.01, t, 1.0),
-                    sec.optionPrice(k, t, 1.0),
-                    TOL_LOOSE);
+            assertTight("optionPrice@" + k + "/" + t, src.optionPrice(k - 0.01, t, 1.0), sec.optionPrice(k, t, 1.0), TOL_LOOSE);
             assertEquals(
                     "digital@" + k + "/" + t,
                     src.digitalOptionPrice(k - 0.01, t, 1.0, 1e-5),

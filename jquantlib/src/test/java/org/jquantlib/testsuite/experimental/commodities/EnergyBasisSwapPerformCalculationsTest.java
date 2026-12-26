@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.commodities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
@@ -118,12 +119,12 @@ public class EnergyBasisSwapPerformCalculationsTest {
         //   receiveLegVal = 142 * 100 = 14,200.
         //   uDelta = 14,200 - 12,200 = 2,000.
         //   discount = 1, NPV = 2,000.
-        assertEquals(2_000.0, ebs.NPV(), TIGHT * 2_000.0);
+        assertTight(2_000.0, ebs.NPV(), TIGHT * 2_000.0);
         final CommodityCashFlow cf = ebs.paymentCashFlows().get(
                 new Date(18, Month.January, 2026));
         assertNotNull(cf);
-        assertEquals(2_000.0, cf.undiscountedAmount().value(), TIGHT * 2_000.0);
-        assertEquals(2_000.0, cf.discountedAmount().value(), TIGHT * 2_000.0);
+        assertTight(2_000.0, cf.undiscountedAmount().value(), TIGHT * 2_000.0);
+        assertTight(2_000.0, cf.discountedAmount().value(), TIGHT * 2_000.0);
     }
 
     @Test
@@ -169,7 +170,7 @@ public class EnergyBasisSwapPerformCalculationsTest {
         //   receiveLegVal = (75 + 77) * 100 = 15,200.
         //   payLegVal = -(60 + 62) * 100 = -12,200.
         //   uDelta = 3,000. NPV = 3,000.
-        assertEquals(3_000.0, ebs.NPV(), TIGHT * 3_000.0);
+        assertTight(3_000.0, ebs.NPV(), TIGHT * 3_000.0);
     }
 
     @Test
@@ -213,7 +214,7 @@ public class EnergyBasisSwapPerformCalculationsTest {
         // payLegVal = -(65+67) * 100 = -13,200.
         // receiveLegVal = (70+72) * 100 = 14,200.
         // uDelta = 1,000. NPV = 1,000.
-        assertEquals(1_000.0, ebs.NPV(), TIGHT * 1_000.0);
+        assertTight(1_000.0, ebs.NPV(), TIGHT * 1_000.0);
     }
 
     @Test

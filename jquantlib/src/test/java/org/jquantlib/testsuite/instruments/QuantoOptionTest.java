@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -904,9 +905,8 @@ public class QuantoOptionTest {
         final double expectedDriftRate = domesticR - (q + expectedQuantoAdj);
         final double logFwd = Math.log(s) + expectedDriftRate * maturityTime;
 
-        assertEquals("lower grid boundary", logFwd - sigmaSqrtT * normInvEps * scalingFactor, loc[0], tol);
-        assertEquals("upper grid boundary", Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor,
-                loc[loc.length - 1], tol);
+        assertTight("lower grid boundary", logFwd - sigmaSqrtT * normInvEps * scalingFactor, loc[0], tol);
+        assertTight("upper grid boundary", Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor, loc[loc.length - 1], tol);
     }
 
     @Test
@@ -1063,7 +1063,7 @@ public class QuantoOptionTest {
                 bsmProcess, dividends, quantoHelper, 100, 400, 1));
         final double localVolCalculated = option.NPV();
         assertEquals("local volatility", expected, localVolCalculated, tol);
-        assertEquals("local volatility and Black-Scholes", bsCalculated, localVolCalculated, 1.0e-6);
+        assertTight("local volatility and Black-Scholes", bsCalculated, localVolCalculated, 1.0e-6);
 
         final VanillaOption divOption = new VanillaOption(
                 new PlainVanillaPayoff(Option.Type.Call, strike),

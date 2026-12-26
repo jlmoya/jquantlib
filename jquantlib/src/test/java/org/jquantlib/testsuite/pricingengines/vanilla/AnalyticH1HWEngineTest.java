@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -72,8 +73,7 @@ public class AnalyticH1HWEngineTest {
             optH1.setPricingEngine(h1hwEng);
             final double npvH1 = optH1.NPV();
 
-            assertEquals("rhoSr=0 should reduce to Heston-HW @ " + years + "y",
-                    npvBase, npvH1, 1.0e-10);
+            assertTight("rhoSr=0 should reduce to Heston-HW @ " + years + "y", npvBase, npvH1, 1.0e-10);
         }
     }
 

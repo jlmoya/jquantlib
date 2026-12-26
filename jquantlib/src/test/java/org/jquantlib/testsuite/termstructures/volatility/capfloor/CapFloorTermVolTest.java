@@ -8,6 +8,7 @@
  */
 package org.jquantlib.testsuite.termstructures.volatility.capfloor;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
@@ -73,7 +74,7 @@ public class CapFloorTermVolTest {
         if (Math.abs(expected) < ABS_NEAR_ZERO) {
             assertEquals(expected, actual, ABS_NEAR_ZERO);
         } else {
-            assertEquals(expected, actual, Math.abs(expected) * rel);
+            assertTight(expected, actual, Math.abs(expected) * rel);
         }
     }
 

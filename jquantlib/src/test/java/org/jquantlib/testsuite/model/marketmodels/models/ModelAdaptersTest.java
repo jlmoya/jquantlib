@@ -12,6 +12,7 @@
 
 package org.jquantlib.testsuite.model.marketmodels.models;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -102,8 +103,7 @@ public class ModelAdaptersTest {
             assertEquals("cols " + k, orig.columns(), rec.columns());
             for (int i = 0; i < orig.rows(); ++i) {
                 for (int j = 0; j < orig.columns(); ++j) {
-                    assertEquals("step " + k + " [" + i + "][" + j + "]",
-                            orig.get(i, j), rec.get(i, j), 1e-10);
+                    assertTight("step " + k + " [" + i + "][" + j + "]", orig.get(i, j), rec.get(i, j), 1e-10);
                 }
             }
         }
@@ -120,7 +120,7 @@ public class ModelAdaptersTest {
         assertNotNull(cotSwapRates);
         // Coterminal swap rates with flat 5% forwards: each ~5%
         for (final double r : cotSwapRates) {
-            assertEquals(0.05, r, 1e-10);
+            assertTight(0.05, r, 1e-10);
         }
     }
 }

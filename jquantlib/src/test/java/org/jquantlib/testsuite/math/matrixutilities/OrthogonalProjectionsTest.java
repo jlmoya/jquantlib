@@ -17,6 +17,7 @@
 
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -119,8 +120,7 @@ public class OrthogonalProjectionsTest {
             final double[] xi = proj.getVector(i);
             for (int j = 0; j < 3; ++j) {
                 final double expected = (i == j) ? 1.0 : 0.0;
-                assertEquals("projected[" + i + "][" + j + "]",
-                        expected, xi[j], tol);
+                assertTight("projected[" + i + "][" + j + "]", expected, xi[j], tol);
             }
         }
     }

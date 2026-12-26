@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.basismodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -318,8 +319,7 @@ public class BasisModelsTest {
             fixedLeg += cashFlows.fixedWeights().get(k)
                     * discYTS.currentLink().discount(cashFlows.fixedTimes().get(k));
         }
-        assertEquals("Swaption fixed leg NPV mismatch",
-                -swap.fixedLegNPV(), fixedLeg, tol);
+        assertTight("Swaption fixed leg NPV mismatch", -swap.fixedLegNPV(), fixedLeg, tol);
 
         // floating leg NPV
         double floatLeg = 0.0;
@@ -327,8 +327,7 @@ public class BasisModelsTest {
             floatLeg += cashFlows.floatWeights().get(k)
                     * discYTS.currentLink().discount(cashFlows.floatTimes().get(k));
         }
-        assertEquals("Swaption floating leg NPV mismatch",
-                swap.floatingLegNPV(), floatLeg, tol);
+        assertTight("Swaption floating leg NPV mismatch", swap.floatingLegNPV(), floatLeg, tol);
 
         // Single-curve: float spread coupons (interior) should vanish.
         // Relax tolerance for indexed-coupon case (mirrors C++ tol2 logic).
@@ -463,9 +462,8 @@ public class BasisModelsTest {
                             SWAPTION_VTS_TERMS[i], SWAPTION_VTS_TERMS[j], 0.01, true);
                     final double vol6m2 = euribor6mSwVTS2.volatility(
                             SWAPTION_VTS_TERMS[i], SWAPTION_VTS_TERMS[j], 0.01, true);
-                    assertEquals("Euribor 6m to 6m vols must reproduce input at expiry="
-                                    + SWAPTION_VTS_TERMS[i] + ", swap=" + SWAPTION_VTS_TERMS[j],
-                            vol6m, vol6m2, 1.0e-8);
+                    assertTight("Euribor 6m to 6m vols must reproduce input at expiry="
+                                    + SWAPTION_VTS_TERMS[i] + ", swap=" + SWAPTION_VTS_TERMS[j], vol6m, vol6m2, 1.0e-8);
                 }
             }
         }
@@ -485,9 +483,8 @@ public class BasisModelsTest {
                             SWAPTION_VTS_TERMS[i], SWAPTION_VTS_TERMS[j], 0.01, true);
                     final double vol6m2 = euribor6mSwVTS2.volatility(
                             SWAPTION_VTS_TERMS[i], SWAPTION_VTS_TERMS[j], 0.01, true);
-                    assertEquals("Euribor 6m to 3m to 6m vols must reproduce input at expiry="
-                                    + SWAPTION_VTS_TERMS[i] + ", swap=" + SWAPTION_VTS_TERMS[j],
-                            vol6m, vol6m2, 1.0e-8);
+                    assertTight("Euribor 6m to 3m to 6m vols must reproduce input at expiry="
+                                    + SWAPTION_VTS_TERMS[i] + ", swap=" + SWAPTION_VTS_TERMS[j], vol6m, vol6m2, 1.0e-8);
                 }
             }
         }

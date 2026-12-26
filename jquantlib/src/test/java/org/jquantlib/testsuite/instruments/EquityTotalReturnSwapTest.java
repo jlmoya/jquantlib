@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -206,17 +207,14 @@ public class EquityTotalReturnSwapTest {
         final double equityLegNPV = trs.equityLegNPV();
         final double replicatedEquityLegNPV = scaling * legNPVOf(trs.equityLeg(),
                 vars.interestHandle);
-        assertEquals("incorrect NPV of the equity leg",
-                replicatedEquityLegNPV, equityLegNPV, TOL_NPV);
+        assertTight("incorrect NPV of the equity leg", replicatedEquityLegNPV, equityLegNPV, TOL_NPV);
 
         final double interestLegNPV = trs.interestRateLegNPV();
         final double replicatedInterestLegNPV = -scaling * legNPVOf(trs.interestRateLeg(),
                 vars.interestHandle);
-        assertEquals("incorrect NPV of the interest leg",
-                replicatedInterestLegNPV, interestLegNPV, TOL_NPV);
+        assertTight("incorrect NPV of the interest leg", replicatedInterestLegNPV, interestLegNPV, TOL_NPV);
 
-        assertEquals("summing legs NPV does not replicate the instrument NPV",
-                equityLegNPV + interestLegNPV, npv, TOL_NPV);
+        assertTight("summing legs NPV does not replicate the instrument NPV", equityLegNPV + interestLegNPV, npv, TOL_NPV);
     }
 
     @Test

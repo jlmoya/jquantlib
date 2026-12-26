@@ -34,6 +34,7 @@ import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -60,7 +61,7 @@ public class FdmExpExtOUInnerValueCalculatorTest {
 
         // Direct evaluation: grid location 0 = log(50), so payoff = max(50 - 100, 0) = 0
         final FdmLinearOpIterator iter = mc.layout().begin();
-        assertEquals(0.0, calc.innerValue(iter, 0.0), TIGHT);
+        assertTight(0.0, calc.innerValue(iter, 0.0), TIGHT);
     }
 
     @Test
@@ -92,6 +93,6 @@ public class FdmExpExtOUInnerValueCalculatorTest {
         final FdmExpExtOUInnerValueCalculator calc = new FdmExpExtOUInnerValueCalculator(
                 call, mc);
         final FdmLinearOpIterator iter = mc.layout().begin();
-        assertEquals(calc.innerValue(iter, 0.0), calc.avgInnerValue(iter, 0.0), TIGHT);
+        assertTight(calc.innerValue(iter, 0.0), calc.avgInnerValue(iter, 0.0), TIGHT);
     }
 }

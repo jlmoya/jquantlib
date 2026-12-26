@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.experimental.credit;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -76,7 +77,7 @@ public class OneFactorStudentCopulaTest {
         // The peak density at 0 should be positive.
         assertTrue(c.density(0.0) > 0.0);
         // Symmetry
-        assertEquals(c.density(1.0), c.density(-1.0), TIGHT);
+        assertTight(c.density(1.0), c.density(-1.0), TIGHT);
     }
 
     @Test
@@ -84,7 +85,7 @@ public class OneFactorStudentCopulaTest {
         final Handle<Quote> rho = new Handle<Quote>(new SimpleQuote(0.3));
         final OneFactorStudentCopula c = new OneFactorStudentCopula(rho, 5, 5, 5.0, 50);
         // cumulative_(0/scaleZ) = cumulative_(0) = 0.5
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
     }
 
     @Test
@@ -105,7 +106,7 @@ public class OneFactorStudentCopulaTest {
         final OneFactorGaussianStudentCopula c =
                 new OneFactorGaussianStudentCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
         assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
     }
 
@@ -116,7 +117,7 @@ public class OneFactorStudentCopulaTest {
         final OneFactorStudentGaussianCopula c =
                 new OneFactorStudentGaussianCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
-        assertEquals(0.5, c.cumulativeZ(0.0), TIGHT);
+        assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
         assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
     }
 

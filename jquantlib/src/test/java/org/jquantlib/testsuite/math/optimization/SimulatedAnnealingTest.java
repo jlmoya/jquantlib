@@ -15,6 +15,7 @@
  */
 package org.jquantlib.testsuite.math.optimization;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.matrixutilities.Array;
@@ -73,7 +74,7 @@ public class SimulatedAnnealingTest {
                 new MersenneTwisterUniformRng(42L));
         sa.minimize(problem, end);
         final Array sol = problem.currentValue();
-        assertEquals("x0 ≈ 1", 1.0, sol.get(0), 0.1);
-        assertEquals("x1 ≈ -2", -2.0, sol.get(1), 0.1);
+        assertTight("x0 ≈ 1", 1.0, sol.get(0), 0.1);
+        assertTight("x1 ≈ -2", -2.0, sol.get(1), 0.1);
     }
 }

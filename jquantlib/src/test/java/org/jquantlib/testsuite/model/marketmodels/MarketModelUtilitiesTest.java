@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -170,7 +171,7 @@ public class MarketModelUtilitiesTest {
         final double[] times = {0.5, 1.0, 2.0, 3.5};
         final double[] taus = Utilities.checkIncreasingTimesAndCalculateTaus(times, null);
         assertEquals(3, taus.length);
-        assertEquals(0.5, taus[0], TOL);
+        assertTight(0.5, taus[0], TOL);
         assertEquals(1.0, taus[1], TOL);
         assertEquals(1.5, taus[2], TOL);
     }
@@ -182,7 +183,7 @@ public class MarketModelUtilitiesTest {
         final double[] result = Utilities.checkIncreasingTimesAndCalculateTaus(times, taus);
         // Same backing array (length matches → in-place)
         assertTrue(result == taus);
-        assertEquals(0.5, taus[0], TOL);
+        assertTight(0.5, taus[0], TOL);
     }
 
     @Test

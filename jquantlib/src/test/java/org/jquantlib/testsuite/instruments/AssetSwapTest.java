@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -168,21 +169,21 @@ public class AssetSwapTest {
                     new DiscountingSwapEngine(termStructure, true, bond.settlementDate(), npvDate);
             swap.setPricingEngine(engine);
             assertEquals(what + "fair clean price", fairCleanPrice, swap.fairCleanPrice(), TOLERANCE);
-            assertEquals(what + "fair spread", fairSpread, swap.fairSpread(), TOLERANCE);
+            assertTight(what + "fair spread", fairSpread, swap.fairSpread(), TOLERANCE);
 
             final AssetSwap atFairPrice =
                     new AssetSwap(true, bond, fairCleanPrice, index, SPREAD, schedule, index.dayCounter(), isPar);
             atFairPrice.setPricingEngine(engine);
             assertEquals(what + "NPV at the fair price", 0.0, atFairPrice.NPV(), TOLERANCE);
             assertEquals(what + "price at the fair price", fairCleanPrice, atFairPrice.fairCleanPrice(), TOLERANCE);
-            assertEquals(what + "spread at the fair price", SPREAD, atFairPrice.fairSpread(), TOLERANCE);
+            assertTight(what + "spread at the fair price", SPREAD, atFairPrice.fairSpread(), TOLERANCE);
 
             final AssetSwap atFairSpread =
                     new AssetSwap(true, bond, bondPrice, index, fairSpread, schedule, index.dayCounter(), isPar);
             atFairSpread.setPricingEngine(engine);
             assertEquals(what + "NPV at the fair spread", 0.0, atFairSpread.NPV(), TOLERANCE);
             assertEquals(what + "price at the fair spread", bondPrice, atFairSpread.fairCleanPrice(), TOLERANCE);
-            assertEquals(what + "spread at the fair spread", fairSpread, atFairSpread.fairSpread(), TOLERANCE);
+            assertTight(what + "spread at the fair spread", fairSpread, atFairSpread.fairSpread(), TOLERANCE);
         }
     }
 
@@ -202,7 +203,7 @@ public class AssetSwapTest {
             final double price = bonds[i].cleanPrice();
             assertEquals("bond " + i, price, assetSwap(bonds[i], price, SPREAD, true).fairCleanPrice(), tolerance);
         }
-        assertEquals("current coupon", 0.04013 + 0.0025, bonds[FLOATING_BOND_2].nextCouponRate(), TOLERANCE);
+        assertTight("current coupon", 0.04013 + 0.0025, bonds[FLOATING_BOND_2].nextCouponRate(), TOLERANCE);
     }
 
     @Test
@@ -266,9 +267,7 @@ public class AssetSwapTest {
                     assetSwap(generic[i], generic[i].cleanPrice(), NON_NULL_SPREAD, true).fairCleanPrice(),
                     assetSwap(specialized[i], specialized[i].cleanPrice(), NON_NULL_SPREAD, true).fairCleanPrice(),
                     TOLERANCE);
-            assertEquals("fair spread of bond " + i,
-                    assetSwap(generic[i], marketPrices[i], SPREAD, true).fairSpread(),
-                    assetSwap(specialized[i], marketPrices[i], SPREAD, true).fairSpread(), TOLERANCE);
+            assertTight("fair spread of bond " + i, assetSwap(generic[i], marketPrices[i], SPREAD, true).fairSpread(), assetSwap(specialized[i], marketPrices[i], SPREAD, true).fairSpread(), TOLERANCE);
         }
     }
 

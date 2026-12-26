@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.vanilla;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.Settings;
@@ -93,14 +94,14 @@ public class COSHestonEngineTest {
                 final double t = in.getDouble("t");
                 final COSHestonEngine eng = new COSHestonEngine(model);
 
-                assertEquals(caseName + ".c1", exp.getDouble("c1"), eng.c1(t), CUMULANT_ABS);
-                assertEquals(caseName + ".c2", exp.getDouble("c2"), eng.c2(t), CUMULANT_ABS);
-                assertEquals(caseName + ".c3", exp.getDouble("c3"), eng.c3(t), CUMULANT_ABS);
-                assertEquals(caseName + ".c4", exp.getDouble("c4"), eng.c4(t), CUMULANT_ABS);
-                assertEquals(caseName + ".mu",  exp.getDouble("mu"),  eng.mu(t),  CUMULANT_ABS);
-                assertEquals(caseName + ".var", exp.getDouble("var"), eng.var(t), CUMULANT_ABS);
-                assertEquals(caseName + ".skew", exp.getDouble("skew"), eng.skew(t), CUMULANT_ABS);
-                assertEquals(caseName + ".kurtosis", exp.getDouble("kurtosis"), eng.kurtosis(t), CUMULANT_ABS);
+                assertTight(caseName + ".c1", exp.getDouble("c1"), eng.c1(t), CUMULANT_ABS);
+                assertTight(caseName + ".c2", exp.getDouble("c2"), eng.c2(t), CUMULANT_ABS);
+                assertTight(caseName + ".c3", exp.getDouble("c3"), eng.c3(t), CUMULANT_ABS);
+                assertTight(caseName + ".c4", exp.getDouble("c4"), eng.c4(t), CUMULANT_ABS);
+                assertTight(caseName + ".mu", exp.getDouble("mu"), eng.mu(t), CUMULANT_ABS);
+                assertTight(caseName + ".var", exp.getDouble("var"), eng.var(t), CUMULANT_ABS);
+                assertTight(caseName + ".skew", exp.getDouble("skew"), eng.skew(t), CUMULANT_ABS);
+                assertTight(caseName + ".kurtosis", exp.getDouble("kurtosis"), eng.kurtosis(t), CUMULANT_ABS);
             } else {
                 // NPV case
                 final double strike      = in.getDouble("strike");
@@ -119,8 +120,7 @@ public class COSHestonEngineTest {
                 option.setPricingEngine(new COSHestonEngine(model, L, N));
 
                 final double npv = option.NPV();
-                assertEquals("COS Heston NPV mismatch (case=" + caseName + ")",
-                             expectedNpv, npv, NPV_ABS);
+                assertTight("COS Heston NPV mismatch (case=" + caseName + ")", expectedNpv, npv, NPV_ABS);
             }
         }
     }

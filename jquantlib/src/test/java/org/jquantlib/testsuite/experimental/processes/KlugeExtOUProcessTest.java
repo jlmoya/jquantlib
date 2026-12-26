@@ -27,6 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -57,7 +58,7 @@ public class KlugeExtOUProcessTest {
         final KlugeExtOUProcess p = build(0.4);
         assertEquals(3, p.size());
         assertEquals(4, p.factors());
-        assertEquals(0.4, p.rho(), TIGHT);
+        assertTight(0.4, p.rho(), TIGHT);
         assertNotNull(p.getKlugeProcess());
         assertNotNull(p.getExtOUProcess());
     }
@@ -67,9 +68,9 @@ public class KlugeExtOUProcessTest {
         final KlugeExtOUProcess p = build(0.0);
         final Array iv = p.initialValues();
         assertEquals(3, iv.size());
-        assertEquals(0.05, iv.get(0), TIGHT); // ouPower x0
-        assertEquals(0.1, iv.get(1), TIGHT);  // kluge Y0
-        assertEquals(0.04, iv.get(2), TIGHT); // ouGas x0
+        assertTight(0.05, iv.get(0), TIGHT); // ouPower x0
+        assertTight(0.1, iv.get(1), TIGHT);  // kluge Y0
+        assertTight(0.04, iv.get(2), TIGHT); // ouGas x0
     }
 
     @Test
@@ -84,11 +85,11 @@ public class KlugeExtOUProcessTest {
         assertEquals(3, m.rows());
         assertEquals(4, m.columns());
         // Top-left from kluge process: ouProcess.diffusion = 0.5
-        assertEquals(0.5, m.get(0, 0), TIGHT);
+        assertTight(0.5, m.get(0, 0), TIGHT);
         // Last row, col 0 = rho * vol; last row, last col = sqrt(1-rho^2) * vol
         // ouGas.diffusion(0,0) = 0.3
-        assertEquals(rho * 0.3, m.get(2, 0), TIGHT);
-        assertEquals(Math.sqrt(1 - rho * rho) * 0.3, m.get(2, 3), TIGHT);
+        assertTight(rho * 0.3, m.get(2, 0), TIGHT);
+        assertTight(Math.sqrt(1 - rho * rho) * 0.3, m.get(2, 3), TIGHT);
     }
 
     @Test
@@ -101,10 +102,10 @@ public class KlugeExtOUProcessTest {
         final Array d = p.drift(0.5, x);
         assertEquals(3, d.size());
         // First entry = ouPower.drift(0.5, 0.05) = 1.0*(0 - 0.05) = -0.05
-        assertEquals(-0.05, d.get(0), TIGHT);
+        assertTight(-0.05, d.get(0), TIGHT);
         // Second entry = -beta*Y = -5.0*0.08 = -0.4
-        assertEquals(-0.4, d.get(1), TIGHT);
+        assertTight(-0.4, d.get(1), TIGHT);
         // Third entry = ouGas.drift(0.5, 0.04) = 0.8*(0 - 0.04) = -0.032
-        assertEquals(-0.032, d.get(2), TIGHT);
+        assertTight(-0.032, d.get(2), TIGHT);
     }
 }

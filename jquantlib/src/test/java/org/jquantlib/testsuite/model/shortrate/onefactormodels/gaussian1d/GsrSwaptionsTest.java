@@ -36,6 +36,7 @@
 
 package org.jquantlib.testsuite.model.shortrate.onefactormodels.gaussian1d;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -479,8 +480,7 @@ public class GsrSwaptionsTest {
 
         final Exercise exercise = new EuropeanExercise(expiry);
         final PricingEngine engine = new Gaussian1dSwaptionEngine(gsr(curve, 0.008), 128, 8.0);
-        assertEquals("Ibor coupons on SOFR", value(referenceSwap, exercise, engine),
-                value(payerSwap, exercise, engine), 1.0e-10);
+        assertTight("Ibor coupons on SOFR", value(referenceSwap, exercise, engine), value(payerSwap, exercise, engine), 1.0e-10);
     }
 
     //
@@ -516,7 +516,7 @@ public class GsrSwaptionsTest {
         final OvernightIndexedSwap swap = new OvernightIndexedSwap(PAYER, 1.0, schedule, probe.fairRate(), dc, sofr,
                 0.0, 2, FOLLOWING, calendar);
         swap.setPricingEngine(discountingEngine);
-        assertEquals(0.0, swap.NPV(), 1.0e-12);
+        assertTight(0.0, swap.NPV(), 1.0e-12);
 
         for (final CashFlow cashFlow : swap.overnightLeg()) {
             final OvernightIndexedCoupon coupon = overnightCoupon(cashFlow);
@@ -535,7 +535,7 @@ public class GsrSwaptionsTest {
         final NonstandardSwap nonstandardSwap = new NonstandardSwap(swap);
         nonstandardSwap.setPricingEngine(discountingEngine);
         assertEquals(2, nonstandardSwap.paymentLag());
-        assertEquals(swap.NPV(), nonstandardSwap.NPV(), 1.0e-12);
+        assertTight(swap.NPV(), nonstandardSwap.NPV(), 1.0e-12);
         assertClose(value(nonstandardSwap, exercise, gsr, curve), gaussian, 0.2);
 
         // Exercise the same path with variable notionals and margins.

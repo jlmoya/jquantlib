@@ -18,6 +18,7 @@
  */
 package org.jquantlib.testsuite.pricingengines.swap;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -173,13 +174,9 @@ public class SwapResultsDiscountFactorsTest {
         // Bit-exact equality with curve.discount(date).
         // Tolerance: TIGHT (1e-12 abs) since both sides come from the same
         // FlatForward.discount(date) implementation under the hood.
-        assertEquals("fixed-leg startDisc must match curve.discount(payDate[0])",
-                expectedFixed, startDisc0, 1.0e-12);
-        assertEquals("fixed-leg endDisc must match curve.discount(payDate[0])",
-                expectedFixed, endDisc0, 1.0e-12);
-        assertEquals("inflation-leg startDisc must match curve.discount(payDate[1])",
-                expectedInflation, startDisc1, 1.0e-12);
-        assertEquals("inflation-leg endDisc must match curve.discount(payDate[1])",
-                expectedInflation, endDisc1, 1.0e-12);
+        assertTight("fixed-leg startDisc must match curve.discount(payDate[0])", expectedFixed, startDisc0, 1.0e-12);
+        assertTight("fixed-leg endDisc must match curve.discount(payDate[0])", expectedFixed, endDisc0, 1.0e-12);
+        assertTight("inflation-leg startDisc must match curve.discount(payDate[1])", expectedInflation, startDisc1, 1.0e-12);
+        assertTight("inflation-leg endDisc must match curve.discount(payDate[1])", expectedInflation, endDisc1, 1.0e-12);
     }
 }

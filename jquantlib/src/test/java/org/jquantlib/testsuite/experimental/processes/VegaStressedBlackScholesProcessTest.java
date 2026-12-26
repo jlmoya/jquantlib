@@ -34,6 +34,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.junit.Test;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -71,16 +72,16 @@ public class VegaStressedBlackScholesProcessTest {
                 0.0, 2.0, 50.0, 150.0, 0.05);
 
         // Inside region: diffusion = 0.20 + 0.05 = 0.25
-        assertEquals(0.25, vs.diffusion(1.0, 100.0), TIGHT);
+        assertTight(0.25, vs.diffusion(1.0, 100.0), TIGHT);
 
         // Outside region (time): diffusion = 0.20
-        assertEquals(0.20, vs.diffusion(3.0, 100.0), TIGHT);
+        assertTight(0.20, vs.diffusion(3.0, 100.0), TIGHT);
 
         // Outside region (asset): diffusion = 0.20
-        assertEquals(0.20, vs.diffusion(1.0, 200.0), TIGHT);
+        assertTight(0.20, vs.diffusion(1.0, 200.0), TIGHT);
 
         // Asset below lower border
-        assertEquals(0.20, vs.diffusion(1.0, 30.0), TIGHT);
+        assertTight(0.20, vs.diffusion(1.0, 30.0), TIGHT);
     }
 
     @Test
@@ -99,11 +100,11 @@ public class VegaStressedBlackScholesProcessTest {
         final VegaStressedBlackScholesProcess vs = new VegaStressedBlackScholesProcess(
                 spot, q, r, vol);
         // Defaults
-        assertEquals(0.0, vs.getLowerTimeBorderForStressTest(), TIGHT);
+        assertTight(0.0, vs.getLowerTimeBorderForStressTest(), TIGHT);
         assertEquals(1000000.0, vs.getUpperTimeBorderForStressTest(), TIGHT);
-        assertEquals(0.0, vs.getLowerAssetBorderForStressTest(), TIGHT);
+        assertTight(0.0, vs.getLowerAssetBorderForStressTest(), TIGHT);
         assertEquals(1000000.0, vs.getUpperAssetBorderForStressTest(), TIGHT);
-        assertEquals(0.0, vs.getStressLevel(), TIGHT);
+        assertTight(0.0, vs.getStressLevel(), TIGHT);
 
         vs.setLowerTimeBorderForStressTest(0.5);
         vs.setUpperTimeBorderForStressTest(1.5);
@@ -111,11 +112,11 @@ public class VegaStressedBlackScholesProcessTest {
         vs.setUpperAssetBorderForStressTest(120.0);
         vs.setStressLevel(0.03);
 
-        assertEquals(0.5, vs.getLowerTimeBorderForStressTest(), TIGHT);
+        assertTight(0.5, vs.getLowerTimeBorderForStressTest(), TIGHT);
         assertEquals(1.5, vs.getUpperTimeBorderForStressTest(), TIGHT);
         assertEquals(80.0, vs.getLowerAssetBorderForStressTest(), TIGHT);
         assertEquals(120.0, vs.getUpperAssetBorderForStressTest(), TIGHT);
-        assertEquals(0.03, vs.getStressLevel(), TIGHT);
+        assertTight(0.03, vs.getStressLevel(), TIGHT);
     }
 
     @Test

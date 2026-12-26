@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.products.multistep;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -87,8 +88,8 @@ public class MultiStepComplexProductsTest {
         for (int i = 0; i < 4; ++i) {
             assertEquals(2, nCF[i]);
             assertEquals(0, cf[i][0].timeIndex);
-            assertEquals(-fixedRate * fa[0], cf[i][0].amount, TOL);
-            assertEquals(forwardRates[0] * fla[0], cf[i][1].amount, TOL);
+            assertTight(-fixedRate * fa[0], cf[i][0].amount, TOL);
+            assertTight(forwardRates[0] * fla[0], cf[i][1].amount, TOL);
         }
     }
 
@@ -117,8 +118,8 @@ public class MultiStepComplexProductsTest {
             for (int i = 0; i <= step; ++i) {
                 assertEquals(2, nCF[i]);
                 assertEquals(step, cf[i][0].timeIndex);
-                assertEquals(-fixedRate * fa[step], cf[i][0].amount, TOL);
-                assertEquals(forwardRates[step] * fla[step], cf[i][1].amount, TOL);
+                assertTight(-fixedRate * fa[step], cf[i][0].amount, TOL);
+                assertTight(forwardRates[step] * fla[step], cf[i][1].amount, TOL);
             }
             for (int i = step + 1; i < 4; ++i) {
                 assertEquals(0, nCF[i]);
@@ -183,7 +184,7 @@ public class MultiStepComplexProductsTest {
         // payer multiplier=-1; inverse=max(0.10-1*0.04,0)*0.5=0.03; floating=(0.04+0)*0.5=0.02
         // amount = -1 * (0.03 - 0.02) = -0.01
         assertEquals(1, nCF[0]);
-        assertEquals(-0.01, cf[0][0].amount, TOL);
+        assertTight(-0.01, cf[0][0].amount, TOL);
     }
 
     @Test
@@ -209,7 +210,7 @@ public class MultiStepComplexProductsTest {
             assertEquals(1, nCF[0]);
             // amount = +1 * accrual * coupon = 0.5 * coupon
             // expected coupon = max(prev_floor, libor); with prev_floor=expected[step-1] (or initial 0)
-            assertEquals(0.5 * expectedFloor[step], cf[0][0].amount, TOL);
+            assertTight(0.5 * expectedFloor[step], cf[0][0].amount, TOL);
         }
     }
 
@@ -242,15 +243,15 @@ public class MultiStepComplexProductsTest {
         assertFalse(done);
         assertEquals(2, nCF[0]);
         // floating: (0.04+0)*0.5 = 0.02
-        assertEquals(0.02, cf[0][0].amount, TOL);
+        assertTight(0.02, cf[0][0].amount, TOL);
         // first inverse coupon: -0.03
-        assertEquals(-0.03, cf[0][1].amount, TOL);
+        assertTight(-0.03, cf[0][1].amount, TOL);
 
         // step 1: couponPaid becomes 0.06 ≥ 0.05 → terminate; truncate so exactly 0.05 paid
         // remaining = 0.05 - 0.06 = -0.01; coupon = obviousCoupon (0.03) + (-0.01) = 0.02
         // genCashFlows[0][1].amount = -coupon = -0.02
         done = p.nextTimeStep(state, nCF, cf);
         assertTrue(done);
-        assertEquals(-0.02, cf[0][1].amount, TOL);
+        assertTight(-0.02, cf[0][1].amount, TOL);
     }
 }

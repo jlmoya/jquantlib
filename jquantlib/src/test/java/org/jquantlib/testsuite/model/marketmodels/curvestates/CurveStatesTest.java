@@ -19,6 +19,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.testsuite.model.marketmodels.curvestates;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.QL;
@@ -77,7 +78,7 @@ public class CurveStatesTest {
         for (int i = 0; i <= 5; i++) {
             final double expected = Math.pow(1.05, -i);
             final double actual = cs.discountRatio(i, 0);
-            assertEquals("D[" + i + "]", expected, actual, TOL);
+            assertTight("D[" + i + "]", expected, actual, TOL);
         }
     }
 
@@ -90,12 +91,12 @@ public class CurveStatesTest {
         cs.setOnForwardRates(FLAT_FWDS);
 
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.05, cs.forwardRate(i), TOL);
+            assertTight(0.05, cs.forwardRate(i), TOL);
         }
         // forwardRates() returns the array
         final double[] fwds = cs.forwardRates();
         for (int i = 0; i < 5; i++) {
-            assertEquals(0.05, fwds[i], TOL);
+            assertTight(0.05, fwds[i], TOL);
         }
     }
 
@@ -108,11 +109,11 @@ public class CurveStatesTest {
         final LMMCurveState cs = new LMMCurveState(RATE_TIMES);
         cs.setOnForwardRates(FLAT_FWDS);
         // Coterminal swap rate at index 0 = swap rate over [0, 5)
-        assertEquals(0.05, cs.swapRate(0, 5), TOL);
+        assertTight(0.05, cs.swapRate(0, 5), TOL);
         // Range [1, 4)
-        assertEquals(0.05, cs.swapRate(1, 4), TOL);
+        assertTight(0.05, cs.swapRate(1, 4), TOL);
         // Single forward rate range
-        assertEquals(0.05, cs.swapRate(2, 3), TOL);
+        assertTight(0.05, cs.swapRate(2, 3), TOL);
     }
 
     /**
@@ -123,7 +124,7 @@ public class CurveStatesTest {
         final LMMCurveState cs = new LMMCurveState(RATE_TIMES);
         cs.setOnForwardRates(FLAT_FWDS);
         for (int i = 0; i < 5; i++) {
-            assertEquals("ctsr[" + i + "]", 0.05, cs.coterminalSwapRate(i), TOL);
+            assertTight("ctsr[" + i + "]", 0.05, cs.coterminalSwapRate(i), TOL);
         }
     }
 
@@ -143,7 +144,7 @@ public class CurveStatesTest {
         cs.setOnDiscountRatios(discRatios);
 
         for (int i = 0; i < 5; i++) {
-            assertEquals("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
     }
 
@@ -157,7 +158,7 @@ public class CurveStatesTest {
 
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
         // mutate original
         final double[] newFwds = {0.10, 0.10, 0.10, 0.10, 0.10};
@@ -165,7 +166,7 @@ public class CurveStatesTest {
         // copy must be unaffected
         for (int i = 0; i <= 5; i++) {
             final double expected = Math.pow(1.05, -i);
-            assertEquals("post-mutation copy[" + i + "]", expected, copy.discountRatio(i, 0), TOL);
+            assertTight("post-mutation copy[" + i + "]", expected, copy.discountRatio(i, 0), TOL);
         }
     }
 
@@ -193,13 +194,12 @@ public class CurveStatesTest {
 
         // Discount ratios must match LMM reference
         for (int i = 0; i <= 5; i++) {
-            assertEquals("D[" + i + "] ctsm vs lmm",
-                    ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
+            assertTight("D[" + i + "] ctsm vs lmm", ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
         }
 
         // forwardRate must equal 5%
         for (int i = 0; i < 5; i++) {
-            assertEquals("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("recovered fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
     }
 
@@ -210,7 +210,7 @@ public class CurveStatesTest {
         final CoterminalSwapCurveState cs = new CoterminalSwapCurveState(RATE_TIMES);
         cs.setOnCoterminalSwapRates(cotRates);
         for (int i = 0; i < 5; i++) {
-            assertEquals(cotRates[i], cs.coterminalSwapRate(i), TOL);
+            assertTight(cotRates[i], cs.coterminalSwapRate(i), TOL);
         }
     }
 
@@ -221,7 +221,7 @@ public class CurveStatesTest {
         cs.setOnCoterminalSwapRates(cotRates);
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
     }
 
@@ -250,17 +250,17 @@ public class CurveStatesTest {
 
         // Discount ratios must match LMM reference
         for (int i = 0; i <= 5; i++) {
-            assertEquals("D[" + i + "]", ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
+            assertTight("D[" + i + "]", ref.discountRatio(i, 0), cs.discountRatio(i, 0), TOL);
         }
 
         // forwardRate must equal 5%
         for (int i = 0; i < 5; i++) {
-            assertEquals("fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
+            assertTight("fwd[" + i + "]", 0.05, cs.forwardRate(i), TOL);
         }
 
         // CM-swap rate inspector returns the input
         for (int i = 0; i < 5; i++) {
-            assertEquals(cmsRates[i], cs.cmSwapRate(i, spanning), TOL);
+            assertTight(cmsRates[i], cs.cmSwapRate(i, spanning), TOL);
         }
     }
 
@@ -279,7 +279,7 @@ public class CurveStatesTest {
 
         final CurveState copy = cs.clone();
         for (int i = 0; i <= 5; i++) {
-            assertEquals(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
+            assertTight(cs.discountRatio(i, 0), copy.discountRatio(i, 0), TOL);
         }
     }
 
@@ -412,8 +412,7 @@ public class CurveStatesTest {
                     CommonVars.EXPECTED_DRIFTS[i], lmmDrifts[i], CommonVars.TOL);
             assertEquals("LMM discount ratio[" + i + "]",
                     CommonVars.EXPECTED_DISCOUNT_RATIOS[i], lmmCs.discountRatio(i, vars.N), CommonVars.TOL);
-            assertEquals("LMM forward rate[" + i + "]",
-                    CommonVars.EXPECTED_FORWARD_RATES[i], lmmCs.forwardRate(i), CommonVars.TOL);
+            assertTight("LMM forward rate[" + i + "]", CommonVars.EXPECTED_FORWARD_RATES[i], lmmCs.forwardRate(i), CommonVars.TOL);
         }
     }
 
@@ -460,10 +459,8 @@ public class CurveStatesTest {
                     CommonVars.EXPECTED_COT_DRIFTS[i], cotDrifts[i], CommonVars.TOL);
             assertEquals("COT discount ratio[" + i + "]",
                     CommonVars.EXPECTED_COT_DISCOUNT_RATIOS[i], cotCs.discountRatio(i, vars.N), CommonVars.TOL);
-            assertEquals("COT forward rate[" + i + "]",
-                    CommonVars.EXPECTED_FORWARD_RATES[i], cotCs.forwardRate(i), CommonVars.TOL);
-            assertEquals("COT swap rate[" + i + "]",
-                    todaysCoterminalSwapRates[i], cotCs.coterminalSwapRate(i), CommonVars.TOL);
+            assertTight("COT forward rate[" + i + "]", CommonVars.EXPECTED_FORWARD_RATES[i], cotCs.forwardRate(i), CommonVars.TOL);
+            assertTight("COT swap rate[" + i + "]", todaysCoterminalSwapRates[i], cotCs.coterminalSwapRate(i), CommonVars.TOL);
             assertEquals("COT swap annuity[" + i + "]",
                     CommonVars.EXPECTED_COT_SWAP_ANNUITY[i],
                     cotCs.coterminalSwapAnnuity(vars.numeraire, i), CommonVars.TOL);
@@ -495,11 +492,8 @@ public class CurveStatesTest {
                     CommonVars.EXPECTED_DRIFTS[i], cmsDrifts[i], CommonVars.TOL);
             assertEquals("CMS discount ratio[" + i + "]",
                     CommonVars.EXPECTED_DISCOUNT_RATIOS[i], cmsCs.discountRatio(i, vars.N), CommonVars.TOL);
-            assertEquals("CMS forward rate[" + i + "]",
-                    CommonVars.EXPECTED_FORWARD_RATES[i], cmsCs.forwardRate(i), CommonVars.TOL);
-            assertEquals("CMS swap rate[" + i + "]",
-                    CommonVars.EXPECTED_FORWARD_RATES[i],
-                    cmsCs.cmSwapRate(i, vars.spanningFwds), CommonVars.TOL);
+            assertTight("CMS forward rate[" + i + "]", CommonVars.EXPECTED_FORWARD_RATES[i], cmsCs.forwardRate(i), CommonVars.TOL);
+            assertTight("CMS swap rate[" + i + "]", CommonVars.EXPECTED_FORWARD_RATES[i], cmsCs.cmSwapRate(i, vars.spanningFwds), CommonVars.TOL);
             assertEquals("CMS swap annuity[" + i + "]",
                     CommonVars.EXPECTED_SWAP_ANNUITY[i],
                     cmsCs.cmSwapAnnuity(vars.numeraire, i, vars.spanningFwds), CommonVars.TOL);

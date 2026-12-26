@@ -74,6 +74,7 @@ import org.junit.Test;
 
 import java.util.function.BiFunction;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
@@ -173,8 +174,7 @@ public class NormalCLVModelTest {
             final double q = m.cdf(maturity, x);
             if (q > 1e-8 && q < 1 - 1e-8) {
                 final double xBack = m.invCDF(maturity, q);
-                assertEquals("invCDF(cdf(x)) should round-trip for x=" + x,
-                        x, xBack, tol * x);
+                assertTight("invCDF(cdf(x)) should round-trip for x=" + x, x, xBack, tol * x);
             }
         }
     }
@@ -275,8 +275,7 @@ public class NormalCLVModelTest {
         final double tol = 1e-3;
         for (int i = 0; i < xPts.length; ++i) {
             final double gVal = g.apply(t1, xPts[i]);
-            assertEquals("g at collocation x[" + i + "] should reproduce y[" + i + "]",
-                    yPts[i], gVal, tol);
+            assertTight("g at collocation x[" + i + "] should reproduce y[" + i + "]", yPts[i], gVal, tol);
         }
     }
 

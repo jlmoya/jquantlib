@@ -40,6 +40,7 @@
 
 package org.jquantlib.testsuite.daycounters;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static java.lang.Math.abs;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -402,8 +403,8 @@ public class DayCountersTest {
                 new org.jquantlib.time.Date(1, org.jquantlib.time.Month.May, 2026);
         assertEquals("dayCount default", 30L, dc.dayCount(d1, d2));
         assertEquals("dayCount inc",     31L, dcInc.dayCount(d1, d2));
-        assertEquals("yearFraction default", 30.0 / 360.0, dc.yearFraction(d1, d2),    1.0e-12);
-        assertEquals("yearFraction inc",     31.0 / 360.0, dcInc.yearFraction(d1, d2), 1.0e-12);
+        assertTight("yearFraction default", 30.0 / 360.0, dc.yearFraction(d1, d2), 1.0e-12);
+        assertTight("yearFraction inc", 31.0 / 360.0, dcInc.yearFraction(d1, d2), 1.0e-12);
     }
 
     /**

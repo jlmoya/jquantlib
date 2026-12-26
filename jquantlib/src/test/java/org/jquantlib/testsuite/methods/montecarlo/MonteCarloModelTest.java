@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.methods.montecarlo;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -97,7 +98,7 @@ public class MonteCarloModelTest {
                 new Statistics(), true);
         mc.addSamples(7);
         assertEquals(7, mc.sampleAccumulator().samples());
-        assertEquals(0.0, mc.sampleAccumulator().mean(), 1e-12);
+        assertTight(0.0, mc.sampleAccumulator().mean(), 1e-12);
     }
 
     @Test

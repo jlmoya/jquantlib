@@ -7,6 +7,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -87,7 +88,7 @@ public class OvernightIndexedSwapSmokeTest {
         final double fixedNpv = ois.fixedLegNPV();
         final double overnightNpv = ois.overnightLegNPV();
         // legNPV already includes payer sign; total = sum
-        assertEquals(npv, fixedNpv + overnightNpv, 1.0e-6);
+        assertTight(npv, fixedNpv + overnightNpv, 1.0e-6);
     }
 
     @Test

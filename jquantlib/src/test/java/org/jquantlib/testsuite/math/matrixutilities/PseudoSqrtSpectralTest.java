@@ -6,6 +6,7 @@
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -110,8 +111,7 @@ public class PseudoSqrtSpectralTest {
         final Matrix reconstructed = sqrt.mul(sqrt.transpose());
         for (int r = 0; r < 4; r++) {
             for (int c = 0; c < 4; c++) {
-                assertEquals("sqrt*sqrt^T[" + r + "][" + c + "]",
-                             corr.get(r, c), reconstructed.get(r, c), 1.0e-12);
+                assertTight("sqrt*sqrt^T[" + r + "][" + c + "]", corr.get(r, c), reconstructed.get(r, c), 1.0e-12);
             }
         }
     }
