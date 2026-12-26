@@ -139,8 +139,7 @@ public class BermudanTreeReferenceTest {
     @Test
     public void tree() {
         final Swaption.ArgumentsImpl args = new Swaption.ArgumentsImpl();
-        args.swap = atmSwap;
-        args.exercise = new BermudanExercise(new Date[] { exerciseDates.get(0) });
+        new Swaption(atmSwap, new BermudanExercise(new Date[] { exerciseDates.get(0) })).setupArguments(args);
         final List<Double> mandatory = new DiscretizedSwaption(args, today, dc).mandatoryTimes();
         final JSONArray cppMandatory = cpp.getJSONArray("mandatory_times_n1");
         assertEquals(cppMandatory.length(), mandatory.size());

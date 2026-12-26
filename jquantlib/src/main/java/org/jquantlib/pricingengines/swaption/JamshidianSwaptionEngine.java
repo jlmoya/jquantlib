@@ -30,8 +30,6 @@
 package org.jquantlib.pricingengines.swaption;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.FixedRateCoupon;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
@@ -61,16 +59,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <li>C++ {@code rStarFinder::operator()(Rate)} is exposed in Java as the
  *     {@link Ops.DoubleOp#op(double)} contract on the {@link RStarFinder}
  *     inner class (Phase 2c precedent).
- * <li>The Java {@link Swaption.ArgumentsImpl} stores the underlying
- *     {@link VanillaSwap} reference directly (see Swaption.java). Fixed-leg
- *     coupons / pay dates / nominal therefore come from
- *     {@code args.swap.fixedLeg()} and {@code args.swap.nominal()} rather than
- *     from the {@code fixedCoupons}/{@code fixedPayDates}/{@code fixedResetDates}
- *     projections that {@link VanillaSwap.ArgumentsImpl} would otherwise
- *     populate. This avoids depending on
- *     {@link VanillaSwap#setupArguments(org.jquantlib.pricingengines.PricingEngine.Arguments)}
- *     (whose projection chain the Phase 2e WI-3 retro-note flagged as still
- *     having an inverted {@code isAssignableFrom} check).
  * <li>Only {@link OneFactorAffineModel}s that also implement
  *     {@link TermStructureConsistentModel} (e.g. {@link HullWhite}) are
  *     supported by the {@code referenceDate}/{@code dayCounter} discovery
@@ -146,12 +134,11 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         QL.require(exercise.type() == Exercise.Type.European,
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
-        final UnderlyingSwap swap = new UnderlyingSwap(args);
-        if (!(swap.spread() == 0.0)) {
-            throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
+        if (!(args.swap.spread() == 0.0)) {
+            throw new LibraryException("non zero spread (" + number(args.swap.spread()) + ") not allowed");
         }
 
-        final double nominal = swap.constantNominal();
+        final double nominal = args.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         // Reference date + day counter. C++ casts model to
@@ -166,17 +153,10 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
             dayCounter = termStructure_.currentLink().dayCounter();
         }
 
-        // Collect fixed-leg coupon amounts and pay times directly from the
-        // underlying swap (see class-level deviation note).
-        final Leg fixedLeg = swap.fixedLeg();
-        final int n = fixedLeg.size();
-        final double[] amounts = new double[n];
-        final double[] fixedPayTimes = new double[n];
-        for ( int i = 0; i < n; i++ ) {
-            final FixedRateCoupon coupon = (FixedRateCoupon) fixedLeg.get(i);
-            amounts[i] = coupon.amount();
-            fixedPayTimes[i] = dayCounter.yearFraction(referenceDate, coupon.date());
-        }
+        final double[] amounts = args.fixedCoupons.stream().mapToDouble(Double::doubleValue).toArray();
+        final int n = amounts.length;
+        final double[] fixedPayTimes =
+                args.fixedPayDates.stream().mapToDouble(d -> dayCounter.yearFraction(referenceDate, d)).toArray();
         // C++: amounts.back() += arguments_.nominal — the terminal exchange
         // of notional is implied by the swap leg in QL but added explicitly
         // here for the Jamshidian decomposition (each fixed cashflow becomes
@@ -187,8 +167,7 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         // Maturity (= exercise date) and value-time (= first fixed reset).
         final Date exerciseDate = exercise.date(0);
         final double maturity = dayCounter.yearFraction(referenceDate, exerciseDate);
-        final FixedRateCoupon firstCoupon = (FixedRateCoupon) fixedLeg.get(0);
-        final double valueTime = dayCounter.yearFraction(referenceDate, firstCoupon.accrualStartDate());
+        final double valueTime = dayCounter.yearFraction(referenceDate, args.fixedResetDates.getFirst());
 
         // Solve for r* such that the sum of forward bond prices equals the
         // strike (= nominal). C++ uses Brent on [-10, +10] with guess 0.05.
@@ -202,7 +181,7 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
         final double rStar = solver.solve(finder, 1.0e-8, 0.05, minStrike, maxStrike);
 
         // C++: payer -> Option::Put on the bond, receiver -> Option::Call.
-        final Option.Type w = (swap.type() == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
+        final Option.Type w = (args.type == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
 
         double value = 0.0;
         final double B = model_.discountBond(maturity, valueTime, rStar);

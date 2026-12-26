@@ -97,8 +97,7 @@ public class NonstandardSwaption extends Option {
      */
     public NonstandardSwaption(final Swaption fromSwaption) {
         super(null /* payoff */, fromSwaption.exercise);
-        this.swap_ = new NonstandardSwap(
-                fromSwaption.underlying() != null ? fromSwaption.underlying() : fromSwaption.underlyingOis());
+        this.swap_ = new NonstandardSwap(fromSwaption.underlying());
         this.settlementType_ = fromSwaption.settlementType();
         this.settlementMethod_ = fromSwaption.settlementMethod();
         this.swap_.addObserver(this);

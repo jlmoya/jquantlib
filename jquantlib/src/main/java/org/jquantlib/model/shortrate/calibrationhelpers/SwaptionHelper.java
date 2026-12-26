@@ -22,6 +22,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.OvernightIndexedSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
@@ -64,9 +65,8 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     private final Date endDate_;
     private final int settlementDays_;
     private final RateAveraging.Type averagingMethod_;
-    private VanillaSwap swap_;
-    private OvernightIndexedSwap ois_;
-    private HelperSwaption swaption_;
+    private FixedVsFloatingSwap swap_;
+    private Swaption swaption_;
     private double exerciseRate_;
 
     // from the maturity and the length
@@ -306,16 +306,10 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     // public inspectors
     //
 
-    /** The underlying swap; null for an overnight index. */
-    public VanillaSwap underlying() {
+    /** The underlying swap, an {@link OvernightIndexedSwap} for an overnight index and a {@link VanillaSwap} if not. */
+    public FixedVsFloatingSwap underlying() {
         calculate();
         return swap_;
-    }
-
-    /** The underlying swap of an overnight index; null otherwise. */
-    public OvernightIndexedSwap underlyingOis() {
-        calculate();
-        return ois_;
     }
 
     public Swaption swaption() {
@@ -353,8 +347,9 @@ public class SwaptionHelper extends BlackCalibrationHelper {
 
         final DiscountingSwapEngine swapEngine = new DiscountingSwapEngine(termStructure_, false);
         final Exercise exercise = new EuropeanExercise(exerciseDate);
-        makeSwap(fixedSchedule, floatSchedule, 0.0, VanillaSwap.Type.Receiver, swapEngine);
-        final double forward = ois_ != null ? ois_.fairRate() : swap_.fairRate();
+        final FixedVsFloatingSwap temp = makeSwap(fixedSchedule, floatSchedule, 0.0, VanillaSwap.Type.Receiver);
+        temp.setPricingEngine(swapEngine);
+        final double forward = temp.fairRate();
         VanillaSwap.Type type = VanillaSwap.Type.Receiver;
         if ( strike_ == Constants.NULL_REAL ) {
             exerciseRate_ = forward;
@@ -362,8 +357,9 @@ public class SwaptionHelper extends BlackCalibrationHelper {
             exerciseRate_ = strike_;
             type = strike_ <= forward ? VanillaSwap.Type.Receiver : VanillaSwap.Type.Payer;
         }
-        makeSwap(fixedSchedule, floatSchedule, exerciseRate_, type, swapEngine);
-        swaption_ = ois_ != null ? new HelperSwaption(ois_, exercise) : new HelperSwaption(swap_, exercise);
+        swap_ = makeSwap(fixedSchedule, floatSchedule, exerciseRate_, type);
+        swap_.setPricingEngine(swapEngine);
+        swaption_ = new Swaption(swap_, exercise);
         super.performCalculations();
     }
 
@@ -371,9 +367,10 @@ public class SwaptionHelper extends BlackCalibrationHelper {
     @Override
     public void addTimesTo(final List< Double > times) {
         calculate();
+        final Swaption.ArgumentsImpl arguments = new Swaption.ArgumentsImpl();
+        swaption_.setupArguments(arguments);
         final YieldTermStructure curve = termStructure_.currentLink();
-        times.addAll(new DiscretizedSwaption(swaption_.arguments(), curve.referenceDate(),
-                curve.dayCounter()).mandatoryTimes());
+        times.addAll(new DiscretizedSwaption(arguments, curve.referenceDate(), curve.dayCounter()).mandatoryTimes());
     }
 
     @Override
@@ -397,34 +394,13 @@ public class SwaptionHelper extends BlackCalibrationHelper {
         return value;
     }
 
-    private void makeSwap(final Schedule fixedSchedule, final Schedule floatSchedule, final double exerciseRate,
-            final VanillaSwap.Type type, final PricingEngine engine) {
+    private FixedVsFloatingSwap makeSwap(final Schedule fixedSchedule, final Schedule floatSchedule,
+            final double exerciseRate, final VanillaSwap.Type type) {
         if ( index_ instanceof final OvernightIndex onIndex ) {
-            ois_ = new OvernightIndexedSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_,
+            return new OvernightIndexedSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_,
                     floatSchedule, onIndex, 0.0, 0, BusinessDayConvention.Following, null, true, averagingMethod_);
-            ois_.setPricingEngine(engine);
-        } else {
-            swap_ = new VanillaSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_, floatSchedule,
-                    index_, 0.0, floatingLegDayCounter_);
-            swap_.setPricingEngine(engine);
         }
-    }
-
-    /** A swaption that gives its arguments to the helper. */
-    private static final class HelperSwaption extends Swaption {
-
-        private HelperSwaption(final VanillaSwap swap, final Exercise exercise) {
-            super(swap, exercise);
-        }
-
-        private HelperSwaption(final OvernightIndexedSwap swap, final Exercise exercise) {
-            super(swap, exercise);
-        }
-
-        private Swaption.ArgumentsImpl arguments() {
-            final Swaption.ArgumentsImpl arguments = new Swaption.ArgumentsImpl();
-            setupArguments(arguments);
-            return arguments;
-        }
+        return new VanillaSwap(type, nominal_, fixedSchedule, exerciseRate, fixedLegDayCounter_, floatSchedule, index_,
+                0.0, floatingLegDayCounter_);
     }
 }

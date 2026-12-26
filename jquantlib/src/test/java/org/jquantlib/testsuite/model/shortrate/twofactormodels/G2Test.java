@@ -193,15 +193,8 @@ public class G2Test {
                 floatSchedule, idx, 0.0, dc);
 
         final Swaption swaption = new Swaption(swap, exercise);
-        // Manually populate Swaption.ArgumentsImpl — Swaption.setupArguments
-        // is package-private and the projection chain (VanillaSwap → Swap)
-        // does not propagate the swap reference required by G2.swaption.
-        // Mirrors C++ swaption.setupArguments(&swaptionArgs) call site.
         final Swaption.ArgumentsImpl args = new Swaption.ArgumentsImpl();
-        args.swap = swap;
-        args.exercise = exercise;
-        args.settlementType = swaption.settlementType();
-        args.settlementMethod = swaption.settlementMethod();
+        swaption.setupArguments(args);
 
         final G2 model = new G2(ts,
                 in.getDouble("a"), in.getDouble("sigma"),
