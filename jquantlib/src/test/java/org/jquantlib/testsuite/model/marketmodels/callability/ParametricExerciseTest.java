@@ -24,6 +24,7 @@ package org.jquantlib.testsuite.model.marketmodels.callability;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -64,6 +65,33 @@ public class ParametricExerciseTest {
         final double[] params = new double[1];
         tex.guess(0, params);
         assertEquals(0.04, params[0], 0.0);
+    }
+
+    @Test
+    public void surplusStrikeDoesNotAddAnExercise() {
+        final double[] rateTimes = {0.5, 1.0, 1.5, 2.0, 2.5};
+        final double[] exerciseTimes = {0.25, 1.25, 2.0};
+        final LMMCurveState state = new LMMCurveState(rateTimes);
+        state.setOnForwardRates(new double[]{0.03, 0.04, 0.05, 0.06});
+        final double[] strikes = {state.coterminalSwapRate(0), state.coterminalSwapRate(2),
+                state.coterminalSwapRate(3), 0.09};
+        final TriggeredSwapExercise exercise = new TriggeredSwapExercise(rateTimes, exerciseTimes, strikes);
+        assertEquals(3, exercise.numberOfExercises());
+        final double[] params = new double[1];
+        exercise.guess(2, params);
+        assertEquals(0.060000000000000053, params[0], 1e-14);
+    }
+
+    @Test
+    public void missingStrikeFailsWhenRequested() {
+        // QuantLib v1.44.1 triggeredswapexercise.cpp:82-86 uses strikes_.at(exerciseIndex).
+        final TriggeredSwapExercise exercise = new TriggeredSwapExercise(
+                new double[]{0.5, 1.0, 1.5, 2.0, 2.5}, new double[]{0.25, 1.25, 2.0}, new double[]{0.04});
+        assertEquals(3, exercise.numberOfExercises());
+        final double[] params = new double[1];
+        exercise.guess(0, params);
+        assertEquals(0.04, params[0], 0.0);
+        assertThrows(IndexOutOfBoundsException.class, () -> exercise.guess(1, params));
     }
 
     @Test

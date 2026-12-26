@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -60,10 +61,8 @@ import java.util.List;
  *
  * <h3>illegalLocalVolOverwrite</h3>
  * Sentinel: a strictly negative value disables the per-cell try/catch wrap of {@code localVol(...)} (matching C++
- * behaviour of {@code -Null<Real>()}). With a non-negative value, any {@code RuntimeException} thrown by the local-vol
- * surface is swallowed and replaced by {@code (illegalLocalVolOverwrite)^2} (see
- * {@link org.jquantlib.termstructures.volatilities.equityfx.NoExceptLocalVolSurface} for the equivalent surface-level
- * wrapper).
+ * behaviour of {@code -Null<Real>()}). With a non-negative value, a {@link LibraryException} from the local-vol
+ * surface sets that cell's variance to {@code (illegalLocalVolOverwrite)^2}.
  *
  */
 public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
@@ -88,7 +87,7 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
      * @param process                  GBS process (provides r, q, vol, optionally local-vol)
      * @param strike                   strike for {@code blackForwardVariance} lookup (non-localVol branch)
      * @param localVol                 if {@code true} use {@code process.localVolatility()} per-cell
-     * @param illegalLocalVolOverwrite negative ⇒ disable; ≥0 ⇒ fallback vol when surface throws
+     * @param illegalLocalVolOverwrite negative ⇒ disable; ≥0 ⇒ fallback vol on {@link LibraryException}
      * @param direction                mesh dimension (0 for single-asset)
      */
     public FdmBlackScholesFwdOp(final FdmMesher mesher, final GeneralizedBlackScholesProcess process,
@@ -148,7 +147,6 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
         if ( localVol != null ) {
             // Per-cell v[i] = sigma^2(midpoint, exp(x[i])).  C++:
             //   v[i] = squared(localVol_->localVol(0.5*(t1+t2), x_[i], true));
-            // with try/catch ⇒ illegalLocalVolOverwrite^2 when negative.
             final Array v = new Array(n);
             final double tmid = 0.5 * (t1 + t2);
             for ( final FdmLinearOpIterator iter : mesher.layout() ) {
@@ -159,7 +157,7 @@ public class FdmBlackScholesFwdOp implements FdmLinearOpComposite {
                 } else {
                     try {
                         sig = localVol.localVol(tmid, x.get(i), true);
-                    } catch ( final RuntimeException e ) {
+                    } catch ( final LibraryException e ) {
                         sig = illegalLocalVolOverwrite;
                     }
                 }

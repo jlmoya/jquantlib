@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences.operators;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -99,7 +100,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
      *                                 lookup; ignored when {@code localVol == true}
      * @param localVol                 when {@code true}, evaluate variance via
      *                                 {@code process.localVolatility().localVol(t, S)} at every grid node
-     * @param illegalLocalVolOverwrite fallback {@code sigma} value substituted whenever {@code localVol(...)} throws;
+     * @param illegalLocalVolOverwrite fallback sigma for a {@link LibraryException} from {@code localVol(...)};
      *                                 any negative value disables the fallback (i.e. the
      *                                 exception propagates), matching C++'s sentinel {@code -Null<Real>}
      * @param direction                mesh dimension index (0 for single-asset)
@@ -186,7 +187,7 @@ public class FdmBlackScholesOp implements FdmLinearOpComposite {
                 if ( haveOverride ) {
                     try {
                         sigma = localVol.localVol(tMid, x.get(i), true);
-                    } catch ( final RuntimeException e ) {
+                    } catch ( final LibraryException e ) {
                         sigma = illegalLocalVolOverwrite;
                     }
                 } else {

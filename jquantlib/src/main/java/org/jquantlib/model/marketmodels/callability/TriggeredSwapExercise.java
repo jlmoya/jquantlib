@@ -56,8 +56,6 @@ public class TriggeredSwapExercise implements MarketModelParametricExercise {
     private int currentStep_ = 0;
 
     public TriggeredSwapExercise(final double[] rateTimes, final double[] exerciseTimes, final double[] strikes) {
-        QL.require(strikes.length == exerciseTimes.length,
-                "strikes/exerciseTimes mismatch: " + strikes.length + " != " + exerciseTimes.length);
         this.rateTimes_ = rateTimes.clone();
         this.exerciseTimes_ = exerciseTimes.clone();
         this.strikes_ = strikes.clone();
