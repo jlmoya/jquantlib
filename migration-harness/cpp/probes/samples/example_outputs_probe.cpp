@@ -49,6 +49,9 @@ namespace callable_bonds {
 namespace cvairs {
 #include <Examples/CVAIRS/CVAIRS.cpp>
 }
+namespace latent_model {
+#include <Examples/LatentModel/LatentModel.cpp>
+}
 namespace multidim_integral {
 #include <Examples/MultidimIntegral/MultidimIntegral.cpp>
 }
@@ -104,6 +107,7 @@ int main() {
     record(out, "AsianOption", asian_option::example);
     record(out, "CallableBonds", callable_bonds::example);
     record(out, "CVAIRS", cvairs::example);
+    record(out, "LatentModel", latent_model::example);
     record(out, "MultidimIntegral", [](int, char**) { return multidim_integral::example(); });
     out.write();
     return 0;

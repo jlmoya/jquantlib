@@ -23,6 +23,7 @@ public class AllSamples {
         DiscreteHedging::new,
         EquityOptions::new,
         FRA::new,
+        LatentModels::new,
         MultidimIntegrals::new,
         Processes::new,
         Replication::new,

@@ -120,6 +120,11 @@ public class SampleOutputTest {
     }
 
     @Test
+    public void latentModel() throws IOException {
+        sameLines("LatentModel", new LatentModels());
+    }
+
+    @Test
     public void multidimIntegral() throws IOException {
         sameLines("MultidimIntegral", new MultidimIntegrals());
     }
