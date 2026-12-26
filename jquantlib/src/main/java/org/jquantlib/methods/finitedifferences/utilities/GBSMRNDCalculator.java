@@ -102,7 +102,7 @@ public class GBSMRNDCalculator {
     public double invcdf(final double q, final double t) {
         final double dR = process_.riskFreeRate().currentLink().discount(t, true);
         final double dD = process_.dividendYield().currentLink().discount(t, true);
-        final double fwd = process_.x0() * dD / dR;
+        final double fwd = process_.x0() / dR * dD;
 
         final double atmVariance = Math.sqrt(process_.blackVolatility().currentLink().blackVariance(t, fwd, true));
 
