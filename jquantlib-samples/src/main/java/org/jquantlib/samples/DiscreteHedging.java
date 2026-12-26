@@ -57,9 +57,6 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.samples.util.ReplicationError;
 import org.jquantlib.samples.util.StopClock;
 
-
-// FIXME :: This class needs code review ::
-// http://bugs.jquantlib.org/view.php?id=221
 public class DiscreteHedging implements Runnable {
 
     public static void main(final String[] args) {
@@ -71,40 +68,23 @@ public class DiscreteHedging implements Runnable {
 
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
 
-		try {
+        final StopClock clock = new StopClock();
+        clock.startClock();
 
-		    final StopClock clock = new StopClock();
-            clock.startClock();
+        final double maturity = 1.0 / 12.0; // 1 month
+        final double strike = 100;
+        final double underlying = 100;
+        final double volatility = 0.20; // 20%
+        final double riskFreeRate = 0.05; // 5%
+        final ReplicationError rp =
+                new ReplicationError(Option.Type.Call, maturity, strike, underlying, volatility, riskFreeRate);
 
-			/* @Time */			final Number maturity = new Double(1.0 / 12.0); // 1 month
-			/* @Real */	 	final Number strike = new Double(100);
-			/* @Real */	 	final Number underlying = new Double(100);
-			/* @Volatility */	final Number volatility = new Double(0.20); // 20%
-			/* @Rate */    		final Number riskFreeRate = new Double(0.05); // 5%
-			final Option.Type Call = Option.Type.Call;
+        final int scenarios = 50000;
+        rp.compute(21, scenarios);
+        rp.compute(84, scenarios);
 
-			final ReplicationError rp = new ReplicationError(Call, maturity, strike, underlying, volatility, riskFreeRate);
-
-			final int scenarios = 50000;
-			int hedgesNum;
-
-			hedgesNum = 21;
-			rp.compute(hedgesNum, scenarios);
-
-			hedgesNum = 84;
-			rp.compute(hedgesNum, scenarios);
-
-			clock.stopClock();
-			clock.log();
-		}
-
-		catch(final Exception ex){
-			ex.printStackTrace();
-			//QL.info(ex.getMessage());
-		}
-	}
+        clock.stopClock();
+        clock.log();
+    }
 
 }
-
-
-

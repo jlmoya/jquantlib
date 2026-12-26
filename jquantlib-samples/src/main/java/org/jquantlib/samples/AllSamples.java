@@ -20,6 +20,7 @@ public class AllSamples {
         Calendars.class, 
         ConvertibleBonds.class, 
         Dates.class, 
+        DiscreteHedging.class, 
         FRA.class, 
         VolatilityTermStructures.class, 
     };
@@ -37,7 +38,6 @@ public class AllSamples {
         Replication.class, 
         Repo.class, 
         Swap.class, 
-        DiscreteHedging.class, 
         CoxRossWithHullWhite.class, 
         SobolChartSample.class
     };
