@@ -65,6 +65,5 @@ public final class MultidimIntegralLMIntegration implements LMIntegration {
         return integrator_.op(f, a_, b_);
     }
 
-    /** Vector integration not implemented for this backend. */
-    // integrateV intentionally inherits the throwing default until needed.
+    // integrateV is refused by the interface: C++ has no vector integration for this one (v1.44.1 latentmodel.hpp)
 }

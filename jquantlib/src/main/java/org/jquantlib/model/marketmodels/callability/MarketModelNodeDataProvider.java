@@ -73,13 +73,4 @@ public interface MarketModelNodeDataProvider {
      * {@code void values(const CurveState&, std::vector<Real>&)}.
      */
     void values(CurveState currentState, double[] results);
-
-    /**
-     * Resizing variant: most concrete implementations need to grow the result array. Default delegates to
-     * {@link #values(CurveState, double[])} with the supplied container.
-     */
-    default double[] values(final CurveState currentState) {
-        // helper for callers who want a fresh array; size determined by impl
-        throw new UnsupportedOperationException("use values(CurveState, double[]) and pre-size the array");
-    }
 }
