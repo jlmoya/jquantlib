@@ -58,7 +58,7 @@ public class PriceError implements DoubleOp {
         this.engine = engine;
         this.vol = vol;
         this.targetValue = targetValue;
-        this.results = (Instrument.ResultsImpl) engine.getResults();
+        this.results = engine.getResults() instanceof final Instrument.ResultsImpl r ? r : null;
         QL.require(results != null, "pricing engine does not supply needed results");
     }
 

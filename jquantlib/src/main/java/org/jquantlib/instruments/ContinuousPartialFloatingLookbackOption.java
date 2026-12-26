@@ -32,6 +32,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.time.Date;
 
 /**
@@ -84,13 +85,10 @@ public class ContinuousPartialFloatingLookbackOption extends ContinuousFloatingL
         public void validate() {
             super.validate();
 
-            QL.require(exercise instanceof EuropeanExercise,
-                    "European exercise required for partial-floating lookback");
-            final EuropeanExercise euro = (EuropeanExercise) exercise;
+            final EuropeanExercise euro = UncheckedCast.to(EuropeanExercise.class, exercise);
             QL.require(lookbackPeriodEnd.le(euro.lastDate()), "lookback start date must be earlier than exercise date");
 
-            QL.require(payoff instanceof FloatingTypePayoff, "Floating-type payoff required");
-            final FloatingTypePayoff fp = (FloatingTypePayoff) payoff;
+            final FloatingTypePayoff fp = UncheckedCast.to(FloatingTypePayoff.class, payoff);
             if ( fp.optionType() == Option.Type.Call ) {
                 QL.require(lambda >= 1.0, "lambda should be greater than or equal to 1 for calls");
             } else if ( fp.optionType() == Option.Type.Put ) {

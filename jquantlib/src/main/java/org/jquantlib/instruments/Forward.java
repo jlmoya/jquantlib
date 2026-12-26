@@ -43,6 +43,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
@@ -84,7 +85,7 @@ public abstract class Forward extends Instrument {
     protected BusinessDayConvention businessDayConvention;
     protected Handle< YieldTermStructure > discountCurve;
     protected Handle< YieldTermStructure > incomeDiscountCurve;
-    protected ForwardTypePayoff payoff;
+    protected Payoff payoff;
     protected double underlyingSpotValue;
     protected double underlyingIncome;
 
@@ -107,7 +108,7 @@ public abstract class Forward extends Instrument {
         this.settlementDays = settlementDays;
         this.maturityDate = calendar.adjust(maturityDate, businessDayConvention);
         this.discountCurve = discountCurve;
-        this.payoff = (ForwardTypePayoff) payoff;
+        this.payoff = payoff;
         this.valueDate = valueDate.clone();
 
         discountCurve.addObserver(this);
@@ -185,7 +186,9 @@ public abstract class Forward extends Instrument {
     @Override
     public void performCalculations() {
         QL.require(!discountCurve.empty(), "null term structure set to Forward");
-        NPV = payoff.get(forwardValue()) * discountCurve.currentLink().discount(maturityDate);
+        final double forward = forwardValue();
+        NPV = UncheckedCast.to(ForwardTypePayoff.class, payoff).get(forward)
+                * discountCurve.currentLink().discount(maturityDate);
     }
 
     @Override

@@ -24,8 +24,8 @@ package org.jquantlib.pricingengines;
 import org.jquantlib.QL;
 
 /**
- * The cast of the engines of C++ which use the result of {@code ext::dynamic_pointer_cast} without looking at it: when
- * the object is of another class, the pointer is null and Boost refuses to use it.
+ * The cast of the engines and instruments of C++ which use the result of {@code ext::dynamic_pointer_cast} without
+ * looking at it: when the object is of another class, the pointer is null and Boost refuses to use it.
  */
 public final class UncheckedCast {
 

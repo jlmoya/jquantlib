@@ -155,11 +155,7 @@ public class OneAssetOption extends Option {
     public void fetchResults(final PricingEngine.Results r) {
         super.fetchResults(r);
 
-        QL.ensure(r instanceof OneAssetOption.ResultsImpl, "no greeks returned from pricing engine");
-
-        final OneAssetOption.ResultsImpl ri = (OneAssetOption.ResultsImpl) r;
-        final GreeksImpl results = ri.greeks();
-
+        final GreeksImpl results = greeksOf(r);
         QL.ensure(results != null, "no greeks returned from pricing engine");
         /* no check on null values - just copy.
            this allows:
@@ -176,7 +172,7 @@ public class OneAssetOption extends Option {
         rho_ = results.rho;
         dividendRho_ = results.dividendRho;
 
-        final MoreGreeksImpl moreResults = ri.moreGreeks();
+        final MoreGreeksImpl moreResults = r instanceof final OneAssetOption.ResultsImpl ri ? ri.moreGreeks() : null;
         QL.ensure(moreResults != null, "no more greeks returned from pricing engine");
         /* no check on null values - just copy.
            this allows:

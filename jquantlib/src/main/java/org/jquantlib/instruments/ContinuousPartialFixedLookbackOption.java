@@ -32,6 +32,7 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.time.Date;
 
 /**
@@ -79,8 +80,7 @@ public class ContinuousPartialFixedLookbackOption extends ContinuousFixedLookbac
         public void validate() {
             super.validate();
 
-            QL.require(exercise instanceof EuropeanExercise, "European exercise required for partial-fixed lookback");
-            final EuropeanExercise euro = (EuropeanExercise) exercise;
+            final EuropeanExercise euro = UncheckedCast.to(EuropeanExercise.class, exercise);
             QL.require(lookbackPeriodStart.le(euro.lastDate()),
                     "lookback start date must be earlier than exercise date");
         }
