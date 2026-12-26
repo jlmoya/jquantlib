@@ -66,7 +66,6 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
         // write Parameters directly into arguments_ so the
         // calibratable vector and the read accessors share one source of
         // truth (replaces C++'s Parameter& reference-binding pattern).
-        // See docs/migration/phase2b-design.md §3.3.
         arguments_.set(0, new ConstantParameter(a, new PositiveConstraint()));
         arguments_.set(1, new ConstantParameter(sigma, new PositiveConstraint()));
 
