@@ -160,7 +160,7 @@ public abstract class BaseCorrelationTermStructure extends CorrelationTermStruct
     }
 
     public Date maxDate() {
-        return trancheDates.get(trancheDates.size() - 1);
+        return trancheDates.get(trancheDates.size() - 1).clone();
     }
 
     public double correlation(final Date d, final double lossLevel) {

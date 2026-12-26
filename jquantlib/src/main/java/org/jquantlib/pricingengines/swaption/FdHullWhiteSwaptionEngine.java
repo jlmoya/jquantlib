@@ -43,6 +43,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelSwapInner
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -62,14 +63,6 @@ import java.util.Map;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>C++ {@code GenericModelEngine<HullWhite, Swaption::arguments,
- *     Swaption::results>} becomes a direct subclass of
- *     {@link Swaption.EngineImpl} (which itself extends
- *     {@code GenericEngine<Swaption.Arguments, Swaption.Results>}). The model
- *     reference is held as a private field and observed manually, mirroring
- *     {@link JamshidianSwaptionEngine}'s shape (Phase 2e/2f precedent for
- *     swaption engines that are conceptually
- *     {@code GenericModelEngine<HullWhite,...>}).
  * <li>The exercise dates -&gt; {@code t2d} mapping uses Java {@code Double}
  *     keys (year-fraction times). C++ uses {@code std::map<Time, Date>}
  *     with the same key type.
@@ -84,9 +77,9 @@ import java.util.Map;
  * @see FdmHullWhiteSolver
  * @see FdmAffineModelSwapInnerValue
  */
-public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
+public class FdHullWhiteSwaptionEngine
+        extends GenericModelEngine< HullWhite, Swaption.Arguments, Swaption.Results > {
 
-    private final HullWhite model_;
     private final int tGrid_;
     private final int xGrid_;
     private final int dampingSteps_;
@@ -111,7 +104,7 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
     /**
      * Full constructor mirroring C++ v1.42.1 {@code FdHullWhiteSwaptionEngine::FdHullWhiteSwaptionEngine}.
      *
-     * @param model        Hull-White short-rate model (non-null).
+     * @param model        Hull-White short-rate model.
      * @param tGrid        number of time steps in the rollback.
      * @param xGrid        number of state-space grid points.
      * @param dampingSteps number of leading implicit-Euler damping steps applied before the main scheme.
@@ -120,15 +113,12 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
      */
     public FdHullWhiteSwaptionEngine(final HullWhite model, final int tGrid, final int xGrid, final int dampingSteps,
             final double invEps, final FdmSchemeDesc schemeDesc) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
+        super(model, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
         this.tGrid_ = tGrid;
         this.xGrid_ = xGrid;
         this.dampingSteps_ = dampingSteps;
         this.invEps_ = invEps;
         this.schemeDesc_ = schemeDesc;
-        this.model_.addObserver(this);
     }
 
     public FdHullWhiteSwaptionEngine(final HullWhite model, final int tGrid) {
@@ -140,10 +130,6 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         this(model, tGrid, xGrid, dampingSteps, invEps, FdmSchemeDesc.Douglas());
     }
 
-    public HullWhite model() {
-        return model_;
-    }
-
     //
     // implements PricingEngine
     //
@@ -153,16 +139,17 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         final Swaption.ArgumentsImpl args = (Swaption.ArgumentsImpl) arguments_;
         final Swaption.ResultsImpl results = (Swaption.ResultsImpl) results_;
 
+        QL.require(!model_.empty(), "no model specified");
+
         // 1. Term structure
-        final Handle< YieldTermStructure > ts = model_.termStructure();
-        QL.require(ts != null && !ts.empty(), "Hull-White model has no term structure");
+        final Handle< YieldTermStructure > ts = model().termStructure();
 
         final DayCounter dc = ts.currentLink().dayCounter();
         final Date referenceDate = ts.currentLink().referenceDate();
         final double maturity = dc.yearFraction(referenceDate, args.exercise.lastDate());
 
         // 2. Mesher — 1-D OU mesher in x = r - phi(t).
-        final OrnsteinUhlenbeckProcess process = new OrnsteinUhlenbeckProcess(model_.a(), model_.sigma());
+        final OrnsteinUhlenbeckProcess process = new OrnsteinUhlenbeckProcess(model().a(), model().sigma());
         final FdmSimpleProcess1dMesher shortRateMesher = new FdmSimpleProcess1dMesher(xGrid_, process, maturity, 1,
                 invEps_, Constants.NULL_REAL);
         final FdmMesherComposite mesher = new FdmMesherComposite(shortRateMesher);
@@ -184,8 +171,8 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         QL.require(fwdTs.currentLink().referenceDate().eq(referenceDate),
                 "reference date of forward and discount curve must match");
 
-        final HullWhite fwdModel = new HullWhite(fwdTs, model_.a(), model_.sigma());
-        final FdmInnerValueCalculator calculator = new FdmAffineModelSwapInnerValue<>(model_, fwdModel, args.swap, t2d,
+        final HullWhite fwdModel = new HullWhite(fwdTs, model().a(), model().sigma());
+        final FdmInnerValueCalculator calculator = new FdmAffineModelSwapInnerValue<>(model(), fwdModel, args.swap, t2d,
                 mesher, 0);
 
         // 4. Step conditions (European with no dividends -> empty composite,
@@ -200,7 +187,7 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
         final FdmSolverDesc solverDesc = new FdmSolverDesc(mesher, boundaries, conditions, calculator, maturity, tGrid_,
                 dampingSteps_);
 
-        final FdmHullWhiteSolver solver = new FdmHullWhiteSolver(new Handle< HullWhite >(model_), solverDesc,
+        final FdmHullWhiteSolver solver = new FdmHullWhiteSolver(model_, solverDesc,
                 schemeDesc_);
 
         // C++: results_.value = solver.valueAt(0.0)

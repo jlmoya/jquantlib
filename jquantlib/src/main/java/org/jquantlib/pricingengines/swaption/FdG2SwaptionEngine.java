@@ -44,6 +44,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelSwapInner
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.model.shortrate.twofactormodels.G2;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
@@ -65,11 +66,6 @@ import java.util.Map;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- * <li>C++ {@code GenericModelEngine<G2, Swaption::arguments,
- *     Swaption::results>} becomes a direct subclass of
- *     {@link Swaption.EngineImpl}; the {@code G2} model is held as a
- *     private field and observed manually, mirroring
- *     {@link FdHullWhiteSwaptionEngine} (Phase 2h WI-2 precedent).</li>
  * <li>{@code dampingSteps = 0} by default. Higher values trigger an
  *     implicit-Euler damping pre-roll; this is supported by the
  *     {@link FdmG2Solver} damping path.</li>
@@ -85,9 +81,9 @@ import java.util.Map;
  * @see FdmG2Solver
  * @see FdmAffineModelSwapInnerValue
  */
-public class FdG2SwaptionEngine extends Swaption.EngineImpl {
+public class FdG2SwaptionEngine
+        extends GenericModelEngine< G2, Swaption.Arguments, Swaption.Results > {
 
-    private final G2 model_;
     private final int tGrid_;
     private final int xGrid_;
     private final int yGrid_;
@@ -115,7 +111,7 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
     /**
      * Full constructor mirroring C++ v1.42.1 {@code FdG2SwaptionEngine::FdG2SwaptionEngine}.
      *
-     * @param model        G2++ short-rate model (non-null).
+     * @param model        G2++ short-rate model.
      * @param tGrid        number of time steps in the rollback.
      * @param xGrid        number of grid points along the x factor.
      * @param yGrid        number of grid points along the y factor.
@@ -125,16 +121,13 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
      */
     public FdG2SwaptionEngine(final G2 model, final int tGrid, final int xGrid, final int yGrid, final int dampingSteps,
             final double invEps, final FdmSchemeDesc schemeDesc) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
+        super(model, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
         this.tGrid_ = tGrid;
         this.xGrid_ = xGrid;
         this.yGrid_ = yGrid;
         this.dampingSteps_ = dampingSteps;
         this.invEps_ = invEps;
         this.schemeDesc_ = schemeDesc;
-        this.model_.addObserver(this);
     }
 
     public FdG2SwaptionEngine(final G2 model, final int tGrid) {
@@ -150,10 +143,6 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         this(model, tGrid, xGrid, yGrid, dampingSteps, invEps, FdmSchemeDesc.Hundsdorfer());
     }
 
-    public G2 model() {
-        return model_;
-    }
-
     //
     // implements PricingEngine
     //
@@ -163,17 +152,18 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         final Swaption.ArgumentsImpl args = (Swaption.ArgumentsImpl) arguments_;
         final Swaption.ResultsImpl results = (Swaption.ResultsImpl) results_;
 
+        QL.require(!model_.empty(), "no model specified");
+
         // 1. Term structure
-        final Handle< YieldTermStructure > ts = model_.termStructure();
-        QL.require(ts != null && !ts.empty(), "G2 model has no term structure");
+        final Handle< YieldTermStructure > ts = model().termStructure();
 
         final DayCounter dc = ts.currentLink().dayCounter();
         final Date referenceDate = ts.currentLink().referenceDate();
         final double maturity = dc.yearFraction(referenceDate, args.exercise.lastDate());
 
         // 2. Mesher — 2D mesh built from the two OU factors driving G2++.
-        final OrnsteinUhlenbeckProcess process1 = new OrnsteinUhlenbeckProcess(model_.a(), model_.sigma());
-        final OrnsteinUhlenbeckProcess process2 = new OrnsteinUhlenbeckProcess(model_.b(), model_.eta());
+        final OrnsteinUhlenbeckProcess process1 = new OrnsteinUhlenbeckProcess(model().a(), model().sigma());
+        final OrnsteinUhlenbeckProcess process2 = new OrnsteinUhlenbeckProcess(model().b(), model().eta());
 
         final Fdm1dMesher xMesher = new FdmSimpleProcess1dMesher(xGrid_, process1, maturity, 1, invEps_,
                 Constants.NULL_REAL);
@@ -199,8 +189,8 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         QL.require(fwdTs.currentLink().referenceDate().eq(referenceDate),
                 "reference date of forward and discount curve must match");
 
-        final G2 fwdModel = new G2(fwdTs, model_.a(), model_.sigma(), model_.b(), model_.eta(), model_.rho());
-        final FdmInnerValueCalculator calculator = new FdmAffineModelSwapInnerValue<>(model_, fwdModel, args.swap, t2d,
+        final G2 fwdModel = new G2(fwdTs, model().a(), model().sigma(), model().b(), model().eta(), model().rho());
+        final FdmInnerValueCalculator calculator = new FdmAffineModelSwapInnerValue<>(model(), fwdModel, args.swap, t2d,
                 mesher, 0);
 
         // 4. Step conditions (European with no dividends -> empty composite,
@@ -217,7 +207,7 @@ public class FdG2SwaptionEngine extends Swaption.EngineImpl {
         final FdmSolverDesc solverDesc = new FdmSolverDesc(mesher, boundaries, conditions, calculator, maturity, tGrid_,
                 dampingSteps_);
 
-        final FdmG2Solver solver = new FdmG2Solver(new Handle< G2 >(model_), solverDesc, schemeDesc_);
+        final FdmG2Solver solver = new FdmG2Solver(model_, solverDesc, schemeDesc_);
 
         results.value = solver.valueAt(0.0, 0.0);
     }

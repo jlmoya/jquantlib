@@ -128,7 +128,7 @@ public class CommodityIndex extends Index implements Observer {
 
     public Date lastQuoteDate() {
         QL.require(!empty(), "empty timeseries");
-        return timeSeries().lastKey();
+        return timeSeries().lastDate();
     }
 
     public boolean empty() {

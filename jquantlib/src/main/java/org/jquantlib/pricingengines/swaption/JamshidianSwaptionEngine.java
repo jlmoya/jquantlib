@@ -101,10 +101,11 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
     public JamshidianSwaptionEngine(final OneFactorAffineModel model,
             final Handle< YieldTermStructure > termStructure) {
         super();
-        QL.require(model != null, "no model specified");
         this.model_ = model;
         this.termStructure_ = termStructure;
-        this.model_.addObserver(this);
+        if ( this.model_ != null ) {
+            this.model_.addObserver(this);
+        }
         if ( this.termStructure_ != null ) {
             this.termStructure_.addObserver(this);
         }
@@ -141,6 +142,8 @@ public class JamshidianSwaptionEngine extends Swaption.EngineImpl {
 
         final double nominal = args.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
+
+        QL.require(model_ != null, "no model specified");
 
         // Reference date + day counter. C++ casts model to
         // TermStructureConsistentModel; Java mirrors via instanceof.

@@ -44,7 +44,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Perpetual Futures.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code PerpetualFutures} in {@code ql/instruments/perpetualfutures.{hpp,cpp}}.
+ * Mirrors C++ QuantLib v1.44.1 {@code PerpetualFutures} in {@code ql/instruments/perpetualfutures.{hpp,cpp}}.
  * <p>
  * Futures with no termination date, mainly used for cryptocurrencies. The funding-cashflow convention varies by
  * exchange.
@@ -72,26 +72,41 @@ import org.jquantlib.time.calendars.NullCalendar;
 public class PerpetualFutures extends Instrument {
 
     //
-    // public enums
+    // private fields
     //
 
     private final PayoffType payoffType;
     private final FundingType fundingType;
-
-    //
-    // private fields
-    //
     private final Period fundingFrequency;
     private final Calendar cal;
     private final DayCounter dc;
-    /**
-     * Constructs a perpetual futures with default parameters (FundingWithCurrentSpot, Period(8, Hours),
-     * NullCalendar, ActualActual(ISDA)).
-     */
+
+    //
+    // public constructors
+    //
+
+    /** Funding with the current spot, every eight hours. */
     public PerpetualFutures(final PayoffType payoffType) {
-        this(payoffType, FundingType.FundingWithCurrentSpot, new Period(8, TimeUnit.Hours), new NullCalendar(),
-                new ActualActual(ActualActual.Convention.ISDA));
+        this(payoffType, FundingType.FundingWithCurrentSpot);
     }
+
+    /** Funding every eight hours. */
+    public PerpetualFutures(final PayoffType payoffType, final FundingType fundingType) {
+        this(payoffType, fundingType, new Period(8, TimeUnit.Hours));
+    }
+
+    /** Funding on every day of the year. */
+    public PerpetualFutures(final PayoffType payoffType, final FundingType fundingType,
+            final Period fundingFrequency) {
+        this(payoffType, fundingType, fundingFrequency, new NullCalendar());
+    }
+
+    /** Times are measured with the actual/actual (ISDA) day counter. */
+    public PerpetualFutures(final PayoffType payoffType, final FundingType fundingType, final Period fundingFrequency,
+            final Calendar cal) {
+        this(payoffType, fundingType, fundingFrequency, cal, new ActualActual(ActualActual.Convention.ISDA));
+    }
+
     public PerpetualFutures(final PayoffType payoffType, final FundingType fundingType, final Period fundingFrequency,
             final Calendar cal, final DayCounter dc) {
         this.payoffType = payoffType;
@@ -102,7 +117,7 @@ public class PerpetualFutures extends Instrument {
     }
 
     //
-    // public constructors
+    // overrides Instrument
     //
 
     @Override
@@ -123,7 +138,7 @@ public class PerpetualFutures extends Instrument {
     }
 
     //
-    // overrides Instrument
+    // public enums
     //
 
     public enum PayoffType {Linear, Inverse, Quanto}

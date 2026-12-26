@@ -458,6 +458,10 @@
         "bond, no results": "no results returned from pricing engine",
         "bond, results": "wrong result type",
         "cap, arguments": "wrong argument type",
+        "convertible bond, arguments": "wrong argument type",
+        "convertible bond, bond arguments": "wrong argument type",
+        "convertible bond, no results": "no results returned from pricing engine",
+        "convertible bond, results": "wrong result type",
         "cpi cap, arguments": "wrong argument type, not CPICapFloor::arguments*",
         "currencies, arguments": "wrong argument type",
         "currencies, results": "The results are not of type cross currency swap",
@@ -512,7 +516,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T05:44:07Z",
+  "generated_at": "2026-12-26T09:26:50Z",
   "generated_by": "instrument_messages_probe",
   "test_group": "instruments/instrument_messages"
 }

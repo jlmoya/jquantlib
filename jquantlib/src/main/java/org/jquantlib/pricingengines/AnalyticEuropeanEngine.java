@@ -121,9 +121,7 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
         this.process = process;
         this.discountCurve = (discountCurve == null) ? new Handle< YieldTermStructure >() : discountCurve;
         this.process.addObserver(this);
-        if ( !this.discountCurve.empty() ) {
-            this.discountCurve.addObserver(this);
-        }
+        this.discountCurve.addObserver(this);
     }
 
     //

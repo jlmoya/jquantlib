@@ -51,7 +51,6 @@ import org.jquantlib.instruments.CallabilitySchedule;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Collar;
 import org.jquantlib.instruments.ConstNotionalCrossCurrencySwap;
-import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.DoubleStickyRatchetPayoff;
 import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.Floor;
@@ -74,7 +73,7 @@ import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.YearOnYearInflationSwap;
 import org.jquantlib.instruments.YoYInflationCap;
 import org.jquantlib.instruments.bonds.BTP;
-import org.jquantlib.instruments.bonds.ConvertibleBondOption;
+import org.jquantlib.instruments.bonds.ConvertibleBond;
 import org.jquantlib.instruments.bonds.ConvertibleZeroCouponBond;
 import org.jquantlib.instruments.bonds.RendistatoBasket;
 import org.jquantlib.instruments.bonds.SoftCallability;
@@ -530,6 +529,8 @@ public class InstrumentMessagesTest {
                     TODAY.add(new Period(3, TimeUnit.Years)), uk, unadjusted, uk, unadjusted, 0.03, rpi,
                     new Period(3, TimeUnit.Months), CPI.InterpolationType.Flat);
             case "bond" -> new ZeroCouponBond(2, new Target(), 100.0, new Date(20, Month.October, 2020));
+            case "convertible bond" -> new ConvertibleZeroCouponBond(exercise, 2.0, new CallabilitySchedule(), TODAY, 3,
+                    new Actual365Fixed(), new Schedule(List.of(TODAY, TODAY.add(365))));
             case "option" -> new EuropeanOption(payoff, exercise);
             case "barrier" -> new BarrierOption(BarrierType.DownIn, 80.0, 0.0, payoff, exercise);
             case "basket" -> new BasketOption(new MaxBasketPayoff(payoff), exercise);
@@ -544,6 +545,11 @@ public class InstrumentMessagesTest {
             case "swap, results" -> new Idle<>(new Swap.ArgumentsImpl(), new Instrument.ResultsImpl());
             case "bond, no results" -> new Idle<>(new Bond.ArgumentsImpl(), new OtherResults());
             case "bond, results" -> new Idle<>(new Bond.ArgumentsImpl(), new Instrument.ResultsImpl());
+            case "convertible bond, bond arguments" -> new Idle<>(new Bond.ArgumentsImpl(), new Bond.ResultsImpl());
+            case "convertible bond, no results" ->
+                new Idle<>(new ConvertibleBond.ArgumentsImpl(), new OtherResults());
+            case "convertible bond, results" ->
+                new Idle<>(new ConvertibleBond.ArgumentsImpl(), new Instrument.ResultsImpl());
             case "option, no results" -> new Idle<>(new Option.ArgumentsImpl(), new OtherResults());
             case "option, results" -> new Idle<>(new Option.ArgumentsImpl(), new Instrument.ResultsImpl());
             case "basket, results" -> new Idle<>(new BasketOption.ArgumentsImpl(), new Instrument.ResultsImpl());
@@ -554,13 +560,6 @@ public class InstrumentMessagesTest {
             });
             check.error(what, cpp.get(what), instrument::NPV);
         }
-        final Schedule yearly = schedule(TODAY.clone(), 1, TimeUnit.Years, new Target(), unadjusted);
-        final ConvertibleBondOption option = new ConvertibleBondOption(
-                new ConvertibleZeroCouponBond(exercise, 2.0, new CallabilitySchedule(), TODAY, 3, new Actual365Fixed(),
-                        yearly), exercise, 2.0, new DividendSchedule(), new CallabilitySchedule(),
-                new Handle<Quote>(new SimpleQuote(0.01)), new Leg(), new Actual365Fixed(), yearly, TODAY, 3, 100.0);
-        option.setPricingEngine(new Idle<>(new Option.ArgumentsImpl(), new OneAssetOption.ResultsImpl()));
-        check.error("option of a convertible bond", cpp.get("barrier, option arguments"), option::NPV);
         check.assertNoDifference();
     }
 

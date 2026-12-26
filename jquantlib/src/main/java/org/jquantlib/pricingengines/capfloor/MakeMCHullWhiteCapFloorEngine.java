@@ -43,7 +43,6 @@ public class MakeMCHullWhiteCapFloorEngine {
     private boolean lowDiscrepancy_ = false;
 
     public MakeMCHullWhiteCapFloorEngine(final HullWhite model) {
-        QL.require(model != null, "null Hull-White model");
         this.model_ = model;
     }
 

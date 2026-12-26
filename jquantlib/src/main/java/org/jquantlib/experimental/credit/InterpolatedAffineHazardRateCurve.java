@@ -39,6 +39,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.util.Pair;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -78,7 +79,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
         QL.require(classI != null, "Generic type for Interpolation is null");
         this.classI = classI;
         this.interpolator = constructInterpolator(classI);
-        this.dates = dates.clone();
+        this.dates = Arrays.stream(dates).map(Date::clone).toArray(Date[]::new);
         this.data = hazardRates.clone();
         initialize();
     }
@@ -119,7 +120,7 @@ public class InterpolatedAffineHazardRateCurve< I extends Interpolator > extends
 
     @Override
     public Date maxDate() {
-        return dates[dates.length - 1];
+        return dates[dates.length - 1].clone();
     }
 
     /**

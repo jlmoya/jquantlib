@@ -89,14 +89,11 @@ public class HestonSLVMCModel extends LazyObject {
                 : new ArrayList<>();
         this.mixingFactor = mixingFactor;
 
-        if ( !hestonModel.empty() )
-            hestonModel.addObserver(this);
-        if ( !localVol.empty() )
-            localVol.addObserver(this);
+        localVol.addObserver(this);
+        hestonModel.addObserver(this);
 
         // Build the time grid covering all mandatory dates and the end date.
-        final HestonProcess proc = hestonModel.empty() ? null : hestonModel.currentLink().process();
-        QL.require(proc != null, "Heston model is empty");
+        final HestonProcess proc = hestonModel.currentLink().process();
         final DayCounter dc = proc.riskFreeRate().currentLink().dayCounter();
         final Date refDate = proc.riskFreeRate().currentLink().referenceDate();
 
@@ -138,11 +135,11 @@ public class HestonSLVMCModel extends LazyObject {
     }
 
     public HestonProcess hestonProcess() {
-        return hestonModel.empty() ? null : hestonModel.currentLink().process();
+        return hestonModel.currentLink().process();
     }
 
     public LocalVolTermStructure localVol() {
-        return localVol.empty() ? null : localVol.currentLink();
+        return localVol.currentLink();
     }
 
     public LocalVolTermStructure leverageFunction() {

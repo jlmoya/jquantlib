@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "expected": "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issuesin this implementation of the propagator function, try usingMCForwardEuropeanHestonEngine Monte-Carlo engine instead",
+      "inputs": {
+        "sigma": -0.3
+      },
+      "name": "sigma -0.300000"
+    },
+    {
+      "expected": "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issuesin this implementation of the propagator function, try usingMCForwardEuropeanHestonEngine Monte-Carlo engine instead",
+      "inputs": {
+        "sigma": 0.05
+      },
+      "name": "sigma 0.050000"
+    },
+    {
+      "expected": "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issuesin this implementation of the propagator function, try usingMCForwardEuropeanHestonEngine Monte-Carlo engine instead",
+      "inputs": {
+        "sigma": 0.1
+      },
+      "name": "sigma 0.100000"
+    },
+    {
+      "expected": "no error",
+      "inputs": {
+        "sigma": 0.11
+      },
+      "name": "sigma 0.110000"
+    },
+    {
+      "expected": "no error",
+      "inputs": {
+        "sigma": 0.3
+      },
+      "name": "sigma 0.300000"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T09:25:03Z",
+  "generated_by": "heston_forward_messages_probe",
+  "test_group": "experimental/forward/heston_forward_messages"
+}

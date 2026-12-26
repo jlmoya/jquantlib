@@ -22,6 +22,8 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
@@ -161,5 +163,27 @@ public class AnalyticHestonForwardEuropeanEngineTest {
             assertTrue("propagator positive at v=" + v + ": " + p, p > 0.0);
             assertTrue("propagator finite at v=" + v + ": " + p, !Double.isNaN(p) && !Double.isInfinite(p));
         }
+    }
+
+    /** {@code migration-harness/cpp/probes/experimental/forward/heston_forward_messages_probe.cpp} */
+    @Test
+    public void lowVolatilityOfTheVariance() {
+        final ReferenceReader reference = ReferenceReader.load("experimental/forward/heston_forward_messages");
+        final ReferenceCheck check = new ReferenceCheck();
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+        final Handle<YieldTermStructure> curve = new Handle<>(new FlatForward(today, 0.03, new Actual360()));
+        final Handle<Quote> spot = new Handle<>(new SimpleQuote(100.0));
+        for (final String name : reference.caseNames()) {
+            final ReferenceReader.Case c = reference.getCase(name);
+            final HestonProcess process = new HestonProcess(curve, curve, spot, 0.04, 1.0, 0.04,
+                    c.inputs().getDouble("sigma"), -0.5);
+            if (c.expectedString().equals("no error")) {
+                new AnalyticHestonForwardEuropeanEngine(process);
+            } else {
+                check.error(name, c.expectedRaw(), () -> new AnalyticHestonForwardEuropeanEngine(process));
+            }
+        }
+        check.assertNoDifference();
     }
 }

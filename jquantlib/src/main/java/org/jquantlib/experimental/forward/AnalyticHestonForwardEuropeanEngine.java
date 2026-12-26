@@ -104,8 +104,9 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
         this.sigma_ = process_.sigma();
         this.s0_ = process_.s0();
 
-        QL.require(sigma_ > 0.1, "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issues "
-                + "in this implementation of the propagator function, try using "
+        // C++ puts no spaces between the parts of this text (analytichestonforwardeuropeanengine.cpp:106-109)
+        QL.require(sigma_ > 0.1, "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issues"
+                + "in this implementation of the propagator function, try using"
                 + "MCForwardEuropeanHestonEngine Monte-Carlo engine instead");
 
         this.riskFreeRate_ = process_.riskFreeRate();

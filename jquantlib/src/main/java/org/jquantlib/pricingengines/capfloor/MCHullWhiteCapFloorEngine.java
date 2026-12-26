@@ -71,7 +71,6 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
             final boolean antitheticVariate, final int requiredSamples, final double requiredTolerance,
             final int maxSamples, final long seed, final boolean lowDiscrepancy) {
         super();
-        QL.require(model != null, "null Hull-White model");
         this.model_ = model;
         this.brownianBridge_ = brownianBridge;
         this.antitheticVariate_ = antitheticVariate;
@@ -80,13 +79,21 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
         this.lowDiscrepancy_ = lowDiscrepancy;
-        this.model_.addObserver(this);
+        if ( this.model_ != null ) {
+            this.model_.addObserver(this);
+        }
+    }
+
+    /** The model; the exception of a null pointer in C++ if there is none. */
+    private HullWhite model() {
+        QL.require(model_ != null, "Boost assertion failed: px != 0");
+        return model_;
     }
 
     protected TimeGrid timeGrid() {
         final CapFloor.ArgumentsImpl args = (CapFloor.ArgumentsImpl) arguments_;
-        final Date referenceDate = model_.termStructure().currentLink().referenceDate();
-        final DayCounter dayCounter = model_.termStructure().currentLink().dayCounter();
+        final Date referenceDate = model().termStructure().currentLink().referenceDate();
+        final DayCounter dayCounter = model().termStructure().currentLink().dayCounter();
 
         final List< Double > times = new ArrayList<>();
         for ( int i = 0; i < args.fixingDates.length; i++ ) {
@@ -101,13 +108,13 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
 
     protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
         final CapFloor.ArgumentsImpl args = (CapFloor.ArgumentsImpl) arguments_;
-        final Handle< YieldTermStructure > curve = model_.termStructure();
+        final Handle< YieldTermStructure > curve = model().termStructure();
         final Date referenceDate = curve.currentLink().referenceDate();
         final DayCounter dayCounter = curve.currentLink().dayCounter();
         final double forwardMeasureTime = dayCounter.yearFraction(referenceDate,
                 args.endDates[args.endDates.length - 1]);
 
-        final Array parameters = model_.params();
+        final Array parameters = model().params();
         final double a = parameters.get(0);
         final double sigma = parameters.get(1);
         final HullWhiteForwardProcess process = new HullWhiteForwardProcess(curve, a, sigma);
@@ -125,11 +132,11 @@ public class MCHullWhiteCapFloorEngine extends CapFloor.Engine {
 
     protected PathPricer< Path > pathPricer() {
         final CapFloor.ArgumentsImpl args = (CapFloor.ArgumentsImpl) arguments_;
-        final Date referenceDate = model_.termStructure().currentLink().referenceDate();
-        final DayCounter dayCounter = model_.termStructure().currentLink().dayCounter();
+        final Date referenceDate = model().termStructure().currentLink().referenceDate();
+        final DayCounter dayCounter = model().termStructure().currentLink().dayCounter();
         final double forwardMeasureTime = dayCounter.yearFraction(referenceDate,
                 args.endDates[args.endDates.length - 1]);
-        return new HullWhiteCapFloorPricer(args, model_, forwardMeasureTime);
+        return new HullWhiteCapFloorPricer(args, model(), forwardMeasureTime);
     }
 
     @Override

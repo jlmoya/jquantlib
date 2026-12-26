@@ -1,0 +1,229 @@
+{
+  "cases": [
+    {
+      "expected": [
+        11.31697023413463,
+        0.596088403543892,
+        -0.49730125942201675,
+        0.5782057514375752
+      ],
+      "inputs": {},
+      "name": "Black, plain call"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.5477584260205839,
+        -0.5477584260205839,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, plain call"
+    },
+    {
+      "expected": [
+        4.823822216393562,
+        0.0,
+        0.49730125942201675,
+        0.1502777311306271
+      ],
+      "inputs": {},
+      "name": "Black, cash call"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.0,
+        0.5477584260205839,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, cash call"
+    },
+    {
+      "expected": [
+        59.555192398070254,
+        0.596088403543892,
+        0.0,
+        2.080983062743846
+      ],
+      "inputs": {},
+      "name": "Black, asset call"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.5477584260205839,
+        0.0,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, asset call"
+    },
+    {
+      "expected": [
+        13.728881342331409,
+        0.596088403543892,
+        -0.49730125942201675,
+        0.6533446170028888
+      ],
+      "inputs": {},
+      "name": "Black, gap call"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.5477584260205839,
+        -0.5477584260205839,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, gap call"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "Black, percentage call"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "Bachelier, percentage call"
+    },
+    {
+      "expected": "unsupported payoff type: ForwardTypePayoff",
+      "inputs": {},
+      "name": "Black, forward call"
+    },
+    {
+      "expected": "unsupported payoff type: ForwardTypePayoff",
+      "inputs": {},
+      "name": "Bachelier, forward call"
+    },
+    {
+      "expected": [
+        8.40697023413463,
+        -0.40391159645610797,
+        0.5026987405779832,
+        -0.39179424856242473
+      ],
+      "inputs": {},
+      "name": "Black, plain put"
+    },
+    {
+      "expected": [
+        8.28892215571606,
+        -0.4522415739794161,
+        0.4522415739794161,
+        -0.4386743267600336
+      ],
+      "inputs": {},
+      "name": "Bachelier, plain put"
+    },
+    {
+      "expected": [
+        4.876177783606438,
+        0.0,
+        0.5026987405779832,
+        -0.1502777311306271
+      ],
+      "inputs": {},
+      "name": "Black, cash put"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.0,
+        0.4522415739794161,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, cash put"
+    },
+    {
+      "expected": [
+        40.35480760192974,
+        0.40391159645610797,
+        0.0,
+        -1.110983062743846
+      ],
+      "inputs": {},
+      "name": "Black, asset put"
+    },
+    {
+      "expected": [
+        11.19892215571606,
+        0.4522415739794161,
+        0.0,
+        0.5313256732399664
+      ],
+      "inputs": {},
+      "name": "Bachelier, asset put"
+    },
+    {
+      "expected": [
+        5.968881342331409,
+        -0.40391159645610797,
+        0.5026987405779832,
+        -0.31665538299711116
+      ],
+      "inputs": {},
+      "name": "Black, gap put"
+    },
+    {
+      "expected": [
+        8.28892215571606,
+        -0.4522415739794161,
+        0.4522415739794161,
+        -0.4386743267600336
+      ],
+      "inputs": {},
+      "name": "Bachelier, gap put"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "Black, percentage put"
+    },
+    {
+      "expected": "unsupported payoff type: PercentageStrike",
+      "inputs": {},
+      "name": "Bachelier, percentage put"
+    },
+    {
+      "expected": "unsupported payoff type: ForwardTypePayoff",
+      "inputs": {},
+      "name": "Black, forward put"
+    },
+    {
+      "expected": "unsupported payoff type: ForwardTypePayoff",
+      "inputs": {},
+      "name": "Bachelier, forward put"
+    },
+    {
+      "expected": "unsupported payoff type: SuperFund",
+      "inputs": {},
+      "name": "Black, super fund"
+    },
+    {
+      "expected": "unsupported payoff type: SuperFund",
+      "inputs": {},
+      "name": "Bachelier, super fund"
+    },
+    {
+      "expected": "unsupported payoff type: SuperShare",
+      "inputs": {},
+      "name": "Black, super share"
+    },
+    {
+      "expected": "unsupported payoff type: SuperShare",
+      "inputs": {},
+      "name": "Bachelier, super share"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T08:56:58Z",
+  "generated_by": "calculator_payoffs_probe",
+  "test_group": "pricingengines/calculator_payoffs"
+}

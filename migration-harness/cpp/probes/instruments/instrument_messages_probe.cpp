@@ -368,6 +368,8 @@ int main() {
         BarrierOption barrier(Barrier::DownIn, 80.0, 0.0, payoff, exercise);
         BasketOption basket(ext::make_shared<MaxBasketPayoff>(payoff), exercise);
         ForwardVanillaOption forward(1.1, today + 100, payoff, exercise);
+        ConvertibleZeroCouponBond convertible(exercise, 2.0, CallabilitySchedule(), today, 3, Actual365Fixed(),
+                                              Schedule(std::vector<Date>{today, today + 365}));
         const auto yoySwap = makeSwap(Swap::Payer);
         engines["swap, arguments"] = with(swap, nothing);
         engines["currencies, arguments"] = with(currencies, nothing);
@@ -388,6 +390,13 @@ int main() {
         engines["swap, results"] = with(swap, ext::make_shared<Idle<Swap::arguments, Instrument::results> >());
         engines["bond, no results"] = with(bond, ext::make_shared<Idle<Bond::arguments, OtherResults> >());
         engines["bond, results"] = with(bond, ext::make_shared<Idle<Bond::arguments, Instrument::results> >());
+        engines["convertible bond, arguments"] = with(convertible, nothing);
+        engines["convertible bond, bond arguments"] =
+            with(convertible, ext::make_shared<Idle<Bond::arguments, Bond::results> >());
+        engines["convertible bond, no results"] =
+            with(convertible, ext::make_shared<Idle<ConvertibleBond::arguments, OtherResults> >());
+        engines["convertible bond, results"] =
+            with(convertible, ext::make_shared<Idle<ConvertibleBond::arguments, Instrument::results> >());
         engines["option, no results"] = with(option, ext::make_shared<Idle<Option::arguments, OtherResults> >());
         engines["option, results"] = with(option, ext::make_shared<Idle<Option::arguments, Instrument::results> >());
         engines["basket, results"] =

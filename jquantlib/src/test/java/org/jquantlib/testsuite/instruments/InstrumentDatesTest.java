@@ -38,7 +38,6 @@ import org.jquantlib.instruments.ContinuousPartialFixedLookbackOption;
 import org.jquantlib.instruments.ContinuousPartialFloatingLookbackOption;
 import org.jquantlib.instruments.CreditDefaultSwap;
 import org.jquantlib.instruments.DiscreteAveragingAsianOption;
-import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.FaceValueClaim;
 import org.jquantlib.instruments.FloatingTypePayoff;
 import org.jquantlib.instruments.ForwardRateAgreement;
@@ -63,11 +62,9 @@ import org.jquantlib.instruments.SimpleChooserOption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.instruments.VarianceSwap;
 import org.jquantlib.instruments.ZeroCouponSwap;
-import org.jquantlib.instruments.bonds.ConvertibleBondOption;
 import org.jquantlib.instruments.bonds.ConvertibleZeroCouponBond;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
-import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.DateCopies;
@@ -182,11 +179,8 @@ public class InstrumentDatesTest {
         copies.check("Bond", this::bond);
         copies.check("CallableZeroCouponBond",
                 given -> new CallableZeroCouponBond(3, 100.0, target, given.day(730), new Actual365Fixed()));
-        final ConvertibleZeroCouponBond convertible = new ConvertibleZeroCouponBond(exercise(365), 2.0,
-                new CallabilitySchedule(), new Given().day(-10), 3, new Actual365Fixed(), schedule(new Given()));
-        copies.check("ConvertibleBondOption", given -> new ConvertibleBondOption(convertible, exercise(365), 2.0,
-                new DividendSchedule(), new CallabilitySchedule(), new Handle<Quote>(new SimpleQuote(0.01)), new Leg(),
-                new Actual365Fixed(), schedule(new Given()), given.day(-10), 3, 100.0));
+        copies.check("ConvertibleZeroCouponBond", given -> new ConvertibleZeroCouponBond(exercise(365), 2.0,
+                new CallabilitySchedule(), given.day(-10), 3, new Actual365Fixed(), schedule(given)));
         copies.assertAllOwned();
     }
 

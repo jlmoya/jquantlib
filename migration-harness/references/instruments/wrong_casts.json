@@ -1,0 +1,309 @@
+{
+  "cases": [
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "swing option, plain payoff"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "swing option, forward payoff"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "swing option, floating payoff"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "swing option, null payoff"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "swing option, no payoff"
+    },
+    {
+      "expected": "no payoff given",
+      "inputs": {},
+      "name": "swing option, null payoff, too many rights"
+    },
+    {
+      "expected": "number of exercise rights exceeds number of exercise dates",
+      "inputs": {},
+      "name": "swing option, plain payoff, too many rights"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "partial fixed lookback, European"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "partial floating lookback, European"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, European, plain payoff"
+    },
+    {
+      "expected": "lookback start date must be earlier than exercise date",
+      "inputs": {},
+      "name": "partial fixed lookback, European, late"
+    },
+    {
+      "expected": "lookback start date must be earlier than exercise date",
+      "inputs": {},
+      "name": "partial floating lookback, European, late"
+    },
+    {
+      "expected": "lookback start date must be earlier than exercise date",
+      "inputs": {},
+      "name": "partial floating lookback, European, late, plain payoff"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial fixed lookback, American"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, American"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, American, plain payoff"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial fixed lookback, American, late"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, American, late"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, American, late, plain payoff"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial fixed lookback, Bermudan"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, Bermudan"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, Bermudan, plain payoff"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial fixed lookback, Bermudan, late"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, Bermudan, late"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "partial floating lookback, Bermudan, late, plain payoff"
+    },
+    {
+      "expected": 3.815251452924471,
+      "inputs": {},
+      "name": "forward, forward payoff, NPV"
+    },
+    {
+      "expected": 98.93176630343288,
+      "inputs": {},
+      "name": "forward, forward payoff, forward value"
+    },
+    {
+      "expected": "null term structure set to Forward",
+      "inputs": {},
+      "name": "forward, forward payoff, no curve"
+    },
+    {
+      "expected": 0.03068758309662594,
+      "inputs": {},
+      "name": "forward, forward payoff, implied yield"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "forward, plain payoff, NPV"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "forward, plain payoff, forward value"
+    },
+    {
+      "expected": "null term structure set to Forward",
+      "inputs": {},
+      "name": "forward, plain payoff, no curve"
+    },
+    {
+      "expected": 0.03068758309662594,
+      "inputs": {},
+      "name": "forward, plain payoff, implied yield"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "forward, no payoff, NPV"
+    },
+    {
+      "expected": "Boost assertion failed: px != 0",
+      "inputs": {},
+      "name": "forward, no payoff, forward value"
+    },
+    {
+      "expected": "null term structure set to Forward",
+      "inputs": {},
+      "name": "forward, no payoff, no curve"
+    },
+    {
+      "expected": 0.03068758309662594,
+      "inputs": {},
+      "name": "forward, no payoff, implied yield"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "one asset, results for one asset, NPV"
+    },
+    {
+      "expected": 0.25,
+      "inputs": {},
+      "name": "one asset, results for one asset, delta"
+    },
+    {
+      "expected": "elasticity not provided",
+      "inputs": {},
+      "name": "one asset, results for one asset, elasticity"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "many assets, results for one asset, NPV"
+    },
+    {
+      "expected": 0.25,
+      "inputs": {},
+      "name": "many assets, results for one asset, delta"
+    },
+    {
+      "expected": "no more greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results for many assets, NPV"
+    },
+    {
+      "expected": "no more greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results for many assets, delta"
+    },
+    {
+      "expected": "no more greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results for many assets, elasticity"
+    },
+    {
+      "expected": 1.5,
+      "inputs": {},
+      "name": "many assets, results for many assets, NPV"
+    },
+    {
+      "expected": 0.25,
+      "inputs": {},
+      "name": "many assets, results for many assets, delta"
+    },
+    {
+      "expected": "no greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results of an instrument, NPV"
+    },
+    {
+      "expected": "no greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results of an instrument, delta"
+    },
+    {
+      "expected": "no greeks returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, results of an instrument, elasticity"
+    },
+    {
+      "expected": "no greeks returned from pricing engine",
+      "inputs": {},
+      "name": "many assets, results of an instrument, NPV"
+    },
+    {
+      "expected": "no greeks returned from pricing engine",
+      "inputs": {},
+      "name": "many assets, results of an instrument, delta"
+    },
+    {
+      "expected": "no results returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, other results, NPV"
+    },
+    {
+      "expected": "no results returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, other results, delta"
+    },
+    {
+      "expected": "no results returned from pricing engine",
+      "inputs": {},
+      "name": "one asset, other results, elasticity"
+    },
+    {
+      "expected": "no results returned from pricing engine",
+      "inputs": {},
+      "name": "many assets, other results, NPV"
+    },
+    {
+      "expected": "no results returned from pricing engine",
+      "inputs": {},
+      "name": "many assets, other results, delta"
+    },
+    {
+      "expected": 0.1,
+      "inputs": {},
+      "name": "implied volatility, results of an instrument"
+    },
+    {
+      "expected": "pricing engine does not supply needed results",
+      "inputs": {},
+      "name": "implied volatility, other results"
+    },
+    {
+      "expected": 0.00200000000000004,
+      "inputs": {},
+      "name": "callable bond, spread with the results of an instrument"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T09:10:01Z",
+  "generated_by": "wrong_casts_probe",
+  "test_group": "instruments/wrong_casts"
+}

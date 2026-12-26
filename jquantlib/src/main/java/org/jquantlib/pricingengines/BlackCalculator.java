@@ -607,11 +607,13 @@ public class BlackCalculator {
                 return (Visitor< Payoff >) assetOrNothingPayoffVisitor;
             else if ( klass == GapPayoff.class )
                 return (Visitor< Payoff >) gapPayoffVisitor;
-            else
+            else if ( klass == org.jquantlib.instruments.Payoff.class )
                 return p -> {
                     throw new LibraryException(
                             "unsupported payoff type: " + ((org.jquantlib.instruments.Payoff) p).name());
                 };
+            else // the payoff asks again for its base class
+                return null;
         }
 
         //

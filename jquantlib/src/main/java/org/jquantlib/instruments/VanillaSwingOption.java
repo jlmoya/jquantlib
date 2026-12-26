@@ -71,7 +71,7 @@ public class VanillaSwingOption extends OneAssetOption {
         QL.require(VanillaSwingOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
                 "wrong argument type");
         final VanillaSwingOption.ArgumentsImpl a = (VanillaSwingOption.ArgumentsImpl) args;
-        a.payoff = (StrikedTypePayoff) payoff;
+        a.payoff = payoff instanceof final StrikedTypePayoff striked ? striked : null;
         a.exercise = (SwingExercise) exercise;
         a.minExerciseRights = minExerciseRights_;
         a.maxExerciseRights = maxExerciseRights_;

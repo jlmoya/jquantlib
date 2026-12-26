@@ -80,6 +80,15 @@ public abstract class Option extends Instrument {
         arguments.exercise = exercise;
     }
 
+    /** The Greeks among the results of an engine, or null if there are none. */
+    protected static GreeksImpl greeksOf(final PricingEngine.Results results) {
+        return switch (results) {
+            case final OneAssetOption.ResultsImpl one -> one.greeks();
+            case final MultiAssetOption.ResultsImpl many -> many.greeks();
+            case null, default -> null;
+        };
+    }
+
     /** Returns the exercise object (aligns with v1.42.1 direct field access). */
     public Exercise exercise() {
         return exercise;

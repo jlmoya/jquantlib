@@ -71,15 +71,29 @@ public class PerpetualFuturesReferenceTest {
         return trade.NPV();
     }
 
+    /** A trade made with the default arguments of the constructor. */
+    private static PerpetualFutures shorter(final String name) {
+        final PerpetualFutures.PayoffType linear = PerpetualFutures.PayoffType.Linear;
+        final PerpetualFutures.FundingType previous = PerpetualFutures.FundingType.FundingWithPreviousSpot;
+        final Period fiveDays = new Period(5, TimeUnit.Days);
+        return switch (name) {
+            case "defaults" -> new PerpetualFutures(linear);
+            case "defaults, funding type" -> new PerpetualFutures(linear, previous);
+            case "defaults, funding type and frequency" -> new PerpetualFutures(linear, previous, fiveDays);
+            case "defaults, funding type, frequency and calendar" ->
+                    new PerpetualFutures(linear, previous, fiveDays, new Target());
+            default -> throw new AssertionError(name);
+        };
+    }
+
     @Test
     public void matchesCpp() {
         new Settings().setEvaluationDate(TODAY);
         final JSONObject in = REFERENCE.getCase(name).inputs();
         final double cpp = ((JSONObject) REFERENCE.getCase(name).expectedRaw()).getDouble("npv");
         final double java;
-        if (name.equals("defaults")) {
-            java = npv(new PerpetualFutures(PerpetualFutures.PayoffType.Linear), 1.0, new double[] { 0.0 },
-                    new double[] { 0.001 }, new double[] { 0.0001 });
+        if (name.startsWith("defaults")) {
+            java = npv(shorter(name), 1.0, new double[] { 0.0 }, new double[] { 0.001 }, new double[] { 0.0001 });
         } else {
             final int length = in.getInt("length");
             final double maxT = in.getDouble("max_t");

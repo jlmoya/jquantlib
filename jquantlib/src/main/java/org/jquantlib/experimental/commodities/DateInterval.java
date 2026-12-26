@@ -41,16 +41,16 @@ public class DateInterval {
         if ( endDate.lt(startDate) ) {
             throw new LibraryException("end date must be >= start date");
         }
-        this.startDate_ = startDate;
-        this.endDate_ = endDate;
+        this.startDate_ = startDate.clone();
+        this.endDate_ = endDate.clone();
     }
 
     public Date startDate() {
-        return startDate_;
+        return startDate_.clone();
     }
 
     public Date endDate() {
-        return endDate_;
+        return endDate_.clone();
     }
 
     public boolean isDateBetween(final Date date) {

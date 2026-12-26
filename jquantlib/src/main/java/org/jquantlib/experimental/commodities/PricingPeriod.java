@@ -33,12 +33,12 @@ public class PricingPeriod extends DateInterval {
 
     public PricingPeriod(final Date startDate, final Date endDate, final Date paymentDate, final Quantity quantity) {
         super(startDate, endDate);
-        this.paymentDate_ = paymentDate;
+        this.paymentDate_ = paymentDate.clone();
         this.quantity_ = quantity;
     }
 
     public Date paymentDate() {
-        return paymentDate_;
+        return paymentDate_.clone();
     }
 
     public Quantity quantity() {

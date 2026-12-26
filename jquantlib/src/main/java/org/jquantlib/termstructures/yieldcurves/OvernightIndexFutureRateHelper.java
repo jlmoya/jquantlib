@@ -101,9 +101,7 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
         // impliedQuote() would re-notify the helper → curve → resetting
         // curve.calculated=false mid-iteration → infinite recursion.
         clonedIndex.addObserver(this);
-        if ( !conv.empty() ) {
-            conv.addObserver(this);
-        }
+        conv.addObserver(this);
         new org.jquantlib.Settings().evaluationDate().addObserver(this);
 
         earliestDate = valueDate;

@@ -363,7 +363,7 @@ public abstract class AbstractTermStructure implements TermStructure {
             referenceDate = calendar().advance(today, settlementDays, TimeUnit.Days);
             updated = true;
         }
-        return referenceDate;
+        return referenceDate.clone();
     }
 
     /**

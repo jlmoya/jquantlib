@@ -48,7 +48,7 @@ public class EnergyDailyPosition {
 
     public EnergyDailyPosition(final Date date, final double payLegPrice, final double receiveLegPrice,
             final boolean unrealized) {
-        this.date = date;
+        this.date = date.clone();
         this.quantityAmount = 0.0;
         this.payLegPrice = payLegPrice;
         this.receiveLegPrice = receiveLegPrice;

@@ -22,6 +22,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Bond;
 import org.jquantlib.instruments.CallabilitySchedule;
+import org.jquantlib.instruments.Instrument;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops.DoubleOp;
@@ -388,12 +389,12 @@ public class CallableBond extends Bond {
     /** Re-prices the bond with the engine's {@code spread} argument set to {@code x}. */
     private static final class NPVSpreadHelper implements DoubleOp {
         private final CallableBond bond_;
-        private final CallableBondResultsImpl results_;
+        private final Instrument.ResultsImpl results_;
 
         NPVSpreadHelper(final CallableBond bond) {
             this.bond_ = bond;
             bond.setupArguments(bond.engine.getArguments());
-            this.results_ = (CallableBondResultsImpl) bond.engine.getResults();
+            this.results_ = (Instrument.ResultsImpl) bond.engine.getResults();
         }
 
         @Override

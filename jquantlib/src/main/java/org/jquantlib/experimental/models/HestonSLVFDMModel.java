@@ -104,10 +104,8 @@ public class HestonSLVFDMModel extends LazyObject {
                 : new ArrayList<>();
         this.mixingFactor = mixingFactor;
 
-        if ( !hestonModel.empty() )
-            hestonModel.addObserver(this);
-        if ( !localVol.empty() )
-            localVol.addObserver(this);
+        localVol.addObserver(this);
+        hestonModel.addObserver(this);
     }
 
     public HestonSLVFDMModel(final Handle< LocalVolTermStructure > localVol, final Handle< HestonModel > hestonModel,
@@ -349,11 +347,11 @@ public class HestonSLVFDMModel extends LazyObject {
 
     /** Returns the Heston model's underlying process. */
     public HestonProcess hestonProcess() {
-        return hestonModel.empty() ? null : hestonModel.currentLink().process();
+        return hestonModel.currentLink().process();
     }
 
     public LocalVolTermStructure localVol() {
-        return localVol.empty() ? null : localVol.currentLink();
+        return localVol.currentLink();
     }
 
     /** Returns the calibrated leverage function (triggers calibration if needed). */

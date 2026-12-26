@@ -172,10 +172,9 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
                 ? couponDiscountCurve
                 : new Handle< YieldTermStructure >();
 
-        if ( correlation != null && !correlation.empty() ) {
-            correlation.addObserver(this);
-        }
-        if ( this.couponDiscountCurve_ != null && !this.couponDiscountCurve_.empty() ) {
+        // the correlation is observed by the base class; an empty curve is not observed, also when it is linked later
+        // (lognormalcmsspreadpricer.cpp:57)
+        if ( !this.couponDiscountCurve_.empty() ) {
             this.couponDiscountCurve_.addObserver(this);
         }
         if ( cmsPricer_ != null ) {

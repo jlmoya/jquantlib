@@ -47,6 +47,7 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
+import org.jquantlib.pricingengines.GenericModelEngine;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.time.Date;
 
@@ -86,27 +87,18 @@ import static org.jquantlib.util.DataFormatters.number;
  * @see Gaussian1dModel#zerobondOption(Option.Type, Date, Date, Date, double)
  * @see JamshidianSwaptionEngine (Phase 1 / Hull-White specialisation)
  */
-public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
-
-    private final Gaussian1dModel model_;
+public class Gaussian1dJamshidianSwaptionEngine
+        extends GenericModelEngine< Gaussian1dModel, Swaption.Arguments, Swaption.Results > {
 
     /**
      * Construct with a Gaussian1d model. The model supplies its own term structure, so no separate
      * {@code Handle<YieldTermStructure>} is needed.
      *
-     * @param model non-null Gaussian1dModel (typically a
+     * @param model the Gaussian1dModel (typically a
      *              {@link org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gsr} instance)
      */
     public Gaussian1dJamshidianSwaptionEngine(final Gaussian1dModel model) {
-        super();
-        QL.require(model != null, "no model specified");
-        this.model_ = model;
-        this.model_.addObserver(this);
-    }
-
-    /** @return the underlying Gaussian1d model. */
-    public Gaussian1dModel model() {
-        return model_;
+        super(model, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
     }
 
     // ──────────────────────────────────────────────────────────────────────
@@ -162,7 +154,7 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
 
         // Solve for y* (rStar in C++ comment = "yStar") via Brent (lines 92-103)
         final Date valueDate = fixedResetDates[startIndex];
-        final RStarFinder finder = new RStarFinder(model_, nominal, exerciseDate, valueDate, fixedPayDates, amounts,
+        final RStarFinder finder = new RStarFinder(model(), nominal, exerciseDate, valueDate, fixedPayDates, amounts,
                 startIndex);
         final Brent solver = new Brent();
         final double minStrike = -8.0;
@@ -184,10 +176,10 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
             // K_i = P(T_start, T_i; y*) / P(T_start, T_start; y*)
             //     = zerobond(T_i, exerciseDate, y*) / zerobond(valueDate, exerciseDate, y*)
             final double strike =
-                    model_.zerobond(fixedPayDates[i], exerciseDate, rStar) / model_.zerobond(valueDate, exerciseDate,
+                    model().zerobond(fixedPayDates[i], exerciseDate, rStar) / model().zerobond(valueDate, exerciseDate,
                             rStar);
 
-            final double dboValue = model_.zerobondOption(w, exerciseDate, valueDate, fixedPayDates[i], strike);
+            final double dboValue = model().zerobondOption(w, exerciseDate, valueDate, fixedPayDates[i], strike);
 
             value += amounts[i] * dboValue;
         }

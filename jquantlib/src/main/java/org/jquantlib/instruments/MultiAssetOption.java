@@ -136,11 +136,7 @@ public class MultiAssetOption extends Option {
     public void fetchResults(final PricingEngine.Results r) /* @ReadOnly */ {
         super.fetchResults(r);
 
-        QL.ensure(r instanceof MultiAssetOption.ResultsImpl, "no greeks returned from pricing engine");
-
-        final MultiAssetOption.ResultsImpl ri = (MultiAssetOption.ResultsImpl) r;
-        final Option.GreeksImpl results = ri.greeks();
-
+        final Option.GreeksImpl results = greeksOf(r);
         QL.ensure(results != null, "no greeks returned from pricing engine");
 
         delta = results.delta;
