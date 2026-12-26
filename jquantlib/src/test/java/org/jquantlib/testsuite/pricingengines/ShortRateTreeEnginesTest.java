@@ -22,6 +22,8 @@
 package org.jquantlib.testsuite.pricingengines;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.IborLeg;
+import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
@@ -31,6 +33,10 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.instruments.Cap;
+import org.jquantlib.instruments.CapFloor;
+import org.jquantlib.instruments.Collar;
+import org.jquantlib.instruments.Floor;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.matrixutilities.Array;
@@ -38,6 +44,7 @@ import org.jquantlib.model.shortrate.ShortRateModel;
 import org.jquantlib.model.shortrate.onefactormodels.BlackKarasinski;
 import org.jquantlib.model.shortrate.onefactormodels.CoxIngersollRoss;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
+import org.jquantlib.pricingengines.capfloor.TreeCapFloorEngine;
 import org.jquantlib.pricingengines.swaption.TreeSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.RelinkableHandle;
@@ -162,6 +169,41 @@ public class ShortRateTreeEnginesTest {
                 () -> new TreeSwaptionEngine(new Handle<ShortRateModel>(cir), 0));
         check.error("grid without a model", REFERENCE.getCase("swaption/grid without a model").expectedRaw(),
                 () -> new TreeSwaptionEngine(null, grid));
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void capsAndFloors() {
+        final Leg leg = new IborLeg(semiannual, euribor).withNotionals(1.0e6).withPaymentDayCounter(new Actual360())
+                .Leg();
+        final Map<String, CapFloor> all = new LinkedHashMap<>();
+        all.put("cap/", new Cap(leg, List.of(0.032)));
+        all.put("floor/", new Floor(leg, List.of(0.028)));
+        all.put("collar/", new Collar(leg, List.of(0.035), List.of(0.025)));
+        all.forEach((type, instrument) -> {
+            for (final boolean withGrid : new boolean[] {false, true}) {
+                final String name = type + (withGrid ? "grid, " : "");
+                final HullWhite model = new HullWhite(curve, 0.05, 0.008);
+                instrument.setPricingEngine(withGrid ? new TreeCapFloorEngine(model, grid)
+                        : new TreeCapFloorEngine(model, 40));
+                compare(name + "model", instrument::NPV);
+                model.setParams(new Array(new double[] {0.02, 0.01}));
+                compare(name + "other parameters", instrument::NPV);
+                curve.linkTo(flat(0.035));
+                compare(name + "other curve", instrument::NPV);
+                curve.linkTo(flat(0.03));
+                compare(name + "first curve again", instrument::NPV);
+            }
+            instrument.setPricingEngine(new TreeCapFloorEngine(cir, 40, curve));
+            compare(type + "cir", instrument::NPV);
+            instrument.setPricingEngine(new TreeCapFloorEngine(cir, 40));
+            compare(type + "cir without a curve", instrument::NPV);
+            instrument.setPricingEngine(new TreeCapFloorEngine(null, 40));
+            compare(type + "without a model", instrument::NPV);
+        });
+        check.error("no steps", REFERENCE.getCase("cap/no steps").expectedRaw(), () -> new TreeCapFloorEngine(cir, 0));
+        check.error("grid without a model", REFERENCE.getCase("cap/grid without a model").expectedRaw(),
+                () -> new TreeCapFloorEngine(null, grid));
         check.assertNoDifference();
     }
 }
