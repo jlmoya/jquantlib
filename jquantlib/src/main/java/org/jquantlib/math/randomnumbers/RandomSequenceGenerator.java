@@ -61,6 +61,7 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
     private final /*@NonNegative*/ int dimension;
     private final RNG rng;
     private final double[] sequence;
+    private double lastWeight = 1.0;
     private final long[] int32Sequence;
 
     private final Class< ? extends RandomNumberGenerator > classRNG;
@@ -115,7 +116,7 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
 
     @Override
     public final Sample< double[] > lastSequence() /* @ReadOnly */ {
-        return new Sample< double[] >(sequence, 1.0);
+        return new Sample< double[] >(sequence, lastWeight);
     }
 
     @Override
@@ -126,6 +127,7 @@ public class RandomSequenceGenerator< RNG extends RandomNumberGenerator >
             this.sequence[i] = sample.value();
             weight *= sample.weight();
         }
+        lastWeight = weight;
         return new Sample< double[] >(sequence, weight);
     }
 
