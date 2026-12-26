@@ -25,17 +25,15 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builder for {@link MCEuropeanEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCEuropeanEngine}
- * (ql/pricingengines/vanilla/mceuropeanengine.hpp). The C++ class is a template parameterised by an {@code RNG} traits
- * type (PseudoRandom or LowDiscrepancy) and a {@code Statistics} accumulator; the Java {@link MCEuropeanEngine} is
- * specialised for {@code RNG=PseudoRandom} only (the quasi-random variant is deferred — see {@code MCEuropeanEngine}
- * JavaDoc).
- *
- * <p>Phase 2 L3-D port.
+ * <p>Java port of {@code MakeMCEuropeanEngine} (ql/pricingengines/vanilla/mceuropeanengine.hpp). The random numbers are
+ * pseudo-random unless {@link #withLowDiscrepancy()} is called; in C++ they are a template argument.
  *
  * @see MCEuropeanEngine
  */
 public class MakeMCEuropeanEngine {
+
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
 
     private final GeneralizedBlackScholesProcess process_;
     private boolean antithetic_ = false;
@@ -46,6 +44,7 @@ public class MakeMCEuropeanEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCEuropeanEngine(final GeneralizedBlackScholesProcess process) {
         QL.require(process != null, "null GBS process");
@@ -88,6 +87,7 @@ public class MakeMCEuropeanEngine {
 
     public MakeMCEuropeanEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -102,6 +102,13 @@ public class MakeMCEuropeanEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCEuropeanEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     /**
      * Build the configured {@link MCEuropeanEngine}. At least one of {@link #withSteps(int)} /
      * {@link #withStepsPerYear(int)} must have been called.
@@ -111,7 +118,7 @@ public class MakeMCEuropeanEngine {
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
-        return new MCEuropeanEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                tolerance_, maxSamples_, seed_);
+        return new MCEuropeanEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_, tolerance_,
+                maxSamples_, seed_, lowDiscrepancy_);
     }
 }

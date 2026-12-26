@@ -55,9 +55,7 @@ import org.jquantlib.time.TimeGrid;
  * El Babsiri-Noel (1998). If a crossing is detected, the cash payoff is discounted either to the exercise time (between
  * grid points) or — when {@code payoffAtExpiry} is set on the {@link AmericanExercise} — to the terminal date.
  *
- * <p>Like {@link MCEuropeanEngine}, this is specialised to
- * {@code RNG = PseudoRandom} (Mersenne-Twister with the path generator's seed). The C++ template's
- * {@code LowDiscrepancy} specialisation is a Phase 5h.5-MC-INFRA-b carry-forward.
+ * <p>The template argument {@code RNG} is an argument of the constructor.
  *
  * <p>The Brownian-bridge correction draws a separate uniform sequence
  * with a fixed seed (76) per path, matching the C++ implementation verbatim.

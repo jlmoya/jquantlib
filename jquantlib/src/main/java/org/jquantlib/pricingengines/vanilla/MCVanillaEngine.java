@@ -53,9 +53,8 @@ import org.jquantlib.time.TimeGrid;
  * {@link OneAssetOption.EngineImpl} (so the Observable / arguments_ / results_ wiring is intact) and embeds a delegate
  * {@link McSimulation McSimulation&lt;Path&gt;} via composition.
  *
- * <p>This class is deliberately specialised to the common case
- * {@code MC = SingleVariate}, {@code RNG = PseudoRandom (MT + InverseCumulativeNormal)}; lifting that restriction is a
- * Phase 5h.5-MC-INFRA-b carry-forward.
+ * <p>This class is specialised to {@code MC = SingleVariate}. The template argument {@code RNG} is an argument of the
+ * constructor.
  *
  * @author JQuantLib
  */

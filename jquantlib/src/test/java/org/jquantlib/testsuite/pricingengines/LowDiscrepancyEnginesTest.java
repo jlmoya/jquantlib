@@ -27,15 +27,29 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.experimental.mcbasket.MakeMCAmericanPathEngine;
+import org.jquantlib.experimental.mcbasket.MakeMCPathBasketEngine;
+import org.jquantlib.experimental.mcbasket.PathMultiAssetOption;
+import org.jquantlib.experimental.mcbasket.PathPayoff;
 import org.jquantlib.instruments.BarrierOption;
 import org.jquantlib.instruments.BarrierType;
+import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.CashOrNothingPayoff;
-import org.jquantlib.instruments.OneAssetOption;
+import org.jquantlib.instruments.Instrument;
+import org.jquantlib.instruments.MaxBasketPayoff;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.model.shortrate.StochasticProcessArray;
+import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.barrier.MakeMCBarrierEngine;
+import org.jquantlib.pricingengines.basket.MCEuropeanBasketEngineLowDiscrepancy;
+import org.jquantlib.pricingengines.basket.MakeMCEuropeanBasketEngine;
+import org.jquantlib.pricingengines.vanilla.MCEuropeanEngineLowDiscrepancy;
 import org.jquantlib.pricingengines.vanilla.MakeMCDigitalEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCEuropeanEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
@@ -55,7 +69,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** The Monte Carlo engines of barrier and digital options with Sobol numbers, against C++. */
+import java.util.List;
+
+/** The Monte Carlo engines with Sobol numbers, against C++. */
 public class LowDiscrepancyEnginesTest {
 
     private static final ReferenceReader REFERENCE = ReferenceReader.load("pricingengines/low_discrepancy_engines");
@@ -63,12 +79,20 @@ public class LowDiscrepancyEnginesTest {
 
     private final ReferenceCheck check = new ReferenceCheck();
     private final DayCounter dc = new Actual360();
+    private final EuropeanExercise european = new EuropeanExercise(TODAY.add(360));
+    private final PlainVanillaPayoff put = new PlainVanillaPayoff(Option.Type.Put, 105.0);
+    private final PlainVanillaPayoff call = new PlainVanillaPayoff(Option.Type.Call, 100.0);
     private Date savedDate;
+    private GeneralizedBlackScholesProcess bs;
+    private StochasticProcessArray both;
 
     @Before
     public void setUp() {
         savedDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY.clone());
+        bs = process(100.0, 0.02, 0.05, 0.2);
+        both = new StochasticProcessArray(List.of(bs, process(95.0, 0.02, 0.05, 0.3)),
+                new Matrix(new double[][] {{1.0, 0.4}, {0.4, 1.0}}));
     }
 
     @After
@@ -84,10 +108,27 @@ public class LowDiscrepancyEnginesTest {
                 new Handle<BlackVolTermStructure>(new BlackConstantVol(TODAY, new NullCalendar(), vol, dc)));
     }
 
-    private void compare(final String name, final OneAssetOption option) {
+    private static String suffix(final boolean antithetic) {
+        return antithetic ? " antithetic" : "";
+    }
+
+    private void compareWithError(final String name, final Instrument instrument) {
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        check.value(name, cpp.get("NPV"), instrument::NPV);
+        check.value(name + ", error estimate", cpp.get("error"), instrument::errorEstimate);
+    }
+
+    private void compare(final String name, final Instrument option) {
         final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         check.value(name, cpp.get("NPV"), option::NPV);
         check.error(name + " error estimate", cpp.get("error"), option::errorEstimate);
+    }
+
+    /** A tolerance is refused for Sobol numbers, whichever of the two is asked for first. */
+    private void refusal(final String name, final Runnable tolerance, final Runnable toleranceFirst) {
+        final Object cpp = ((JSONObject) REFERENCE.getCase("refusals").expectedRaw()).get(name);
+        check.error(name, cpp, tolerance);
+        check.error(name + ", tolerance first", cpp, toleranceFirst);
     }
 
     @Test
@@ -118,6 +159,96 @@ public class LowDiscrepancyEnginesTest {
             option.setPricingEngine(new MakeMCDigitalEngine(process(105.0, 0.2, 0.1, 0.2)).withLowDiscrepancy()
                     .withStepsPerYear(24).withBrownianBridge(bridge).withSamples(1023).withSeed(1).value());
             compare("digital" + (bridge ? " with bridge" : ""), option);
+        }
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void europeanOptions() {
+        final VanillaOption option = new VanillaOption(put, european);
+        final BasketOption basket = new BasketOption(new MaxBasketPayoff(call), european);
+        for (final boolean a : new boolean[] {false, true}) {
+            option.setPricingEngine(new MCEuropeanEngineLowDiscrepancy(bs, 4, McSimulation.NULL_SAMPLES, true, a, 1023,
+                    McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42));
+            compare("european" + suffix(a), option);
+            option.setPricingEngine(new MakeMCEuropeanEngine(bs).withLowDiscrepancy().withSteps(4)
+                    .withBrownianBridge().withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("european" + suffix(a), option);
+            basket.setPricingEngine(new MCEuropeanBasketEngineLowDiscrepancy(both, 3, McSimulation.NULL_SAMPLES, false,
+                    a, 1023, McSimulation.NULL_TOLERANCE, McSimulation.NULL_SAMPLES, 42));
+            compare("basket" + suffix(a), basket);
+            basket.setPricingEngine(new MakeMCEuropeanBasketEngine(both).withLowDiscrepancy().withSteps(3)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("basket" + suffix(a), basket);
+        }
+        refusal("european", () -> new MakeMCEuropeanEngine(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCEuropeanEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        refusal("basket",
+                () -> new MakeMCEuropeanBasketEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCEuropeanBasketEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
+    /** Pays 1 when the first asset is above 100, and the average at the end; can be exercised into the best asset. */
+    private static final class PathPayments extends PathPayoff {
+        @Override
+        public String name() {
+            return "payments";
+        }
+
+        @Override
+        public String description() {
+            return "payments";
+        }
+
+        @Override
+        public void value(final Matrix path, final List<Handle<YieldTermStructure>> forwardTermStructures,
+                final Array payments, final Array exercises, final List<Array> states) {
+            double sum = 0.0;
+            for (int i = 0; i < path.columns(); ++i) {
+                sum += path.get(0, i) + path.get(1, i);
+                payments.set(i, path.get(0, i) > 100.0 ? 1.0 : 0.0);
+                if (exercises.size() > 0) {
+                    exercises.set(i, Math.max(Math.max(path.get(0, i), path.get(1, i)) - 105.0, 0.0));
+                }
+                if (!states.isEmpty()) {
+                    states.set(i, new Array(new double[] {path.get(0, i) / 100.0, path.get(1, i) / 100.0}));
+                }
+            }
+            final int last = path.columns() - 1;
+            payments.set(last, payments.get(last) + Math.max(sum / (2.0 * path.columns()) - 100.0, 0.0));
+        }
+
+        @Override
+        public int basisSystemDimension() {
+            return 2;
+        }
+    }
+
+    private static PathMultiAssetOption pathOption() {
+        return new PathMultiAssetOption() {
+            @Override
+            public PathPayoff pathPayoff() {
+                return new PathPayments();
+            }
+
+            @Override
+            public List<Date> fixingDates() {
+                return List.of(TODAY.add(90), TODAY.add(180), TODAY.add(270), TODAY.add(360));
+            }
+        };
+    }
+
+    @Test
+    public void payoffsOfAPathWithPseudoRandomNumbers() {
+        final PathMultiAssetOption option = pathOption();
+        for (final boolean a : new boolean[] {false, true}) {
+            option.setPricingEngine(new MakeMCPathBasketEngine(both).withStepsPerYear(6).withAntitheticVariate(a)
+                    .withSamples(500).withSeed(42).value());
+            compareWithError("path basket pseudo-random" + suffix(a), option);
+            option.setPricingEngine(new MakeMCAmericanPathEngine(both).withStepsPerYear(6).withAntitheticVariate(a)
+                    .withSamples(500).withCalibrationSamples(300).withSeed(42).value());
+            compareWithError("american path pseudo-random" + suffix(a), option);
         }
         check.assertNoDifference();
     }

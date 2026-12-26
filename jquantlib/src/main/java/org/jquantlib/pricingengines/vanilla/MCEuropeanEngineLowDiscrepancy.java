@@ -28,29 +28,11 @@
 
 package org.jquantlib.pricingengines.vanilla;
 
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.LowDiscrepancy;
-import org.jquantlib.math.randomnumbers.SobolRsg;
-import org.jquantlib.methods.montecarlo.MonteCarloModel;
-import org.jquantlib.methods.montecarlo.Path;
-import org.jquantlib.methods.montecarlo.PathGenerator;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
-import org.jquantlib.time.TimeGrid;
 
 /**
- * European option pricing engine using Quasi-Monte-Carlo (low-discrepancy) simulation.
- *
- * <p>Java port of the C++ specialization
- * {@code MCEuropeanEngine<LowDiscrepancy>}
- * (v1.42.1 ql/pricingengines/vanilla/mceuropeanengine.hpp) — Phase1-closure-A2-E-552.
- *
- * <p>Uses a {@link SobolRsg} low-discrepancy sequence mapped through the inverse normal CDF; this gives a deterministic
- * (no random seed) error estimate of {@code 0} but a much faster convergence rate than pseudo-random sampling for
- * smooth, low-dimensional integrands such as the European payoff.
- *
- * @see MCEuropeanEngine pseudo-random cousin
- * @see LowDiscrepancy traits class
+ * {@link MCEuropeanEngine} with a Sobol sequence, C++'s {@code MCEuropeanEngine<LowDiscrepancy>}. It gives no error
+ * estimate.
  */
 public final class MCEuropeanEngineLowDiscrepancy extends MCEuropeanEngine {
 
@@ -58,17 +40,6 @@ public final class MCEuropeanEngineLowDiscrepancy extends MCEuropeanEngine {
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
         super(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
-                requiredTolerance, maxSamples, seed);
-    }
-
-    @Override
-    protected MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator() {
-        final TimeGrid grid = timeGrid();
-        final int dimensions = process_.factors() * (grid.size() - 1);
-        final InverseCumulativeRsg< SobolRsg, InverseCumulativeNormal > gsg = LowDiscrepancy
-                .makeSequenceGenerator(dimensions, seed_);
-        final PathGenerator< InverseCumulativeRsg< SobolRsg, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< SobolRsg, InverseCumulativeNormal > >(
-                process_, grid, gsg, brownianBridge_);
-        return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
+                requiredTolerance, maxSamples, seed, true);
     }
 }
