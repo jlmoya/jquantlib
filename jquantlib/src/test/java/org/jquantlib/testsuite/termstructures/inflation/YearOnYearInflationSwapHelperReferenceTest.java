@@ -154,6 +154,7 @@ public class YearOnYearInflationSwapHelperReferenceTest {
             check.error("moved after the maturity", message.substring(message.indexOf("effective")), relative::update);
         } finally {
             ObservableSettings.instance().enableUpdates();
+            new Settings().setEvaluationDate(today.clone());
         }
         check.assertNoDifference();
     }
