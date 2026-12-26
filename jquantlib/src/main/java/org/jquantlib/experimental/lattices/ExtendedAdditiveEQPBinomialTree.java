@@ -42,6 +42,7 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
 
 package org.jquantlib.experimental.lattices;
 
+import org.jquantlib.QL;
 import org.jquantlib.processes.StochasticProcess1D;
 
 /**
@@ -61,8 +62,10 @@ public class ExtendedAdditiveEQPBinomialTree
             final int steps, final double strike) {
 
         super(process, end, steps);
-        this.up = -0.5 * driftStep(0.0) + 0.5 * Math.sqrt(
-                4.0 * process.variance(0.0, x0, dt) - 3.0 * driftStep(0.0) * driftStep(0.0));
+        final double radicand = 4.0 * process.variance(0.0, x0, dt) - 3.0 * driftStep(0.0) * driftStep(0.0);
+        QL.require(radicand >= 0.0,
+                "drift per step too large for the additive EQP tree: more steps are needed");
+        this.up = -0.5 * driftStep(0.0) + 0.5 * Math.sqrt(radicand);
     }
 
     //

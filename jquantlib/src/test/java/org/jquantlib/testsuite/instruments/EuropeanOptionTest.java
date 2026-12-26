@@ -42,6 +42,8 @@ package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -67,6 +69,7 @@ import org.jquantlib.instruments.Option.Type;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.interpolations.factories.BicubicSpline;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Array;
@@ -109,6 +112,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 
 
 /**
@@ -1196,6 +1200,40 @@ public class EuropeanOptionTest {
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
 
+
+    private static BlackScholesMertonProcess flatProcess(final Date today, final double q, final double r,
+            final double vol, final DayCounter dc) {
+        return new BlackScholesMertonProcess(new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today.clone(), q, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today.clone(), r, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today.clone(), vol, dc)));
+    }
+
+    private static void assertRefused(final String text, final ThrowingRunnable result) {
+        final String message = assertThrows(LibraryException.class, result).getMessage();
+        assertTrue(message, message.contains(text));
+    }
+
+    /** C++ europeanoption.cpp:1299-1344. */
+    @Test
+    public void testLargeDriftBinomialEngines() {
+        QL.info("Testing binomial European engines with a large drift per step...");
+
+        final Date today = new Date(15, Month.August, 2026);
+        new Settings().setEvaluationDate(today);
+        final BlackScholesMertonProcess process = flatProcess(today, 0.0, 0.10, 0.02, new Actual365Fixed());
+        final EuropeanOption option = new EuropeanOption(new PlainVanillaPayoff(Option.Type.Call, 100.0),
+                new EuropeanExercise(today.add(new Period(1, TimeUnit.Years))));
+        option.setPricingEngine(new AnalyticEuropeanEngine(process));
+        final double expected = option.NPV();
+
+        // at ten steps 4 variance is below 3 drift^2, so the up step has no real solution
+        option.setPricingEngine(new BinomialVanillaEngine<>(AdditiveEQPBinomialTree.class, process, 10));
+        assertRefused("more steps are needed", option::NPV);
+
+        option.setPricingEngine(new BinomialVanillaEngine<>(AdditiveEQPBinomialTree.class, process, 501));
+        assertEquals(expected, option.NPV(), 0.02 * expected);
+    }
 
     @Test
     public void testFdEngines() {
