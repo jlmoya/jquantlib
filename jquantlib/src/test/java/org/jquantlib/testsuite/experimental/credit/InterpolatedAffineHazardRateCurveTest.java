@@ -11,14 +11,20 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.Arrays;
+
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.InterpolatedAffineHazardRateCurve;
 import org.jquantlib.math.interpolations.factories.BackwardFlat;
 import org.jquantlib.model.shortrate.onefactormodels.CoxIngersollRoss;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -31,6 +37,53 @@ import org.junit.Test;
  * so they are built without that constraint.
  */
 public class InterpolatedAffineHazardRateCurveTest {
+
+    private static void curve(final Date... dates) {
+        new InterpolatedAffineHazardRateCurve<>(BackwardFlat.class, dates, new double[] {0.01, 0.02, 0.03},
+                new Actual365Fixed(), new CoxIngersollRoss(0.02, 0.03, 0.4, 0.1));
+    }
+
+    /** Reference: {@code migration-harness/cpp/probes/experimental/credit/affine_hazard_rate_curve_probe.cpp}. */
+    @Test
+    public void probabilitiesOfCpp() {
+        final ReferenceReader reference = ReferenceReader.load("experimental/credit/affine_hazard_rate_curve");
+        final ReferenceCheck check = new ReferenceCheck();
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+        final Date[] dates = {today, today.add(365), today.add(730), today.add(1825)};
+        final var curve = new InterpolatedAffineHazardRateCurve<>(BackwardFlat.class, dates,
+                new double[] {0.01, 0.02, 0.03, 0.04}, new Actual365Fixed(),
+                new CoxIngersollRoss(0.02, 0.03, 0.4, 0.1));
+        final JSONObject expected = (JSONObject) reference.getCase("curve").expectedRaw();
+        final double[] times = {0.0, 0.5, 1.0, 1.75, 4.0, 5.0, 7.5};
+        check.values("survival", expected.get("survival"),
+                () -> Arrays.stream(times).map(t -> curve.survivalProbability(t, true)).toArray());
+        check.values("density", expected.get("density"),
+                () -> Arrays.stream(times).map(t -> curve.defaultDensity(t, true)).toArray());
+        check.values("hazard", expected.get("hazard"),
+                () -> Arrays.stream(times).map(t -> curve.hazardRate(t, true)).toArray());
+        int i = 0;
+        for (final double t : times) {
+            for (final double u : new double[] {0.0, 1.0, 1.75, 6.0}) {
+                final Object value = expected.getJSONArray("conditional").get(i++);
+                final String what = "from " + t + " to " + u;
+                if (value instanceof String) {
+                    check.error(what, value, () -> curve.conditionalSurvivalProbability(t, u, 0.03, true));
+                } else {
+                    check.value(what, value, () -> curve.conditionalSurvivalProbability(t, u, 0.03, true));
+                }
+            }
+        }
+        check.error("dates in the wrong order", reference.getCase("dates in the wrong order").expectedRaw(),
+                () -> curve.conditionalSurvivalProbability(dates[2], dates[1], 0.03, false));
+        check.error("after the last date", reference.getCase("after the last date").expectedRaw(),
+                () -> curve.conditionalSurvivalProbability(1.0, 5.5, 0.03, false));
+        check.error("more rates than dates", reference.getCase("more rates than dates").expectedRaw(),
+                () -> curve(today, today.add(365)));
+        check.error("nodes in the wrong order", reference.getCase("nodes in the wrong order").expectedRaw(),
+                () -> curve(today, today.add(365), today.add(300)));
+        check.assertNoDifference();
+    }
 
     @Test
     public void constructionAndInspectors() {
