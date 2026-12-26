@@ -613,11 +613,23 @@
       },
       "inputs": {},
       "name": "zero_assignment"
+    },
+    {
+      "expected": [
+        1,
+        5,
+        5,
+        5,
+        7,
+        9
+      ],
+      "inputs": {},
+      "name": "filled1"
     }
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:47:47Z",
+  "generated_at": "2026-12-26T16:16:49Z",
   "generated_by": "sparsematrix_probe",
   "test_group": "math/matrixutilities/sparsematrix"
 }

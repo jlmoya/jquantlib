@@ -207,6 +207,24 @@ int main() {
         out.addCase("zero_assignment", inputs, expected);
     }
 
+    // ---- filled1() while entries are added, in the order of testSparseMatrixMemory; the last is a zero ----
+    {
+        json filled = json::array();
+        SparseMatrix m(8, 4);
+        filled.push_back(static_cast<int>(m.filled1()));
+        m(3, 1) = 42;
+        filled.push_back(static_cast<int>(m.filled1()));
+        m(1, 2) = 6;
+        filled.push_back(static_cast<int>(m.filled1()));
+        m(3, 2) = 43;
+        filled.push_back(static_cast<int>(m.filled1()));
+        m(5, 0) = 0;
+        filled.push_back(static_cast<int>(m.filled1()));
+        m(7, 3) = 44;
+        filled.push_back(static_cast<int>(m.filled1()));
+        out.addCase("filled1", json::object(), filled);
+    }
+
     out.write();
     return 0;
 }

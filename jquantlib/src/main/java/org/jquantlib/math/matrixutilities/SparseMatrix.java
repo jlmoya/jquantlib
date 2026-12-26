@@ -155,18 +155,21 @@ public class SparseMatrix {
     }
 
     /**
-     * Number of "filled" rows + 1 (boost {@code filled1()}); equal to {@code rows + 1}.  Provided for parity with
-     * boost-style iteration in the {@code prod(SparseMatrix, Array)} helper below.
-     *
-     * @return rows + 1
+     * Used elements of the row-pointer array (boost {@code filled1()}): one more than the rows up to the last one that
+     * has an entry, so 1 for a matrix without entries.
      */
     public int filled1() {
-        return rows + 1;
+        int filled = rows;
+        while ( filled > 0 && rowPtr[filled] == rowPtr[filled - 1] ) {
+            filled--;
+        }
+        return filled + 1;
     }
 
     /**
-     * Reference to the row-pointer array of length {@code filled1()}. Boost-compat name: {@code index1_data()}.  Index
-     * {@code i} gives the start offset of row {@code i} in {@code valueData()}/{@code index2Data()}.
+     * Reference to the row-pointer array of length {@code rows() + 1}. Boost-compat name: {@code index1_data()}.  Index
+     * {@code i} gives the start offset of row {@code i} in {@code valueData()}/{@code index2Data()}; unlike Boost, the
+     * elements from {@code filled1()} on are set as well.
      *
      * <p>The returned array is the live internal buffer; do not mutate.
      *
