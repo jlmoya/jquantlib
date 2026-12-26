@@ -206,8 +206,6 @@ def equivalents():
 EQUIVALENTS = equivalents()
 # No callable counterpart. Scope these exceptions to their defining header.
 EXCEPTIONS = {
-    ("cashflows/conundrumpricer.hpp", "NumericHaganPricer", "refineIntegration"):
-        "conundrumpricer.cpp:363,397-408 disables the only call and the loop never enters",
     ("experimental/credit/basecorrelationstructure.hpp", "BaseCorrelationTermStructure", "ImplicitCorrelation"):
         "declaration only at line 95",
     ("experimental/swaptions/haganirregularswaptionengine.hpp", "HaganIrregularSwaptionEngine", "LGMPrice"):

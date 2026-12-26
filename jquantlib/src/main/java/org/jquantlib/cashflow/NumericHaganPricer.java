@@ -49,8 +49,6 @@ public class NumericHaganPricer extends HaganPricer {
     private static final double DEFAULT_PRECISION = 1.0e-6;
     private final double requiredStdDeviations_ = 8.0;
     private final double precision_;
-    @SuppressWarnings( "unused" )
-    private final double refiningIntegrationTolerance_ = 0.0001;
     private final double hardUpperLimit_;
     private double lowerLimit_;
     private double upperLimit_;
@@ -196,6 +194,14 @@ public class NumericHaganPricer extends HaganPricer {
             }
         }
         return result;
+    }
+
+    /**
+     * QuantLib v1.44.1 conundrumpricer.cpp:397-408 initializes the difference to 1000 and
+     * enters the loop only if its magnitude is below 0.0001. The integrand is never called.
+     */
+    public double refineIntegration(final double integralValue, final ConundrumIntegrand integrand) {
+        return integralValue;
     }
 
     private double resetUpperLimit(final double stdDeviationsForUpperLimit) {
