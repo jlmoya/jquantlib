@@ -101,7 +101,16 @@ public class Gaussian1dNonstandardSwaptionEngineTest {
             try {
                 final double npv = priceCase(cal, idx, dc, fixedDc, gsr, in);
                 final double cpp = exp.getDouble("npv");
-                if (!(Math.abs(npv - cpp) <= 2.5e-10 * Math.max(1.0, Math.abs(cpp)))) {
+                // The C++ five-year payer prices move by 2.40e-10 relative across Linux and macOS.
+                final int years = in.getInt("exercise_years");
+                final boolean payer = in.getString("swap_type").equals("Payer");
+                final boolean dense = in.getInt("integration_points") == 128;
+                final boolean sensitive = payer && years == 5;
+                // Lowering mean reversion by one ulp moves the C++ one-year NPV by 8.1261e-12 relative.
+                final boolean shorter = dense && ((payer && years == 2)
+                        || (years == 1 && in.getInt("swap_years") == 5));
+                final double limit = sensitive ? 2.5e-10 : shorter ? 6e-12 : 1e-12;
+                if (!(Math.abs(npv - cpp) <= limit * Math.abs(cpp))) {
                     failures.add(name + ": mismatch java=" + npv
                             + " cpp=" + cpp
                             + " (diff=" + Math.abs(npv - cpp) + ")");
