@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -459,57 +460,43 @@ public class MatricesAdditionalTest {
      */
     @Test
     public void testSparseMatrixMemory() {
+        QL.info("Testing sparse matrix memory layout...");
+
         final SparseMatrix m = new SparseMatrix(8, 4);
-        // C++ filled1() == 1 for an empty CSR (only the rowPtr origin); Java
-        // exposes filled1() == rows + 1 (matching the boost convention for a
-        // populated row-pointer array).  We check the structural invariant
-        // that's portable: empty matrix has zero entries.
-        if (m.size1() != 8) fail("size1");
-        if (m.size2() != 4) fail("size2");
-        if (m.nrElements() != 0) fail("initially zero entries");
+        assertEquals(1, m.filled1());
+        assertEquals(8, m.size1());
+        assertEquals(4, m.size2());
+        checkEntries(m);
 
         m.set(3, 1, 42);
-        if (m.nrElements() != 1) fail("one entry after first set");
-        // The entry should live at colIdx[0]=1 with values[0]=42 (row 3 only)
-        if (m.index2Data()[0] != 1) fail("colIdx[0] should be 1");
-        if (m.valueData()[0] != 42.0) fail("values[0] should be 42");
+        checkEntries(m, new double[] { 3, 1, 42 });
 
         m.set(1, 2, 6);
-        if (m.nrElements() != 2) fail("two entries after second set");
-        // Row-major: row 1 entry comes before row 3 entry.
-        if (m.index2Data()[0] != 2) fail("after row-major reorg, colIdx[0] should be 2");
-        if (m.valueData()[0] != 6.0) fail("values[0] should be 6");
+        checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 });
 
-        final Array x = new Array(new double[] {1, 2, 3, 4});
-        final Array y = m.mul(x);
-        // Expected: row 0=0, row 1=6*3=18, row 2=0, row 3=42*2=84,
-        //          rows 4..7=0.
-        if (y.size() != 8) fail("y size");
-        if (y.get(0) != 0.0) fail("y[0]");
-        if (y.get(1) != 18.0) fail("y[1]=" + y.get(1) + " expected 18");
-        if (y.get(2) != 0.0) fail("y[2]");
-        if (y.get(3) != 84.0) fail("y[3]=" + y.get(3) + " expected 84");
-        for (int i = 4; i < 8; i++) if (y.get(i) != 0.0) fail("y[" + i + "]");
+        // C++ gives a product with as many elements as the vector, here a product has one for each row
+        final Array y = SparseMatrix.prod(m, new Array(new double[] { 1, 2, 3, 4 }));
+        assertClose("product", new Array(new double[] { 0, 18, 0, 84, 0, 0, 0, 0 }), y, 0.0);
 
         m.set(3, 2, 43);
-        if (m.nrElements() != 3) fail("three entries");
-        // Insertion within row 3: now row 3 has (3,1)=42 and (3,2)=43.
-        // Last entry (index 2) is at row 3, col 2.
-        if (m.index2Data()[2] != 2) fail("colIdx[2] should be 2");
-        if (m.valueData()[2] != 43.0) fail("values[2] should be 43");
+        checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 }, new double[] { 3, 2, 43 });
 
         m.set(7, 3, 44);
-        if (m.nrElements() != 4) fail("four entries");
-        // Row 7 entry comes last in row-major order.
-        if (m.index2Data()[3] != 3) fail("colIdx[3] should be 3");
-        if (m.valueData()[3] != 44.0) fail("values[3] should be 44");
+        checkEntries(m, new double[] { 1, 2, 6 }, new double[] { 3, 1, 42 }, new double[] { 3, 2, 43 },
+                new double[] { 7, 3, 44 });
+    }
 
-        // Total entries iterated row-by-row (mirrors C++ end-of-test count).
-        int entries = 0;
-        for (int i = 0; i < m.size1(); i++) {
-            entries += m.index1Data()[i + 1] - m.index1Data()[i];
+    /** All entries in the order of the memory: row, column and value. */
+    private static void checkEntries(final SparseMatrix m, final double[]... entries) {
+        assertEquals("entries", entries.length, m.nrElements());
+        int k = 0;
+        for (int row = 0; row < m.size1(); row++) {
+            for (int i = m.index1Data()[row]; i < m.index1Data()[row + 1]; i++) {
+                assertArrayEquals("entry " + k, entries[k++],
+                        new double[] { row, m.index2Data()[i], m.valueData()[i] }, 0.0);
+            }
         }
-        if (entries != 4) fail("total entries should be 4");
+        assertEquals("entries of all rows", entries.length, k);
     }
 
     @Test
