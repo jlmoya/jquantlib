@@ -29,7 +29,6 @@ import java.util.List;
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.BoostStudentT;
 import org.jquantlib.math.distributions.CumulativeStudentDistribution;
-import org.jquantlib.math.distributions.InverseCumulativeStudent;
 import org.jquantlib.math.distributions.StudentDistribution;
 
 /**
@@ -43,9 +42,7 @@ import org.jquantlib.math.distributions.StudentDistribution;
  * variance, so the policy normalises each T variable by dividing by sqrt(nu/(nu-2)).
  *
  * <p>The C++ implementation uses {@code boost::math::students_t_distribution};
- * the Java port uses {@link org.jquantlib.math.distributions.StudentDistribution} (PDF),
- * {@link org.jquantlib.math.distributions.CumulativeStudentDistribution} (CDF) and
- * {@link org.jquantlib.math.distributions.InverseCumulativeStudent} (quantile via Newton iteration). The cumulative-Y /
+ * the Java port uses {@link BoostStudentT}. The cumulative-Y /
  * inverse-cumulative-Y computations rely on the analytical convolution of odd-order T distributions implemented in
  * {@link CumulativeBehrensFisher} / {@link InverseCumulativeBehrensFisher}.
  *

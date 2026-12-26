@@ -93,10 +93,9 @@ public class StudentDistributionTest {
 
     @Test
     public void inverseRoundTrip() {
-        // Newton-based inverse tolerates 1e-6 by default; look at multiple n.
         for (final int n : new int[] { 3, 5, 9 }) {
             final CumulativeStudentDistribution f = new CumulativeStudentDistribution(n);
-            final InverseCumulativeStudent inv = new InverseCumulativeStudent(n, 1.0e-10, 100);
+            final InverseCumulativeStudent inv = new InverseCumulativeStudent(n);
             for (final double x : new double[] { -1.5, -0.5, 0.0, 0.5, 1.5 }) {
                 final double p = f.op(x);
                 final double back = inv.op(p);

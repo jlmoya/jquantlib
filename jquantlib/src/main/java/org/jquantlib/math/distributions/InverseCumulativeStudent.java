@@ -23,55 +23,50 @@ package org.jquantlib.math.distributions;
 
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 
 import static org.jquantlib.util.DataFormatters.number;
 
 /**
- * Inverse cumulative Student t-distribution.
+ * Inverse cumulative Student t-distribution, by Boost.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::InverseCumulativeStudent}
+ * <p>Java port of QuantLib v1.44.1 {@code QuantLib::InverseCumulativeStudent}
  * ({@code ql/math/distributions/studenttdistribution.{hpp,cpp}}).
- *
- * <p>Newton-Raphson iteration on the cumulative-CDF / density pair.
  */
 public class InverseCumulativeStudent implements Ops.DoubleOp {
 
-    private final StudentDistribution d_;
-    private final CumulativeStudentDistribution f_;
-    private final double accuracy_;
-    private final int maxIterations_;
+    private final BoostStudentT distribution_;
 
     public InverseCumulativeStudent(final int n) {
-        this(n, 1.0e-6, 50);
+        QL.require(n > 0, "invalid parameter for t-distribution");
+        this.distribution_ = new BoostStudentT(n);
     }
 
+    /** @deprecated use {@link #InverseCumulativeStudent(int)}; the solver parameters are no longer used. */
+    @Deprecated
     public InverseCumulativeStudent(final int n, final double accuracy, final int maxIterations) {
-        this.d_ = new StudentDistribution(n);
-        this.f_ = new CumulativeStudentDistribution(n);
-        this.accuracy_ = accuracy;
-        this.maxIterations_ = maxIterations;
+        this(n);
     }
 
+    /** @deprecated use {@link #InverseCumulativeStudent(int)}; the solver parameters are no longer used. */
+    @Deprecated
     public InverseCumulativeStudent(final int n, final double accuracy) {
-        this(n, accuracy, 50);
+        this(n);
     }
 
     @Override
     public double op(final double y) {
-        QL.require(y >= 0 && y <= 1, "argument out of range [0, 1]");
-
-        double x = 0;
-        int count = 0;
-        do {
-            x -= (f_.op(x) - y) / d_.op(x);
-            count++;
-        } while ( Math.abs(f_.op(x) - y) > accuracy_ && count < maxIterations_ );
-
-        if (!(count < maxIterations_)) {
-            throw new LibraryException("maximum number of iterations " + maxIterations_
-                    + " reached in InverseCumulativeStudent, y=" + number(y) + ", x=" + number(x));
+        if (y <= 0.0 || y >= 1.0) {
+            if (Closeness.isCloseEnough(y, 1.0)) {
+                return Constants.QL_MAX_REAL;
+            } else if (Math.abs(y) < Constants.QL_EPSILON) {
+                return Constants.QL_MIN_REAL;
+            } else {
+                throw new LibraryException("InverseCumulativeStudent(" + number(y) + ") undefined: must be 0 < x < 1");
+            }
         }
-        return x;
+        return distribution_.quantile(y);
     }
 }
