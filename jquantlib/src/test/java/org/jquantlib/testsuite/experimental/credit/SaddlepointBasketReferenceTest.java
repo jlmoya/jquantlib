@@ -18,6 +18,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.currencies.America;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
@@ -36,11 +37,19 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /** Every method of {@link SaddlePointLossModel} on a basket of different names, against the values of C++. */
 public class SaddlepointBasketReferenceTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final double[] PORTFOLIO_LOSSES = {0.0, 20.0, 60.0, 150.0, 290.0, 310.0, 500.0};
 
@@ -190,7 +199,7 @@ public class SaddlepointBasketReferenceTest {
                     new FlatHazardRate(today, hazards.get(i), new Actual360()))));
             pool.add(names.get(i), new Issuer(curves, new TreeSet<>(Issuer.EARLIER_THAN)), key);
         }
-        return new Basket(today, names, notionals, pool, attach, detach);
+        return baskets.track(new Basket(today, names, notionals, pool, attach, detach));
     }
 
     private static double[] map(final double[] x, final DoubleUnaryOperator f) {

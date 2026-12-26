@@ -36,6 +36,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLossModel;
 import org.jquantlib.experimental.credit.GaussianLHPLossModel;
@@ -76,10 +77,18 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 /** {@link SyntheticCdo} with its two engines against C++; {@code testHW} is the case of {@code test-suite/cdo.cpp}. */
 public class CdoEnginesTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Date INCEPTION = new Date(15, Month.June, 2010);
     private static final double[] NOTIONALS = {100.0, 150.0, 80.0, 120.0, 50.0};
@@ -311,11 +320,11 @@ public class CdoEnginesTest {
         return engines;
     }
 
-    private static SyntheticCdo plain() {
+    private SyntheticCdo plain() {
         return contract(Protection.Side.Seller, 0.03, 0.12, 0.0, 0.05, null);
     }
 
-    private static SyntheticCdo contract(final Protection.Side side, final double attachment, final double detachment,
+    private SyntheticCdo contract(final Protection.Side side, final double attachment, final double detachment,
             final double upfront, final double running, final Double notional) {
         final Names names = new Names();
         for (int i = 0; i < NOTIONALS.length; i++) {
@@ -330,7 +339,7 @@ public class CdoEnginesTest {
     }
 
     /** The names of a basket, whose curves are for less grace and a larger amount than its own keys. */
-    private static final class Names {
+    private final class Names {
         private final Pool pool = new Pool();
         private final List<String> names = new ArrayList<>();
         private final List<Double> notionals = new ArrayList<>();
@@ -345,7 +354,7 @@ public class CdoEnginesTest {
         }
 
         Basket basket(final Date date, final double attachment, final double detachment) {
-            return new Basket(date, names, notionals, pool, attachment, detachment);
+            return baskets.track(new Basket(date, names, notionals, pool, attachment, detachment));
         }
 
         private static NorthAmericaCorpDefaultKey key(final Period grace, final double amount) {

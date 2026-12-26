@@ -34,6 +34,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.currencies.America;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BinomialLossModel;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultEvent;
@@ -58,6 +59,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.json.JSONArray;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -65,6 +67,13 @@ import org.junit.Test;
  * {@code migration-harness/cpp/probes/python/experimental_lossmodels.cpp}.
  */
 public class LossModelsReferenceTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Date TODAY = new Date(15, Month.January, 2024);
     private static final int[] YEARS = {0, 1, 5, 10};
@@ -155,7 +164,7 @@ public class LossModelsReferenceTest {
         return TODAY.add(new Period(n, TimeUnit.Years));
     }
 
-    private static Basket basket(final Names p) {
+    private Basket basket(final Names p) {
         final DefaultProbKey key = new NorthAmericaCorpDefaultKey(new America.USDCurrency(), Seniority.SecDom,
                 new Period(0, TimeUnit.Weeks), 1.0);
         final Pool pool = new Pool();
@@ -168,7 +177,7 @@ public class LossModelsReferenceTest {
                             new TreeSet<DefaultEvent>(Issuer.EARLIER_THAN)),
                     key);
         }
-        return new Basket(TODAY, names, p.notionals(), pool, p.attach(), p.detach(), new FaceValueClaim());
+        return baskets.track(new Basket(TODAY, names, p.notionals(), pool, p.attach(), p.detach(), new FaceValueClaim()));
     }
 
     private static ConstantLossLatentModel<GaussianCopulaPolicy> gaussian(final List<List<Double>> w,

@@ -23,6 +23,7 @@ import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultLatentModel;
 import org.jquantlib.experimental.credit.DefaultSimEvent;
@@ -57,6 +58,8 @@ import org.junit.Test;
  */
 public class RandomDefaultLMTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
     private static final long SEED = 42;
 
     private Date savedEvalDate;
@@ -73,6 +76,7 @@ public class RandomDefaultLMTest {
 
     @After
     public void tearDown() {
+        baskets.close();
         new Settings().setEvaluationDate(savedEvalDate);
     }
 
@@ -108,7 +112,7 @@ public class RandomDefaultLMTest {
                     new TreeSet<>(Issuer.EARLIER_THAN));
             pool.add(n, issuer, k);
         }
-        return new Basket(today, names, notionals, pool, 0.0, 1.0);
+        return baskets.track(new Basket(today, names, notionals, pool, 0.0, 1.0));
     }
 
     /**

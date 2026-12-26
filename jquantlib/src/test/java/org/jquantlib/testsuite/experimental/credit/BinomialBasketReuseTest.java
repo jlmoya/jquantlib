@@ -1,6 +1,7 @@
 package org.jquantlib.testsuite.experimental.credit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.AtomicDefault;
 import org.jquantlib.experimental.credit.BankruptcyEvent;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BinomialLossModel;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultEvent;
@@ -26,6 +28,7 @@ import org.jquantlib.experimental.credit.Pool;
 import org.jquantlib.experimental.credit.Restructuring;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.credit.FlatHazardRate;
 import org.jquantlib.testsuite.util.CppComparison;
@@ -37,10 +40,12 @@ import org.junit.Test;
 
 public class BinomialBasketReuseTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
     private static final Date START = new Date(15, Month.June, 2010);
     private static final Date HORIZON = new Date(15, Month.June, 2015);
 
-    private static Basket basket(final double attachment, final double detachment) {
+    private Basket basket(final double attachment, final double detachment) {
         final Pool pool = new Pool();
         final EURCurrency eur = new EURCurrency();
         final Seniority seniority = Seniority.SeniorSec;
@@ -70,7 +75,8 @@ public class BinomialBasketReuseTest {
             final var curve = new FlatHazardRate(START, hazards[i], new Actual365Fixed());
             pool.add(names.get(i), new Issuer(List.of(new Issuer.KeyCurvePair(key, new Handle<>(curve))), events), key);
         }
-        final Basket basket = new Basket(START, names, List.of(100., 150., 80., 120., 50.), pool, attachment, detachment);
+        final Basket basket = baskets.track(new Basket(START, names, List.of(100., 150., 80., 120., 50.),
+                pool, attachment, detachment));
         final var weights = List.of(List.of(0.5), List.of(0.4), List.of(0.6), List.of(0.3), List.of(0.55));
         basket.setLossModel(new BinomialLossModel<>(new ConstantLossLatentModel<>(weights,
                 List.of(0.4, 0.3, 0.5, 0.4, 0.25), new GaussianCopulaPolicy(weights), IntegrationType.GaussianQuadrature)));
@@ -79,7 +85,7 @@ public class BinomialBasketReuseTest {
 
     @Test
     public void binomialLimitsSurviveDefaultsOnTheSameBasket() {
-        try (SavedSettings saved = new SavedSettings()) {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
             // QuantLib v1.44.1 defaultlossmodel.hpp:150-155. Each pair is fresh then reused.
             final CppComparison check = new CppComparison();
             compare(check, 0.0, 0.2, new double[][] {
@@ -95,7 +101,7 @@ public class BinomialBasketReuseTest {
         }
     }
 
-    private static void compare(final CppComparison check, final double attachment, final double detachment,
+    private void compare(final CppComparison check, final double attachment, final double detachment,
             final double[][] expected) {
         final Settings settings = new Settings();
         settings.setEvaluationDate(START);
@@ -116,6 +122,25 @@ public class BinomialBasketReuseTest {
                 assertEquals(100, reused.remainingAttachmentAmount(), 0.0);
                 assertEquals(100, reused.remainingDetachmentAmount(), 0.0);
             }
+        }
+    }
+
+    @Test
+    public void assignmentBeforeBasketInception() {
+        try (SavedSettings saved = new SavedSettings(); baskets) {
+            final Settings settings = new Settings();
+            settings.setEvaluationDate(START);
+            final Basket b = basket(0, 0.2);
+            b.expectedTrancheLoss(new Date(1, Month.December, 2010));
+            settings.setEvaluationDate(new Date(21, Month.December, 2010));
+            b.expectedTrancheLoss(HORIZON);
+            final double previous = b.remainingNotional();
+            final var error = assertThrows(LibraryException.class,
+                    () -> settings.setEvaluationDate(START.sub(1)));
+            assertEquals("could not notify one or more observers: Target date lies before basket inception",
+                    error.getMessage());
+            assertEquals(START.sub(1), settings.evaluationDate());
+            assertEquals(previous, b.remainingNotional(), 0.0);
         }
     }
 }

@@ -32,6 +32,7 @@ import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.BankruptcyEvent;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BinomialLossModel;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultEvent;
@@ -54,6 +55,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -62,6 +64,13 @@ import org.junit.Test;
  * {@code migration-harness/cpp/probes/experimental/credit/basket_after_default_probe.cpp}.
  */
 public class BasketAfterDefaultTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Date START = new Date(15, Month.January, 2024);
     private static final double[] HAZARDS = {0.008, 0.015, 0.025, 0.035, 0.06};
@@ -72,7 +81,7 @@ public class BasketAfterDefaultTest {
 
     private final CppComparison comparison = new CppComparison();
 
-    private static Basket basket(final int defaults) {
+    private Basket basket(final int defaults) {
         final Currency usd = new America.USDCurrency();
         final DefaultProbKey key =
                 new NorthAmericaCorpDefaultKey(usd, Seniority.SecDom, new Period(0, TimeUnit.Weeks), 1.0);
@@ -91,7 +100,7 @@ public class BasketAfterDefaultTest {
             pool.add("N" + i, new Issuer(List.of(new Issuer.KeyCurvePair(key,
                     new Handle<>(new FlatHazardRate(START, HAZARDS[i], new Actual365Fixed())))), events), key);
         }
-        return new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, new FaceValueClaim());
+        return baskets.track(new Basket(START, names, NOTIONALS, pool, 0.05, 0.3, new FaceValueClaim()));
     }
 
     private static ConstantLossLatentModel<GaussianCopulaPolicy> latentModel() {

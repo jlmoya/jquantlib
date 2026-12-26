@@ -33,6 +33,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.credit.BaseCorrelationLossModel;
 import org.jquantlib.experimental.credit.BaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.BinomialLossModel;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
@@ -61,6 +62,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.util.Observer;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -68,6 +70,13 @@ import org.junit.Test;
  * expected tranche losses, and how often an observer of the basket hears of each change.
  */
 public class BaseCorrelationChangesTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Date AS_OF = new Date(15, Month.June, 2010);
     private static final List<Double> NOTIONALS = List.of(100.0, 150.0, 80.0, 120.0, 50.0, 90.0);
@@ -160,8 +169,8 @@ public class BaseCorrelationChangesTest {
                         new TreeSet<>(Issuer.EARLIER_THAN)), key);
             }
             final JSONObject in = reference.getCase(name).inputs();
-            basket = new Basket(AS_OF, names, NOTIONALS, pool, in.getDouble("attachment"),
-                    in.getDouble("detachment"));
+            basket = baskets.track(new Basket(AS_OF, names, NOTIONALS, pool, in.getDouble("attachment"),
+                    in.getDouble("detachment")));
             basket.setLossModel(model(surface, baseModel));
             basket.addObserver(this);
         }

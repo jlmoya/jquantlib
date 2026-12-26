@@ -30,6 +30,7 @@ import org.jquantlib.experimental.commodities.Quantity;
 import org.jquantlib.experimental.credit.AtomicDefault;
 import org.jquantlib.experimental.credit.BankruptcyEvent;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.DefaultEvent;
 import org.jquantlib.experimental.credit.DefaultType;
@@ -53,11 +54,19 @@ import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 /** The classes for credit and for commodities own their dates, as in C++ where a date is a value. */
 public class ExperimentalDatesTest {
+
+    private final BasketFixture baskets = new BasketFixture();
+
+    @After
+    public void releaseBaskets() {
+        baskets.close();
+    }
 
     private static final Currency USD = new USDCurrency();
     private static final CommodityType OIL = new CommodityType("WTI", "WTI Crude Oil");
@@ -140,7 +149,7 @@ public class ExperimentalDatesTest {
             final Pool pool = new Pool();
             pool.add("N", new Issuer(), new NorthAmericaCorpDefaultKey(USD, Seniority.SnrFor,
                     new Period(0, TimeUnit.Weeks), 1.0));
-            return new Basket(given.day(0), List.of("N"), List.of(1.0), pool);
+            return baskets.track(new Basket(given.day(0), List.of("N"), List.of(1.0), pool));
         });
         copies.check("BilinearBaseCorrelationTermStructure", given -> {
             final Handle<Quote> quote = new Handle<>(new SimpleQuote(0.3));

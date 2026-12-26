@@ -21,6 +21,7 @@ import org.jquantlib.currencies.Currency;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.credit.Basket;
+import org.jquantlib.experimental.credit.BasketFixture;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.Issuer;
 import org.jquantlib.experimental.credit.Issuer.KeyCurvePair;
@@ -45,6 +46,8 @@ import org.junit.Test;
  */
 public class SaddlepointBasketDispatcherTest {
 
+    private final BasketFixture baskets = new BasketFixture();
+
     private Date savedEvalDate;
     private Date today;
     private final DayCounter dc = new Actual360();
@@ -59,6 +62,7 @@ public class SaddlepointBasketDispatcherTest {
 
     @After
     public void tearDown() {
+        baskets.close();
         new Settings().setEvaluationDate(savedEvalDate);
     }
 
@@ -82,7 +86,7 @@ public class SaddlepointBasketDispatcherTest {
                     new TreeSet<>(Issuer.EARLIER_THAN));
             pool.add(n, issuer, k);
         }
-        return new Basket(today, names, notionals, pool, attach, detach);
+        return baskets.track(new Basket(today, names, notionals, pool, attach, detach));
     }
 
     /** Single-factor Gaussian ConstantLossLatentModel with constant recovery. */
