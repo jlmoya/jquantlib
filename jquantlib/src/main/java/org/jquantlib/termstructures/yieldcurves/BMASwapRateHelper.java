@@ -33,7 +33,6 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.*;
-import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -96,10 +95,8 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
      */
     @Override
     protected void initializeDates() {
-
-        // if the evaluation date is not a business day then move to the next business day
-        final Date referenceDate = new JointCalendar(calendar, iborIndex.fixingCalendar()).adjust(evaluationDate);
-        earliestDate = calendar.advance(referenceDate, new Period(settlementDays, TimeUnit.Days),
+        // counts from the evaluation date itself, also from a holiday (C++ v1.44.1 ratehelpers.cpp:675-678)
+        earliestDate = calendar.advance(evaluationDate, new Period(settlementDays, TimeUnit.Days),
                 BusinessDayConvention.Following);
 
         Date maturity = earliestDate.add(tenor);
@@ -145,6 +142,11 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
         swap.deepUpdate();
 
         return swap.fairLiborFraction();
+    }
+
+    /** The swap that has the quote as its fair Libor fraction; another one after the evaluation date has moved. */
+    public BMASwap swap() {
+        return swap;
     }
 
     //

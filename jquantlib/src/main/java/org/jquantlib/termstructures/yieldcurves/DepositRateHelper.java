@@ -166,14 +166,15 @@ public class DepositRateHelper extends RelativeDateRateHelper {
     @Override
     protected void initializeDates() {
         if ( this.updateDates ) {
-            // from a holiday the next business day counts
-            earliestDate = this.iborIndex.valueDate(this.iborIndex.fixingCalendar().adjust(evaluationDate));
+            // counts from the evaluation date itself, also from a holiday (C++ v1.44.1 ratehelpers.cpp:230-233)
+            earliestDate = this.iborIndex.fixingCalendar().advance(evaluationDate,
+                    new Period(this.iborIndex.fixingDays(), TimeUnit.Days));
             this.fixingDate = this.iborIndex.fixingDate(earliestDate);
         } else {
             // Date-based path: caller-supplied fixingDate; derive earliestDate from it.
             this.earliestDate = this.iborIndex.valueDate(this.fixingDate);
         }
-        // C++ v1.43 ratehelpers.cpp:239-240:
+        // C++ v1.44.1 ratehelpers.cpp:238-239:
         //   maturityDate_ = iborIndex_->maturityDate(earliestDate_);
         //   pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
         // A deposit has no notion of a relevant date past its pillar.

@@ -24,6 +24,8 @@ package org.jquantlib.testsuite.termstructures.yieldcurves;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -3116,5 +3118,55 @@ public class PiecewiseYieldCurveTest {
         } finally {
             new Settings().setEvaluationDate(savedEvaluationDate);
         }
+    }
+
+    /** C++: {@code testHelperDatesFromNonBusinessEvaluationDate}. */
+    @Test
+    public void testHelperDatesFromNonBusinessEvaluationDate() {
+        final Date today = new Date(20, 6, 2026); // Saturday
+        new Settings().setEvaluationDate(today.clone());
+
+        final IborIndex euribor6m = new Euribor6M();
+        final Calendar calendar = euribor6m.fixingCalendar();
+        // fixing days are counted from the evaluation date, not from the next business day
+        final Date expectedSpot = calendar.advance(today, new Period(euribor6m.fixingDays(), TimeUnit.Days));
+
+        final RateHelper depo = new DepositRateHelper(0.03, new Period(6, TimeUnit.Months), euribor6m.fixingDays(),
+                calendar, euribor6m.businessDayConvention(), euribor6m.endOfMonth(), euribor6m.dayCounter());
+        assertEquals(expectedSpot, depo.earliestDate());
+
+        final RateHelper fra = new FraRateHelper(0.03, 3, euribor6m);
+        assertEquals(calendar.advance(expectedSpot, new Period(3, TimeUnit.Months), euribor6m.businessDayConvention(),
+                euribor6m.endOfMonth()), fra.earliestDate());
+
+        final IborIndex libor = new USDLibor(new Period(3, TimeUnit.Months));
+        final Calendar bmaCalendar = new JointCalendar(new BMAIndex().fixingCalendar(), libor.fixingCalendar());
+        final RateHelper bma = new BMASwapRateHelper(new Handle<Quote>(new SimpleQuote(0.75)),
+                new Period(5, TimeUnit.Years), 3, bmaCalendar, new Period(Frequency.Quarterly),
+                BusinessDayConvention.Following, new Actual360(), new BMAIndex(), libor);
+        assertEquals(bmaCalendar.advance(today, new Period(3, TimeUnit.Days), BusinessDayConvention.Following),
+                bma.earliestDate());
+    }
+
+    /** C++: {@code testBmaHelperSwap}. */
+    @Test
+    public void testBmaHelperSwap() {
+        final Date today = new Date(15, 1, 2024);
+        new Settings().setEvaluationDate(today.clone());
+
+        final IborIndex libor = new USDLibor(new Period(3, TimeUnit.Months));
+        final Calendar bmaCalendar = new JointCalendar(new BMAIndex().fixingCalendar(), libor.fixingCalendar());
+        final BMASwapRateHelper helper = new BMASwapRateHelper(new Handle<Quote>(new SimpleQuote(0.75)),
+                new Period(5, TimeUnit.Years), 2, bmaCalendar, new Period(Frequency.Quarterly),
+                BusinessDayConvention.Following, new Actual360(), new BMAIndex(), libor);
+
+        final BMASwap swap = helper.swap();
+        assertNotNull(swap);
+        assertEquals(helper.earliestDate(), swap.startDate());
+        assertEquals(20, swap.bmaLeg().size());
+
+        new Settings().setEvaluationDate(bmaCalendar.advance(today, new Period(1, TimeUnit.Months)));
+        assertNotSame(swap, helper.swap());
+        assertEquals(helper.earliestDate(), helper.swap().startDate());
     }
 }
