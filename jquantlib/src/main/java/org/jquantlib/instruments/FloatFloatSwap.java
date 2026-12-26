@@ -866,13 +866,13 @@ public class FloatFloatSwap extends Swap {
 
         // Fallback: compute from BPS if not provided by engine
         if ( fairSpread1_ == NULL_REAL ) {
-            if ( legBPS != null && legBPS.length > 0 && legBPS[0] != NULL_REAL ) {
+            if ( legBPS != null && legBPS.length > 0 && legBPS[0] != NULL_REAL && legBPS[0] != 0.0 ) {
                 final double currentSpread = (spread1_.length > 0) ? spread1_[0] : 0.0;
                 fairSpread1_ = currentSpread - NPV / (legBPS[0] / basisPoint);
             }
         }
         if ( fairSpread2_ == NULL_REAL ) {
-            if ( legBPS != null && legBPS.length > 1 && legBPS[1] != NULL_REAL ) {
+            if ( legBPS != null && legBPS.length > 1 && legBPS[1] != NULL_REAL && legBPS[1] != 0.0 ) {
                 final double currentSpread = (spread2_.length > 0) ? spread2_[0] : 0.0;
                 fairSpread2_ = currentSpread - NPV / (legBPS[1] / basisPoint);
             }

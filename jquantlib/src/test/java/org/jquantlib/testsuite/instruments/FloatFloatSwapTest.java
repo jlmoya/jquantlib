@@ -11,6 +11,10 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -29,6 +33,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.instruments.FloatFloatSwap;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.quotes.Handle;
@@ -440,7 +445,7 @@ public class FloatFloatSwapTest {
      */
     private static final class CommonVars {
         final Date today, settlement;
-        final double nominal = 100.0;
+        double nominal = 100.0;
         final Calendar calendar = new Target();
         final RelinkableHandle<YieldTermStructure> termStructure = new RelinkableHandle<YieldTermStructure>();
         final IborIndex index1, index2;
@@ -601,5 +606,34 @@ public class FloatFloatSwapTest {
                     "fair spread on leg 2 differs between payer and receiver:"
                     + " payer=" + fairPayer2 + " receiver=" + fairReceiver2);
         }
+    }
+
+    private static void assertNoFairSpread(final FloatFloatSwap swap) {
+        assertEquals("fair spread 1 not available",
+                assertThrows(LibraryException.class, swap::fairSpread1).getMessage());
+        assertEquals("fair spread 2 not available",
+                assertThrows(LibraryException.class, swap::fairSpread2).getMessage());
+    }
+
+    @Test
+    public void testZeroBpsFairSpread() {
+        final CommonVars vars = new CommonVars();
+        vars.nominal = 0.0;
+        final FloatFloatSwap swap = vars.makeSwap(VanillaSwap.Type.Payer, 0.0, 0.0);
+
+        assertFalse(swap.isExpired());
+        assertEquals(0.0, swap.legBPS(0), 0.0);
+        assertEquals(0.0, swap.legBPS(1), 0.0);
+        assertNoFairSpread(swap);
+    }
+
+    @Test
+    public void testExpiredSwapFairSpread() {
+        final CommonVars vars = new CommonVars();
+        final FloatFloatSwap swap = vars.makeSwap(VanillaSwap.Type.Payer, 0.0, 0.0, 10);
+        new Settings().setEvaluationDate(vars.settlement.add(new Period(20, TimeUnit.Years)));
+
+        assertTrue(swap.isExpired());
+        assertNoFairSpread(swap);
     }
 }

@@ -345,10 +345,10 @@ public class YearOnYearInflationSwap extends Swap {
             fairRate = Constants.NULL_REAL;
             fairSpread = Constants.NULL_REAL;
         }
-        if ( fairRate == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL ) {
+        if ( fairRate == Constants.NULL_REAL && legBPS[0] != Constants.NULL_REAL && legBPS[0] != 0.0 ) {
             fairRate = fixedRate - NPV / (legBPS[0] / basisPoint);
         }
-        if ( fairSpread == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL ) {
+        if ( fairSpread == Constants.NULL_REAL && legBPS[1] != Constants.NULL_REAL && legBPS[1] != 0.0 ) {
             fairSpread = spread - NPV / (legBPS[1] / basisPoint);
         }
     }
