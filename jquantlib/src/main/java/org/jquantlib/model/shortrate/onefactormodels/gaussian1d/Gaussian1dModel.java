@@ -71,8 +71,7 @@ import java.util.Map;
 /**
  * One-factor Gaussian short-rate model abstract base class.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/gaussian1dmodel.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j WI-1.1.
+ * C++ parity: {@code ql/models/shortrate/onefactormodels/gaussian1dmodel.{hpp,cpp}} (v1.44.1).
  * <p>
  * The C++ class inherits both {@code TermStructureConsistentModel} and {@code LazyObject} via multiple inheritance.
  * Java has no multiple class inheritance, so this port extends {@link LazyObject} and holds the yield term structure as
