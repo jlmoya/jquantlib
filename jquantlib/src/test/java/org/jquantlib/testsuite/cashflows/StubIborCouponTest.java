@@ -500,18 +500,62 @@ public class StubIborCouponTest {
         refused("end before the maturities", () -> stub(interpolated(m1, m3), start, start.add(7)));
         refused("end after the maturities",
                 () -> stub(interpolated(m1, m3), start, new Date(29, Month.April, 2016)));
-        refused("fixing date by another calendar", () -> {
-            final BespokeCalendar calendar = new BespokeCalendar("other");
-            calendar.addWeekend(Weekday.Saturday);
-            calendar.addWeekend(Weekday.Sunday);
-            calendar.addHoliday(new Date(28, Month.October, 2015));
-            final IborIndex first = new IborIndex("First", months(1), 2, new EURCurrency(), calendar,
-                    BusinessDayConvention.ModifiedFollowing, false, new Actual360(), curve(0.01));
-            final IborIndex second = new IborIndex("Second", months(3), 3, new EURCurrency(), new WeekendsOnly(),
-                    BusinessDayConvention.ModifiedFollowing, false, new Actual360(), curve(0.01));
-            stub(closest(first, second), start, end);
-        });
+        refused("fixing date by another calendar", () -> stub(differentCalendars(), start, end));
         check.assertNoDifference();
+    }
+
+    private StubIndexSelection differentCalendars() {
+        final BespokeCalendar calendar = new BespokeCalendar("other");
+        calendar.addWeekend(Weekday.Saturday);
+        calendar.addWeekend(Weekday.Sunday);
+        calendar.addHoliday(new Date(28, Month.October, 2015));
+        final IborIndex first = new IborIndex("First", months(1), 2, new EURCurrency(), calendar,
+                BusinessDayConvention.ModifiedFollowing, false, new Actual360(), curve(0.01));
+        final IborIndex second = new IborIndex("Second", months(3), 3, new EURCurrency(), new WeekendsOnly(),
+                BusinessDayConvention.ModifiedFollowing, false, new Actual360(), curve(0.01));
+        return closest(first, second);
+    }
+
+    @Test
+    public void calendarMismatchLeavesStubObserversUnchanged() {
+        final StubIndexSelection selection = differentCalendars();
+        final IborIndex first = selection.indices().get(0);
+        final IborIndex second = selection.indices().get(1);
+        final StubIborCoupon live = new StubIborCoupon(end, 100.0, start, end, 3, closest(second));
+        live.alwaysForwardNotifications();
+        final IndexManager manager = IndexManager.getInstance();
+        final var base = manager.notifier("Weighted3M Actual/360");
+        final var named = manager.notifier(live.iborIndex().name());
+        final var firstHistory = manager.notifier(first.name());
+        final var secondHistory = manager.notifier(second.name());
+        final List<Observable> sources = List.of(first, second, new Settings().evaluationDate(), base, named,
+                live.iborIndex(), firstHistory, secondHistory);
+        final var before = sources.stream().map(Observable::getObservers).toList();
+        final int[] updates = { 0 };
+        final Observer counter = () -> ++updates[0];
+        live.addObserver(counter);
+        try {
+            for (final double gearing : new double[] { 0.0, 1.5 }) {
+                final var error = assertThrows(LibraryException.class,
+                        () -> new StubIborCoupon(end, 100.0, start, end, 2, selection, gearing, 0.001));
+                final var after = sources.stream().map(Observable::getObservers).toList();
+                final String refusal = gearing == 0.0 ? "coupon without a gearing" : "fixing date by another calendar";
+                assertEquals(reference.getCase("refused: " + refusal).expectedRaw(), error.getMessage());
+                assertEquals(refusal, before.stream().map(List::size).toList(), after.stream().map(List::size).toList());
+                assertEquals(before, after);
+                assertEquals(0, updates[0]);
+            }
+            firstHistory.notifyObservers();
+            assertEquals(0, updates[0]);
+            secondHistory.notifyObservers();
+            assertEquals(1, updates[0]);
+            base.notifyObservers();
+            assertEquals(2, updates[0]);
+            named.notifyObservers();
+            assertEquals(3, updates[0]);
+        } finally {
+            live.deleteObserver(counter);
+        }
     }
 
     @Test
