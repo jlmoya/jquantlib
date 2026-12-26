@@ -22,6 +22,8 @@
 
 package org.jquantlib.testsuite.cashflows;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -29,12 +31,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.AnalyticHaganPricer;
 import org.jquantlib.cashflow.CappedFlooredCmsCoupon;
 import org.jquantlib.cashflow.CashFlows;
 import org.jquantlib.cashflow.CmsCoupon;
 import org.jquantlib.cashflow.CmsCouponPricer;
+import org.jquantlib.cashflow.FloatingRateCoupon;
 import org.jquantlib.cashflow.GFunctionFactory;
 import org.jquantlib.cashflow.NumericHaganPricer;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -44,6 +48,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeCms;
 import org.jquantlib.instruments.Swap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.VolatilityType;
@@ -60,9 +65,11 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.junit.After;
 import org.junit.Test;
 
 /**
@@ -76,6 +83,13 @@ import org.junit.Test;
  * {@link org.jquantlib.cashflow.MarketQuotedOptionPricer} are exercised here.
  */
 public class CmsNormalTest {
+
+    private final SavedSettings saved = new SavedSettings();
+
+    @After
+    public void restore() {
+        saved.close();
+    }
 
     public CmsNormalTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -101,9 +115,13 @@ public class CmsNormalTest {
         List<CmsCouponPricer> analyticPricers;
 
         CommonVars() {
+            this(new Date(16, Month.September, 2015));
+        }
+
+        CommonVars(final Date today) {
             final Calendar calendar = new Target();
 
-            final Date referenceDate = calendar.adjust(Date.todaysDate());
+            final Date referenceDate = calendar.adjust(today);
             new Settings().setEvaluationDate(referenceDate);
 
             // Flat 2% Actual/365F discount/forwarding curve (cf C++
@@ -403,16 +421,21 @@ public class CmsNormalTest {
      * lengths via {@link MakeCms} and asserts numeric/analytic NPV
      * agreement to {@code 2e-4}.
      *
-     * <p>The Java {@link MakeCms} ctor used by {@link CmsTest#testCmsSwap}
-     * is already present and exercises the same code path; this test only
-     * differs in the swap-index family name and ATM vol type (Normal vs
-     * Lognormal).
+     * <p>QuantLib v1.44.1 cms_normal.cpp:363-366 starts at spot. Only
+     * the lognormal cms.cpp:341-345 adds ten days to the spot date.
      */
     @Test
     public void testCmsSwap() {
-        final CommonVars vars = new CommonVars();
+        checkCmsSwap(new CommonVars());
+    }
 
-        final SwapIndex swapIndex = new SwapIndex("CMS10Y",
+    @Test
+    public void testCmsSwapOnLeapDay() {
+        checkCmsSwap(new CommonVars(new Date(29, Month.February, 2028)));
+    }
+
+    private static SwapIndex cmsSwapIndex(final CommonVars vars) {
+        return new SwapIndex("CMS10Y",
                 new Period(10, TimeUnit.Years),
                 vars.iborIndex.fixingDays(),
                 vars.iborIndex.currency(),
@@ -420,8 +443,11 @@ public class CmsNormalTest {
                 new Period(1, TimeUnit.Years),
                 BusinessDayConvention.ModifiedFollowing,
                 new Thirty360(Thirty360.Convention.EurobondBasis),
-                vars.iborIndex);
+                vars.iborIndex, vars.termStructure);
+    }
 
+    private static void checkCmsSwap(final CommonVars vars) {
+        final SwapIndex swapIndex = cmsSwapIndex(vars);
         final double spread = 0.0;
         final int[] swapLengths = { 1, 5, 6, 10 };
         final int n = swapLengths.length;
@@ -429,9 +455,9 @@ public class CmsNormalTest {
         for (int i = 0; i < n; ++i) {
             // no cap, floor; no gearing
             cms[i] = new MakeCms(new Period(swapLengths[i], TimeUnit.Years),
-                    swapIndex,
-                    vars.iborIndex, spread,
-                    new Period(10, TimeUnit.Days)).value();
+                    swapIndex, vars.iborIndex).withIborSpread(spread).value();
+            final FloatingRateCoupon first = (FloatingRateCoupon) cms[i].leg(0).get(0);
+            assertEquals(vars.termStructure.currentLink().referenceDate(), first.fixingDate());
         }
 
         for (int j = 0; j < vars.yieldCurveModels.size(); ++j) {
@@ -456,6 +482,45 @@ public class CmsNormalTest {
                             + "\nAnalytic Pricer:  " + priceAn
                             + "\ndifference:       " + difference
                             + "\ntolerance:        " + tol);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testForwardStartingCmsSwapOnLeapDay() {
+        final CommonVars vars = new CommonVars(new Date(29, Month.February, 2028));
+        final SwapIndex swapIndex = cmsSwapIndex(vars);
+        // v1.44.1 cms_normal.cpp:363-375 with an explicit ten-day forward start.
+        // At zero mean reversion both shift models give the same analytic NPVs.
+        final int[] years = { 1, 5, 6, 10 };
+        final double[] shiftedAnalytic = {
+            -0.00061517518568179885, -0.006271475097846535, -0.0081925136436812873, -0.016906672354289248
+        };
+        for (int i = 0; i < years.length; ++i) {
+            final Swap swap = new MakeCms(new Period(years[i], TimeUnit.Years), swapIndex, vars.iborIndex)
+                    .withIborSpread(0.0).withForwardStart(new Period(10, TimeUnit.Days)).value();
+            final FloatingRateCoupon first = (FloatingRateCoupon) swap.leg(0).get(0);
+            assertEquals(new Date(9, Month.March, 2028), first.fixingDate());
+            for (int j = 0; j < vars.yieldCurveModels.size(); ++j) {
+                final GFunctionFactory.YieldCurveModel model = vars.yieldCurveModels.get(j);
+                CashFlows.setCouponPricer(swap.leg(0), vars.numericalPricers.get(j));
+                if (model == GFunctionFactory.YieldCurveModel.ParallelShifts
+                        || model == GFunctionFactory.YieldCurveModel.NonParallelShifts) {
+                    // The first floorlet doubles its integration bound before clipping it
+                    // to the strike. The shift then has no bracket (conundrumpricer.cpp:291-299,964-975).
+                    final LibraryException error = assertThrows(LibraryException.class, swap::NPV);
+                    assertEquals("1st leg: GFunctionWithShifts.calibrationOfShift: meanReversion=0, "
+                            + "swapRateValue=0.0202124, swapStartTime=0.0388889, shapedPaymentTime=0.247222"
+                            + " — root not bracketed: f[-20,20] -> [3.324629e+95,1.127716e-02]", error.getMessage());
+                    CashFlows.setCouponPricer(swap.leg(0), vars.analyticPricers.get(j));
+                    assertEquals(shiftedAnalytic[i], swap.NPV(), 1.0e-14);
+                } else {
+                    final double priceNum = swap.NPV();
+                    CashFlows.setCouponPricer(swap.leg(0), vars.analyticPricers.get(j));
+                    final double priceAn = swap.NPV();
+                    checkRoundedExcess(Math.abs(priceNum - priceAn), 2.0e-4);
+                    assertEquals(priceNum, priceAn, 2.0e-4);
                 }
             }
         }
