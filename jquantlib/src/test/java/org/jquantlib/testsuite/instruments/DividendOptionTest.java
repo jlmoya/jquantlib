@@ -40,9 +40,9 @@
 package org.jquantlib.testsuite.instruments;
 
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -60,23 +60,19 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
-import org.jquantlib.instruments.Option.Type;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDDividendAmericanEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDDividendEuropeanEngine;
-import org.jquantlib.pricingengines.vanilla.finitedifferences.FDEngineAdapter;
+import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine.CashDividendModel;
+import org.jquantlib.pricingengines.vanilla.MakeFdBlackScholesVanillaEngine;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.cashflow.FixedDividend;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import static org.junit.Assert.assertTrue;
 import org.jquantlib.processes.BlackScholesMertonProcess;
-import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -91,636 +87,462 @@ import org.junit.Test;
 
 public class DividendOptionTest {
 
+    /** The market of the cases with flat curves that move with their quotes. */
+    private static final class Market {
+        final DayCounter dc;
+        final SimpleQuote spot = new SimpleQuote(0.0);
+        final SimpleQuote qRate = new SimpleQuote(0.0);
+        final SimpleQuote rRate = new SimpleQuote(0.0);
+        final SimpleQuote vol = new SimpleQuote(0.0);
+        final BlackScholesMertonProcess process;
+
+        Market(final DayCounter dc) {
+            this.dc = dc;
+            this.process = new BlackScholesMertonProcess(new Handle<Quote>(spot),
+                    new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc)),
+                    new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc)),
+                    new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc)));
+        }
+
+        void set(final double u, final double q, final double r, final double v) {
+            spot.setValue(u);
+            qRate.setValue(q);
+            rRate.setValue(r);
+            vol.setValue(v);
+        }
+    }
+
+    private static final Option.Type[] TYPES = { Option.Type.Call, Option.Type.Put };
+    private static final double[] STRIKES = { 50.0, 99.5, 100.0, 100.5, 150.0 };
+    private static final double[] UNDERLYINGS = { 100.0 };
+    private static final double[] R_RATES = { 0.01, 0.05, 0.15 };
+    private static final int[] LENGTHS = { 1, 2 };
+
+    private static Date todaysDate() {
+        final Date today = Date.todaysDate();
+        new Settings().setEvaluationDate(today);
+        return today;
+    }
+
+    /** The same amount after three months and then every six months before the last date. */
+    private static void fillDividends(final Date today, final Exercise exercise, final double amount,
+            final List<Date> dates, final List<Double> amounts) {
+        final Period sixMonths = new Period(6, TimeUnit.Months);
+        for (Date d = today.add(new Period(3, TimeUnit.Months)); d.lt(exercise.lastDate()); d = d.add(sixMonths)) {
+            dates.add(d);
+            amounts.add(amount);
+        }
+    }
+
+    private static DividendSchedule dividends(final List<Date> dates, final List<Double> amounts) {
+        final DividendSchedule schedule = new DividendSchedule();
+        for (int i = 0; i < dates.size(); i++) {
+            schedule.add(new FixedDividend(amounts.get(i), dates.get(i)));
+        }
+        return schedule;
+    }
+
+    private static VanillaOption option(final StrikedTypePayoff payoff, final Exercise exercise,
+            final PricingEngine engine) {
+        final VanillaOption option = new VanillaOption(payoff, exercise);
+        option.setPricingEngine(engine);
+        return option;
+    }
+
     @Test
     public void testEuropeanValues() {
-
         QL.info("Testing dividend European option values with no dividends...");
 
-        /* @Real */ final double tolerance = 1.0e-5;
+        final double tolerance = 1.0e-5;
+        final double[] qRates = { 0.00, 0.10, 0.30 };
+        final double[] vols = { 0.05, 0.20, 0.70 };
+        final Date today = todaysDate();
+        final Market market = new Market(new Actual360());
 
-        final Option.Type types[] = { Option.Type.Call, Option.Type.Put };
-        /* @Real */ final double strikes[] = { 50.0, 99.5, 100.0, 100.5, 150.0 };
-        /* @Real */ final double underlyings[] = { 100.0 };
-        /* @Rate */ final double qRates[] = { 0.00, 0.10, 0.30 };
-        /* @Rate */ final double rRates[] = { 0.01, 0.05, 0.15 };
-        /* @Integer */ final int lengths[] = { 1, 2 };
-        /* @Volatility */ final double vols[] = { 0.05, 0.20, 0.70 };
+        for (final Option.Type type : TYPES) {
+            for (final double strike : STRIKES) {
+                for (final int length : LENGTHS) {
+                    final Date exDate = today.add(new Period(length, TimeUnit.Years));
+                    final Exercise exercise = new EuropeanExercise(exDate);
+                    final List<Date> dates = new ArrayList<>();
+                    final List<Double> amounts = new ArrayList<>();
+                    fillDividends(today, exercise, 0.0, dates, amounts);
+                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
 
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
+                    final VanillaOption reference =
+                            option(payoff, exercise, new AnalyticEuropeanEngine(market.process));
+                    // dividends of nothing, and a dividend after the exercise date
+                    final VanillaOption option1 = option(payoff, exercise,
+                            new AnalyticDividendEuropeanEngine(market.process, dividends(dates, amounts)));
+                    final VanillaOption option2 = option(payoff, exercise,
+                            new AnalyticDividendEuropeanEngine(market.process,
+                                    dividends(List.of(exDate.add(new Period(6, TimeUnit.Months))), List.of(1.0))));
 
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
-
-        for (final Type type : types)
-            for (final double strike : strikes)
-                for (final int length : lengths) {
-                  final Date exDate = today.add(new Period(length, TimeUnit.Years));
-                  final Exercise exercise = new EuropeanExercise(exDate);
-
-                  final List<Date> dividendDates = new ArrayList<>();
-                  final List</* @Real */ Double> dividends = new ArrayList<>();
-                  for (final Date d = today.add(new Period(3, TimeUnit.Months));
-                             d.lt(exercise.lastDate());
-                             d.addAssign(new Period(6, TimeUnit.Months))) {
-                      dividendDates.add(d.clone());
-                      dividends.add(0.0);
-                  }
-
-                  final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-                  final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-                  final PricingEngine ref_engine = new AnalyticEuropeanEngine(stochProcess);
-                  final PricingEngine engine = new AnalyticDividendEuropeanEngine(stochProcess);
-
-                  final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                  option.setPricingEngine(engine);
-
-                  final VanillaOption ref_option = new VanillaOption(payoff, exercise);
-                  ref_option.setPricingEngine(ref_engine);
-
-                  for (final double u : underlyings)
-                    for (final double q : qRates)
-                        for (final double r : rRates)
-                            for (final double v : vols) {
-                                spot.setValue(u);
-                                qRate.setValue(q);
-                                rRate.setValue(r);
-                                vol.setValue(v);
-
-                                /* @Real */ final double calculated = option.NPV();
-                                /* @Real */ final double expected = ref_option.NPV();
-                                /* @Real */ final double error = Math.abs(calculated-expected);
-                                if (error > tolerance)
-                                    REPORT_FAILURE("value start limit",
-                                                   payoff, exercise,
-                                                   u, q, r, today, v,
-                                                   expected, calculated,
-                                                   error, tolerance);
+                    for (final double u : UNDERLYINGS) {
+                        for (final double q : qRates) {
+                            for (final double r : R_RATES) {
+                                for (final double v : vols) {
+                                    market.set(u, q, r, v);
+                                    final double expected = reference.NPV();
+                                    for (final VanillaOption option : new VanillaOption[] { option1, option2 }) {
+                                        final double calculated = option.NPV();
+                                        final double error = Math.abs(calculated - expected);
+                                        if (!(error <= tolerance)) {
+                                            REPORT_FAILURE("value start limit", payoff, exercise, u, q, r, today, v,
+                                                    expected, calculated, error, tolerance);
+                                        }
+                                    }
+                                }
                             }
+                        }
+                    }
                 }
+            }
+        }
     }
 
-    // Reference pg. 253 - Hull - Options, Futures, and Other Derivatives 5th ed
-    // Exercise 12.8
-
+    /** Reference: page 253 of Hull, Options, Futures, and Other Derivatives, 5th edition, exercise 12.8. */
     @Test
     public void testEuropeanKnownValue() {
+        QL.info("Testing dividend European option against known value...");
 
-        QL.info("Testing dividend European option values with known value...");
-
-        /* @Real */ final double tolerance = 1.0e-2;
-        /* @Real */ final double expected = 3.67;
-
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
-
-        final Date exDate = today.add(180);
-        final Exercise exercise = new EuropeanExercise(exDate);
-
-        final List<Date> dividendDates = new ArrayList<>();
-        final List</* @Real */ Double> dividends = new ArrayList<>();
-        dividendDates.add(today.add(2 * 30));
-        dividends.add(0.50);
-        dividendDates.add(today.add(5 * 30));
-        dividends.add(0.50);
-
+        final double tolerance = 1.0e-2;
+        final double expected = 3.67;
+        final Date today = todaysDate();
+        final Market market = new Market(new Actual360());
+        final Exercise exercise = new EuropeanExercise(today.add(180));
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 40.0);
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-        final PricingEngine engine = new AnalyticDividendEuropeanEngine(stochProcess);
+        final VanillaOption option = option(payoff, exercise, new AnalyticDividendEuropeanEngine(market.process,
+                dividends(List.of(today.add(2 * 30), today.add(5 * 30)), List.of(0.50, 0.50))));
 
-        final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-        option.setPricingEngine(engine);
-
-        /* @Real */ final double u = 40.0;
-        /* @Rate */ final double q = 0.0, r = 0.09;
-        /* @Volatility */ final double v = 0.30;
-        spot.setValue(u);
-        qRate.setValue(q);
-        rRate.setValue(r);
-        vol.setValue(v);
-
-        /* @Real */ final double calculated = option.NPV();
-        /* @Real */ final double error = Math.abs(calculated-expected);
-        if (error > tolerance)
-            REPORT_FAILURE("value start limit",
-                           payoff, exercise,
-                           u, q, r, today, v,
-                           expected, calculated,
-                           error, tolerance);
+        final double u = 40.0;
+        final double q = 0.0;
+        final double r = 0.09;
+        final double v = 0.30;
+        market.set(u, q, r, v);
+        final double calculated = option.NPV();
+        final double error = Math.abs(calculated - expected);
+        if (!(error <= tolerance)) {
+            REPORT_FAILURE("value start limit", payoff, exercise, u, q, r, today, v, expected, calculated, error,
+                    tolerance);
+        }
     }
-
 
     @Test
     public void testEuropeanStartLimit() {
-
         QL.info("Testing dividend European option with a dividend on today's date...");
 
-        /* @Real */ final double tolerance = 1.0e-5;
-        /* @Real */ final double dividendValue = 10.0;
+        final double tolerance = 1.0e-5;
+        final double dividendValue = 10.0;
+        final double[] qRates = { 0.00, 0.10, 0.30 };
+        final double[] vols = { 0.05, 0.20, 0.70 };
+        final Date today = todaysDate();
+        final Market market = new Market(new Actual360());
 
-        final Option.Type types[] = { Option.Type.Call, Option.Type.Put };
-        /* @Real */ final double strikes[] = { 50.0, 99.5, 100.0, 100.5, 150.0 };
-        /* @Real */ final double underlyings[] = { 100.0 };
-        /* @Rate */ final double qRates[] = { 0.00, 0.10, 0.30 };
-        /* @Rate */ final double rRates[] = { 0.01, 0.05, 0.15 };
-        /* @Integer */ final int lengths[] = { 1, 2 };
-        /* @Volatility */ final double vols[] = { 0.05, 0.20, 0.70 };
+        for (final Option.Type type : TYPES) {
+            for (final double strike : STRIKES) {
+                for (final int length : LENGTHS) {
+                    final Exercise exercise = new EuropeanExercise(today.add(new Period(length, TimeUnit.Years)));
+                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
+                    final VanillaOption reference =
+                            option(payoff, exercise, new AnalyticEuropeanEngine(market.process));
+                    final VanillaOption option = option(payoff, exercise, new AnalyticDividendEuropeanEngine(
+                            market.process, dividends(List.of(today), List.of(dividendValue))));
 
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
-
-        for (final Type type : types)
-            for (final double strike : strikes)
-                for (final int length : lengths) {
-                  final Date exDate = today.add(new Period(length, TimeUnit.Months));
-                  final Exercise exercise = new EuropeanExercise(exDate);
-
-                  final List<Date> dividendDates = new ArrayList<>();
-                  final List</* @Real */ Double> dividends = new ArrayList<>();
-                  dividendDates.add(today);
-                  dividends.add(dividendValue);
-
-                  final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-                  final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-                  final PricingEngine engine = new AnalyticDividendEuropeanEngine(stochProcess);
-                  final PricingEngine ref_engine = new AnalyticEuropeanEngine(stochProcess);
-
-                  final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                  option.setPricingEngine(engine);
-
-                  final VanillaOption ref_option = new VanillaOption(payoff, exercise);
-                  ref_option.setPricingEngine(ref_engine);
-
-                  for (final double u : underlyings)
-                    for (final double q : qRates)
-                        for (final double r : rRates)
-                            for (final double v : vols) {
-                                spot.setValue(u);
-                                qRate.setValue(q);
-                                rRate.setValue(r);
-                                vol.setValue(v);
-
-                                /* @Real */ final double calculated = option.NPV();
-                                spot.setValue(u-dividendValue);
-                                /* @Real */ final double expected = ref_option.NPV();
-                                /* @Real */ final double error = Math.abs(calculated-expected);
-                                if (error > tolerance)
-                                    REPORT_FAILURE("value", payoff, exercise,
-                                                   u, q, r, today, v,
-                                                   expected, calculated,
-                                                   error, tolerance);
+                    for (final double u : UNDERLYINGS) {
+                        for (final double q : qRates) {
+                            for (final double r : R_RATES) {
+                                for (final double v : vols) {
+                                    market.set(u, q, r, v);
+                                    final double calculated = option.NPV();
+                                    market.spot.setValue(u - dividendValue);
+                                    final double expected = reference.NPV();
+                                    final double error = Math.abs(calculated - expected);
+                                    if (!(error <= tolerance)) {
+                                        REPORT_FAILURE("value", payoff, exercise, u, q, r, today, v, expected,
+                                                calculated, error, tolerance);
+                                    }
+                                }
                             }
+                        }
+                    }
                 }
+            }
+        }
     }
 
     @Test
     public void testEuropeanGreeks() {
-
         QL.info("Testing dividend European option greeks...");
 
-        final Map<String, /* @Real */ Double> calculated = new HashMap<>();
-        final Map<String, /* @Real */ Double> expected = new HashMap<>();
-        final Map<String, /* @Real */ Double> tolerance = new HashMap<>();
-        tolerance.put("delta", 1.0e-5);
-        tolerance.put("gamma", 1.0e-5);
-        tolerance.put("theta", 1.0e-5);
-        tolerance.put("rho",   1.0e-5);
-        tolerance.put("vega",  1.0e-5);
+        final double tolerance = 1.0e-5;
+        final double[] qRates = { 0.00, 0.10, 0.30 };
+        final double[] vols = { 0.05, 0.20, 0.40 };
+        final Date today = todaysDate();
+        final Market market = new Market(new Actual360());
 
-        final Option.Type types[] = { Option.Type.Call, Option.Type.Put };
-        /* @Real */ final double strikes[] = { 50.0, 99.5, 100.0, 100.5, 150.0 };
-        /* @Real */ final double underlyings[] = { 100.0 };
-        /* @Rate */ final double qRates[] = { 0.00, 0.10, 0.30 };
-        /* @Rate */ final double rRates[] = { 0.01, 0.05, 0.15 };
-        /* @Integer */ final int lengths[] = { 1, 2 };
-        /* @Volatility */ final double vols[] = { 0.05, 0.20, 0.40 };
+        for (final Option.Type type : TYPES) {
+            for (final double strike : STRIKES) {
+                for (final int length : LENGTHS) {
+                    final Exercise exercise = new EuropeanExercise(today.add(new Period(length, TimeUnit.Years)));
+                    final List<Date> dates = new ArrayList<>();
+                    final List<Double> amounts = new ArrayList<>();
+                    fillDividends(today, exercise, 5.0, dates, amounts);
+                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
+                    final VanillaOption option = option(payoff, exercise,
+                            new AnalyticDividendEuropeanEngine(market.process, dividends(dates, amounts)));
 
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
+                    for (final double u : UNDERLYINGS) {
+                        for (final double q : qRates) {
+                            for (final double r : R_RATES) {
+                                for (final double v : vols) {
+                                    market.set(u, q, r, v);
+                                    final double value = option.NPV();
+                                    final Map<String, Double> calculated = new HashMap<>();
+                                    calculated.put("delta", option.delta());
+                                    calculated.put("gamma", option.gamma());
+                                    calculated.put("theta", option.theta());
+                                    calculated.put("rho", option.rho());
+                                    calculated.put("vega", option.vega());
+                                    if (value <= market.spot.value() * 1.0e-5) {
+                                        continue;
+                                    }
+                                    final Map<String, Double> expected = new HashMap<>();
+                                    spotGreeks(option, market, u, expected);
+                                    expected.put("rho", slope(option, market.rRate, r));
+                                    expected.put("vega", slope(option, market.vol, v));
 
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
-
-        for (final Type type : types)
-            for (final double strike : strikes)
-                for (final int length : lengths) {
-                  final Date exDate = today.add(new Period(length, TimeUnit.Years));
-                  final Exercise exercise = new EuropeanExercise(exDate);
-
-                  final List<Date> dividendDates = new ArrayList<>();
-                  final List</* @Real */ Double> dividends = new ArrayList<>();
-                  for (final Date d = today.add(new Period(3, TimeUnit.Months));
-                             d.lt(exercise.lastDate());
-                             d.addAssign(new Period(6, TimeUnit.Months))) {
-                      dividendDates.add(d.clone());
-                      dividends.add(5.0);
-                  }
-
-                  final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-                  final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-                  final PricingEngine engine = new AnalyticDividendEuropeanEngine(stochProcess);
-
-                  final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                  option.setPricingEngine(engine);
-
-                  for (final double u : underlyings)
-                    for (final double q : qRates)
-                        for (final double r : rRates)
-                            for (final double v : vols) {
-                                spot.setValue(u);
-                                qRate.setValue(q);
-                                rRate.setValue(r);
-                                vol.setValue(v);
-
-                                /* @Real */ final double value = option.NPV();
-                                calculated.put("delta", option.delta());
-                                calculated.put("gamma", option.gamma());
-                                calculated.put("theta", option.theta());
-                                calculated.put("rho",   option.rho());
-                                calculated.put("vega",  option.vega());
-
-                                if (value > spot.value()*1.0e-5) {
-                                    // perturb spot and get delta and gamma
-                                    /* @Real */ final double du = u*1.0e-4;
-                                    spot.setValue(u+du);
-                                    /* @Real */ double value_p = option.NPV();
-                                    final double delta_p = option.delta();
-                                    spot.setValue(u-du);
-                                    /* @Real */ double value_m = option.NPV();
-                                    final double delta_m = option.delta();
-                                    spot.setValue(u);
-                                    expected.put("delta", (value_p - value_m)/(2*du) );
-                                    expected.put("gamma", (delta_p - delta_m)/(2*du) );
-
-                                    // perturb risk-free /* @Rate */ double and get rho
-                                    final /* @Spread */ double dr = r*1.0e-4;
-                                    rRate.setValue(r+dr);
-                                    value_p = option.NPV();
-                                    rRate.setValue(r-dr);
-                                    value_m = option.NPV();
-                                    rRate.setValue(r);
-                                    expected.put("rho", (value_p - value_m)/(2*dr) );
-
-                                    // perturb /* @Volatility */ double and get vega
-                                    final /* @Spread */ double dv = v*1.0e-4;
-                                    vol.setValue(v+dv);
-                                    value_p = option.NPV();
-                                    vol.setValue(v-dv);
-                                    value_m = option.NPV();
-                                    vol.setValue(v);
-                                    expected.put("vega", (value_p - value_m)/(2*dv) );
-
-                                    // perturb date and get theta
-                                    final /*@Time*/ double dT = dc.yearFraction(today.sub(1), today.add(1));
+                                    final double dT = market.dc.yearFraction(today.sub(1), today.add(1));
                                     new Settings().setEvaluationDate(today.sub(1));
-                                    value_m = option.NPV();
+                                    final double before = option.NPV();
                                     new Settings().setEvaluationDate(today.add(1));
-                                    value_p = option.NPV();
+                                    final double after = option.NPV();
                                     new Settings().setEvaluationDate(today);
-                                    expected.put("theta", (value_p - value_m)/dT );
+                                    expected.put("theta", (after - before) / dT);
 
-                                    // compare
-                                    for (final Map.Entry<String, Double> it : calculated.entrySet()) {
-
-                                        final String greek = it.getKey();
-                                        /* @Real */final double expct = expected.get(greek);
-                                        /* @Real */final double calcl = it.getValue();
-                                        /* @Real */final double tol = tolerance.get(greek);
-                                        /* @Real */final double error = Utilities.relativeError(expct, calcl, u);
-                                        if (error > tol)
-                                            REPORT_FAILURE(greek, payoff, exercise, u, q, r, today, v, expct, calcl, error, tol);
+                                    for (final String greek : calculated.keySet()) {
+                                        check(greek, payoff, exercise, u, q, r, today, v, expected.get(greek),
+                                                calculated.get(greek), tolerance);
                                     }
                                 }
                             }
+                        }
+                    }
                 }
+            }
+        }
     }
 
+    /** Delta and gamma from the values and deltas at a spot moved by a relative 1e-4. */
+    private static void spotGreeks(final VanillaOption option, final Market market, final double u,
+            final Map<String, Double> expected) {
+        final double du = u * 1.0e-4;
+        market.spot.setValue(u + du);
+        final double valueUp = option.NPV();
+        final double deltaUp = option.delta();
+        market.spot.setValue(u - du);
+        final double valueDown = option.NPV();
+        final double deltaDown = option.delta();
+        market.spot.setValue(u);
+        expected.put("delta", (valueUp - valueDown) / (2 * du));
+        expected.put("gamma", (deltaUp - deltaDown) / (2 * du));
+    }
+
+    private static double slope(final VanillaOption option, final SimpleQuote quote, final double x) {
+        final double dx = x * 1.0e-4;
+        quote.setValue(x + dx);
+        final double up = option.NPV();
+        quote.setValue(x - dx);
+        final double down = option.NPV();
+        quote.setValue(x);
+        return (up - down) / (2 * dx);
+    }
+
+    private void check(final String greek, final StrikedTypePayoff payoff, final Exercise exercise, final double u,
+            final double q, final double r, final Date today, final double v, final double expected,
+            final double calculated, final double tolerance) {
+        final double error = Utilities.relativeError(expected, calculated, u);
+        if (!(error <= tolerance)) {
+            REPORT_FAILURE(greek, payoff, exercise, u, q, r, today, v, expected, calculated, error, tolerance);
+        }
+    }
 
     @Test
     public void testFdEuropeanValues() {
-
         QL.info("Testing finite-difference dividend European option values...");
 
-        /* @Real */ final double tolerance = 1.0e-2;
-        final /* @Size */ int gridPoints = 300;
-        final /* @Size */ int timeSteps = 40;
+        final double tolerance = 1.0e-2;
+        final int gridPoints = 400;
+        final int timeSteps = 40;
+        final double[] qRates = { 0.00, 0.10, 0.30 };
+        final double[] vols = { 0.05, 0.20, 0.40 };
+        final Date today = todaysDate();
+        final Market market = new Market(new Actual360());
 
-        final Option.Type types[] = { Option.Type.Call, Option.Type.Put };
-        /* @Real */ final double strikes[] = { 50.0, 99.5, 100.0, 100.5, 150.0 };
-        /* @Real */ final double underlyings[] = { 100.0 };
-        // /* @Rate */ double qRates[] = { 0.00, 0.10, 0.30 };
-        // Analytic dividend may not be handling q correctly
-        /* @Rate */ final double qRates[] = { 0.00 };
-        /* @Rate */ final double rRates[] = { 0.01, 0.05, 0.15 };
-        /* @Integer */ final int lengths[] = { 1, 2 };
-        /* @Volatility */ final double vols[] = { 0.05, 0.20, 0.40 };
+        for (final Option.Type type : TYPES) {
+            for (final double strike : STRIKES) {
+                for (final int length : LENGTHS) {
+                    final Exercise exercise = new EuropeanExercise(today.add(new Period(length, TimeUnit.Years)));
+                    final List<Date> dates = new ArrayList<>();
+                    final List<Double> amounts = new ArrayList<>();
+                    fillDividends(today, exercise, 5.0, dates, amounts);
+                    final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
+                    final VanillaOption reference = option(payoff, exercise,
+                            new AnalyticDividendEuropeanEngine(market.process, dividends(dates, amounts)));
+                    final VanillaOption option = option(payoff, exercise,
+                            new MakeFdBlackScholesVanillaEngine(market.process)
+                                    .withTGrid(timeSteps)
+                                    .withXGrid(gridPoints)
+                                    .withCashDividends(dates, amounts)
+                                    .withCashDividendModel(CashDividendModel.Escrowed)
+                                    .value());
 
-        final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
-
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
-
-        for (final Type type : types)
-            for (final double strike : strikes)
-                for (final int length : lengths) {
-                  final Date exDate = today.add(new Period(length, TimeUnit.Years));
-                  final Exercise exercise = new EuropeanExercise(exDate);
-
-                  final List<Date> dividendDates = new ArrayList<>();
-                  final List</* @Real */ Double> dividends = new ArrayList<>();
-                  for (final Date d = today.add(new Period(3, TimeUnit.Months));
-                             d.lt(exercise.lastDate());
-                             d.addAssign(new Period(6, TimeUnit.Months))) {
-                      dividendDates.add(d.clone());
-                      dividends.add(5.0);
-                  }
-
-                  final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-                  final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-                  final PricingEngine engine = new FDDividendEuropeanEngine(stochProcess, timeSteps, gridPoints);
-                  final PricingEngine ref_engine = new AnalyticDividendEuropeanEngine(stochProcess);
-
-                  final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                  option.setPricingEngine(engine);
-
-                  final DividendVanillaOption ref_option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                  ref_option.setPricingEngine(ref_engine);
-
-                  for (final double u : underlyings)
-                    for (final double q : qRates)
-                        for (final double r : rRates)
-                            for (final double v : vols) {
-                                spot.setValue(u);
-                                qRate.setValue(q);
-                                rRate.setValue(r);
-                                vol.setValue(v);
-                                // FLOATING_POINT_EXCEPTION
-                                /* @Real */ final double calculated = option.NPV();
-                                if (calculated > spot.value()*1.0e-5) {
-                                    /* @Real */ final double expected = ref_option.NPV();
-                                    /* @Real */ final double error = Math.abs(calculated-expected);
-                                    if (error > tolerance)
-                                        REPORT_FAILURE("value", payoff, exercise,
-                                                       u, q, r, today, v,
-                                                       expected, calculated,
-                                                       error, tolerance);
+                    for (final double u : UNDERLYINGS) {
+                        for (final double q : qRates) {
+                            for (final double r : R_RATES) {
+                                for (final double v : vols) {
+                                    market.set(u, q, r, v);
+                                    final double calculated = option.NPV();
+                                    if (calculated > market.spot.value() * 1.0e-5) {
+                                        final double expected = reference.NPV();
+                                        final double error = Math.abs(calculated - expected);
+                                        if (!(error <= tolerance)) {
+                                            REPORT_FAILURE("value", payoff, exercise, u, q, r, today, v, expected,
+                                                    calculated, error, tolerance);
+                                        }
+                                    }
                                 }
                             }
+                        }
+                    }
                 }
+            }
+        }
     }
-
 
     @Test
     public void testFdEuropeanGreeks() {
-
         QL.info("Testing finite-differences dividend European option greeks...");
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
 
-        /* @Integer */ final int lengths[] = { 1, 2 };
-
-        for (final int length : lengths) {
-            final Date exDate = today.add(new Period(length, TimeUnit.Years));
-            final Exercise exercise = new EuropeanExercise(exDate);
-            testFdGreeks(FDDividendEuropeanEngine.class, today, exercise);
+        final Date today = todaysDate();
+        for (final int length : LENGTHS) {
+            final Exercise exercise = new EuropeanExercise(today.add(new Period(length, TimeUnit.Years)));
+            testFdGreeks(today, exercise, CashDividendModel.Spot);
+            testFdGreeks(today, exercise, CashDividendModel.Escrowed);
         }
     }
 
     @Test
     public void testFdAmericanGreeks() {
         QL.info("Testing finite-differences dividend American option greeks...");
-        final Date today = Date.todaysDate();
-        new Settings().setEvaluationDate(today);
 
-        /* @Integer */ final int lengths[] = { 1, 2 };
-
-        for (final int length : lengths) {
-            final Date exDate = today.add(new Period(length, TimeUnit.Years));
-            final Exercise exercise = new AmericanExercise(today, exDate);
-            testFdGreeks(FDDividendAmericanEngine.class, today, exercise);
+        final Date today = todaysDate();
+        for (final int length : LENGTHS) {
+            final Exercise exercise = new AmericanExercise(today, today.add(new Period(length, TimeUnit.Years)));
+            testFdGreeks(today, exercise, CashDividendModel.Spot);
         }
     }
 
+    private void testFdGreeks(final Date today, final Exercise exercise, final CashDividendModel model) {
+        final Map<String, Double> tolerance = Map.of("delta", 5.0e-3, "gamma", 7.0e-3);
+        final double[] qRates = { 0.00, 0.10, 0.20 };
+        final double[] vols = { 0.05, 0.20, 0.50 };
+        final Market market = new Market(new Actual365Fixed());
+
+        for (final Option.Type type : TYPES) {
+            for (final double strike : STRIKES) {
+                final List<Date> dates = new ArrayList<>();
+                final List<Double> amounts = new ArrayList<>();
+                fillDividends(today, exercise, 5.0, dates, amounts);
+                final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
+                final VanillaOption option = option(payoff, exercise,
+                        new MakeFdBlackScholesVanillaEngine(market.process)
+                                .withCashDividends(dates, amounts)
+                                .withCashDividendModel(model)
+                                .value());
+
+                for (final double u : UNDERLYINGS) {
+                    for (final double q : qRates) {
+                        for (final double r : R_RATES) {
+                            for (final double v : vols) {
+                                market.set(u, q, r, v);
+                                final double value = option.NPV();
+                                final Map<String, Double> calculated =
+                                        Map.of("delta", option.delta(), "gamma", option.gamma());
+                                if (value > market.spot.value() * 1.0e-5) {
+                                    final Map<String, Double> expected = new HashMap<>();
+                                    spotGreeks(option, market, u, expected);
+                                    for (final String greek : calculated.keySet()) {
+                                        check(greek, payoff, exercise, u, q, r, today, v, expected.get(greek),
+                                                calculated.get(greek), tolerance.get(greek));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @Test
     public void testFdEuropeanDegenerate() {
-
         QL.info("Testing degenerate finite-differences dividend European option...");
 
         final Date today = new Date(27, Month.February, 2005);
         new Settings().setEvaluationDate(today);
-        final Date exDate = new Date(13, Month.April, 2005);
-        final Exercise exercise = new EuropeanExercise(exDate);
-        testFdDegenerate(FDDividendEuropeanEngine.class, today, exercise);
+        final Exercise exercise = new EuropeanExercise(new Date(13, Month.April, 2005));
+        testFdDegenerate(today, exercise, CashDividendModel.Spot);
+        testFdDegenerate(today, exercise, CashDividendModel.Escrowed);
     }
 
     @Test
     public void testFdAmericanDegenerate() {
-
         QL.info("Testing degenerate finite-differences dividend American option...");
 
-        final Date today = new Date(27, Month.February,2005);
+        final Date today = new Date(27, Month.February, 2005);
         new Settings().setEvaluationDate(today);
-        final Date exDate = new Date(13, Month.April, 2005);
-        final Exercise exercise = new AmericanExercise(today, exDate);
-        testFdDegenerate(FDDividendAmericanEngine.class, today, exercise);
+        final Exercise exercise = new AmericanExercise(today, new Date(13, Month.April, 2005));
+        testFdDegenerate(today, exercise, CashDividendModel.Spot);
+        testFdDegenerate(today, exercise, CashDividendModel.Escrowed);
     }
 
-
-    private <T extends FDEngineAdapter> void testFdGreeks(final Class<T> engineClass, final Date today, final Exercise exercise) {
-
-        final Map<String, /* @Real */ Double> calculated = new HashMap<>();
-        final Map<String, /* @Real */ Double> expected = new HashMap<>();
-        final Map<String, /* @Real */ Double> tolerance = new HashMap<>();
-        tolerance.put("delta", 5.0e-3);
-        tolerance.put("gamma", 7.0e-3);
-        // tolerance.put("theta", 1.0e-2);
-
-        final Option.Type types[] = { Option.Type.Call, Option.Type.Put };
-        /* @Real */ final double strikes[] = { 50.0, 99.5, 100.0, 100.5, 150.0 };
-        /* @Real */ final double underlyings[] = { 100.0 };
-        /* @Rate */ final double qRates[] = { 0.00, 0.10, 0.20 };
-        /* @Rate */ final double rRates[] = { 0.01, 0.05, 0.15 };
-        /* @Volatility */ final double vols[] = { 0.05, 0.20, 0.50 };
-
+    private void testFdDegenerate(final Date today, final Exercise exercise, final CashDividendModel model) {
         final DayCounter dc = new Actual360();
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(54.625)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(0.0, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(0.052706, dc)),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(0.282922, dc)));
+        final int timeSteps = 100;
+        final int gridPoints = 300;
+        final double tolerance = 1.0e-6;
 
-        final SimpleQuote spot = new SimpleQuote(0.0);
-        final SimpleQuote qRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(qRate, dc));
-        final SimpleQuote rRate = new SimpleQuote(0.0);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(rRate, dc));
-        final SimpleQuote vol = new SimpleQuote(0.0);
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(vol, dc));
+        final VanillaOption option = option(new PlainVanillaPayoff(Option.Type.Call, 55.0), exercise,
+                new MakeFdBlackScholesVanillaEngine(process)
+                        .withTGrid(timeSteps)
+                        .withXGrid(gridPoints)
+                        .withCashDividendModel(model)
+                        .value());
+        final double refValue = option.NPV();
 
-        for (final Type type : types)
-            for (final double strike : strikes) {
-
-                final List<Date> dividendDates = new ArrayList<>();
-                final List</* @Real */ Double> dividends = new ArrayList<>();
-                for (final Date d = today.add(new Period(3, TimeUnit.Months));
-                           d.lt(exercise.lastDate());
-                           d.addAssign(new Period(6, TimeUnit.Months))) {
-                    dividendDates.add(d.clone());
-                    dividends.add(5.0);
-                }
-
-                final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-                final PricingEngine engine;
-                try {
-                    final Constructor<T> baseConstructor = engineClass.getConstructor(GeneralizedBlackScholesProcess.class);
-                    engine = baseConstructor.newInstance(stochProcess);
-                } catch (final Exception e) {
-                    throw new LibraryException(e);
-                }
-                final StrikedTypePayoff payoff = new PlainVanillaPayoff(type, strike);
-
-                final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-                option.setPricingEngine(engine);
-
-                for (final double u : underlyings)
-                    for (final double q : qRates)
-                        for (final double r : rRates)
-                            for (final double v : vols) {
-                                spot.setValue(u);
-                                qRate.setValue(q);
-                                rRate.setValue(r);
-                                vol.setValue(v);
-
-                                // FLOATING_POINT_EXCEPTION
-                                /* @Real */ final double value = option.NPV();
-                                calculated.put("delta", option.delta() );
-                                calculated.put("gamma", option.gamma() );
-                                // calculated.put("theta", option.theta() );
-
-                                if (value > spot.value()*1.0e-5) {
-                                  // perturb spot and get delta and gamma
-                                  /* @Real */ final double du = u*1.0e-4;
-                                  spot.setValue(u+du);
-                                  /* @Real */ final double value_p = option.NPV(),
-                                       delta_p = option.delta();
-                                  spot.setValue(u-du);
-                                  /* @Real */ final double value_m = option.NPV(),
-                                       delta_m = option.delta();
-                                  spot.setValue(u);
-                                  expected.put("delta", (value_p - value_m)/(2*du) );
-                                  expected.put("gamma", (delta_p - delta_m)/(2*du) );
-
-                                  // perturb date and get theta
-                                  /*
-                                    Time dT = dc.yearFraction(today-1, today+1);
-                                    new Settings().setEvaluationDate(today.sub(1));
-                                    value_m = option.NPV();
-                                    new Settings().setEvaluationDate(today.add(1));
-                                    value_p = option.NPV();
-                                    new Settings().setEvaluationDate(today);
-                                    expected.put("theta", (value_p - value_m)/dT );
-                                  */
-
-                                  // compare
-                                  for (final Map.Entry<String, Double> it : calculated.entrySet()) {
-
-                                      final String greek = it.getKey();
-                                      /* @Real */final double expct = expected.get(greek);
-                                      /* @Real */final double calcl = it.getValue();
-                                      /* @Real */final double tol = tolerance.get(greek);
-                                      /* @Real */final double error = Utilities.relativeError(expct, calcl, u);
-                                      if (error > tol)
-                                        REPORT_FAILURE(greek, payoff, exercise, u, q, r, today, v, expct, calcl, error, tol);
-                                  }
-                                }
-                              }
+        // no dividends at first, then one to six dividends of nothing
+        final List<Date> dates = new ArrayList<>();
+        final List<Double> amounts = new ArrayList<>();
+        for (int i = 0; i <= 6; i++) {
+            if (i > 0) {
+                amounts.add(0.0);
+                dates.add(today.add(i));
             }
-    }
-
-
-    private <T extends FDEngineAdapter> void testFdDegenerate(final Class<T> engineClass, final Date today, final Exercise exercise) {
-        final DayCounter dc = new Actual360();
-        final SimpleQuote spot = new SimpleQuote(54.625);
-        final Handle<YieldTermStructure> rTS = new Handle<YieldTermStructure>(Utilities.flatRate(0.052706, dc));
-        final Handle<YieldTermStructure> qTS = new Handle<YieldTermStructure>(Utilities.flatRate(0.0, dc));
-        final Handle<BlackVolTermStructure> volTS = new Handle<BlackVolTermStructure>(Utilities.flatVol(0.282922, dc));
-        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(new Handle<Quote>(spot), qTS, rTS, volTS);
-
-        final /* @Size */ int timeSteps = 40;
-        final /* @Size */ int gridPoints = 300;
-
-        final PricingEngine engine;
-        try {
-            final Constructor<T> baseConstructor = engineClass.getConstructor(GeneralizedBlackScholesProcess.class, int.class, int.class);
-            engine = baseConstructor.newInstance(process, timeSteps, gridPoints);
-        } catch (final Exception e) {
-            throw new LibraryException(e);
-        }
-
-        final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 55.0);
-        final /* @Real */ double tolerance = 3.0e-3;
-
-        final List<Date> dividendDates = new ArrayList<>();
-        final List</* @Real */ Double> dividends = new ArrayList<>();
-
-        final DividendVanillaOption option1 = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-        option1.setPricingEngine(engine);
-
-        // FLOATING_POINT_EXCEPTION
-        final /* @Real */ double refValue = option1.NPV();
-
-        for (/* @Size */ int i=0; i<=6; i++) {
-            dividends.add(0.0);
-            dividendDates.add(today.add(i));
-
-            final DividendVanillaOption option = new DividendVanillaOption(payoff, exercise, dividendDates, dividends);
-            option.setPricingEngine(engine);
-            final /* @Real */ double value = option.NPV();
-
-            if (Math.abs(refValue-value) > tolerance) {
-                final StringBuilder sb = new StringBuilder();
-                sb.append("NPV changed by null dividend :\n");
-                sb.append("    previous value: ").append(refValue).append('\n');
-                sb.append("    current value:  ").append(value).append('\n');
-                sb.append("    change:         ").append(value-refValue);
-                fail(sb.toString());
-            }
+            option.setPricingEngine(new MakeFdBlackScholesVanillaEngine(process)
+                    .withTGrid(timeSteps)
+                    .withXGrid(gridPoints)
+                    .withCashDividends(dates, amounts)
+                    .withCashDividendModel(model)
+                    .value());
+            assertEquals("NPV changed by " + i + " null dividends", refValue, option.NPV(), tolerance);
         }
     }
-
 
     private void REPORT_FAILURE(
             final String greekName,
@@ -936,16 +758,6 @@ public class DividendOptionTest {
 
         testFdDividendAtTZero(today, exercise, FdBlackScholesVanillaEngine.CashDividendModel.Spot);
     }
-
-    // ------------------------------------------------------------------
-    // EXISTING_EQUIVALENT carry-over note (Phase1-D5-B-R3 retained)
-    // ------------------------------------------------------------------
-    // testFdEuropeanGreeks (cpp:722, gated by *precondition(if_speed(Fast)))
-    //   EXISTING_EQUIVALENT: covered by {@link #testFdEuropeanGreeks} above.
-    //   The Java existing test uses FDDividendEuropeanEngine (the legacy
-    //   Java engine) rather than FdBlackScholesVanillaEngine with the
-    //   Spot/Escrowed cash-dividend-model switch from v1.42.1 — the Spot
-    //   path is functionally equivalent.
 
     /**
      * Faithful port of v1.42.1 {@code test-suite/dividendoption.cpp:testCashDividendEuropeanEngine} (line 1024).
