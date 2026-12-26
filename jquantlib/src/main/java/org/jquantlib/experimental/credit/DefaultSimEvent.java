@@ -35,8 +35,9 @@ public class DefaultSimEvent implements Comparable< DefaultSimEvent > {
     public final int dayFromRef;
 
     public DefaultSimEvent(final int nameIdx, final int dayFromRef) {
-        this.nameIdx = nameIdx;
-        this.dayFromRef = dayFromRef;
+        // QuantLib v1.44.1 randomdefaultlatentmodel.hpp:793-796 packs both unsigned fields.
+        this.nameIdx = nameIdx & 0xFFFF;
+        this.dayFromRef = dayFromRef & 0xFFFF;
     }
 
     @Override

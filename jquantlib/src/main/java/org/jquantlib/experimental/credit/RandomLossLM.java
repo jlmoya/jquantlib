@@ -42,7 +42,7 @@ public class RandomLossLM< P extends CopulaPolicy > extends RandomLM< P > {
     private final SpotRecoveryLatentModel< P > copula_;
 
     /** A default with its recovery rate, which C++ keeps in eight bits. */
-    private static final class LossSimEvent extends DefaultSimEvent {
+    static final class LossSimEvent extends DefaultSimEvent {
 
         private static final double RR_GRANULAR = 1.0 / 256.0;
 
@@ -50,7 +50,7 @@ public class RandomLossLM< P extends CopulaPolicy > extends RandomLM< P > {
 
         LossSimEvent(final int nameIdx, final int dayFromRef, final double recovery) {
             // v1.44.1 randomlosslatentmodel.hpp:38-45,205-216 packs the day after computing recovery.
-            super(nameIdx, dayFromRef & 0xFFF);
+            super(nameIdx & 0xFFF, dayFromRef & 0xFFF);
             this.compactRR = (int) Math.round(recovery / RR_GRANULAR) & 0xFF;
         }
 
