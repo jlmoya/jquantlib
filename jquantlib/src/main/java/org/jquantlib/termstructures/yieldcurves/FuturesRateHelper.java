@@ -91,7 +91,7 @@ public class FuturesRateHelper extends RateHelper {
 
         earliestDate = immDate;
         latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate);
+        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
 
         convAdj.addObserver(this);
     }
@@ -131,7 +131,7 @@ public class FuturesRateHelper extends RateHelper {
 
         earliestDate = immDate;
         latestDate = calendar.advance(immDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate);
+        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
     /**
@@ -159,7 +159,7 @@ public class FuturesRateHelper extends RateHelper {
 
         this.earliestDate = immDate;
         this.latestDate = i.fixingCalendar().advance(immDate, i.tenor(), i.businessDayConvention());
-        this.yearFraction = i.dayCounter().yearFraction(this.earliestDate, this.latestDate);
+        this.yearFraction = i.dayCounter().yearFraction(this.earliestDate, this.latestDate, this.earliestDate, this.latestDate);
 
         convAdj.addObserver(this);
     }
@@ -190,7 +190,7 @@ public class FuturesRateHelper extends RateHelper {
         earliestDate = immDate;
         final Calendar cal = i.fixingCalendar();
         latestDate = cal.advance(immDate, i.tenor(), i.businessDayConvention());
-        yearFraction = i.dayCounter().yearFraction(earliestDate, latestDate);
+        yearFraction = i.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
     //
@@ -216,7 +216,7 @@ public class FuturesRateHelper extends RateHelper {
 
         earliestDate = startDate;
         latestDate = calendar.advance(startDate, new Period(lengthInMonths, TimeUnit.Months), convention, endOfMonth);
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate);
+        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
     /**
@@ -252,7 +252,7 @@ public class FuturesRateHelper extends RateHelper {
             throw new IllegalArgumentException("unsupported futures type (" + type + ")");
         }
         earliestDate = startDate;
-        yearFraction = dayCounter.yearFraction(earliestDate, latestDate);
+        yearFraction = dayCounter.yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
     /**
@@ -268,7 +268,7 @@ public class FuturesRateHelper extends RateHelper {
         earliestDate = startDate;
         final Calendar cal = index.fixingCalendar();
         latestDate = cal.advance(startDate, index.tenor(), index.businessDayConvention());
-        yearFraction = index.dayCounter().yearFraction(earliestDate, latestDate);
+        yearFraction = index.dayCounter().yearFraction(earliestDate, latestDate, earliestDate, latestDate);
     }
 
     /** Mirrors C++ ratehelpers.cpp:45-58 namespace-local CheckDate(). */

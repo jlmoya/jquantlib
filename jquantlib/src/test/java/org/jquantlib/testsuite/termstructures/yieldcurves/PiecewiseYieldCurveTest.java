@@ -1109,7 +1109,6 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-	/** C++ takes the Canadian convention, for which the futures helper lacks the reference period. */
 	@Test
 	public void testCA365Futures() {
 	    QL.info("Testing futures rate helpers with act/365 Canadian day counter...");
@@ -1129,7 +1128,7 @@ public class PiecewiseYieldCurveTest {
 
 	    final IborIndex index = new IborIndex("foo", new Period(3, TimeUnit.Months), 2, new Currency(),
 	                                          new Canada(), BusinessDayConvention.ModifiedFollowing, true,
-	                                          new Actual365Fixed());
+	                                          new Actual365Fixed(Actual365Fixed.Convention.Canadian));
 
 	    final RateHelper[] immFutHelpers = new RateHelper[immFuts];
 	    Date immDate = new Date();
