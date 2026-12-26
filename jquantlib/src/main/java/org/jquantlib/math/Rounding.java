@@ -21,8 +21,9 @@
  */
 package org.jquantlib.math;
 
+import java.util.Arrays;
+
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
  * Basic rounding class.
@@ -34,6 +35,13 @@ public class Rounding {
     public Type type_;
     private int precision_;
     private int digit_;
+
+    /**
+     * Up to 16 decimal places; the other entries are zero, and the result is then not a number.
+     * C++ parity: {@code fast_pow10} (ql/math/rounding.cpp:29-39, v1.44.1).
+     */
+    private static final double[] POWERS_OF_TEN = Arrays.copyOf(new double[] {1.0E0, 1.0E1, 1.0E2, 1.0E3, 1.0E4, 1.0E5, 1.0E6,
+            1.0E7, 1.0E8, 1.0E9, 1.0E10, 1.0E11, 1.0E12, 1.0E13, 1.0E14, 1.0E15, 1.0E16}, 0x20);
 
     /**
      * Instances built through this constructor don't perform any rounding.
@@ -74,15 +82,10 @@ public class Rounding {
         if ( type_ == Rounding.Type.None )
             return value;
 
-        /*Real*/
-        final double mult = JQuantMath.pow(10.0, precision_);
+        final double mult = POWERS_OF_TEN[precision_ & 0x1F];
         final boolean neg = (value < 0.0);
-        /*Real*/
         double lvalue = Math.abs(value) * mult;
-        /*Real*/
-        final double integral = ((int) lvalue);
-        /*Real*/
-        final double modVal = (lvalue - (int) lvalue);
+        final double modVal = Double.isInfinite(lvalue) ? 0.0 : lvalue % 1.0;
         lvalue -= modVal;
         switch ( type_ ) {
         case Down:
