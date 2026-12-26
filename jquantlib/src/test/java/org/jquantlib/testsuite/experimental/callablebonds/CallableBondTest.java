@@ -334,6 +334,32 @@ public class CallableBondTest {
     }
 
     @Test
+    public void testUnexercisableCallability() {
+        final Vars vars = new Vars(new Date(3, Month.June, 2004), 3).curve(0.032);
+        final Schedule schedule = vars.schedule();
+        final PricingEngine engine = vars.treeEngine();
+        final Date couponDate = schedule.date(8);
+
+        for (final Callability.Type type : new Callability.Type[] { Callability.Type.Call, Callability.Type.Put }) {
+            final boolean call = type == Callability.Type.Call;
+            final Callability onCouponDate = exercise(type, call ? 100.0 : 110.0, couponDate);
+            final CallableFixedRateBond expected = vars.fixedBond(10000.0, schedule, 0.05, schedule(onCouponDate));
+            expected.setPricingEngine(engine);
+
+            for (int days = 1; days <= 7; ++days) {
+                final Callability unreachable = new Callability(
+                        new Callability.Price(call ? 200.0 : 0.0, Callability.Price.Type.Dirty), type,
+                        couponDate.sub(days));
+                final CallableFixedRateBond bond =
+                        vars.fixedBond(10000.0, schedule, 0.05, schedule(unreachable, onCouponDate));
+                bond.setPricingEngine(engine);
+                assertEquals("unexercisable " + type + " on " + unreachable.date(), expected.cleanPrice(),
+                        bond.cleanPrice(), 1.0e-10);
+            }
+        }
+    }
+
+    @Test
     public void testBlackEngine() {
         final Vars vars = new Vars(new Date(20, Month.September, 2022), 3).curve(0.03);
         final CallableZeroCouponBond bond =
