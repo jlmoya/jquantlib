@@ -40,6 +40,18 @@ struct Date : QuantLib::Date {
 };
 #include <Examples/ConvertibleBonds/ConvertibleBonds.cpp>
 }
+namespace asian_option {
+#include <Examples/AsianOption/AsianOption.cpp>
+}
+namespace callable_bonds {
+#include <Examples/CallableBonds/CallableBonds.cpp>
+}
+namespace cvairs {
+#include <Examples/CVAIRS/CVAIRS.cpp>
+}
+namespace multidim_integral {
+#include <Examples/MultidimIntegral/MultidimIntegral.cpp>
+}
 // The tree of 300 steps takes nearly all of the time of this example. Here no engine gets more than 50.
 namespace bermudan_swaption_50_steps {
 class TreeSwaptionEngine : public QuantLib::TreeSwaptionEngine {
@@ -89,6 +101,10 @@ int main() {
     record(out, "FRA", fra::example);
     record(out, "Repo", repo::example);
     record(out, "ConvertibleBonds", convertible_bonds::example);
+    record(out, "AsianOption", asian_option::example);
+    record(out, "CallableBonds", callable_bonds::example);
+    record(out, "CVAIRS", cvairs::example);
+    record(out, "MultidimIntegral", [](int, char**) { return multidim_integral::example(); });
     out.write();
     return 0;
 }

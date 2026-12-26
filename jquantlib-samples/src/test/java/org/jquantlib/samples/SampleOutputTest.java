@@ -65,6 +65,11 @@ public class SampleOutputTest {
         IndexManager.getInstance().clearHistories();
     }
 
+    @Test
+    public void asianOption() throws IOException {
+        sameLines("AsianOption", new AsianOptions());
+    }
+
     /**
      * One digit is left out: the last one of the mean reversion of the Black-Karasinski model, 0.044275 in C++ and
      * 0.044274 here. The calibration does not determine it: in C++ itself the number goes from 0.04427467 to 0.04427621
@@ -88,6 +93,16 @@ public class SampleOutputTest {
         sameLines("Bonds", new Bonds());
     }
 
+    @Test
+    public void callableBonds() throws IOException {
+        sameLines("CallableBonds", new CallableBonds());
+    }
+
+    @Test
+    public void counterpartyRiskOfSwaps() throws IOException {
+        sameLines("CVAIRS", new CVAIRS());
+    }
+
     /** The example starts from the date of today; the expected lines are for this one. */
     @Test
     public void convertibleBonds() throws IOException {
@@ -102,6 +117,11 @@ public class SampleOutputTest {
     @Test
     public void fra() throws IOException {
         sameLines("FRA", new FRA());
+    }
+
+    @Test
+    public void multidimIntegral() throws IOException {
+        sameLines("MultidimIntegral", new MultidimIntegrals());
     }
 
     @Test

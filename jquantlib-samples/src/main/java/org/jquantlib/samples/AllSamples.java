@@ -10,16 +10,20 @@ public class AllSamples {
     }
 
     private static final List<Supplier<Runnable>> COMPLETE = List.of(
+        AsianOptions::new,
         // a small tree, so that this takes seconds and not minutes
         () -> new BermudanSwaption(50),
         Bonds::new,
+        CVAIRS::new,
         Calendars::new,
+        CallableBonds::new,
         ConvertibleBonds::new,
         CoxRossWithHullWhite::new,
         Dates::new,
         DiscreteHedging::new,
         EquityOptions::new,
         FRA::new,
+        MultidimIntegrals::new,
         Processes::new,
         Replication::new,
         Repo::new,
