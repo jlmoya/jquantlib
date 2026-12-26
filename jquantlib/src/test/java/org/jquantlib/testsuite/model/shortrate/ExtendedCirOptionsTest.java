@@ -87,7 +87,9 @@ public class ExtendedCirOptionsTest {
                 final double s = o.getDouble("s");
                 final double strike = o.getDouble("strike");
                 final double bond = model.discountBond(t, s, 0.03);
-                if (Math.abs(bond - o.getDouble("bond")) > 1.0e-12 * o.getDouble("bond")) {
+                final double expectedBond = o.getDouble("bond");
+                if (!Double.isFinite(bond) || !Double.isFinite(expectedBond)
+                        || Math.abs(bond - expectedBond) > 1.0e-12 * expectedBond) {
                     failures.add("bond " + bond + ", C++ " + o);
                 }
                 check("call", o, model.discountBondOption(Option.Type.Call, strike, t, s));
