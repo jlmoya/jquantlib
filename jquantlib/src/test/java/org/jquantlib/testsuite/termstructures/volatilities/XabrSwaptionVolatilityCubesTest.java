@@ -6,13 +6,17 @@
  */
 package org.jquantlib.testsuite.termstructures.volatilities;
 
+import static org.junit.Assert.assertEquals;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.experimental.volatility.NoArbSabrSwaptionVolatilityCube;
 import org.jquantlib.experimental.volatility.ZabrSmileSection.Evaluation;
 import org.jquantlib.experimental.volatility.ZabrSwaptionVolatilityCube;
 import org.jquantlib.indexes.SwapIndex;
@@ -26,6 +30,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
 import org.jquantlib.termstructures.volatilities.swaption.InterpolatedSwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SabrSwaptionVolatilityCube;
 import org.jquantlib.termstructures.volatilities.swaption.SwaptionVolatilityDiscrete;
@@ -34,6 +39,7 @@ import org.jquantlib.termstructures.volatilities.swaption.XabrSwaptionVolatility
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
@@ -44,8 +50,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * SABR and ZABR swaption cubes, mostly with fixed parameters, so that no optimizer stands between the input and the
- * result. Reference: {@code migration-harness/cpp/probes/termstructures/volatility/xabr_swaption_cubes_probe.cpp}.
+ * SABR, no-arbitrage SABR and ZABR swaption cubes, calibrated in one pass and in two, mostly with fixed parameters, so
+ * that no optimizer stands between the input and the result. Reference: {@code migration-harness/cpp/probes/termstructures/volatility/xabr_swaption_cubes_probe.cpp}.
  */
 public class XabrSwaptionVolatilityCubesTest {
 
@@ -79,6 +85,7 @@ public class XabrSwaptionVolatilityCubesTest {
         private List<List<SimpleQuote>> spreads = new ArrayList<>();
         private final List<List<SimpleQuote>> guess = new ArrayList<>();
         private final SwaptionVolatilityMatrix atm;
+        private final Handle<SwaptionVolatilityStructure> atmHandle;
         private SwapIndex longIndex;
         private SwapIndex shortIndex;
         private double tolerance = 1.0;
@@ -86,6 +93,8 @@ public class XabrSwaptionVolatilityCubesTest {
         private boolean atmCalibrated;
         private boolean backwardFlat;
         private boolean maxError;
+        private boolean singlePass;
+        private double cutoffStrike = 0.0001;
         private EndCriteria endCriteria;
 
         private Market(final int parameters) {
@@ -110,6 +119,7 @@ public class XabrSwaptionVolatilityCubesTest {
             atm = new SwaptionVolatilityMatrix(new Target(), BusinessDayConvention.Following,
                     List.of(years(1), years(2), years(4), years(7)), List.of(years(1), years(2), years(5), years(10)),
                     vols, new Actual365Fixed(), false, type, shifts);
+            atmHandle = new Handle<>(atm);
             for (int i = 0; i < 9; ++i) {
                 final List<SimpleQuote> row = new ArrayList<>();
                 for (final double s : new double[] { 0.06, 0.02, 0.0, -0.002, 0.011 }) {
@@ -137,17 +147,25 @@ public class XabrSwaptionVolatilityCubesTest {
         }
 
         private SabrSwaptionVolatilityCube sabr() {
-            return new SabrSwaptionVolatilityCube(new Handle<SwaptionVolatilityStructure>(atm), optionTenors,
-                    swapTenors, strikes, handles(spreads), longIndex, shortIndex, false, handles(guess), fixed,
-                    atmCalibrated, endCriteria, tolerance, null, Constants.NULL_REAL, maxError, 50, backwardFlat,
-                    0.0001);
+            return sabr(atmHandle);
+        }
+
+        private SabrSwaptionVolatilityCube sabr(final Handle<SwaptionVolatilityStructure> surface) {
+            return new SabrSwaptionVolatilityCube(surface, optionTenors, swapTenors, strikes, handles(spreads),
+                    longIndex, shortIndex, false, handles(guess), fixed, atmCalibrated, endCriteria, tolerance, null,
+                    Constants.NULL_REAL, maxError, 50, backwardFlat, cutoffStrike, singlePass);
+        }
+
+        private NoArbSabrSwaptionVolatilityCube noArbitrage() {
+            return new NoArbSabrSwaptionVolatilityCube(atmHandle, optionTenors, swapTenors, strikes, handles(spreads),
+                    longIndex, shortIndex, false, handles(guess), fixed, atmCalibrated, endCriteria, tolerance, null,
+                    Constants.NULL_REAL, maxError, 50, backwardFlat, cutoffStrike, singlePass);
         }
 
         private ZabrSwaptionVolatilityCube zabr(final Evaluation evaluation) {
-            return new ZabrSwaptionVolatilityCube(new Handle<SwaptionVolatilityStructure>(atm), optionTenors,
-                    swapTenors, strikes, handles(spreads), longIndex, shortIndex, false, handles(guess), fixed,
-                    atmCalibrated, evaluation, endCriteria, tolerance, null, Constants.NULL_REAL, maxError, 50,
-                    backwardFlat, 0.0001);
+            return new ZabrSwaptionVolatilityCube(atmHandle, optionTenors, swapTenors, strikes, handles(spreads),
+                    longIndex, shortIndex, false, handles(guess), fixed, atmCalibrated, evaluation, endCriteria,
+                    tolerance, null, Constants.NULL_REAL, maxError, 50, backwardFlat, cutoffStrike, singlePass);
         }
 
         private ZabrSwaptionVolatilityCube zabr() {
@@ -183,15 +201,19 @@ public class XabrSwaptionVolatilityCubesTest {
     }
 
     private void described(final String name, final JSONObject cpp, final Market market) {
-        final XabrSwaptionVolatilityCube cube = market.cube();
-        check.values(name + ", sparse", cpp.get("sparse"), () -> rows(cube.sparseSabrParameters()));
-        if (market.atmCalibrated) {
-            check.values(name + ", dense", cpp.get("dense"), () -> rows(cube.denseSabrParameters()));
+        described(name, cpp, market.cube(), market.atmCalibrated || market.singlePass, Tolerance.TIGHT_REL);
+    }
+
+    private void described(final String name, final JSONObject cpp, final XabrSwaptionVolatilityCube cube,
+            final boolean dense, final double tolerance) {
+        check.values(name + ", sparse", cpp.get("sparse"), tolerance, () -> rows(cube.sparseSabrParameters()));
+        if (dense) {
+            check.values(name + ", dense", cpp.get("dense"), tolerance, () -> rows(cube.denseSabrParameters()));
             check.values(name + ", atm calibrated", cpp.get("atm calibrated"),
                     () -> rows(cube.volCubeAtmCalibrated()));
         }
         check.values(name + ", market", cpp.get("market"), () -> rows(cube.marketVolCube()));
-        check.values(name + ", volatilities", cpp.get("volatilities"), () -> volatilities(cube));
+        check.values(name + ", volatilities", cpp.get("volatilities"), tolerance, () -> volatilities(cube));
     }
 
     @Test
@@ -247,12 +269,141 @@ public class XabrSwaptionVolatilityCubesTest {
         check.assertNoDifference();
     }
 
+    private void singlePass(final String name, final Market market) {
+        singlePass(name, market, market::cube, Tolerance.TIGHT_REL);
+    }
+
+    private void singlePass(final String name, final Market market, final Supplier<XabrSwaptionVolatilityCube> cube,
+            final double tolerance) {
+        market.singlePass = true;
+        for (final boolean atmCalibrated : new boolean[] { false, true }) {
+            market.atmCalibrated = atmCalibrated;
+            final String full = "single pass, " + name + (atmCalibrated ? ", atm calibrated" : "");
+            described(full, expected(full), cube.get(), true, tolerance);
+        }
+    }
+
+    @Test
+    public void oneCalibrationInsteadOfTwo() {
+        singlePass("sabr", new Market(4));
+        final Market flat = new Market(4);
+        flat.backwardFlat = true;
+        singlePass("sabr backward flat", flat);
+        final Market cut = new Market(4, VolatilityType.ShiftedLognormal, 0.01);
+        cut.cutoffStrike = 0.03;
+        singlePass("sabr shifted", cut);
+        singlePass("sabr normal", new Market(4, VolatilityType.Normal, 0.0));
+        final Market one = new Market(4);
+        one.strikes = List.of(0.0);
+        one.spreads.replaceAll(row -> row.subList(1, 2));
+        singlePass("one strike", one);
+        singlePass("zabr", new Market(5));
+        singlePass("zabr normal", new Market(5, VolatilityType.Normal, 0.0));
+        final Market small = new Market(4);
+        small.strikes = List.of(-0.01, 0.0, 0.005);
+        small.spreads.replaceAll(row -> row.subList(1, 4));
+        singlePass("no arbitrage", small, small::noArbitrage, Tolerance.TIGHT_REL);
+        final Market free = new Market(4);
+        free.fixed = new boolean[] { false, true, false, false };
+        // C++'s own fits move by up to 5.9e-11 (relative) when the spreads change in the last bit
+        singlePass("sabr fitted", free, free::cube, 1.0e-10);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void aRecalibrationInOnePassIsKept() {
+        final JSONObject cpp = expected("single pass, recalibration");
+        final Market market = new Market(4);
+        market.singlePass = true;
+        for (final boolean atmCalibrated : new boolean[] { false, true }) {
+            market.atmCalibrated = atmCalibrated;
+            final String suffix = atmCalibrated ? ", atm calibrated" : "";
+            final SabrSwaptionVolatilityCube cube = market.sabr();
+            cube.recalibration(new double[] { 0.6, 0.65, 0.75 }, years(5));
+            sparse("recalibrated" + suffix, cpp, cube);
+            check.values("recalibrated, dense" + suffix, cpp.get("recalibrated, dense" + suffix),
+                    () -> rows(cube.denseSabrParameters()));
+            check.values("recalibrated, market" + suffix, cpp.get("recalibrated, market" + suffix),
+                    () -> rows(cube.volCubeAtmCalibrated()));
+            market.spreads.get(4).get(1).setValue(0.03);
+            cube.updateAfterRecalibration();
+            sparse("updated" + suffix, cpp, cube);
+            market.spreads.get(4).get(1).setValue(0.02);
+        }
+        check.assertNoDifference();
+    }
+
+    private void refusedInOnePass(final String what, final Market market) {
+        market.singlePass = true;
+        check.error(what, expected("single pass, refused").get(what), () -> market.cube().sparseSabrParameters());
+    }
+
+    @Test
+    public void refusedInOnePass() {
+        final JSONObject cpp = expected("single pass, refused");
+        for (final boolean maxError : new boolean[] { false, true }) {
+            final Market market = new Market(4);
+            market.atmCalibrated = true;
+            market.tolerance = 0.001;
+            market.maxError = maxError;
+            refusedInOnePass(maxError ? "max error" : "tolerance", market);
+        }
+        final Market iterations = new Market(4);
+        iterations.atmCalibrated = true;
+        iterations.fixed[0] = false;
+        iterations.endCriteria = new EndCriteria(3, 2, 1e-8, 1e-8, 1e-8);
+        refusedInOnePass("max iterations", iterations);
+        final Market options = new Market(4);
+        options.optionTenors.set(2, years(5));
+        refusedInOnePass("option times", options);
+        final Market swaps = new Market(4);
+        swaps.swapTenors.set(2, years(7));
+        refusedInOnePass("swap lengths", swaps);
+
+        final Market shifted = new Market(5, VolatilityType.ShiftedLognormal, 0.01);
+        shifted.singlePass = true;
+        check.same("zabr shifted", cpp.get("zabr shifted"), () -> {
+            shifted.zabr().sparseSabrParameters();
+            return "no error";
+        });
+        shifted.atmCalibrated = true;
+        refusedInOnePass("zabr shifted, atm calibrated", shifted);
+
+        final Handle<SwaptionVolatilityStructure> constant = new Handle<>(new ConstantSwaptionVolatility(0,
+                new Target(), BusinessDayConvention.Following, 0.2, new Actual365Fixed()));
+        for (final boolean singlePass : new boolean[] { false, true }) {
+            final Market market = new Market(4);
+            market.singlePass = singlePass;
+            market.atmCalibrated = !singlePass;
+            final String what = singlePass ? "no pillars, single pass" : "no pillars";
+            check.error(what, cpp.get(what), () -> market.sabr(constant).sparseSabrParameters());
+        }
+
+        final Market section = new Market(4);
+        section.singlePass = true;
+        section.atmCalibrated = true;
+        section.tolerance = 0.5;
+        final SabrSwaptionVolatilityCube cube = section.sabr();
+        check.error("section tolerance", cpp.get("section tolerance"), () -> cube.recalibration(0.01, years(5)));
+        check.assertNoDifference();
+    }
+
+    /** C++ has a matrix without rows too. */
+    @Test
+    public void denseParametersOfASparseCube() {
+        final Matrix dense = new Market(4).sabr().denseSabrParameters();
+        assertEquals(0, dense.rows() * dense.columns());
+    }
+
     @Test
     public void aRecalibrationIsKept() {
         final JSONObject cpp = expected("recalibration");
         final Market market = new Market(4);
         final SabrSwaptionVolatilityCube cube = market.sabr();
-        check.error("too early", cpp.get("too early"), () -> cube.recalibration(0.7, years(5)));
+        check.same("too early", cpp.get("too early"), () -> {
+            cube.recalibration(0.7, years(5));
+            return "no error";
+        });
         sparse("sparse", cpp, cube);
         cube.recalibration(0.7, months(60));
         sparse("recalibrated", cpp, cube);

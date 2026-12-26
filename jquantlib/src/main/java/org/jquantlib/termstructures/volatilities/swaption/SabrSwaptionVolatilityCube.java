@@ -71,9 +71,24 @@ public class SabrSwaptionVolatilityCube extends XabrSwaptionVolatilityCube {
             final boolean isAtmCalibrated, final EndCriteria endCriteria, final double maxErrorTolerance,
             final OptimizationMethod optMethod, final double errorAccept, final boolean useMaxError,
             final int maxGuesses, final boolean backwardFlat, final double cutoffStrike) {
+        this(atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
+                vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated, endCriteria,
+                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike, false);
+    }
+
+    public SabrSwaptionVolatilityCube(final Handle< SwaptionVolatilityStructure > atmVolStructure,
+            final List< Period > optionTenors, final List< Period > swapTenors, final List< Double > strikeSpreads,
+            final List< List< Handle< Quote > > > volSpreads, final SwapIndex swapIndexBase,
+            final SwapIndex shortSwapIndexBase, final boolean vegaWeightedSmileFit,
+            final List< List< Handle< Quote > > > parametersGuess, final boolean[] isParameterFixed,
+            final boolean isAtmCalibrated, final EndCriteria endCriteria, final double maxErrorTolerance,
+            final OptimizationMethod optMethod, final double errorAccept, final boolean useMaxError,
+            final int maxGuesses, final boolean backwardFlat, final double cutoffStrike,
+            final boolean singlePassCalibration) {
         super(N_PARAMS, atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase,
                 shortSwapIndexBase, vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated, endCriteria,
-                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike);
+                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike,
+                singlePassCalibration);
         QL.require(isParameterFixed.length >= N_PARAMS, "not enough flags for the parameters");
     }
 
@@ -86,7 +101,7 @@ public class SabrSwaptionVolatilityCube extends XabrSwaptionVolatilityCube {
                 optMethod(), errorAccept(), useMaxError(), maxGuesses(), shift, volatilityType());
         sabr.update();
         return new SmileCalibrationResult(sabr.alpha(), sabr.beta(), sabr.nu(), sabr.rho(), sabr.rmsError(),
-                sabr.maxError(), sabr.endCriteria().ordinal());
+                sabr.maxError(), sabr.endCriteria().ordinal(), sabr.interpolationWeights());
     }
 
     @Override

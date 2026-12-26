@@ -92,9 +92,24 @@ public class ZabrSwaptionVolatilityCube extends XabrSwaptionVolatilityCube {
             final EndCriteria endCriteria, final double maxErrorTolerance, final OptimizationMethod optMethod,
             final double errorAccept, final boolean useMaxError, final int maxGuesses, final boolean backwardFlat,
             final double cutoffStrike) {
+        this(atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
+                vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated, evaluation, endCriteria,
+                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike, false);
+    }
+
+    public ZabrSwaptionVolatilityCube(final Handle< SwaptionVolatilityStructure > atmVolStructure,
+            final List< Period > optionTenors, final List< Period > swapTenors, final List< Double > strikeSpreads,
+            final List< List< Handle< Quote > > > volSpreads, final SwapIndex swapIndexBase,
+            final SwapIndex shortSwapIndexBase, final boolean vegaWeightedSmileFit,
+            final List< List< Handle< Quote > > > parametersGuess, final boolean[] isParameterFixed,
+            final boolean isAtmCalibrated, final ZabrSmileSection.Evaluation evaluation,
+            final EndCriteria endCriteria, final double maxErrorTolerance, final OptimizationMethod optMethod,
+            final double errorAccept, final boolean useMaxError, final int maxGuesses, final boolean backwardFlat,
+            final double cutoffStrike, final boolean singlePassCalibration) {
         super(N_PARAMS, atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase,
                 shortSwapIndexBase, vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated, endCriteria,
-                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike);
+                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike,
+                singlePassCalibration);
         this.evaluation_ = evaluation;
     }
 
@@ -111,7 +126,7 @@ public class ZabrSwaptionVolatilityCube extends XabrSwaptionVolatilityCube {
                 endCriteria(), optMethod(), errorAccept(), useMaxError(), maxGuesses(), evaluation_);
         zabr.update();
         return new SmileCalibrationResult(zabr.alpha(), zabr.beta(), zabr.nu(), zabr.rho(), zabr.gamma(),
-                zabr.rmsError(), zabr.maxError(), zabr.endCriteria().ordinal());
+                zabr.rmsError(), zabr.maxError(), zabr.endCriteria().ordinal(), zabr.interpolationWeights());
     }
 
     @Override
