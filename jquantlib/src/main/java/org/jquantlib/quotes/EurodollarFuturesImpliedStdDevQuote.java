@@ -29,7 +29,6 @@ package org.jquantlib.quotes;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.pricingengines.BlackFormula;
-import org.jquantlib.util.LazyObject;
 
 /**
  * Quote for the Eurodollar-future implied standard deviation.
@@ -46,18 +45,10 @@ import org.jquantlib.util.LazyObject;
  * out-of-the-money side: a put price gives a {@code Call} on the rate when
  * {@code strikeRate > forwardRate}, otherwise a call price gives a {@code Put}.
  *
- * <p>Unlike its C++ counterpart, this class does <b>not</b> extend {@link Quote}
- * — Java single inheritance forces a choice between {@link Quote} and
- * {@link LazyObject}. Following the convention used by {@link ImpliedStdDevQuote}
- * (and JQuantLib's broader migration pattern for {@code Quote}+{@code LazyObject}
- * classes), we extend {@link LazyObject} and expose the {@link Quote}-style API
- * ({@code value()}, {@code isValid()}) directly.
- *
  * @see Quote
- * @see LazyObject
  * @see BlackFormula#blackFormulaImpliedStdDev
  */
-public class EurodollarFuturesImpliedStdDevQuote extends LazyObject {
+public class EurodollarFuturesImpliedStdDevQuote extends LazyQuote {
 
     private static final double DISCOUNT = 1.0;
     private static final double DISPLACEMENT = 0.0;

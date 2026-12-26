@@ -66,7 +66,16 @@ public abstract class Quote implements Observable {
      * @see Observable
      * @see DefaultObservable
      */
-    private final Observable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
+    private final Observable delegatedObservable;
+
+    protected Quote() {
+        this.delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
+    }
+
+    /** @param observable keeps the observers of this quote and notifies them */
+    Quote(final Observable observable) {
+        this.delegatedObservable = observable;
+    }
 
     /**
      * @return the current value

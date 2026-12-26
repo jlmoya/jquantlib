@@ -118,11 +118,345 @@
       },
       "inputs": {},
       "name": "calls when the result is not a number"
+    },
+    {
+      "expected": [
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 1.0468494424494414,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.5234247212247207,
+          "what": "start"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.9705224446490989,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.48526122232454943,
+          "what": "forward"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 1.0262271452702536,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.5131135726351268,
+          "what": "price"
+        },
+        {
+          "calculated": true,
+          "derived valid": true,
+          "derived value": 1.0262271452702536,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.5131135726351268,
+          "what": "same price"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 1.0041277124995147,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.5020638562497574,
+          "what": "all changes"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 1.0041277124995147,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.5020638562497574,
+          "what": "frozen"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.9244607568133287,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.46223037840666437,
+          "what": "unfrozen"
+        },
+        {
+          "calculated": true,
+          "derived valid": true,
+          "derived value": 0.9244607569081967,
+          "notifications": 1,
+          "refusal": "none",
+          "valid": true,
+          "value": 0.46223037845409837,
+          "what": "recalculated"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8987341058180407,
+          "notifications": 2,
+          "valid": true,
+          "value": 0.44936705290902035,
+          "what": "all changes, each forwarded"
+        }
+      ],
+      "inputs": {},
+      "name": "quote on a quote/implied"
+    },
+    {
+      "expected": [
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8796577475150116,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.4398288737575058,
+          "what": "start"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8427513639960571,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.42137568199802855,
+          "what": "future"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8984692690836764,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.4492346345418382,
+          "what": "call"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.898469269049945,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.4492346345249725,
+          "what": "put"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.9154861003147299,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.45774305015736494,
+          "what": "all changes"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.9154861003147299,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.45774305015736494,
+          "what": "frozen"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8745712615563708,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.4372856307781854,
+          "what": "unfrozen"
+        },
+        {
+          "calculated": true,
+          "derived valid": true,
+          "derived value": 0.8745712615211945,
+          "notifications": 1,
+          "refusal": "none",
+          "valid": true,
+          "value": 0.43728563076059723,
+          "what": "recalculated"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.8876211863019736,
+          "notifications": 3,
+          "valid": true,
+          "value": 0.4438105931509868,
+          "what": "all changes, each forwarded"
+        }
+      ],
+      "inputs": {},
+      "name": "quote on a quote/eurodollar"
+    },
+    {
+      "expected": [
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 0,
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "start"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 1,
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "put"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 1,
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "all changes"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 0,
+          "valid": false,
+          "value": 0.15,
+          "what": "frozen"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 1,
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "unfrozen"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 1,
+          "refusal": "empty Handle cannot be dereferenced",
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "recalculated"
+        },
+        {
+          "calculated": false,
+          "derived valid": false,
+          "derived value": "invalid DerivedQuote",
+          "notifications": 1,
+          "valid": false,
+          "value": "empty Handle cannot be dereferenced",
+          "what": "all changes, each forwarded"
+        }
+      ],
+      "inputs": {},
+      "name": "quote on a quote/eurodollar without a call"
+    },
+    {
+      "expected": [
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.06384676117786975,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.031923380588934874,
+          "what": "start"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.06593994521919117,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.03296997260959558,
+          "what": "rate"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.06696242378141583,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.033481211890707914,
+          "what": "spread"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.06696238902228187,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.033481194511140934,
+          "what": "next day"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.07008068618996328,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.03504034309498164,
+          "what": "all changes"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.07008068618996328,
+          "notifications": 0,
+          "valid": true,
+          "value": 0.03504034309498164,
+          "what": "frozen"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.07217862677990196,
+          "notifications": 1,
+          "valid": true,
+          "value": 0.03608931338995098,
+          "what": "unfrozen"
+        },
+        {
+          "calculated": true,
+          "derived valid": true,
+          "derived value": 0.07217862677990196,
+          "notifications": 1,
+          "refusal": "none",
+          "valid": true,
+          "value": 0.03608931338995098,
+          "what": "recalculated"
+        },
+        {
+          "calculated": false,
+          "derived valid": true,
+          "derived value": 0.07530196258971474,
+          "notifications": 7,
+          "valid": true,
+          "value": 0.03765098129485737,
+          "what": "all changes, each forwarded"
+        }
+      ],
+      "inputs": {},
+      "name": "quote on a quote/forward swap"
     }
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-26T01:57:29Z",
+  "generated_at": "2026-12-26T07:56:33Z",
   "generated_by": "calculated_quotes_probe",
   "test_group": "quotes/calculated_quotes"
 }
