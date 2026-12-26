@@ -1,17 +1,12 @@
 // migration-harness/cpp/probes/instruments/bermudanswaption_probe.cpp
 //
-// Probe for Phase 5e.5b-CFC-d-39 (BermudanSwaptionTest body-fill).
-//
-// Cross-validates the cached NPVs that QuantLib v1.42.1
-// test-suite/bermudanswaption.cpp asserts in
+// The NPVs that QuantLib v1.44.1 test-suite/bermudanswaption.cpp compares with
+// printed values, in all digits:
 //   - testCachedValues   (HW Bermudan, 1y x 5y, two exercise schedules)
 //   - testCachedG2Values (G2 Bermudan, 1y x 5y, 5 strikes, tree + FD)
 //
-// The cached values hardcoded in the C++ test (e.g. itmValue=42.2402) are
-// shipped under "usingAtParCoupons=false" (the modern v1.42.1 default), and
-// were targeted only at 1e-4 tolerance. We re-emit them via this probe so
-// the Java test can pin at TIGHT (1e-12 rel / 1e-14 abs) against a fresh
-// run from the pinned v1.42.1 SHA.
+// Both with coupons at par (the default) and with indexed coupons; the C++ test
+// has a set of printed values for each.
 
 #include <ql/version.hpp>
 
@@ -93,6 +88,12 @@ struct CommonVars {
 int main() {
     ReferenceWriter out("instruments/bermudan_swaption",
                         QL_VERSION, "bermudanswaption_probe");
+
+    for (const std::string& coupons : {std::string(), std::string("_indexed_coupons")}) {
+    if (coupons.empty())
+        IborCoupon::Settings::instance().createAtParCoupons();
+    else
+        IborCoupon::Settings::instance().createIndexedCoupons();
 
     // ------------------------------------------------------------------
     // Case 1: testCachedValues  — Bermudan HW (tree + FDM), 2002-02-15
@@ -190,7 +191,7 @@ int main() {
             {"atm_tree_shifted", atmTreeShifted},
             {"otm_tree_shifted", otmTreeShifted}
         };
-        out.addCase("cached_hw", inputs, expected);
+        out.addCase("cached_hw" + coupons, inputs, expected);
     }
 
     // ------------------------------------------------------------------
@@ -258,8 +259,11 @@ int main() {
             {"fdm",  fdmVals},
             {"tree", treeVals}
         };
-        out.addCase("cached_g2", inputs, expected);
+        out.addCase("cached_g2" + coupons, inputs, expected);
     }
+
+    } // coupons
+    IborCoupon::Settings::instance().createAtParCoupons();
 
     // ------------------------------------------------------------------
     // Case 3: Bermudan swaptions on overnight-indexed swaps, 2002-02-15

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.Thirty360;
@@ -54,31 +55,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-/**
- * Phase 5f port of {@code test-suite/shortratemodels.cpp} v1.42.1
- * (445 LOC, 6 test cases).
- *
- * <p>Cached HullWhite + ExtendedCoxIngersollRoss test cases body-filled in
- * Phase 5e.5b-CFC-d-37. The two cases that originally depended on
- * infrastructure not yet present in the Java port have since been
- * unblocked and are now active:
- * <ul>
- *   <li>{@link #testCachedHullWhiteFixedReversion} — un-ignored in
- *       Phase 5e.5b-CFC-d-201 once the projection-aware
- *       {@code CalibratedModel.calibrate(..., fixParameters)} overload
- *       landed (matching C++ {@code HullWhite::FixedReversion}
- *       semantics).</li>
- *   <li>{@link #testSwaps} — un-ignored in Phase 5e.5b-CFC-d-231
- *       once {@code DiscountCurve} (interpolated discount-factor yield
- *       curve) and {@link org.jquantlib.pricingengines.swap.TreeVanillaSwapEngine}
- *       both landed.</li>
- * </ul>
- *
- * <p>All 6 cases now run unconditionally on the standard JUnit profile.
- *
- * <p>Source: {@code test-suite/shortratemodels.cpp} v1.42.1 @
- * {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/shortratemodels.cpp} of C++ v1.44.1. */
 public class ShortRateModelsTest {
 
     /** Calibration helper data — five swaption vols across a 5x5 grid. */
@@ -101,6 +78,10 @@ public class ShortRateModelsTest {
             new CalibrationData(5, 1, 0.1000)
     };
 
+    private static boolean usingAtParCoupons() {
+        return IborCoupon.Settings.getInstance().usingAtParCoupons();
+    }
+
     /** The extended CIR model tells its observers when its curve is relinked. */
     @Test
     public void testExtendedCoxIngersollRossUpdatesWhenTermStructureRelinks() {
@@ -117,13 +98,7 @@ public class ShortRateModelsTest {
         assertTrue("extended CIR model was not notified of the curve relink", flag.isUp());
     }
 
-    /**
-     * Hull-White calibration against cached values using swaptions with
-     * start delay. Java's {@code IborCoupon.Settings.usingAtParCoupons()}
-     * defaults to {@code true}, so we compare against the at-par-coupons
-     * branch of {@code testCachedHullWhite} (cachedA = 0.0464041,
-     * cachedSigma = 0.00579912). Tolerance per C++ source: 1.3e-5.
-     */
+    /** Hull-White calibration against cached values, with swaptions that have a start delay. */
     @Test
     public void testCachedHullWhite() {
         final Date today = new Date(15, Month.February, 2002);
@@ -157,9 +132,8 @@ public class ShortRateModelsTest {
 
         model.calibrate(swaptions, optimizer, endCriteria, new NoConstraint(), null);
 
-        // at-par-coupons branch (Java default)
-        final double cachedA = 0.0464041;
-        final double cachedSigma = 0.00579912;
+        final double cachedA = usingAtParCoupons() ? 0.0464041 : 0.0463679;
+        final double cachedSigma = usingAtParCoupons() ? 0.00579912 : 0.00579831;
         final double tolerance = 1.3e-5;
 
         final Array xMin = model.params();
@@ -174,21 +148,7 @@ public class ShortRateModelsTest {
         }
     }
 
-    /**
-     * Hull-White calibration against cached values with the mean-reversion
-     * {@code a} held fixed via {@link HullWhite#FixedReversion()}. Java's
-     * {@code IborCoupon.Settings.usingAtParCoupons()} defaults to
-     * {@code true}, so we compare against the at-par-coupons branch of
-     * {@code testCachedHullWhiteFixedReversion} (cachedA = 0.05,
-     * cachedSigma = 0.00585858). Tolerance per C++ source: 1.0e-5.
-     *
-     * <p>Exercises the projection-aware
-     * {@link org.jquantlib.model.CalibratedModel#calibrate(java.util.List,
-     * org.jquantlib.math.optimization.OptimizationMethod,
-     * org.jquantlib.math.optimization.EndCriteria,
-     * org.jquantlib.math.optimization.Constraint, double[], boolean[])}
-     * overload added in Phase 5e.5b-CFC-d-201.
-     */
+    /** Hull-White calibration against cached values, with the reversion {@code a} fixed. */
     @Test
     public void testCachedHullWhiteFixedReversion() {
         final Date today = new Date(15, Month.February, 2002);
@@ -227,9 +187,8 @@ public class ShortRateModelsTest {
         model.calibrate(swaptions, optimizer, endCriteria, new NoConstraint(), null,
                 HullWhite.FixedReversion());
 
-        // at-par-coupons branch (Java default)
         final double cachedA = 0.05;
-        final double cachedSigma = 0.00585858;
+        final double cachedSigma = usingAtParCoupons() ? 0.00585858 : 0.00585835;
         final double tolerance = 1.0e-5;
 
         final Array xMin = model.params();
@@ -244,13 +203,7 @@ public class ShortRateModelsTest {
         }
     }
 
-    /**
-     * Hull-White calibration against cached values using swaptions without
-     * start delay (custom {@link IborIndex} with zero fixing days). Compares
-     * against the at-par-coupons branch of {@code testCachedHullWhite2}:
-     * cachedA = 0.0482063, cachedSigma = 0.00582687. Tolerance per C++
-     * source: 1.0e-5.
-     */
+    /** Hull-White calibration against cached values, with swaptions without a start delay. */
     @Test
     public void testCachedHullWhite2() {
         final Date today = new Date(15, Month.February, 2002);
@@ -290,8 +243,8 @@ public class ShortRateModelsTest {
 
         model.calibrate(swaptions, optimizer, endCriteria, new NoConstraint(), null);
 
-        final double cachedA = 0.0482063;
-        final double cachedSigma = 0.00582687;
+        final double cachedA = usingAtParCoupons() ? 0.0482063 : 0.0481608;
+        final double cachedSigma = usingAtParCoupons() ? 0.00582687 : 0.00582493;
         final double tolerance = 1.0e-5;
 
         final Array xMin = model.params();
@@ -359,7 +312,7 @@ public class ShortRateModelsTest {
         final double[] rates = { 0.02, 0.04, 0.06 };
         final IborIndex euribor = new Euribor6M(termStructure);
 
-        final double tolerance = 1.0e-8;
+        final double tolerance = usingAtParCoupons() ? 1.0e-8 : 4.0e-3;
 
         for (int i = 0; i < start.length; i++) {
             final Date startDate = calendar.advance(settlement, start[i], TimeUnit.Months);
