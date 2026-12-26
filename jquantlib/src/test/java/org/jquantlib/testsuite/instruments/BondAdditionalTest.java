@@ -752,15 +752,16 @@ public class BondAdditionalTest {
 
     /**
      * Faithful Java port of {@code testBasisPointValue} from
-     * {@code test-suite/bonds.cpp:1759-1825} (v1.42.1). For a 10y 4.5%
+     * {@code test-suite/bonds.cpp:1759-1829} (v1.44.1). For a 10y 4.5%
      * semiannual UST priced at 102.890625 (clean), verifies that the
      * yield recovers {@code 4.1301%}, {@link BondFunctions#basisPointValue}
-     * returns the cached DV01 ({@code -795.459834} on default settlement /
-     * {@code -793.149033} on the deferred {@code 12-Feb-2024} settlement),
+     * returns the cached DV01 ({@code -795.098043} on default settlement /
+     * {@code -792.789400} on the deferred {@code 12-Feb-2024} settlement)
+     * and the change of the price when the yield moves by a basis point,
      * and {@link BondFunctions#yieldValueBasisPoint} (scaled by face) the
      * cached YV01. Both {@code (yield, dc, comp, freq, settlement)} and
      * {@code (InterestRate, settlement)} overloads are exercised.
-     * Tolerance {@code 1e-6} matches C++. Phase 5e.5b-CFC-d-50.
+     * The tolerances are those of C++.
      */
     @Test
     public void testBasisPointValue() {
@@ -804,7 +805,7 @@ public class BondAdditionalTest {
                 new Date(12, Month.February, 2024),
         };
         final double[] expectedBpv = {
-                -795.459834, -795.459834, -793.149033,
+                -795.098043, -795.098043, -792.789400,
         };
         final double[] expectedYvbp = {
                 -0.0012571287, -0.0012571287, -0.0012607913,
@@ -820,6 +821,12 @@ public class BondAdditionalTest {
                     new InterestRate(yield, dayCounter, compounding, frequency), s);
             assertEquals("basisPointValue from InterestRate @" + s,
                     expectedBpv[i], bvp2, tolerance);
+            final double cleanPrice1 = BondFunctions.cleanPrice(fixedRateBond, yield,
+                    dayCounter, compounding, frequency, s);
+            final double cleanPrice2 = BondFunctions.cleanPrice(fixedRateBond, yield + 0.0001,
+                    dayCounter, compounding, frequency, s);
+            final double npvChange = (cleanPrice2 - cleanPrice1) * faceAmount / 100.0;
+            assertEquals("basisPointValue against 1bp reprice @" + s, npvChange, bvp1, 1.0e-3);
             final double yvbp1 = BondFunctions.yieldValueBasisPoint(fixedRateBond, yield,
                     dayCounter, compounding, frequency, s) * faceAmount;
             assertEquals("yieldValueBasisPoint from yield @" + s,

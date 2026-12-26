@@ -37,7 +37,6 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.YieldTermStructure;
-import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.ZeroSpreadedTermStructure;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
@@ -287,6 +286,46 @@ public class CashFlows {
     }
 
     /**
+     * The yield for each of the periods which end with a cash flow. It is compounded for the two mixed conventions,
+     * except in one period: the first one for SimpleThenCompounded, the one of the last flow of the leg for
+     * CompoundedThenSimple. Mirrors C++ {@code stepwiseYields} and {@code choose} (v1.44.1 cashflows.cpp:595-629).
+     */
+    private static final class StepwiseYield {
+
+        private final Leg leg;
+        private final Compounding compounding;
+        private final InterestRate main;
+        private final InterestRate exception;
+        private boolean inFirstPeriod = true;
+
+        StepwiseYield(final Leg leg, final InterestRate y) {
+            this.leg = leg;
+            this.compounding = y.compounding();
+            final boolean mixed = compounding == Compounding.SimpleThenCompounded
+                    || compounding == Compounding.CompoundedThenSimple;
+            this.main = mixed ? withCompounding(y, Compounding.Compounded) : y;
+            this.exception = mixed ? withCompounding(y, Compounding.Simple) : y;
+        }
+
+        private static InterestRate withCompounding(final InterestRate y, final Compounding compounding) {
+            return new InterestRate(y.rate(), y.dayCounter(), compounding, y.frequency());
+        }
+
+        /** The yield for the period which ends with the next flow that has not occurred. */
+        InterestRate next(final CashFlow cf) {
+            final boolean first = inFirstPeriod;
+            inFirstPeriod = false;
+            if ( compounding == Compounding.SimpleThenCompounded ) {
+                return first ? exception : main;
+            }
+            if ( compounding == Compounding.CompoundedThenSimple ) {
+                return cf.date().equals(leg.last().date()) ? exception : main;
+            }
+            return main;
+        }
+    }
+
+    /**
      * NPV of the cash flows, discounted from one flow to the next with a constant yield. A flow that trades ex-coupon
      * at the settlement date adds nothing, but its date still ends a discounting period. Mirrors C++
      * {@code CashFlows::npv(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}.
@@ -314,14 +353,16 @@ public class CashFlows {
         double discount = 1.0;
         Date lastDate = npvDate;
         final DayCounter dc = y.dayCounter();
+        final StepwiseYield yields = new StepwiseYield(leg, y);
         for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
             final double amount = amount(cf, settlementDate);
-            discount *= y.discountFactor(stepwiseDiscountTime(cf, dc, npvDate, lastDate));
-            lastDate = cf.date();
+            final InterestRate stepYield = yields.next(cf);
+            discount *= stepYield.discountFactor(stepwiseDiscountTime(cf, dc, npvDate, lastDate));
             npv += amount * discount;
+            lastDate = cf.date();
         }
         return npv;
     }
@@ -469,8 +510,9 @@ public class CashFlows {
     }
 
     /**
-     * Basis-point sensitivity of the cash flows, discounted with a constant yield. Mirrors C++
-     * {@code CashFlows::bps(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}.
+     * Basis-point sensitivity of the cash flows, discounted from one coupon to the next with a constant yield. Mirrors
+     * C++ {@code CashFlows::bps(leg, InterestRate, includeSettlementDateFlows, settlementDate, npvDate)}
+     * (v1.44.1 cashflows.cpp:926-967).
      */
     public static double bps(final Leg leg, final InterestRate yield, final Boolean includeSettlementDateFlows,
             Date settlementDate, Date npvDate) {
@@ -484,9 +526,22 @@ public class CashFlows {
             npvDate = settlementDate;
         }
 
-        final YieldTermStructure flatRate = new FlatForward(settlementDate, yield.rate(), yield.dayCounter(),
-                yield.compounding(), yield.frequency());
-        return bps(leg, flatRate, includeSettlementDateFlows, settlementDate, npvDate);
+        double bps = 0.0;
+        double discount = 1.0;
+        Date lastDate = npvDate;
+        final DayCounter dc = yield.dayCounter();
+        final StepwiseYield yields = new StepwiseYield(leg, yield);
+        for ( final CashFlow cf : leg ) {
+            // a coupon that trades ex-coupon counts, and a flow that is not a coupon does not end a period
+            if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) || !(cf instanceof final Coupon coupon) ) {
+                continue;
+            }
+            final InterestRate stepYield = yields.next(cf);
+            discount *= stepYield.discountFactor(stepwiseDiscountTime(cf, dc, npvDate, lastDate));
+            bps += coupon.nominal() * coupon.accrualPeriod() * discount;
+            lastDate = cf.date();
+        }
+        return basisPoint_ * bps;
     }
 
     public static double bps(final Leg leg, final InterestRate yield) {
@@ -579,82 +634,77 @@ public class CashFlows {
                 settlementDate, npvDate, 1.0e-10, 100, 0.05);
     }
 
-    /** Mirrors C++ {@code modifiedDuration} (cashflows.cpp). */
-    private static double modifiedDuration(final Leg leg, final InterestRate y,
-            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
-        double P = 0.0;
+    /** The NPV of a leg for a yield, its derivatives with respect to the yield and its sum of amounts times time. */
+    private static final class CashFlowResults {
+        double npv;
+        double firstDerivative;
+        double secondDerivative;
+        double weightedTime;
+    }
+
+    /**
+     * The discount factor of a flow is the product of those of the periods up to it, and the derivatives are those of
+     * this product. Mirrors C++ {@code cashFlowResults} (v1.44.1 cashflows.cpp:637-713).
+     */
+    private static CashFlowResults cashFlowResults(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate,
+            final boolean computeFirstDerivative, final boolean computeSecondDerivative) {
+        final CashFlowResults results = new CashFlowResults();
+        double discount = 1.0;
+        double firstDerivative = 0.0;
+        double secondDerivative = 0.0;
         double t = 0.0;
-        double dPdy = 0.0;
-        final double r = y.rate();
-        final int N = y.frequency().toInteger();
         Date lastDate = npvDate;
         final DayCounter dc = y.dayCounter();
+        final StepwiseYield yields = new StepwiseYield(leg, y);
         for ( final CashFlow cf : leg ) {
             if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
                 continue;
             }
-            final double c = amount(cf, settlementDate);
-            t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
-            final double B = y.discountFactor(t);
-            P += c * B;
-            switch ( y.compounding() ) {
-            case Simple:
-                dPdy -= c * B * B * t;
-                break;
-            case Compounded:
-                dPdy -= c * t * B / (1.0 + r / N);
-                break;
-            case Continuous:
-                dPdy -= c * B * t;
-                break;
-            case SimpleThenCompounded:
-                if ( t <= 1.0 / N ) {
-                    dPdy -= c * B * B * t;
-                } else {
-                    dPdy -= c * t * B / (1.0 + r / N);
+            final double amount = amount(cf, settlementDate);
+            final double dt = stepwiseDiscountTime(cf, dc, npvDate, lastDate);
+            t += dt;
+
+            final double previousDiscount = discount;
+            final InterestRate stepYield = yields.next(cf);
+            final double thisDiscount = stepYield.discountFactor(dt);
+            discount = previousDiscount * thisDiscount;
+
+            if ( computeFirstDerivative ) {
+                final double previousFirstDerivative = firstDerivative;
+                final double thisFirstDerivative = stepYield.discountFactorFirstDerivative(dt);
+                firstDerivative = previousFirstDerivative * thisDiscount + previousDiscount * thisFirstDerivative;
+                results.firstDerivative += amount * firstDerivative;
+                if ( computeSecondDerivative ) {
+                    final double thisSecondDerivative = stepYield.discountFactorSecondDerivative(dt);
+                    secondDerivative = secondDerivative * thisDiscount
+                            + 2.0 * previousFirstDerivative * thisFirstDerivative
+                            + previousDiscount * thisSecondDerivative;
+                    results.secondDerivative += amount * secondDerivative;
                 }
-                break;
-            case CompoundedThenSimple:
-                if ( t > 1.0 / N ) {
-                    dPdy -= c * B * B * t;
-                } else {
-                    dPdy -= c * t * B / (1.0 + r / N);
-                }
-                break;
-            default:
-                throw new LibraryException("unknown compounding convention (" + y.compounding() + ")");
             }
+
+            results.npv += amount * discount;
+            results.weightedTime += t * amount * discount;
             lastDate = cf.date();
         }
-        if ( P == 0.0 ) {
-            return 0.0;
-        }
-        return -dPdy / P;
+        return results;
+    }
+
+    /** Mirrors C++ {@code modifiedDuration} (cashflows.cpp). */
+    private static double modifiedDuration(final Leg leg, final InterestRate y,
+            final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
+        final CashFlowResults results = cashFlowResults(leg, y, includeSettlementDateFlows, settlementDate, npvDate,
+                true, false);
+        return results.npv == 0.0 ? 0.0 : -results.firstDerivative / results.npv;
     }
 
     /** Mirrors C++ {@code simpleDuration} (cashflows.cpp). */
     private static double simpleDuration(final Leg leg, final InterestRate y,
             final Boolean includeSettlementDateFlows, final Date settlementDate, final Date npvDate) {
-        double P = 0.0;
-        double dPdy = 0.0;
-        double t = 0.0;
-        Date lastDate = npvDate;
-        final DayCounter dc = y.dayCounter();
-        for ( final CashFlow cf : leg ) {
-            if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
-                continue;
-            }
-            final double c = amount(cf, settlementDate);
-            t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
-            final double B = y.discountFactor(t);
-            P += c * B;
-            dPdy += t * c * B;
-            lastDate = cf.date();
-        }
-        if ( P == 0.0 ) {
-            return 0.0;
-        }
-        return dPdy / P;
+        final CashFlowResults results = cashFlowResults(leg, y, includeSettlementDateFlows, settlementDate, npvDate,
+                false, false);
+        return results.npv == 0.0 ? 0.0 : results.weightedTime / results.npv;
     }
 
     /**
@@ -756,54 +806,9 @@ public class CashFlows {
             npvDate = settlementDate;
         }
 
-        final DayCounter dc = y.dayCounter();
-        double P = 0.0;
-        double t = 0.0;
-        double d2Pdy2 = 0.0;
-        final double r = y.rate();
-        final int N = y.frequency().toInteger();
-        Date lastDate = npvDate;
-        for ( final CashFlow cf : leg ) {
-            if ( cf.hasOccurred(settlementDate, includeSettlementDateFlows) ) {
-                continue;
-            }
-            final double c = amount(cf, settlementDate);
-            t += stepwiseDiscountTime(cf, dc, npvDate, lastDate);
-            final double B = y.discountFactor(t);
-            P += c * B;
-            switch ( y.compounding() ) {
-            case Simple:
-                d2Pdy2 += c * 2.0 * B * B * B * t * t;
-                break;
-            case Compounded:
-                d2Pdy2 += c * B * t * (N * t + 1) / (N * (1 + r / N) * (1 + r / N));
-                break;
-            case Continuous:
-                d2Pdy2 += c * B * t * t;
-                break;
-            case SimpleThenCompounded:
-                if ( t <= 1.0 / N ) {
-                    d2Pdy2 += c * 2.0 * B * B * B * t * t;
-                } else {
-                    d2Pdy2 += c * B * t * (N * t + 1) / (N * (1 + r / N) * (1 + r / N));
-                }
-                break;
-            case CompoundedThenSimple:
-                if ( t > 1.0 / N ) {
-                    d2Pdy2 += c * 2.0 * B * B * B * t * t;
-                } else {
-                    d2Pdy2 += c * B * t * (N * t + 1) / (N * (1 + r / N) * (1 + r / N));
-                }
-                break;
-            default:
-                throw new LibraryException("unknown compounding convention (" + y.compounding() + ")");
-            }
-            lastDate = cf.date();
-        }
-        if ( P == 0.0 ) {
-            return 0.0;
-        }
-        return d2Pdy2 / P;
+        final CashFlowResults results = cashFlowResults(leg, y, includeSettlementDateFlows, settlementDate, npvDate,
+                true, true);
+        return results.npv == 0.0 ? 0.0 : results.secondDerivative / results.npv;
     }
 
     public static double convexity(final Leg leg, final InterestRate y) {
@@ -863,7 +868,7 @@ public class CashFlows {
 
         final double shift = 0.0001;
         final double delta = -modifiedDuration * npv * shift;
-        final double gamma = (convexity / 100.0) * npv * (shift * shift);
+        final double gamma = convexity * npv * (shift * shift);
         return delta + 0.5 * gamma;
     }
 

@@ -40,7 +40,11 @@
 package org.jquantlib.termstructures;
 
 /**
- * Compounding enumeration
+ * Interest rate compounding rule.
+ * <p>
+ * SimpleThenCompounded and CompoundedThenSimple express that the compounding style depends on the position of the cash
+ * flow. Therefore, they should not be used on their own when the position of the cash flow is not available from the
+ * context of a calculation.
  *
  * @author Richard Gomes
  */
