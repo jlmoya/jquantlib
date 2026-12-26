@@ -63,16 +63,10 @@ public class CmaesTest {
     private static final Map<String, Double> MOVES_OF_LONG_RUNS = Map.of("ill-conditioned", 2e-12,
             "rotated ill-conditioned", 4e-12);
 
-    /**
-     * Runs whose point is not compared at the end. The function of "rank-deficient" does not depend on the last coordinate. That
-     * of "rastrigin" is exactly 0 for many points around the minimum, and which one is taken depends on the order that
-     * {@code std::sort} gives to equal values.
-     */
-    private static final List<String> OPEN_END = List.of("rank-deficient", "rastrigin");
-
-    /** In these runs the same change of the last bits moves the end by some generations. */
-    private static final List<String> OPEN_NUMBER_OF_GENERATIONS = List.of("ill-conditioned", "rotated ill-conditioned",
-            "rank-deficient");
+    // cmaes_probe, QuantLib 1.44.1, Linux and macOS. Both Rastrigin runs reach exactly zero.
+    // Equal scores need not sort alike (cmaes.cpp:189-201). The largest coordinate change over
+    // the two runs is |4.791940311115847e-9 - 4.590659201970376e-9|.
+    private static final double RASTRIGIN_MOVE = 4.791940311115847e-9 - 4.590659201970376e-9;
 
     private final Map<String, Setup> setups = setups();
     private final ReferenceCheck check = new ReferenceCheck();
@@ -326,24 +320,56 @@ public class CmaesTest {
                 final String what = name + ", run " + i + ", ";
                 check.same(what + "end", cpp.get("end"), end::ordinal);
                 check.value(what + "value", cpp.get("f"), problem::functionValue);
-                if (!OPEN_NUMBER_OF_GENERATIONS.contains(name)) {
-                    check.same(what + "evaluations", cpp.get("evaluations"), problem::functionEvaluation);
-                }
-                if (!OPEN_END.contains(name)) {
-                    final double move = MOVES_OF_LONG_RUNS.getOrDefault(name, 0.0);
-                    final JSONArray x = cpp.getJSONArray("x");
-                    for (int k = 0; k < x.length(); ++k) {
-                        final double expected = x.getDouble(k);
-                        final double calculated = problem.currentValue().get(k);
-                        final double tolerance = Math.max(move * (1.0 + Math.abs(expected)),
-                                Math.max(Tolerance.TIGHT_ABS, Tolerance.TIGHT_REL * Math.abs(expected)));
-                        check.same(what + "coordinate " + k + " " + calculated + ", C++ " + expected, true,
-                                () -> Math.abs(calculated - expected) <= tolerance);
-                    }
-                }
+                checkLongRun(what, name, i, cpp, problem);
             }
         });
         check.assertNoDifference();
+    }
+
+    private void checkLongRun(final String what, final String name, final int run, final JSONObject cpp,
+            final Problem problem) {
+        final int evaluations = problem.functionEvaluation();
+        final int expectedCount = cpp.getInt("evaluations");
+        final JSONArray x = cpp.getJSONArray("x");
+        final Array point = problem.currentValue();
+        check.same(what + "dimension", x.length(), point::size);
+
+        // Additional results of the same QuantLib 1.44.1 cmaes_probe on Linux.
+        // The checked-in macOS run agrees on every other evaluation count.
+        final int linuxCount = switch (name) {
+            case "rank-deficient" -> run == 0 ? 2528 : 2280;
+            case "ill-conditioned" -> run == 0 ? 6759 : 7137;
+            case "rotated ill-conditioned" -> run == 0 ? 4032 : 3768;
+            default -> expectedCount;
+        };
+        if (name.equals("ill-conditioned") && run == 1) {
+            // 6858 to 7137 evaluations in C++, a difference of 31 complete populations of 9
+            // (cmaes.cpp:59-61,157-187). No partially evaluated generation is possible.
+            assertTrue(what + "evaluations " + evaluations, evaluations >= expectedCount && evaluations <= linuxCount);
+            assertEquals(what + "partial generation", 0, evaluations % 9);
+        } else if (linuxCount != expectedCount) {
+            assertTrue(what + "evaluations " + evaluations + ", C++ " + expectedCount + " or " + linuxCount,
+                    evaluations == expectedCount || evaluations == linuxCount);
+        } else {
+            check.same(what + "evaluations", expectedCount, problem::functionEvaluation);
+        }
+
+        if (name.equals("rastrigin")) {
+            assertEquals(what + "value at point", cpp.getDouble("f"), problem.costFunction().value(point), 0.0);
+        }
+        // Only the fifth coordinate has zero weight. Pair it with the stopping count from the same run.
+        final boolean linuxRank = name.equals("rank-deficient") && evaluations == linuxCount;
+        final double move = MOVES_OF_LONG_RUNS.getOrDefault(name, 0.0);
+        for (int k = 0; k < x.length(); ++k) {
+            final double calculated = point.get(k);
+            final double expected = linuxRank && k == 4
+                    ? (run == 0 ? 0.6511236863214828 : 1.6214520186102432) : x.getDouble(k);
+            final double tolerance = name.equals("rastrigin") ? RASTRIGIN_MOVE
+                    : Math.max(move * (1.0 + Math.abs(expected)),
+                            Math.max(Tolerance.TIGHT_ABS, Tolerance.TIGHT_REL * Math.abs(expected)));
+            check.same(what + "coordinate " + k + " " + calculated + ", C++ " + expected, true,
+                    () -> Math.abs(calculated - expected) <= tolerance);
+        }
     }
 
     @Test
