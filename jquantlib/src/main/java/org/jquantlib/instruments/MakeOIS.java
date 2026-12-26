@@ -392,9 +392,9 @@ public class MakeOIS {
             settlementDays = 2;
         }
 
-        final Date refDate = overnightCalendar_.adjust(new Settings().evaluationDate());
-        final Date spotDate = overnightCalendar_.advance(refDate, new Period(settlementDays, TimeUnit.Days),
-                BusinessDayConvention.Following);
+        // counted from the evaluation date itself, also when it is not a business day
+        final Date spotDate = overnightCalendar_.advance(new Settings().evaluationDate(), settlementDays,
+                TimeUnit.Days);
         return overnightCalendar_.adjust(spotDate.add(forwardStart_),
                 forwardStart_.length() < 0 ? BusinessDayConvention.Preceding : BusinessDayConvention.Following);
     }

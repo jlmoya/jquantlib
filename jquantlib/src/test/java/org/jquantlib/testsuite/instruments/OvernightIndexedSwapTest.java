@@ -613,13 +613,13 @@ public class OvernightIndexedSwapTest {
                     new MakeOIS(months(6), index, 0.01).withSettlementDays(settlementDays).value().startDate());
         });
 
-        // a Saturday
+        // a Saturday: the settlement days are counted from it, not from the Monday
         new Settings().setEvaluationDate(new Date(10, Month.May, 2025));
         assertEquals(new Date(12, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("SONIA"), 0.01).value().startDate());
-        assertEquals(new Date(13, Month.May, 2025),
+        assertEquals(new Date(12, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("CORRA"), 0.01).value().startDate());
-        assertEquals(new Date(14, Month.May, 2025),
+        assertEquals(new Date(13, Month.May, 2025),
                 new MakeOIS(months(6), indices.get("EONIA"), 0.01).value().startDate());
     }
 
