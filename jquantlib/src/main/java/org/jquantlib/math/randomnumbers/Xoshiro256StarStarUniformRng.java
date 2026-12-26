@@ -55,9 +55,19 @@ import org.jquantlib.methods.montecarlo.Sample;
  *
  * @author JQuantLib migration contributors
  */
-public class Xoshiro256StarStarUniformRng implements RandomNumberGenerator {
+public class Xoshiro256StarStarUniformRng implements RandomNumberGenerator, Cloneable {
 
     private long s0_, s1_, s2_, s3_;
+
+    @Override
+    public Xoshiro256StarStarUniformRng copy() {
+        try {
+            final Xoshiro256StarStarUniformRng result = (Xoshiro256StarStarUniformRng) super.clone();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     /**
      * If the given seed is 0, a random seed will be chosen based on {@link SeedGenerator}.

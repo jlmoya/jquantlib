@@ -54,12 +54,12 @@ import org.jquantlib.methods.montecarlo.Sample;
  */
 public class InverseCumulativeRng< RNG extends RandomNumberGenerator, IC extends InverseCumulative > {
 
-    private final RNG uniformGenerator_;
+    private final RandomNumberGenerator uniformGenerator_;
     private final InverseCumulative ICND_;
 
     /** C++ makes the distribution from the template argument; here it has to be given. */
     public InverseCumulativeRng(final RNG ug, final IC icnd) {
-        this.uniformGenerator_ = ug;
+        this.uniformGenerator_ = ug.copy();
         this.ICND_ = icnd.copy();
     }
 

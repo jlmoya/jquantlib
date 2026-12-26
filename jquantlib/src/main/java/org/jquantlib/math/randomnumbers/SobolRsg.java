@@ -719,6 +719,25 @@ public class SobolRsg implements UniformRandomSequenceGenerator {
     private long sequenceCounter;
     private boolean firstDraw;
     private final boolean useGrayCode;
+
+    private SobolRsg(final SobolRsg source) {
+        dimensionality = source.dimensionality;
+        // Direction numbers never change after initialization.
+        directionIntegers = source.directionIntegers;
+        integerSequence = source.integerSequence.clone();
+        sequenceCounter = source.sequenceCounter;
+        firstDraw = source.firstDraw;
+        useGrayCode = source.useGrayCode;
+        if (source.sequence != null) {
+            sequence = new Sample<>(source.sequence.value().clone(), source.sequence.weight());
+        }
+    }
+
+    @Override
+    public SobolRsg copy() {
+        return new SobolRsg(this);
+    }
+
     /**
      * dimensionality must be <= PPMT_MAX_DIM
      */

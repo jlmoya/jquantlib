@@ -59,7 +59,7 @@ public class InverseCumulativeRsg< USG extends UniformRandomSequenceGenerator, I
         implements UniformRandomSequenceGenerator, RandomSequenceGeneratorIntf {
 
     private final /*@NonNegative*/ int dimension;
-    private final USG ursg;
+    private final UniformRandomSequenceGenerator ursg;
     /**
      * Backing array for {@link #sequence}, kept across calls so that {@link #lastSequence()} returns the array that
      * {@link #nextSequence()} actually populated. Without this, the antithetic-variate path of any MC engine driven by
@@ -70,13 +70,27 @@ public class InverseCumulativeRsg< USG extends UniformRandomSequenceGenerator, I
     private final InverseCumulative ic;
     private double weight;
 
+    private InverseCumulativeRsg(final InverseCumulativeRsg<USG, IC> source) {
+        ursg = source.ursg.copy();
+        dimension = source.dimension;
+        weight = source.weight;
+        storage = source.storage.clone();
+        sequence = new Sample<>(storage, weight);
+        ic = source.ic.copy();
+    }
+
+    @Override
+    public InverseCumulativeRsg<USG, IC> copy() {
+        return new InverseCumulativeRsg<>(this);
+    }
+
     /** Java erases IC. Pass an explicit inverse for distributions other than the standard normal. */
     public InverseCumulativeRsg(final USG ursg) {
         this(ursg, null);
     }
 
     public InverseCumulativeRsg(final USG ursg, final IC ic) {
-        this.ursg = ursg;
+        this.ursg = ursg.copy();
         this.dimension = this.ursg.dimension();
         this.weight = 1.0;
         this.storage = new double[this.dimension];

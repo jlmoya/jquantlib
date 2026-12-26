@@ -38,7 +38,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  *
  * @author Jose Moya
  */
-public final class LecuyerUniformRng implements RandomNumberGenerator {
+public final class LecuyerUniformRng implements RandomNumberGenerator, Cloneable {
 
     // Two combined LCGs.
     private static final long M1 = 2147483563L;
@@ -60,7 +60,18 @@ public final class LecuyerUniformRng implements RandomNumberGenerator {
 
     private long temp1, temp2;
     private long y;
-    private final long[] buffer = new long[BUFFER_SIZE];
+    private long[] buffer = new long[BUFFER_SIZE];
+
+    @Override
+    public LecuyerUniformRng copy() {
+        try {
+            final LecuyerUniformRng result = (LecuyerUniformRng) super.clone();
+            result.buffer = buffer.clone();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     public LecuyerUniformRng() {
         this(0L);

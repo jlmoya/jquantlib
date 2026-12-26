@@ -37,17 +37,29 @@ import org.jquantlib.methods.montecarlo.Sample;
  *
  * @author Jose Moya
  */
-public final class KnuthUniformRng implements RandomNumberGenerator {
+public final class KnuthUniformRng implements RandomNumberGenerator, Cloneable {
 
     private static final int KK = 100;
     private static final int LL = 37;
     private static final int TT = 70;
     private static final int QUALITY = 1009;
 
-    private final double[] ranf_arr_buf;
+    private double[] ranf_arr_buf;
     private int ranf_arr_ptr;
     private int ranf_arr_sentinel;
-    private final double[] ran_u;
+    private double[] ran_u;
+
+    @Override
+    public KnuthUniformRng copy() {
+        try {
+            final KnuthUniformRng result = (KnuthUniformRng) super.clone();
+            result.ranf_arr_buf = ranf_arr_buf.clone();
+            result.ran_u = ran_u.clone();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     /** Constructor with a random seed. */
     public KnuthUniformRng() {

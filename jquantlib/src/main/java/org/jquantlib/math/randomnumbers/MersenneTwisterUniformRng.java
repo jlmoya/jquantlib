@@ -81,15 +81,26 @@ import org.jquantlib.methods.montecarlo.Sample;
  * @author Makoto Matsumoto and Takuji Nishimura (C version), Luc Maisonobe (Java port)
  * @version $Id: MersenneTwister.java 1666 2005-12-15 16:37:55Z luc $
  */
-public class MersenneTwisterUniformRng implements RandomNumberGenerator {
+public class MersenneTwisterUniformRng implements RandomNumberGenerator, Cloneable {
 
     private static final int N = 624;
     private static final int M = 397;
     private static final int DEFAULT_SEED = 5489;
     private static final int[] MAG01 = { 0x0, 0x9908b0df };
     private static final long serialVersionUID = 7666069655872848609L;
-    private final int[] mt;
+    private int[] mt;
     private int mti;
+
+    @Override
+    public MersenneTwisterUniformRng copy() {
+        try {
+            final MersenneTwisterUniformRng result = (MersenneTwisterUniformRng) super.clone();
+            result.mt = mt.clone();
+            return result;
+        } catch (final CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     /** Creates a new random number generator with a random seed. */
     public MersenneTwisterUniformRng() {

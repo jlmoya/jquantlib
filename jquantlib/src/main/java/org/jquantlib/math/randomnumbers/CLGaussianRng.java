@@ -36,10 +36,10 @@ import org.jquantlib.methods.montecarlo.Sample;
  */
 public final class CLGaussianRng< RNG extends RandomNumberGenerator > {
 
-    private final RNG uniformGenerator_;
+    private final RandomNumberGenerator uniformGenerator_;
 
     public CLGaussianRng(final RNG uniformGenerator) {
-        this.uniformGenerator_ = uniformGenerator;
+        this.uniformGenerator_ = uniformGenerator.copy();
     }
 
     /** @return a Gaussian sample (mean 0, std-dev 1 by CLT). */
