@@ -163,11 +163,12 @@ public class Gaussian1dExoticSwaptionsTest {
                 isSpread ? all(4, 0.012) : NONE, NONE, all(8, 0.002), NONE, all(8, 0.005));
     }
 
-    private void compareProbabilities(final String what, final Object cpp, final Object calculated) {
+    private void compareProbabilities(final String what, final Object cpp, final Object calculated,
+                                      final boolean spreadPayer) {
         final JSONArray expected = (JSONArray) cpp;
         if (expected.length() > 0) {
-            // what is left of terms of size 1 that cancel: the small ones differ by up to 2.5e-14, which is 3.3e-12 of them
-            check.values(what, expected, 3.4e-12, () -> (double[]) calculated);
+            // One ulp in mean reversion moves the C++ spread payer probabilities by up to 6.585e-12 relative.
+            check.values(what, expected, spreadPayer ? 3.3e-12 : 1e-12, () -> (double[]) calculated);
         } else {
             check.same(what, "none", () -> calculated == null ? "none" : "some");
         }
@@ -210,7 +211,7 @@ public class Gaussian1dExoticSwaptionsTest {
                     probabilities = swaption.additionalResults().get("probabilities");
                 }
                 compareProbabilities(what + " probabilities", cpp.getJSONArray("probabilities").get(i),
-                        probabilities);
+                        probabilities, type == VanillaSwap.Type.Payer && inputs.optString("legs").equals("spread"));
             }
         }
         check.assertNoDifference();
