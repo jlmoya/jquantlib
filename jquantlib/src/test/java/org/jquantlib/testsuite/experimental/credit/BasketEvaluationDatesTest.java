@@ -7,9 +7,12 @@
 package org.jquantlib.testsuite.experimental.credit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.lang.ref.Reference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -43,6 +46,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
+import org.jquantlib.util.Observer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -141,12 +145,29 @@ public class BasketEvaluationDatesTest {
         final Basket basket = withBaseCorrelation();
         final Date horizon = START.add(new Period(3, TimeUnit.Years));
         basket.expectedTrancheLoss(horizon);
-        final int observers = settings.evaluationDate().countObservers();
+        // The date holds weak references. Keep the live baseline reachable so a collection
+        // of unrelated observers cannot mask a leak or change the comparison.
+        final List<Observer> initial = settings.evaluationDate().getObservers();
         for (int i = 0; i < 10; ++i) {
+            final List<Observer> previous = basket.claim().getObservers();
+            assertEquals("parent and two sub-baskets", 3, previous.size());
+            assertTrue(previous.contains(basket));
             settings.setEvaluationDate(new Date(2 + i, Month.July, 2024));
             basket.expectedTrancheLoss(horizon);
+            final List<Observer> current = settings.evaluationDate().getObservers();
+            final List<Observer> active = basket.claim().getObservers();
+            assertEquals("observers of the evaluation date", initial.size(), current.size());
+            assertEquals("observers of the claim", 3, active.size());
+            assertTrue(current.containsAll(active));
+            assertTrue(active.contains(basket));
+            for (final Observer old : previous) {
+                if (old != basket) {
+                    assertFalse("replaced basket still observes date", current.contains(old));
+                    assertFalse("replaced basket still observes claim", active.contains(old));
+                }
+            }
         }
-        assertEquals("observers of the evaluation date", observers, settings.evaluationDate().countObservers());
+        Reference.reachabilityFence(initial);
     }
 
     @Test
