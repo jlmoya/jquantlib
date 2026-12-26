@@ -484,19 +484,10 @@ public class InflationCapFloorTest {
                                         floor.NPV(), floor_rate, collar.NPV()));
                             }
 
-                            // Sum-of-optionlets check (only triggered in C++
-                            // when the parity check above failed; the C++
-                            // logic is preserved here verbatim — these
-                            // identities are exact-by-construction, but we
-                            // re-validate them for completeness because the
-                            // optionlet() factory is independent of cap NPV).
-                            //
-                            // Note: C++ wraps these inside the parity-fail
-                            // branch and never executes them in passing
-                            // runs.  We mirror that behavior by gating on
-                            // a previously-recorded mismatch for this
-                            // particular pricer/length/strike/vol combo.
-                            // (kept as no-op when parity holds)
+                            // v1.44.1 inflationcapfloor.cpp:313-365 puts these sums after BOOST_FAIL.
+                            checkOptionlets(vars, cap, length, vol, whichPricer);
+                            checkOptionlets(vars, floor, length, vol, whichPricer);
+                            checkOptionlets(vars, collar, length, vol, whichPricer);
                         }
                     }
                 }
@@ -509,6 +500,19 @@ public class InflationCapFloorTest {
         if (!failures.isEmpty()) {
             fail(failures.size() + " consistency failure(s):\n" + String.join("", failures));
         }
+    }
+
+    private static void checkOptionlets(final CommonVars vars, final InflationCapFloor option,
+                                        final int length, final double vol, final int whichPricer) {
+        assertEquals("one optionlet per year", length, option.yoyLeg().size());
+        double sum = 0.0;
+        for (int i = 0; i < length; ++i) {
+            final InflationCapFloor optionlet = option.optionlet(i);
+            optionlet.setPricingEngine(vars.makeEngine(vol, whichPricer));
+            sum += optionlet.NPV();
+        }
+        assertEquals(option.type() + " optionlets, pricer " + whichPricer + ", length " + length
+                + ", vol " + vol, option.NPV(), sum, 1e-6);
     }
 
     // ===================================================================

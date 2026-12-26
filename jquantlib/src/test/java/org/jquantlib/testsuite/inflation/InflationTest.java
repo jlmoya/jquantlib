@@ -513,18 +513,10 @@ public class InflationTest {
     }
 
     // ===================================================================
-    // testZeroIndexFutureFixing — inflation.cpp:845-889
+    // testZeroIndexFutureFixing — v1.44.1 inflation.cpp:677-718
     // ===================================================================
     @Test
     public void testZeroIndexFutureFixing() {
-        // Faithful port of C++ inflation.cpp:845-889.
-        // EUHICP has 1-month availability lag (aligned in Phase 2u L0).
-        // At eval date 10-Apr-2024, todayMinusLag = 10-Mar-2024.
-        // inflationPeriod(10-Mar-2024, Monthly) = [1-Mar-2024, 31-Mar-2024].
-        // todayMinusLag snaps to period-end+1 = 1-Apr-2024.
-        // So fixings for dates < 1-Apr-2024 are "past" and retrievable;
-        // fixings >= 1-Apr-2024 require a curve (and throw without one).
-
         // Clear any stale EUHICP fixings (IndexManager is a JVM singleton).
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU HICP");
 
@@ -543,12 +535,7 @@ public class InflationTest {
         assertEquals("Feb 2024 fixing", 100.2, fixing, 1e-12);
 
         // March fixing is not stored AND not yet "available" (would forecast) → throw
-        try {
-            euhicp.fixing(new Date(1, Month.March, 2024));
-            fail("expected exception: no curve to forecast March 2024");
-        } catch (final RuntimeException ex) {
-            // expected — C++ throws "empty Handle"
-        }
+        assertMissingCurve(euhicp, Month.March);
 
         // Add March fixing; now it's stored and retrievable
         euhicp.addFixing(new Date(1, Month.March, 2024), 100.3, true);
@@ -556,24 +543,20 @@ public class InflationTest {
         assertEquals("Mar 2024 fixing after addFixing", 100.3, marchFixing, 1e-12);
 
         // April fixing is within availability lag → always forecast → throw without curve
-        try {
-            euhicp.fixing(new Date(1, Month.April, 2024));
-            fail("expected exception: April 2024 is within availability lag");
-        } catch (final RuntimeException ex) {
-            // expected
-        }
+        assertMissingCurve(euhicp, Month.April);
 
         // Even if we store April, it still needs a curve (within lag window)
         euhicp.addFixing(new Date(1, Month.April, 2024), 100.4, true);
-        try {
-            euhicp.fixing(new Date(1, Month.April, 2024));
-            fail("expected exception: April 2024 still forecasted even if stored");
-        } catch (final RuntimeException ex) {
-            // expected — C++: "...even if it's stored"
-        }
+        assertMissingCurve(euhicp, Month.April);
 
         // Clean up EUHICP fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("EU HICP");
+    }
+
+    private static void assertMissingCurve(final EUHICP index, final Month month) {
+        final LibraryException error = assertThrows(LibraryException.class,
+                () -> index.fixing(new Date(1, month, 2024)));
+        assertEquals("empty Handle cannot be dereferenced", error.getMessage());
     }
 
     // ===================================================================
