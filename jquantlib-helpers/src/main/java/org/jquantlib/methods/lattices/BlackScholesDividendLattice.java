@@ -53,10 +53,7 @@ import org.jquantlib.time.Date;
  * American options it is the consistent escrowed approximation (no closed-form
  * oracle exists).
  * <p>
- * This corrects the previous implementation, which (a) dropped the dividend cash
- * amount from the escrow accumulator and (b) subtracted a node-{@code index}-keyed
- * escrow rather than a uniform spot shift — neither of which converges to the
- * analytic escrowed-dividend value.
+ * The escrow includes each dividend amount and shifts every node at a given time by the same value.
  *
  * @category lattices
  *
