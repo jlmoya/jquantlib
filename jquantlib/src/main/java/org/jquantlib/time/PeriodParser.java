@@ -25,6 +25,7 @@ package org.jquantlib.time;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,8 +43,13 @@ public final class PeriodParser {
      * @return period derived from str
      */
     public static Period parse(final String str) {
-        QL.require(str.length() > 1, "period string length must be at least 2");
-        QL.require(str.length() <= 50, "period string length can be at most 50");
+        // QuantLib v1.44.1 dataparsers.cpp:40-43 counts bytes. Each UTF-16 code unit
+        // needs at most three UTF-8 bytes, so short periods need no encoding.
+        final int length = str.length();
+        final int bytes = length == 1 || (length > 50 / 3 && length <= 50)
+                ? str.getBytes(StandardCharsets.UTF_8).length : length;
+        QL.require(bytes > 1, "period string length must be at least 2");
+        QL.require(bytes <= 50, "period string length can be at most 50");
         final List< String > parts = new ArrayList<>();
         String rest = str;
         int count = 0;
@@ -55,7 +61,7 @@ public final class PeriodParser {
             parts.add(rest.substring(0, end));
             rest = rest.substring(end);
             count++;
-            QL.require(count < str.length(), "unknown '" + str + "' unit");
+            QL.require(count < bytes, "unknown '" + str + "' unit");
         }
 
         final Period result = parseOnePeriod(parts.get(0));
