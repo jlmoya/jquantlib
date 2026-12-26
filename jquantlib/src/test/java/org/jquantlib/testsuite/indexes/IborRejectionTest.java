@@ -11,6 +11,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.currencies.Europe.GBPCurrency;
 import org.jquantlib.daycounters.Actual360;
+import org.jquantlib.indexes.EURLibor;
 import org.jquantlib.indexes.Euribor365;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.IndexManager;
@@ -76,5 +77,11 @@ public class IborRejectionTest {
     public void dailyTenorLiborRejectsEurosBeforeSubscribing() {
         assertRejected("LiborON Actual/360", EUR_LIBOR, h -> new DailyTenorLibor("Libor", 0,
                 new EURCurrency(), new Target(), new Actual360(), h));
+    }
+
+    @Test
+    public void eurLiborRejectsDailyTenorsBeforeSubscribing() {
+        assertRejected("EURLiborSN Actual/360", DAILY,
+                h -> new EURLibor(new Period(1, TimeUnit.Days), h));
     }
 }
