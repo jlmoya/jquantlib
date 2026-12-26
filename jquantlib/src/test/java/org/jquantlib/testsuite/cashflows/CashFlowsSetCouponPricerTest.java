@@ -179,7 +179,7 @@ public class CashFlowsSetCouponPricerTest {
         final DayCounter act360 = new Actual360();
         final Map<String, CashFlow> flows = new LinkedHashMap<>();
         flows.put("redemption", new Redemption(100.0, end));
-        flows.put("fixed", new FixedRateCoupon(NOMINAL, end, 0.04, act360, start, end));
+        flows.put("fixed", new FixedRateCoupon(end, NOMINAL, 0.04, act360, start, end));
         flows.put("bma", new AverageBMACoupon(end, NOMINAL, start, end, new BMAIndex(curve), 1.0, 0.0, none, none,
                 new DayCounter()));
         flows.put("ibor", ibor());

@@ -104,7 +104,7 @@ public class FloatingDigitalLeg< InterestRateIndexType extends InterestRateIndex
             final double nominal = DigitalLegUtil.get(nominals, i, 1.0);
             final double gearing = DigitalLegUtil.get(gearings, i, 1.0);
             if ( gearing == 0.0 ) { // fixed coupon; without spreads its rate is one in C++ too
-                add(new FixedRateCoupon(nominal, paymentDate, DigitalLegUtil.get(spreads, i, 1.0), paymentDayCounter,
+                add(new FixedRateCoupon(paymentDate, nominal, DigitalLegUtil.get(spreads, i, 1.0), paymentDayCounter,
                         start, end, refStart, refEnd));
                 continue;
             }

@@ -169,7 +169,7 @@ public class FixedRateLeg extends Leg {
                 ? new Date()
                 : exCouponCalendar_.advance(paymentDate, exCouponPeriod_.negative(), exCouponAdjustment_,
                         exCouponEndOfMonth_);
-        return new FixedRateCoupon(nominal, paymentDate,
+        return new FixedRateCoupon(paymentDate, nominal,
                 dayCounter.empty()
                         ? rate
                         : new InterestRate(rate.rate(), dayCounter, rate.compounding(), rate.frequency()),

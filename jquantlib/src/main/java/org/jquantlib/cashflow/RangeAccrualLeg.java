@@ -212,9 +212,8 @@ public class RangeAccrualLeg {
                 refEnd = calendar.adjust(start.add(schedule_.tenor()), bdc);
             }
             if ( getDouble(gearings_, i, 1.0) == 0.0 ) {
-                // fixed coupon — Java FixedRateCoupon arg order:
-                // (nominal, paymentDate, rate, dayCounter, accrualStart, accrualEnd, refStart, refEnd)
-                leg.add(new FixedRateCoupon(getDouble(notionals_, i, Constants.NULL_REAL), paymentDate,
+                // fixed coupon
+                leg.add(new FixedRateCoupon(paymentDate, getDouble(notionals_, i, Constants.NULL_REAL),
                         getDouble(spreads_, i, 0.0), paymentDayCounter_, start, end, refStart, refEnd));
             } else {
                 // floating coupon — observation sub-schedule is freshly generated.

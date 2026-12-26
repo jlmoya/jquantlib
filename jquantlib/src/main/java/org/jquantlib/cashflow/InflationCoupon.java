@@ -52,8 +52,7 @@ import org.jquantlib.util.Visitor;
  * <p>Note: inflation indices do not contain day counters or calendars.
  *
  * <p>Mirrors C++ {@code QuantLib::InflationCoupon} at v1.42.1
- * (cashflows/inflationcoupon.{hpp,cpp}). Constructor parameter order matches the existing JQuantLib {@link Coupon}
- * convention (nominal/paymentDate/start/end), not the C++ order.
+ * (cashflows/inflationcoupon.{hpp,cpp}).
  *
  * @author JQuantLib migration team (Phase 2p A.2)
  */
@@ -76,25 +75,25 @@ public abstract class InflationCoupon extends Coupon {
     // public constructors
     //
 
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag,
             final DayCounter dayCounter) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, dayCounter, new Date(),
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, dayCounter, new Date(),
                 new Date());
     }
 
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
             final Date refPeriodStart, final Date refPeriodEnd) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, index, observationLag, dayCounter, refPeriodStart,
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, observationLag, dayCounter, refPeriodStart,
                 refPeriodEnd, new Date());
     }
 
     /** @param refPeriodStart the reference period is before the lag */
-    public InflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public InflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InflationIndex index, final Period observationLag, final DayCounter dayCounter,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
-        super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
+        super(paymentDate, nominal, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
         this.index_ = index;
         this.observationLag_ = observationLag;
         this.dayCounter_ = dayCounter;

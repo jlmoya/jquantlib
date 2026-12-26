@@ -65,7 +65,7 @@ public class CouponReferenceTest {
         final DayCounter isma = new ActualActual(ActualActual.Convention.ISMA);
 
         final Map<String, Coupon> coupons = new HashMap<>();
-        coupons.put("fixed", new FixedRateCoupon(100.0, payment, 0.04, isma, start, end, new Date(), new Date(), ex));
+        coupons.put("fixed", new FixedRateCoupon(payment, 100.0, 0.04, isma, start, end, new Date(), new Date(), ex));
         final IborCoupon ibor = new IborCoupon(payment, 100.0, start, end, 2,
                 new Euribor(new Period(6, TimeUnit.Months), curve), 1.0, 0.0, new Date(), new Date(), isma, false, ex);
         ibor.setPricer(new BlackIborCouponPricer());
@@ -73,7 +73,7 @@ public class CouponReferenceTest {
         coupons.put("overnight", new OvernightIndexedCoupon(payment, 100.0, start, end, new Estr(curve), 1.0, 0.0,
                 new Date(), new Date(), isma, false, RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false,
                 false));
-        coupons.put("yoy", new YoYInflationCoupon(100.0, payment, start, end, 0,
+        coupons.put("yoy", new YoYInflationCoupon(payment, 100.0, start, end, 0,
                 new YoYInflationIndex(new EUHICP()), new Period(3, TimeUnit.Months),
                 CPI.InterpolationType.Flat, isma));
 

@@ -246,7 +246,7 @@ public class VisitorsReferenceTest {
         final CmsCoupon cmsCoupon = new CmsCoupon(end, 100.0, start, end, 2, cms);
         final CmsSpreadCoupon spreadCoupon = new CmsSpreadCoupon(end, 100.0, start, end, 2, spread);
         final OvernightIndexedCoupon overnight = new OvernightIndexedCoupon(end, 100.0, start, end, new Estr(curve));
-        final YoYInflationCoupon yoyCoupon = new YoYInflationCoupon(100.0, end, start, end, 0,
+        final YoYInflationCoupon yoyCoupon = new YoYInflationCoupon(end, 100.0, start, end, 0,
                 new YoYInflationIndex(rpi), lag, flat, dc);
         final CappedFlooredIborCoupon cappedIbor = new CappedFlooredIborCoupon(end, 100.0, start, end, 2, ibor, 1.0,
                 0.0, 0.04, 0.01);
@@ -260,7 +260,7 @@ public class VisitorsReferenceTest {
                 new EquityCashFlow(100.0, equity, start, end, end),
                 new ZeroInflationCashFlow(100.0, rpi, flat, start, end, lag, end),
                 new CPICashFlow(100.0, rpi, start, 250.0, end, lag, flat, end)));
-        events.addAll(List.of(new FixedRateCoupon(100.0, end, 0.02, dc, start, end),
+        events.addAll(List.of(new FixedRateCoupon(end, 100.0, 0.02, dc, start, end),
                 new FloatingRateCoupon(end, 100.0, start, end, 2, ibor, 1.0, 0.0, new Date(), new Date(), dc, false,
                         new Date()),
                 iborCoupon, cmsCoupon, spreadCoupon, overnight, new AverageBMACoupon(end, 100.0, start, end, new BMAIndex(curve)),

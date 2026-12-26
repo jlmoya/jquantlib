@@ -44,10 +44,6 @@ import org.jquantlib.util.Visitor;
  * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationCoupon}
  * ({@code ql/cashflows/yoyinflationcoupon.{hpp,cpp}}).
  *
- * <p>Argument order in the Java port follows the {@link InflationCoupon}
- * convention {@code (nominal, paymentDate, startDate, endDate, ...)} rather than the C++ order, to keep parameter
- * ordering consistent with {@link Coupon} and the rest of the JQuantLib cashflow family.
- *
  * <p>The pricer for non-cap/floor swaplets is
  * {@link YoYInflationCouponPricer}; this is the standard inflation pricer mirrored from C++ and used by
  * {@link YearOnYearInflationSwap}'s YoY leg.
@@ -74,11 +70,11 @@ public class YoYInflationCoupon extends InflationCoupon {
     // public constructors
     //
 
-    public YoYInflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
             final double spread, final Date refPeriodStart, final Date refPeriodEnd) {
-        super(nominal, paymentDate, startDate, endDate, fixingDays, yoyIndex, observationLag, dayCounter,
+        super(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, dayCounter,
                 refPeriodStart, refPeriodEnd);
         this.yoyIndex_ = yoyIndex;
         this.interpolation_ = interpolation;
@@ -86,18 +82,28 @@ public class YoYInflationCoupon extends InflationCoupon {
         this.spread_ = spread;
     }
 
+    /** @deprecated the payment date comes first */
+    @Deprecated
     public YoYInflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
             final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
+            final double spread, final Date refPeriodStart, final Date refPeriodEnd) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
+                gearing, spread, refPeriodStart, refPeriodEnd);
+    }
+
+    public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
+            final CPI.InterpolationType interpolation, final DayCounter dayCounter, final double gearing,
             final double spread) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
+        this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
                 gearing, spread, new Date(), new Date());
     }
 
-    public YoYInflationCoupon(final double nominal, final Date paymentDate, final Date startDate, final Date endDate,
+    public YoYInflationCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final YoYInflationIndex yoyIndex, final Period observationLag,
             final CPI.InterpolationType interpolation, final DayCounter dayCounter) {
-        this(nominal, paymentDate, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
+        this(paymentDate, nominal, startDate, endDate, fixingDays, yoyIndex, observationLag, interpolation, dayCounter,
                 1.0, 0.0, new Date(), new Date());
     }
 

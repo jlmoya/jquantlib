@@ -59,14 +59,14 @@ public abstract class Coupon extends CashFlow {
     // public constructors
     //
 
-    public Coupon(final double nominal, final Date paymentDate, final Date accrualStartDate,
+    public Coupon(final Date paymentDate, final double nominal, final Date accrualStartDate,
             final Date accrualEndDate) {
-        this(nominal, paymentDate, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());
+        this(paymentDate, nominal, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());
     }
 
-    public Coupon(final double nominal, final Date paymentDate, final Date accrualStartDate, final Date accrualEndDate,
+    public Coupon(final Date paymentDate, final double nominal, final Date accrualStartDate, final Date accrualEndDate,
             final Date refPeriodStart, final Date refPeriodEnd) {
-        this(nominal, paymentDate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, new Date());
+        this(paymentDate, nominal, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, new Date());
     }
 
     /**
@@ -74,7 +74,7 @@ public abstract class Coupon extends CashFlow {
      * {@code Coupon::Coupon(paymentDate, nominal, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
      * exCouponDate)} (ql/cashflows/coupon.cpp:27-42). Phase 5e.5b-CFC-d-93.
      */
-    public Coupon(final double nominal, final Date paymentDate, final Date accrualStartDate, final Date accrualEndDate,
+    public Coupon(final Date paymentDate, final double nominal, final Date accrualStartDate, final Date accrualEndDate,
             final Date refPeriodStart, final Date refPeriodEnd, final Date exCouponDate) {
         this.nominal = nominal;
         this.paymentDate_ = paymentDate.clone();

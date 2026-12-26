@@ -183,7 +183,7 @@ public class SwaptionCashFlows {
                     payDate = coupon.date();
                 }
 
-                floatLeg_.add(new FixedRateCoupon(coupon.nominal(), payDate, spread, coupon.dayCounter(), startDate,
+                floatLeg_.add(new FixedRateCoupon(payDate, coupon.nominal(), spread, coupon.dayCounter(), startDate,
                         endDate));
             }
 

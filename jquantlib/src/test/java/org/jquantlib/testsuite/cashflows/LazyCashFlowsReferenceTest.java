@@ -316,7 +316,7 @@ public class LazyCashFlowsReferenceTest {
     }
 
     private static FixedRateCoupon fixedRate() {
-        return new FixedRateCoupon(NOMINAL, END, 0.03, new Actual365Fixed(), START, END);
+        return new FixedRateCoupon(END, NOMINAL, 0.03, new Actual365Fixed(), START, END);
     }
 
     private Map<String, Supplier<Subject>> fixedFlows() {
@@ -450,7 +450,7 @@ public class LazyCashFlowsReferenceTest {
     }
 
     private static YoYInflationCoupon yoyCoupon(final YoYInflationIndex index, final Date from, final Date to) {
-        return new YoYInflationCoupon(NOMINAL, to, from, to, 0, index, LAG, FLAT, new Actual365Fixed());
+        return new YoYInflationCoupon(to, NOMINAL, from, to, 0, index, LAG, FLAT, new Actual365Fixed());
     }
 
     private static BlackYoYInflationCouponPricer yoyPricer() {
@@ -486,7 +486,7 @@ public class LazyCashFlowsReferenceTest {
                     newFixing(zero, CPI_FIXING, 255.0));
         }, "capped year-on-year coupon on its own", () -> {
             final UKRPI zero = ukrpi();
-            return yoy(new CappedFlooredYoYInflationCoupon(NOMINAL, YEAR_END, YEAR_START, YEAR_END, 0,
+            return yoy(new CappedFlooredYoYInflationCoupon(YEAR_END, NOMINAL, YEAR_START, YEAR_END, 0,
                     new YoYInflationIndex(zero), LAG, FLAT, new Actual365Fixed(), 1.0, 0.0, 0.03, NONE, new Date(),
                     new Date()), null, newFixing(zero, CPI_FIXING, 255.0));
         }, "CPI coupon", () -> {

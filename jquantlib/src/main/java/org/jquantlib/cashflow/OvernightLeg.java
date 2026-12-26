@@ -296,7 +296,7 @@ public class OvernightLeg {
             final double nominal = pickValueOrDefault(notionals_, i, 1.0);
             final double gearing = pickValueOrDefault(gearings_, i, 1.0);
             if ( Closeness.isCloseEnough(gearing, 0.0) ) {
-                cashflows.add(new FixedRateCoupon(nominal, paymentDate, effectiveFixedRate(i), paymentDayCounter_,
+                cashflows.add(new FixedRateCoupon(paymentDate, nominal, effectiveFixedRate(i), paymentDayCounter_,
                         start, end, refStart, refEnd));
                 continue;
             }

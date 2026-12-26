@@ -45,44 +45,52 @@ public class FixedRateCoupon extends Coupon {
     // constructors
     //
 
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final double rate, final DayCounter dayCounter,
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final double rate, final DayCounter dayCounter,
             final Date accrualStartDate, final Date accrualEndDate) {
-        this(nominal, paymentDate, rate, dayCounter, accrualStartDate, accrualEndDate, new Date(), new Date(),
+        this(paymentDate, nominal, rate, dayCounter, accrualStartDate, accrualEndDate, new Date(), new Date(),
                 new Date());
     }
 
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final double rate, final DayCounter dayCounter,
+            final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart,
+            final Date refPeriodEnd) {
+        this(paymentDate, nominal, rate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
+                new Date());
+    }
+
+    /** @deprecated the payment date comes first */
+    @Deprecated
     public FixedRateCoupon(final double nominal, final Date paymentDate, final double rate, final DayCounter dayCounter,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart,
             final Date refPeriodEnd) {
-        this(nominal, paymentDate, rate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
-                new Date());
+        this(paymentDate, nominal, rate, dayCounter, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd);
     }
 
     /** @param exCouponDate the null date if the coupon has none */
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final double rate, final DayCounter dayCounter,
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final double rate, final DayCounter dayCounter,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart, final Date refPeriodEnd,
             final Date exCouponDate) {
-        this(nominal, paymentDate, new InterestRate(rate, dayCounter, Compounding.Simple, Frequency.Annual),
+        this(paymentDate, nominal, new InterestRate(rate, dayCounter, Compounding.Simple, Frequency.Annual),
                 accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
     }
 
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final InterestRate interestRate,
             final Date accrualStartDate, final Date accrualEndDate) {
-        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());
+        this(paymentDate, nominal, interestRate, accrualStartDate, accrualEndDate, new Date(), new Date(), new Date());
     }
 
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final InterestRate interestRate,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart,
             final Date refPeriodEnd) {
-        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
+        this(paymentDate, nominal, interestRate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd,
                 new Date());
     }
 
     /** @param exCouponDate the null date if the coupon has none */
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
+    public FixedRateCoupon(final Date paymentDate, final double nominal, final InterestRate interestRate,
             final Date accrualStartDate, final Date accrualEndDate, final Date refPeriodStart, final Date refPeriodEnd,
             final Date exCouponDate) {
-        super(nominal, paymentDate, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
+        super(paymentDate, nominal, accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
         this.rate = interestRate;
     }
 

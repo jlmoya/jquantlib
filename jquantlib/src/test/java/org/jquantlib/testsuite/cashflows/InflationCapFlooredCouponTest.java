@@ -318,7 +318,7 @@ public class InflationCapFlooredCouponTest {
                 final Date paymentDate = calendar.adjust(end, convention);
 
                 final YoYInflationCoupon underlying = new YoYInflationCoupon(
-                        nominals[0], paymentDate, start, end, fixingDays, iir,
+                        paymentDate, nominals[0], start, end, fixingDays, iir,
                         observationLag, CPI.InterpolationType.Flat, dc,
                         gearing, spread, start, end);
 

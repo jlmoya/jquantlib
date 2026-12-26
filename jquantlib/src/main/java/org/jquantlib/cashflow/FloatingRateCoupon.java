@@ -102,7 +102,7 @@ public class FloatingRateCoupon extends Coupon {
             final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears, final Date exCouponDate, final BusinessDayConvention fixingConvention) {
-        super(nominal, paymentDate, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
+        super(paymentDate, nominal, startDate, endDate, refPeriodStart, refPeriodEnd, exCouponDate);
 
         this.index_ = index;
         this.dayCounter_ = dayCounter;
