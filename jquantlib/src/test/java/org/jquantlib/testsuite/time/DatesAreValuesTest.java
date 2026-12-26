@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
+import org.jquantlib.math.IntervalPrice;
 import org.jquantlib.testsuite.util.DateCopies;
 import org.jquantlib.testsuite.util.DateCopies.Given;
 import org.jquantlib.time.BusinessDayConvention;
@@ -94,6 +95,53 @@ public class DatesAreValuesTest {
             ECB.removeDate(day());
         }
         assertEquals(known, ECB.knownDates().toString());
+    }
+
+    @Test
+    public void intervalPricesOwnTheirDates() {
+        final Date d = day();
+        final double[] prices = {1.0};
+        final var series = IntervalPrice.makeSeries(Date.class, new Date[] {d}, prices, prices, prices, prices);
+        d.inc();
+        assertEquals(day(), series.firstKey());
+        series.firstKey().inc();
+        assertEquals(day(), series.firstKey());
+    }
+
+    @Test
+    public void timeSeriesKeysAreValues() {
+        final TimeSeries<Double> series = new TimeSeries<>(Double.class);
+        series.put(day(), 1.0);
+        series.firstKey().inc();
+        series.lastEntry().getKey().inc();
+        series.keySet().iterator().next().inc();
+        series.descendingKeySet().first().inc();
+        series.entrySet().iterator().next().getKey().inc();
+        assertEquals(day(), series.firstDate());
+    }
+
+    @Test
+    public void timeSeriesViewsKeepKeysAndWriteThrough() {
+        final TimeSeries<Double> series = new TimeSeries<>(Double.class);
+        final Date lower = day();
+        final Date upper = day().add(5);
+        final var range = series.subMap(lower, true, upper, false).descendingMap();
+        final Date d = day().add(2);
+        range.put(d, 2.0);
+        d.inc();
+        assertEquals(Double.valueOf(2.0), series.get(day().add(2)));
+        lower.addAssign(4);
+        upper.subAssign(4);
+        final var entry = range.entrySet().iterator().next();
+        entry.getKey().inc();
+        entry.setValue(3.0);
+        assertEquals(Double.valueOf(3.0), series.get(day().add(2)));
+        final var keys = range.navigableKeySet().descendingSet().tailSet(day(), true);
+        keys.ceiling(day()).inc();
+        final var it = keys.iterator();
+        assertEquals(day().add(2), it.next());
+        it.remove();
+        assertTrue(series.isEmpty());
     }
 
     @Test

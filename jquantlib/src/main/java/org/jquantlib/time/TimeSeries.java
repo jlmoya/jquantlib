@@ -75,7 +75,7 @@ public class TimeSeries< V > extends Series< Date, V > {
 
     @Override
     public V put(final Date date, final V value) {
-        return super.put(date.clone(), value);
+        return super.put(date, value);
     }
 
     @Override
@@ -121,13 +121,13 @@ public class TimeSeries< V > extends Series< Date, V > {
     /** The first date with a value. */
     public Date firstDate() {
         QL.require(!isEmpty(), "empty timeseries");
-        return firstKey().clone();
+        return firstKey();
     }
 
     /** The last date with a value. */
     public Date lastDate() {
         QL.require(!isEmpty(), "empty timeseries");
-        return lastKey().clone();
+        return lastKey();
     }
 
 }
