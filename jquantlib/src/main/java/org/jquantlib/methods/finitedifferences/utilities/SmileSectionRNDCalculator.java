@@ -32,6 +32,7 @@ import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.MonotonicNaturalCubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 
 import static org.jquantlib.util.DataFormatters.number;
@@ -125,8 +126,8 @@ public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
         final double t = smile.exerciseTime();
         final double sigmaAtm = smile.volatility(forward);
         final double logStd = sigmaAtm * Math.sqrt(t);
-        final double kMin = Math.max(forward * Math.exp(-nStd * logStd), Constants.QL_EPSILON);
-        final double kMax = forward * Math.exp(nStd * logStd);
+        final double kMin = Math.max(forward * JQuantMath.exp(-nStd * logStd), Constants.QL_EPSILON);
+        final double kMax = forward * JQuantMath.exp(nStd * logStd);
 
         final List< Double > ks = new ArrayList<>(nStrikes);
         final List< Double > cs = new ArrayList<>(nStrikes);
@@ -170,7 +171,7 @@ public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
     @Override
     public double pdf(final double x, final double t) {
         checkTime(t);
-        final double s = Math.exp(x);
+        final double s = JQuantMath.exp(x);
         return s * smile.density(s, 1.0, 1.0e-4);
     }
 
@@ -180,7 +181,7 @@ public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
     @Override
     public double cdf(final double x, final double t) {
         checkTime(t);
-        final double s = Math.exp(x);
+        final double s = JQuantMath.exp(x);
         return 1.0 - smile.digitalOptionPrice(s, Option.Type.Call, 1.0, 1.0e-5);
     }
 
@@ -198,7 +199,7 @@ public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
             throw new LibraryException("p must be in (0, 1), got " + number(p));
         }
         final double pClamped = Math.min(Math.max(p, cdfValues[0]), cdfValues[cdfValues.length - 1]);
-        return Math.log(quantileFn.op(pClamped));
+        return JQuantMath.log(quantileFn.op(pClamped));
     }
 
     //
