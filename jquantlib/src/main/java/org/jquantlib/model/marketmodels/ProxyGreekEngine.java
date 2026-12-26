@@ -86,10 +86,20 @@ public class ProxyGreekEngine {
                             final MarketModelMultiProduct product,
                             final double initialNumeraireValue) {
         this.originalEvolver_ = evolver;
-        this.constrainedEvolvers_ = constrainedEvolvers;
-        this.diffWeights_ = diffWeights;
-        this.startIndexOfConstraint_ = startIndexOfConstraint;
-        this.endIndexOfConstraint_ = endIndexOfConstraint;
+        // The vectors own their elements, but the evolvers themselves are shared.
+        this.constrainedEvolvers_ = new ConstrainedEvolver[constrainedEvolvers.length][];
+        for (int i = 0; i < constrainedEvolvers.length; ++i) {
+            constrainedEvolvers_[i] = constrainedEvolvers[i].clone();
+        }
+        this.diffWeights_ = new double[diffWeights.length][][];
+        for (int i = 0; i < diffWeights.length; ++i) {
+            diffWeights_[i] = new double[diffWeights[i].length][];
+            for (int j = 0; j < diffWeights[i].length; ++j) {
+                diffWeights_[i][j] = diffWeights[i][j].clone();
+            }
+        }
+        this.startIndexOfConstraint_ = startIndexOfConstraint.clone();
+        this.endIndexOfConstraint_ = endIndexOfConstraint.clone();
         // C++ Clone<MarketModelMultiProduct> → deep copy via clone()
         this.product_ = product.clone();
         this.initialNumeraireValue_ = initialNumeraireValue;

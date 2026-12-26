@@ -69,8 +69,8 @@ public class VolatilityBumpInstrumentJacobian {
     public VolatilityBumpInstrumentJacobian(final VegaBumpCollection bumps, final List< Swaption > swaptions,
             final List< Cap > caps) {
         this.bumps_ = bumps;
-        this.swaptions_ = swaptions;
-        this.caps_ = caps;
+        this.swaptions_ = List.copyOf(swaptions);
+        this.caps_ = List.copyOf(caps);
         this.numberInstruments_ = swaptions.size() + caps.size();
         final int nb = bumps.numberBumps();
         this.computed_ = new boolean[numberInstruments_];
