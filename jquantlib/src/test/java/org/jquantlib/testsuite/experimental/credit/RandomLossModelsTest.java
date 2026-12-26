@@ -275,6 +275,50 @@ public class RandomLossModelsTest {
     }
 
     @Test
+    public void retryAfterPartialDefaultHorizon() {
+        checkPartialHorizon(false);
+    }
+
+    @Test
+    public void retryAfterPartialSpotHorizon() {
+        checkPartialHorizon(true);
+    }
+
+    private static void checkPartialHorizon(final boolean spot) {
+        try (SavedSettings saved = new SavedSettings()) {
+            final Settings settings = new Settings();
+            settings.setEvaluationDate(new Date(19, Month.March, 2014));
+            final Date horizon = new Target().advance(settings.evaluationDate(), new Period(5, TimeUnit.Years));
+            final ResetMarket market = new ResetMarket(1.0);
+            market.hazards.get(4).reset();
+            final Basket basket = market.basket(0.03, 0.06);
+            final RandomLM<?> model = resetModel(spot, 500);
+            basket.setLossModel(model);
+            assertEquals("invalid SimpleQuote", assertThrows(LibraryException.class,
+                    () -> basket.expectedTrancheLoss(horizon)).getMessage());
+
+            // The first four cutoffs survive. The retry appends from name zero.
+            market.hazards.get(4).setValue(0.04);
+            checkHorizonRetry(spot, basket, horizon, model);
+            model.update();
+            checkHorizonRetry(spot, basket, horizon, model);
+
+            final RandomLM<?> fresh = resetModel(spot, 500);
+            basket.setLossModel(fresh);
+            assertEquals(spot ? 24.740625 : 26.52, basket.expectedTrancheLoss(horizon), 1.0e-14);
+            assertEquals(spot ? 0.576 : 0.6, basket.probAtLeastNEvents(2, horizon), 0.0);
+            checkPaths(fresh, 500, 1811, spot ? 3310832 : 3284315);
+        }
+    }
+
+    private static void checkHorizonRetry(final boolean spot, final Basket basket, final Date horizon,
+            final RandomLM<?> model) {
+        assertEquals(spot ? 22.2 : 24.66, basket.expectedTrancheLoss(horizon), 1.0e-14);
+        assertEquals(spot ? 0.442 : 0.484, basket.probAtLeastNEvents(2, horizon), 0.0);
+        checkPaths(model, 500, spot ? 947 : 984, spot ? 1106525 : 1160672);
+    }
+
+    @Test
     public void retryAfterFailedDefaultInversion() {
         checkRetry(false);
     }
