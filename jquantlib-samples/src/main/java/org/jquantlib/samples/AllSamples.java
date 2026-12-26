@@ -25,6 +25,7 @@ public class AllSamples {
         DiscreteHedging.class,
         FRA.class, 
         Processes.class,
+        Replication.class,
         Repo.class,
         Swap.class,
         VolatilityTermStructures.class, 
@@ -36,10 +37,9 @@ public class AllSamples {
     };
 
     
-    /** The first two stop before they price anything, the last one opens a window. */
+    /** The first one stops before it prices anything, the last one opens a window. */
     private static final Class<?> pending[] = {
         BermudanSwaption.class, 
-        Replication.class, 
         SobolChartSample.class
     };
     
