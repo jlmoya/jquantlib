@@ -134,7 +134,8 @@ public class NormalDistribution implements Derivative {
      */
     @Override
     public double derivative(final double x) /* @ReadOnly */ {
-        return (op(x) * (average - x)) / denormalizationFactor;
+        final double density = op(x);
+        return density == 0.0 ? 0.0 : (density * (average - x)) / denormalizationFactor;
     }
 
 }
