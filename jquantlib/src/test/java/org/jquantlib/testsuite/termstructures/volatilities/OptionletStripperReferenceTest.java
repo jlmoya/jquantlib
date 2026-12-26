@@ -131,12 +131,8 @@ public class OptionletStripperReferenceTest {
             final JSONArray volatilities = cpp.getJSONArray("volatilities").getJSONArray(i);
             assertEquals(volatilities.length(), stripper.optionletVolatilities(i).size());
             for (int j = 0; j < volatilities.length(); j++) {
-                // The cumulative normal is (1 + erf) / 2, so one ulp of erf is 1e-9 of N for prices of 1e-11. C++ moves
-                // by up to 4e-8 there when the forward rates change by one ulp.
-                final boolean tiny = name.equals("shifted_lognormal")
-                        && cpp.getJSONArray("optionlet_prices").getJSONArray(i).getDouble(j) < 1.0e-9;
                 check("volatility " + i + " " + j, volatilities.getDouble(j), stripper.optionletVolatilities(i).get(j),
-                        1.0e-14, tiny ? 1.0e-8 : 1.0e-12);
+                        1.0e-14, 1.0e-12);
             }
         }
         checkList("fixing_times", stripper.optionletFixingTimes(), cpp.getJSONArray("fixing_times"));

@@ -68,10 +68,8 @@ public class AdjustedSmileSectionReferenceTest {
             actual = e.toString();
         }
         // differences of prices divided by a gap: C++ moves by 5e-9 when the last bit of the strike changes
-        final boolean loose = name.endsWith("density") || name.endsWith("digitalOptionPrice");
         final boolean equal = expected instanceof Number && actual instanceof Number
-                ? (loose ? Tolerance.loose(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
-                        : Tolerance.tight(((Number) actual).doubleValue(), ((Number) expected).doubleValue()))
+                ? Tolerance.tight(((Number) actual).doubleValue(), ((Number) expected).doubleValue())
                 : expected.equals(actual);
         if (!equal) {
             failures.add(name + ": " + actual + ", C++ " + expected);

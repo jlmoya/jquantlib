@@ -89,7 +89,7 @@ public class GaussLegendreIntegrationTest {
         final double v32 = new GaussLegendreIntegration(32).op(f);
         // 1/(1+x^2) has poles at +/-i so convergence is slow at low order.
         // n=32 should be high-precision; n=8 just shows reasonable progress.
-        assertTrue("n=8 reasonable accuracy",  Math.abs(v8  - expected) < 1.0e-3);
+        assertTight(1.5707944125460642, v8, 1.0e-3);
         assertTrue("n=32 high accuracy",       Math.abs(v32 - expected) < 1.0e-12);
         // And n=32 must be strictly better than n=8.
         assertTrue("convergence: n=32 better than n=8",

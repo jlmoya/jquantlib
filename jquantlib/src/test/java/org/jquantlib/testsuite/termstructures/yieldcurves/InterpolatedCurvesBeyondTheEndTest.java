@@ -48,9 +48,6 @@ public class InterpolatedCurvesBeyondTheEndTest {
     private static final ReferenceReader REFERENCE =
             ReferenceReader.load("termstructures/yield/interpolated_curves_beyond_the_end");
 
-    // the difference of two discount factors is divided by a time of 0.0001
-    private static final double INSTANTANEOUS = 1.0e-9;
-
     private final String name;
 
     public InterpolatedCurvesBeyondTheEndTest(final String name) {
@@ -110,13 +107,13 @@ public class InterpolatedCurvesBeyondTheEndTest {
             final double t = cpp.getDouble("t");
             check.value("discount " + t, cpp.get("discount"), () -> curve.discount(t, true));
             check.value("zero " + t, cpp.get("zero"), () -> curve.zeroRate(t, continuous, annual, true).rate());
-            check.value("instantaneous " + t, cpp.get("instantaneous"), INSTANTANEOUS,
+            check.value("instantaneous " + t, cpp.get("instantaneous"),
                     () -> curve.forwardRate(t, t, continuous, annual, true).rate());
             check.value("forward " + t, cpp.get("forward"),
                     () -> curve.forwardRate(t, t + 0.5, continuous, annual, true).rate());
         }
         final Date last = new Date(16, 9, 2015).add(3650);
-        check.value("at the last date", rows.getJSONObject(rows.length() - 1).get("atLastDate"), INSTANTANEOUS,
+        check.value("at the last date", rows.getJSONObject(rows.length() - 1).get("atLastDate"),
                 () -> curve.forwardRate(last, last, new Actual365Fixed(), continuous, annual, true).rate());
         check.assertNoDifference();
     }

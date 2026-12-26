@@ -56,12 +56,9 @@ import org.junit.Test;
  *   <li>{@code testDiscountBondOptionFingerprint} — tight tier on
  *       {@code discountBondOption(Call|Put, k, 5.0, 10.0)} (sigmaP +
  *       blackFormula closed form).</li>
- *   <li>{@code testTreeFingerprint} — loose tier on
+ *   <li>{@code testTreeFingerprint} — discounts from
  *       {@code TwoFactorModel.ShortRateTree.discount(i, index)} for the
- *       full 2D state of {@code TimeGrid(end=10.0, steps=5)}. Loose
- *       justification is inline at the assertion site (Brent solver
- *       inside TermStructureFittingParameter — Phase 2c WI-5 BK
- *       precedent).</li>
+ *       full 2D state of {@code TimeGrid(end=10.0, steps=5)}.</li>
  * </ul>
  */
 public class G2Test {
@@ -210,10 +207,6 @@ public class G2Test {
             fail("atmRate: exp=" + expAtm + " got=" + atmRate);
         }
 
-        // Phase 2g WI-1: post-Brent-fix tier promotion (was LOOSE due to
-        // pre-fix Brent pre-loop init divergence; new Brent matches C++
-        // bit-faithfully, so the SegmentIntegral-over-Brent composition
-        // tightens to the same level as the standalone Brent caller).
         final double expSwaption = exp.getDouble("swaption_integral");
         if (!Tolerance.tight(got, expSwaption)) {
             fail("g2.swaption: exp=" + expSwaption + " got=" + got);
@@ -240,25 +233,13 @@ public class G2Test {
 
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final JSONArray samples = exp.getJSONArray("samples");
-        // Loose tier (1e-8 abs + 1e-8 rel) per design §4.2 per-test
-        // loosening allowance. Rationale: the G2 ShortRateTree pulls
-        // phi(t) through the TermStructureFittingParameter (analytic
-        // here, but the Phase 2c WI-5 BK precedent established the
-        // tier for tree fingerprints driven by Brent solvers and
-        // Parameter-based fittings — same reasoning applies). The
-        // 2D recombining-tree probability matrix uses an integer
-        // /36.0 divisor, and the underlying OrnsteinUhlenbeckProcess
-        // discretization compounds floating-point round-off across
-        // 5 time steps, putting the comparison just outside tight
-        // (1e-12 rel) for several mid-grid cells. Loose tier covers
-        // it without changing tree behavior.
         for (int k = 0; k < samples.length(); k++) {
             final JSONObject s = samples.getJSONObject(k);
             final int i = s.getInt("i");
             final int index = s.getInt("index");
             final double expDiscount = s.getDouble("discount");
             final double got = tree.discount(i, index);
-            if (!Tolerance.loose(got, expDiscount)) {
+            if (!Tolerance.tight(got, expDiscount)) {
                 fail("tree.discount[i=" + i + ",index=" + index + "]: exp="
                         + expDiscount + " got=" + got);
             }

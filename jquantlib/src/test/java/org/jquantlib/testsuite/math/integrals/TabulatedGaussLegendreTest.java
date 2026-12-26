@@ -58,7 +58,7 @@ public class TabulatedGaussLegendreTest {
 	    for (final int element : order) {
 	        quad.order(element);
 	        final double realised = quad.evaluate(f);
-	        if (Math.abs(realised-expected) > tolerance)
+	        if (Math.abs(realised-expected) > Math.min(tolerance, 1.0e-14 + 1.0e-12 * Math.abs(expected)))
             fail(" integrating " + tag + "\n"
                         + "    order " + element + "\n"
                         + "    realised: " + realised + "\n"

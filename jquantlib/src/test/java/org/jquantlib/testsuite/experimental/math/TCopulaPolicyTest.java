@@ -164,6 +164,6 @@ public class TCopulaPolicyTest {
         // Use 3 entries: 1 systemic, 2 idio
         final double[] probs = { 0.5, 0.5, 0.5 };
         final double[] result = p.allFactorCumulInverter(probs);
-        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, LOOSE);
+        assertArrayEquals(new double[] { 0.0, 0.0, 0.0 }, result, 0.0);
     }
 }

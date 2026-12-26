@@ -18,6 +18,7 @@
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
+import org.jquantlib.testsuite.util.Tolerance;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -57,7 +58,6 @@ public class ImplicitEulerSchemeMultiDTest {
     private static final double RESIDUAL_TOL = 1e-7;
 
     /** Tolerance for "BiCGStab vs GMRES agree" cross-check. */
-    private static final double SOLVER_AGREE_TOL = 1e-6;
 
     // -------------------------------------------------------------------------
     // 2-D heat operator: L = L_x + L_y, mixed = 0.
@@ -339,7 +339,7 @@ public class ImplicitEulerSchemeMultiDTest {
         final List<String> failures = new ArrayList<>();
         for (int i = 0; i < uBiCG.size(); i++) {
             final double diff = Math.abs(uBiCG.get(i) - uGMRES.get(i));
-            if (diff > SOLVER_AGREE_TOL) {
+            if (!Tolerance.tight(uBiCG.get(i), uGMRES.get(i))) {
                 failures.add(String.format(
                         "  i=%d BiCG=%.10e GMRES=%.10e diff=%.2e",
                         i, uBiCG.get(i), uGMRES.get(i), diff));
@@ -348,7 +348,7 @@ public class ImplicitEulerSchemeMultiDTest {
         if (!failures.isEmpty()) {
             final StringBuilder sb = new StringBuilder(
                     "BiCGStab and GMRES disagree at " + failures.size()
-                  + " positions (tol " + SOLVER_AGREE_TOL + "):\n");
+                  + " positions:\n");
             for (final String f : failures) sb.append(f).append('\n');
             fail(sb.toString());
         }

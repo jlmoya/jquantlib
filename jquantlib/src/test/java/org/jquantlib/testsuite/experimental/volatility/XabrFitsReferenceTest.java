@@ -228,7 +228,7 @@ public class XabrFitsReferenceTest {
         }
         // the parameters of the other sections are fixed
         final double tolerance = s instanceof SviInterpolatedSmileSection ? FIT : 1.0e-12;
-        comparison.relative(c.name() + ": rms_error", rmsError, c.cpp().getDouble("rms_error"), tolerance);
+        comparison.relative(c.name() + ": rms_error", rmsError, c.cpp().getDouble("rms_error"), Math.min(tolerance, 1.0e-12));
         comparison.relative(c.name() + ": max_error", maxError, c.cpp().getDouble("max_error"), tolerance);
         for ( int i = 0; i < SECTION_STRIKES.length; ++i ) {
             final String at = " at " + SECTION_STRIKES[i];

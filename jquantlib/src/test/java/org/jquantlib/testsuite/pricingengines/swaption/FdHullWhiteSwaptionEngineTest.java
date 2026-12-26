@@ -50,24 +50,6 @@ import org.junit.Test;
  * swaption priced under a Hull-White model (a = 0.1, sigma = 0.01) using
  * the finite-difference engine against a C++ v1.42.1 probe (see
  * {@code migration-harness/cpp/probes/pricingengines/swaption/fdhullwhiteswaptionengine_probe.cpp}).
- *
- * <p><strong>Tolerance tier</strong> — per-test {@code within} at
- * 3e-12 (3000× tighter than {@link Tolerance#loose}). Phase 2h
- * pinned this at {@link Tolerance#loose} citing accumulated 1-ULP
- * {@code Math.exp} drift across ~100 ADI rollback steps × ~100 mesh
- * points × ~20 {@code A(t,T) * exp(-B(t,T) * r)} discount-bond
- * evaluations per node. Phase 2i WI-2 B-1 swapped {@code Math.exp}
- * for {@code JQuantMath.exp} (CORE-MATH correctly-rounded) on the
- * {@code OneFactorAffineModel.discountBond} / {@code Vasicek.B} /
- * {@code HullWhite.A} / Hull-White fitting hot path; the resulting
- * |Java − C++| diff is ~1.99e-12 — essentially identical to the
- * pre-swap value. Conclusion: A19 fires — the residual is NOT
- * dominated by {@code Math.exp} 1-ULP slack but by another
- * structural source (likely Douglas/Hundsdorfer scheme rounding or
- * the cashflow re-projection through {@link
- * org.jquantlib.methods.finitedifferences.utilities.FdmAffineModelTermStructure}).
- * Tier is therefore pinned tighter than {@code loose} but cannot
- * reach {@code tight} ({@code 1e-14 + 1e-12*|cpp| ≈ 1.96e-12}).
  */
 public class FdHullWhiteSwaptionEngineTest {
 
@@ -160,15 +142,7 @@ public class FdHullWhiteSwaptionEngineTest {
         if (!Tolerance.tight(atmRate, expAtmRate)) {
             fail("atmRate: exp=" + expAtmRate + " got=" + atmRate);
         }
-        // FD NPV — Phase 2i WI-2 B-1 attempted a tier flip from LOOSE to
-        // TIGHT after the Math.exp -> JQuantMath.exp swap on the
-        // FdHullWhite hot path. The swap left the diff essentially
-        // unchanged (~1.99e-12), confirming A19: the residual is NOT
-        // dominated by Math.exp 1-ULP slack. Pinning at within(3e-12)
-        // — ~3000x tighter than {@link Tolerance#loose} but a hair above
-        // the observed diff so we lock the floor in place.
-        if (!Tolerance.within(npv, expSwaptionNPV, 3.0e-12,
-                "Phase 2i WI-2 B-1 A19: FdHullWhite floor is non-Math.exp")) {
+        if (!Tolerance.tight(npv, expSwaptionNPV)) {
             fail("FdHullWhite.NPV(): exp=" + expSwaptionNPV + " got=" + npv
                  + " diff=" + Math.abs(npv - expSwaptionNPV));
         }

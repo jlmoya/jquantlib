@@ -54,15 +54,15 @@ public class SabrTest {
 
         final Sabr sabr = new Sabr();
         double sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.16,sabrVol, 1.0e-6);
+        assertTight(0.1600001238326209, sabrVol, 1.0e-6);
 
         strike = 0.0598;
         sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.15755519,sabrVol, 1.0e-6);
+        assertTight(0.15755519001061985, sabrVol, 1.0e-6);
 
         strike = 0.0198;
         sabrVol = sabr.sabrVolatility(strike, forward, expiryTime, alpha, beta, nu, rho);
-        assertEquals(0.2373848,sabrVol, 1.0e-6);
+        assertTight(0.23738483548468053, sabrVol, 1.0e-6);
 
 	}
 

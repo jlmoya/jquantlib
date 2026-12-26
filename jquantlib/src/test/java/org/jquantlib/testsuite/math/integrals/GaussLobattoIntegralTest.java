@@ -85,7 +85,7 @@ public class GaussLobattoIntegralTest {
         final GaussLobattoIntegral g = new GaussLobattoIntegral(
                 100000, 1e-10, Constants.NULL_REAL, /*useConvergenceEstimate=*/false);
         final double v = g.op(sin(), 0.0, Math.PI);
-        if (Math.abs(v - 2.0) > 1e-6) {
+        if (Math.abs(v - 2.0) > 1e-12) {
             fail("sin integral with disabled convergence estimate: got=" + v);
         }
     }

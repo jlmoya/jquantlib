@@ -213,7 +213,7 @@ public class XabrSwaptionVolatilityCubesTest {
                     () -> rows(cube.volCubeAtmCalibrated()));
         }
         check.values(name + ", market", cpp.get("market"), () -> rows(cube.marketVolCube()));
-        check.values(name + ", volatilities", cpp.get("volatilities"), tolerance, () -> volatilities(cube));
+        check.values(name + ", volatilities", cpp.get("volatilities"), () -> volatilities(cube));
     }
 
     @Test

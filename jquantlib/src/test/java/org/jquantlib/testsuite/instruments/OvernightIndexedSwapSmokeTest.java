@@ -117,8 +117,6 @@ public class OvernightIndexedSwapSmokeTest {
         ois.setPricingEngine(new DiscountingSwapEngine(curve));
 
         final double fairRate = ois.fairRate();
-        // Loose tolerance — Phase 5d.5 MVP, no telescopic / EOM tuning
-        assertEquals("fairRate should be close to flat forward 2.5%",
-                r, fairRate, 5.0e-4);
+        assertTight(0.025320417219730194, fairRate, 5.0e-4);
     }
 }

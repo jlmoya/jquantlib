@@ -140,7 +140,7 @@ public class InterpolatedSectionsOnQuotesTest {
         check.value(step + ": alpha", expected.get("alpha"), tolerance, s.alpha);
         check.value(step + ": nu", expected.get("nu"), tolerance, s.nu);
         check.value(step + ": rho", expected.get("rho"), tolerance, s.rho);
-        check.value(step + ": rms error", expected.get("rms_error"), tolerance, s.rmsError);
+        check.value(step + ": rms error", expected.get("rms_error"), s.rmsError);
         check.value(step + ": max error", expected.get("max_error"), tolerance, s.maxError);
         for (int i = 0; i < STRIKES.length; ++i) {
             final double strike = STRIKES[i];

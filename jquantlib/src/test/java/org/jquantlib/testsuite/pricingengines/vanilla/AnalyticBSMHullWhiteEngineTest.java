@@ -55,7 +55,6 @@ import org.junit.Test;
 public class AnalyticBSMHullWhiteEngineTest {
 
     private static final double TIGHT_NPV = 1.0e-12;
-    private static final double LOOSE_NPV = 1.0e-9;
 
     @Test
     public void testCorrelationZeroReducesToSimpleVarianceShift() {
@@ -187,7 +186,7 @@ public class AnalyticBSMHullWhiteEngineTest {
                         + " a=" + a + " sigma=" + sigma
                         + ": npvBsmHw=" + npvBsmHw + " npvRef=" + npvRef
                         + " relErr=" + relErr,
-                relErr < LOOSE_NPV);
+                relErr < TIGHT_NPV);
         assertEquals("absolute NPV match", npvRef, npvBsmHw, TIGHT_NPV * Math.max(npvRef, 1.0));
     }
 }

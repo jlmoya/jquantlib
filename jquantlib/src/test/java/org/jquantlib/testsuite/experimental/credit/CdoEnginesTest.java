@@ -278,9 +278,11 @@ public class CdoEnginesTest {
                 * (Math.abs(cpp.getDouble("premium")) + Math.abs(cpp.getDouble("protection")));
         comparison.same(what + ": npv " + cdo.NPV() + ", C++ " + cpp.getDouble("npv"),
                 Math.abs(cdo.NPV() - cpp.getDouble("npv")) <= legs, true);
+        comparison.tight(what + ": npv", cdo.NPV(), cpp.getDouble("npv"));
         comparison.same(what + ": fair upfront " + cdo.fairUpfrontPremium() + ", C++ " + cpp.getDouble("fair_upfront"),
                 Math.abs(cdo.fairUpfrontPremium() - cpp.getDouble("fair_upfront"))
                         <= legs / cdo.remainingNotional(), true);
+        comparison.tight(what + ": fair upfront", cdo.fairUpfrontPremium(), cpp.getDouble("fair_upfront"));
         final double[] losses = CppComparison.numbers(cpp.getJSONArray("losses"));
         comparison.same(what + ": number of losses", cdo.expectedTrancheLoss().size(), losses.length);
         for (int i = 0; i < Math.min(losses.length, cdo.expectedTrancheLoss().size()); i++) {

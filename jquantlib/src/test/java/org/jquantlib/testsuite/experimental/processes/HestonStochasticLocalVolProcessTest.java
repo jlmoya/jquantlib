@@ -32,12 +32,11 @@ import org.junit.Test;
 /**
  * Cross-validation of {@link HestonStochasticLocalVolProcess} (Phase 5h.5-SLV WI-3).
  *
- * <p>Tier: TIGHT (1e-9 abs / 1e-12 rel) for drift/diffusion (analytic).
- * LOOSE (1e-9 abs) for evolve (single deterministic dw — no MC iteration).
+ * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
  */
 public class HestonStochasticLocalVolProcessTest {
 
-    private static final double TOL_ABS = 1e-9;
+    private static final double TOL_ABS = 1e-14;
     private static final double TOL_REL = 1e-12;
 
     private static HestonStochasticLocalVolProcess buildProcess(final JSONObject in,

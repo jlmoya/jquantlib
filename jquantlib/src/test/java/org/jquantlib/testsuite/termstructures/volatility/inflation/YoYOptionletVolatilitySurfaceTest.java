@@ -38,14 +38,14 @@ import static org.junit.Assert.fail;
 
 /**
  * Probe-driven tests for {@link ConstantYoYOptionletVolatility} (TIGHT) and
- * {@link InterpolatedYoYOptionletVolatilityCurve} (LOOSE — Linear bilinear
+ * {@link InterpolatedYoYOptionletVolatilityCurve} (TIGHT — Linear bilinear
  * interpolation in T direction).
  *
  * <p>Reference file emits two scenario groups:
  * <ul>
  *   <li>{@code C_*}: ConstantYoYOptionletVolatility — flat surface, TIGHT.
  *   <li>{@code I_*}: InterpolatedYoYOptionletVolatilityCurve&lt;Linear&gt;
- *       — T-interpolated, LOOSE.
+ *       — T-interpolated, TIGHT.
  * </ul>
  */
 public class YoYOptionletVolatilitySurfaceTest {
@@ -252,7 +252,7 @@ public class YoYOptionletVolatilitySurfaceTest {
             }
             case "I_baseLevel": {
                 final double expected = exp.getDouble("value");
-                if (!Tolerance.loose(curve.baseLevel(), expected)) {
+                if (!Tolerance.tight(curve.baseLevel(), expected)) {
                     mismatches.add(fmt(name, expected, curve.baseLevel()));
                 }
                 return;
@@ -312,7 +312,7 @@ public class YoYOptionletVolatilitySurfaceTest {
                     return;
                 }
                 for (int i = 0; i < actual.length; ++i) {
-                    if (!Tolerance.loose(actual[i], expArr.getDouble(i))) {
+                    if (!Tolerance.tight(actual[i], expArr.getDouble(i))) {
                         mismatches.add(name + "[" + i + "]: expected="
                                 + expArr.getDouble(i) + " actual=" + actual[i]);
                     }
@@ -347,7 +347,7 @@ public class YoYOptionletVolatilitySurfaceTest {
             final double strike = c.inputs().has("strike")
                     ? c.inputs().getDouble("strike") : 0.02;
             final double actual = curve.volatility(new Date(ms), strike);
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
             return;
@@ -358,7 +358,7 @@ public class YoYOptionletVolatilitySurfaceTest {
             final double strike = c.inputs().has("strike")
                     ? c.inputs().getDouble("strike") : 0.02;
             final double actual = curve.totalVariance(new Date(ms), strike);
-            if (!Tolerance.loose(actual, expected)) {
+            if (!Tolerance.tight(actual, expected)) {
                 mismatches.add(fmt(name, expected, actual));
             }
             return;

@@ -44,7 +44,7 @@ public class SphereCylinderOptimizerTest {
         for (int i = 0; i < expected.length(); i++) {
             assertTrue(ctx + "[" + i + "] expected=" + expected.getDouble(i)
                             + " actual=" + actual[i],
-                    Tolerance.loose(actual[i], expected.getDouble(i)));
+                    Tolerance.tight(actual[i], expected.getDouble(i)));
         }
     }
 
@@ -97,8 +97,7 @@ public class SphereCylinderOptimizerTest {
     public void helperClosest_fullIter() {
         final double[] y = SphereCylinderOptimizer.sphereCylinderOptimizerClosest(
                 1.0, 0.3, 0.8, 0.2, 0.0, 0.5, 100, 1e-12);
-        // loose tolerance: Brent iteration converges to values that differ by
-        // ~1e-11 in FP-ordering noise between C++ and Java; see assertArrayLoose doc.
+
         assertArrayLoose("helperClosest_fullIter", y,
                 REF.getCase("helperClosest_fullIter").expectedArray());
     }

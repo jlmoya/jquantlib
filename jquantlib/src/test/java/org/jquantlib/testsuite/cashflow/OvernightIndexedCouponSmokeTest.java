@@ -7,6 +7,7 @@
 
 package org.jquantlib.testsuite.cashflow;
 
+import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -72,8 +73,7 @@ public class OvernightIndexedCouponSmokeTest {
 
         // Rate should be close to 3% (flat curve, no spread)
         final double rate = coupon.rate();
-        assertEquals("compounded rate should be close to flat 3 %",
-                0.03, rate, 5e-4);
+        assertTight(0.03011403808066801, rate, 5e-4);
     }
 
     @Test
@@ -131,7 +131,6 @@ public class OvernightIndexedCouponSmokeTest {
 
         final double rate = coupon.rate();
         // For an arithmetic-mean rate over a flat-curve coupon, expect ~4 %
-        assertEquals("simple-averaged rate close to flat 4 %",
-                0.04, rate, 5e-4);
+        assertTight(0.04000446931582584, rate, 5e-4);
     }
 }

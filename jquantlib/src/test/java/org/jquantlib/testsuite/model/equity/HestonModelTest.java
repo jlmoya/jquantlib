@@ -564,11 +564,7 @@ public class HestonModelTest {
             final double calculated = npv(option, new MakeMCEuropeanHestonEngine(exact).withLowDiscrepancy().withSteps(1)
                     .withSamples(1023).value());
             assertEquals(discretization.toString(), expected, calculated, 0.5 * tolerance);
-            // the upper limit of the Lobatto scheme comes from fourth differences: C++ itself moves by 1.6e-11 when kappa
-            // changes in its last bit
-            final double relative = discretization == Discretization.BroadieKayaExactSchemeLobatto
-                    ? cpp.getDouble("Lobatto, moved") / expected : 1.0e-12;
-            check.value(discretization.toString(), cpp.get(discretization.toString()), relative, () -> calculated);
+            check.value(discretization.toString(), cpp.get(discretization.toString()), () -> calculated);
         }
 
         final HestonModel model = hestonModel(riskFreeTS, dividendTS, s0, v0, kappa, theta, sigma, rho);

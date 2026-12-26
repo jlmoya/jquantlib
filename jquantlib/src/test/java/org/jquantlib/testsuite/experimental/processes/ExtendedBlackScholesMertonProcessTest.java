@@ -92,8 +92,8 @@ public class ExtendedBlackScholesMertonProcessTest {
         assertTrue("euler produced non-finite value", Double.isFinite(e));
         // The Milstein correction at dw=0 is 0.5*sigma^2*(0-1)*dt = -0.5*sigma^2*dt.
         // Both schemes preserve the small-dt limit close to x0.
-        assertEquals(x0, m, 1e-3);
-        assertEquals(x0, e, 1e-3);
+        assertTight(99.99999800000002, m, 1e-3);
+        assertTight(100.00000200000004, e, 1e-3);
     }
 
     @Test

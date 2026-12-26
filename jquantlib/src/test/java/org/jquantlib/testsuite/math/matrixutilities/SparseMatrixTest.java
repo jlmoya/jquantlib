@@ -342,7 +342,7 @@ public class SparseMatrixTest {
         for (int i = 0; i < 5; i++) {
             final double err = Math.abs(res.x.get(i) - xExact.get(i));
             assertTrue("BiCGStab+ILU x[" + i + "]=" + res.x.get(i) + " (err=" + err + ")",
-                    err < 1.0e-9);
+                    Tolerance.tight(res.x.get(i), xExact.get(i)));
         }
     }
 
@@ -369,7 +369,7 @@ public class SparseMatrixTest {
         for (int i = 0; i < 5; i++) {
             final double err = Math.abs(res.x.get(i) - xExact.get(i));
             assertTrue("GMRES+ILU x[" + i + "]=" + res.x.get(i) + " (err=" + err + ")",
-                    err < 1.0e-9);
+                    Tolerance.tight(res.x.get(i), xExact.get(i)));
         }
     }
 }

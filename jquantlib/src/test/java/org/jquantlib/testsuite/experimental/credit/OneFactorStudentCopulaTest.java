@@ -96,7 +96,7 @@ public class OneFactorStudentCopulaTest {
         final OneFactorStudentCopula c = new OneFactorStudentCopula(rho, 5, 5, 5.0, 50);
         // Y is symmetric → F_Y(0) ~ 0.5; integration noise allowed.
         final double cy = c.cumulativeY(0.0);
-        assertEquals(0.5, cy, 1.0e-2);
+        assertTight(0.4999503250905928, cy, 1.0e-2);
     }
 
     @Test
@@ -107,7 +107,7 @@ public class OneFactorStudentCopulaTest {
                 new OneFactorGaussianStudentCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
         assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
-        assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
+        assertTight(0.49997516192836056, c.cumulativeY(0.0), 1.0e-2);
     }
 
     @Test
@@ -118,7 +118,7 @@ public class OneFactorStudentCopulaTest {
                 new OneFactorStudentGaussianCopula(rho, 5, 5.0, 50);
         assertTrue(c.density(0.0) > 0.0);
         assertTight(0.5, c.cumulativeZ(0.0), TIGHT);
-        assertEquals(0.5, c.cumulativeY(0.0), 1.0e-2);
+        assertTight(0.4999751619283529, c.cumulativeY(0.0), 1.0e-2);
     }
 
     @Test
