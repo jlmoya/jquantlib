@@ -44,7 +44,7 @@ import org.jquantlib.util.Pair;
  * <p>Java has no namespaces, so we model this as a final class with private
  * constructor (utility class) and a public nested enum.
  *
- * @author JQuantLib migration team (Phase 2p A.2)
+ * @author JQuantLib migration team
  */
 public final class CPI {
 
@@ -110,7 +110,7 @@ public final class CPI {
      * case: for ratio-style {@link YoYInflationIndex} indices whose needed fixings are historical (not forecast), the
      * underlying {@link ZeroInflationIndex} fixings are linearly interpolated first and then divided — mirroring
      * {@code inflationindex.cpp:83-113}.  For quoted (non-ratio) YoY indices the {@code Linear} branch interpolates the
-     * YoY rate directly.  Phase 2y A.3 align.
+     * YoY rate directly.
      *
      * @param index             the YoY inflation index whose fixing is observed
      * @param date              the unlagged date (e.g. payment / accrual end)

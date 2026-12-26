@@ -66,7 +66,7 @@ import org.jquantlib.util.Observer;
  * <p>Mirrors C++ {@code QuantLib::EquityIndex} at v1.42.1
  * ({@code ql/indexes/equityindex.{hpp,cpp}}).
  *
- * @author JQuantLib migration team (Phase 5d.5-EQ)
+ * @author JQuantLib migration team
  */
 public class EquityIndex extends Index implements Observer {
 
@@ -116,7 +116,7 @@ public class EquityIndex extends Index implements Observer {
         this.spot_.addObserver(this);
         new Settings().evaluationDate().addObserver(this);
         // Per-name notifier (mirrors C++ ql/indexes/indexmanager.cpp wiring;
-        // see Phase 5c align in Index.addFixing for details).
+        // see Index.addFixing for details).
         IndexManager.getInstance().notifier(name_).addObserver(this);
     }
 
