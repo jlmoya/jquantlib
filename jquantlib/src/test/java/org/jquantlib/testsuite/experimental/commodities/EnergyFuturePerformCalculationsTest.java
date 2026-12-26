@@ -185,8 +185,7 @@ public class EnergyFuturePerformCalculationsTest {
                 new CommodityType("WTI", "WTI"),
                 costs);
         // delta = 5,000,000,000 minus 12,345 brokerage = 4,999,987,655.
-        assertEquals(5_000_000_000.0 - 12_345.0, ef.NPV(),
-                TIGHT * 5_000_000_000.0);
+        assertEquals(5_000_000_000.0 - 12_345.0, ef.NPV(), EXACT);
         assertEquals(1, ef.secondaryCostAmounts().size());
         assertEquals(12_345.0, ef.secondaryCostAmounts().get("brokerage").value(), EXACT);
     }
