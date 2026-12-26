@@ -4,10 +4,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from regenerate import case_differences, differences, run_probe
+from regenerate import case_differences, differences, main, run_probe
 
 
 class DifferenceTest(unittest.TestCase):
@@ -92,7 +94,56 @@ class DifferenceTest(unittest.TestCase):
         self.assertEqual(list(differences(old, new)), [("/a/price", 0.5)])
 
 
+class CommandLineTest(unittest.TestCase):
+    def test_rejects_nonpositive_runs_before_discovery(self):
+        for option in ("--runs=0", "--runs=-2"):
+            with self.subTest(option=option), patch.object(sys, "argv", ["regenerate.py", option]), \
+                    patch.object(Path, "rglob") as discover, redirect_stderr(StringIO()) as error:
+                with self.assertRaises(SystemExit) as exit_code:
+                    main()
+                self.assertEqual(exit_code.exception.code, 2)
+                self.assertIn("--runs must be positive", error.getvalue())
+                discover.assert_not_called()
+
+    def run_cli(self, options, before, after):
+        def write(args, *, cwd, **kwargs):
+            target = cwd / "references" / "case.json"
+            target.parent.mkdir()
+            target.write_text(after)
+            return subprocess.CompletedProcess(args, 0)
+
+        with tempfile.TemporaryDirectory() as tmp, patch("regenerate.HARNESS", Path(tmp)):
+            source = Path(tmp) / "cpp/probes/example_probe.cpp"
+            source.parent.mkdir(parents=True)
+            source.touch()
+            binary = Path(tmp) / "cpp/build/probes/example_probe"
+            binary.parent.mkdir(parents=True)
+            binary.touch(mode=0o755)
+            reference = Path(tmp) / "references/case.json"
+            reference.parent.mkdir()
+            reference.write_text(before)
+            with patch.object(sys, "argv", ["regenerate.py", *options]), \
+                    patch.object(subprocess, "run", side_effect=write) as run:
+                main()
+                return run.call_count
+
+    def test_positive_runs_and_default(self):
+        document = '{"cases": [1]}'
+        for options, count in [([], 3), (["--runs=1"], 1), (["--runs=3"], 3), (["--runs=4"], 4)]:
+            with self.subTest(options=options), redirect_stdout(StringIO()):
+                self.assertEqual(self.run_cli(options, document, document), count)
+
+
 class ProbeTest(unittest.TestCase):
+    def test_nonpositive_runs_return_a_problem_without_running_the_probe(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(subprocess, "run") as run:
+            for count in (0, -1):
+                with self.subTest(count=count):
+                    files, problem = run_probe(Path("example_probe"), count, 5, Path(root))
+                    self.assertEqual(files, {})
+                    self.assertIn("positive", problem)
+            run.assert_not_called()
+
     def run_values(self, values):
         def write(args, *, cwd, **kwargs):
             target = cwd / "references" / "case.json"
