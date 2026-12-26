@@ -50,7 +50,7 @@ import org.jquantlib.processes.StochasticProcess1D;
  * Piecewise-linear Ornstein-Uhlenbeck process.
  *
  * <p>Port of {@code QuantLib::GeneralizedOrnsteinUhlenbeckProcess}
- * (v1.42.1 ql/experimental/shortrate/generalizedornsteinuhlenbeckprocess.{hpp,cpp}).
+ * (ql/experimental/shortrate/generalizedornsteinuhlenbeckprocess.{hpp,cpp}).
  *
  * <p>This class describes the Ornstein-Uhlenbeck process governed by
  * dx = a (level - x_t) dt + sigma dW_t, where the coefficients {@code a (= speed)} and {@code sigma (= vol)} are

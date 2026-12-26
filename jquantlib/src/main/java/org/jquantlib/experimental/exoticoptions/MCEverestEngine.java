@@ -40,7 +40,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Monte Carlo engine for Everest options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}}.
  *
  * <p>Beyond the standard MC mean/error, the engine writes a {@code yield}

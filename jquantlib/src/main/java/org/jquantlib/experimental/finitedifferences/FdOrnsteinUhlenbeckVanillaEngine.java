@@ -54,7 +54,7 @@ import org.jquantlib.time.Date;
  * Finite-Differences pricing engine for vanilla options on an Ornstein-Uhlenbeck
  * underlying.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/finitedifferences/fdornsteinuhlenbeckvanillaengine.{hpp,cpp}}.</p>
  *
  * <p>The pricing PDE is solved on a single-dimension mesh built from
@@ -137,7 +137,7 @@ public class FdOrnsteinUhlenbeckVanillaEngine extends VanillaOption.EngineImpl {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1
+     * Full constructor mirroring C++
      * {@code FdOrnsteinUhlenbeckVanillaEngine(process, rTS, dividends, tGrid, xGrid, dampingSteps, epsilon, schemeDesc)}.
      */
     public FdOrnsteinUhlenbeckVanillaEngine(final OrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,

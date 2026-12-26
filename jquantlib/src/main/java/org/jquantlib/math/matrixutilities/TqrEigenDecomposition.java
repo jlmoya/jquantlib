@@ -43,9 +43,8 @@ import java.util.Comparator;
 /**
  * Wilkinson implicit-shift QR eigendecomposition for symmetric tridiagonal matrices (a.k.a. TQR / tridiagonal QR).
  *
- * <p>Port of QuantLib v1.42.1
- * {@code ql/math/matrixutilities/tqreigendecomposition.{hpp,cpp}} (pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Port of QuantLib
+ * {@code ql/math/matrixutilities/tqreigendecomposition.{hpp,cpp}}.
  *
  * <p>References:
  * <ul>

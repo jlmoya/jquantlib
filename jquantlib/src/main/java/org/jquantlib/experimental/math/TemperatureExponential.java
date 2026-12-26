@@ -28,7 +28,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Geometric cooling: {@code T_i(k) = T0_i * power^{k_i}}. Default {@code power = 0.95}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code TemperatureExponential}.
+ * <p>Java port of QuantLib {@code TemperatureExponential}.
  */
 public final class TemperatureExponential implements Temperature {
 

@@ -46,7 +46,7 @@ import org.jquantlib.time.Date;
 /**
  * Analytic GJR-GARCH(1,1) Edgeworth-expansion engine for European vanilla options.
  *
- * <p>Faithful Java port of C++ QuantLib v1.42.1
+ * <p>Faithful Java port of C++ QuantLib
  * {@code ql/pricingengines/vanilla/analyticgjrgarchengine.{hpp,cpp}}.
  *
  * <p>Reference: Jin-Chuan Duan, Genevieve Gauthier, Jean-Guy Simonato,

@@ -32,7 +32,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Clayton copula random-number generator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/claytoncopularng.hpp}.
  *
  * <p>Given a uniform RNG, generates a 2-tuple {@code (u1, u2)} sampled from

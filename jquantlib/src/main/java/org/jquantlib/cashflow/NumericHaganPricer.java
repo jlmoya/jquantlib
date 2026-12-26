@@ -37,7 +37,7 @@ import org.jquantlib.time.Date;
 /**
  * Hagan CMS-coupon pricer via Gauss-Kronrod numerical replication.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code NumericHaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Replicates
+ * Mirrors C++ QuantLib {@code NumericHaganPricer} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Replicates
  * the CMS convexity adjustment by integrating an option-payoff x F''(K) integrand against vanilla swaption prices. Uses
  * the same heuristic upper-limit estimation, variable-change-cubed accelerator, and fall-back to GaussKronrodAdaptive
  * on non-convergence as the C++ version.

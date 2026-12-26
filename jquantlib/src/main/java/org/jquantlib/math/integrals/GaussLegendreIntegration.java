@@ -25,8 +25,7 @@ package org.jquantlib.math.integrals;
  * with weight function {@code w(x) = 1}.
  *
  * <p>Port of {@code QuantLib::GaussLegendreIntegration}
- * (v1.42.1 ql/math/integrals/gaussianquadratures.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianquadratures.{hpp,cpp}).
  *
  * <p>Thin convenience wrapper over {@link GaussianQuadrature} parametrized
  * by {@link GaussJacobiPolynomial} with {@code alpha = beta = 0}, matching the C++ constructor:

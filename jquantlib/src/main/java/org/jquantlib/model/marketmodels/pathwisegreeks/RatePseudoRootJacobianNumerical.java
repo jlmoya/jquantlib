@@ -44,7 +44,7 @@ import java.util.List;
  * {@link RatePseudoRootJacobian}.
  *
  * <p>Mirrors C++ {@code RatePseudoRootJacobianNumerical}
- * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp} v1.42.1). Tested in {@code testPathwiseVegas}
+ * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp}). Tested in {@code testPathwiseVegas}
  * against the analytic version.
  *
  * @author Jose Moya

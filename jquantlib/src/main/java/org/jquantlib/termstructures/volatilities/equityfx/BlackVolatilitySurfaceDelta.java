@@ -66,7 +66,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Black volatility surface parameterized by market deltas.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/equityfx/blackvolsurfacedelta.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/termstructures/volatility/equityfx/blackvolsurfacedelta.{hpp,cpp}}.
  *
  * <p>{@code BlackVolatilitySurfaceDelta} represents a Black volatility term
  * structure where market quotes are expressed as delta-based points (put deltas, call deltas and optionally an ATM
@@ -146,7 +146,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
     //
 
     /**
-     * Full constructor mirroring the C++ v1.42.1 signature.
+     * Full constructor mirroring the C++ signature.
      *
      * @param atmDeltaType         optional override delta-type for ATM computation; {@code null} ⇒ use
      *                             {@code deltaType}.
@@ -436,7 +436,7 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
     /**
      * At-the-money level (the FX-style forward) at time {@code t}: {@code spot * df_foreign / df_domestic}.
      * <p>
-     * C++ v1.43 renamed the private {@code forward(Time)} helper to a public
+     * C++ renamed the private {@code forward(Time)} helper to a public
      * {@code atmLevel(Time) const override} ({@code blackvolsurfacedelta.{hpp,cpp}}), which is what makes the
      * {@link org.jquantlib.termstructures.volatilities.SmileSection} returned by
      * {@code smileSection()} report a usable {@code atmLevel()} — and therefore lets its

@@ -43,7 +43,7 @@ import java.util.List;
  * diagonal.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/correlations/timehomogeneousforwardcorrelation.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/correlations/timehomogeneousforwardcorrelation.{hpp,cpp}"
  */
 public class TimeHomogeneousForwardCorrelation extends PiecewiseConstantCorrelation {
 

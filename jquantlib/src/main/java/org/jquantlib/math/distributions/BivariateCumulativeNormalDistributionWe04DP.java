@@ -28,8 +28,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Cumulative bivariate normal distribution (West 2004) — near double-precision.
  *
  * <p>Faithful Java port of {@code QuantLib::BivariateCumulativeNormalDistributionWe04DP}
- * (v1.42.1 {@code ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}}, pinned).
  *
  * <p>Reference: Graeme West, "Better Approximations To Cumulative Normal
  * Distributions", Wilmott Magazine 2005 (May), 70-76; algorithm based on

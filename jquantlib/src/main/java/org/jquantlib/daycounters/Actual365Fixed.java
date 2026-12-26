@@ -60,7 +60,7 @@ import org.jquantlib.time.Date;
 public class Actual365Fixed extends DayCounter {
 
     /**
-     * Convention enum aligned with v1.42.1 ql/time/daycounters/actual365fixed.hpp.
+     * Convention enum aligned with C++ ql/time/daycounters/actual365fixed.hpp.
      */
     public enum Convention {
         Standard, Canadian, NoLeap
@@ -152,7 +152,7 @@ public class Actual365Fixed extends DayCounter {
     }
 
     /**
-     * Actual/365 (No Leap) — port of v1.42.1
+     * Actual/365 (No Leap) — port of C++
      * ql/time/daycounters/actual365fixed.cpp:69-98.
      *
      * Feb 29 is treated as the same day-of-year as Feb 28.

@@ -34,7 +34,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
  * Exercise-value provider for callable market-model products.
  *
  * <p>Java port of {@code MarketModelExerciseValue}
- * (ql/models/marketmodels/callability/exercisevalue.hpp v1.42.1).
+ * (ql/models/marketmodels/callability/exercisevalue.hpp).
  *
  * <p>Encapsulates the exercise value of a callable instrument at each
  * evolution time. Used by {@link LongstaffSchwartzExerciseStrategy} as the rebate component, and by
@@ -43,7 +43,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
  * <p>P3K-2: C++ {@code std::valarray<bool>} maps to Java {@code boolean[]}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/exercisevalue.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/exercisevalue.hpp"
  */
 public interface MarketModelExerciseValue {
 

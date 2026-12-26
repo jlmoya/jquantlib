@@ -42,7 +42,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Risk-neutral terminal density calculator for the Heston stochastic-volatility model.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/utilities/hestonrndcalculator.{hpp,cpp}}.
  *
  * <p>Reference: A. Dragulescu, V. Yakovenko, 2002. "Probability distribution of

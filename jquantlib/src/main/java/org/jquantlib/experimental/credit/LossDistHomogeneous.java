@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * Loss distribution for a homogeneous pool of underlyings (equal volumes, varying default probabilities).
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDistHomogeneous}
+ * <p>Java port of QuantLib {@code QuantLib::LossDistHomogeneous}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
  * <p>References:

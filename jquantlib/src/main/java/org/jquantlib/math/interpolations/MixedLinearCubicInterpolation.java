@@ -52,7 +52,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * {@link CubicInterpolation.BoundaryCondition#FirstDerivative} with {@link Constants#NULL_REAL} as the condition value,
  * requesting that the cubic's left derivative match the linear segment's slope at the switch point.
  * <p>
- * Mirrors C++ {@code MixedLinearCubicInterpolation} in {@code ql/math/interpolations/mixedinterpolation.hpp} (v1.42.1,
+ * Mirrors C++ {@code MixedLinearCubicInterpolation} in {@code ql/math/interpolations/mixedinterpolation.hpp} (v1.44.1,
  * lines 59-92, detail::MixedInterpolationImpl lines 218-298).
  *
  * @author JQuantLib migration contributors
@@ -107,7 +107,7 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
     }
 
     //
-    // public convenience subclasses (mirror C++ mixedinterpolation.hpp lines 134-216)
+    // public convenience subclasses (mirror C++ mixedinterpolation.hpp lines 137-219)
     //
 
     /** Mixed linear / monotonic natural-cubic spline. */
@@ -211,7 +211,7 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
             QL.require(!matchDerivatives_ || behavior == Behavior.SplitRanges,
                     "matching derivatives is only supported with SplitRanges");
 
-            // Validate n vs. data size, mirroring C++ v1.43 MixedInterpolationImpl
+            // Validate n vs. data size, mirroring C++ MixedInterpolationImpl
             // (mixedinterpolation.hpp:238-243). The bound is dataSize - 1 for BOTH behaviours: the switch point
             // xBegin + n is dereferenced by update() and value() regardless, so n == dataSize walks off the end.
             final int dataSize = vx.size();
@@ -282,7 +282,7 @@ public class MixedLinearCubicInterpolation extends AbstractInterpolation {
                 }
             }
             interpolation1_.update();
-            // Mirrors C++ switchFn (mixedinterpolation.hpp lines 77-82):
+            // Mirrors C++ switchFn (mixedinterpolation.hpp lines 78-83):
             // set the cubic's left-condition value to the linear segment's
             // derivative at the switch point. Java has no mutable
             // leftConditionValue accessor on CubicInterpolation, so we

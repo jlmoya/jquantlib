@@ -27,7 +27,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 /**
  * Inner-value calculator for the escrowed-dividend FdBlackScholes finite-difference engine.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmescrowedloginnervaluecalculator.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmescrowedloginnervaluecalculator.{hpp,cpp}}.
  * <p>
  * In the escrowed model the FDM state variable {@code s_t = exp(location)} represents spot + future-dividend
  * accumulation; the actual spot used by the payoff at time {@code t} is {@code spot = s_t - divAdj(t)} where

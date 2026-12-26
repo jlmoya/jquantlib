@@ -24,7 +24,7 @@ import org.jquantlib.time.Date;
 /**
  * Exchange-traded futures contract metadata: code, expiry, and underlying delivery window.
  * <p>
- * Java port of QuantLib v1.42.1 {@code exchangecontract.hpp}.
+ * Java port of QuantLib {@code exchangecontract.hpp}.
  */
 public class ExchangeContract {
 

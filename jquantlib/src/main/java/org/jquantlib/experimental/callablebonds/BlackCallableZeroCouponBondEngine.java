@@ -20,7 +20,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Black-formula callable zero-coupon bond engine.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}} (the
+ * Port of C++ {@code ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}} (the
  * {@code BlackCallableZeroCouponBondEngine} portion).
  * <p>
  * Behaviorally identical to {@link BlackCallableFixedRateBondEngine}; exists as a separate class for source-level

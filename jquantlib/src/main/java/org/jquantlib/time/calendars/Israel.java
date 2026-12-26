@@ -48,8 +48,7 @@ import static org.jquantlib.time.Month.September;
 /**
  * Israel calendar.
  * <p>
- * Faithful port of {@code ql/time/calendars/israel.{hpp,cpp}} from QuantLib
- * v1.42.1.
+ * Faithful port of {@code ql/time/calendars/israel.{hpp,cpp}} from QuantLib.
  *
  * <p>Due to the lack of reliable sources, the settlement calendar has the same
  * holidays as the Tel Aviv stock exchange (TASE).
@@ -63,7 +62,7 @@ import static org.jquantlib.time.Month.September;
 public class Israel extends Calendar {
 
     /**
-     * v1.43 changeover from the Friday+Saturday weekend to Saturday+Sunday for
+     * v1.44.1 changeover from the Friday+Saturday weekend to Saturday+Sunday for
      * TASE. C++ pins this exact date, not a year boundary.
      */
     private static final Date TASE_WEEKEND_SWITCH = new Date(5, Month.January, 2026);
@@ -463,7 +462,7 @@ public class Israel extends Calendar {
         }
 
         /**
-         * v1.43: TASE reports the post-switch Saturday+Sunday weekend from the
+         * v1.44.1: TASE reports the post-switch Saturday+Sunday weekend from the
          * weekday-only query; the date-dependent rule lives in
          * {@link #isBusinessDay(Date)} below, mirroring C++
          * {@code TelAvivImpl::isWeekend}.
@@ -474,7 +473,7 @@ public class Israel extends Calendar {
         }
 
         /**
-         * v1.43 moved the Tel-Aviv weekend from Friday+Saturday to
+         * v1.44.1 moved the Tel-Aviv weekend from Friday+Saturday to
          * Saturday+Sunday, pinned to an exact changeover date rather than a
          * year boundary (C++ {@code TelAvivImpl::isBusinessDay}).
          */
@@ -523,7 +522,7 @@ public class Israel extends Calendar {
         /**
          * SHIR uses a Saturday+Sunday weekend: C++ declares
          * {@code class Israel::ShirImpl final : public Calendar::WesternImpl}
-         * in both v1.42.1 and v1.43, and {@code WesternImpl::isWeekend} is
+         * in QuantLib 1.44.1, and {@code WesternImpl::isWeekend} is
          * Saturday and Sunday.
          */
         @Override

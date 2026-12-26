@@ -26,7 +26,7 @@ import org.jquantlib.processes.StochasticProcess1D;
 /**
  * One-dimensional grid mesher driven by a {@link StochasticProcess1D}.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/meshers/fdmsimpleprocess1dmesher.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/meshers/fdmsimpleprocess1dmesher.{hpp,cpp}.
  * <p>
  * Builds a non-uniform mesh by averaging, over {@code tAvgSteps} sub-times of {@code [0, maturity]}, the
  * percentile-evolved values of the process started at {@code x0}. The averaging guarantees that the grid spans a
@@ -45,7 +45,7 @@ public class FdmSimpleProcess1dMesher extends Fdm1dMesher {
     }
 
     /**
-     * Full constructor matching C++ v1.42.1 {@code FdmSimpleProcess1dMesher::FdmSimpleProcess1dMesher}.
+     * Full constructor matching C++ {@code FdmSimpleProcess1dMesher::FdmSimpleProcess1dMesher}.
      *
      * @param size           number of grid cells
      * @param process        driving stochastic process

@@ -42,7 +42,7 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
  * The default arguments are those of C++: diagonal ordering, seed 0 and the direction integers JoeKuoD7.
  *
  * @author Jose Moya
- * @see "ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}" v1.42.1
+ * @see "ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}"
  */
 @SuppressWarnings( "deprecation" )
 public class SobolBrownianBridgeRsg implements RandomSequenceGeneratorIntf {

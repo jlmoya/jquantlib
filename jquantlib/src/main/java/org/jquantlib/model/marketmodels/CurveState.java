@@ -32,8 +32,7 @@ import org.jquantlib.QL;
 /**
  * %Curve state for market-model simulations.
  *
- * <p>Java port of {@code ql/models/marketmodels/curvestate.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/curvestate.{hpp,cpp}}.
  *
  * <p>This class stores the state of the yield curve associated to the
  * fixed calendar times within the simulation. It is the workhorse discounting object associated to the rate times of

@@ -32,7 +32,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builders for the four {@code MCContinuous*LookbackEngine} variants.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/lookback/mclookbackengine.hpp} {@code MakeMCLookbackEngine<I,RNG,S>} factory. C++ instantiates the factory once per instrument type; here we expose four flavour-suffixed builder
  * classes (one per supported {@code I}). Each builder mirrors the same named-parameter API: {@code withSteps},
  * {@code withStepsPerYear}, {@code withBrownianBridge}, {@code withAntitheticVariate}, {@code withSamples},

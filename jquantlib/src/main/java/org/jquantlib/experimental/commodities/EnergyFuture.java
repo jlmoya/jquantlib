@@ -31,7 +31,7 @@ import java.util.Map;
 /**
  * Energy futures contract.
  * <p>
- * Java port of QuantLib v1.42.1 {@code energyfuture.{hpp,cpp}}.
+ * Java port of QuantLib {@code energyfuture.{hpp,cpp}}.
  */
 public class EnergyFuture extends EnergyCommodity {
 
@@ -76,7 +76,7 @@ public class EnergyFuture extends EnergyCommodity {
 
     @Override
     protected void performCalculations() {
-        // C++ v1.42.1 energyfuture.cpp ::performCalculations.
+        // C++ energyfuture.cpp ::performCalculations.
         // NPV = sign * lot * Q * (quotePriceValue - tradePriceValue) - secondary costs,
         // where quotePriceValue and tradePriceValue are the index quote /
         // trade price converted to (baseCurrency, baseUnitOfMeasure), and Q

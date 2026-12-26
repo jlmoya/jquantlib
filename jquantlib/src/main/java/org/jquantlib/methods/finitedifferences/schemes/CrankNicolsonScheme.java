@@ -28,7 +28,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Crank-Nicolson implicit-explicit time-stepping scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/cranknicolsonscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/cranknicolsonscheme.{hpp,cpp}}.
  * <p>
  * In one dimension the Crank-Nicolson scheme is equivalent to the Douglas scheme and in higher dimensions it is usually
  * inferior to operator splitting methods like Craig-Sneyd or Hundsdorfer-Verwer.

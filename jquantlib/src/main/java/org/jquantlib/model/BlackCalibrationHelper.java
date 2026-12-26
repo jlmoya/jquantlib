@@ -32,7 +32,7 @@ import org.jquantlib.util.LazyObject;
 
 
 /**
- * Liquid Black76 market instrument used during calibration. Port of C++ v1.42.1 ql/models/calibrationhelper.hpp lines
+ * Liquid Black76 market instrument used during calibration. Port of C++ ql/models/calibrationhelper.hpp lines
  * 47-115.
  */
 public abstract class BlackCalibrationHelper extends LazyObject implements CalibrationHelper {

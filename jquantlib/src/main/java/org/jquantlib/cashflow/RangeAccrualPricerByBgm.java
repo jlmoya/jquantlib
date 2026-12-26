@@ -49,7 +49,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * BGM-based pricer for {@link RangeAccrualFloatersCoupon}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RangeAccrualPricerByBgm}
+ * <p>Java port of QuantLib {@code RangeAccrualPricerByBgm}
  * defined in {@code ql/cashflows/rangeaccrual.{hpp,cpp}}.</p>
  *
  * <p>Computes the swaplet price as the discounted average of digital range

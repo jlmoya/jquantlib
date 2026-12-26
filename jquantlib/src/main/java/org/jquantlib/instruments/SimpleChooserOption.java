@@ -41,7 +41,7 @@ import org.jquantlib.time.Dates;
  * Gives the holder the right to choose, at a future date prior to exercise, whether the option is a call or a put. The
  * exercise date and strike are the same for both call and put alternatives.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code SimpleChooserOption} in {@code ql/instruments/simplechooseroption.{hpp,cpp}}.
+ * Mirrors C++ QuantLib {@code SimpleChooserOption} in {@code ql/instruments/simplechooseroption.{hpp,cpp}}.
  *
  * @author Jose Moya
  */
@@ -65,7 +65,7 @@ public class SimpleChooserOption extends OneAssetOption {
     /**
      * Simple-chooser-option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code SimpleChooserOption::arguments}.
+     * Mirrors C++ QuantLib {@code SimpleChooserOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

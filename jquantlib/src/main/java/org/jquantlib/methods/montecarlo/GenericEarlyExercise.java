@@ -37,7 +37,7 @@ import java.util.List;
  * Generic parametric early-exercise optimisation utility.
  * <p>
  * Ports the C++ free function {@code genericEarlyExerciseOptimization}
- * (ql/methods/montecarlo/parametricexercise.hpp/.cpp v1.42.1) as a static method per design decision P3K-8.
+ * (ql/methods/montecarlo/parametricexercise.hpp/.cpp) as a static method per design decision P3K-8.
  * <p>
  * The optimisation sweeps backwards through the exercise dates. At each date it fits the exercise boundary by
  * minimising the expected payoff loss over the Monte Carlo paths collected by {@code CollectNodeData.collect()} (Track
@@ -57,7 +57,7 @@ import java.util.List;
  * @author Jose Moya
  * @see ParametricExercise
  * @see NodeData
- * @see "ql/methods/montecarlo/parametricexercise.cpp" v1.42.1
+ * @see "ql/methods/montecarlo/parametricexercise.cpp"
  */
 public final class GenericEarlyExercise {
 

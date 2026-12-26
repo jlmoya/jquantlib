@@ -36,8 +36,7 @@ import org.jquantlib.util.Observer;
  * Quote adapter for the last fixing available of a given {@link Index}.
  *
  * <p>Faithful port of {@code ql/quotes/lastfixingquote.hpp} +
- * {@code ql/quotes/lastfixingquote.cpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/quotes/lastfixingquote.cpp}.
  *
  * <p>Wraps an {@link Index}; {@link #value()} returns the index fixing at
  * {@link #referenceDate()}, which is the earlier of the index's last stored

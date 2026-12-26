@@ -43,8 +43,7 @@ import org.jquantlib.util.Observer;
 /**
  * Quote for the futures-convexity adjustment of an Ibor index.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code ql/quotes/futuresconvadjustmentquote.{hpp,cpp}}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Returns the Hull-White
+ * <p>Faithful port of QuantLib {@code ql/quotes/futuresconvadjustmentquote.{hpp,cpp}}. Returns the Hull-White
  * convexity bias evaluated at the futures expiry / index-maturity year-fractions via
  * {@link HullWhite#convexityBias}. Three underlying handles drive the quote:
  *

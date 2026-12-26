@@ -48,7 +48,7 @@ import org.jquantlib.util.Visitor;
  * in a yield-curve bootstrap. The helper computes the implied quote by
  * re-pricing the bond off the term structure it has been given.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code CPIBondHelper}
+ * <p>Faithful port of QuantLib {@code CPIBondHelper}
  * (ql/termstructures/yield/bondhelpers.{hpp,cpp}).
  *
  */

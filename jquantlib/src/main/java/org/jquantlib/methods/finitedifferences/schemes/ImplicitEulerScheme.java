@@ -33,7 +33,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Implicit-Euler time-stepping scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/impliciteulerscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/impliciteulerscheme.{hpp,cpp}}.
  *
  * <p>For {@code map.size() != 1} the scheme uses BiCGStab or GMRES, as in C++
  * {@code ImplicitEulerScheme::step}. The 1-D fast path (used by

@@ -46,7 +46,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Localised-term-structure bootstrapper for most curve types.
  *
- * <p>Faithful port of QuantLib v1.42.1 C++ {@code LocalBootstrap<Curve>}
+ * <p>Faithful port of QuantLib C++ {@code LocalBootstrap<Curve>}
  * template ({@code ql/termstructures/localbootstrap.hpp}). Specialised
  * here to {@link PiecewiseYieldCurve} for parity with the other Java
  * bootstrappers ({@link IterativeBootstrap},
@@ -175,7 +175,7 @@ public class LocalBootstrap< Curve extends PiecewiseYieldCurve > implements Boot
         ts_.setTimes(times);
 
         for (int i = 0; i < nInsts; ++i ) {
-            // C++ v1.43 localbootstrap.hpp:182 — nodes go at pillarDate().
+            // C++ localbootstrap.hpp:182 — nodes go at pillarDate().
             dates[i + 1] = ts_.instruments()[i].pillarDate();
             times[i + 1] = ts_.timeFromReference(dates[i + 1]);
             if ( !validCurve_ ) {

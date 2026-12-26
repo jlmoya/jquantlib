@@ -41,7 +41,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * corrector pass.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdrateeuler.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdrateeuler.{hpp,cpp}"
  */
 public class LogNormalFwdRateEuler extends MarketModelEvolver {
 

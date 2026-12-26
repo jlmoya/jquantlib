@@ -24,8 +24,7 @@ import java.util.List;
 /**
  * Builds an ordered basis for an incomplete subspace by Gram-Schmidt orthonormalization.
  *
- * <p>Java port of {@code ql/math/matrixutilities/basisincompleteordered.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/math/matrixutilities/basisincompleteordered.{hpp,cpp}}.
  */
 public class BasisIncompleteOrdered {
 

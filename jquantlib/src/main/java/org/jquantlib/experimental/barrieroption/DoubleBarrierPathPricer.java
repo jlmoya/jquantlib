@@ -33,7 +33,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Path-pricer for a continuously monitored double-barrier option simulated via Monte Carlo.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/barrieroption/mcdoublebarrierengine.cpp::DoubleBarrierPathPricer}.
  *
  * <p>For a {@link DoubleBarrierType#KnockOut} option the contract pays the

@@ -48,10 +48,10 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@link PseudoSqrt#rankReducedSqrt} to obtain the pseudo-root.
  *
  * <p>Mirrors {@code FlatVol} in
- * {@code ql/models/marketmodels/models/flatvol.{hpp,cpp}} (QuantLib v1.42.1).
+ * {@code ql/models/marketmodels/models/flatvol.{hpp,cpp}}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/models/flatvol.hpp" v1.42.1
+ * @see "ql/models/marketmodels/models/flatvol.hpp"
  */
 public class FlatVol extends MarketModel {
 

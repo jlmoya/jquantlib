@@ -40,7 +40,7 @@ import java.util.List;
  * market vegas from a Pathwise-Vegas accounting engine result.
  *
  * <p>Mirrors C++ {@code SwaptionPseudoDerivative}
- * (ql/models/marketmodels/pathwisegreeks/swaptionpseudojacobian.{hpp,cpp} v1.42.1). Used in {@code testPathwiseVegas}
+ * (ql/models/marketmodels/pathwisegreeks/swaptionpseudojacobian.{hpp,cpp}). Used in {@code testPathwiseVegas}
  * as a building block for {@code BumpInstrumentJacobian}.
  *
  * @author Jose Moya

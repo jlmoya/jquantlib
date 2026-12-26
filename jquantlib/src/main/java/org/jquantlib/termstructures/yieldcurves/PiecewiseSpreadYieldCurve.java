@@ -34,7 +34,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * {@link SpreadBootstrapTraits} so that the bootstrapped pillars are discount-factor spreads applied multiplicatively
  * to a base {@link YieldTermStructure}.
  * <p>
- * Java port of QuantLib v1.42.1 {@code PiecewiseSpreadYieldCurve}
+ * Java port of QuantLib {@code PiecewiseSpreadYieldCurve}
  * (see {@code ql/termstructures/yield/piecewisespreadyieldcurve.hpp}).
  * <p>
  * Mirrors C++:
@@ -88,7 +88,7 @@ public class PiecewiseSpreadYieldCurve< I extends Interpolator, B extends Bootst
     public Handle< YieldTermStructure > baseCurve() {
         // The base-curve handle is held by the inner InterpolatedSpreadDiscountCurve. Expose it here so callers
         // can rebuild a raw SpreadDiscountCurve from {@code curve->baseCurve(), curve->dates(), curve->data()}
-        // (mirrors test usage at piecewiseyieldcurve.cpp:1884).
+        // (mirrors test usage at piecewiseyieldcurve.cpp:1965).
         final Traits.Curve curve = baseTraitsCurve();
         if ( curve instanceof InterpolatedSpreadDiscountCurve ) {
             return ( (InterpolatedSpreadDiscountCurve< ? >) curve ).baseCurve();

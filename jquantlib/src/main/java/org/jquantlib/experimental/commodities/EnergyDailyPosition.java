@@ -24,7 +24,7 @@ import org.jquantlib.time.Date;
 /**
  * Daily position of an energy commodity instrument.
  * <p>
- * Java port of QuantLib v1.42.1 {@code EnergyDailyPosition} from {@code energycommodity.hpp}.
+ * Java port of QuantLib {@code EnergyDailyPosition} from {@code energycommodity.hpp}.
  * <p>
  * Public mutable fields preserve the C++ struct semantics (used by engines to populate positions per evaluation date).
  */

@@ -70,7 +70,7 @@ public class BicubicSplineInterpolation extends AbstractInterpolation2D {
     //
     // public methods — partial derivatives
     //
-    // Mirrors C++ v1.42.1 ql/math/interpolations/bicubicsplineinterpolation.hpp
+    // Mirrors C++ ql/math/interpolations/bicubicsplineinterpolation.hpp
     // lines 175-195: BicubicSpline::derivativeX/Y, secondDerivativeX/Y,
     // derivativeXY. Implementation forwards to the inner Impl.
     //
@@ -146,7 +146,7 @@ public class BicubicSplineInterpolation extends AbstractInterpolation2D {
         }
 
         //
-        // C++ v1.42.1 ql/math/interpolations/bicubicsplineinterpolation.hpp
+        // C++ ql/math/interpolations/bicubicsplineinterpolation.hpp
         // lines 81-149: BicubicSplineImpl partial-derivative methods. The
         // structure follows the C++ verbatim — build a 1-D section, fit a
         // CubicInterpolation with natural-spline end conditions, then call

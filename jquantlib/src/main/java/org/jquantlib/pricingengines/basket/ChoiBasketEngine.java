@@ -64,9 +64,8 @@ import java.util.*;
  * problem (priced via {@link SingleFactorBsmBasketEngine}) and integrated over the remaining (n-1) orthogonal noise
  * dimensions using a tensor-product Gauss-Hermite quadrature.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
- * {@code ql/pricingengines/basket/choibasketengine.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.</p>
+ * <p>Ported from C++ QuantLib
+ * {@code ql/pricingengines/basket/choibasketengine.{hpp,cpp}}..</p>
  *
  * @author Jose Moya
  */
@@ -410,7 +409,7 @@ public class ChoiBasketEngine extends BasketOption.Engine {
 
     // -------------------------------------------------------------------
     // Tensor-product multi-dim Gauss-Hermite quadrature (in n-1 dims).
-    // Java port of QuantLib::MultiDimGaussianIntegration (v1.42.1
+    // Java port of QuantLib::MultiDimGaussianIntegration (
     // ql/math/integrals/gaussianquadratures.{hpp,cpp}) restricted to the
     // Gauss-Hermite case used by the Choi engine.
     // -------------------------------------------------------------------

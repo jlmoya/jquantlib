@@ -47,7 +47,7 @@ import org.jquantlib.util.DataFormatters;
  * underlying {@link SwapIndex} instances, and {@latex$ g_1, g_2 } are gearings (defaulting to {@code +1.0} and
  * {@code -1.0} so that the spread {@latex$ I = S_1 - S_2 }).
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/experimental/coupons/swapspreadindex.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/coupons/swapspreadindex.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)
  */

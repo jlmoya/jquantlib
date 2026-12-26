@@ -51,7 +51,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Discretized swaption volatility — abstract base for {@link SwaptionVolatilityMatrix}.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/swaption/swaptionvoldiscrete.{hpp,cpp}}.
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/swaption/swaptionvoldiscrete.{hpp,cpp}}.
  *
  * <p>The C++ class multiply-inherits from {@code LazyObject} and
  * {@code SwaptionVolatilityStructure}. Java's single-inheritance forces us to compose the lazy-evaluation semantics

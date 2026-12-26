@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.SouthAfrica;
  * African Reserve Bank.
  * <p>
  * Faithful port of {@code ql/indexes/ibor/zaronia.{hpp,cpp}} from QuantLib
- * v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}. New in v1.43.
+ * . New in v1.43.
  *
  * @author Jose Moya
  */

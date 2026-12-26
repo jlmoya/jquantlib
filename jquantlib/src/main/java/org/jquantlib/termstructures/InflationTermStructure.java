@@ -100,8 +100,8 @@ public abstract class InflationTermStructure extends AbstractTermStructure {
     }
 
     /**
-     * Mirrors C++ v1.42.1 {@code inflationPeriod(const Date&, Frequency)}
-     * ({@code termstructures/inflationtermstructure.cpp:163-188}).
+     * Mirrors C++ {@code inflationPeriod(const Date&, Frequency)}
+     * ({@code termstructures/inflationtermstructure.cpp:159-184}).
      *
      * <p>For sub-annual frequencies the C++ formula is
      * {@code startMonth = month - (month - 1) % nMonths} where {@code nMonths = 12 / frequency}.

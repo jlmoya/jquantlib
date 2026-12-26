@@ -35,8 +35,7 @@ import org.jquantlib.QL;
  * Composite instrument — an aggregate of other instruments whose NPV is the sum of the components' NPVs, each
  * possibly multiplied by a given factor.
  *
- * <p>Faithful port of {@code ql/instruments/compositeinstrument.{hpp,cpp}} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful port of {@code ql/instruments/compositeinstrument.{hpp,cpp}}.
  *
  * <p>Components register as observers of this composite, so notifications propagate. Each added component has
  * {@link Instrument#alwaysForwardNotifications()} enabled so that — should the composite be expired at the moment

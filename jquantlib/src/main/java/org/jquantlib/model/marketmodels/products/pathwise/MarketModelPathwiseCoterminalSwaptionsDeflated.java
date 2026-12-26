@@ -39,11 +39,11 @@ import org.jquantlib.model.marketmodels.Utilities;
  * implied vol involved here).
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseCoterminalSwaptionsDeflated}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp} v1.42.1). Tested against the numerical
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp}). Tested against the numerical
  * (FD-bumped) variant in C++ {@code testPathwiseVegas}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/pathwise/pathwiseproductswaption" v1.42.1
+ * @see "ql/models/marketmodels/products/pathwise/pathwiseproductswaption"
  */
 public class MarketModelPathwiseCoterminalSwaptionsDeflated extends MarketModelPathwiseMultiProduct {
 

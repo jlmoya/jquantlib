@@ -22,7 +22,7 @@ package org.jquantlib.experimental.commodities;
 /**
  * Kilolitre unit of measure (kl).
  * <p>
- * Java port of QuantLib v1.42.1 {@code KilolitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
+ * Java port of QuantLib {@code KilolitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
  */
 public class KilolitreUnitOfMeasure extends UnitOfMeasure {
 

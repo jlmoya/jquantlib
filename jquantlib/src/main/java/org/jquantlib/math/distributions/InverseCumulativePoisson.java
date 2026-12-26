@@ -34,7 +34,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  *
  * <p>Implements {@link InverseCumulative} (extends {@link Ops.DoubleOp})
  * so that it can be plugged into {@link org.jquantlib.math.randomnumbers.InverseCumulativeRsg} — mirrors the C++ usage
- * in {@code PoissonPseudoRandom} (rngtraits.hpp v1.42.1).
+ * in {@code PoissonPseudoRandom} (rngtraits.hpp).
  *
  * @author Dominik Holenstein
  */

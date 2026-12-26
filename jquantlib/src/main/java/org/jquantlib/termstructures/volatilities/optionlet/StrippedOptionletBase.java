@@ -29,10 +29,10 @@ import java.util.List;
  * Abstract base class interface for a (time indexed) vector of (strike indexed) optionlet (i.e. caplet/floorlet)
  * volatilities.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/optionlet/strippedoptionletbase.{hpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>C++ uses pure virtual methods; Java keeps them abstract on this
  *      class extending {@link LazyObject}.</li>

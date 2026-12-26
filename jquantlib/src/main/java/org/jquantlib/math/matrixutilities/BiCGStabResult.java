@@ -21,8 +21,7 @@ package org.jquantlib.math.matrixutilities;
  * Result of a {@link BiCGStab} solve as a JDK 25 record.
  *
  * <p>Faithful Java port of {@code QuantLib::BiCGStabResult}
- * (v1.42.1 {@code ql/math/matrixutilities/bicgstab.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/matrixutilities/bicgstab.hpp}).
  *
  * <p>Mirrors C++ {@code struct BiCGStabResult { Size iterations; Real error;
  * Array x; }}. Top-level record form for new callers; the existing

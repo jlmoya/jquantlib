@@ -37,7 +37,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Multi-step Optionlets — emits one payoff cash flow per step.
  * <p>
  * Mirrors C++ {@code class MultiStepOptionlets}
- * (ql/models/marketmodels/products/multistep/multistepoptionlets.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/multistepoptionlets.{hpp,cpp}).
  *
  * @author Jose Moya
  */

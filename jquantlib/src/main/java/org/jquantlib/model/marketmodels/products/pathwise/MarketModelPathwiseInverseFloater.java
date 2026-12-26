@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.Utilities;
  * {@code (libor + spread) * floatAccrual}.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseInverseFloater}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater.{hpp,cpp} v1.42.1). Tested in
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater.{hpp,cpp}). Tested in
  * {@code testInverseFloater}.
  *
  * <p>The path-wise derivative with respect to each forward rate is computed
@@ -46,7 +46,7 @@ import org.jquantlib.model.marketmodels.Utilities;
  * inverse-floating leg's contribution and the floating leg's, otherwise only the floating leg's contribution.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater" v1.42.1
+ * @see "ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater"
  */
 public class MarketModelPathwiseInverseFloater extends MarketModelPathwiseMultiProduct {
 

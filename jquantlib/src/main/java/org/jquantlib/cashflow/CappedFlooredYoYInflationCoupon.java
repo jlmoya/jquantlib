@@ -45,7 +45,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Capped or floored year-on-year inflation coupon.
  *
- * <p>Java port of QuantLib v1.42.1 {@code CappedFlooredYoYInflationCoupon}
+ * <p>Java port of QuantLib {@code CappedFlooredYoYInflationCoupon}
  * ({@code ql/cashflows/capflooredinflationcoupon.{hpp,cpp}}).
  *
  * <p>The payoff {@latex$ P } of a capped inflation-rate coupon with

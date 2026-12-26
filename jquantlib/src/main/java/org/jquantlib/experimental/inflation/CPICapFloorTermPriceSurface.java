@@ -67,7 +67,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>The {@code observationLag} is that for the referenced instrument prices.
  * Strikes are as-quoted, not as-used.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPICapFloorTermPriceSurface}
+ * <p>Mirrors C++ {@code QuantLib::CPICapFloorTermPriceSurface}
  * ({@code ql/experimental/inflation/cpicapfloortermpricesurface.{hpp,cpp}}).
  *
  * @author JQuantLib migration team
@@ -221,7 +221,7 @@ public abstract class CPICapFloorTermPriceSurface extends AbstractTermStructure 
 
     /**
      * Mirrors C++ free function {@code inflationYearFraction}
-     * ({@code ql/termstructures/inflationtermstructure.cpp:290}).
+     * ({@code ql/termstructures/inflationtermstructure.cpp:286}).
      */
     private static double inflationYearFraction(final Frequency f, final boolean indexIsInterpolated,
             final DayCounter dc, final Date d1, final Date d2) {

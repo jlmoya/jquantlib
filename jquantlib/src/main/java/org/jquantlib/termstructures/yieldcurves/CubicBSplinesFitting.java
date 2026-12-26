@@ -41,7 +41,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
  * d(t) = sum_{i=0..n} c_i * N_{i,3}(t)
  * </pre>
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code CubicBSplinesFitting}
+ * <p>Faithful port of QuantLib {@code CubicBSplinesFitting}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
  * <p>References:

@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  * Note: only the lower symmetric part of the covariance matrix is used.
  *
  * @author Jose Moya
- * @see "ql/math/matrixutilities/getcovariance.{hpp,cpp}" v1.42.1
+ * @see "ql/math/matrixutilities/getcovariance.{hpp,cpp}"
  */
 public class CovarianceDecomposition {
 

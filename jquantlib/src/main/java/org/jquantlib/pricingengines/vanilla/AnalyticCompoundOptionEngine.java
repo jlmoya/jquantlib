@@ -62,7 +62,7 @@ import org.jquantlib.time.Frequency;
  * The formulas are taken from "Foreign Exchange Risk", Uwe Wystup, Risk 2002, where closed-form Greeks are also
  * available (Value: p.84, Greeks: pp.94-95).
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticCompoundOptionEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticCompoundOptionEngine} in
  * {@code ql/pricingengines/exotic/analyticcompoundoptionengine.{hpp,cpp}}.
  *
  * @author Jose Moya

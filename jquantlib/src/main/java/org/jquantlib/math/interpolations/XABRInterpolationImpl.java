@@ -33,7 +33,7 @@ import org.jquantlib.model.VolatilityType;
  * Generic XABR-style interpolation implementation, parameterized by {@link XABRSpecs} for model-specific behaviour
  * (SABR, no-arbitrage SABR, ZABR, ...).
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/interpolations/xabrinterpolation.hpp} lines 100-321 (the {@code XABRInterpolationImpl<I1, I2, Model>}
  * template).
  *

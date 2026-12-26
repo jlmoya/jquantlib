@@ -47,7 +47,7 @@ import org.jquantlib.time.Dates;
  * This option can be exercised on maturity date, or it can be extended by its holder until a second maturity date by
  * paying a premium to the writer of the option. In case of extension, the strike can also be changed.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code HolderExtensibleOption} in
+ * Mirrors C++ QuantLib {@code HolderExtensibleOption} in
  * {@code ql/instruments/holderextensibleoption.{hpp,cpp}}.
  */
 public class HolderExtensibleOption extends OneAssetOption {
@@ -77,7 +77,7 @@ public class HolderExtensibleOption extends OneAssetOption {
     /**
      * Holder-extensible option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code HolderExtensibleOption::arguments}.
+     * Mirrors C++ QuantLib {@code HolderExtensibleOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

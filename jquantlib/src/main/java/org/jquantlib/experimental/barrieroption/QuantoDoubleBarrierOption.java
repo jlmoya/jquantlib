@@ -34,7 +34,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * Quanto version of a double-barrier option.
  * <p>
  * Mirrors {@code QuantLib::QuantoDoubleBarrierOption} from
- * {@code ql/experimental/barrieroption/quantodoublebarrieroption.hpp} (v1.42.1).
+ * {@code ql/experimental/barrieroption/quantodoublebarrieroption.hpp}.
  *
  * <p>The C++ class declares
  * {@code typedef QuantoOptionResults<DoubleBarrierOption::results> results;} which is a class template. Here the three

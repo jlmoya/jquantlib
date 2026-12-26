@@ -114,7 +114,7 @@ public class AnalyticDividendEuropeanEngine extends DividendVanillaOption.Engine
         for ( int i = 0; i < dividends.size(); i++ ) {
             final CashFlow cashflow = dividends.get(i);
             if ( cashflow.date().ge(settlementDate) && cashflow.date().le(a.exercise.lastDate()) ) {
-                // v1.42.1 align: divide rTS.discount by qTS.discount so that the dividend
+                // v1.44.1 align: divide rTS.discount by qTS.discount so that the dividend
                 // PV is in spot units net of the dividend yield (matches C++
                 // analyticdividendeuropeanengine.cpp lines 27-30).
                 riskless += cashflow.amount() * process.riskFreeRate().currentLink().discount(cashflow.date())

@@ -33,14 +33,14 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Analytical formula for American exercise with payoff at expiry.
  *
- * <p>Java port of QuantLib v1.42.1 {@code AmericanPayoffAtExpiry} —
+ * <p>Java port of QuantLib {@code AmericanPayoffAtExpiry} —
  * implements both knock-in and knock-out branches, exactly mirroring the C++ reference (sign-flipped d1/d2 via eta/phi,
  * {@code Y *= -1} for knock-out).
  *
  * <p>Replaces the 2009 Jose Coll port (knock-in only).
  *
  * @author Jose Coll (original 2009 port)
- * @author JQuantLib migration (C++ v1.42.1 port, 2026)
+ * @author JQuantLib migration (C++ port, 2026)
  */
 public class AmericanPayoffAtExpiry {
 

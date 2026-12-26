@@ -23,8 +23,7 @@ import org.jquantlib.math.Complex;
  * shape expected by {@link AdaptiveRungeKutta}.
  *
  * <p>Faithful Java port of {@code QuantLib::detail::OdeFctWrapper<T>}
- * (v1.42.1 {@code ql/math/ode/adaptiverungekutta.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/ode/adaptiverungekutta.hpp}).
  *
  * <p>{@link AdaptiveRungeKutta} already inlines the equivalent of this
  * wrapper as anonymous lambdas inside its scalar {@code solve(OdeFct1d, ...)}

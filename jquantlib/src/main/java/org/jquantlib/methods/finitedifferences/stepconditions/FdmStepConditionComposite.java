@@ -40,7 +40,7 @@ import java.util.TreeSet;
 /**
  * Composite of FDM step conditions, applied in sequence between time steps.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/stepconditions/fdmstepconditioncomposite.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/stepconditions/fdmstepconditioncomposite.{hpp,cpp}}.
  * Implements {@link StepCondition} of {@link Array} so it can be passed directly to the rollback driver. The composite
  * holds:
  * <ul>
@@ -82,7 +82,7 @@ public class FdmStepConditionComposite implements StepCondition< Array > {
 
     /**
      * Build a composite that overlays a snapshot-only condition {@code c1} onto an existing composite {@code c2}.
-     * Mirrors C++ v1.42.1 {@code FdmStepConditionComposite::joinConditions}: the resulting composite's stopping times
+     * Mirrors C++ {@code FdmStepConditionComposite::joinConditions}: the resulting composite's stopping times
      * are {@code c2.stoppingTimes() ∪ {c1.getTime()}} and its applied conditions are {@code [c2, c1]} (in that order).
      *
      * <p>This helper is used by {@code Fdm1DimSolver} / {@code Fdm2DimSolver}
@@ -106,7 +106,7 @@ public class FdmStepConditionComposite implements StepCondition< Array > {
     /**
      * Build a vanilla-payoff composite covering dividends and the three exercise types (European, American, Bermudan).
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmStepConditionComposite::vanillaComposite}. If the schedule is non-empty, the
+     * Mirrors C++ {@code FdmStepConditionComposite::vanillaComposite}. If the schedule is non-empty, the
      * dividends are filtered to [{@code refDate}, {@code exercise.lastDate()}] and an {@link FdmDividendHandler} is
      * prepended. Two sets of stopping-time offsets are added per the C++ smoother-convergence pattern ({@code t} and
      * {@code t + 1e-5}, both clamped to maturity).

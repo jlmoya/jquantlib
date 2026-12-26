@@ -63,7 +63,7 @@ import java.util.List;
  * log-normal process using C.F. Lo (2013) "WKB Approximation for the Sum of Two Correlated Lognormal Random
  * Variables".</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/denglizhoubasketengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

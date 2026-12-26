@@ -37,9 +37,8 @@ import java.util.List;
  * Portfolio loss model with analytical expected tranche loss for a large homogeneous pool with Gaussian one-factor
  * copula.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::GaussianLHPLossModel}
- * ({@code ql/experimental/credit/gaussianlhplossmodel.{hpp,cpp}}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code QuantLib::GaussianLHPLossModel}
+ * ({@code ql/experimental/credit/gaussianlhplossmodel.{hpp,cpp}}).
  *
  * <p>Reference: <i>"The Normal Inverse Gaussian Distribution for Synthetic
  * CDO pricing."</i>, Anna Kalemanova, Bernd Schmid, Ralf Werner, Journal of Derivatives, Vol. 14, No. 3, Spring 2007,

@@ -43,7 +43,7 @@ import org.jquantlib.util.Observer;
  * The value of the first asset is compared to the strike to determine the payoff, while the value of the second asset
  * is monitored to check if the barrier is hit.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code TwoAssetBarrierOption} in
+ * Mirrors C++ QuantLib {@code TwoAssetBarrierOption} in
  * {@code ql/instruments/twoassetbarrieroption.{hpp,cpp}}.
  *
  * @author Jose Moya
@@ -89,7 +89,7 @@ public class TwoAssetBarrierOption extends MultiAssetOption {
     /**
      * Arguments for two-asset barrier option calculation.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code TwoAssetBarrierOption::arguments}.
+     * Mirrors C++ QuantLib {@code TwoAssetBarrierOption::arguments}.
      */
     public static class ArgumentsImpl extends MultiAssetOption.ArgumentsImpl implements MultiAssetOption.Arguments {
 
@@ -127,7 +127,7 @@ public class TwoAssetBarrierOption extends MultiAssetOption {
     /**
      * Two-asset barrier-option engine base class.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code TwoAssetBarrierOption::engine} and provides the {@code triggered(underlying)}
+     * Mirrors C++ QuantLib {@code TwoAssetBarrierOption::engine} and provides the {@code triggered(underlying)}
      * helper used by analytic implementations.
      */
     public static abstract class EngineImpl

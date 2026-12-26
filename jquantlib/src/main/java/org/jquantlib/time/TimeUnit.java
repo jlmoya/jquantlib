@@ -47,7 +47,7 @@ package org.jquantlib.time;
  *
  * <p>extended with {@code Hours}, {@code Minutes},
  * {@code Seconds}, {@code Milliseconds}, {@code Microseconds} to mirror
- * C++ v1.42.1 {@code ql/time/timeunit.hpp:37-46}. The sub-day units are
+ * C++ {@code ql/time/timeunit.hpp:37-46}. The sub-day units are
  * only used by intraday-aware Date arithmetic
  * ({@link Period} + {@link Date} {@code QL_HIGH_RESOLUTION_DATE} branch).
  *
@@ -88,7 +88,7 @@ public enum TimeUnit {
 
     /**
      * Output time units in short format (e.g. "W"). Mirrors C++ short-period
-     * formatter (ql/time/period.cpp:421-441): sub-day units render as
+     * formatter (ql/time/period.cpp:424-444): sub-day units render as
      * lowercase {@code "h"/"m"/"s"}. C++ has no letters for the two smallest
      * units.
      */

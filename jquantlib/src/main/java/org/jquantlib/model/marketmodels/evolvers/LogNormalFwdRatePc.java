@@ -41,7 +41,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * via average ((D1+D2)/2).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdratepc.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdratepc.{hpp,cpp}"
  */
 public class LogNormalFwdRatePc extends MarketModelEvolver {
 

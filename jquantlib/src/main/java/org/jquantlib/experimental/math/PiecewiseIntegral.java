@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * Integral of a piecewise well-behaved function using a custom integrator for the pieces.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/piecewiseintegral.{hpp,cpp}}.
  *
  * <p>The function is integrated over intervals strictly not containing the

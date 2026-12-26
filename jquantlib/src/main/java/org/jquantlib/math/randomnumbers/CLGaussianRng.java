@@ -25,7 +25,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Central-limit Gaussian random-number generator.
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/centrallimitgaussianrng.hpp}.
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/centrallimitgaussianrng.hpp}.
  * Returns the sum of 12 uniform draws in (0,1) minus 6 — an approximation to N(0,1) via the
  * Central Limit Theorem (the sum of 12 U[0,1) variates has mean 6 and variance 1).
  * <p>

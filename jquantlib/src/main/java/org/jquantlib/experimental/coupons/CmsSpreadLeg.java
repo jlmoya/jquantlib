@@ -42,7 +42,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Helper class building a sequence of capped/floored CMS-spread coupons.
  * <p>
- * Port of C++ QuantLib v1.43 {@code CmsSpreadLeg} in {@code ql/experimental/coupons/cmsspreadcoupon.hpp/cpp}.
+ * Port of C++ QuantLib {@code CmsSpreadLeg} in {@code ql/experimental/coupons/cmsspreadcoupon.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)
  */

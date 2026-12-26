@@ -52,7 +52,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * process with rate {@code lambda} and exponentially distributed jump sizes
  * with rate {@code eta}.
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/experimental/finitedifferences/fdmextoujumpop.{hpp,cpp}}.
  *
  * <p>The operator splits into three contributions:</p>

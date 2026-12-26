@@ -27,7 +27,7 @@ import java.util.NoSuchElementException;
 /**
  * Memory layout of an N-d Fdm linear operator.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmlinearoplayout.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmlinearoplayout.{hpp,cpp}.
  * <p>
  * Stores the per-direction extents in {@link #dim()} and the column-major stride in {@link #spacing()}. Provides a
  * flat-index iterator and boundary-reflecting neighborhood lookups used by the difference operators.

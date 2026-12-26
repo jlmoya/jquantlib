@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Sweden;
 /**
  * SWESTR (Swedish krona Short-Term Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/swestr.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/swestr.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

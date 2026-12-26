@@ -41,7 +41,7 @@ import org.jquantlib.time.Frequency;
  * Finite-difference operator for the (standard) Ornstein-Uhlenbeck process
  * {@code dx = a*(b - x) dt + sigma dW} on a 1D mesh along {@code direction}.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/methods/finitedifferences/operators/fdmornsteinuhlenbeckop.{hpp,cpp}}.</p>
  *
  * <p>Both the drift {@code a*(b - x)} and the diffusion {@code 0.5*sigma^2 d2/dx2}

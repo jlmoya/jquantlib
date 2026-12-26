@@ -47,7 +47,7 @@ import org.jquantlib.util.DataFormatters;
  * Convenience wrapper over {@link BlackCalculator} that takes spot and growth (dividend discount) instead of forward,
  * and exposes spot-based Greeks.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code BlackScholesCalculator} in
+ * Mirrors C++ QuantLib {@code BlackScholesCalculator} in
  * {@code ql/pricingengines/blackscholescalculator.{hpp,cpp}}.
  */
 public class BlackScholesCalculator extends BlackCalculator {

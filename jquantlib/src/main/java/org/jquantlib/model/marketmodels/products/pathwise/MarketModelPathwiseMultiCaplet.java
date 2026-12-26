@@ -37,7 +37,7 @@ import org.jquantlib.model.marketmodels.Utilities;
  * part); pathwise derivative with respect to forward[step] is just {@code accruals[step]} (in the money) or 0 (out).
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseMultiCaplet}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp} v1.42.1). Used in
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp}). Used in
  * {@code testPathwiseGreeks}.
  *
  * @author Jose Moya

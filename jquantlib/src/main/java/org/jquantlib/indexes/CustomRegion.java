@@ -31,7 +31,7 @@ package org.jquantlib.indexes;
  * This class allows one to create an instance of a particular region without
  * having to define and compile a corresponding subclass.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/region.hpp/cpp}
+ * Port of C++ QuantLib {@code ql/indexes/region.hpp/cpp}
  * {@code CustomRegion}.
  *
  * @author JQuantLib migration team

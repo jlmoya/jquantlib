@@ -35,8 +35,7 @@ import org.jquantlib.util.Observer;
 /**
  * Market element whose value depends on two other market elements.
  *
- * <p>Faithful port of {@code ql/quotes/compositequote.hpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful port of {@code ql/quotes/compositequote.hpp}.
  *
  * <p>The C++ template parameter {@code BinaryFunction} (typically a free
  * function of signature {@code Real(Real,Real)}) maps to {@link DoubleBinaryOperator} in Java.

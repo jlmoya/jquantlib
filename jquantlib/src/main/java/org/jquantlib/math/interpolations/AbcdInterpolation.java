@@ -44,7 +44,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Abcd interpolation between discrete points.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/math/interpolations/abcdinterpolation.hpp}. Fits Rebonato's
+ * <p>Java port of QuantLib {@code ql/math/interpolations/abcdinterpolation.hpp}. Fits Rebonato's
  * {@link AbcdFunction} {@code f(t) = (a + b*t) * exp(-c*t) + d} parameterization to a vector of Black volatilities,
  * delegating the non-linear fit to the existing {@link AbcdCalibration}.
  *
@@ -85,7 +85,7 @@ public class AbcdInterpolation extends AbstractInterpolation {
 
     /**
      * Full-arity constructor mirroring C++ {@code AbcdInterpolation::AbcdInterpolation}
-     * (abcdinterpolation.hpp lines 159-185). {@code vx} are calibration times, {@code vy} the corresponding
+     * (abcdinterpolation.hpp lines 159-187). {@code vx} are calibration times, {@code vy} the corresponding
      * Black volatilities.
      *
      * @param vx           calibration times (length N >= 2)
@@ -220,7 +220,7 @@ public class AbcdInterpolation extends AbstractInterpolation {
 
     /**
      * Linear-interpolated adjustment factor at {@code t} over the held {@code xBegin..xEnd} grid. Mirrors C++
-     * {@code AbcdInterpolation::k(t, xBegin, xEnd)} (abcdinterpolation.hpp lines 197-201).
+     * {@code AbcdInterpolation::k(t, xBegin, xEnd)} (abcdinterpolation.hpp lines 199-203).
      */
     public double k(final double t, final Array xBegin, final Array xEnd) {
         // The C++ overload accepts iterator pairs; the Java single-Array idiom passes xBegin/xEnd as views.

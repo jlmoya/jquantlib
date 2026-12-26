@@ -32,7 +32,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Loss distribution with Hull-White bucketing for varying volumes and probabilities of default; independence assumed.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDistBucketing}
+ * <p>Java port of QuantLib {@code QuantLib::LossDistBucketing}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
  * <p>Reference: Hull-White, "Valuation of a CDO and nth to default CDS

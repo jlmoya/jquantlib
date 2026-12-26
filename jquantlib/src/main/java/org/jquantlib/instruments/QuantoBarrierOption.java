@@ -33,7 +33,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Quanto version of a barrier option.
  *
- * <p>Port of v1.42.1
+ * <p>Port of C++
  * {@code ql/instruments/quantobarrieroption.{hpp,cpp}}. The C++ template
  * {@code QuantoOptionResults<BarrierOption::results>} is collapsed to a concrete Java class extending
  * {@link BarrierOption.ResultsImpl}.

@@ -30,7 +30,7 @@ import org.jquantlib.util.Visitor;
  * Cash-flow used by commodity pricing engines, carrying both discounted and undiscounted amounts and the discount
  * factors used to obtain them.
  * <p>
- * Java port of QuantLib v1.42.1 {@code commoditycashflow.{hpp,cpp}}.
+ * Java port of QuantLib {@code commoditycashflow.{hpp,cpp}}.
  */
 public class CommodityCashFlow extends CashFlow {
 

@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
 /**
  * VPP step condition with optional total-starts limit.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdmvppstartlimitstepcondition.{hpp,cpp}}.</p>
  *
  * <p>The state-axis cardinality is {@code (2*tMinUp + tMinDown) * (1

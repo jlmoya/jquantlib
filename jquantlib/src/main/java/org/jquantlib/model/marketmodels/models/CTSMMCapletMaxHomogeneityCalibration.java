@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Maximum-homogeneity CTSMM caplet calibration via sphere-cylinder optimization.
  *
  * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalmaxhomogeneity.{hpp,cpp}}
- * (QuantLib v1.42.1, ~492 LOC C++).
+ * (QuantLib, ~492 LOC C++).
  *
  * <p>Depends on {@link SphereCylinderOptimizer} and
  * {@link BasisIncompleteOrdered} (both in math.* packages).
@@ -402,9 +402,8 @@ public final class CTSMMCapletMaxHomogeneityCalibration extends CTSMMCapletCalib
     /**
      * Periodic max-homogeneity caplet/swaption calibration free function.
      *
-     * <p>Faithful Java port of v1.42.1
-     * {@code ql/models/marketmodels/models/capletcoterminalperiodic.cpp::capletSwaptionPeriodicCalibration}
-     * @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+     * <p>Faithful Java port of C++
+     * {@code ql/models/marketmodels/models/capletcoterminalperiodic.cpp::capletSwaptionPeriodicCalibration}.
      *
      * <p>Out-parameters (C++ {@code Real&}, {@code Size&}, {@code std::vector<Matrix>&}, etc.)
      * are mirrored as single-element arrays / Java {@code List} that the caller

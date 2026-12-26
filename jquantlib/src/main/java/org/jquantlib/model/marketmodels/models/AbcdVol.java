@@ -44,8 +44,7 @@ import org.jquantlib.termstructures.volatility.AbcdFunction;
  * Per-step covariance is built by accumulating {@code k_i*k_j*abcd.covariance(...)} weighted by the
  * (piecewise-constant) correlation matrix slice, then decomposed via {@link PseudoSqrt#rankReducedSqrt}.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/abcdvol.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/abcdvol.{hpp,cpp}}.
  *
  * @author Jose Moya
  */

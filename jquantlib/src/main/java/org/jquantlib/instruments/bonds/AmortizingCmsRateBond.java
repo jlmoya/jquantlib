@@ -46,7 +46,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Amortizing CMS-rate bond.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/instruments/bonds/amortizingcmsratebond.{hpp,cpp}}.
  *
  * <p>The notional vector encodes the amortization schedule. The redemptions

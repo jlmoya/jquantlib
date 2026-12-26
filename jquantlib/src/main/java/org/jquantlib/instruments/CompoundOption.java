@@ -48,7 +48,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * <p>
  * The mother option is the compound option; the daughter option is its underlying.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code CompoundOption} in {@code ql/instruments/compoundoption.{hpp,cpp}}.
+ * Mirrors C++ QuantLib {@code CompoundOption} in {@code ql/instruments/compoundoption.{hpp,cpp}}.
  */
 public class CompoundOption extends OneAssetOption {
 
@@ -74,7 +74,7 @@ public class CompoundOption extends OneAssetOption {
     /**
      * Compound option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code CompoundOption::arguments}.
+     * Mirrors C++ QuantLib {@code CompoundOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

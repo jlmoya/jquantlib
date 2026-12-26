@@ -46,8 +46,7 @@ import org.jquantlib.time.TimeGrid;
  *
  * <p>Java port of C++ template
  * {@code MCAmericanBasketEngine<RNG = PseudoRandom>} from
- * {@code QuantLib v1.42.1 ql/pricingengines/basket/mcamericanbasketengine.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code QuantLib ql/pricingengines/basket/mcamericanbasketengine.{hpp,cpp}}.
  *
  * <p>Uses the production {@link MCLongstaffSchwartzEngine.Simulation} with a multi-asset path pricer.
  *

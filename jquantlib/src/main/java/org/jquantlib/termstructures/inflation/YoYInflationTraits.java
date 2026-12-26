@@ -35,8 +35,8 @@ import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.Date;
 
 /**
- * Bootstrap traits for {@code PiecewiseYoYInflationCurve} — Java port of QuantLib v1.42.1 {@code YoYInflationTraits}
- * ({@code ql/termstructures/inflation/inflationtraits.hpp:118-191}).
+ * Bootstrap traits for {@code PiecewiseYoYInflationCurve} — Java port of QuantLib {@code YoYInflationTraits}
+ * ({@code ql/termstructures/inflation/inflationtraits.hpp:121-195}).
  *
  * <p>Differences from the zero-side traits:
  * <ul>

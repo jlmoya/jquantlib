@@ -45,7 +45,7 @@ import org.jquantlib.time.TimeUnit;
  *
  * <p>It is NOT a coupon, i.e., no accruals.
  *
- * <p>Mirrors C++ {@code QuantLib::CPICashFlow} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::CPICashFlow}
  * (cashflows/cpicoupon.{hpp,cpp}).
  *
  * @author JQuantLib migration team

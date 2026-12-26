@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Target;
 /**
  * ESTR (Euro Short-Term Rate) rate fixed by the ECB.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/estr.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/estr.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

@@ -37,7 +37,7 @@ package org.jquantlib.model.marketmodels;
  * This is intended to be used for the Fries-Joshi proxy simulation approach to Greeks.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/constrainedevolver.hpp" v1.42.1
+ * @see "ql/models/marketmodels/constrainedevolver.hpp"
  */
 public abstract class ConstrainedEvolver extends MarketModelEvolver {
 

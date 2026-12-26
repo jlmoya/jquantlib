@@ -258,7 +258,7 @@ public class Gaussian1dSwaptionEngine
         final Swaption.ArgumentsImpl args = (Swaption.ArgumentsImpl) arguments_;
         final Swaption.ResultsImpl results = (Swaption.ResultsImpl) results_;
 
-        // C++ QL_REQUIREs (gaussian1dswaptionengine.cpp lines 28-33).
+        // C++ QL_REQUIREs (gaussian1dswaptionengine.cpp lines 30-35).
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with " + "Gaussian1dSwaptionEngine");
 

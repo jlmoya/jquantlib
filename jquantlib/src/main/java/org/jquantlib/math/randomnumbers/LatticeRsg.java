@@ -29,7 +29,7 @@ package org.jquantlib.math.randomnumbers;
 /**
  * Rank-1 lattice rule sequence generator (low-discrepancy).
  *
- * <p>Direct port of C++ v1.42.1 {@code ql/math/randomnumbers/latticersg.{hpp,cpp}}.
+ * <p>Direct port of C++ {@code ql/math/randomnumbers/latticersg.{hpp,cpp}}.
  * Generates the {@code i}-th lattice point as {@code theta_j = (i * z_j) / N mod 1} for
  * {@code j = 0..dimensionality-1}.
  */

@@ -27,8 +27,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Bernstein polynomials.
  * <p>
- * Faithful port of {@code ql/math/bernsteinpolynomial.{hpp,cpp}} from QuantLib
- * v1.42.1 @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/math/bernsteinpolynomial.{hpp,cpp}} from QuantLib.
  *
  * <p>The Bernstein polynomials {@code B_{i,n}(x)} are defined as
  * <pre>

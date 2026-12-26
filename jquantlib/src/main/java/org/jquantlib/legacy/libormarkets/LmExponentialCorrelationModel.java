@@ -21,7 +21,7 @@ import org.jquantlib.model.ConstantParameter;
  *
  * <p>{@latex[ \rho_{i,j}=e^{-\rho |i-j|} }
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmexpcorrmodel.{hpp,cpp}}.
  *
  * <p>References: Brigo, Mercurio, Morini (2003) "Different Covariance

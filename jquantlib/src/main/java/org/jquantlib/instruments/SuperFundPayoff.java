@@ -39,9 +39,8 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Binary superfund payoff.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::SuperFundPayoff}
- * ({@code ql/instruments/payoffs.{hpp,cpp}:207-229 / 197-207}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Mirrors C++ {@code QuantLib::SuperFundPayoff}
+ * ({@code ql/instruments/payoffs.{hpp,cpp}:207-229 / 197-207}).
  *
  * <p>Superfund/supershare terminology follows Bloomberg OVX function definitions: a superfund
  * is equivalent to being long (1/lowerstrike) of an AssetOrNothing Call at the lower strike

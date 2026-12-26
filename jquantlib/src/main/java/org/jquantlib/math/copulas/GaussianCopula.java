@@ -39,7 +39,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code Phi_rho} is the bivariate-normal CDF with correlation {@code rho}
  * and {@code Phi^-1} is the inverse univariate-normal CDF.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/gaussiancopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/gaussiancopula.{hpp,cpp}}.
  * C++ uses {@code BivariateCumulativeNormalDistributionWe04DP}; Java currently
  * only has the Drezner-1978 implementation ({@code Dr78}, ~6-decimal accuracy),
  * so this port uses Dr78. Tests cross-validate against a C++ probe that also

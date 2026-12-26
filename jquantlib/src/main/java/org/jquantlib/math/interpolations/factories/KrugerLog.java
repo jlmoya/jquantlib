@@ -32,7 +32,7 @@ import org.jquantlib.math.interpolations.CubicInterpolation.DerivativeApprox;
  * scheme to the Kruger local, monotone, non-linear scheme (with
  * {@code monotonic=false}) and symmetric second-derivative boundary conditions
  * equal to zero. Mirrors the QuantLib C++ {@code KrugerLog} class in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1).
+ * {@code ql/math/interpolations/loginterpolation.hpp}.
  */
 public class KrugerLog extends LogCubic {
 

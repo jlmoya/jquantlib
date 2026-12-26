@@ -24,7 +24,7 @@ import org.jquantlib.processes.BatesProcess;
 /**
  * BatesModel variant with deterministic jump intensity.
  *
- * <p>Deterministic jump intensity as in v1.42.1
+ * <p>Deterministic jump intensity as in C++
  * {@code ql/models/equity/batesmodel.hpp} BatesDetJumpModel.
  */
 public class BatesDetJumpModel extends BatesModel {

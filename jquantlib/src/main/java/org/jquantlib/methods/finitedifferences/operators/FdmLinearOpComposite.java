@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * Composite linear operator for time-dependent multi-dim pde systems.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmlinearopcomposite.hpp.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmlinearopcomposite.hpp.
  * <p>
  * The composite pattern allows operator-splitting schemes (e.g. Hundsdorfer) to ask each direction sub-operator
  * separately for its action on the state.

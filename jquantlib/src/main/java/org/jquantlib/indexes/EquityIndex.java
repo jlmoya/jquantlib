@@ -63,7 +63,7 @@ import org.jquantlib.util.Observer;
  * where {@code P_F(t, T)} is a discount factor of the equity-forward term structure (passed in via the {@code interest}
  * handle).
  *
- * <p>Mirrors C++ {@code QuantLib::EquityIndex} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::EquityIndex}
  * ({@code ql/indexes/equityindex.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

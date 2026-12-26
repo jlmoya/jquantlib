@@ -30,7 +30,7 @@ import org.jquantlib.time.Date;
 /**
  * Escrowed-dividend spot adjustment used by the FdBlackScholes finite-difference engine.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/escroweddividendadjustment.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/escroweddividendadjustment.{hpp,cpp}}.
  * <p>
  * The escrowed-dividend model represents discrete cash dividends as a deterministic flow whose present value
  * (discounted by the risk-free rate and accumulated using the dividend yield) is subtracted from the spot. This class

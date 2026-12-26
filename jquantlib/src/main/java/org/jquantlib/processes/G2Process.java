@@ -66,7 +66,7 @@ import org.jquantlib.time.Frequency;
  * If an empty term-structure handle is passed, the process degenerates to a pair of zero-mean OU processes
  * ({@latex$ \varphi \equiv 0 }), reproducing the pre-v1.43 behaviour exactly.
  * <p>
- * Mirrors C++ v1.43 {@code ql/processes/g2process.{hpp,cpp}}.
+ * Mirrors C++ {@code ql/processes/g2process.{hpp,cpp}}.
  *
  * @author Banca Profilo S.p.A. (C++); JQuantLib migration contributors (Java)
  * @category processes
@@ -87,7 +87,7 @@ public class G2Process extends StochasticProcess {
     /**
      * Parameter-only constructor: no term structure, {@latex$ \varphi \equiv 0 }.
      * <p>
-     * Mirrors the C++ v1.43 default argument {@code const Handle<YieldTermStructure>& termStructure = {}}.
+     * Mirrors the C++ default argument {@code const Handle<YieldTermStructure>& termStructure = {}}.
      */
     public G2Process(final /* @Real */ double a, final /* @Real */ double sigma,
             final /* @Real */ double b, final /* @Real */ double eta, final /* @Real */ double rho) {

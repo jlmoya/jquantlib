@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
 /**
  * Default-probability structure with an additive spread on hazard rates.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::SpreadedHazardRateCurve}
+ * <p>Java port of QuantLib {@code QuantLib::SpreadedHazardRateCurve}
  * ({@code ql/experimental/credit/spreadedhazardratecurve.hpp}).
  *
  * <p>This term structure remains linked to the original structure: any

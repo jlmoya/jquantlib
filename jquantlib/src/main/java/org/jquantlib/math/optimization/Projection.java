@@ -30,7 +30,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Parameter projection — splits a full parameter vector into "fixed" and "free" slots and provides the plumbing to
  * round-trip between the full and projected views.
  *
- * <p>Faithful port of QuantLib C++ v1.42.1
+ * <p>Faithful port of QuantLib C++
  * {@code ql/math/optimization/projection.hpp|cpp}. In C++, {@code ProjectedCostFunction} multiply-inherits from both
  * {@code CostFunction} and {@code Projection}. Java lacks multiple inheritance, so {@link ProjectedCostFunction}
  * composes a {@code Projection} instance and delegates the public projection API.

@@ -24,8 +24,7 @@ import org.jquantlib.math.integrals.TanhSinhIntegral;
  * Tanh-sinh {@code (m,n)-eps} scheme for the QD fixed-point engine.
  *
  * <p>Port of {@code QuantLib::QdFpTanhSinhIterationScheme}
- * (v1.42.1 ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp}; pinned).
  *
  * <p>Parameters:
  * <ul>

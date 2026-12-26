@@ -27,7 +27,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builder for {@link MCDiscreteGeometricAPEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/mc_discr_geom_av_price.hpp} {@code MakeMCDiscreteGeometricAPEngine<RNG,S>} factory.
  *
  * @author JQuantLib

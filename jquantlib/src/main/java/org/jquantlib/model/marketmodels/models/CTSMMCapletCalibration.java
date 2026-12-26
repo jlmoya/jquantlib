@@ -36,8 +36,7 @@ import static org.jquantlib.util.DataFormatters.sequence;
 /**
  * Coterminal swap-rate market-model (CTSMM) caplet calibration abstract base.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/ctsmmcapletcalibration.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/ctsmmcapletcalibration.{hpp,cpp}}.
  *
  * <p>Subclasses implement {@link #calibrationImpl(int, int, double)} which
  * performs the per-iteration calibration step and populates {@link #swapCovariancePseudoRoots_}.

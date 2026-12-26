@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.UnitedKingdom;
 /**
  * Sonia (Sterling Overnight Index Average) rate.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/sonia.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/sonia.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

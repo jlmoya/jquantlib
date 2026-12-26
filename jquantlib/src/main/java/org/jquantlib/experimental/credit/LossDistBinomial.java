@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Binomial loss distribution.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDistBinomial}
+ * <p>Java port of QuantLib {@code QuantLib::LossDistBinomial}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
  */

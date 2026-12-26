@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * and Hyman monotonicity filtering disabled.
  * <p>
  * Mirrors C++ {@code AkimaCubicInterpolation} in {@code ql/math/interpolations/cubicinterpolation.hpp}
- * (v1.42.1, lines 258-269).
+ * (v1.44.1, lines 258-269).
  *
  * @author JQuantLib migration contributors
  */

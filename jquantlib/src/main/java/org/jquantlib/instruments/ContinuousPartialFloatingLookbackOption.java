@@ -43,7 +43,7 @@ import org.jquantlib.time.Dates;
  * starts at time zero and ends at an arbitrary date before expiration. Except for the partial lookback period, the
  * option is similar to a floating-strike lookback option. Heynen-Kat (1994) analytic pricing.
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code QuantLib::ContinuousPartialFloatingLookbackOption} ({@code ql/instruments/lookbackoption.hpp}).
  */
 public class ContinuousPartialFloatingLookbackOption extends ContinuousFloatingLookbackOption {

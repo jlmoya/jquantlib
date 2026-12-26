@@ -25,7 +25,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
  * Modifiable triple-band linear operator — exposes the protected {@code lower}, {@code diag}, and {@code upper} arrays
  * of {@link TripleBandLinearOp} so that boundary-condition setters can patch individual stencil cells in place.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/modtriplebandlinearop.hpp}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/modtriplebandlinearop.hpp}.
  * <p>
  * The C++ class uses C++ reference accessors ({@code Real& lower(Size i)}) to allow in-place mutation. In Java we
  * expose explicit setters and getters since Java does not have references.

@@ -50,7 +50,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  */
 
 /*
- * Legacy dividend-engine aliases. For C++ v1.42.1 and later use FdBlackScholesVanillaEngine.
+ * Legacy dividend-engine aliases. For C++ and later use FdBlackScholesVanillaEngine.
  *   typedef FDEngineAdapter<FDDividendEngine, DividendVanillaOption::engine> FDDividendEuropeanEngine;
  *   typedef FDEngineAdapter<FDDividendEngineMerton73, DividendVanillaOption::engine> FDDividendEuropeanEngineMerton73;
  *   typedef FDEngineAdapter<FDDividendEngineShiftScale, DividendVanillaOption::engine> FDDividendEuropeanEngineShiftScale;

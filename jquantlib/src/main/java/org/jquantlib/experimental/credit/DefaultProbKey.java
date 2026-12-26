@@ -36,7 +36,7 @@ import java.util.List;
 /**
  * Used to index market-implied credit-curve probabilities.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::DefaultProbKey}
+ * <p>Java port of QuantLib {@code QuantLib::DefaultProbKey}
  * ({@code ql/experimental/credit/defaultprobabilitykey.{hpp,cpp}}).
  *
  * <p>Acts as a proxy to the defaultable bond (or class of bonds) which

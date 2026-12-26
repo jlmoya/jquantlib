@@ -48,7 +48,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * {@link #calculateSpread(double, double, double, Option.Type, double, double, double)} hook to provide the actual
  * closed-form spread-option formula.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/spreadblackscholesvanillaengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

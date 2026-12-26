@@ -30,7 +30,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * accept iff
  * {@code 1 / (1 + exp((new - current) / T)) > u} with {@code u ~ U(0,1)} and {@code T = max(temp)}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ProbabilityBoltzmann}.
+ * <p>Java port of QuantLib {@code ProbabilityBoltzmann}.
  */
 public final class ProbabilityBoltzmann implements Probability {
 

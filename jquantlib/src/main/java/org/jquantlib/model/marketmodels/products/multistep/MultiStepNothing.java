@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
 /**
  * Multi-step "Nothing" product — no cash flows; useful as the underlying of a Bermudan swaption (rebate-only product).
  * <p>
- * Mirrors C++ {@code class MultiStepNothing} (ql/models/marketmodels/products/multistep/multistepnothing.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiStepNothing} (ql/models/marketmodels/products/multistep/multistepnothing.{hpp,cpp}).
  *
  * @author Jose Moya
  */

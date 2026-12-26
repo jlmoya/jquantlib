@@ -63,7 +63,7 @@ import java.util.Map;
  * Base class for FFT pricing engines for European vanilla options.
  *
  * <p>Port of {@code QuantLib::FFTEngine}
- * (v1.42.1 ql/experimental/variancegamma/fftengine.{hpp,cpp}).
+ * (ql/experimental/variancegamma/fftengine.{hpp,cpp}).
  *
  * <p>The FFT engine calculates the values of all options with the same
  * expiry at the same time using the Carr-Madan algorithm. For that reason it is very inefficient to price options

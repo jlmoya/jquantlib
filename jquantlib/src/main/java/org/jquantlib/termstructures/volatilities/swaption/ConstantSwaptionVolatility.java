@@ -44,7 +44,7 @@ import org.jquantlib.time.*;
 /**
  * Constant swaption volatility, no time-strike dependence.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/swaption/swaptionconstantvol.hpp}.
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/swaption/swaptionconstantvol.hpp}.
  *
  * @see org.jquantlib.pricingengines.swaption.BlackSwaptionEngine
  */

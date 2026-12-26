@@ -30,7 +30,7 @@ import org.jquantlib.time.Frequency;
  * Quanto term structure for modelling quanto effect in option pricing.
  *
  * <p>Port of {@code QuantLib::QuantoTermStructure}
- * (v1.42.1 ql/termstructures/yield/quantotermstructure.hpp).
+ * (ql/termstructures/yield/quantotermstructure.hpp).
  *
  * <p>This term structure remains linked to the underlying structures, so
  * any changes in the latter are reflected here.

@@ -41,7 +41,7 @@ import org.jquantlib.util.Visitor;
  * floating-strike payoffs require both the underlying price and a separately tracked strike (typically the running
  * min/max of the underlying). Use {@link #get(double, double)} instead.
  *
- * <p>Port of QuantLib v1.42.1 {@code QuantLib::FloatingTypePayoff}
+ * <p>Port of QuantLib {@code QuantLib::FloatingTypePayoff}
  * ({@code ql/instruments/payoffs.hpp}).
  */
 public final class FloatingTypePayoff extends TypePayoff {

@@ -43,8 +43,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Analytic piecewise time-dependent Heston-model engine.
  *
  * <p>Port of {@code QuantLib::AnalyticPTDHestonEngine}
- * (v1.42.1 ql/pricingengines/vanilla/analyticptdhestonengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/analyticptdhestonengine.{hpp,cpp}).
  *
  * <p>The engine prices European vanilla options written on a
  * {@link PiecewiseTimeDependentHestonModel} via the Heston (1993) Fourier representation, with each Heston parameter

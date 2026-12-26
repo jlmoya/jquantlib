@@ -68,8 +68,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * One-factor Markov Functional model.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * Java port of QuantLib {@code ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp}}.
  * <p>
  * <b>Calibration order.</b> Calibration uses Brent root-finding inside an outer
  * iteration over y-grid nodes; iteration order matters for floating-point reproducibility. {@code calibrationPoints_}
@@ -77,7 +76,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * order). We do not reorder loops, fold computations, or early-exit the inner Brent loop — every step matches the C++
  * control flow.
  * <p>
- * <b>Smile adjustments and diagnostics (C++ v1.42.1).</b>
+ * <b>Smile adjustments and diagnostics.</b>
  * <ul>
  *   <li>{@code SabrSmile} adjustment uses
  *       {@link SabrInterpolatedSmileSection}. The SABR fit is superimposed with
@@ -583,7 +582,7 @@ public class MarkovFunctional extends Gaussian1dModel {
                     CubicInterpolation.DerivativeApprox.Spline, true, CubicInterpolation.BoundaryCondition.Lagrange,
                     0.0, CubicInterpolation.BoundaryCondition.Lagrange, 0.0);
             cubic.enableExtrapolation();
-            // v1.43 folds the flat extrapolation into the interpolation object instead of clamping the abscissa at
+            // v1.44.1 folds the flat extrapolation into the interpolation object instead of clamping the abscissa at
             // every call site. Mirrors C++ markovfunctional.cpp; numerically identical, but the clamping now lives in
             // one place. The decorator needs its own extrapolation flag enabled — it does not inherit the
             // decorated object's.
@@ -739,7 +738,7 @@ public class MarkovFunctional extends Gaussian1dModel {
                 cp.smileSection_ = ks;
                 arbitrageIndices_.add(ks.coreIndices());
             } else if ( (modelSettings_.adjustments_ & SABR_SMILE) != 0 ) {
-                // Mirror C++ markovfunctional.cpp lines 355-406:
+                // Mirror C++ markovfunctional.cpp lines 358-409:
                 // 1) Build a strike grid from SmileSectionUtils (erase first zero-strike entry).
                 // 2) Require ShiftedLognormal input (Normal not supported).
                 // 3) Require >= 4 strikes for SABR calibration.
@@ -777,7 +776,7 @@ public class MarkovFunctional extends Gaussian1dModel {
                 arbitrageIndices_.add(ks.coreIndices());
 
             } else if ( (modelSettings_.adjustments_ & CUSTOM_SMILE) != 0 ) {
-                // Custom smile is arbitrage-free by assumption (mirrors C++ markovfunctional.cpp:408-420).
+                // Custom smile is arbitrage-free by assumption (mirrors C++ markovfunctional.cpp:411-423).
                 cp.smileSection_ = modelSettings_.customSmileFactory_.smileSection(cp.rawSmileSection_, cp.atm_);
                 arbitrageIndices_.add(new int[] { Integer.MAX_VALUE, Integer.MAX_VALUE });
             } else {
@@ -896,7 +895,7 @@ public class MarkovFunctional extends Gaussian1dModel {
 
                     boolean check = true;
                     if ( customSec != null ) {
-                        // CustomSmile handles its own inversion (mirrors C++ markovfunctional.cpp:551-553).
+                        // CustomSmile handles its own inversion (mirrors C++ markovfunctional.cpp:554-556).
                         swapRate = customSec.inverseDigitalCall(digital, cp.annuity_);
                     } else if ( digital >= cp.minRateDigital_ ) {
                         swapRate = modelSettings_.lowerRateBound_ - cp.rawSmileSection_.shift();

@@ -41,7 +41,7 @@ import java.util.function.Function;
 /**
  * Laplace interpolation of missing values.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/laplaceinterpolation.hpp/.cpp}.
  *
  * <p>Reconstruction of missing values using Laplace interpolation. We support

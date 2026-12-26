@@ -25,7 +25,7 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
 
 /**
- * Householder reflection projecting onto the unit vector e. Java port of QuantLib v1.42.1
+ * Householder reflection projecting onto the unit vector e. Java port of QuantLib
  * ql/math/matrixutilities/householder.hpp,cpp.
  */
 public class HouseholderReflection {

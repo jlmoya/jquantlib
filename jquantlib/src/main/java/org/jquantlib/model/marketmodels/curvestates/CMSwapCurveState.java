@@ -36,8 +36,7 @@ import java.util.Arrays;
 /**
  * %Curve state for constant-maturity-swap market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/curvestates/cmswapcurvestate.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/curvestates/cmswapcurvestate.{hpp,cpp}}.
  */
 public class CMSwapCurveState extends CurveState {
 

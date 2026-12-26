@@ -50,7 +50,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * <p>This class implements formulae from "Options on the Minimum or the
  * Maximum of Two Risky Assets", René Stulz, Journal of Financial Economics (1982) 10, 161-185.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/stulzengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

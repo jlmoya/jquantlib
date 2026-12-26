@@ -34,7 +34,7 @@ import java.util.function.Function;
 /**
  * Constant deterministic loss-amount default latent model.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class ConstantLossLatentmodel} (declared in
  * {@code ql/experimental/credit/constantlosslatentmodel.hpp}).
  *

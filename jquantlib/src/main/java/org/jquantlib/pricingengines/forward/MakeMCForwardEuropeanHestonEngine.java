@@ -23,7 +23,7 @@ import org.jquantlib.processes.HestonProcess;
 /**
  * Fluent builder for {@link MCForwardEuropeanHestonEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCForwardEuropeanHestonEngine}
+ * <p>Java port of QuantLib {@code MakeMCForwardEuropeanHestonEngine}
  * (ql/pricingengines/forward/mcforwardeuropeanhestonengine.hpp).
  *
  * @see MCForwardEuropeanHestonEngine

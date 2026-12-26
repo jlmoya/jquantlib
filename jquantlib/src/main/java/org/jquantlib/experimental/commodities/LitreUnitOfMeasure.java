@@ -22,7 +22,7 @@ package org.jquantlib.experimental.commodities;
 /**
  * Litre unit of measure (l).
  * <p>
- * Java port of QuantLib v1.42.1 {@code LitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
+ * Java port of QuantLib {@code LitreUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
  */
 public class LitreUnitOfMeasure extends UnitOfMeasure {
 

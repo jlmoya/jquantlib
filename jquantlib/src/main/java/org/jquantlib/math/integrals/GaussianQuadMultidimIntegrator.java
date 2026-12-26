@@ -29,9 +29,8 @@ import java.util.function.Function;
  * Multi-dimensional Gauss-Hermite quadrature, computing {@code ∫_{R^d} f(x_1,...,x_d) dx_1 ... dx_d} as a tensor
  * product of 1D Gauss-Hermite rules along each dimension.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code ql/experimental/math/multidimquadrature.{hpp,cpp}} (Jose Aparicio, 2014). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib
+ * {@code ql/experimental/math/multidimquadrature.{hpp,cpp}} (Jose Aparicio, 2014).
  *
  * <p>The C++ implementation uses template recursion over dimension to avoid
  * runtime depth tests; Java replaces this with a single recursive helper dispatched on a mutable buffer index.

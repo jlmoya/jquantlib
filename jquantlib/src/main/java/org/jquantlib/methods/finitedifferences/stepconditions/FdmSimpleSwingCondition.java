@@ -37,7 +37,7 @@ import java.util.List;
 /**
  * Simple swing-style exercise step condition.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/stepconditions/fdmsimpleswingcondition.{hpp,cpp}}.
  *
  * <p>Encodes a (max-rights+1)-tall axis where the {@code k}-th slice represents

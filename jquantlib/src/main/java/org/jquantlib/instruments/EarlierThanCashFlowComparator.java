@@ -8,8 +8,8 @@ import java.util.Comparator;
 /**
  * Comparator placing earlier cash flows before later ones.
  *
- * <p>Mirrors C++ v1.42.1 {@code earlier_than<CashFlow>::operator()}
- * (ql/cashflow.hpp:81-86), which is defined as strict less-than on the cash-flow {@code date()}:
+ * <p>Mirrors C++ {@code earlier_than<CashFlow>::operator()}
+ * (ql/cashflow.hpp:86-91), which is defined as strict less-than on the cash-flow {@code date()}:
  * {@code c1.date() < c2.date()}.
  *
  * <p>Java {@link Comparator} semantics are equivalent to C++'s

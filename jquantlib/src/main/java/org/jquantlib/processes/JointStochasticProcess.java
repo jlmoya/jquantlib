@@ -61,7 +61,7 @@ import org.jquantlib.time.Date;
  * cross-model dependence is supplied by the abstract
  * {@link #crossModelCorrelation(double, Array)} hook, which is combined with
  * the block-diagonal intrinsic covariances in {@link #covariance}. Mirrors
- * C++ v1.42.1 {@code ql/processes/jointstochasticprocess.cpp}.
+ * C++ {@code ql/processes/jointstochasticprocess.cpp}.
  *
  * <p>This class is abstract: concrete hybrids must supply {@link #preEvolve},
  * {@link #postEvolve}, {@link #numeraire}, {@link #correlationIsStateDependent}

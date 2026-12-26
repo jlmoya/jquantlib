@@ -49,7 +49,7 @@ import org.jquantlib.time.Date;
  * seasonality may be observed in reported CPI values, alternatively it may be affected by known future events (e.g.,
  * announced changes in VAT rates). Thus seasonality may be stationary or non-stationary.
  *
- * <p>Mirrors C++ {@code QuantLib::Seasonality} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::Seasonality}
  * (termstructures/inflation/seasonality.{hpp,cpp}).
  *
  * @author JQuantLib migration team

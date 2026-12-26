@@ -38,7 +38,7 @@ import java.util.TreeMap;
 /**
  * Default loss model interface.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::DefaultLossModel}
+ * <p>Java port of QuantLib {@code QuantLib::DefaultLossModel}
  * ({@code ql/experimental/credit/defaultlossmodel.hpp}). Concrete loss models (Gaussian LHP, saddlepoint, binomial,
  * etc.) extend this base and override the statistics they support; unsupported queries throw a
  * {@link LibraryException}, mirroring the C++ {@code QL_FAIL} default implementations.

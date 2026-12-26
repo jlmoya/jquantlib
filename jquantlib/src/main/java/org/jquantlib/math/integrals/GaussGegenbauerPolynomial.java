@@ -22,8 +22,7 @@ package org.jquantlib.math.integrals;
  * with {@code alpha = beta = lambda - 0.5}.
  *
  * <p>Faithful Java port of {@code QuantLib::GaussGegenbauerPolynomial}
- * (v1.42.1 {@code ql/math/integrals/gaussianorthogonalpolynomial.hpp}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/integrals/gaussianorthogonalpolynomial.hpp}, pinned).
  *
  */
 public final class GaussGegenbauerPolynomial extends GaussJacobiPolynomial {

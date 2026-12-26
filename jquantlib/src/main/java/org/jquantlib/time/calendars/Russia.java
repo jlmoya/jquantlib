@@ -42,8 +42,7 @@ import static org.jquantlib.time.Weekday.Monday;
 /**
  * Russian calendars.
  * <p>
- * Faithful port of {@code ql/time/calendars/russia.{hpp,cpp}} from QuantLib
- * v1.42.1.
+ * Faithful port of {@code ql/time/calendars/russia.{hpp,cpp}} from QuantLib.
  *
  * <p>Settlement public holidays (see <http://www.cbr.ru/eng/>):
  * <ul>

@@ -26,7 +26,7 @@ import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 /**
  * Second-order mixed cross-derivative operator: {@code ∂²/∂x∂y} with appropriate interior / edge / corner stencils.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/secondordermixedderivativeop.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/secondordermixedderivativeop.{hpp,cpp}.
  * <p>
  * Used by {@link FdmG2Op} to discretize the {@code rho * sigma * eta * ∂²/∂x∂y} cross-correlation term.
  *

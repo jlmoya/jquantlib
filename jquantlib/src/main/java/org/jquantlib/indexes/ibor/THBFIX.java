@@ -32,7 +32,7 @@ import org.jquantlib.time.calendars.Thailand;
 /**
  * THBFIX (Thai Baht Fixing Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/thbfix.hpp}. THB interest rate implied by USD/THB FX swaps.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/thbfix.hpp}. THB interest rate implied by USD/THB FX swaps.
  *
  * @author JQuantLib migration team
  * @category indexes

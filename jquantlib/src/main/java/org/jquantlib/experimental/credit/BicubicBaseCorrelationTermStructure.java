@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * BaseCorrelationTermStructure with bicubic-spline 2D interpolation.
  *
- * <p>Java port of QuantLib v1.42.1 template specialisation
+ * <p>Java port of QuantLib template specialisation
  * {@code BaseCorrelationTermStructure<BicubicSpline>} ({@code ql/experimental/credit/basecorrelationstructure.cpp}).
  *
  * <p>Note (mirrors C++ comment): "some interpolators might take you out of

@@ -52,7 +52,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Default-probability term structure based on interpolation of hazard rates — Java port of QuantLib v1.42.1
+ * Default-probability term structure based on interpolation of hazard rates — Java port of QuantLib
  * {@code InterpolatedHazardRateCurve<Interpolator>}
  * ({@code ql/termstructures/credit/interpolatedhazardratecurve.hpp}).
  *

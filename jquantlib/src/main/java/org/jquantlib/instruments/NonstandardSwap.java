@@ -67,7 +67,7 @@ import java.util.List;
  * Non-standard swap: a generalization of {@link VanillaSwap} where each coupon period may carry its own notional and
  * fixed rate.
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/instruments/nonstandardswap.hpp} /
+ * <p>Mirrors C++ {@code ql/instruments/nonstandardswap.hpp} /
  * {@code .cpp} (author Peter Caspers, 2013/2016).
  *
  */

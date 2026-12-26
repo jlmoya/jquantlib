@@ -27,7 +27,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Levy Flight (a.k.a. Pareto Type I) distribution.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/levyflightdistribution.hpp}.
  *
  * <p>The PDF is

@@ -38,7 +38,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 /**
  * Unit-displaced-Black-formula pricer for capped/floored YoY inflation coupons.
  *
- * <p>Mirrors C++ v1.42.1
+ * <p>Mirrors C++
  * {@code QuantLib::UnitDisplacedBlackYoYInflationCouponPricer} ({@code ql/cashflows/inflationcouponpricer.{hpp,cpp}}).
  *
  * <p>Both strike and forward are shifted by 1.0 before applying the standard

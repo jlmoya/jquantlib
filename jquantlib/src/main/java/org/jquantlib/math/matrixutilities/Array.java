@@ -120,7 +120,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
      * Builds an Array of <code>size</code> filled according to
      * \( a_{0} = value,\ a_{i}=a_{i-1}+increment \).
      *
-     * <p>Faithful Java port of C++ v1.42.1 {@code Array(Size size, Real value, Real increment)}
+     * <p>Faithful Java port of C++ {@code Array(Size size, Real value, Real increment)}
      * from {@code ql/math/array.hpp}:
      * <pre>
      *   inline Array::Array(Size size, Real value, Real increment)
@@ -1091,7 +1091,7 @@ public class Array extends Cells< Address.ArrayAddress > implements Cloneable, I
     /**
      * Resizes this Array to {@code n} elements.
      *
-     * <p>Faithful Java port of C++ v1.42.1 {@code Array::resize(Size n)}
+     * <p>Faithful Java port of C++ {@code Array::resize(Size n)}
      * from {@code ql/math/array.hpp}:
      * <pre>
      *   inline void Array::resize(Size n) {

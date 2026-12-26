@@ -212,7 +212,7 @@ public class Germany extends Calendar {
                     // Boxing Day
                     && (d != 26 || m != December);
             // NOTE: the German settlement calendar does NOT close on New Year's
-            // Eve (31 Dec). See C++ v1.43 ql/time/calendars/germany.cpp
+            // Eve (31 Dec). See C++ ql/time/calendars/germany.cpp
             // SettlementImpl (no 31 December rule) — Eurex is the only Germany
             // variant with a 31 December closure.
         }
@@ -247,7 +247,7 @@ public class Germany extends Calendar {
                     // Christmas Day
                     && (d != 26 || m != December);
             // NOTE: Frankfurt Stock Exchange does NOT close on New Year's Eve
-            // (31 Dec). See C++ v1.42.1 ql/time/calendars/germany.cpp
+            // (31 Dec). See C++ ql/time/calendars/germany.cpp
             // FrankfurtStockExchangeImpl (no 31 December rule). The Eurex
             // calendar is the only Germany variant with a 31 December closure.
         }
@@ -284,7 +284,7 @@ public class Germany extends Calendar {
                     // Christmas Day
                     && (d != 26 || m != December);
             // NOTE: Xetra does NOT close on New Year's Eve (31 Dec). See C++
-            // v1.42.1 ql/time/calendars/germany.cpp XetraImpl (no 31 December
+            // ql/time/calendars/germany.cpp XetraImpl (no 31 December
             // rule). The Eurex calendar is the only Germany variant with a
             // 31 December closure.
         }

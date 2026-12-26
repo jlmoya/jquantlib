@@ -40,7 +40,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * xoshiro256** uniform random number generator (period 2<sup>256</sup>-1).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/randomnumbers/xoshiro256starstaruniformrng.hpp/.cpp}.
  *
  * <p>For more details see <a href="https://prng.di.unimi.it/">https://prng.di.unimi.it/</a>
@@ -66,7 +66,7 @@ public class Xoshiro256StarStarUniformRng implements RandomNumberGenerator {
      */
     public Xoshiro256StarStarUniformRng(final long seed) {
         final long actualSeed = (seed != 0L) ? seed : SeedGenerator.getInstance().get();
-        // SplitMix64 seeder, matches C++ v1.42.1 xoshiro256starstaruniformrng.cpp
+        // SplitMix64 seeder, matches C++ xoshiro256starstaruniformrng.cpp
         long x = actualSeed;
         x = (x + 0x9e3779b97f4a7c15L);
         long z = x;
@@ -135,7 +135,7 @@ public class Xoshiro256StarStarUniformRng implements RandomNumberGenerator {
      * @return a random number in the (0.0, 1.0)-interval.
      */
     public double nextReal() {
-        // C++ v1.42.1: (Real(nextInt64() >> 11) + 0.5) * (1.0 / Real(1ULL << 53))
+        // C++: (Real(nextInt64() >> 11) + 0.5) * (1.0 / Real(1ULL << 53))
         // The >> on unsigned uint64 in C++ is a logical (zero-fill) shift, so we
         // use Java's >>> here.
         final long raw = nextInt64();

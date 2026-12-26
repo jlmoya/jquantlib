@@ -24,7 +24,7 @@ package org.jquantlib.math.matrixutilities;
 /**
  * Householder transformation H = I - 2 v v^T / (v^T v).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/math/matrixutilities/householder.hpp,cpp}.
  */
 public class HouseholderTransformation {

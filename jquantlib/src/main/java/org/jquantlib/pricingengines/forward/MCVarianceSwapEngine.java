@@ -42,7 +42,7 @@ import org.jquantlib.time.TimeGrid;
  * Variance-swap pricing engine using Monte Carlo simulation, as described in Demeterfi, Derman, Kamal &amp; Zou,
  * <em>A Guide to Volatility and Variance Swaps</em> (1999).
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/forward/mcvarianceswapengine.hpp}.
  *
  * <p>The C++ template uses multiple inheritance ({@code VarianceSwap::engine}

@@ -43,8 +43,7 @@ import java.util.Set;
  * Adapter that re-bins a fine-grid forward-rate {@link MarketModel} onto a coarser period grid (every {@code period}-th
  * rate, starting at offset).
  *
- * <p>Java port of {@code ql/models/marketmodels/models/fwdperiodadapter.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/fwdperiodadapter.{hpp,cpp}}.
  *
  * @author Jose Moya
  */

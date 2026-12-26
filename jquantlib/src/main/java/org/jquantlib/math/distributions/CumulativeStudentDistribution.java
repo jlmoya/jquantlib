@@ -28,7 +28,7 @@ import org.jquantlib.math.Ops;
 /**
  * Cumulative Student t-distribution.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::CumulativeStudentDistribution}
+ * <p>Java port of QuantLib {@code QuantLib::CumulativeStudentDistribution}
  * ({@code ql/math/distributions/studenttdistribution.{hpp,cpp}}).
  *
  * <p>Cumulative distribution function for {@code n} degrees of freedom:

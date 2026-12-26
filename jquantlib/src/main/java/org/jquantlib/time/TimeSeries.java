@@ -50,7 +50,7 @@ public class TimeSeries< V > extends Series< Date, V > {
 
     /**
      * Constructs a {@link TimeSeries} pre-populated from an arbitrary
-     * {@link Map} of date/value pairs. Mirrors C++ v1.42.1
+     * {@link Map} of date/value pairs. Mirrors C++
      * {@code ql/timeseries.hpp}'s parametric custom-container constructor
      * ({@code TimeSeries<T, boost::unordered_map<Date, T>>}), which accepts
      * any map-like container of (Date, value) entries.

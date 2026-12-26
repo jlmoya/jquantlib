@@ -46,9 +46,9 @@ import java.util.List;
  * Overnight-indexed coupon paying interest based on daily overnight fixings, either compounded or arithmetically
  * averaged.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/cashflows/overnightindexedcoupon.hpp/cpp} {@code OvernightIndexedCoupon}.
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcoupon.hpp/cpp} {@code OvernightIndexedCoupon}.
  * <p>
- * The v1.43 rework: the value dates come from {@code Calendar.businessDayList} rather than a daily
+ * The v1.44.1 rework: the value dates come from {@code Calendar.businessDayList} rather than a daily
  * {@code MakeSchedule}; both the schedule and the telescopic front stub are anchored on the rate-computation dates;
  * {@code interestDates} keeps the rate-computation dates at its two ends so a period boundary landing on a fixing
  * holiday still accrues to that boundary; observation shift drives {@code dt} off the value dates instead of
@@ -106,7 +106,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     /**
-     * Full constructor mirroring the C++ v1.43 ctor signature (overnightindexedcoupon.hpp:57-78), including the
+     * Full constructor mirroring the C++ ctor signature (overnightindexedcoupon.hpp:57-78), including the
      * ex-coupon date and the optional rate-rounding precision.
      */
     public OvernightIndexedCoupon(final Date paymentDate, final double nominal, final Date startDate,
@@ -342,7 +342,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
 
     /**
      * Apply a (positive) {@code lookbackDays} shift to {@code valueDate} on the index's fixing calendar. Mirrors C++
-     * anonymous-namespace {@code applyLookbackPeriod} (overnightindexedcoupon.cpp:42-47): a straight
+     * anonymous-namespace {@code applyLookbackPeriod} (overnightindexedcoupon.cpp:43-48): a straight
      * {@code calendar.advance(valueDate, -lookbackDays, Days)} with the default Following BDC.
      */
     private static Date applyLookbackPeriod(final OvernightIndex index, final Date valueDate, final int lookbackDays) {
@@ -462,7 +462,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
      * Compounded accrued amount truncated to the sub-period {@code [accrualStartDate, min(d, accrualEndDate)]}.
      * <p>
      * Mirror of C++ {@code OvernightIndexedCoupon::accruedAmount(d)}
-     * (ql/cashflows/overnightindexedcoupon.cpp:210-220):
+     * (ql/cashflows/overnightindexedcoupon.cpp:196-206):
      * <pre>
      *   if (d &lt;= accrualStartDate || d &gt; paymentDate) return 0.0;
      *   if (tradingExCoupon(d))
@@ -492,7 +492,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
      * Coupon amount, with the rate optionally rounded to {@link #roundingPrecision()} decimal places first.
      * <p>
      * Mirror of C++ {@code OvernightIndexedCoupon::amount()} (ql/cashflows/overnightindexedcoupon.cpp:208-216), new in
-     * v1.43.
+     * v1.44.1.
      */
     @Override
     public double amount() {
@@ -506,7 +506,7 @@ public class OvernightIndexedCoupon extends FloatingRateCoupon {
     /**
      * Compounded (or arithmetic) average rate over {@code [accrualStartDate, d]} including spread and gearing.
      * <p>
-     * Mirror of C++ {@code OvernightIndexedCoupon::averageRate(d)} (ql/cashflows/overnightindexedcoupon.cpp:222-230) —
+     * Mirror of C++ {@code OvernightIndexedCoupon::averageRate(d)} (ql/cashflows/overnightindexedcoupon.cpp:218-226) —
      * delegates to the pricer's {@code averageRate(d)} when the pricer is an {@link OvernightIndexedCouponPricer},
      * otherwise falls back to {@link FloatingRateCouponPricer#swapletRate()}.
      */

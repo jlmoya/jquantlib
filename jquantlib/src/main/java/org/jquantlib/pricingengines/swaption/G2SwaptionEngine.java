@@ -39,12 +39,12 @@ import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
  * Swaption pricing engine for the two-factor additive Gaussian (G2++) model,
  * using the closed-form integral.
  * <p>
- * Port of C++ v1.42.1 {@code ql/pricingengines/swaption/g2swaptionengine.hpp}.
+ * Port of C++ {@code ql/pricingengines/swaption/g2swaptionengine.hpp}.
  * Prices a European swaption by numerically integrating
  * {@link G2#swaption(Swaption.ArgumentsImpl, double, double, int)} over the
  * {@code x}-process axis.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>C++ {@code GenericModelEngine<G2, Swaption::arguments,
  *     Swaption::results>} becomes a direct subclass of

@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Singleton repository of conversion factors between units of measure.
  * <p>
- * Java port of QuantLib v1.42.1 {@code unitofmeasureconversionmanager.{hpp,cpp}}.
+ * Java port of QuantLib {@code unitofmeasureconversionmanager.{hpp,cpp}}.
  */
 public final class UnitOfMeasureConversionManager {
 

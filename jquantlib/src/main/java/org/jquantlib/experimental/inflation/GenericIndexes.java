@@ -53,7 +53,7 @@ import org.jquantlib.time.Period;
 /**
  * Generic inflation index classes for testing and reference implementations.
  *
- * <p>Mirrors C++ v1.43 {@code ql/experimental/inflation/genericindexes.hpp}.
+ * <p>Mirrors C++ {@code ql/experimental/inflation/genericindexes.hpp}.
  *
  * <p>Contains:
  * <ul>

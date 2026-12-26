@@ -56,7 +56,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>
  * It is a {@link GeneralizedBlackScholesProcess} in which the risk-free curve
  * is used <b>both</b> as the discounting curve and as the dividend (cost-of-carry)
- * curve, yielding a zero net drift (Black/forward measure). Mirrors C++ v1.42.1
+ * curve, yielding a zero net drift (Black/forward measure). Mirrors C++
  * {@code ql/processes/blackscholesprocess.cpp:256-262}.
  *
  * @author Richard Gomes

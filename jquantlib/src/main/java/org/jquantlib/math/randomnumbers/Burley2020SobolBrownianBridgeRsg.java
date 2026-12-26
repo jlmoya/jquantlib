@@ -30,7 +30,7 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
  * Interface class mapping the functionality of a Burley2020-scrambled Sobol Brownian generator
  * to the conventional sequence-generator (RSG) interface.
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/sobolbrownianbridgersg.hpp}
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/sobolbrownianbridgersg.hpp}
  * ({@code Burley2020SobolBrownianBridgeRsg}, Klaus Spanderen, 2012).
  * <p>
  * Mirrors {@link SobolBrownianBridgeRsg} but feeds an inverse-cumulative Gaussian transform over

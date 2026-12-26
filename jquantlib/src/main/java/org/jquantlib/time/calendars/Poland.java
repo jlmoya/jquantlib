@@ -37,7 +37,7 @@ import static org.jquantlib.time.Month.*;
  * Polish calendar
  * <p>
  * Faithful port of {@code ql/time/calendars/poland.{hpp,cpp}} from C++
- * QuantLib v1.43.
+ * QuantLib.
  * <p>
  * Holidays:
  * <ul>
@@ -72,7 +72,7 @@ public class Poland extends Calendar {
     // public constructors
     //
 
-    /** C++ v1.43 defaults {@code Poland::Market} to {@link Market#Settlement}. */
+    /** C++ defaults {@code Poland::Market} to {@link Market#Settlement}. */
     public Poland() {
         this(Market.Settlement);
     }

@@ -102,7 +102,7 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
     }
 
     /**
-     * Faithful port of C++ v1.42.1
+     * Faithful port of C++
      * {@code AnalyticEuropeanEngine(ext::shared_ptr<GeneralizedBlackScholesProcess>, Handle<YieldTermStructure>)}
      * (see {@code ql/pricingengines/vanilla/analyticeuropeanengine.cpp:34}).
      *
@@ -134,7 +134,7 @@ public class AnalyticEuropeanEngine extends OneAssetOption.EngineImpl {
         QL.require(a.payoff instanceof StrikedTypePayoff, NON_STRIKED_PAYOFF_GIVEN);
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
-        // Mirror C++ v1.42.1 analyticeuropeanengine.cpp:42 — if no discount
+        // Mirror C++ analyticeuropeanengine.cpp:42 — if no discount
         // curve was supplied, default to the process risk-free curve;
         // otherwise the supplied curve is used for the BlackCalculator df and
         // for the rho/rfdc day-counter. The forward-estimation discount

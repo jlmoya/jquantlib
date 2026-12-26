@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Mesher-based recursive integration of a function sampled on an N-D tensor-product grid.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/utilities/fdmmesherintegral.{hpp,cpp}}.
  *
  * <p>Given a {@link FdmMesherComposite} of {@code N} {@link Fdm1dMesher}s and
@@ -39,7 +39,7 @@ import java.util.List;
  * For 1D this reduces to {@code integrator1d(x_last, f)}.
  *
  * <p>The 1D quadrature is supplied as a {@link Integrator1d} functor — the
- * canonical caller in v1.42.1 is {@link org.jquantlib.math.integrals.DiscreteSimpsonIntegral}.
+ * canonical caller in C++ is {@link org.jquantlib.math.integrals.DiscreteSimpsonIntegral}.
  *
  */
 public class FdmMesherIntegral {

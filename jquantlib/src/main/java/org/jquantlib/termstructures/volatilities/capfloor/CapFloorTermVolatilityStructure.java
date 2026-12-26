@@ -25,7 +25,7 @@ import org.jquantlib.time.Period;
 /**
  * Cap/floor term-volatility structure (purely abstract).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/termstructures/volatility/capfloor/capfloortermvolatilitystructure.{hpp,cpp}}.
+ * Port of C++ QuantLib {@code ql/termstructures/volatility/capfloor/capfloortermvolatilitystructure.{hpp,cpp}}.
  * The class defines the public interface for any concrete cap/floor term-volatility surface; concrete subclasses (curve
  * / surface) implement {@link #volatilityImpl(double, double)}.
  */

@@ -29,7 +29,7 @@ import org.jquantlib.math.distributions.NormalDistribution;
 /**
  * Gaussian kernel function.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/math/kernelfunctions.hpp}
+ * <p>Java port of QuantLib {@code ql/math/kernelfunctions.hpp}
  * (class {@code GaussianKernel}).
  *
  * <p>The Gaussian kernel evaluates to

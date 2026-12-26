@@ -2,8 +2,7 @@
  * Gaussian1D family of one-factor short-rate models (Hull-White generalization with arbitrary volatility term
  * structures and smile-aware swaption pricing).
  *
- * <p>Ported from QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/}
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Ported from QuantLib {@code ql/models/shortrate/onefactormodels/}.
  *
  * <p>Models in this package
  * <ul>

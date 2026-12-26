@@ -57,7 +57,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Finite-Differences engine for simple virtual power plant (VPP) options.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdsimpleklugeextouvppengine.{hpp,cpp}}.</p>
  *
  * <p>The engine assembles a four-dimensional mesh
@@ -80,7 +80,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * dimension from the mesher's layout at construction time so no template
  * parameter is needed.</p>
  *
- * <p>Source: {@code test-suite/vpp.cpp::testVPPPricing} at v1.42.1
+ * <p>Source: {@code test-suite/vpp.cpp::testVPPPricing}
  * {@code 099987f0ca}.</p>
  *
  */
@@ -158,7 +158,7 @@ public class FdSimpleKlugeExtOUVPPEngine
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param process       driving Kluge + extended OU joint process
      * @param rTS           risk-free term structure (reference date +

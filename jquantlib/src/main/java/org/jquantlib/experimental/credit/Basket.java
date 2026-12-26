@@ -42,7 +42,7 @@ import java.util.Map;
  * Credit basket: a collection of credit names with associated notionals, a {@link Pool} (issuers), and tranche
  * information (attachment / detachment ratios).
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Basket}
+ * <p>Java port of QuantLib {@code QuantLib::Basket}
  * ({@code ql/experimental/credit/basket.{hpp,cpp}}).
  *
  * <p>The basket is the central data structure for CDO, NTD, and

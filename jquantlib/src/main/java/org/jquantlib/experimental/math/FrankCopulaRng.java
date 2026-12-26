@@ -32,7 +32,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Frank copula random-number generator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/frankcopularng.hpp}.
  */
 public final class FrankCopulaRng {

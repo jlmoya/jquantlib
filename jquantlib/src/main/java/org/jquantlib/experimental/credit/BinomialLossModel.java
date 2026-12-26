@@ -31,7 +31,7 @@ import java.util.*;
 /**
  * Binomial Defaultable Basket Loss Model.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code template <class LLM> class BinomialLossModel} (declared in
  * {@code ql/experimental/credit/binomiallossmodel.hpp}).
  *

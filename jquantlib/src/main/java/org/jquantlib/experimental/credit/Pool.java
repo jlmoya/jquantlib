@@ -33,7 +33,7 @@ import java.util.*;
 /**
  * Pool of issuers.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Pool}
+ * <p>Java port of QuantLib {@code QuantLib::Pool}
  * ({@code ql/experimental/credit/pool.{hpp,cpp}}).
  *
  * <p>Each entry holds an {@link Issuer}, a default-prob {@link DefaultProbKey}

@@ -40,8 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Utility functions used by Market-model classes.
  *
- * <p>Java port of {@code ql/models/marketmodels/utilities.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/utilities.{hpp,cpp}}.
  *
  * <p>Design notes: C++ {@code std::valarray<bool>} maps to
  * Java {@code boolean[]}. The {@link #mergeTimes(List)} method returns its results as a {@link MergeResult} record

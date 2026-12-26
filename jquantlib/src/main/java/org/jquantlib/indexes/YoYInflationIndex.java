@@ -43,7 +43,7 @@ import org.jquantlib.util.Pair;
  * <p>These may be genuine indices published on, say, Bloomberg, or
  * "fake" indices that are defined as the ratio of an index at different time points.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationIndex}
+ * <p>Mirrors C++ {@code QuantLib::YoYInflationIndex}
  * ({@code ql/indexes/inflationindex.{hpp,cpp}}). The concrete class lets {@link #clone(Handle)}
  * return an index with a different curve handle.
  *
@@ -129,8 +129,8 @@ public class YoYInflationIndex extends InflationIndex {
     /**
      * Whether a forecast term-structure is needed to produce the fixing for {@code fixingDate}.
      *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::needsForecast(const Date&)}
-     * ({@code ql/indexes/inflationindex.cpp:298-329}).
+     * <p>Mirrors C++ {@code YoYInflationIndex::needsForecast(const Date&)}
+     * ({@code ql/indexes/inflationindex.cpp:286-319}).
      *
      * <p>For ratio-style indices ({@code ratio=true}), the check is delegated
      * to the underlying {@link ZeroInflationIndex}: the latest needed date is {@code inflationPeriod(fixingDate).first}
@@ -172,8 +172,8 @@ public class YoYInflationIndex extends InflationIndex {
      * Return the underlying {@link ZeroInflationIndex} for ratio-style indices, or {@code null} for quoted YoY
      * indices.
      *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::underlyingIndex()}
-     * ({@code ql/indexes/inflationindex.hpp:329-330}).
+     * <p>Mirrors C++ {@code YoYInflationIndex::underlyingIndex()}
+     * ({@code ql/indexes/inflationindex.hpp:321-322}).
      */
     public ZeroInflationIndex underlyingIndex() {
         return underlyingIndex;
@@ -187,8 +187,8 @@ public class YoYInflationIndex extends InflationIndex {
     /**
      * Year-on-year fixing for {@code fixingDate}.
      *
-     * <p>Mirrors C++ v1.42.1 {@code YoYInflationIndex::fixing} exactly
-     * ({@code inflationindex.cpp:290-297}): dispatches on {@link #needsForecast} to choose between the past-fixing
+     * <p>Mirrors C++ {@code YoYInflationIndex::fixing} exactly
+     * ({@code inflationindex.cpp:278-285}): dispatches on {@link #needsForecast} to choose between the past-fixing
      * branch ({@link #pastFixing}) and the forecast branch ({@link #forecastFixing}).
      *
      * <p>For a ratio, the underlying zero-inflation index determines whether the fixing needs a forecast.

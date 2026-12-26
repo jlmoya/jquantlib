@@ -49,7 +49,7 @@ import org.jquantlib.time.Frequency;
  * The first asset drives the strike-based payoff; the second asset is monitored for barrier touch. The {@code rho}
  * {@link Handle} is the correlation between the two driving Brownian motions.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticTwoAssetBarrierEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticTwoAssetBarrierEngine} in
  * {@code ql/pricingengines/barrier/analytictwoassetbarrierengine.{hpp,cpp}}.
  *
  * @author Jose Moya
@@ -279,7 +279,7 @@ public class AnalyticTwoAssetBarrierEngine extends TwoAssetBarrierOption.EngineI
     /**
      * Heynen-Kat closed-form contribution {@code B(eta, phi)}.
      * <p>
-     * Currently returns 0, matching C++ v1.42.1 placeholder for the partial barrier surface.
+     * Currently returns 0, matching C++ placeholder for the partial barrier surface.
      */
     @SuppressWarnings( "PMD.MethodNamingConventions" )
     private double B(final double eta, final double phi) {

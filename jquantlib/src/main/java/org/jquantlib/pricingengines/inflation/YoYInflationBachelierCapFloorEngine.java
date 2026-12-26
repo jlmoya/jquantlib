@@ -39,7 +39,7 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 /**
  * Bachelier-formula YoY-inflation cap/floor engine.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationBachelierCapFloorEngine}
+ * <p>Mirrors C++ {@code QuantLib::YoYInflationBachelierCapFloorEngine}
  * ({@code ql/pricingengines/inflation/inflationcapfloorengines.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

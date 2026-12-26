@@ -30,7 +30,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Log-normal {@link Sampler}: multiplies each component by {@code exp(sqrt(temp[i]) * z)} where {@code z ~ N(0,1)}.
  * Parameter space must be on the positive real line.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerLogNormal}.
+ * <p>Java port of QuantLib {@code SamplerLogNormal}.
  */
 public final class SamplerLogNormal implements Sampler {
 

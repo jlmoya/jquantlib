@@ -50,7 +50,7 @@ import java.util.List;
 /**
  * Helper class to instantiate a standard YoY inflation cap or floor.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::MakeYoYInflationCapFloor}
+ * <p>Mirrors C++ {@code QuantLib::MakeYoYInflationCapFloor}
  * ({@code ql/instruments/makeyoyinflationcapfloor.{hpp,cpp}}).
  *
  * @author JQuantLib migration team

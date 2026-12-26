@@ -39,7 +39,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * The two-dimensional expectation is reduced to a one-dimensional integral over the second asset's Brownian factor;
  * conditional on it, the first asset is lognormal and the payoff is priced in closed form by Black.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/pricingengines/basket/pearsonspreadengine.{hpp,cpp}} — new in that release.
+ * Ported from C++ QuantLib {@code ql/pricingengines/basket/pearsonspreadengine.{hpp,cpp}} — new in that release.
  *
  * @author Jose Moya
  * @category basketengines
@@ -96,7 +96,7 @@ public class PearsonSpreadEngine extends SpreadBlackScholesVanillaEngine {
 
             if ( effectiveStrike <= 0.0 ) {
                 /*
-                 * Reproduced exactly as in C++ v1.43, including the fact that this branch returns the *call*
+                 * Reproduced exactly as in C++, including the fact that this branch returns the *call*
                  * intrinsic regardless of optionType. For a sufficiently negative strike a put therefore picks up a
                  * non-zero value here where zero would be correct, and put-call parity breaks. This is upstream
                  * behaviour, not a porting slip; deviating from it would make the two libraries disagree.

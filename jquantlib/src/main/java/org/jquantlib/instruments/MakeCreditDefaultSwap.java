@@ -40,7 +40,7 @@ import org.jquantlib.time.calendars.WeekendsOnly;
 /**
  * Helper class to instantiate a standard market credit default swap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::MakeCreditDefaultSwap}
+ * <p>Java port of QuantLib {@code QuantLib::MakeCreditDefaultSwap}
  * ({@code ql/instruments/makecds.{hpp,cpp}}). Provides a fluent builder for CDS construction with sensible defaults:
  * WeekendsOnly calendar, Actual360 day counter, quarterly coupon tenor, Following business-day convention, Buyer side,
  * nominal 1.0, upfront 0, three-day cash settlement, settles-accrual / pays-at-default-time / rebates-accrual all

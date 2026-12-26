@@ -36,8 +36,7 @@ import org.jquantlib.util.Observer;
  * Quote for the forward value of an index.
  *
  * <p>Faithful port of {@code ql/quotes/forwardvaluequote.hpp} +
- * {@code ql/quotes/forwardvaluequote.cpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/quotes/forwardvaluequote.cpp}.
  *
  * <p>Holds an {@link Index} and a fixing date; {@link #value()} returns
  * {@code index.fixing(fixingDate)}. Registers itself as observer on the
@@ -66,7 +65,7 @@ public class ForwardValueQuote extends Quote implements Observer {
     @Override
     public boolean isValid() {
         // C++ comment: "not sure this is the best approach..." — but the
-        // contract is unconditional true. Mirror v1.42.1 exactly.
+        // contract is unconditional true. Mirror v1.44.1 exactly.
         return true;
     }
 

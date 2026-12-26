@@ -167,7 +167,7 @@ public abstract class OptionletVolatilityStructure extends VolatilityTermStructu
     /**
      * Volatility type used by this structure.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code OptionletVolatilityStructure::volatilityType()} which defaults to
+     * Mirrors C++ QuantLib {@code OptionletVolatilityStructure::volatilityType()} which defaults to
      * {@code ShiftedLognormal}.
      */
     public VolatilityType volatilityType() {
@@ -177,7 +177,7 @@ public abstract class OptionletVolatilityStructure extends VolatilityTermStructu
     /**
      * Shift used in conjunction with {@link VolatilityType#ShiftedLognormal}.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code OptionletVolatilityStructure::displacement()} which defaults to {@code 0.0}.
+     * Mirrors C++ QuantLib {@code OptionletVolatilityStructure::displacement()} which defaults to {@code 0.0}.
      */
     public double displacement() {
         return 0.0;

@@ -26,7 +26,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
 /**
- * 2-month BKBM index. Port of C++ v1.42.1 {@code bkbm.hpp} ({@code Bkbm2M}).
+ * 2-month BKBM index. Port of C++ {@code bkbm.hpp} ({@code Bkbm2M}).
  */
 public class Bkbm2M extends Bkbm {
 

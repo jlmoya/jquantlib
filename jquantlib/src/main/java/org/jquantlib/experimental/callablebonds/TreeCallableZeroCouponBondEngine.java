@@ -22,7 +22,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Numerical lattice engine for callable zero-coupon bonds.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/treecallablebondengine.{hpp,cpp}} (the
+ * Port of C++ {@code ql/experimental/callablebonds/treecallablebondengine.{hpp,cpp}} (the
  * {@code TreeCallableZeroCouponBondEngine} portion).
  * <p>
  * Behaviorally identical to {@link TreeCallableFixedRateBondEngine}; exists as a separate class for source-level parity

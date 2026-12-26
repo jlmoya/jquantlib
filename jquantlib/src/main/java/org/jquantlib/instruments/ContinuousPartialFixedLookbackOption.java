@@ -42,7 +42,7 @@ import org.jquantlib.time.Dates;
  * <p>For a partial-time fixed-strike lookback option, the lookback period
  * starts at a predetermined date after the initialization date of the option. Heynen-Kat (1994) analytic pricing.
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code QuantLib::ContinuousPartialFixedLookbackOption} ({@code ql/instruments/lookbackoption.hpp}).
  */
 public class ContinuousPartialFixedLookbackOption extends ContinuousFixedLookbackOption {

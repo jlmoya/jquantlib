@@ -32,7 +32,7 @@ import org.jquantlib.time.Period;
 /**
  * Helper class for instantiating standard market swaptions.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/makeswaption.{hpp,cpp}}.
+ * Port of C++ QuantLib {@code ql/instruments/makeswaption.{hpp,cpp}}.
  * <p>
  * An {@link OvernightIndexedSwapIndex} gives a swaption on an {@link OvernightIndexedSwap}, any other index one on a
  * {@link VanillaSwap}.

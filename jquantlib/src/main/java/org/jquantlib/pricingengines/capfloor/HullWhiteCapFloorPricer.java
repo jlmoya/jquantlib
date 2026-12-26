@@ -25,7 +25,7 @@ import org.jquantlib.time.Date;
 /**
  * Hull-White path pricer for cap/floor under the forward-measure simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/capfloor/mchullwhiteengine.{hpp,cpp}}
  * {@code detail::HullWhiteCapFloorPricer}. The path carries the short-rate trajectory under the
  * {@code Tb}-forward measure ({@code Tb = endTimes.back()}); for each caplet/floorlet the pricer evaluates the

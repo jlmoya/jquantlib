@@ -44,7 +44,7 @@ import org.jquantlib.model.marketmodels.BrownianGenerator;
  * inverse-cumulative Gaussian calculation.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/browniangenerators/mtbrowniangenerator.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/browniangenerators/mtbrowniangenerator.{hpp,cpp}"
  */
 public class MTBrownianGenerator extends BrownianGenerator {
 

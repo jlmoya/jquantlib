@@ -33,11 +33,11 @@ import java.util.List;
 /**
  * Compounding overnight-indexed coupon pricer.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcouponpricer.hpp/cpp}
  * {@code CompoundingOvernightIndexedCouponPricer::compute} — lookback / lockout / observation-shift / daily-spread
  * compounding all supported.
  * <p>
- * The v1.43 rework: one {@code growthFactor} helper covers both the fixed and the projected periods; the telescopic
+ * One {@code growthFactor} helper covers both the fixed and the projected periods; the telescopic
  * range is bounded by a start index (partial first period when the first interest date is a fixing holiday) and an
  * end index (lockout, and a partial last period when pricing to a date inside it); the rate is annualised over the
  * span actually compounded rather than over the coupon's accrued period; and the forecast curve must demonstrably
@@ -67,7 +67,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
 
     /**
      * Single-fixing growth factors — mirror of the C++ {@code growthFactor} lambda in {@code compute}
-     * (overnightindexedcouponpricer.cpp:117-125, v1.43).
+     * (overnightindexedcouponpricer.cpp:117-125, v1.44.1).
      * <p>
      * Returns {@code {gf, gfSpread}} where {@code gf = 1 + fixing*span} and, when the spread is compounded daily,
      * {@code gfSpread = gf + spread*span}; otherwise {@code gfSpread == gf}.
@@ -109,7 +109,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
     // pricer {@link BlackCompoundingOvernightIndexedCouponPricer} (or one of its derived
     // variants) which supports caplet/floorlet rates.
     //
-    // Mirrors C++ v1.42.1 ql/cashflows/overnightindexedcouponpricer.hpp:113-117
+    // Mirrors C++ ql/cashflows/overnightindexedcouponpricer.hpp:113-117
     // (QL_FAIL("swapletPrice not available") etc.).
 
     @Override
@@ -163,7 +163,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
      * Compute {@code (swapletRate, effectiveSpread, effectiveIndexFixing)} up to {@code date}.
      * <p>
      * Mirror of C++ {@code CompoundingOvernightIndexedCouponPricer::compute}
-     * (v1.43 overnightindexedcouponpricer.cpp:100-215).
+     * (v1.44.1 overnightindexedcouponpricer.cpp:100-215).
      */
     protected double[] compute(final Date date) {
         final Date today = new Settings().evaluationDate();
@@ -175,7 +175,7 @@ public class CompoundingOvernightIndexedCouponPricer extends OvernightIndexedCou
         final List< Date > valueDates = coupon_.valueDates_;
         final List< Date > interestDates = coupon_.interestDates_;
         final double[] dt = coupon_.dt();
-        // C++ v1.43: observation shift only bites when the coupon actually has a
+        // C++: observation shift only bites when the coupon actually has a
         // lookback; with fixingDays() == 0 value dates and interest dates coincide
         // in the interior, so the flag would be a no-op at best and wrong at worst.
         final boolean applyObservationShift = coupon_.applyObservationShift() && coupon_.fixingDays() > 0;

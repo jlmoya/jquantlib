@@ -14,7 +14,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
 /**
  * Inner-value calculator for multi-asset log-space (ln S_i) grids.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — specifically
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — specifically
  * {@code FdmLogBasketInnerValue}, which evaluates a {@link BasketPayoff} at the mesh cell whose log-coordinates are
  * {@code (x_0, ..., x_{n-1})} by exponentiating each direction and forwarding the asset vector to
  * {@link BasketPayoff#get(double[])}.

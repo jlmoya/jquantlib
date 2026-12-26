@@ -64,7 +64,7 @@ public class ActualActual extends DayCounter {
     }
 
     /**
-     * Schedule-aware constructor — port of v1.42.1
+     * Schedule-aware constructor — port of C++
      * {@code ActualActual(Convention, Schedule)} from
      * {@code ql/time/daycounters/actualactual.{hpp,cpp}}.
      *
@@ -276,9 +276,9 @@ public class ActualActual extends DayCounter {
     }
 
     /**
-     * Schedule-aware ISMA implementation — port of v1.42.1
+     * Schedule-aware ISMA implementation — port of C++
      * {@code ActualActual::ISMA_Impl}
-     * ({@code ql/time/daycounters/actualactual.cpp:148-182}).
+     * ({@code ql/time/daycounters/actualactual.cpp:137-171}).
      *
      * <p>Decomposes the [d1,d2] interval over the schedule's coupon (or
      * notional) period dates, summing
@@ -341,7 +341,7 @@ public class ActualActual extends DayCounter {
         }
 
         private List<Date> getPeriodDatesIncludingQuasiPayments() {
-            // C++: ql/time/daycounters/actualactual.cpp:49-101
+            // C++: ql/time/daycounters/actualactual.cpp:38-90
             final Date issueDate = schedule.date(0);
             final List<Date> newDates = new ArrayList<>(schedule.dates());
 

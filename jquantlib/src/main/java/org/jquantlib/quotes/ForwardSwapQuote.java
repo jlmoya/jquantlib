@@ -39,8 +39,7 @@ import org.jquantlib.time.TimeUnit;
  * Quote for a forward-starting swap.
  *
  * <p>Faithful port of {@code ql/quotes/forwardswapquote.hpp} +
- * {@code ql/quotes/forwardswapquote.cpp} v1.42.1
- * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * {@code ql/quotes/forwardswapquote.cpp}.
  *
  * <p>Given a {@link SwapIndex}, a spread {@link Handle Handle&lt;Quote&gt;} and a
  * forward-start {@link Period}, computes the fair fixed rate of the underlying

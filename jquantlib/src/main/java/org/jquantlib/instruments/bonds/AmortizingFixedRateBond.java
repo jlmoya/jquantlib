@@ -43,7 +43,7 @@ import org.jquantlib.time.*;
 /**
  * Amortizing fixed-rate bond.
  *
- * Java port of QuantLib v1.42.1 {@code ql/instruments/bonds/amortizingfixedratebond.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/instruments/bonds/amortizingfixedratebond.{hpp,cpp}}.
  *
  * The notional vector encodes both amortizations and draw-downs.
  *

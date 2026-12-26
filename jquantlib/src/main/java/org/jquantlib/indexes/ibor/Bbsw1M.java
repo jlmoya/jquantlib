@@ -32,7 +32,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * 1-month Bbsw index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/bbsw.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/bbsw.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

@@ -23,8 +23,7 @@ import java.util.List;
  * Result of a {@link GMRES} solve as a JDK 25 record.
  *
  * <p>Faithful Java port of {@code QuantLib::GMRESResult}
- * (v1.42.1 {@code ql/math/matrixutilities/gmres.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/matrixutilities/gmres.hpp}).
  *
  * <p>Mirrors C++ {@code struct GMRESResult { std::list<Real> errors; Array x; }}.
  * Top-level record form for new callers; the existing {@link GMRES.Result}

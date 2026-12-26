@@ -37,7 +37,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Base class for overnight indexed swap indexes.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/swapindex.hpp/cpp}
+ * Port of C++ QuantLib {@code ql/indexes/swapindex.hpp/cpp}
  * {@code OvernightIndexedSwapIndex}.
  *
  * @author JQuantLib migration team
@@ -80,7 +80,7 @@ public class OvernightIndexedSwapIndex extends SwapIndex {
               // an IborIndex subclass (OvernightIndex extends IborIndex), so we
               // can pass it directly to satisfy the parent's iborIndex field
               // (mirrors C++ which forwards overnightIndex into the SwapIndex
-              // ctor at swapindex.cpp:192).
+              // ctor at swapindex.cpp:194).
               overnightIndex);
         this.overnightIndex_ = overnightIndex;
         this.telescopicValueDates_ = telescopicValueDates;

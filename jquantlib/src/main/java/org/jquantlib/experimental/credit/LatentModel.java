@@ -38,9 +38,9 @@ import java.util.function.Function;
 /**
  * Generic multifactor latent variable model.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicyImpl> class LatentModel} (declared in
- * {@code ql/experimental/math/latentmodel.hpp}). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/math/latentmodel.hpp}).
  *
  * <p>One considers latent (random) variables {@code Y_i} described by:
  * <pre>

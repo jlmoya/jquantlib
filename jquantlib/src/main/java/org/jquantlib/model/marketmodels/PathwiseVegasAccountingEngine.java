@@ -45,7 +45,7 @@ import java.util.List;
  * {@link PathwiseVegasOuterAccountingEngine} which performs them as late as possible (after the full path).
  *
  * <p>Mirrors C++ {@code PathwiseVegasAccountingEngine}
- * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp} v1.42.1). Tested in MarketModelTest::testPathwiseVegas.
+ * (ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp}). Tested in MarketModelTest::testPathwiseVegas.
  *
  * @author Jose Moya
  */

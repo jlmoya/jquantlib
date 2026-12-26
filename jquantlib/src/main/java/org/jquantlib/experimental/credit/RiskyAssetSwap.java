@@ -40,7 +40,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Risky asset-swap instrument.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::RiskyAssetSwap}
+ * <p>Java port of QuantLib {@code QuantLib::RiskyAssetSwap}
  * ({@code ql/experimental/credit/riskyassetswap.{hpp,cpp}}).
  */
 public class RiskyAssetSwap extends Instrument {

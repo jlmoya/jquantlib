@@ -52,7 +52,7 @@ import org.jquantlib.util.Visitor;
  * <p>This is more sophisticated than an {@link IndexedCashFlow} because it
  * does date calculations itself.
  *
- * <p>Mirrors C++ {@code QuantLib::CPICoupon} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::CPICoupon}
  * (cashflows/cpicoupon.{hpp,cpp}).
  *
  * @author JQuantLib migration team

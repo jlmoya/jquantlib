@@ -50,7 +50,7 @@ import org.jquantlib.time.Frequency;
  * <p>
  * on a 1D mesh along {@code direction}.
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/experimental/finitedifferences/fdmextendedornsteinuhlenbeckop.{hpp,cpp}}.
  *
  * <p>This operator combines the (time-frozen) constant diffusion term

@@ -39,9 +39,8 @@ import java.util.List;
 /**
  * Abstract base class for path-dependent option payoffs over a multi-asset path.
  *
- * <p>Port of C++ QuantLib v1.42.1
- * {@code ql/experimental/mcbasket/pathpayoff.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of C++ QuantLib
+ * {@code ql/experimental/mcbasket/pathpayoff.{hpp,cpp}}.
  *
  * <p>Subclasses must implement {@link #value(Matrix, List, Array, Array, List)}
  * which fills:
@@ -53,7 +52,7 @@ import java.util.List;
  *       {@code i}; an empty array signals exercise is not allowed there.</li>
  * </ul>
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *   <li>The C++ {@code AcyclicVisitor} is mapped to JQuantLib's
  *       {@link PolymorphicVisitor} (existing project convention).</li>

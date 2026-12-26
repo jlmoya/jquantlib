@@ -25,7 +25,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Knuth uniform random-number generator (Seminumerical Algorithms, 3rd ed., §3.6).
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/knuthuniformrng.{hpp,cpp}}.
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/knuthuniformrng.{hpp,cpp}}.
  * The {@code KK}/{@code LL}/{@code TT}/{@code QUALITY} constants and the bit-exact bootstrap match
  * the C++ source; cross-validated against C++ output (probe at /tmp/l1c_rng_probe).
  * <p>

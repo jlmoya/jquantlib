@@ -27,7 +27,7 @@ import org.jquantlib.math.optimization.EndCriteria.Type;
 /**
  * Goldstein and Price line search.
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/optimization/goldstein.{hpp,cpp}} (Cheng Li, 2015).
+ * Faithful Java port of QuantLib {@code ql/math/optimization/goldstein.{hpp,cpp}} (Cheng Li, 2015).
  * Pair to {@link ArmijoLineSearch}; differs in the dual Wolfe-style bracketing.
  *
  * @author Jose Moya

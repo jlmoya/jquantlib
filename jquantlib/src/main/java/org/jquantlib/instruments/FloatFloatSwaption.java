@@ -65,10 +65,10 @@ import java.util.List;
  * {@link NonstandardSwap}, but the underlying here is a {@link FloatFloatSwap} (two floating legs with per-coupon
  * gearings, spreads, caps, and floors).
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/instruments/floatfloatswaption.hpp} /
+ * <p>Mirrors C++ {@code ql/instruments/floatfloatswaption.hpp} /
  * {@code .cpp} (author Peter Caspers, 2013/2018).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>C++ {@code FloatFloatSwaption::arguments} multiply-inherits from
  *     {@code FloatFloatSwap::arguments} and {@code Option::arguments}.

@@ -35,7 +35,7 @@ import org.jquantlib.model.marketmodels.BrownianGeneratorFactory;
  * configuration.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}"
  */
 public class SobolBrownianGeneratorFactory extends BrownianGeneratorFactory {
 

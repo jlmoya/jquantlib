@@ -26,7 +26,7 @@ import org.jquantlib.QL;
 /**
  * Settlement information for swaptions.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/instruments/swaption.hpp} (the {@code Settlement} struct).
+ * Port of C++ QuantLib {@code ql/instruments/swaption.hpp} (the {@code Settlement} struct).
  *
  * @author Praneet Tiwari
  */

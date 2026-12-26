@@ -40,7 +40,7 @@ import java.util.List;
  * <p>{@code MultiPath} contains the list of paths for each asset, i.e.,
  * {@code multipath.get(j)} is the path followed by the {@code j}-th asset.
  *
- * <p>Java port of {@code QuantLib v1.42.1 ql/methods/montecarlo/multipath.hpp}.
+ * <p>Java port of {@code QuantLib ql/methods/montecarlo/multipath.hpp}.
  *
  * @author JQuantLib
  */

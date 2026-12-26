@@ -26,7 +26,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 
 /**
- * 2-month BIBOR index. Port of C++ v1.42.1 {@code bibor.hpp} ({@code Bibor2M}).
+ * 2-month BIBOR index. Port of C++ {@code bibor.hpp} ({@code Bibor2M}).
  */
 public class Bibor2M extends Bibor {
 

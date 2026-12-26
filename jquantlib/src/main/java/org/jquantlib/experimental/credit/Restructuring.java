@@ -28,7 +28,7 @@ package org.jquantlib.experimental.credit;
 /**
  * Restructuring type. ISDA-defined, scoped via an enclosing struct in C++.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Restructuring::Type}
+ * <p>Java port of QuantLib {@code QuantLib::Restructuring::Type}
  * from {@code ql/experimental/credit/defaulttype.hpp}.  The Markit shorthand aliases (XR / MR / MM / CR) re-use
  * underlying enum slots in C++ and are exposed as {@code public static final} references in Java.
  *

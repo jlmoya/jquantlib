@@ -42,7 +42,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * Capped/floored overnight-indexed coupon. Wraps an {@link OvernightIndexedCoupon} and applies a cap and/or floor to
  * either the effective period rate (default) or to each daily fixing.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/overnightindexedcoupon.{hpp,cpp}}
+ * Port of C++ QuantLib {@code ql/cashflows/overnightindexedcoupon.{hpp,cpp}}
  * {@code CappedFlooredOvernightIndexedCoupon}.
  * <p>
  * The naked-option behaviour and effective-cap/floor logic mirror C++ exactly. Pricing is delegated to an
@@ -103,7 +103,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
         // Match C++ exactly: the check uses cap_ (post-swap) >= floor (input,
         // pre-swap). This means for positive gearing the check is cap >= floor,
         // and for negative gearing the check is floor >= floor i.e. trivially true.
-        // See ql/cashflows/overnightindexedcoupon.cpp v1.42.1 line 300.
+        // See ql/cashflows/overnightindexedcoupon.cpp v1.44.1 line 300.
         if ( cap_ != Constants.NULL_REAL && floor_ != Constants.NULL_REAL ) {
             if ( !(cap_ >= floor) ) {
                 throw new LibraryException("cap level (" + number(cap_) + ") less than floor level (" + number(floor_)

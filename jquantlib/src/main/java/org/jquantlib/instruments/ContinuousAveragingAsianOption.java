@@ -77,7 +77,7 @@ public class ContinuousAveragingAsianOption extends OneAssetOption {
      * pricing engine.
      *
      * <p>Port of {@code ContinuousAveragingAsianOption(Average::Type, Date,
-     * StrikedTypePayoff, Exercise)} from QuantLib v1.42.1.
+     * StrikedTypePayoff, Exercise)} from QuantLib.
      */
     public ContinuousAveragingAsianOption(final AverageType averageType, final Date startDate,
             final StrikedTypePayoff payoff, final Exercise exercise) {

@@ -37,7 +37,7 @@ import java.util.List;
 /**
  * Inner value calculator for an exponential extended Ornstein-Uhlenbeck grid.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/fdmexpextouinnervaluecalculator.hpp}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/fdmexpextouinnervaluecalculator.hpp}.
  * <p>
  * The mesh stores {@code u = log(S) - f(t)}; the inner value is {@code payoff(exp(f(t) + u))}, where {@code f} is read
  * from a piecewise- constant {@link Shape} (a list of (time, value) pairs sorted by time).

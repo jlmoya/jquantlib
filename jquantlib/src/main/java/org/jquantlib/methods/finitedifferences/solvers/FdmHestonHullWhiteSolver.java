@@ -29,7 +29,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Solver for the Heston–Hull-White 3-factor PDE system.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmhestonhullwhitesolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmhestonhullwhitesolver.{hpp,cpp}}.
  * <p>
  * Wraps {@link Fdm3DimSolver} with a {@link FdmHestonHullWhiteOp} operator. The solution is in log-spot space;
  * {@link #valueAt(double, double, double)} converts from {@code (S, v, r)} to {@code (log S, v, r)}.

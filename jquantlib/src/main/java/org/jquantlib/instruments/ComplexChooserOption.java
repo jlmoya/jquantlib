@@ -41,7 +41,7 @@ import org.jquantlib.time.Dates;
  * Gives the holder the right to choose, at a future date prior to exercise, whether the option should be a call or a
  * put. The exercise date and strike are different for the call and put alternatives.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code ComplexChooserOption} in {@code ql/instruments/complexchooseroption.{hpp,cpp}}.
+ * Mirrors C++ QuantLib {@code ComplexChooserOption} in {@code ql/instruments/complexchooseroption.{hpp,cpp}}.
  *
  * @author Jose Moya
  */
@@ -78,7 +78,7 @@ public class ComplexChooserOption extends OneAssetOption {
     /**
      * Complex-chooser-option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code ComplexChooserOption::arguments}.
+     * Mirrors C++ QuantLib {@code ComplexChooserOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

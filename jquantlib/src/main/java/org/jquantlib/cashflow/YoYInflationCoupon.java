@@ -41,7 +41,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Coupon paying a year-on-year inflation type index.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationCoupon}
+ * <p>Mirrors C++ {@code QuantLib::YoYInflationCoupon}
  * ({@code ql/cashflows/yoyinflationcoupon.{hpp,cpp}}).
  *
  * <p>The pricer for non-cap/floor swaplets is

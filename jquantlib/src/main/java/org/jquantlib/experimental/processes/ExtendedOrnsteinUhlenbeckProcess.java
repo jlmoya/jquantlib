@@ -35,7 +35,7 @@ import org.jquantlib.processes.StochasticProcess1D;
 /**
  * Extended Ornstein-Uhlenbeck process.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/extendedornsteinuhlenbeckprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/extendedornsteinuhlenbeckprocess.{hpp,cpp}}.
  * <p>
  * Models {@code dx = a (b(t) - x_t) dt + sigma dW_t} where {@code b(t)} is a deterministic time-dependent level. The
  * expectation discretization is selectable: {@link Discretization#MidPoint} (default in C++),

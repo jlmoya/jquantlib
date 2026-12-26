@@ -42,7 +42,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Credit Default Swap option.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::CdsOption}
+ * <p>Java port of QuantLib {@code QuantLib::CdsOption}
  * ({@code ql/experimental/credit/cdsoption.{hpp,cpp}}).
  *
  * <p>The side of the swaption is determined by the side of the

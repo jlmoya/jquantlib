@@ -36,7 +36,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Continuous fixed-strike lookback option pricing engine using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/lookback/mclookbackengine.hpp} instantiated with {@code I = ContinuousFixedLookbackOption}.
  * The template argument {@code RNG} is an argument of the constructor.
  *

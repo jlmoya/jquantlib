@@ -28,7 +28,7 @@ import org.jquantlib.math.randomnumbers.SeedGenerator;
 /**
  * Gaussian {@link Sampler} reflected at upper/lower bounds: out-of-bounds draws are mirrored back into the box.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerMirrorGaussian}.
+ * <p>Java port of QuantLib {@code SamplerMirrorGaussian}.
  */
 public final class SamplerMirrorGaussian implements Sampler {
 

@@ -53,7 +53,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Vanna/Volga double-barrier option engine.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/experimental/barrieroption/vannavolgadoublebarrierengine.hpp} (header-only
+ * Java port of QuantLib {@code ql/experimental/barrieroption/vannavolgadoublebarrierengine.hpp} (header-only
  * template).
  *
  * <p>The C++ class is templated on the inner Black-Scholes double-barrier
@@ -205,7 +205,7 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
                 atmVol_.currentLink().value() * Math.sqrt(T_), domesticTS_.currentLink().discount(T_));
 
         // ATM call market price re-uses atmVol_, so priceAtmCallMkt == priceAtmCallBS
-        // (mirrors v1.42.1).
+        // (mirrors v1.44.1).
         final double priceAtmCallMkt = BlackFormula.blackFormula(Option.Type.Call, atmStrike, forward,
                 atmVol_.currentLink().value() * Math.sqrt(T_), domesticTS_.currentLink().discount(T_));
         final double price25CallMkt = BlackFormula.blackFormula(Option.Type.Call, call25Strike, forward,

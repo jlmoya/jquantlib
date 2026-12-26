@@ -34,7 +34,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Heston Fokker-Planck Green's function used to seed the forward propagation in the SLV calibration loop.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/utilities/fdmhestongreensfct.{hpp,cpp}}.
  *
  * <p>Provides three approximation algorithms, mirroring the C++ enum:

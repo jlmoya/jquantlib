@@ -35,7 +35,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 /**
  * Time-extrapolation strategies for Black volatility term structures.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/equityfx/blackvoltimeextrapolation.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/termstructures/volatility/equityfx/blackvoltimeextrapolation.{hpp,cpp}}.
  *
  * <p>Provides static helper methods to extrapolate variance beyond the
  * maximum time of a {@code BlackVolTermStructure}, supporting both surface (strike-dependent) and curve (ATM) cases.

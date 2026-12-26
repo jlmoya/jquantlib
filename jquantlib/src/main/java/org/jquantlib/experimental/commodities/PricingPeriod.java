@@ -24,7 +24,7 @@ import org.jquantlib.time.Date;
 /**
  * A {@link DateInterval} carrying a payment date and a quantity.
  * <p>
- * Java port of QuantLib v1.42.1 {@code pricingperiod.hpp}.
+ * Java port of QuantLib {@code pricingperiod.hpp}.
  */
 public class PricingPeriod extends DateInterval {
 

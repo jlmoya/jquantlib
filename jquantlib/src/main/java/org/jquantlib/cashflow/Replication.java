@@ -34,7 +34,7 @@ package org.jquantlib.cashflow;
  * <p>
  * Specification of replication strategies used to price the embedded digital option in a {@link DigitalCoupon}.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/replication.hpp}.
+ * Port of C++ QuantLib {@code ql/cashflows/replication.hpp}.
  *
  * @author Cristina Duminuco (C++ original)
  */

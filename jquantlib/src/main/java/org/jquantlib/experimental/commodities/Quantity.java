@@ -25,7 +25,7 @@ import org.jquantlib.math.Closeness;
 /**
  * Amount of a commodity.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/experimental/commodities/quantity.hpp} and {@code quantity.cpp}.
+ * Java port of QuantLib {@code ql/experimental/commodities/quantity.hpp} and {@code quantity.cpp}.
  * <p>
  * In Java the C++ overloaded operators are translated to named methods (see {@link #plus(Quantity)},
  * {@link #minus(Quantity)}, {@link #times(double)}, {@link #divide(double)}, {@link #divide(Quantity)},

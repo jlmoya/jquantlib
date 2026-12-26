@@ -22,8 +22,7 @@ package org.jquantlib.math.integrals;
  * {@code w(x) = 1 / cosh(x)}.
  *
  * <p>Faithful Java port of {@code QuantLib::GaussHyperbolicIntegration}
- * (v1.42.1 {@code ql/math/integrals/gaussianquadratures.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/integrals/gaussianquadratures.hpp}).
  *
  */
 public final class GaussHyperbolicIntegration extends GaussianQuadrature {

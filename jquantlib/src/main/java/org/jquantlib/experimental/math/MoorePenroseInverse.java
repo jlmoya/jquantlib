@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.SVD;
 /**
  * Moore-Penrose inverse of a real matrix.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/moorepenroseinverse.hpp}.
  *
  * <p>Reference: <a href="http://de.mathworks.com/help/matlab/ref/pinv.html">

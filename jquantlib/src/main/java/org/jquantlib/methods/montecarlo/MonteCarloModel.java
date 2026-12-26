@@ -30,7 +30,7 @@ import org.jquantlib.math.statistics.Statistics;
 /**
  * General-purpose Monte Carlo model for path samples.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/methods/montecarlo/montecarlomodel.hpp}.
  *
  * <p>The C++ class is parameterized over three template arguments —

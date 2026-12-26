@@ -56,7 +56,7 @@ import org.jquantlib.util.Visitor;
  *   <li>PUT:  {@code price * max(moneyness - 1, 0)}</li>
  * </ul>
  *
- * Mirrors C++ QuantLib v1.42.1 {@code PercentageStrikePayoff} in
+ * Mirrors C++ QuantLib {@code PercentageStrikePayoff} in
  * {@code ql/instruments/payoffs.{hpp,cpp}}.
  */
 public final class PercentageStrikePayoff extends StrikedTypePayoff {

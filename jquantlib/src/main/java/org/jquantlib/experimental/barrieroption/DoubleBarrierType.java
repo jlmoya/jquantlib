@@ -27,7 +27,7 @@ package org.jquantlib.experimental.barrieroption;
 /**
  * Double Barrier types.
  * <p>
- * Mirrors {@code QuantLib::DoubleBarrier::Type} from {@code ql/instruments/doublebarriertype.hpp} (v1.42.1).
+ * Mirrors {@code QuantLib::DoubleBarrier::Type} from {@code ql/instruments/doublebarriertype.hpp}.
  *
  * @author JQuantLib migration
  */

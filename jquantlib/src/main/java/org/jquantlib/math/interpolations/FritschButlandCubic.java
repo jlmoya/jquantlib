@@ -31,7 +31,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * (local, monotonic, non-linear) with second-derivative natural boundary conditions and Hyman monotonicity filtering
  * enabled.
  * <p>
- * Mirrors C++ {@code FritschButlandCubic} in {@code ql/math/interpolations/cubicinterpolation.hpp} (v1.42.1, lines
+ * Mirrors C++ {@code FritschButlandCubic} in {@code ql/math/interpolations/cubicinterpolation.hpp} (v1.44.1, lines
  * 297-308).
  *
  * @author JQuantLib migration contributors

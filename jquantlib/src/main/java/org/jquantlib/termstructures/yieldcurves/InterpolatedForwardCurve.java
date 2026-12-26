@@ -81,7 +81,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
      * Optional override of the curve's max date, normally the last node. Set by the bootstrap when an instrument's
      * latest relevant date falls after its pillar, so the curve is allowed to extrapolate that far.
      * <p>
-     * Mirrors C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
+     * Mirrors C++ {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
      */
     private Date maxDate;
     private /*@Time*/ double[] times;
@@ -181,7 +181,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
     protected InterpolatedForwardCurve(final Class< I > classI, final /*@Natural*/ int settlementDays,
             final Calendar calendar, final DayCounter dc, final Handle< Quote >[] jumps, final Date[] jumpDates,
             final Interpolator interpolator) {
-        // Use the supplied calendar for settlement-date adjustment (v1.42.1).
+        // Use the supplied calendar for settlement-date adjustment.
         super(settlementDays, calendar, dc, jumps, jumpDates);
 
         QL.require(classI != null, "Generic type for Interpolation is null");
@@ -212,7 +212,7 @@ public class InterpolatedForwardCurve< I extends Interpolator > extends ForwardR
 
     @Override
     public Date maxDate() {
-        // C++ v1.43 discountcurve.hpp:111-115:
+        // C++ discountcurve.hpp:111-115:
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )

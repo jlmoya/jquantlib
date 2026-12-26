@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * Bermudan exercise step condition for multi-dimensional FDM problems.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/stepconditions/fdmbermudanstepcondition.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/stepconditions/fdmbermudanstepcondition.{hpp,cpp}}.
  * <p>
  * Converts a list of {@link Date} exercise dates into continuous time fractions (using the supplied day counter and
  * reference date). At each time step the condition checks whether the current time {@code t} matches one of those

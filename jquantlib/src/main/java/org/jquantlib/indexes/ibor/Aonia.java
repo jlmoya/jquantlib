@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Australia;
 /**
  * Aonia (Australia Overnight Index Average) rate fixed by the RBA.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/aonia.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/aonia.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

@@ -48,8 +48,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * American option engine based on the QD+ approximation to the exercise boundary.
  *
  * <p>Port of {@code QuantLib::QdPlusAmericanEngine}
- * (v1.42.1 ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}; pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * (ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp}; pinned).
  *
  * <p>The QD+ engine itself is a stand-alone analytic approximation that is
  * frequently used to seed the more accurate QD fixed-point engine
@@ -295,7 +294,7 @@ public class QdPlusAmericanEngine extends QdPutCallParityEngine {
 
     /**
      * QD+ exercise-boundary equation. Implements {@code QuantLib::QdPlusBoundaryEvaluator}
-     * (v1.42.1 qdplusamericanengine.cpp anonymous class).
+     * (v1.44.1 qdplusamericanengine.cpp anonymous class).
      */
     static final class QdPlusBoundaryEvaluator implements SecondDerivative {
 

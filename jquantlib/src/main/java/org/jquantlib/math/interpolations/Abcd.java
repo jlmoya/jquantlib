@@ -35,7 +35,7 @@ import org.jquantlib.math.optimization.OptimizationMethod;
 /**
  * Abcd interpolation factory and traits.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/math/interpolations/abcdinterpolation.hpp::Abcd} (lines 211-245). Produces
+ * <p>Java port of QuantLib {@code ql/math/interpolations/abcdinterpolation.hpp::Abcd} (lines 211-245). Produces
  * {@link AbcdInterpolation} instances with a shared set of parameter guesses / constraints. Useful for plugging into a
  * curve/surface that takes an {@link Interpolation.Interpolator}.
  *
@@ -51,7 +51,7 @@ public class Abcd implements Interpolation.Interpolator {
 
     /**
      * Full-arity constructor mirroring C++ {@code Abcd::Abcd}
-     * (abcdinterpolation.hpp lines 213-226).
+     * (abcdinterpolation.hpp lines 215-228).
      */
     public Abcd(final double a, final double b, final double c, final double d,
             final boolean aIsFixed, final boolean bIsFixed,

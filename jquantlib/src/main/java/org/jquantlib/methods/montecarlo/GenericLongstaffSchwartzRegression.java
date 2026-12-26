@@ -39,7 +39,7 @@ import org.jquantlib.math.statistics.Statistics;
  *
  * <p>Faithful Java port of C++ free function
  * {@code QuantLib::genericLongstaffSchwartzRegression}
- * (ql/methods/montecarlo/genericlsregression.{hpp,cpp} v1.42.1).
+ * (ql/methods/montecarlo/genericlsregression.{hpp,cpp}).
  *
  * <p>Given {@code n} exercise dates, {@code simulationData} has {@code n+1}
  * rows. Row {@code 0} carries the cumulated cash-flows up to the first
@@ -55,7 +55,7 @@ import org.jquantlib.math.statistics.Statistics;
  * at time zero.
  *
  * @author Jose Moya
- * @see "ql/methods/montecarlo/genericlsregression.cpp" v1.42.1
+ * @see "ql/methods/montecarlo/genericlsregression.cpp"
  */
 public final class GenericLongstaffSchwartzRegression {
 

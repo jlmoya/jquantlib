@@ -36,7 +36,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * Backward-flat (in first component) and linear (in second component) 2-D interpolation.
  * <p>
  * Mirrors C++ {@code BackwardflatLinearInterpolation} in
- * {@code ql/math/interpolations/backwardflatlinearinterpolation.hpp} (v1.42.1).
+ * {@code ql/math/interpolations/backwardflatlinearinterpolation.hpp}.
  * <p>
  * The value at {@code (x, y)} is computed as:
  * <ul>

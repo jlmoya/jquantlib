@@ -39,7 +39,7 @@ import org.jquantlib.util.Pair;
 
 /**
  * CPI namespace utilities — observation-interpolation enum and lagged-fixing helper. Mirrors the C++
- * {@code QuantLib::CPI} struct (a namespace bundle of static members) at v1.42.1.
+ * {@code QuantLib::CPI} struct (a namespace bundle of static members).
  *
  * <p>Java has no namespaces, so we model this as a final class with private
  * constructor (utility class) and a public nested enum.
@@ -102,14 +102,14 @@ public final class CPI {
     /**
      * Year-on-year inflation rate, applying observation lag and the requested interpolation between fixings.
      *
-     * <p>Mirrors C++ v1.42.1 {@code CPI::laggedYoYRate}
-     * ({@code ql/indexes/inflationindex.cpp:65-116}). Used by YoY-coupon pricers and by
+     * <p>Mirrors C++ {@code CPI::laggedYoYRate}
+     * ({@code ql/indexes/inflationindex.cpp:67-120}). Used by YoY-coupon pricers and by
      * {@link org.jquantlib.cashflow.YoYInflationCoupon}.
      *
      * <p>The {@code Linear} branch implements the C++ ratio-index special
      * case: for ratio-style {@link YoYInflationIndex} indices whose needed fixings are historical (not forecast), the
      * underlying {@link ZeroInflationIndex} fixings are linearly interpolated first and then divided — mirroring
-     * {@code inflationindex.cpp:83-113}.  For quoted (non-ratio) YoY indices the {@code Linear} branch interpolates the
+     * {@code inflationindex.cpp:87-117}.  For quoted (non-ratio) YoY indices the {@code Linear} branch interpolates the
      * YoY rate directly.
      *
      * @param index             the YoY inflation index whose fixing is observed
@@ -129,11 +129,11 @@ public final class CPI {
             return index.fixing(fixingPeriod.first());
         }
         case Linear: {
-            // C++ v1.42.1 CPI::laggedYoYRate Linear branch:
+            // C++ CPI::laggedYoYRate Linear branch:
             // For ratio indices where the needed fixings are historical
             // (not forecast), interpolate the underlying CPI fixings first
             // and then take the ratio — NOT the same as interpolating the
-            // ratio itself.  Mirrors inflationindex.cpp:83-113.
+            // ratio itself.  Mirrors inflationindex.cpp:87-117.
             if ( index.ratio() && index.underlyingIndex() != null && !index.needsForecast(date) ) {
                 final ZeroInflationIndex underlying = index.underlyingIndex();
                 final double z1 = laggedFixing(underlying, date, observationLag, interpolationType);

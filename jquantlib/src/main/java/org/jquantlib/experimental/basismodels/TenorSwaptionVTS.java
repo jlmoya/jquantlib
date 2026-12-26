@@ -42,7 +42,7 @@ import org.jquantlib.time.*;
 /**
  * Swaption volatility term structure based on volatility transformation.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/basismodels/tenorswaptionvts.hpp/.cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/basismodels/tenorswaptionvts.hpp/.cpp}.
  * <p>
  * This class transforms a swaption vol surface quoted for a base (short) tenor index into an equivalent surface for a
  * target (long) tenor index using an affine Terminal Swap Rate (TSR) mapping.

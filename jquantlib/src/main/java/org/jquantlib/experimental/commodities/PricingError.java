@@ -22,7 +22,7 @@ package org.jquantlib.experimental.commodities;
 /**
  * Pricing-error record attached to {@link Commodity} instances.
  * <p>
- * Java port of QuantLib v1.42.1 {@code PricingError} from {@code commodity.hpp}.
+ * Java port of QuantLib {@code PricingError} from {@code commodity.hpp}.
  */
 public class PricingError {
 

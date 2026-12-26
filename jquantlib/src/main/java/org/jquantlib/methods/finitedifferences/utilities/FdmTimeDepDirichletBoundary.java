@@ -33,7 +33,7 @@ import java.util.function.DoubleUnaryOperator;
 /**
  * Time-dependent Dirichlet boundary condition for the Fdm framework.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmtimedepdirichletboundary.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmtimedepdirichletboundary.{hpp,cpp}}.
  *
  * <p>A function of the time gives either one value for all the cells on the side of the boundary, or a value for each
  * of them.

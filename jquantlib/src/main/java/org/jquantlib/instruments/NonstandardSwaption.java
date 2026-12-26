@@ -62,9 +62,9 @@ import java.util.List;
  * Non-standard swaption: an option on a {@link NonstandardSwap}.
  *
  * <p>Structurally analogous to {@link Swaption} wrapping a {@link VanillaSwap}.
- * Mirrors C++ v1.42.1 {@code ql/instruments/nonstandardswaption.hpp} / {@code .cpp} (author Peter Caspers, 2013/2018).
+ * Mirrors C++ {@code ql/instruments/nonstandardswaption.hpp} / {@code .cpp} (author Peter Caspers, 2013/2018).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>C++ {@code NonstandardSwaption::arguments} multiply-inherits from
  *     {@code NonstandardSwap::arguments} and {@code Option::arguments}.

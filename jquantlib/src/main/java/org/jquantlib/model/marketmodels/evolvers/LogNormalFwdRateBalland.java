@@ -40,7 +40,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * predicted forwards (Balland's modification).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdrateballand.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdrateballand.{hpp,cpp}"
  */
 public class LogNormalFwdRateBalland extends MarketModelEvolver {
 

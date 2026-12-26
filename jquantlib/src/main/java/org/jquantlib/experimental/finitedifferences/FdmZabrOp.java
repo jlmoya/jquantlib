@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Two-factor finite-difference operator for the ZABR model.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/fdmzabrop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/fdmzabrop.{hpp,cpp}}.
  *
  * <p>The 2-D ZABR PDE under the {@code (f, alpha)} state has the form
  * <pre>

@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Explicit-Euler time-stepping scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/expliciteulerscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/expliciteulerscheme.{hpp,cpp}}.
  * <p>
  * The scheme advances by one full step: {@code a += theta * dt * L(a)}, where {@code L} is the spatial operator. With
  * {@code theta = 1} this is the standard forward-Euler method; smaller {@code theta} provides an explicit blend used by

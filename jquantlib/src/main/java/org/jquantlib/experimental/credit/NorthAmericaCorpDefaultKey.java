@@ -34,7 +34,7 @@ import java.util.ArrayList;
 /**
  * ISDA standard default contractual key for corporate US debt.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::NorthAmericaCorpDefaultKey}
+ * <p>Java port of QuantLib {@code QuantLib::NorthAmericaCorpDefaultKey}
  * ({@code ql/experimental/credit/defaultprobabilitykey.{hpp,cpp}}).
  *
  * <p>Configures three event types: {@link FailureToPay} (with grace period

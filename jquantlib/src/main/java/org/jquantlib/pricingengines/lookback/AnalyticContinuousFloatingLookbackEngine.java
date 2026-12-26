@@ -44,7 +44,7 @@ import org.jquantlib.time.Frequency;
  * <p>Formula from "Option Pricing Formulas", E.G. Haug, McGraw-Hill, 1998,
  * p.61-62 (Goldman-Sosin-Gatto 1979).
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code QuantLib::AnalyticContinuousFloatingLookbackEngine}
  * ({@code ql/pricingengines/lookback/analyticcontinuousfloatinglookback.{hpp,cpp}}).
  */

@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.SouthKorea;
 /**
  * KOFR (Korea Overnight Financing Repo Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/kofr.hpp/cpp}. Published by the Korea Securities Depository (KSD).
+ * Port of C++ QuantLib {@code ql/indexes/ibor/kofr.hpp/cpp}. Published by the Korea Securities Depository (KSD).
  *
  * @author JQuantLib migration team
  * @category indexes

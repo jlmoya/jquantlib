@@ -56,7 +56,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Rate helper for funding margins over a compounded overnight rate.
  * <p>
- * Port of C++ QuantLib v1.44.1 {@code ql/experimental/termstructures/overnightindexedfundingratehelper.hpp:36-109}.
+ * Port of C++ QuantLib v1.44.1 {@code ql/experimental/termstructures/overnightindexedfundingratehelper.hpp:43-103}.
  * <p>
  * The underlying instrument exchanges principal at the start and end and pays the overnight rate plus the quoted margin
  * periodically. All payments, including the principal exchanges, use the same payment lag.

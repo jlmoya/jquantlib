@@ -26,7 +26,7 @@ import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 /**
  * Calibration parameters for {@link HestonSLVFDMModel}.
  * <p>
- * Java port of the {@code HestonSLVFokkerPlanckFdmParams} struct in v1.42.1
+ * Java port of the {@code HestonSLVFokkerPlanckFdmParams} struct in C++
  * {@code ql/models/equity/hestonslvfdmmodel.hpp}.
  *
  */

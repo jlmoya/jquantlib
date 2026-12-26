@@ -33,8 +33,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 /**
  * Utility functions for mapping between forward rates of varying tenor.
  *
- * <p>Java port of {@code ql/models/marketmodels/forwardforwardmappings.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/forwardforwardmappings.{hpp,cpp}}.
  *
  * <p>All methods are static (C++ free functions in namespace
  * {@code ForwardForwardMappings}).

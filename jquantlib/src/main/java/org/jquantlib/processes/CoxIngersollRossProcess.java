@@ -36,7 +36,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * <p>The process is discretised using the Quadratic-Exponential scheme of
  * Leif Andersen ("Efficient Simulation of the Heston Stochastic Volatility Model", J. Comput. Finance, 2008).
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/processes/coxingersollrossprocess.{hpp,cpp}}.
  *
  * <p><b>Note vs. {@link SquareRootProcess}.</b> {@code SquareRootProcess}
@@ -121,7 +121,7 @@ public class CoxIngersollRossProcess extends StochasticProcess1D {
 
     @Override
     public double variance(final double t, final double x0, final double dt) {
-        // Mirrors C++ v1.42.1 CoxIngersollRossProcess::variance.
+        // Mirrors C++ CoxIngersollRossProcess::variance.
         // Note: uses {@code x0_} (initial), not the {@code x0} argument —
         // matches C++ verbatim (the runtime argument is ignored in the
         // closed-form expression).

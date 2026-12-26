@@ -41,7 +41,7 @@ import java.util.TreeSet;
  * Issuer (credit name) handling: maps default-prob keys to their default-probability term structures and stores the
  * history of past default events affecting this issuer.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Issuer}
+ * <p>Java port of QuantLib {@code QuantLib::Issuer}
  * ({@code ql/experimental/credit/issuer.{hpp,cpp}}).
  *
  * <p>The C++ {@code DefaultEventSet} is a {@code std::set} ordered by

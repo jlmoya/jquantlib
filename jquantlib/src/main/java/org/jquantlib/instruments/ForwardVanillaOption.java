@@ -30,8 +30,7 @@ import org.jquantlib.time.Dates;
  * Forward (strike-resetting) version of a vanilla option.
  *
  * <p>Port of {@code QuantLib::ForwardVanillaOption}
- * (v1.42.1 ql/instruments/forwardvanillaoption.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/instruments/forwardvanillaoption.{hpp,cpp}).
  *
  * <p>A forward-start option whose strike is set at {@code resetDate}
  * to {@code moneyness * S(resetDate)}. The exercise is European at the payoff's terminal exercise date.

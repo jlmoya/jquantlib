@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * Loss distribution via Monte Carlo simulation of independent default events.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::LossDistMonteCarlo}
+ * <p>Java port of QuantLib {@code QuantLib::LossDistMonteCarlo}
  * ({@code ql/experimental/credit/lossdistribution.{hpp,cpp}}).
  *
  */

@@ -35,14 +35,14 @@ import org.jquantlib.model.VolatilityType;
  * Value/vega/delta spec for the generic Black-style swaption engine.
  * <p>
  * Port of the {@code detail::Black76Spec} / {@code detail::BachelierSpec}
- * structs nested in C++ v1.42.1
+ * structs nested in C++
  * {@code ql/pricingengines/swaption/blackswaptionengine.hpp}. C++ uses these
  * as compile-time template parameters of {@code BlackStyleSwaptionEngine<Spec>};
  * Java cannot capture an entire functor at compile time, so the spec is a
  * sealed interface with a fixed pair of permitted implementations
  * ({@link Black76Spec}, {@link BachelierSpec}).
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  * <li>C++ {@code Black76Spec::value} accepts a {@code displacement} that is
  *     forwarded to {@code blackFormula}; C++ {@code BachelierSpec::value} also
@@ -90,7 +90,7 @@ public sealed interface BlackStyleSwaptionSpec permits BlackStyleSwaptionSpec.Bl
             double displacement);
 
     /**
-     * Shifted-lognormal Black-76 spec. Mirrors C++ v1.42.1
+     * Shifted-lognormal Black-76 spec. Mirrors C++
      * {@code detail::Black76Spec} (blackswaptionengine.hpp:81-102).
      */
     record Black76Spec() implements BlackStyleSwaptionSpec {
@@ -123,7 +123,7 @@ public sealed interface BlackStyleSwaptionSpec permits BlackStyleSwaptionSpec.Bl
     }
 
     /**
-     * Normal Bachelier spec. Mirrors C++ v1.42.1
+     * Normal Bachelier spec. Mirrors C++
      * {@code detail::BachelierSpec} (blackswaptionengine.hpp:105-125).
      * The {@code displacement} argument is accepted for signature symmetry with
      * {@link Black76Spec} but discarded by all three methods, mirroring the C++

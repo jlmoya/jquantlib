@@ -25,8 +25,7 @@ import java.util.List;
  * Base contract for early-exercise single-path pricers used by the Longstaff-Schwartz Monte Carlo regression.
  *
  * <p>Port of {@code QuantLib::EarlyExercisePathPricer}
- * (v1.42.1 ql/methods/montecarlo/earlyexercisepathpricer.hpp). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/methods/montecarlo/earlyexercisepathpricer.hpp).
  *
  * <p>The C++ template is parametrised by {@code PathType} (Path or MultiPath)
  * with traits-driven {@code StateType} (Real or Array). In Java we specialise to {@code <PathType, StateType>}: callers

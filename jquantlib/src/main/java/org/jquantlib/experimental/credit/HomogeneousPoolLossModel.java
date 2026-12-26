@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Default loss-distribution convolution for a finite homogeneous pool.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class HomogeneousPoolLossModel} (declared in
  * {@code ql/experimental/credit/homogeneouspooldef.hpp}).
  *

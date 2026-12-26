@@ -23,8 +23,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Trapezoidal rule on a non-uniform discrete grid (functor form).
  *
  * <p>Faithful Java port of {@code QuantLib::DiscreteTrapezoidIntegral}
- * (v1.42.1 {@code ql/math/integrals/discreteintegrals.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/integrals/discreteintegrals.{hpp,cpp}}, pinned).
  *
  * <p>Sibling of {@link DiscreteSimpsonIntegral}, complementing the existing
  * {@link DiscreteTrapezoidIntegrator} integrator form.

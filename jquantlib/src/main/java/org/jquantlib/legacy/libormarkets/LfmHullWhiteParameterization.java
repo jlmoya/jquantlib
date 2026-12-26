@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * Libor market model parameterization based on Hull/White.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lfmhullwhiteparam.{hpp,cpp}}.
  *
  * <p>References: Hull, John, White, Alan, 1999, <em>Forward Rate Volatilities,

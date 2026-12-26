@@ -31,7 +31,7 @@ import org.jquantlib.util.Observer;
 /**
  * Simple recovery-rate model returning the constant value of the quote independently of the date and the seniority.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::ConstantRecoveryModel}
+ * <p>Java port of QuantLib {@code QuantLib::ConstantRecoveryModel}
  * ({@code ql/experimental/credit/recoveryratemodel.{hpp,cpp}}).
  *
  */

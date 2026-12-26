@@ -45,7 +45,7 @@ import org.jquantlib.pricingengines.BlackFormula;
 /**
  * ZABR smile interpolation between discrete volatility points.
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code ql/math/interpolations/zabrinterpolation.hpp}. The C++ class is a template
  * {@code ZabrInterpolation<Evaluation>}; here the evaluation is an argument of the constructor, by default
  * {@link ZabrSmileSection.Evaluation#ShortMaturityLognormal}.

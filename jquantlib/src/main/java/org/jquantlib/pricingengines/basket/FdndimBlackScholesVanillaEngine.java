@@ -50,7 +50,7 @@ import java.util.List;
 /**
  * N-dimensional finite-differences Black-Scholes vanilla basket engine.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/pricingengines/basket/fdndimblackscholesvanillaengine.{hpp,cpp}}.
  *
  * <p>The engine performs a PCA on the asset covariance matrix and rolls

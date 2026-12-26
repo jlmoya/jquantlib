@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.Denmark;
 /**
  * DESTR (Denmark Short-Term Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/destr.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/destr.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

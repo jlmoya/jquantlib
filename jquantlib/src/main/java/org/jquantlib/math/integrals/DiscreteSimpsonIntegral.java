@@ -27,7 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Composite Simpson's rule on a non-uniform discrete grid.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/math/integrals/discreteintegrals.{hpp,cpp}}; see also {@link DiscreteSimpsonIntegrator} and
  * {@link DiscreteTrapezoidIntegral}.
  *
@@ -65,7 +65,7 @@ public class DiscreteSimpsonIntegral {
         QL.require(n == x.size(), "inconsistent size");
 
         // Fewer than two nodes means there is no interval to integrate. Without this, n == 0 falls through to the
-        // even-n trailing term below and indexes x[-1]. Mirrors C++ v1.43
+        // even-n trailing term below and indexes x[-1]. Mirrors C++
         // ({@code ql/math/integrals/discreteintegrals.cpp}), which added the same guard for the unsigned wrap-around.
         if ( n < 2 ) {
             return 0.0;

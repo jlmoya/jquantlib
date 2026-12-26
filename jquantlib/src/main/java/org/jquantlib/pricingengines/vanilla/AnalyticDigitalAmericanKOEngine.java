@@ -14,7 +14,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Analytic pricing engine for American knock-out options with digital payoff.
  *
- * <p>Java port of QuantLib v1.42.1 {@code AnalyticDigitalAmericanKOEngine}.
+ * <p>Java port of QuantLib {@code AnalyticDigitalAmericanKOEngine}.
  */
 public class AnalyticDigitalAmericanKOEngine extends AnalyticDigitalAmericanEngine {
 

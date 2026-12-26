@@ -39,7 +39,7 @@ import java.util.Arrays;
  * deflation factor enters the adjoint via discount-ratio derivatives.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseMultiDeflatedCaplet}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp}).
  *
  * @author Jose Moya
  */

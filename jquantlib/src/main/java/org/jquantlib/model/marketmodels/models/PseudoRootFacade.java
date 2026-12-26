@@ -28,8 +28,7 @@ import java.util.List;
 /**
  * MarketModel facade over a list of pseudo-root matrices.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/pseudorootfacade.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/pseudorootfacade.{hpp,cpp}}.
  */
 public class PseudoRootFacade extends MarketModel {
 
@@ -47,7 +46,7 @@ public class PseudoRootFacade extends MarketModel {
      * displacements as the facade's per-step volatility structure.
      *
      * <p>Mirrors {@code PseudoRootFacade(const ext::shared_ptr<CTSMMCapletCalibration>&)}
-     * in {@code ql/models/marketmodels/models/pseudorootfacade.cpp:28-33} (QuantLib v1.42.1).
+     * in {@code ql/models/marketmodels/models/pseudorootfacade.cpp:28-33}.
      *
      * @param calibrator a successfully-calibrated {@link CTSMMCapletCalibration}
      */

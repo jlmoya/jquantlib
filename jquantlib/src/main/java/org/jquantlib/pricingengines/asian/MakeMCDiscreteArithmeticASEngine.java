@@ -28,7 +28,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Fluent builder for {@link MCDiscreteArithmeticASEngine}.
  *
  * <p>Java port of {@code MakeMCDiscreteArithmeticASEngine} from
- * {@code QuantLib v1.42.1 ql/pricingengines/asian/mc_discr_arith_av_strike.hpp}.
+ * {@code QuantLib ql/pricingengines/asian/mc_discr_arith_av_strike.hpp}.
  *
  * @author JQuantLib
  */

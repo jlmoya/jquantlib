@@ -38,7 +38,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Black volatility (smile) surface.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib
  * {@code ql/experimental/volatility/blackvolsurface.{hpp,cpp}}. Abstract base for volatility surfaces; concrete
  * subclasses implement {@link #smileSectionImpl(double)} and the surface returns smile sections along the time axis.
  *

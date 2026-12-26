@@ -61,7 +61,7 @@ public abstract class FxResetPricer implements Observer, Observable {
     /**
      * Gives a pricer to all FX-reset cash flows of a leg.
      * <p>
-     * C++: the function {@code setFxResetPricer}, v1.44.1 fxresetcashflows.cpp:266-273.
+     * C++: the function {@code setFxResetPricer}, v1.44.1 fxresetcashflows.cpp:243-250.
      */
     public static void setFxResetPricer(final Leg leg, final FxResetPricer pricer) {
         for ( final CashFlow cf : leg ) {

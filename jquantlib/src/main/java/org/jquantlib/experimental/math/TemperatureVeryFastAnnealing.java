@@ -30,7 +30,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * {@code T_i(k) = T0_i * exp(-c_i * k_i^{1/N})} with {@code c_i = -log(finalTemp_i / initialTemp_i) * maxSteps^{-1/N}}.
  * Paired with {@link SamplerVeryFastAnnealing}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code TemperatureVeryFastAnnealing}.
+ * <p>Java port of QuantLib {@code TemperatureVeryFastAnnealing}.
  */
 public final class TemperatureVeryFastAnnealing implements Temperature {
 

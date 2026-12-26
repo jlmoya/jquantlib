@@ -30,7 +30,7 @@ import org.jquantlib.time.Period;
 /**
  * Failure-to-Pay atomic event type.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::FailureToPay}
+ * <p>Java port of QuantLib {@code QuantLib::FailureToPay}
  * ({@code ql/experimental/credit/defaulttype.hpp}). Atomic construction only, with grace period and minimum default
  * amount triggering the event.
  *

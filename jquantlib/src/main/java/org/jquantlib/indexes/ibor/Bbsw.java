@@ -40,7 +40,7 @@ import org.jquantlib.time.calendars.Australia;
  * <p>
  * See <a href="http://www.afma.com.au/data/BBSW">AFMA BBSW</a>.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/bbsw.hpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/bbsw.hpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

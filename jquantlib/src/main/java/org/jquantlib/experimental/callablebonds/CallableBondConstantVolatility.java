@@ -28,7 +28,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Constant callable-bond volatility, no time-strike dependence.
  * <p>
- * Port of C++ v1.42.1 {@code ql/experimental/callablebonds/callablebondconstantvol.{hpp,cpp}}.
+ * Port of C++ {@code ql/experimental/callablebonds/callablebondconstantvol.{hpp,cpp}}.
  */
 public class CallableBondConstantVolatility extends CallableBondVolatilityStructure {
 

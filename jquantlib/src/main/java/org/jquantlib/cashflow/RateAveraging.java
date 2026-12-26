@@ -17,7 +17,7 @@ package org.jquantlib.cashflow;
 /**
  * Rate-averaging method for multi-fixing coupons (e.g., overnight compounded vs simple-averaged coupons).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/rateaveraging.hpp} {@code RateAveraging::Type}.
+ * Port of C++ QuantLib {@code ql/cashflows/rateaveraging.hpp} {@code RateAveraging::Type}.
  */
 public final class RateAveraging {
 

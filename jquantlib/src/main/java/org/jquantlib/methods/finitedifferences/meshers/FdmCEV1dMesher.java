@@ -27,7 +27,7 @@ import org.jquantlib.methods.finitedifferences.utilities.CEVRNDCalculator;
 /**
  * One-dimensional mesher for the CEV model.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/fdmcev1dmesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/fdmcev1dmesher.{hpp,cpp}}.
  *
  * <p>The grid bounds are derived from the CEV risk-neutral density (via
  * {@link CEVRNDCalculator}), and the cell concentration is delegated to {@link Concentrating1dMesher} or

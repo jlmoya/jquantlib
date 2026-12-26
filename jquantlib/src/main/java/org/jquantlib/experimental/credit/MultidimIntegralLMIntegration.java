@@ -32,9 +32,8 @@ import java.util.function.Function;
  * {@link LMIntegration} backed by {@link MultidimIntegral}, a tensor product of arbitrary 1D integrators (typically
  * trapezoid) over a hyper-rectangle.
  *
- * <p>Java port of QuantLib v1.42.1 specialisation
- * {@code IntegrationBase<MultidimIntegral>} (declared inline in {@code ql/experimental/math/latentmodel.hpp}). Pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib specialisation
+ * {@code IntegrationBase<MultidimIntegral>} (declared inline in {@code ql/experimental/math/latentmodel.hpp}). Pinned.
  *
  * <p>The C++ specialisation participates in a CRTP-style hierarchy via
  * multiple inheritance; Java composes the underlying integrator instead.

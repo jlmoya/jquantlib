@@ -67,7 +67,7 @@ import java.util.List;
  * Choi, 2018, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2913048.
  *
  * <p>Port of {@code ql/pricingengines/asian/choiasianengine.{hpp,cpp}}
- * from QuantLib v1.42.1 (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * from QuantLib.
  *
  * @author Jose Moya
  */

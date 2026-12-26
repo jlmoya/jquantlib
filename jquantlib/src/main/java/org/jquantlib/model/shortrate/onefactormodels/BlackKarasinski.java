@@ -93,7 +93,7 @@ public class BlackKarasinski extends OneFactorModel implements TermStructureCons
 
     @Override
     public ShortRateDynamics dynamics() {
-        // QuantLib v1.44.1 blackkarasinski.cpp:110-119 fits on 50 steps.
+        // QuantLib v1.44.1 blackkarasinski.cpp:99-108 fits on 50 steps.
         // Subsequent trees refit the same parameter held by the dynamics.
         tree(new TimeGrid(termStructure().currentLink().maxTime(), 50));
         return new Dynamics(phi, a(), sigma());

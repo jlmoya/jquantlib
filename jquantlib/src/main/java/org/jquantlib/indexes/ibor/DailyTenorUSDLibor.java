@@ -60,7 +60,7 @@ public class DailyTenorUSDLibor extends DailyTenorLibor {
     }
 
     public DailyTenorUSDLibor(final int settlementDays, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 usdlibor.hpp
+        // align(indexes.ibor): match C++ usdlibor.hpp
         // (DailyTenorUSDLibor) fixingCalendar=UnitedStates(LiborImpact)
         // (was SETTLEMENT). Same correction as the term-tenor USDLibor —
         // USDLiborON inherits this through DailyTenorUSDLibor.

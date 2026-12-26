@@ -34,7 +34,7 @@ import java.util.Map;
 /**
  * Stores a recovery-rate market quote and the associated seniority.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::RecoveryRateQuote}
+ * <p>Java port of QuantLib {@code QuantLib::RecoveryRateQuote}
  * ({@code ql/experimental/credit/recoveryratequote.{hpp,cpp}}).
  *
  * <p>Conventional ISDA recoveries (per the C++ static array

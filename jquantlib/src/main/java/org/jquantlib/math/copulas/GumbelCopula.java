@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code C(u, v) = exp(-((-log u)^theta + (-log v)^theta)^(1/theta))}
  * for {@code theta >= 1}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/gumbelcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/gumbelcopula.{hpp,cpp}}.
  */
 public final class GumbelCopula implements Copula {
 

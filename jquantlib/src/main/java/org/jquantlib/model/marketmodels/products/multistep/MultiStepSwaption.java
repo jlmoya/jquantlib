@@ -36,8 +36,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
  * Multi-step Swaption — single swaption over a contiguous subset of rates, stepping through every rate up to the swap
  * start.
  * <p>
- * Mirrors C++ {@code class MultiStepSwaption} (ql/models/marketmodels/products/multistep/multistepswaption.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiStepSwaption} (ql/models/marketmodels/products/multistep/multistepswaption.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -52,7 +52,7 @@ import org.jquantlib.util.Observer;
 /**
  * Base class for options on multiple assets.
  *
- * <p>Ported from C++ QuantLib v1.42.1 ql/instruments/multiassetoption.{hpp,cpp}.</p>
+ * <p>Ported from C++ QuantLib ql/instruments/multiassetoption.{hpp,cpp}.</p>
  *
  * @author Jose Moya
  */

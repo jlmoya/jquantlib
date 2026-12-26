@@ -91,7 +91,7 @@ public class Rounding {
         case Down:
             break;
         case Up:
-            // Align with C++ QuantLib v1.42.1 (rounding.cpp:55):
+            // Align with C++ QuantLib (rounding.cpp:55):
             // only add 1 when there is a non-zero fractional part to round up
             if ( modVal != 0.0 ) {
                 lvalue += 1.0;

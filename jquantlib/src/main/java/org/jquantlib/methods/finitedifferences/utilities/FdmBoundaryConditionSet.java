@@ -27,7 +27,7 @@ import java.util.Collection;
 /**
  * Typed list of boundary conditions for the Fdm framework.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/utilities/fdmboundaryconditionset.hpp which on the C++ side is just
+ * Java port of C++ ql/methods/finitedifferences/utilities/fdmboundaryconditionset.hpp which on the C++ side is just
  * the typedef
  * <pre>
  * typedef OperatorTraits&lt;FdmLinearOp&gt;::bc_set FdmBoundaryConditionSet;

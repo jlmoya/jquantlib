@@ -73,13 +73,13 @@ public class Swap extends Instrument {
     protected double[] legBPS;
 
     /**
-     * Per-leg discount factor at the leg's start date. Mirrors C++ v1.42.1
+     * Per-leg discount factor at the leg's start date. Mirrors C++
      * {@code Swap::startDiscounts_} ({@code ql/instruments/swap.hpp:137}).
      */
     protected double[] startDiscounts;
 
     /**
-     * Per-leg discount factor at the leg's maturity date. Mirrors C++ v1.42.1
+     * Per-leg discount factor at the leg's maturity date. Mirrors C++
      * {@code Swap::endDiscounts_} ({@code ql/instruments/swap.hpp:137}).
      */
     protected double[] endDiscounts;
@@ -166,7 +166,7 @@ public class Swap extends Instrument {
     }
 
     /**
-     * Returns the BPS of leg {@code j}. Mirrors C++ v1.42.1 ql/instruments/swap.hpp Swap::legBPS(Size j) const.
+     * Returns the BPS of leg {@code j}. Mirrors C++ ql/instruments/swap.hpp Swap::legBPS(Size j) const.
      */
     public /*@Real*/ double legBPS(final int j) /* @ReadOnly */ {
         requireLeg(j);
@@ -176,7 +176,7 @@ public class Swap extends Instrument {
     }
 
     /**
-     * Returns the NPV of leg {@code j}. Mirrors C++ v1.42.1 ql/instruments/swap.hpp Swap::legNPV(Size j) const.
+     * Returns the NPV of leg {@code j}. Mirrors C++ ql/instruments/swap.hpp Swap::legNPV(Size j) const.
      */
     public /*@Real*/ double legNPV(final int j) /* @ReadOnly */ {
         requireLeg(j);
@@ -186,7 +186,7 @@ public class Swap extends Instrument {
     }
 
     /**
-     * Returns the discount factor at the start date of leg {@code j}. Mirrors C++ v1.42.1
+     * Returns the discount factor at the start date of leg {@code j}. Mirrors C++
      * {@code Swap::startDiscounts(Size j) const} ({@code ql/instruments/swap.hpp:94}).
      *
      */
@@ -198,7 +198,7 @@ public class Swap extends Instrument {
     }
 
     /**
-     * Returns the discount factor at the maturity date of leg {@code j}. Mirrors C++ v1.42.1
+     * Returns the discount factor at the maturity date of leg {@code j}. Mirrors C++
      * {@code Swap::endDiscounts(Size j) const} ({@code ql/instruments/swap.hpp:100}).
      *
      */
@@ -235,7 +235,7 @@ public class Swap extends Instrument {
     }
 
     /**
-     * Returns leg {@code j} of this swap. Mirrors C++ v1.42.1 {@code Swap::leg(Size j)}
+     * Returns leg {@code j} of this swap. Mirrors C++ {@code Swap::leg(Size j)}
      * ({@code ql/instruments/swap.hpp:160}).
      */
     public Leg leg(final int j) /* @ReadOnly */ {
@@ -388,14 +388,14 @@ public class Swap extends Instrument {
 
         /**
          * Per-leg discount factor at the leg's start date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
-         * v1.42.1 {@code Swap::results::startDiscounts} ({@code ql/instruments/swap.hpp:153}).
+         * {@code Swap::results::startDiscounts} ({@code ql/instruments/swap.hpp:153}).
          *
          */
         public double[] startDiscounts = NOT_PROVIDED;
 
         /**
          * Per-leg discount factor at the leg's maturity date. Populated by {@code DiscountingSwapEngine}. Mirrors C++
-         * v1.42.1 {@code Swap::results::endDiscounts} ({@code ql/instruments/swap.hpp:153}).
+         * {@code Swap::results::endDiscounts} ({@code ql/instruments/swap.hpp:153}).
          *
          */
         public double[] endDiscounts = NOT_PROVIDED;

@@ -32,7 +32,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builder for {@link MCDoubleBarrierEngine}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/barrieroption/mcdoublebarrierengine.hpp} {@code MakeMCDoubleBarrierEngine<RNG,S>} factory. The
  * random numbers are pseudo-random unless {@link #withLowDiscrepancy()} is called; in C++ they are a template argument.
  */

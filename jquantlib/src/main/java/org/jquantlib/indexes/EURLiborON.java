@@ -21,7 +21,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Overnight EUR LIBOR index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/eurlibor.hpp} ({@code EURLiborON}). Extends
+ * Port of C++ QuantLib {@code ql/indexes/ibor/eurlibor.hpp} ({@code EURLiborON}). Extends
  * {@link DailyTenorEURLibor} with 0 settlement days (overnight tenor).
  *
  * @author JQuantLib migration team

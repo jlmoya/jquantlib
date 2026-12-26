@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Kruger log-cubic interpolation (Kruger derivative, non-monotonic) over the log of y.
  * <p>
  * Mirrors C++ {@code KrugerLogCubic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 178-189).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 178-189).
  *
  * @author JQuantLib migration contributors
  */

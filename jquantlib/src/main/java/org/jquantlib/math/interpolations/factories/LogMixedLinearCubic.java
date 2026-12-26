@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Log-mixed-linear-cubic interpolation factory and traits.
  * <p>
  * Mirrors C++ {@code LogMixedLinearCubic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 269-302).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 269-302).
  *
  * @see LogMixedLinearCubicInterpolation
  */

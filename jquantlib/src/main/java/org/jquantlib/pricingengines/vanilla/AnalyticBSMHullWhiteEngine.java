@@ -40,8 +40,7 @@ import org.jquantlib.time.Date;
  * Analytic European-option pricer including stochastic interest rates (Black-Scholes equity + Hull-White short-rate).
  *
  * <p>Port of {@code QuantLib::AnalyticBSMHullWhiteEngine}
- * (v1.42.1 ql/pricingengines/vanilla/analyticbsmhullwhiteengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/analyticbsmhullwhiteengine.{hpp,cpp}).
  *
  * <p><strong>Method.</strong> Brigo-Mercurio (Interest Rate Models, ch.3) show
  * that under deterministic equity vol the Black-Scholes price under stochastic Hull-White rates can be recovered by

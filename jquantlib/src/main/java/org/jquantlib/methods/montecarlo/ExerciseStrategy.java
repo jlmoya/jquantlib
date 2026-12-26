@@ -31,7 +31,7 @@ import org.jquantlib.model.marketmodels.CurveState;
 /**
  * Exercise strategy interface for LMM/market-model Monte Carlo pricing.
  * <p>
- * Mirrors C++ {@code ExerciseStrategy<CurveState>} template (ql/methods/montecarlo/exercisestrategy.hpp v1.42.1). The
+ * Mirrors C++ {@code ExerciseStrategy<CurveState>} template (ql/methods/montecarlo/exercisestrategy.hpp). The
  * C++ template is always instantiated with {@code CurveState} in the market-model context, so the Java interface is
  * non-generic (per design decision P3K-2).
  * <p>
@@ -39,7 +39,7 @@ import org.jquantlib.model.marketmodels.CurveState;
  * instrument should exercise.
  *
  * @author Jose Moya
- * @see "ql/methods/montecarlo/exercisestrategy.hpp" v1.42.1
+ * @see "ql/methods/montecarlo/exercisestrategy.hpp"
  */
 public interface ExerciseStrategy {
 

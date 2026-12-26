@@ -33,8 +33,7 @@ import java.util.List;
  * Single-path early-exercise pricer for vanilla American options under the Longstaff-Schwartz Monte Carlo regression.
  *
  * <p>Port of {@code QuantLib::AmericanPathPricer}
- * (v1.42.1 ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp}).
  *
  * <p>The basis system is built from the polynomial family at the requested
  * order, then augmented with one extra entry equal to the payoff itself — mirrors C++

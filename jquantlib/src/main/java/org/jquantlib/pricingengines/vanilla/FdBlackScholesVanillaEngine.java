@@ -59,7 +59,7 @@ import org.jquantlib.time.Date;
 /**
  * Finite-differences Black-Scholes vanilla option engine.
  * <p>
- * Java port of v1.42.1 {@code ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}. With optional
+ * Java port of C++ {@code ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}}. With optional
  * cash dividends, quanto adjustment and local volatility.
  *
  * <h3>Constructor variants</h3>
@@ -73,7 +73,7 @@ import org.jquantlib.time.Date;
  *       — with quanto helper.</li>
  * </ul>
  *
- * <h3>Default parameters (matching C++ v1.42.1)</h3>
+ * <h3>Default parameters (matching C++)</h3>
  * {@code tGrid=100, xGrid=100, dampingSteps=0, scheme=Douglas}.
  *
  */
@@ -153,7 +153,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     }
 
     /**
-     * Quanto overload — adds an {@link FdmQuantoHelper} hook (matches the C++ v1.42.1 constructor
+     * Quanto overload — adds an {@link FdmQuantoHelper} hook (matches the C++ constructor
      * {@code (process, quantoHelper, tGrid, xGrid, damping)}). No discrete dividends; Spot model; Douglas scheme.
      */
     public FdBlackScholesVanillaEngine(final GeneralizedBlackScholesProcess process, final FdmQuantoHelper quantoHelper,
@@ -192,7 +192,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param process                  GBS process
      * @param dividends                discrete cash dividends (null / empty = none)
@@ -413,12 +413,12 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
         QL.require(a.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
 
-        // maturity / settlement (per v1.42.1)
+        // maturity / settlement (per v1.44.1)
         final Date exerciseDate = a.exercise.lastDate();
         final double maturity = process.time(exerciseDate);
         final Date settlementDate = process.riskFreeRate().currentLink().referenceDate();
 
-        // 0. Cash dividend model — Spot or Escrowed (port of v1.42.1
+        // 0. Cash dividend model — Spot or Escrowed (port of C++
         // fdblackscholesvanillaengine.cpp lines 109-152)
         double spotAdjustment = 0.0;
         DividendSchedule dividendSchedule = new DividendSchedule();

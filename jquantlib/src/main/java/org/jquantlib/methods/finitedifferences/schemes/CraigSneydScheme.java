@@ -30,7 +30,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Craig-Sneyd operator-splitting ADI scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/craigsneydscheme.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/craigsneydscheme.{hpp,cpp}}.
  * <p>
  * The scheme is a predictor-corrector ADI method. A predictor explicit step is followed by implicit per-direction
  * solves. A corrector then applies the mixed part (with weight {@code mu}) and repeats the implicit sweeps.

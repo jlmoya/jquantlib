@@ -29,7 +29,7 @@ import org.jquantlib.math.interpolations.MixedLinearCubicInterpolation;
  * Monotonic Spline log-mixed-linear-cubic interpolation factory.
  * <p>
  * Mirrors C++ {@code MonotonicLogMixedLinearCubic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 319-328).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 319-328).
  *
  * @author JQuantLib migration contributors
  */

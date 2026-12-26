@@ -22,7 +22,7 @@
 
 /*! \file bicgstab.hpp
     \brief Biconjugate gradient stabilized method
-    Ported from QuantLib v1.42.1.
+    Ported from QuantLib.
 */
 
 package org.jquantlib.math.matrixutilities;
@@ -36,7 +36,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
  * <p>Solves the linear system A*x = b using the BiCGStab algorithm.
  * Optionally uses a preconditioner M (applied as M^{-1}*x).
  *
- * <p>Ported from QuantLib v1.42.1
+ * <p>Ported from QuantLib
  * {@code ql/math/matrixutilities/bicgstab.hpp} and {@code .cpp}.
  *
  * @see <a href="http://www.netlib.org/templates/templates.pdf">

@@ -38,8 +38,8 @@ import org.jquantlib.time.Weekday;
  * Uzbekistan Stock Exchange calendar.
  * <p>
  * Faithful port of {@code ql/time/calendars/uzbekistan.{hpp,cpp}} from
- * QuantLib v1.43 @ {@code 6b57206e04598f092efee66e3b367efc84771995}. New in
- * v1.43. Uses the tabulated moon-sighting Islamic holidays — see
+ * QuantLib. New in
+ * v1.44.1. Uses the tabulated moon-sighting Islamic holidays — see
  * {@link IslamicHolidays.MoonSightingMethod}.
  *
  * @author Jose Moya

@@ -41,7 +41,7 @@ import java.util.List;
  * Note: corrTimes must include all rateTimes but the last.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/piecewiseconstantcorrelation.hpp" v1.42.1
+ * @see "ql/models/marketmodels/piecewiseconstantcorrelation.hpp"
  */
 public abstract class PiecewiseConstantCorrelation {
 

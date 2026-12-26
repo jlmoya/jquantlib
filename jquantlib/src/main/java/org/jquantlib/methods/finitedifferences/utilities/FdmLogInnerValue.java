@@ -32,7 +32,7 @@ import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpLayout;
 /**
  * Cell-averaging inner-value calculator for log-space (ln S) grids.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — specifically
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}} — specifically
  * {@code FdmLogInnerValue}, which is a specialisation of {@code FdmCellAveragingInnerValue} with
  * {@code gridMapping = exp}.
  * <p>

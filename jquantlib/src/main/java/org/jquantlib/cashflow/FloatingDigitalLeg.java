@@ -45,7 +45,7 @@ import org.jquantlib.time.Schedule;
 /**
  * A leg of digital coupons, the common part of the builders of such legs.
  * <p>
- * Port of the function template {@code FloatingDigitalLeg} of C++ QuantLib v1.43
+ * Port of the function template {@code FloatingDigitalLeg} of C++ QuantLib
  * ({@code ql/cashflows/cashflowvectors.hpp}).
  */
 public class FloatingDigitalLeg< InterestRateIndexType extends InterestRateIndex,

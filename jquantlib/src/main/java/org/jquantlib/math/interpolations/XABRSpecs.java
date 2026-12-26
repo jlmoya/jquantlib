@@ -32,7 +32,7 @@ import org.jquantlib.model.VolatilityType;
  * provides a concrete impl of this interface, supplying the model-specific dimension, default values, guess synthesis,
  * parameter transformations, and volatility evaluation.
  *
- * <p>Mirrors the implicit "Model" concept from C++ v1.42.1
+ * <p>Mirrors the implicit "Model" concept from C++
  * {@code xabrinterpolation.hpp} lines 51-321.
  */
 public interface XABRSpecs {

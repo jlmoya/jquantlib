@@ -40,7 +40,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * where {@code rebase} corrects for a possibly different reference date of the
  * underlying discounting curve.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code SpreadFittingMethod}
+ * <p>Faithful port of QuantLib {@code SpreadFittingMethod}
  * (ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}).
  *
  */

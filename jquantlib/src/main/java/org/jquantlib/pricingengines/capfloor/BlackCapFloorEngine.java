@@ -144,7 +144,7 @@ public class BlackCapFloorEngine extends CapFloor.Engine {
     }
 
     /**
-     * Mirrors C++ blackcapfloorengine.cpp lines 77-166.
+     * Mirrors C++ blackcapfloorengine.cpp lines 75-164.
      *
      * <p>Populates {@code results.value} plus the named additionalResults
      * (vega, optionletsPrice, optionletsVega, optionletsDelta, optionletsDiscountFactor, optionletsAtmForward,

@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.BrownianGenerator;
  * <p>Holds the dimension/ordering bookkeeping, the {@link BrownianBridge}, and the per-call bridging
  * over a Gaussian sample. Subclasses supply the Gaussian source by implementing {@link #nextSequence()}.
  *
- * <p>Faithful port of QuantLib v1.42.1 {@code SobolBrownianGeneratorBase}
+ * <p>Faithful port of QuantLib {@code SobolBrownianGeneratorBase}
  * ({@code ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.{hpp,cpp}}).
  *
  * @author Jose Moya

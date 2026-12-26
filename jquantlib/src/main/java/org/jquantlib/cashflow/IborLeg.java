@@ -166,7 +166,7 @@ public class IborLeg {
 
     /**
      * convenience overload mirroring C++ default {@code IborLeg::inArrears(bool flag = true)}
-     * (ql/cashflows/iborcoupon.hpp:155).
+     * (ql/cashflows/iborcoupon.hpp:158).
      */
     public IborLeg inArrears() {
         return inArrears(true);

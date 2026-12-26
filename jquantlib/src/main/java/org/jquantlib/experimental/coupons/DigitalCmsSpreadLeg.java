@@ -41,7 +41,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Helper class building a sequence of digital CMS-spread coupons.
  * <p>
- * Port of C++ QuantLib v1.43 {@code DigitalCmsSpreadLeg} in
+ * Port of C++ QuantLib {@code DigitalCmsSpreadLeg} in
  * {@code ql/experimental/coupons/digitalcmsspreadcoupon.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)

@@ -41,7 +41,7 @@ import java.util.List;
 /**
  * One-dimensional FDM mesher for the Black-Scholes equity process (log-space).
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/fdmblackscholesmesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/fdmblackscholesmesher.{hpp,cpp}}.
  * <p>
  * The mesh is built in log(S) space. Forward prices are propagated through the dividend schedule to
  * derive the global min and max of the spot path. The grid boundaries are then set to
@@ -52,7 +52,7 @@ import java.util.List;
 public class FdmBlackScholesMesher extends Fdm1dMesher {
 
     /**
-     * Full constructor mirroring C++ v1.42.1 {@code FdmBlackScholesMesher::FdmBlackScholesMesher}.
+     * Full constructor mirroring C++ {@code FdmBlackScholesMesher::FdmBlackScholesMesher}.
      *
      * @param size             number of grid points
      * @param process          GBS process (provides spot, r, q, vol)

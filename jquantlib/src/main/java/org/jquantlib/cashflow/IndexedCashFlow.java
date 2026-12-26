@@ -47,7 +47,7 @@ import org.jquantlib.util.Visitor;
  * {@code i(T)/i(0)}, which is a bond-type setting. {@code growthOnly = true} means {@code i(T)/i(0) - 1}, which is a
  * swap-type setting.
  *
- * <p>Mirrors C++ {@code QuantLib::IndexedCashFlow} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::IndexedCashFlow}
  * (cashflows/indexedcashflow.{hpp,cpp}).
  *
  * @author JQuantLib migration team

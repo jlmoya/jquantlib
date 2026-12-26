@@ -47,7 +47,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Sums {@code discount[i-1] * payoff(path[i] / path[i-1])} for {@code i=2..n-1}, matching the C++ template form where
  * index 0 is "today" and index 1..n-1 are the reset / fixing times.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code PerformanceOptionPathPricer} declared in
+ * Mirrors C++ QuantLib {@code PerformanceOptionPathPricer} declared in
  * {@code ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp}}.
  */
 public final class PerformanceOptionPathPricer extends PathPricer< Path > {

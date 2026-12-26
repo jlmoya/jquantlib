@@ -41,7 +41,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Continuously-monitored double-barrier option pricing engine using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/experimental/barrieroption/mcdoublebarrierengine.hpp}. The template argument {@code RNG} is an argument of the
  * constructor.
  *

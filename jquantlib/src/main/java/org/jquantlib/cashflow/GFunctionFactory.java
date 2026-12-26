@@ -40,7 +40,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Factory for {@link GFunction} variants used by Hagan-style CMS pricing.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code GFunctionFactory} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Three
+ * Mirrors C++ QuantLib {@code GFunctionFactory} in {@code ql/cashflows/conundrumpricer.{hpp,cpp}}. Three
  * variants are exposed:
  * <ul>
  *   <li>{@link #newGFunctionStandard(int, double, int)} — closed-form

@@ -56,7 +56,7 @@ public class CADLiborON extends DailyTenorLibor {
     }
 
     public CADLiborON(final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 cadlibor.hpp (CADLiborON)
+        // align(indexes.ibor): match C++ cadlibor.hpp (CADLiborON)
         // dayCounter=Actual365Fixed (was Actual360). Same correction as the
         // (overnight) CAD LIBOR template per OpenGamma "Interest Rate
         // Instruments and Market Conventions Guide".

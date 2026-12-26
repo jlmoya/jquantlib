@@ -178,7 +178,7 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
     /**
      * At-the-money level at time {@code t}, or {@link Constants#NULL_REAL} when the surface does not know one.
      * <p>
-     * Mirrors C++ v1.43 {@code BlackVolTermStructure::atmLevel(Time)}
+     * Mirrors C++ {@code BlackVolTermStructure::atmLevel(Time)}
      * ({@code ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp}).
      */
     public /*@Real*/ double atmLevel(final /*@Time*/ double t) {
@@ -186,7 +186,7 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
     }
 
     /**
-     * The smile for a given option date. Mirrors C++ v1.43
+     * The smile for a given option date. Mirrors C++
      * {@code BlackVolTermStructure::smileSection(const Date&, bool)}.
      */
     public SmileSection smileSection(final Date maturity, final boolean extrapolate) {
@@ -199,7 +199,7 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
     }
 
     /**
-     * The smile for a given option time. Mirrors C++ v1.43 {@code BlackVolTermStructure::smileSection(Time, bool)}.
+     * The smile for a given option time. Mirrors C++ {@code BlackVolTermStructure::smileSection(Time, bool)}.
      */
     public SmileSection smileSection(final /*@Time*/ double maturity, final boolean extrapolate) {
         checkRange(maturity, extrapolate);
@@ -224,7 +224,7 @@ public abstract class BlackVolTermStructure extends VolatilityTermStructure impl
 
     /**
      * Adapter turning a {@link BlackVolTermStructure} slice into a {@link SmileSection}. Mirrors the anonymous-namespace
-     * {@code BlackVolSmileSectionAdapter} of C++ v1.43
+     * {@code BlackVolSmileSectionAdapter} of C++
      * ({@code ql/termstructures/volatility/equityfx/blackvoltermstructure.cpp}).
      */
     private static final class BlackVolSmileSectionAdapter extends SmileSection {

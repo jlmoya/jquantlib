@@ -40,9 +40,8 @@ import java.util.Map;
  * Analytic engine for European continuous geometric average-price Asian options under the Heston stochastic-vol model.
  *
  * <p>Port of
- * {@code QuantLib::AnalyticContinuousGeometricAveragePriceAsianHestonEngine} (v1.42.1
- * ql/experimental/asian/analytic_cont_geom_av_price_heston.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code QuantLib::AnalyticContinuousGeometricAveragePriceAsianHestonEngine} (
+ * ql/experimental/asian/analytic_cont_geom_av_price_heston.{hpp,cpp}).
  *
  * <p>Implements the Kim & Wee (2014) analytical solution
  * (<i>Pricing of geometric Asian options under Heston's stochastic volatility model</i>, Quant. Finance 14:10,

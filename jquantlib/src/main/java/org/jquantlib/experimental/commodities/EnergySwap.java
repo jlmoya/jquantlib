@@ -34,7 +34,7 @@ import java.util.TreeMap;
 /**
  * Energy swap.
  * <p>
- * Java port of QuantLib v1.42.1 {@code energyswap.{hpp,cpp}}.
+ * Java port of QuantLib {@code energyswap.{hpp,cpp}}.
  * <p>
  * The pricing implementation ({@code performCalculations}) is delegated to subclasses ({@link EnergyVanillaSwap},
  * {@link EnergyBasisSwap}); the inherited {@link EnergyCommodity#calculateSecondaryCostAmounts} helper remains

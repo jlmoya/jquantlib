@@ -46,7 +46,7 @@ import java.util.Base64;
  * Joe-Kuo D7 free direction-integer initializers for {@link SobolRsg}.
  *
  * <p>Faithful Java port of the C++ {@code JoeKuoD7initializers} table from
- * {@code ql/math/randomnumbers/sobolrsg.cpp} (v1.42.1, {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}), covering 1899
+ * {@code ql/math/randomnumbers/sobolrsg.cpp}, covering 1899
  * dimensions. The table is a publication by Stephen Joe and Frances Kuo of free direction integers calibrated for
  * "Property A" and improved two-dimensional projections, distributed under a BSD-style license documented at
  * <http://web.maths.unsw.edu.au/~fkuo/sobol/>.

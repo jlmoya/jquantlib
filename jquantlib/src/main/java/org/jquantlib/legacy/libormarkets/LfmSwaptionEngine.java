@@ -22,7 +22,7 @@ import org.jquantlib.time.Date;
 /**
  * Libor forward model swaption engine — Black formula on a Rebonato-derived swaption-volatility surface.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lfmswaptionengine.{hpp,cpp}}.
  *
  * <p>In C++ this is {@code GenericModelEngine<LiborForwardModel,

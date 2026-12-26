@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Interface for inflation cap stripping (i.e. from price surfaces).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYOptionletStripper}
+ * <p>Mirrors C++ {@code QuantLib::YoYOptionletStripper}
  * ({@code ql/experimental/inflation/yoyoptionletstripper.hpp}).
  *
  * <p>Strippers return K slices of the volatility surface at a given T.

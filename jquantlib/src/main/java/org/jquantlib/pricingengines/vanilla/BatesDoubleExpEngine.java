@@ -24,7 +24,7 @@ import org.jquantlib.model.equity.BatesDoubleExpModel;
 /**
  * Bates engine variant for asymmetric double-exponential jumps (Kou).
  *
- * <p>Port of QuantLib v1.42.1
+ * <p>Port of QuantLib
  * {@code ql/pricingengines/vanilla/batesengine.{hpp,cpp}} {@code BatesDoubleExpEngine}.
  *
  * <p>Jump magnitude has the asymmetric double-exponential density

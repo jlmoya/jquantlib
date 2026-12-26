@@ -34,10 +34,9 @@ import java.util.function.Function;
 /**
  * Default event Latent Model.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class DefaultLatentModel} (declared in
- * {@code ql/experimental/credit/defaultprobabilitylatentmodel.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/credit/defaultprobabilitylatentmodel.hpp}).
  *
  * <p>Models joint default events in a portfolio based on a generic Latent
  * Model. It models solely the default events in a portfolio, not making any reference to severities, exposures, etc. An

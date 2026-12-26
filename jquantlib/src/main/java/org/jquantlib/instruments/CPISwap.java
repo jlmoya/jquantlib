@@ -49,7 +49,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Zero-inflation-indexed-ratio-with-base swap.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::CPISwap}
+ * <p>Mirrors C++ {@code QuantLib::CPISwap}
  * ({@code ql/instruments/cpiswap.{hpp,cpp}}).
  *
  * <p>Fixed x zero-inflation, i.e. fixed x {@code CPI(i'th fixing) / CPI(base)}

@@ -42,7 +42,7 @@ import org.jquantlib.time.Frequency;
  * Pricing").
  * <p>
  * Mirrors {@code QuantLib::SuoWangDoubleBarrierEngine} from
- * {@code ql/experimental/barrieroption/suowangdoublebarrierengine.cpp} (v1.42.1).
+ * {@code ql/experimental/barrieroption/suowangdoublebarrierengine.cpp}.
  *
  * <p>Supports {@link DoubleBarrierType#KnockIn} and {@link DoubleBarrierType#KnockOut}.
  * The series truncation defaults to 5 terms (matching the C++ default).

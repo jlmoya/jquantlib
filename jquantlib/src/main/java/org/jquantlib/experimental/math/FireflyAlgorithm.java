@@ -37,7 +37,7 @@ import java.util.Comparator;
 /**
  * Firefly Algorithm with Differential Evolution hybrid.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/fireflyalgorithm.{hpp,cpp}}.
  *
  * <p>Reference: Yang, Xin-She (2009) Firefly Algorithm, Levy Flights and

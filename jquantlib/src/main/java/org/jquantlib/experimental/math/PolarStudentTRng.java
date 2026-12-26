@@ -29,7 +29,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Polar transformation Student-t random number generator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/polarstudenttrng.hpp}.
  *
  * <p>See "Polar Generation of Random Variates With the t-Distribution",

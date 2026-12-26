@@ -36,7 +36,7 @@ import org.jquantlib.model.marketmodels.MarketModelPathwiseMultiProduct;
  * a {@code [start, end)} caplet-index range. Useful for testing pathwise market vegas.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseMultiDeflatedCap}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp}).
  *
  * @author Jose Moya
  */

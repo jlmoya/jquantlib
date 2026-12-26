@@ -46,7 +46,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  * stored, needing O(memory&middot;n) storage and work per step instead of the O(n&sup2;) of dense BFGS, at the price of
  * linear rather than superlinear convergence.
  * <p>
- * Ported from C++ QuantLib v1.43 {@code ql/math/optimization/lbfgsb.{hpp,cpp}} — new in that release.
+ * Ported from C++ QuantLib {@code ql/math/optimization/lbfgsb.{hpp,cpp}} — new in that release.
  *
  * @author Jose Moya
  * @category optimizers

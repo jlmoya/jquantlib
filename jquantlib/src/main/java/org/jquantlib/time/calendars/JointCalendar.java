@@ -76,7 +76,7 @@ public class JointCalendar extends Calendar {
     /**
      * Constructs a JointCalendar from a list of underlying calendars.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/calendars/jointcalendar.cpp
+     * Mirrors C++ ql/time/calendars/jointcalendar.cpp
      * {@code JointCalendar(const std::vector<Calendar>&, JointCalendarRule)}.
      */
     public JointCalendar(final List< Calendar > calendars, final JointCalendarRule rule) {
@@ -199,7 +199,7 @@ public class JointCalendar extends Calendar {
          * set of underlying child calendars and rule, so added/removed
          * holidays on one JointCalendar must NOT alias sibling instances.
          * <p>
-         * Mirrors C++ v1.42.1 ql/time/calendars/jointcalendar.cpp:127-128,
+         * Mirrors C++ ql/time/calendars/jointcalendar.cpp:127-128,
          * which calls {@code new JointCalendar::Impl(c1, c2, r)} per
          * construction (each instance owns its own Impl, not a static-shared
          * one as in {@code TARGET}/{@code UnitedStates}).

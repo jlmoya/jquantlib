@@ -31,7 +31,7 @@ package org.jquantlib.daycounters;
 import org.jquantlib.time.Date;
 
 /**
- * Actual/364 day count convention. Port of v1.42.1
+ * Actual/364 day count convention. Port of C++
  * {@code ql/time/daycounters/actual364.hpp}.
  */
 public class Actual364 extends DayCounter {

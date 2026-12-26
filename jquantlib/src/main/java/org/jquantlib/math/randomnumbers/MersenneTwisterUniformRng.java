@@ -218,7 +218,7 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
      * <p>
      * The state of the generator is exactly the same as a new generator built with the same seed via the {@code (int)}
      * constructor — i.e. the long is narrowed to its low 32 bits and dispatched to the {@code init_genrand}-style
-     * {@link #setSeed(int)} path. This matches the C++ v1.42.1 reference, where
+     * {@link #setSeed(int)} path. This matches the C++ reference, where
      * {@code MersenneTwisterUniformRng(unsigned long seed)} runs {@code seedInitialization(seed)}, which assigns
      * {@code mt[0] = s & 0xffffffffUL} and continues with the standard {@code init_genrand} recurrence.
      * </p>
@@ -300,11 +300,11 @@ public class MersenneTwisterUniformRng implements RandomNumberGenerator {
 
     @Override
     public long nextInt32() {
-        // C++ v1.42.1 uses unsigned long; mask high 32 bits off the sign-extended
+        // C++ uses unsigned long; mask high 32 bits off the sign-extended
         // Java long so the value lies in [0, 2^32-1] exactly as in C++.
         // Fixes negative-uniform bug in next() that surfaced when the inverse
         // cumulative normal (MTBrownianGenerator path) is fed values outside (0,1).
-        // (matches v1.42.1 mt19937uniformrng.hpp.)
+        // (matches C++ mt19937uniformrng.hpp.)
         return next(32) & 0xFFFFFFFFL;
     }
 

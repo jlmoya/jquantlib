@@ -48,7 +48,7 @@ import org.jquantlib.time.calendars.Target;
  * Pricing engine for soft barrier european options using an analytical formula.
  * <p>
  * Mirrors {@code QuantLib::AnalyticSoftBarrierEngine} from
- * {@code ql/pricingengines/barrier/analyticsoftbarrierengine.cpp} (v1.42.1).
+ * {@code ql/pricingengines/barrier/analyticsoftbarrierengine.cpp}.
  * <p>
  * Formulas are taken from "The complete guide to option pricing formulas 2nd Ed", E.G. Haug, p.165. Implements a closed
  * form solution for soft barrier options originally introduced by Hart and Ross (1994).

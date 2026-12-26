@@ -75,7 +75,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
      * Optional override of the local max date, normally the last node. Set by the bootstrap when an instrument's
      * latest relevant date falls after its pillar.
      * <p>
-     * Mirrors C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
+     * Mirrors C++ {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
      */
     private Date maxDate;
     private /*@Time*/ double[] times;
@@ -89,7 +89,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
 
     /**
      * Build a spread discount curve from explicit (dates, discount-factor spreads) pillars.
-     * Mirrors the C++ public constructor at {@code spreaddiscountcurve.hpp:30}.
+     * Mirrors the C++ public constructor at {@code spreaddiscountcurve.hpp:31}.
      */
     public InterpolatedSpreadDiscountCurve(final Class< I > classI, final Handle< YieldTermStructure > baseCurve,
             final Date[] dates, final double[] dfs, final Interpolator interpolator) {
@@ -121,7 +121,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
     //
 
     /**
-     * Bootstrap-friendly constructor. Mirrors C++ protected ctor at {@code spreaddiscountcurve.hpp:53}.
+     * Bootstrap-friendly constructor. Mirrors C++ protected ctor at {@code spreaddiscountcurve.hpp:50}.
      * The dates / data arrays are filled later by the bootstrapper via {@link #setDates(Date[])} and
      * {@link #setData(double[])}.
      */
@@ -238,7 +238,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
 
     /**
      * Compute the spread factor at time {@code t}, mirroring C++ {@code calcSpread}
-     * ({@code spreaddiscountcurve.hpp:184}).
+     * ({@code spreaddiscountcurve.hpp:161}).
      */
     private double calcSpread(final double t) {
         QL.require(interpolation != null, "spread interpolation not initialised");
@@ -267,7 +267,7 @@ public class InterpolatedSpreadDiscountCurve< I extends Interpolator > extends R
 
     /**
      * Rebuild the spread interpolation, mirroring C++ {@code updateInterpolation}
-     * ({@code spreaddiscountcurve.hpp:213}).
+     * ({@code spreaddiscountcurve.hpp:181}).
      */
     private void updateInterpolation() {
         QL.require(dates[0].equals(referenceDate()),

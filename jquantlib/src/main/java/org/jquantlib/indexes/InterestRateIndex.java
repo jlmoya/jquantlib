@@ -60,7 +60,7 @@ public abstract class InterestRateIndex extends Index implements Observer {
         this.currency = currency;
         this.dayCounter = dayCounter;
 
-        // C++ v1.42.1 ql/indexes/interestrateindex.cpp:38-40 explicitly avoids
+        // C++ ql/indexes/interestrateindex.cpp:38-40 explicitly avoids
         // Period::normalize() ("does too much; we want to leave days alone")
         // and only collapses 12N*Months -> N*Years. Match that behavior.
         if ( tenor.units() == TimeUnit.Months && tenor.length() % 12 == 0 ) {

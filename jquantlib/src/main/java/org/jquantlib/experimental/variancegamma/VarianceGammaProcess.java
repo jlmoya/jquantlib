@@ -50,14 +50,14 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * Variance Gamma stochastic process.
  *
  * <p>Port of {@code QuantLib::VarianceGammaProcess}
- * (v1.42.1 ql/experimental/variancegamma/variancegammaprocess.{hpp,cpp}).
+ * (ql/experimental/variancegamma/variancegammaprocess.{hpp,cpp}).
  *
  * <p>This class describes the stochastic volatility process. With a
  * Brownian motion given by db = theta dt + sigma dW_t, then a Variance Gamma process X is defined by evaluating this
  * Brownian motion at sample times driven by a Gamma process. If T is the value of a Gamma process with mean 1 and
  * variance rate nu then the Variance Gamma process is given by X(t) = B(T).
  *
- * <p>Like the C++ original (v1.42.1), {@link #drift(double, double)} and
+ * <p>Like the C++ original, {@link #drift(double, double)} and
  * {@link #diffusion(double, double)} are not implemented in this class, since the Variance Gamma process is not
  * described by an Ito SDE in the usual sense. Engines such as {@link VarianceGammaEngine} read the raw parameters via
  * {@link #sigma()}, {@link #nu()} and {@link #theta()} and price options analytically.

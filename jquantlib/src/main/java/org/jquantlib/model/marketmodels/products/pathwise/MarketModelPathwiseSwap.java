@@ -40,13 +40,13 @@ import java.util.Arrays;
  * forward rate.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseSwap}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductswap.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductswap.{hpp,cpp}).
  *
  * <p>Useful primarily as a building block for breakable swaps; tested against
  * the non-pathwise Swap product in {@code testInverseFloater}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/pathwise/pathwiseproductswap" v1.42.1
+ * @see "ql/models/marketmodels/products/pathwise/pathwiseproductswap"
  */
 public class MarketModelPathwiseSwap extends MarketModelPathwiseMultiProduct {
 

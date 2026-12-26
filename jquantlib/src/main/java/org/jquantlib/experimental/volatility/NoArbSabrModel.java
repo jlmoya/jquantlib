@@ -37,7 +37,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * No-arbitrage SABR model (Doust 2012).
  *
- * <p>Line-by-line port of QuantLib v1.42.1
+ * <p>Line-by-line port of QuantLib
  * {@code ql/experimental/volatility/noarbsabr.{hpp,cpp}}.
  *
  * <p>Parameter bounds (Doust 2012, Table 1):

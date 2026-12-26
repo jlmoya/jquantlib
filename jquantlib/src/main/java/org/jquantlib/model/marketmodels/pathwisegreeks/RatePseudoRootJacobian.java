@@ -45,7 +45,7 @@ import java.util.List;
  * discretely-compounding money-market measure).
  *
  * <p>Mirrors C++ {@code RatePseudoRootJacobian}
- * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.{hpp,cpp}).
  *
  * @author Jose Moya
  */

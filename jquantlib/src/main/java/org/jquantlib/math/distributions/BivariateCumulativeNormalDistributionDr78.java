@@ -50,7 +50,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>
  * For this implementation, see "Option pricing formulas", E.G. Haug, McGraw-Hill 1998.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code BivariateCumulativeNormalDistributionDr78} in
+ * Mirrors C++ QuantLib {@code BivariateCumulativeNormalDistributionDr78} in
  * {@code ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}}.
  */
 public class BivariateCumulativeNormalDistributionDr78 implements Ops.BinaryDoubleOp {

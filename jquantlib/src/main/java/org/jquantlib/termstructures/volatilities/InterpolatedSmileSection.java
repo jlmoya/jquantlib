@@ -46,10 +46,10 @@ import org.jquantlib.time.Date;
  * ({@code InterpolatedSmileSection<Cubic>}) — Java single-dispatch translates to a runtime
  * {@link Interpolation.Interpolator} factory.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib
  * {@code ql/termstructures/volatility/interpolatedsmilesection.{hpp,cpp}}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>Template specialisation flattened: ctor takes
  *      {@code Interpolation.Interpolator interpolator} (default {@link

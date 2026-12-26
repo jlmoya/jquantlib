@@ -39,7 +39,7 @@ import org.jquantlib.time.Date;
  * Two-dimensional finite-differences Black-Scholes vanilla engine for basket
  * options on two underlyings (Min / Max / Average / Spread payoffs).
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/pricingengines/basket/fd2dblackscholesvanillaengine.{hpp,cpp}}.
  * <p>
  * The PDE for {@code V(S1, S2, t)} is rolled back on a tensor-product
@@ -58,7 +58,7 @@ import org.jquantlib.time.Date;
  * </ul>
  * exactly mirroring C++ {@code Fd2dBlackScholesVanillaEngine::calculate}.
  *
- * <h3>Defaults (matching C++ v1.42.1)</h3>
+ * <h3>Defaults (matching C++)</h3>
  * {@code xGrid = yGrid = 100, tGrid = 50, dampingSteps = 0,
  *  scheme = Hundsdorfer, localVol = false}.
  *
@@ -98,7 +98,7 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1
+     * Full constructor mirroring C++
      * {@code Fd2dBlackScholesVanillaEngine}.
      *
      * @param p1                       GBS process for asset 1

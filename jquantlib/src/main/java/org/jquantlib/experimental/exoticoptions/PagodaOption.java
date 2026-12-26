@@ -50,7 +50,7 @@ import java.util.List;
  *
  * <p>This implementation still does not manage seasoned options.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * ql/experimental/exoticoptions/pagodaoption.{hpp,cpp}.</p>
  *
  * @author Jose Moya

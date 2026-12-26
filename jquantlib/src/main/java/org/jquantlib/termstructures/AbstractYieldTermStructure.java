@@ -310,7 +310,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     @Override
     public final InterestRate zeroRate(final Date d, final DayCounter dayCounter, final Compounding comp,
             final Frequency freq, final boolean extrapolate) {
-        // v1.42.1 yieldtermstructure.cpp:98 — branch on timeFromReference(d)
+        // v1.44.1 yieldtermstructure.cpp:98 — branch on timeFromReference(d)
         // == 0 rather than d == referenceDate(). The two are NOT equivalent:
         // under day-counters whose yearFraction returns 0 for non-equal
         // adjacent dates (e.g. Aug 30 -> Aug 31 under Thirty360 BondBasis),
@@ -375,7 +375,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
             final Frequency freq, final boolean extrapolate) {
         if ( d1.equals(d2) ) {
             checkRange(d1, extrapolate);
-            // Align to C++ v1.42.1: instantaneous forward rate uses a centered
+            // Align to C++: instantaneous forward rate uses a centered
             // finite difference over [t - dt/2, t + dt/2] with dt = 1e-4.
             /*@Time*/
             final double dt = 1.0e-4;
@@ -425,7 +425,7 @@ abstract public class AbstractYieldTermStructure extends AbstractTermStructure i
     @Override
     public InterestRate forwardRate(final /*@Time*/ double time1, final /*@Time*/ double time2, final Compounding comp,
             final Frequency freq, final boolean extrapolate) {
-        // Align to C++ v1.42.1: when t1 == t2, use a centered finite difference
+        // Align to C++: when t1 == t2, use a centered finite difference
         // over [t1 - dt/2, t1 + dt/2] with dt = 1e-4 (matches QuantLib's
         // YieldTermStructure::forwardRate(Time,Time,...)). For t2 > t1 the
         // forward rate is computed directly from the discount ratio.

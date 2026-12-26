@@ -32,8 +32,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Adapter that maps a coterminal-measure {@link MarketModel} to a forward-measure model.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/cotswaptofwdadapter.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/cotswaptofwdadapter.{hpp,cpp}}.
  *
  * @see CotSwapToFwdAdapterFactory
  */

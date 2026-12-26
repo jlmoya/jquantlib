@@ -39,8 +39,7 @@ import org.jquantlib.time.Weekday;
 /**
  * Botswana calendar.
  * <p>
- * Faithful port of {@code ql/time/calendars/botswana.{hpp,cpp}} from QuantLib
- * v1.42.1 @ {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * Faithful port of {@code ql/time/calendars/botswana.{hpp,cpp}} from QuantLib.
  *
  * <p>Holidays from the Botswana
  * <a href="http://www.ilo.org/dyn/travail/docs/1766/Public%20Holidays%20Act.pdf">Public Holidays Act</a>.

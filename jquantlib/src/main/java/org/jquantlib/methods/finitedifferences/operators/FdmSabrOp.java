@@ -55,7 +55,7 @@ import java.util.List;
  *       {@code rho * nu * exp(x) * f^beta * d^2/df dx}</li>
  * </ul>
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/fdmsabrop.{hpp,cpp}}.
  *
  */

@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * {@link FdmMesher} composed of N {@link Fdm1dMesher} 1D meshes.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/meshers/fdmmeshercomposite.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/meshers/fdmmeshercomposite.{hpp,cpp}.
  * <p>
  * Each direction's per-cell {@code dplus / dminus / location} is delegated to the corresponding 1D mesh, indexed by the
  * iterator's coordinate along that direction. The {@link FdmLinearOpLayout} is built from the per-direction sizes when

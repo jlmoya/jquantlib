@@ -51,7 +51,7 @@ import java.util.List;
  * Factory that builds {@link FlatVol} models from market data.
  *
  * <p>Mirrors {@code FlatVolFactory} from
- * {@code ql/models/marketmodels/models/flatvol.{hpp,cpp}} (QuantLib v1.42.1).
+ * {@code ql/models/marketmodels/models/flatvol.{hpp,cpp}}.
  *
  * <p>C++ {@code FlatVolFactory} extends {@code MarketModelFactory} (which itself
  * extends {@code Observable}) and {@code Observer}; in this Java port we compose a {@link DefaultObservable} delegate

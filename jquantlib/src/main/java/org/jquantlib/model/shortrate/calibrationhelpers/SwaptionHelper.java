@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * Swaption calibration helper.
  * <p>
- * Port of C++ v1.42.1 {@code ql/models/shortrate/calibrationhelpers/swaptionhelper.{hpp,cpp}}.
+ * Port of C++ {@code ql/models/shortrate/calibrationhelpers/swaptionhelper.{hpp,cpp}}.
  * <p>
  * With an overnight index the underlying is an overnight-indexed swap; engines that are based on a model treat it as a
  * vanilla swap, which is at best a decent proxy.

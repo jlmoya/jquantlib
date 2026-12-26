@@ -38,7 +38,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Path pricer for the European vanilla payoff.
  *
  * <p>Java port of the inline {@code EuropeanPathPricer} class declared
- * in {@code QuantLib v1.42.1 ql/pricingengines/vanilla/mceuropeanengine.hpp}.
+ * in {@code QuantLib ql/pricingengines/vanilla/mceuropeanengine.hpp}.
  *
  * <p>Mirrors C++ {@code Real EuropeanPathPricer::operator()(const Path&)}:
  * the payoff is evaluated at the path's terminal value and discounted by the (precomputed) constant discount factor.

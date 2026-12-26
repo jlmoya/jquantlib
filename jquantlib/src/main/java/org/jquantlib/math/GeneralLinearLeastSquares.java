@@ -39,9 +39,8 @@ import java.util.List;
 /**
  * General linear least-squares regression solved via SVD.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/math/generallinearleastsquares.hpp}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of {@code QuantLib
+ * ql/math/generallinearleastsquares.hpp}.
  *
  * <p>The C++ template version is parameterised over container/iterator
  * types and basis-function callables. Java-side this port specialises to the only call sites the LSM machinery uses:

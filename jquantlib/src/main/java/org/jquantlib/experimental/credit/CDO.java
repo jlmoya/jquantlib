@@ -44,9 +44,8 @@ import java.util.List;
 /**
  * Collateralized debt obligation (Hull-White probability-bucketing engine).
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::CDO}
- * ({@code ql/experimental/credit/cdo.{hpp,cpp}}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code QuantLib::CDO}
+ * ({@code ql/experimental/credit/cdo.{hpp,cpp}}).
  *
  * <p>Prices a mezzanine CDO tranche with loss given default between attachment
  * point {@code D_1} and detachment point {@code D_2 > D_1}. For purchased

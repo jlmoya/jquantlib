@@ -43,7 +43,7 @@ import java.util.List;
 /**
  * Caplet volatility term structure based on volatility transformation.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/basismodels/tenoroptionletvts.hpp/.cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/basismodels/tenoroptionletvts.hpp/.cpp}.
  * <p>
  * This class transforms a caplet volatility term structure quoted for a base (short) tenor index into an equivalent
  * structure for a target (long) tenor index. The transformation is based on expressing the longer-tenor FRA rate as a

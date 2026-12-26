@@ -34,7 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
 /**
  * Multi-step Swap.
  * <p>
- * Mirrors C++ {@code class MultiStepSwap} (ql/models/marketmodels/products/multistep/multistepswap.{hpp,cpp} v1.42.1).
+ * Mirrors C++ {@code class MultiStepSwap} (ql/models/marketmodels/products/multistep/multistepswap.{hpp,cpp}).
  * <p>
  * Per step emits 2 cash flows (fixed-leg and floating-leg) for product 0. The {@code payer} flag determines the sign
  * convention: {@code multiplier_ = payer ? 1.0 : -1.0}.

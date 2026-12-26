@@ -188,7 +188,7 @@ public class HestonProcess extends StochasticProcess {
     }
 
     /**
-     * Exact non-central chi-squared sampling for the variance leg. Port of C++ v1.42.1 hestonprocess.cpp lines
+     * Exact non-central chi-squared sampling for the variance leg. Port of C++ hestonprocess.cpp lines
      * 569-582.
      */
     private double varianceDistribution(final double v, final double dw, final double dt) {
@@ -281,7 +281,7 @@ public class HestonProcess extends StochasticProcess {
         case NonCentralChiSquareVariance: {
             // Alan Lewis decorrelation trick — exact sampling for the
             // variance process, equity process driven by Ito-correction.
-            // Mirrors C++ v1.42.1 hestonprocess.cpp lines 444-460.
+            // Mirrors C++ hestonprocess.cpp lines 384-400.
             vol = (x01 > 0.0) ? Math.sqrt(x01) : 0.0;
             mu = riskFreeRate_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
                     - dividendYield_.currentLink().forwardRate(t0, t0 + dt, Compounding.Continuous).rate()
@@ -294,7 +294,7 @@ public class HestonProcess extends StochasticProcess {
         }
         case QuadraticExponential:
         case QuadraticExponentialMartingale: {
-            // Port of QuantLib v1.42.1 QuadraticExponential /
+            // Port of QuantLib QuadraticExponential /
             // QuadraticExponentialMartingale branch,
             // ql/processes/hestonprocess.cpp 461-516. See Leif
             // Andersen, "Efficient Simulation of the Heston Stochastic
@@ -350,7 +350,7 @@ public class HestonProcess extends StochasticProcess {
         case BroadieKayaExactSchemeLaguerre:
         case BroadieKayaExactSchemeTrapezoidal: {
             // Exact simulation per Broadie-Kaya 2006.
-            // C.4-C.6 port of C++ hestonprocess.cpp lines 517-543.
+            // C.4-C.6 port of C++ hestonprocess.cpp lines 457-483.
             // Variance leg via non-central chi-squared inversion;
             // conditional integrated-variance via Fourier inversion
             // dispatched on the three subschemes (HestonHelpers).

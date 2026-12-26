@@ -32,8 +32,7 @@ import org.jquantlib.QL;
 /**
  * Piecewise-constant variance abstract base.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/piecewiseconstantvariance.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/piecewiseconstantvariance.{hpp,cpp}}.
  *
  * <p>Subclasses must provide:
  * <ul>

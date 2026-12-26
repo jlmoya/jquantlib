@@ -29,7 +29,7 @@ package org.jquantlib.methods.montecarlo;
 /**
  * Data accumulated at a simulation node for Longstaff-Schwartz / parametric exercise strategies.
  * <p>
- * Mirrors C++ {@code struct NodeData} (ql/methods/montecarlo/nodedata.hpp v1.42.1). Each field directly corresponds to
+ * Mirrors C++ {@code struct NodeData} (ql/methods/montecarlo/nodedata.hpp). Each field directly corresponds to
  * its C++ counterpart:
  * <ul>
  *   <li>{@code exerciseValue} — discounted exercise value at this node</li>
@@ -45,7 +45,7 @@ package org.jquantlib.methods.montecarlo;
  * </ul>
  *
  * @author Jose Moya
- * @see "ql/methods/montecarlo/nodedata.hpp" v1.42.1
+ * @see "ql/methods/montecarlo/nodedata.hpp"
  */
 public final class NodeData {
 

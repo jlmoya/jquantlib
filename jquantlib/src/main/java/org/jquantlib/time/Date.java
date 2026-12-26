@@ -214,7 +214,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      * {@code [0, 86_400_000_000_000L)}.
      *
      * <p>Intraday support (date arithmetic — mirrors C++
-     * {@code QL_HIGH_RESOLUTION_DATE}, ql/time/date.cpp:540-548). For the
+     * {@code QL_HIGH_RESOLUTION_DATE}, ql/time/date.cpp:570-578). For the
      * vast majority of constructors (day-only) this field stays at {@code 0}
      * and {@link Date} behaves bit-identically to the pre-intraday class.
      * Identity semantics ({@link #equals}, {@link #hashCode}, {@link
@@ -274,8 +274,8 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     }
 
     /**
-     * Intraday-aware constructor. Mirrors C++ v1.42.1
-     * ql/time/date.hpp:140-145 / ql/time/date.cpp:540-548 — the
+     * Intraday-aware constructor. Mirrors C++
+     * ql/time/date.hpp:140-145 / ql/time/date.cpp:570-578 — the
      * {@code QL_HIGH_RESOLUTION_DATE} branch.
      *
      * <p>The day/month/year component is encoded into {@link #serialNumber}
@@ -301,7 +301,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
                 final int millisec, final int microsec) {
         this(fromDMY(day, month, year));
         // C++ boost time_duration
-        // (ql/time/date.cpp:540-548) tolerates fields > their natural
+        // (ql/time/date.cpp:570-578) tolerates fields > their natural
         // modular bound — fields beyond their range carry over into the
         // higher unit (e.g. 1234ms becomes 1s + 234ms). Java mirrors via
         // direct timeOfDayNanos accumulation plus floorMod normalization;
@@ -466,7 +466,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     /**
      * First day of the month to which the given date belongs.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/date.hpp:380-384.
+     * Mirrors C++ ql/time/date.hpp:380-384.
      *
      * @return a new instance
      */
@@ -477,7 +477,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
     /**
      * Whether a date is the first day of its month.
      * <p>
-     * Mirrors C++ v1.42.1 ql/time/date.hpp:386-388.
+     * Mirrors C++ ql/time/date.hpp:386-388.
      */
     public static final boolean isStartOfMonth(final Date d) {
         return d.dayOfMonth() == 1;
@@ -768,7 +768,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Hour-of-day (0-23). Mirrors C++ {@code Date::hours()}
-     * (ql/time/date.cpp:578-580). For day-only Dates this always returns 0.
+     * (ql/time/date.cpp:608-610). For day-only Dates this always returns 0.
      */
     public int hours() /* @ReadOnly */ {
         return (int) (timeOfDayNanos / 3_600_000_000_000L);
@@ -776,7 +776,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Minute-of-hour (0-59). Mirrors C++ {@code Date::minutes()}
-     * (ql/time/date.cpp:582-584).
+     * (ql/time/date.cpp:612-614).
      */
     public int minutes() /* @ReadOnly */ {
         return (int) ((timeOfDayNanos / 60_000_000_000L) % 60L);
@@ -784,7 +784,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Second-of-minute (0-59). Mirrors C++ {@code Date::seconds()}
-     * (ql/time/date.cpp:586-588).
+     * (ql/time/date.cpp:616-618).
      */
     public int seconds() /* @ReadOnly */ {
         return (int) ((timeOfDayNanos / 1_000_000_000L) % 60L);
@@ -792,7 +792,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Millisecond-of-second (0-999). Mirrors C++ {@code Date::milliseconds()}
-     * (ql/time/date.cpp:605-608).
+     * (ql/time/date.cpp:635-638).
      */
     public int milliseconds() /* @ReadOnly */ {
         return (int) ((timeOfDayNanos / 1_000_000L) % 1000L);
@@ -800,7 +800,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Microsecond-of-millisecond (0-999). Mirrors C++
-     * {@code Date::microseconds()} (ql/time/date.cpp:610-614).
+     * {@code Date::microseconds()} (ql/time/date.cpp:640-644).
      */
     public int microseconds() /* @ReadOnly */ {
         return (int) ((timeOfDayNanos / 1_000L) % 1000L);
@@ -820,7 +820,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Fractional part of the current second in {@code [0.0, 1.0)}. Mirrors
-     * C++ {@code Date::fractionOfSecond()} (ql/time/date.cpp:600-603).
+     * C++ {@code Date::fractionOfSecond()} (ql/time/date.cpp:630-633).
      */
     public double fractionOfSecond() /* @ReadOnly */ {
         return ((double) (timeOfDayNanos % 1_000_000_000L)) / 1.0e9;
@@ -1274,7 +1274,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
      * Advance (serialNumber, timeOfDayNanos) by {@code n} sub-day units,
      * propagating any overflow/underflow into the serialNumber via day
      * carry. Mirrors C++ {@code advance(ptime& dt, n, units)} for sub-day
-     * cases (ql/time/date.cpp:490-504, QL_HIGH_RESOLUTION_DATE branch).
+     * cases (ql/time/date.cpp:520-534, QL_HIGH_RESOLUTION_DATE branch).
      *
      * <p>Returns a 2-element array {@code [newSerialNumber, newTimeOfDayNanos]}.
      */
@@ -1296,7 +1296,7 @@ public class Date implements Observable, Comparable< Date >, Serializable, Clone
 
     /**
      * Underlying tick resolution. Mirrors C++ {@code Date::ticksPerSecond()}
-     * (ql/time/date.cpp:616-618). For Java's nanosecond-backed
+     * (ql/time/date.cpp:646-648). For Java's nanosecond-backed
      * {@link #timeOfDayNanos} the resolution is 1_000_000_000.
      */
     public static long ticksPerSecond() {

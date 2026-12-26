@@ -32,7 +32,7 @@ import org.jquantlib.math.ode.AdaptiveRungeKutta;
 /**
  * Matrix exponential exp(t*M) based on the ordinary-differential-equation method.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/math/matrixutilities/expm.{hpp,cpp}} (Klaus Spanderen, 2013).
+ * Java port of QuantLib {@code ql/math/matrixutilities/expm.{hpp,cpp}} (Klaus Spanderen, 2013).
  * <p>
  * The implementation mirrors the C++ algorithm exactly: for each unit basis vector {@code e_i}, the ODE
  * {@code y' = M y} is integrated from {@code 0} to {@code t} using {@link AdaptiveRungeKutta}, and the resulting vector

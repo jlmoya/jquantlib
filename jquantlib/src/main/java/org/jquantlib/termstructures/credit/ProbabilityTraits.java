@@ -35,7 +35,7 @@ package org.jquantlib.termstructures.credit;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
- * Bootstrap traits for default-probability curves — Java port of QuantLib v1.42.1 {@code probabilitytraits.hpp}.
+ * Bootstrap traits for default-probability curves — Java port of QuantLib {@code probabilitytraits.hpp}.
  *
  * <p>Three traits implementations mirror the three C++ structs
  * {@code SurvivalProbability}, {@code HazardRate}, {@code DefaultDensity}. Each encodes:

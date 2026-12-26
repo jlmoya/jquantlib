@@ -52,7 +52,7 @@ import org.jquantlib.util.Pair;
 /**
  * Yield term structure based on interpolation of simply-compounded zero rates.
  *
- * <p>Java port of v1.42.1 {@code ql/termstructures/yield/interpolatedsimplezerocurve.hpp}.
+ * <p>Java port of C++ {@code ql/termstructures/yield/interpolatedsimplezerocurve.hpp}.
  *
  * <p>Discount factor: {@code 1 / (1 + R(t) * t)} where R(t) is the interpolated simply-compounded zero rate.
  * Extrapolation past the last pillar uses flat-forward in the simply-compounded sense, mirroring C++ behaviour.
@@ -75,7 +75,7 @@ public class InterpolatedSimpleZeroCurve< I extends Interpolator > extends Abstr
      * Optional override of the curve's max date, normally the last node. Set by the bootstrap when an instrument's
      * latest relevant date falls after its pillar, so the curve is allowed to extrapolate that far.
      * <p>
-     * Mirrors C++ v1.43 {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
+     * Mirrors C++ {@code InterpolatedCurve<T>::maxDate_} ({@code ql/termstructures/interpolatedcurve.hpp:137}).
      */
     private Date maxDate;
     private /*@Time*/ double[] times;
@@ -196,7 +196,7 @@ public class InterpolatedSimpleZeroCurve< I extends Interpolator > extends Abstr
 
     @Override
     public Date maxDate() {
-        // C++ v1.43 discountcurve.hpp:111-115:
+        // C++ discountcurve.hpp:111-115:
         //   if (this->maxDate_ != Date()) return this->maxDate_;
         //   return dates_.back();
         if ( maxDate != null && !maxDate.isNull() )
@@ -275,7 +275,7 @@ public class InterpolatedSimpleZeroCurve< I extends Interpolator > extends Abstr
 
     @Override
     protected double discountImpl(final double t) {
-        // C++ v1.42.1 InterpolatedSimpleZeroCurve<T>::discountImpl
+        // C++ InterpolatedSimpleZeroCurve<T>::discountImpl
         // (interpolatedsimplezerocurve.hpp:114-128).
         double r;
         final double tMax = times[times.length - 1];

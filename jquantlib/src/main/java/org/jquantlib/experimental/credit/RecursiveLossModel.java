@@ -33,10 +33,9 @@ import java.util.TreeMap;
 /**
  * Recursive STCDO default loss model for a heterogeneous pool of names.
  *
- * <p>Java port of QuantLib v1.42.1 template
+ * <p>Java port of QuantLib template
  * {@code template <class copulaPolicy> class RecursiveLossModel} (declared in
- * {@code ql/experimental/credit/recursivelossmodel.hpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code ql/experimental/credit/recursivelossmodel.hpp}).
  *
  * <p>The pool names are heterogeneous in their default probabilities, notionals
  * and recovery rates. Correlations are given by the latent model. The recursive pricing algorithm follows

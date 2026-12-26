@@ -34,7 +34,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct.CashFlow;
  *
  * <p>Faithful Java port of C++
  * {@code QuantLib::ProxyGreekEngine}
- * (ql/models/marketmodels/proxygreekengine.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/proxygreekengine.{hpp,cpp}).
  *
  * <p>The "partial proxy simulation" of Giles &amp; Glasserman: the
  * <em>original</em> {@link MarketModelEvolver} produces the unbumped path
@@ -56,7 +56,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct.CashFlow;
  * </ul>
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/proxygreekengine.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/proxygreekengine.{hpp,cpp}"
  * @see AccountingEngine
  */
 public class ProxyGreekEngine {

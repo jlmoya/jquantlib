@@ -40,8 +40,7 @@ import org.jquantlib.time.Date;
  * Heston-model engine for European options based on analytic expansions of the implied volatility.
  *
  * <p>Port of {@code QuantLib::HestonExpansionEngine}
- * (v1.42.1 ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}).
  *
  * <p>References:
  * <ul>

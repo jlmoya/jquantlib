@@ -26,7 +26,7 @@ import org.jquantlib.math.Constants;
 /**
  * One-dimensional simple FDM mesher object working on an index.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/meshers/fdm1dmesher.hpp.
+ * Java port of C++ ql/methods/finitedifferences/meshers/fdm1dmesher.hpp.
  * <p>
  * Holds the per-cell {@code locations}, {@code dplus} (= {@code locations[i+1] - locations[i]}), and {@code dminus} (=
  * {@code locations[i] - locations[i-1]}) arrays. The class is concrete in C++ (no pure-virtual methods) and is used

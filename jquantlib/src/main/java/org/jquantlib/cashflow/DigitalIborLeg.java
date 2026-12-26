@@ -41,7 +41,7 @@ import org.jquantlib.time.Schedule;
 /**
  * Helper class building a sequence of digital Ibor-rate coupons.
  * <p>
- * Port of C++ QuantLib v1.43 {@code DigitalIborLeg} in
+ * Port of C++ QuantLib {@code DigitalIborLeg} in
  * {@code ql/cashflows/digitaliborcoupon.hpp/cpp}.
  *
  * @author Cristina Duminuco (C++ original)

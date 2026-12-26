@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
  * ∂value/∂rate adjoint with a central-difference bump of the forward rates.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseCoterminalSwaptionsNumericalDeflated}
- * (ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp} v1.42.1). Used in
+ * (ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp}). Used in
  * {@code testPathwiseVegas} as the cross-validation reference for the analytic adjoint.
  *
  * @author Jose Moya

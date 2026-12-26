@@ -128,7 +128,7 @@ public class Vasicek extends OneFactorAffineModel {
     }
 
     /**
-     * Initial short rate. Mirrors C++ v1.42.1 vasicek.hpp:58 {@code Real r0() const { return r0_; }}.
+     * Initial short rate. Mirrors C++ vasicek.hpp:58 {@code Real r0() const { return r0_; }}.
      * Used by {@link org.jquantlib.pricingengines.vanilla.AnalyticBlackVasicekEngine}.
      */
     public /* @Rate */ double r0() /* @ReadOnly */ {

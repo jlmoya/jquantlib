@@ -42,7 +42,7 @@ import java.util.List;
  * each result to forward measure.
  *
  * <p>Mirrors {@code CotSwapToFwdAdapterFactory} from
- * {@code ql/models/marketmodels/models/cotswaptofwdadapter.{hpp,cpp}} (QuantLib v1.42.1).
+ * {@code ql/models/marketmodels/models/cotswaptofwdadapter.{hpp,cpp}}.
  *
  * @author Jose Moya
  */

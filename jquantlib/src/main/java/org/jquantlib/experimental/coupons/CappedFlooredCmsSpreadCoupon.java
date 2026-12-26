@@ -40,7 +40,7 @@ import org.jquantlib.util.Visitor;
 /**
  * Capped and/or floored CMS-spread coupon.
  * <p>
- * Port of C++ QuantLib v1.43 {@code ql/experimental/coupons/cmsspreadcoupon.hpp}.
+ * Port of C++ QuantLib {@code ql/experimental/coupons/cmsspreadcoupon.hpp}.
  *
  * @author Peter Caspers (C++ original)
  */

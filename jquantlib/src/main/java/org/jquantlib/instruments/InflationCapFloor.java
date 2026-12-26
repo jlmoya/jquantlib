@@ -54,7 +54,7 @@ import java.util.List;
  * Year-on-year inflation cap/floor instrument (the only inflation cap/floor variety; ZCII swaps don't generate caplet
  * flow).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationCapFloor}
+ * <p>Mirrors C++ {@code QuantLib::YoYInflationCapFloor}
  * ({@code ql/instruments/inflationcapfloor.{hpp,cpp}}).
  *
  * <p>Note that the standard YoY inflation cap/floor defined here is different

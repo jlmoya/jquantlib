@@ -42,7 +42,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Utility class for smile-section operations.
  *
- * <p>Mirrors C++ QuantLib v1.42.1 {@code SmileSectionUtils} (smilesectionutils.hpp/.cpp).
+ * <p>Mirrors C++ QuantLib {@code SmileSectionUtils} (smilesectionutils.hpp/.cpp).
  *
  * <p>Moneyness is expressed in:
  * <ul>

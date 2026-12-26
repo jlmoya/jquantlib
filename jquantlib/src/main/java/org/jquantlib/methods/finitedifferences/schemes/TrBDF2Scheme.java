@@ -31,7 +31,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 /**
  * Trapezoidal BDF2 (TR-BDF2) time-stepping scheme.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/schemes/trbdf2scheme.hpp} (header-only template in C++; the
+ * Java port of C++ {@code ql/methods/finitedifferences/schemes/trbdf2scheme.hpp} (header-only template in C++; the
  * Java port replaces template parameter {@code TrapezoidalScheme} with the {@link TrapezoidalSubScheme} functional
  * adapter so callers can plug either {@link CrankNicolsonScheme} or {@link CraigSneydScheme} as the predictor).
  * <p>

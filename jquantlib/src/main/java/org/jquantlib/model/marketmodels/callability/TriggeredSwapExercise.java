@@ -36,7 +36,7 @@ import java.util.Arrays;
  * Parametric exercise that triggers when the coterminal swap rate exceeds a single per-exercise parameter.
  *
  * <p>Java port of {@code TriggeredSwapExercise}
- * (ql/models/marketmodels/callability/triggeredswapexercise.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/triggeredswapexercise.{hpp,cpp}).
  *
  * <p>Implements {@link MarketModelParametricExercise}. Each exercise has 1
  * variable (the current coterminal swap rate) and 1 parameter (the trigger). Exercise rule:
@@ -44,7 +44,7 @@ import java.util.Arrays;
  * strikes.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/triggeredswapexercise.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/triggeredswapexercise.hpp"
  */
 public class TriggeredSwapExercise implements MarketModelParametricExercise {
 

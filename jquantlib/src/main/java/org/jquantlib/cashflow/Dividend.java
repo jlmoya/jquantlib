@@ -35,7 +35,7 @@ import java.util.List;
  * <p>
  * This cash flow pays a predetermined amount at a given date.
  *
- * <p>JDK 25 sealed (JEP 409): permits the two v1.42.1 dividend kinds —
+ * <p>JDK 25 sealed (JEP 409): permits the two v1.44.1 dividend kinds —
  * {@link FixedDividend} (absolute amount) and {@link FractionalDividend} (percentage of nominal /
  * underlying).</p>
  *

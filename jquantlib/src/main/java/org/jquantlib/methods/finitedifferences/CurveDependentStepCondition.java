@@ -48,7 +48,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Abstract base class which allows step conditions to use both payoff and array functions. Subclasses (e.g.
  * {@code AmericanCondition}, {@code ShoutCondition}) implement {@link #applyToValue(double, double)}.
  *
- * <p>Note: no direct C++ v1.42.1 counterpart — the newer C++ step-condition
+ * <p>Note: no direct C++ counterpart — the newer C++ step-condition
  * framework is Fdm*-prefixed with a different class layout. This class remains as a Java-only shim for the two existing
  * subclasses.
  *

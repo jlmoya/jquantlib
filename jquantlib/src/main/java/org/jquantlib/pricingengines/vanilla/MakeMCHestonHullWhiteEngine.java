@@ -23,7 +23,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Fluent builder for {@link MCHestonHullWhiteEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCHestonHullWhiteEngine}
+ * <p>Java port of QuantLib {@code MakeMCHestonHullWhiteEngine}
  * (ql/pricingengines/vanilla/mchestonhullwhiteengine.hpp).
  *
  * @see MCHestonHullWhiteEngine

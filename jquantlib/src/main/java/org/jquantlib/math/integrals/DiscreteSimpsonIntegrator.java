@@ -23,8 +23,7 @@ import org.jquantlib.math.Ops;
  * Fixed-grid composite Simpson's rule {@link Integrator} on a uniform grid.
  *
  * <p>Faithful Java port of {@code QuantLib::DiscreteSimpsonIntegrator}
- * (v1.42.1 {@code ql/math/integrals/discreteintegrals.{hpp,cpp}}, pinned
- * commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Always consumes
+ * ({@code ql/math/integrals/discreteintegrals.{hpp,cpp}}, pinned). Always consumes
  * exactly {@code maxEvaluations} integrand samples regardless of the
  * requested accuracy.
  *

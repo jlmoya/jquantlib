@@ -34,7 +34,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Rank-1 lattice rules used by {@link LatticeRsg}.
  *
- * <p>Direct port of C++ v1.42.1
+ * <p>Direct port of C++
  * {@code ql/math/randomnumbers/latticerules.{hpp,cpp}}.
  *
  * <p>The four embedded tables (A/B/C/D) each carry 3600 generator

@@ -18,8 +18,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Lorig-Pagliarani-Pascucci order-3 expansion of the Heston implied volatility.
  *
  * <p>Port of {@code QuantLib::LPP3HestonExpansion}
- * (v1.42.1 ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}).
  *
  * <p>The expansion expresses implied volatility as a degree-3 polynomial
  * in {@code x = log(K/F)}. The four coefficients are evaluated once per term via the Mathematica-emitted closed-form

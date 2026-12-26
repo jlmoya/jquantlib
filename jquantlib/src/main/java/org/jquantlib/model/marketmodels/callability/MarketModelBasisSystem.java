@@ -30,7 +30,7 @@ package org.jquantlib.model.marketmodels.callability;
  * Basis system for Longstaff-Schwartz regression.
  *
  * <p>Java port of {@code MarketModelBasisSystem}
- * (ql/models/marketmodels/callability/marketmodelbasissystem.hpp v1.42.1).
+ * (ql/models/marketmodels/callability/marketmodelbasissystem.hpp).
  *
  * <p>A basis system supplies, at each exercise opportunity, a vector of
  * regression-basis function values evaluated at the current curve state. The regression of cumulated cash flows onto
@@ -42,7 +42,7 @@ package org.jquantlib.model.marketmodels.callability;
  * (e.g. {@link SwapBasisSystem}) implement both, with {@link #numberOfData()} returning {@link #numberOfFunctions()}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/marketmodelbasissystem.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/marketmodelbasissystem.hpp"
  */
 public interface MarketModelBasisSystem extends MarketModelNodeDataProvider {
 

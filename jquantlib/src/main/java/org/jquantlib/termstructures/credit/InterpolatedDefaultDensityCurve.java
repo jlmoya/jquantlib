@@ -50,7 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Default-probability term structure based on interpolation of default densities — Java port of QuantLib v1.42.1
+ * Default-probability term structure based on interpolation of default densities — Java port of QuantLib
  * {@code InterpolatedDefaultDensityCurve<Interpolator>}
  * ({@code ql/termstructures/credit/interpolateddefaultdensitycurve.hpp}).
  *

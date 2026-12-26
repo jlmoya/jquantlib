@@ -28,7 +28,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Student t-distribution density.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::StudentDistribution}
+ * <p>Java port of QuantLib {@code QuantLib::StudentDistribution}
  * ({@code ql/math/distributions/studenttdistribution.{hpp,cpp}}).
  *
  * <p>Probability density function for {@code n} degrees of freedom:

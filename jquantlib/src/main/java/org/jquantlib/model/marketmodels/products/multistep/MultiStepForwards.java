@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductMultiStep;
 /**
  * Multi-step Forward Rate Agreements.
  * <p>
- * Mirrors C++ {@code class MultiStepForwards} (ql/models/marketmodels/products/multistep/multistepforwards.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiStepForwards} (ql/models/marketmodels/products/multistep/multistepforwards.{hpp,cpp}).
  *
  * @author Jose Moya
  */

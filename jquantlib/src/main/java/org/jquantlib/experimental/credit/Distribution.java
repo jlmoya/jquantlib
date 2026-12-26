@@ -37,7 +37,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Discretized probability density and cumulative probability.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::Distribution}
+ * <p>Java port of QuantLib {@code QuantLib::Distribution}
  * ({@code ql/experimental/credit/distribution.{hpp,cpp}}).
  *
  * <p>Stores per-bucket density / cumulative / excess / cumulative-excess

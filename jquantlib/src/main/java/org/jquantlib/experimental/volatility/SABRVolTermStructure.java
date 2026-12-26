@@ -35,7 +35,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 /**
  * Implied vol surface backed by an analytic SABR model.
  *
- * <p>Faithful header-only port of QuantLib v1.42.1
+ * <p>Faithful header-only port of QuantLib
  * {@code ql/experimental/volatility/sabrvoltermstructure.hpp}. Computes the Black implied vol via the standard Hagan
  * SABR closed form {@link Sabr#sabrVolatility(double, double, double, double, double, double, double)}.
  *

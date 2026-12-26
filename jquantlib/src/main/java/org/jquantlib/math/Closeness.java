@@ -45,7 +45,7 @@ final public class Closeness {
 
     static public boolean isClose(final double x, final double y, @NonNegative final int n) {
         // Deals with +infinity and -infinity representations etc.
-        // (C++ v1.43 ql/math/comparison.hpp:47-49)
+        // (C++ ql/math/comparison.hpp:47-49)
         if (x == y) {
             return true;
         }
@@ -70,7 +70,7 @@ final public class Closeness {
 
     static public boolean isCloseEnough(final double x, final double y, @NonNegative final int n) {
         // Deals with +infinity and -infinity representations etc.
-        // (C++ v1.43 ql/math/comparison.hpp:63-65)
+        // (C++ ql/math/comparison.hpp:63-65)
         if (x == y) {
             return true;
         }
@@ -79,7 +79,7 @@ final public class Closeness {
         final double tolerance = n * Constants.QL_EPSILON;
 
         // See isClose: relative tolerance against zero degenerates.
-        // (C++ v1.43 ql/math/comparison.hpp:69-70)
+        // (C++ ql/math/comparison.hpp:69-70)
         if (x == 0.0 || y == 0.0) {
             return diff < (tolerance * tolerance);
         }

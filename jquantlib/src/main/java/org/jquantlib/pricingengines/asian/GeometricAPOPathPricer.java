@@ -34,7 +34,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
 /**
  * Path pricer for discrete geometric-average-price Asian payoffs.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/mc_discr_geom_av_price.{hpp,cpp}} {@code GeometricAPOPathPricer}.
  *
  * <p>Mirrors C++ {@code Real GeometricAPOPathPricer::operator()(const Path&)}:

@@ -30,7 +30,7 @@ import java.util.List;
 /**
  * Helper class to extract underlying, volatility etc. from a vector of Generalized Black-Scholes processes.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/pricingengines/basket/vectorbsmprocessextractor.{hpp,cpp}}.
  *
  * <p>Used by {@code FdndimBlackScholesVanillaEngine} and other basket

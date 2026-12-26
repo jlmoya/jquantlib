@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * Discretized barrier option with the Derman-Kani barrier-snap correction for lattice (tree) pricing.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/barrier/discretizedbarrieroption.{hpp,cpp}}
  * {@code DiscretizedDermanKaniBarrierOption}. Wraps an unenhanced {@link DiscretizedBarrierOption} and
  * applies the Derman-Kani linear interpolation correction near the barrier to reduce the discretisation bias when the

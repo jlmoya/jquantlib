@@ -34,7 +34,7 @@ package org.jquantlib.math;
 import org.jquantlib.QL;
 
 /**
- * Price helper free functions ported from C++ QuantLib v1.42.1 {@code ql/prices.hpp} + {@code ql/prices.cpp}.
+ * Price helper free functions ported from C++ QuantLib {@code ql/prices.hpp} + {@code ql/prices.cpp}.
  *
  * <p>Provides {@link #midEquivalent(double, double, double, double)} and
  * {@link #midSafe(double, double)}, plus the {@link PriceType} enum.

@@ -36,7 +36,7 @@ import org.jquantlib.time.Date;
  * Journal of Finance, 33 (March 1978), 177-186.
  *
  * <p>Port of {@code QuantLib::AnalyticEuropeanMargrabeEngine}
- * (v1.42.1 ql/pricingengines/exotic/analyticeuropeanmargrabeengine.{hpp,cpp}).
+ * (ql/pricingengines/exotic/analyticeuropeanmargrabeengine.{hpp,cpp}).
  */
 public class AnalyticEuropeanMargrabeEngine extends MargrabeOption.EngineImpl {
 

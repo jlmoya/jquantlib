@@ -59,7 +59,7 @@ import java.util.List;
 /**
  * Concrete YoY optionlet stripper that interpolates along each K (rather than fitting a model).
  *
- * <p>Mirrors C++ v1.42.1
+ * <p>Mirrors C++
  * {@code QuantLib::InterpolatedYoYOptionletStripper}
  * ({@code ql/experimental/inflation/interpolatedyoyoptionletstripper.hpp}).
  *

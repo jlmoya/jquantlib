@@ -41,7 +41,7 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 
 /**
- * Flat hazard-rate curve — Java port of QuantLib v1.42.1 {@code FlatHazardRate}
+ * Flat hazard-rate curve — Java port of QuantLib {@code FlatHazardRate}
  * ({@code ql/termstructures/credit/flathazardrate.{hpp,cpp}}).
  *
  * <p>Concrete {@link HazardRateStructure} with a single, time-invariant hazard

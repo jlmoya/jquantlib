@@ -22,7 +22,7 @@ package org.jquantlib.experimental.commodities;
 /**
  * US gallon unit of measure (GAL).
  * <p>
- * Java port of QuantLib v1.42.1 {@code GallonUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
+ * Java port of QuantLib {@code GallonUnitOfMeasure} from {@code petroleumunitsofmeasure.hpp}.
  */
 public class GallonUnitOfMeasure extends UnitOfMeasure {
 

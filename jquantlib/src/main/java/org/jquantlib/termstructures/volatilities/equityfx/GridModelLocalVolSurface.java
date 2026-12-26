@@ -33,7 +33,7 @@ import org.jquantlib.time.Dates;
 /**
  * Parameterized (calibratable) grid local-volatility surface.
  *
- * <p>Java port of C++ QuantLib v1.42.1
+ * <p>Java port of C++ QuantLib
  * {@code ql/termstructures/volatility/equityfx/gridmodellocalvolsurface.{hpp,cpp}} — class
  * {@code GridModelLocalVolSurface}.
  *

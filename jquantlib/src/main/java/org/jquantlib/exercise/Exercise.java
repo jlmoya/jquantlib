@@ -54,9 +54,9 @@ import java.util.List;
 /**
  * Abstract base class for exercise dates
  *
- * <p>JDK 25 sealed hierarchy (JEP 409): permits the QuantLib v1.42.1 exercise styles
+ * <p>JDK 25 sealed hierarchy (JEP 409): permits the QuantLib exercise styles
  * — {@link EuropeanExercise} and {@link EarlyExercise} (the abstract parent for American/Bermudan/Swing),
- * plus {@link RebatedExercise} which (per C++ v1.42.1 {@code ql/rebatedexercise.hpp}) derives
+ * plus {@link RebatedExercise} which (per C++ {@code ql/rebatedexercise.hpp}) derives
  * directly from {@code Exercise}.</p>
  *
  * @author Richard Gomes

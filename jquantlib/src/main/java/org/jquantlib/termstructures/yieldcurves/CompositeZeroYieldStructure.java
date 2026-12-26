@@ -40,7 +40,7 @@ import org.jquantlib.time.Frequency;
  * binary function (e.g. addition for a spread curve, subtraction for a difference
  * curve).
  * <p>
- * Port of C++ QuantLib v1.42.1
+ * Port of C++ QuantLib
  * {@code ql/termstructures/yield/compositezeroyieldstructure.hpp}. The C++ template
  * parameter {@code BinaryFunction} is realised in Java as the SAM interface
  * {@link BinaryFunction}.
@@ -163,7 +163,7 @@ public class CompositeZeroYieldStructure extends ZeroYieldStructure {
 
     @Override
     protected double zeroYieldImpl(final double t) {
-        // Mirror C++ v1.42.1 compositezeroyieldstructure.hpp:131-141:
+        // Mirror C++ compositezeroyieldstructure.hpp:131-141:
         // sample each underlying curve at the same (comp_, freq_) basis,
         // blend rates via f_, then convert the composite InterestRate to
         // continuous/NoFrequency at time t.

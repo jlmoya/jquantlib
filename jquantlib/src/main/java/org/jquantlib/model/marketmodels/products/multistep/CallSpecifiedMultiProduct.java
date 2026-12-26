@@ -43,7 +43,7 @@ import java.util.List;
  * and a rebate.
  * <p>
  * Mirrors C++ {@code class CallSpecifiedMultiProduct}
- * (ql/models/marketmodels/products/multistep/callspecifiedmultiproduct.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/products/multistep/callspecifiedmultiproduct.{hpp,cpp}).
  *
  * @author Jose Moya
  */

@@ -34,7 +34,7 @@ import org.jquantlib.experimental.volatility.ZabrSmileSection;
 
 /**
  * Sealed marker hierarchy for the four ZABR evaluation tags exposed by
- * QuantLib v1.42.1 {@code ql/termstructures/volatility/zabrsmilesection.hpp}
+ * QuantLib {@code ql/termstructures/volatility/zabrsmilesection.hpp}
  * lines 41-45:
  *
  * <pre>

@@ -33,8 +33,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
 /**
  * Composition of one or more market-model multi-products.
  * <p>
- * Mirrors C++ {@code class MultiProductComposite} (ql/models/marketmodels/products/multiproductcomposite.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiProductComposite} (ql/models/marketmodels/products/multiproductcomposite.{hpp,cpp}).
  * <p>
  * The composite behaves as a multi-product whose number-of-products is the sum of all sub-products' number-of-products,
  * with sub-products appearing sequentially.

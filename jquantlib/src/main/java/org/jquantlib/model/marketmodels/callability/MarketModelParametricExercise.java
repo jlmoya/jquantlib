@@ -32,14 +32,14 @@ import org.jquantlib.methods.montecarlo.ParametricExercise;
  * Parametric exercise strategy for callable market-model products.
  *
  * <p>Java port of {@code MarketModelParametricExercise}
- * (ql/models/marketmodels/callability/marketmodelparametricexercise.hpp v1.42.1).
+ * (ql/models/marketmodels/callability/marketmodelparametricexercise.hpp).
  *
  * <p>The C++ class derives from both {@code MarketModelNodeDataProvider} and
  * {@code ParametricExercise}; Java uses interface multiple-inheritance with the same combination. Concrete
  * implementations supply both the node data (state-variable values) and the parametric exercise rule.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/marketmodelparametricexercise.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/marketmodelparametricexercise.hpp"
  */
 public interface MarketModelParametricExercise extends MarketModelNodeDataProvider, ParametricExercise {
 

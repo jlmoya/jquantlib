@@ -48,7 +48,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Abcd parameterized volatility calibration.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/termstructures/volatility/abcdcalibration.{hpp,cpp}}.
+ * <p>Java port of QuantLib {@code ql/termstructures/volatility/abcdcalibration.{hpp,cpp}}.
  *
  * <p>Calibrates the four parameters {@code (a, b, c, d)} of {@link AbcdFunction} (Rebonato's parameterization of
  * instantaneous volatility) against a vector of Black volatilities {@code blackVols} at corresponding times {@code t}.

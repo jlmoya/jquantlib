@@ -68,7 +68,7 @@ import org.jquantlib.time.Period;
  * <p>A zero inflation swap is a simple enough instrument that the standard
  * discounting pricing engine that works for a vanilla swap also works here.
  *
- * <p>Mirrors C++ {@code QuantLib::ZeroCouponInflationSwap} at v1.42.1
+ * <p>Mirrors C++ {@code QuantLib::ZeroCouponInflationSwap}
  * (instruments/zerocouponinflationswap.{hpp,cpp}).
  *
  * @author JQuantLib migration team
@@ -325,7 +325,7 @@ public class ZeroCouponInflationSwap extends Swap {
      * that all coupons are linear in {@code fixedRate}, but the ZCIIS fixed leg uses annual compounding so neither
      * assumption holds. We compute it directly here.
      *
-     * <p>Mirrors C++ v1.42.1 {@code ZeroCouponInflationSwap::fixedLegBPS}.
+     * <p>Mirrors C++ {@code ZeroCouponInflationSwap::fixedLegBPS}.
      */
     public double fixedLegBPS() {
         calculate();
@@ -342,7 +342,7 @@ public class ZeroCouponInflationSwap extends Swap {
      * Fair fixed rate. Always means that NPV is zero for this instrument if it was created with this rate (knowing the
      * time from base to obs etc).
      *
-     * <p>Mirrors C++ v1.42.1 {@code ZeroCouponInflationSwap::fairRate}.
+     * <p>Mirrors C++ {@code ZeroCouponInflationSwap::fairRate}.
      */
     public double fairRate() {
         // Pull the inflation cashflow's amount/notional ratio and apply the

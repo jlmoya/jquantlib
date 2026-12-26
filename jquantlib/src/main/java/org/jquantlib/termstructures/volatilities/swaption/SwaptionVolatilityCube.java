@@ -49,7 +49,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
 /**
  * Swaption-volatility cube (abstract).
  *
- * <p>Port of C++ QuantLib v1.42.1 {@code
+ * <p>Port of C++ QuantLib {@code
  * ql/termstructures/volatility/swaption/swaptionvolcube.{hpp,cpp}}.
  *
  * <p>The cube is built on top of an ATM {@link SwaptionVolatilityStructure} and
@@ -57,7 +57,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  * subclasses (interpolated / SABR-fitted) decide how to combine the spreads with the ATM surface to produce a smile
  * section at any (option, swap) coordinate.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Java port deviations from C++</h3>
  * <ul>
  *  <li>C++ inherits both {@code SwaptionVolatilityDiscrete} and
  *      {@code LazyObject}. Java collapses both via the

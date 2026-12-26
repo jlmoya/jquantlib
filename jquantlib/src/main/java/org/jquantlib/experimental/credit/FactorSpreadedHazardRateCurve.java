@@ -35,7 +35,7 @@ import org.jquantlib.time.Date;
 /**
  * Default-probability structure with a multiplicative spread on hazard rates.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::FactorSpreadedHazardRateCurve}
+ * <p>Java port of QuantLib {@code QuantLib::FactorSpreadedHazardRateCurve}
  * ({@code ql/experimental/credit/factorspreadedhazardratecurve.hpp}).
  *
  * <p>This term structure remains linked to the original structure. Hazard

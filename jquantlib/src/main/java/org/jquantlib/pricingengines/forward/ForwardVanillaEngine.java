@@ -37,7 +37,7 @@ import org.jquantlib.time.Frequency;
  * process.
  *
  * <p>Java specialisation of C++
- * {@code ForwardVanillaEngine<AnalyticEuropeanEngine>} (v1.42.1 ql/pricingengines/forward/forwardengine.hpp).
+ * {@code ForwardVanillaEngine<AnalyticEuropeanEngine>} (ql/pricingengines/forward/forwardengine.hpp).
  *
  * <p>The full C++ form is a template over the inner engine type. Java's
  * default still binds the canonical {@link AnalyticEuropeanEngine} specialisation, but the inner engine can be swapped

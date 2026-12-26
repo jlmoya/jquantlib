@@ -33,7 +33,7 @@ package org.jquantlib.model.marketmodels.evolvers;
  * The vol process is an external input plugged into evolvers such as {@link SVDDFwdRatePc}.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/marketmodelvolprocess.hpp" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/marketmodelvolprocess.hpp"
  */
 public abstract class MarketModelVolProcess {
 

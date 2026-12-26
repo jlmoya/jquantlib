@@ -54,7 +54,7 @@ import org.jquantlib.time.Date;
  * FD Kluge / extended Ornstein–Uhlenbeck engine for a simple power–gas
  * spread option.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/fdklugeextouspreadengine.{hpp,cpp}}.</p>
  *
  * <p>The engine builds a 3D FD mesh (gas log-price {@code X}, jump-driven
@@ -157,7 +157,7 @@ public class FdKlugeExtOUSpreadEngine extends BasketOption.Engine {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param klugeOUProcess driving 3-factor process
      * @param rTS            risk-free term structure (provides reference

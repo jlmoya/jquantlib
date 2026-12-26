@@ -36,7 +36,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Monte Carlo pricing engine for discrete arithmetic average-strike Asian options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/mc_discr_arith_av_strike.{hpp,cpp}} {@code MCDiscreteArithmeticASEngine}.
  *
  * <p>Mirrors C++ behavior: {@code includeExerciseDate=true} so that an

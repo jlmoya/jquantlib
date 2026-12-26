@@ -35,7 +35,7 @@ import java.util.List;
  *
  * <p>{@latex[ \sigma_i(t)=(a(T_{i}-t)+d)e^{-b(T_{i}-t)}+c }
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmlinexpvolmodel.{hpp,cpp}}.
  *
  * <p>References: Brigo, Mercurio, Morini (2003) "Different Covariance

@@ -43,7 +43,7 @@ import org.jquantlib.time.Frequency;
 /**
  * Analytic engine for complex chooser option (Rubinstein 1991 closed-form, from Haug "Option Pricing Formulas").
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code AnalyticComplexChooserEngine} in
+ * Mirrors C++ QuantLib {@code AnalyticComplexChooserEngine} in
  * {@code ql/pricingengines/exotic/analyticcomplexchooserengine.{hpp,cpp}}.
  *
  * @author Jose Moya

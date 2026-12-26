@@ -27,7 +27,7 @@ import java.util.List;
  * Arithmetic-average step condition for discrete-fixing Asian options on a 2-D
  * {@link FdmMesher} (one axis = log-spot, other axis = log-running-average).
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/stepconditions/fdmarithmeticaveragecondition.{hpp,cpp}}.
  *
  * <p>On each fixing date {@code t} that appears in {@code averageTimes_}, the

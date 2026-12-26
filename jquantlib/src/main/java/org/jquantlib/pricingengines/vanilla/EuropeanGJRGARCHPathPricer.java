@@ -20,7 +20,7 @@ import org.jquantlib.methods.montecarlo.EuropeanHestonPathPricer;
 /**
  * Path pricer for European vanilla payoffs on a multi-path whose first sub-path carries the GJR-GARCH asset trajectory.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp}
  * {@code EuropeanGJRGARCHPathPricer}. The C++ class is binary-equivalent to {@code EuropeanHestonPathPricer}:
  * both evaluate the payoff at the terminal value of sub-path 0 and discount by the precomputed factor. Sub-path 1

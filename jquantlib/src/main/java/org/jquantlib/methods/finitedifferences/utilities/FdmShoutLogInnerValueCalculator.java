@@ -32,7 +32,7 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 /**
  * Inner-value calculator for a shout option in the escrowed-dividend FDM engine.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmshoutloginnervaluecalculator.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmshoutloginnervaluecalculator.{hpp,cpp}}.
  * <p>
  * A shout option grants the holder one opportunity to lock in (shout) the current intrinsic value while retaining the
  * payoff optionality from spot at maturity. At any time {@code t}, the immediate-shout value is the Black-Scholes value
@@ -87,7 +87,7 @@ public final class FdmShoutLogInnerValueCalculator implements FdmInnerValueCalcu
         final double stdDev = blackVolatility.currentLink().blackForwardVol(t, maturity, sT)
                 * Math.sqrt(maturity - t);
 
-        // Note: per C++ v1.42.1 fdmshoutloginnervaluecalculator.cpp the strike argument is s_t (the current
+        // Note: per C++ fdmshoutloginnervaluecalculator.cpp the strike argument is s_t (the current
         // log-spot location) — the shout option locks in optionality struck at the current spot evolving
         // forward to maturity. The literal payoff.strike() is only used in the intrinsic term below.
         final double npv = BlackFormula.blackFormula(payoff.optionType(), sT, fwd, stdDev, df);

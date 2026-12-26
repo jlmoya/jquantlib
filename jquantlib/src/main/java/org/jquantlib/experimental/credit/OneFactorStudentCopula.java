@@ -30,7 +30,7 @@ import org.jquantlib.quotes.Quote;
 /**
  * One-factor double Student-t copula.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code QuantLib::OneFactorStudentCopula} ({@code ql/experimental/credit/onefactorstudentcopula.{hpp,cpp}}).
  *
  * <p>Specifies the densities of M and Z to Student-t distributions with
@@ -83,7 +83,7 @@ public class OneFactorStudentCopula extends OneFactorCopula {
         y.clear();
         cumulativeY.clear();
 
-        // C++ v1.42.1 onefactorstudentcopula.cpp:48-53 uses a fixed grid even for the
+        // C++ onefactorstudentcopula.cpp:48-53 uses a fixed grid even for the
         // heaviest tails (nm = nz = 2).
         final double ymin = -10.0;
         final double ymax = 10.0;

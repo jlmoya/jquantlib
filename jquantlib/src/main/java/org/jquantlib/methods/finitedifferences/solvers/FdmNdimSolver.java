@@ -28,7 +28,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * N-dimensional finite-difference solver with multi-cubic-spline output.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/solvers/fdmndimsolver.hpp} (header-only).
  *
  * <p>C++ dispatches on {@code N} at compile time via templates

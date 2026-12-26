@@ -29,7 +29,7 @@ package org.jquantlib.model.marketmodels;
 /**
  * Abstract base for pathwise (adjoint-Greeks) market-model multi-products.
  * <p>
- * Mirrors C++ {@code class MarketModelPathwiseMultiProduct} (ql/models/marketmodels/pathwisemultiproduct.hpp v1.42.1).
+ * Mirrors C++ {@code class MarketModelPathwiseMultiProduct} (ql/models/marketmodels/pathwisemultiproduct.hpp).
  * <p>
  * This class differs from {@link MarketModelMultiProduct} in that each cash flow carries a vector of amounts rather
  * than a scalar — one amount per LIBOR rate — encoding both the payoff value (amount[0] by convention in the pathwise
@@ -41,7 +41,7 @@ package org.jquantlib.model.marketmodels;
  *
  * @author Jose Moya
  * @see MarketModelMultiProduct
- * @see "ql/models/marketmodels/pathwisemultiproduct.hpp" v1.42.1
+ * @see "ql/models/marketmodels/pathwisemultiproduct.hpp"
  */
 public abstract class MarketModelPathwiseMultiProduct {
 

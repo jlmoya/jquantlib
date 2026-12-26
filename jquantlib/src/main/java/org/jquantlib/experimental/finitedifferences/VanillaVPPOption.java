@@ -36,7 +36,7 @@ import org.jquantlib.pricingengines.PricingEngine;
 /**
  * Vanilla virtual power plant (VPP) option.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/experimental/finitedifferences/vanillavppoption.{hpp,cpp}}.</p>
  *
  * <p>A VPP option models the right (but not the obligation) to operate a

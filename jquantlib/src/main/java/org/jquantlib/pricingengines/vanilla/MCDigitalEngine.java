@@ -47,7 +47,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Pricing engine for digital options using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/vanilla/mcdigitalengine.hpp}.
  *
  * <p>Cash-at-hit path-dependent engine: detects whether the underlying

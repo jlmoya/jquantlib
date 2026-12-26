@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * Finite-difference operator for the Black-Scholes PDE in log-space.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmblackscholesop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmblackscholesop.{hpp,cpp}}.
  * <p>
  * The PDE in log-space ({@code x = ln S}) reads:
  * <pre>

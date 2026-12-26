@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * 2D Heston Fokker-Planck forward operator.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/operators/fdmhestonfwdop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/operators/fdmhestonfwdop.{hpp,cpp}}.
  * <p>
  * Discretizes the forward (Kolmogorov) equation associated with the Heston stochastic-volatility process. The two grid
  * dimensions are:
@@ -284,7 +284,7 @@ public class FdmHestonFwdOp implements FdmLinearOpComposite {
 
     @Override
     public Matrix toMatrix() {
-        // Mirrors C++ v1.42.1 FdmLinearOpComposite::toMatrix default:
+        // Mirrors C++ FdmLinearOpComposite::toMatrix default:
         //   std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))
         // Sum of the per-direction matrices returned by toMatrixDecomp().
         final List< Matrix > dcmp = toMatrixDecomp();

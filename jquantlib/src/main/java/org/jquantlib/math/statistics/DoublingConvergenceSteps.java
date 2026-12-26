@@ -22,8 +22,7 @@ package org.jquantlib.math.statistics;
  * doubling sample sizes (1, 3, 7, 15, ...; i.e., {@code 2*current + 1}).
  *
  * <p>Faithful Java port of {@code QuantLib::DoublingConvergenceSteps}
- * (v1.42.1 {@code ql/math/statistics/convergencestatistics.hpp}, pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * ({@code ql/math/statistics/convergencestatistics.hpp}).
  *
  * <p>Previously embedded as a private inner class of {@link ConvergenceStatistics};
  * promoted to a top-level public class so the canonical C++ symbol is available

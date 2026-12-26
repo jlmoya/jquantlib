@@ -70,7 +70,7 @@ public class TrinomialTree extends Tree {
      * non-uniform grids (weekend rolls, 1-day mismatches) untouched; the floor intervenes only on the
      * pathological small-mandatory-gap case.
      * <p>
-     * Mirrors the anonymous-namespace {@code kFloorThreshold} constant of C++ v1.43
+     * Mirrors the anonymous-namespace {@code kFloorThreshold} constant of C++
      * {@code ql/methods/lattices/trinomialtree.cpp}.
      */
     private static final double FLOOR_THRESHOLD = 0.01;
@@ -175,7 +175,7 @@ public class TrinomialTree extends Tree {
                     // Classical Hull-White / Clewlow trinomial probabilities for dx = v*sqrt(3). Kept in
                     // this exact form (not the algebraically-equivalent dx-based form) so cached pricing
                     // values in the Bermudan-swaption / callable-bond trees remain bit-for-bit identical to
-                    // v1.42.1 by construction rather than by FP coincidence.
+                    // v1.44.1 by construction rather than by FP coincidence.
                     final double e3 = e * Math.sqrt(3.0);
                     p1 = (1.0 + e2 / v2 - e3 / v) / 6.0;
                     p2 = (2.0 - e2 / v2) / 3.0;

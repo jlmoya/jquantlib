@@ -27,7 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Convenience cost-function wrapper around a function that maps {@code Array → Array}.
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code SimpleCostFunction} template
+ * Faithful Java port of QuantLib {@code SimpleCostFunction} template
  * (in {@code ql/math/optimization/costfunction.hpp}).
  * The C++ template parameter is a callable; here we use {@link Function} as the
  * idiomatic Java equivalent.

@@ -86,7 +86,7 @@ public class FlatSmileSection extends SmileSection {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1 {@code FlatSmileSection} with explicit volatility type and shift.
+     * Full constructor mirroring C++ {@code FlatSmileSection} with explicit volatility type and shift.
      */
     public FlatSmileSection(final /* @Time */ double exerciseTime, final double vol, final DayCounter dc,
             final /* @Real */ double atmLevel, final VolatilityType type, final double shift) {

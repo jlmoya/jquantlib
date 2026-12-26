@@ -29,7 +29,7 @@ import org.jquantlib.time.Date;
 /**
  * Yield term structure implied by an affine short-rate model at a given mesh state vector.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmaffinemodeltermstructure.{hpp,cpp}}.
+ * Java port of QuantLib {@code ql/methods/finitedifferences/utilities/fdmaffinemodeltermstructure.{hpp,cpp}}.
  *
  * <p>The structure pins a fixed evaluation time {@code t} (year-fraction
  * from the model's reference date to this term-structure's reference date) and computes the discount factor at relative

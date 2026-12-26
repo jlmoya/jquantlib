@@ -69,7 +69,7 @@ import org.jquantlib.time.Schedule;
 public abstract class CdsHelper extends RelativeDateDefaultProbabilityHelper {
 
     //
-    // protected fields — mirror C++ defaultprobabilityhelpers.hpp:107-127
+    // protected fields — mirror C++ defaultprobabilityhelpers.hpp:108-128
     //
 
     protected final Period tenor_;

@@ -27,8 +27,8 @@ import java.util.function.Function;
 /**
  * Common interface for the {@link LatentModel} integration backends.
  *
- * <p>Java port of QuantLib v1.42.1 {@code LMIntegration} (declared in
- * {@code ql/experimental/math/latentmodel.hpp}). Pinned commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of QuantLib {@code LMIntegration} (declared in
+ * {@code ql/experimental/math/latentmodel.hpp}).
  *
  * <p>Unifies the two C++ multi-dimensional integration families
  * ({@code GaussianQuadMultidimIntegrator}, {@code MultidimIntegral}) under a common factory-friendly interface so that

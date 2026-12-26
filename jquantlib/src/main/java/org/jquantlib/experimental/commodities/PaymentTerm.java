@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * Payment term: an offset (in days, on a calendar) past either trade date or pricing date.
  * <p>
- * Java port of QuantLib v1.42.1 {@code paymentterm.{hpp,cpp}}.
+ * Java port of QuantLib {@code paymentterm.{hpp,cpp}}.
  */
 public class PaymentTerm {
 

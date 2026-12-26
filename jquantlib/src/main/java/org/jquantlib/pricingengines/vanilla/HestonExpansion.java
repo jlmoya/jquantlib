@@ -30,8 +30,7 @@ package org.jquantlib.pricingengines.vanilla;
  * Interface representing a Heston-implied-volatility expansion formula.
  *
  * <p>Port of {@code QuantLib::HestonExpansion}
- * (v1.42.1 ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}).
  *
  * <p>During calibration, an instance is initialized once per implied-volatility
  * surface slice (i.e., per expiry), then queried for each strike via {@link #impliedVolatility(double, double)}.

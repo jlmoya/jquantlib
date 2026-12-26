@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * and Hyman monotonicity filtering disabled.
  * <p>
  * Mirrors C++ {@code Parabolic} in {@code ql/math/interpolations/cubicinterpolation.hpp}
- * (v1.42.1, lines 310-321). Named {@code ParabolicCubicInterpolation} in Java to avoid
+ * (v1.44.1, lines 310-321). Named {@code ParabolicCubicInterpolation} in Java to avoid
  * collision with the {@link CubicInterpolation.DerivativeApprox#Parabolic} enum constant.
  *
  * @author JQuantLib migration contributors

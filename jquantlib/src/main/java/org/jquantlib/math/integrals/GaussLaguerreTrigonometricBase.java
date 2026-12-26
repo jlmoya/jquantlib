@@ -28,9 +28,8 @@ import java.util.List;
  * Common base for Gauss-Laguerre-trigonometric quadrature polynomials.
  *
  * <p>Java port of the C++ template
- * {@code GaussLaguerreTrigonometricBase<mp_real>} from QuantLib v1.42.1
- * {@code ql/math/integrals/gausslaguerrecosinepolynomial.hpp}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * {@code GaussLaguerreTrigonometricBase<mp_real>} from QuantLib
+ * {@code ql/math/integrals/gausslaguerrecosinepolynomial.hpp}.
  *
  * <p>Holds the second-order auxiliary moment recursion shared by the Cosine
  * and Sine specialisations:

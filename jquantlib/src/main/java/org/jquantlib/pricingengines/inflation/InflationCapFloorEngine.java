@@ -44,7 +44,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Base YoY-inflation cap/floor pricing engine.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYInflationCapFloorEngine}
+ * <p>Mirrors C++ {@code QuantLib::YoYInflationCapFloorEngine}
  * ({@code ql/pricingengines/inflation/inflationcapfloorengines.{hpp,cpp}}).
  *
  * <p>The base class doesn't know what sort of vol it operates with —

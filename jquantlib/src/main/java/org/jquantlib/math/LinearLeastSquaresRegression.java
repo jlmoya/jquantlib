@@ -34,9 +34,8 @@ import java.util.List;
 /**
  * General linear least squares regression — backward-compatibility wrapper.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/math/linearleastsquaresregression.hpp::LinearLeastSquaresRegression}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Java port of {@code QuantLib
+ * ql/math/linearleastsquaresregression.hpp::LinearLeastSquaresRegression}.
  *
  * <p>This interface is supported for backward compatibility only — please
  * use {@link GeneralLinearLeastSquares} directly.

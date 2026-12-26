@@ -35,7 +35,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
 /**
  * Mesher for an exponential-jump process with high mean reversion rate and low jump intensity.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/meshers/exponentialjump1dmesher.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/meshers/exponentialjump1dmesher.{hpp,cpp}}.
  * <p>
  * Mesh for
  * <pre>

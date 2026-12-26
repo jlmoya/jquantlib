@@ -23,7 +23,7 @@ import org.jquantlib.model.ConstantParameter;
  *
  * <p>{@latex[ \rho_{i,j}=\rho + (1-\rho)e^{-\beta |i-j|} }
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code legacy/libormarketmodels/lmlinexpcorrmodel.{hpp,cpp}}.
  */
 public class LmLinearExponentialCorrelationModel extends LmCorrelationModel {

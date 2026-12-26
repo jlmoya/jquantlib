@@ -29,7 +29,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Discounted value Dirichlet boundary condition.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/utilities/fdmdiscountdirichletboundary.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/utilities/fdmdiscountdirichletboundary.{hpp,cpp}}.
  *
  * <p>Delegates to {@link FdmTimeDepDirichletBoundary} with the time-dependent
  * function {@code t -> valueOnBoundary * discount(maturityTime) / discount(t)}.

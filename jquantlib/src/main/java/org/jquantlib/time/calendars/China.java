@@ -69,7 +69,7 @@ import static org.jquantlib.time.Weekday.Sunday;
  * SSE data from <http://www.sse.com.cn/>
  * IB data from <http://www.chinamoney.com.cn/>
  *
- * <p>Aligned to C++ QuantLib v1.42.1 ({@code ql/time/calendars/china.{hpp,cpp}}).
+ * <p>Aligned to C++ QuantLib ({@code ql/time/calendars/china.{hpp,cpp}}).
  * Compared to the legacy 2008-era JQuantLib rules, the holiday tables now
  * extend through 2026 and the {@link Market#IB} (China Inter Bank) market is
  * added with its working-weekend table from 2005-2026.
@@ -114,7 +114,7 @@ public class China extends Calendar {
 
     /**
      * Returns true iff the date is an SSE holiday (covers all the tabular
-     * rules from v1.42.1 china.cpp:47-209 for years 2004-2026).
+     * rules from C++ china.cpp:47-209 for years 2004-2026).
      */
     static boolean sseIsBusinessDay(final Date date) {
         final Weekday w = date.weekday();

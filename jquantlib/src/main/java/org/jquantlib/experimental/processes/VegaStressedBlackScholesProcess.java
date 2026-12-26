@@ -34,7 +34,7 @@ import org.jquantlib.termstructures.YieldTermStructure;
 /**
  * Black-Scholes process which supports local vega stress tests.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/processes/vegastressedblackscholesprocess.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/processes/vegastressedblackscholesprocess.{hpp,cpp}}.
  * <p>
  * The diffusion is shifted upward by {@code stressLevel} when both time {@code t} is in
  * {@code [lowerTimeBorder, upperTimeBorder]} and asset {@code x} is in {@code [lowerAssetBorder, upperAssetBorder]};

@@ -36,7 +36,7 @@ import java.util.List;
  * <p>
  * decomposed on a 1D mesh of the OU state variable {@code x = r - phi(t)}.
  * <p>
- * Java port of v1.42.1 ql/methods/finitedifferences/operators/fdmhullwhiteop.{hpp,cpp}.
+ * Java port of C++ ql/methods/finitedifferences/operators/fdmhullwhiteop.{hpp,cpp}.
  *
  */
 public final class FdmHullWhiteOp implements FdmLinearOpComposite {
@@ -54,7 +54,7 @@ public final class FdmHullWhiteOp implements FdmLinearOpComposite {
 
         // dzMap = -a * x * d/dx + 0.5 * sigma^2 * d^2/dx^2
         //       = FirstDeriv.mult(-x*a) + SecondDeriv.mult(0.5*sigma^2)
-        // (matches v1.42.1 fdmhullwhiteop.cpp lines 38-42).
+        // (matches C++ fdmhullwhiteop.cpp lines 38-42).
         final FirstDerivativeOp firstDeriv = new FirstDerivativeOp(direction, mesher);
         final SecondDerivativeOp secondDeriv = new SecondDerivativeOp(direction, mesher);
 

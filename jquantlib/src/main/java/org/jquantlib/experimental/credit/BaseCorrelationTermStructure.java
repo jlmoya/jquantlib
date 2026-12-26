@@ -53,7 +53,7 @@ import static org.jquantlib.util.DataFormatters.ordinal;
  * correlation term structure. Represents the correlation for the credit loss level of a given portfolio at a given loss
  * level and time.
  *
- * <p>Java port of QuantLib v1.42.1 templated
+ * <p>Java port of QuantLib templated
  * {@code QuantLib::BaseCorrelationTermStructure<Interpolator2D_T>}
  * ({@code ql/experimental/credit/basecorrelationstructure.{hpp,cpp}}).
  *

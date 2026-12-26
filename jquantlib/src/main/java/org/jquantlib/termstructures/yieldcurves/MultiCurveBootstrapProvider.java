@@ -32,7 +32,7 @@ package org.jquantlib.termstructures.yieldcurves;
  * Adapter interface exposing a curve's {@link MultiCurveBootstrapContributor}, so {@link MultiCurve#addBootstrappedCurve}
  * can attach the curve's inner bootstrap to the parent {@link MultiCurveBootstrap}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MultiCurveBootstrapProvider} ({@code ql/termstructures/multicurve.hpp:36-39}).
+ * <p>Java port of QuantLib {@code MultiCurveBootstrapProvider} ({@code ql/termstructures/multicurve.hpp:36-39}).
  *
  * <p>Implementations (currently {@link PiecewiseYieldCurve} when wired with a {@link GlobalBootstrap}) return their
  * inner bootstrap cast as a {@link MultiCurveBootstrapContributor}, or {@code null} if the underlying bootstrap does

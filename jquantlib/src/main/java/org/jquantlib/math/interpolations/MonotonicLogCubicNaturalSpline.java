@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Monotonic natural log-cubic spline (Spline derivative + Hyman filter) over the log of y.
  * <p>
  * Mirrors C++ {@code MonotonicLogCubicNaturalSpline} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 165-176).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 165-176).
  *
  * @author JQuantLib migration contributors
  */

@@ -46,7 +46,7 @@ import java.util.List;
 /**
  * Helper class building a sequence of range-accrual floating-rate coupons.
  *
- * <p>Java port of QuantLib v1.42.1 {@code RangeAccrualLeg}
+ * <p>Java port of QuantLib {@code RangeAccrualLeg}
  * defined in {@code ql/cashflows/rangeaccrual.{hpp,cpp}}.</p>
  *
  * <p>Fluent builder API: configure with {@code withXxx(...)} setters, then

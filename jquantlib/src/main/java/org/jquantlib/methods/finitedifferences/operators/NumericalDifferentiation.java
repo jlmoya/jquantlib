@@ -29,7 +29,7 @@ import java.util.function.DoubleUnaryOperator;
 /**
  * Numerical differentiation of arbitrary order on irregularly spaced grids.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/numericaldifferentiation.{hpp,cpp}}.
  *
  * <p>Implements the algorithm of B. Fornberg, 1998

@@ -28,7 +28,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * Parabolic log-cubic interpolation (Parabolic derivative, non-monotonic) over the log of y.
  * <p>
  * Mirrors C++ {@code LogParabolic} in
- * {@code ql/math/interpolations/loginterpolation.hpp} (v1.42.1, lines 217-228).
+ * {@code ql/math/interpolations/loginterpolation.hpp} (v1.44.1, lines 217-228).
  *
  * @author JQuantLib migration contributors
  */

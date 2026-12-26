@@ -46,7 +46,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.LMMDriftCalculator;
  * {@link #setConstraintType}).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalfwdrateeulerconstrained.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalfwdrateeulerconstrained.{hpp,cpp}"
  */
 public class LogNormalFwdRateEulerConstrained extends ConstrainedEvolver {
 

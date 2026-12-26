@@ -34,11 +34,10 @@ import org.jquantlib.processes.StochasticProcessArray;
 /**
  * Monte Carlo path-dependent basket engine factory (fluent builder).
  *
- * <p>Java port of C++ QuantLib v1.42.1
+ * <p>Java port of C++ QuantLib
  * {@code ql/experimental/mcbasket/mcpathbasketengine.hpp}::
  * {@code template<class RNG = PseudoRandom, class S = Statistics> class MakeMCPathBasketEngine}
- * (lines 222-245, builder bodies 247-338). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (lines 222-245, builder bodies 247-338).
  *
  * <p>The C++ class is templated on {@code <RNG = PseudoRandom, S = Statistics>};
  * the Java port has {@code Statistics} only, and pseudo-random numbers unless {@link #withLowDiscrepancy()} is called.

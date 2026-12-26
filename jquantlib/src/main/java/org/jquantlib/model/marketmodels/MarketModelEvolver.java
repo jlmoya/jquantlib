@@ -34,7 +34,7 @@ package org.jquantlib.model.marketmodels;
  *
  * @author Ueli Hofstetter
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolver.hpp" v1.42.1
+ * @see "ql/models/marketmodels/evolver.hpp"
  */
 // Numeraires are index values, corresponding to the Size vector in C++ evolver.hpp.
 public abstract class MarketModelEvolver {

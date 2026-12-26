@@ -39,7 +39,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 /**
  * Polynomial functional form: {@code f(t) = sum_{i=0}^{n-1} c_i * t^i}.
  * <p>
- * Mirrors C++ {@code PolynomialFunction} in {@code ql/math/polynomialmathfunction.hpp} (v1.42.1).
+ * Mirrors C++ {@code PolynomialFunction} in {@code ql/math/polynomialmathfunction.hpp}.
  *
  * @author JQuantLib migration contributors
  */

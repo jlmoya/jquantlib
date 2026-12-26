@@ -54,7 +54,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
 /**
  * Polynomial-in-y, cubic-spline-in-x 2D interpolation between discrete points.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::Polynomial2DSpline}
+ * <p>Mirrors C++ {@code QuantLib::Polynomial2DSpline}
  * ({@code ql/experimental/inflation/polynomial2Dspline.hpp}).
  *
  * <p>Algorithm:

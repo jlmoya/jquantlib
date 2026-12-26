@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Static helper namespace for the {@link YoYOptionletHelper} family.
  *
- * <p>Mirrors C++ v1.42.1 {@code ql/experimental/inflation/yoyoptionlethelpers.{hpp,cpp}}
+ * <p>Mirrors C++ {@code ql/experimental/inflation/yoyoptionlethelpers.{hpp,cpp}}
  * which currently contains the single class {@code YoYOptionletHelper}. This Java class collects convenience builders
  * for that helper, mirroring the intent of the C++ header file (and providing a stable hook for future helpers if/when
  * QuantLib adds them).

@@ -83,7 +83,7 @@ public interface PiecewiseCurve< I extends Interpolator > extends YieldTermStruc
 
     /**
      * Overrides the curve's max date, which is normally the last node. See
-     * {@link Traits.Curve#setMaxDate(Date)}. Mirrors C++ v1.43 {@code ts_->maxDate_} written by
+     * {@link Traits.Curve#setMaxDate(Date)}. Mirrors C++ {@code ts_->maxDate_} written by
      * {@code IterativeBootstrap::initialize()} ({@code ql/termstructures/iterativebootstrap.hpp:215}).
      */
     void setMaxDate(final Date maxDate);

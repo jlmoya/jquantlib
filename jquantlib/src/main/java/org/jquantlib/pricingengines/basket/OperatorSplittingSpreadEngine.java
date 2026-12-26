@@ -58,7 +58,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  *       described in the C++ source).</li>
  * </ul>
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/pricingengines/basket/operatorsplittingspreadengine.{hpp,cpp}}.</p>
  *
  * @author Jose Moya

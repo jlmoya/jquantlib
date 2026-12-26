@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * Models of the recovery rate provide future values of a recovery rate in the event of a default.
  *
- * <p>Java port of QuantLib v1.42.1 abstract {@code QuantLib::RecoveryRateModel}
+ * <p>Java port of QuantLib abstract {@code QuantLib::RecoveryRateModel}
  * ({@code ql/experimental/credit/recoveryratemodel.{hpp,cpp}}).
  *
  */

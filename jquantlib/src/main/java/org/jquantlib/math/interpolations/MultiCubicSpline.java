@@ -19,7 +19,7 @@ import org.jquantlib.lang.exceptions.LibraryException;
 /**
  * N-dimensional cubic spline interpolation between discrete points.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/math/interpolations/multicubicspline.hpp}.
  *
  * <p>The C++ implementation uses heavy template recursion ({@code Int2Type<N>},

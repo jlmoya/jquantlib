@@ -71,9 +71,8 @@ import java.util.List;
 /**
  * Abstract base class for pricing engines that can generate a calibration basket of vanilla swaptions.
  *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/pricingengines/swaption/basketgeneratingengine.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Java port of C++ QuantLib
+ * {@code ql/pricingengines/swaption/basketgeneratingengine.{hpp,cpp}}.
  *
  * <p>Concrete subclasses ({@link org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dNonstandardSwaptionEngine}
  * and {@link org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dFloatFloatSwaptionEngine}) implement the four

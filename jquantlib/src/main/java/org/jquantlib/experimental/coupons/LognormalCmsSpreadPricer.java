@@ -62,7 +62,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * caplets/floorlets is done by Gauss-Hermite quadrature over the conditional Black/Bachelier formula (default 16
  * nodes).
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/experimental/coupons/lognormalcmsspreadpricer.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/experimental/coupons/lognormalcmsspreadpricer.hpp/cpp}.
  *
  * @author Peter Caspers (C++ original)
  */

@@ -27,7 +27,7 @@ import org.jquantlib.math.matrixutilities.Array;
 /**
  * Cauchy cooling: {@code T_i(k) = T0_i / k_i}. For use with {@link SamplerCauchy}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code TemperatureCauchy}.
+ * <p>Java port of QuantLib {@code TemperatureCauchy}.
  */
 public final class TemperatureCauchy implements Temperature {
 

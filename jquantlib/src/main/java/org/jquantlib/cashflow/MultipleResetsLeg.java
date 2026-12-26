@@ -52,7 +52,7 @@ import java.util.List;
 /**
  * Helper class building a sequence of {@link MultipleResetsCoupon} cashflows.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::MultipleResetsLeg} in
+ * <p>Mirrors C++ {@code QuantLib::MultipleResetsLeg} in
  * {@code ql/cashflows/multipleresetscoupon.{hpp,cpp}}.
  *
  */

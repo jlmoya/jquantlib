@@ -24,7 +24,7 @@ import org.jquantlib.math.Ops;
 
 /**
  * Adaptive Gauss-Lobatto integral with Kronrod refinement and a convergence-rate estimate.
- * line-by-line port of {@code QuantLib::GaussLobattoIntegral} (v1.42.1
+ * line-by-line port of {@code QuantLib::GaussLobattoIntegral} (
  * ql/math/integrals/gausslobattointegral.{hpp,cpp}).
  *
  * <p>Reference: W. Gander &amp; W. Gautschi, <em>Adaptive Quadrature

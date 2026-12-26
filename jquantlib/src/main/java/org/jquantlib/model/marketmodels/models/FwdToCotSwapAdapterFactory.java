@@ -42,7 +42,7 @@ import java.util.List;
  * each result to coterminal-swap measure.
  *
  * <p>Mirrors {@code FwdToCotSwapAdapterFactory} from
- * {@code ql/models/marketmodels/models/fwdtocotswapadapter.{hpp,cpp}} (QuantLib v1.42.1).
+ * {@code ql/models/marketmodels/models/fwdtocotswapadapter.{hpp,cpp}}.
  *
  * @author Jose Moya
  */

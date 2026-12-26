@@ -39,7 +39,7 @@ import org.jquantlib.QL;
 /**
  * Min-of-basket payoff: applies the base payoff to the minimum of the underlying asset values at exercise.
  *
- * <p>Ported from C++ QuantLib v1.42.1
+ * <p>Ported from C++ QuantLib
  * {@code ql/instruments/basketoption.hpp::MinBasketPayoff}.</p>
  *
  * @author Jose Moya

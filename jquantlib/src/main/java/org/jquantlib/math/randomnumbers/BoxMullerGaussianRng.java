@@ -26,7 +26,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Gaussian random-number generator using the Box-Muller polar transformation.
  * <p>
- * Faithful Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/boxmullergaussianrng.hpp}.
+ * Faithful Java port of QuantLib {@code ql/math/randomnumbers/boxmullergaussianrng.hpp}.
  * Generates pairs of independent N(0,1) samples from uniform pairs in {@code (-1,1)^2}, retrying
  * draws falling outside the unit disk. Caches the second sample of each pair.
  * <p>

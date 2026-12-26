@@ -57,7 +57,7 @@ import org.jquantlib.time.Date;
  * Analytic Variance Gamma engine for European vanilla options.
  *
  * <p>Port of {@code QuantLib::VarianceGammaEngine}
- * (v1.42.1 ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}).
+ * (ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}).
  *
  * <p>Prices European vanilla options under the Variance Gamma process via
  * an integral representation. The integration is split at x=0.1 to handle occasional singularities at zero, using a

@@ -22,8 +22,7 @@ package org.jquantlib.math.integrals;
  * {@code alpha = beta = 1/2}, weight {@code w(x) = (1-x^2)^{1/2}} on {@code [-1, 1]}.
  *
  * <p>Port of {@code QuantLib::GaussChebyshev2ndPolynomial}
- * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}).
  */
 public final class GaussChebyshev2ndPolynomial extends GaussJacobiPolynomial {
 

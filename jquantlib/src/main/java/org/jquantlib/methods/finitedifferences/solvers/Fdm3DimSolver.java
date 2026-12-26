@@ -35,7 +35,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Lazy 3-D PDE solver with bicubic + monotonic-cubic interpolation.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdm3dimsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdm3dimsolver.{hpp,cpp}}.
  * <p>
  * Rolls back the initial condition (= payoff) from maturity to time 0 using {@link FdmBackwardSolver}, then represents
  * the result as a 3D grid of {@link BicubicSplineInterpolation} (over x,y for each z-slice) composed with a

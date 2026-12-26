@@ -34,15 +34,14 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
 /**
  * Single-step market-model product abstract base.
  * <p>
- * Mirrors C++ {@code class MultiProductOneStep} (ql/models/marketmodels/products/multiproductonestep.{hpp,cpp}
- * v1.42.1).
+ * Mirrors C++ {@code class MultiProductOneStep} (ql/models/marketmodels/products/multiproductonestep.{hpp,cpp}).
  * <p>
  * This is the abstract base class that encapsulates the notion of a {@link MarketModelMultiProduct} which can be
  * evaluated in one single step (aka Rebonato's very long jump). The suggested numeraire is the terminal measure (last
  * rate index).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/products/multiproductonestep.hpp" v1.42.1
+ * @see "ql/models/marketmodels/products/multiproductonestep.hpp"
  */
 public abstract class MultiProductOneStep extends MarketModelMultiProduct {
 

@@ -45,7 +45,7 @@ import org.jquantlib.util.Observer;
 /**
  * SVI-interpolated smile section.
  *
- * <p>Mirrors C++ QuantLib v1.42.1
+ * <p>Mirrors C++ QuantLib
  * {@code ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp}}. Calibrates an {@link SviInterpolation} to a
  * set of market strike/volatility pairs and exposes the calibrated surface as a {@link SmileSection}.
  *

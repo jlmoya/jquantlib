@@ -38,7 +38,7 @@ import org.jquantlib.processes.GjrGarchProcess;
 /**
  * GJR-GARCH model for the stochastic volatility of an asset.
  *
- * <p>Faithful Java port of C++ QuantLib v1.42.1
+ * <p>Faithful Java port of C++ QuantLib
  * {@code ql/models/equity/gjrgarchmodel.{hpp,cpp}}.
  *
  * <p>Reference: Glosten, L., Jagannathan, R., Runkle, D., 1993.
@@ -65,7 +65,7 @@ public class GjrGarchModel extends CalibratedModel {
 
         // Pre-existing constraint_ (PrivateConstraint validating each
         // argument's own Constraint) plus a VolatilityConstraint enforcing
-        // beta + gamma >= 0. Mirrors C++ v1.42.1 gjrgarchmodel.cpp:58-60.
+        // beta + gamma >= 0. Mirrors C++ gjrgarchmodel.cpp:58-60.
         this.constraint_ = new CompositeConstraint(this.constraint_, new VolatilityConstraint());
 
         generateArguments();

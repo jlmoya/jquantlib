@@ -42,7 +42,7 @@ import org.jquantlib.model.marketmodels.driftcomputation.CMSMMDriftCalculator;
  * at T1 advances rates, D2 at predicted T2 corrects via average ((D1+D2)/2).
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/evolvers/lognormalcmswapratepc.{hpp,cpp}" v1.42.1
+ * @see "ql/models/marketmodels/evolvers/lognormalcmswapratepc.{hpp,cpp}"
  */
 public class LogNormalCmSwapRatePc extends MarketModelEvolver {
 

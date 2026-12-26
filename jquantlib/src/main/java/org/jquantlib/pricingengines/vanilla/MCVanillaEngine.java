@@ -45,7 +45,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Pricing engine for vanilla options using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/vanilla/mcvanillaengine.hpp}.
  *
  * <p>The C++ template uses multiple inheritance ({@code Inst::engine} +

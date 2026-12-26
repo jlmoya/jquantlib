@@ -149,3 +149,6 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - Java hyperbolic functions match all 9,466 CORE-MATH reference values. Across these values and a separate grid,
   559 comparisons with macOS system math functions differed by one unit in the last place. Python matched the
   system library on all 39,469 evaluations. These counts describe the selected inputs on that platform.
+- In `particleswarmoptimization.hpp` the built-in `DecreasingInertia` leaves the particle count uninitialized
+  and never increments its iteration counter. Java follows the documented linear schedule. A separate C++
+  implementation of that schedule reproduced the Java result.

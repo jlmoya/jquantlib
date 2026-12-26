@@ -28,7 +28,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Runge-Kutta ODE integration with adaptive stepsize.
  * <p>
- * Java port of v1.42.1 {@code ql/math/ode/adaptiverungekutta.hpp}.
+ * Java port of C++ {@code ql/math/ode/adaptiverungekutta.hpp}.
  * <p>
  * Implements the Runge-Kutta-Cash-Karp method with adaptive step-size control (Numerical Recipes in C, Chapter 16.2).
  * The integrator advances the solution of {@code y' = F(t, y)} from {@code t1} to {@code t2}.

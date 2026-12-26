@@ -43,7 +43,7 @@ import java.util.List;
  * cash-or-nothing payoffs.
  * <p>
  * Mirrors {@code QuantLib::DiscretizedDermanKaniDoubleBarrierOption} from
- * {@code ql/experimental/barrieroption/discretizeddoublebarrieroption.hpp} (v1.42.1).
+ * {@code ql/experimental/barrieroption/discretizeddoublebarrieroption.hpp}.
  *
  * @author JQuantLib migration
  */

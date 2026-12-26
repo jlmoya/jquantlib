@@ -25,8 +25,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * Generalized Gauss-Hermite polynomial with weight {@code w(x;mu) = |x|^{2*mu} * exp(-x^2)}, {@code mu > -0.5}.
  *
  * <p>Port of {@code QuantLib::GaussHermitePolynomial}
- * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * (ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}).
  *
  * <p>Three-term recurrence coefficients:
  * <pre>

@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * Discretized cap/floor for lattice (tree) pricing.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/capfloor/discretizedcapfloor.{hpp,cpp}}. Used by {@link TreeCapFloorEngine}; the
  * caplet/floorlet payoffs are decomposed into bond-options (Jamshidian-style) so that each caplet on the rate fixing at
  * {@code startTimes[i]} is priced as a put option on a discount bond maturing at {@code endTimes[i]} (and the floorlet

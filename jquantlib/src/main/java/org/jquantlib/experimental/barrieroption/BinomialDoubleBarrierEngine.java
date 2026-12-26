@@ -52,7 +52,7 @@ import java.lang.reflect.Constructor;
  * Pricing engine for double-barrier options using binomial trees.
  * <p>
  * Mirrors {@code QuantLib::BinomialDoubleBarrierEngine<T,D>} from
- * {@code ql/experimental/barrieroption/binomialdoublebarrierengine.hpp} (v1.42.1).
+ * {@code ql/experimental/barrieroption/binomialdoublebarrierengine.hpp}.
  *
  * <p>The C++ engine is a class template parametrised on tree type {@code T}
  * and discretized helper {@code D} (defaulting to {@link DiscretizedDoubleBarrierOption}). Java cannot express that

@@ -50,9 +50,8 @@ import org.jquantlib.math.matrixutilities.Matrix;
 /**
  * Broyden-Fletcher-Goldfarb-Shanno (BFGS) line-search optimization method.
  *
- * <p>Faithful Java port of QuantLib C++ v1.42.1
- * {@code ql/math/optimization/bfgs.hpp|cpp} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful Java port of QuantLib C++
+ * {@code ql/math/optimization/bfgs.hpp|cpp}.
  *
  * <p>Adapted from Numerical Recipes in C, 2nd edition. The inverse-Hessian
  * is updated each iteration via the BFGS rank-2 formula; the search direction

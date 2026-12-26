@@ -37,14 +37,13 @@ import org.jquantlib.util.Visitor;
 /**
  * Intermediate class for single/double sticky/ratchet payoffs.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::DoubleStickyRatchetPayoff}
- * ({@code ql/instruments/stickyratchet.{hpp,cpp}}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Mirrors C++ {@code QuantLib::DoubleStickyRatchetPayoff}
+ * ({@code ql/instruments/stickyratchet.{hpp,cpp}}).
  *
  * <p>Used by ratchet/sticky payoff variants. {@code initialValue1}/{@code initialValue2}
  * can be a (forward) rate or a coupon/accrualFactor.
  *
- * <p>JDK 25 sealed (JEP 409) — permits the six concrete v1.42.1 sticky/ratchet payoffs.
+ * <p>JDK 25 sealed (JEP 409) — permits the six concrete v1.44.1 sticky/ratchet payoffs.
  *
  * @author JQuantLib migration team
  */

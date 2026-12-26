@@ -24,7 +24,7 @@ import org.jquantlib.time.Frequency;
  * Two-dimensional finite-difference operator for the Black-Scholes basket /
  * spread PDE in log-space.
  * <p>
- * Java port of v1.42.1
+ * Java port of C++
  * {@code ql/methods/finitedifferences/operators/fdm2dblackscholesop.{hpp,cpp}}.
  * <p>
  * The PDE for {@code V(S1, S2, t)} reads (in log-coordinates
@@ -84,7 +84,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
     }
 
     /**
-     * Full constructor mirroring C++ v1.42.1.
+     * Full constructor mirroring C++.
      *
      * @param mesher                    2-D log-space mesh
      * @param p1                        GBS process for asset 1
@@ -252,7 +252,7 @@ public class Fdm2dBlackScholesOp implements FdmLinearOpComposite {
 
     @Override
     public Matrix toMatrix() {
-        // Mirrors C++ v1.42.1 FdmLinearOpComposite::toMatrix default:
+        // Mirrors C++ FdmLinearOpComposite::toMatrix default:
         //   std::accumulate(dcmp.begin()+1, dcmp.end(), SparseMatrix(dcmp.front()))
         // Sum of the per-direction matrices returned by toMatrixDecomp().
         final List<Matrix> dcmp = toMatrixDecomp();

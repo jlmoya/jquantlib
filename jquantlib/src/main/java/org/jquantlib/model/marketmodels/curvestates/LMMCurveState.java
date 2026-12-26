@@ -38,8 +38,7 @@ import java.util.Arrays;
 /**
  * %Curve state for %Libor market models.
  *
- * <p>Java port of {@code ql/models/marketmodels/curvestates/lmmcurvestate.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/curvestates/lmmcurvestate.{hpp,cpp}}.
  *
  * <p>Set the curve state from forward rates via {@link #setOnForwardRates(double[], int)}
  * or from discount ratios via {@link #setOnDiscountRatios(double[], int)}. After setting, the discount ratios, swap

@@ -40,7 +40,7 @@ import org.jquantlib.time.Dates;
  * market digital price.
  *
  * <p>Java port of the nested C++ class in
- * {@code ql/models/shortrate/onefactormodels/markovfunctional.hpp} lines 480-495 (v1.42.1 @ 099987f0):
+ * {@code ql/models/shortrate/onefactormodels/markovfunctional.hpp} lines 480-495:
  * <pre>
  *   class ZeroHelper {
  *     public:

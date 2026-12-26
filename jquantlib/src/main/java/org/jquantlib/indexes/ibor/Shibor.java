@@ -34,7 +34,7 @@ import org.jquantlib.time.calendars.China;
 /**
  * SHIBOR (Shanghai Interbank Offered Rate) index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/shibor.hpp/cpp}.
+ * Port of C++ QuantLib {@code ql/indexes/ibor/shibor.hpp/cpp}.
  *
  * @author JQuantLib migration team
  * @category indexes

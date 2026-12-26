@@ -25,7 +25,7 @@ import org.jquantlib.processes.StochasticProcessArray;
 /**
  * Fluent builder for {@link MCAmericanBasketEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCAmericanBasketEngine}
+ * <p>Java port of QuantLib {@code MakeMCAmericanBasketEngine}
  * (ql/pricingengines/basket/mcamericanbasketengine.hpp). C++ defaults: {@code polynomialOrder=2},
  * {@code polynomialType=LsmBasisSystem::Monomial}, calibrationSamples is forwarded to the engine.
  *

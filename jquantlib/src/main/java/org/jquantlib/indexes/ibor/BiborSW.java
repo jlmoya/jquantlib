@@ -28,7 +28,7 @@ import org.jquantlib.time.TimeUnit;
 /**
  * 1-week BIBOR index.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/indexes/ibor/bibor.hpp} ({@code BiborSW}).
+ * Port of C++ QuantLib {@code ql/indexes/ibor/bibor.hpp} ({@code BiborSW}).
  */
 public class BiborSW extends Bibor {
 

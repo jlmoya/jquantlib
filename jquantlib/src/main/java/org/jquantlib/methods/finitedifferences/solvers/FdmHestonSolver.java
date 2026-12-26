@@ -33,7 +33,7 @@ import org.jquantlib.util.LazyObject;
 /**
  * Solver for the Heston 2-factor PDE system.
  * <p>
- * Java port of v1.42.1 {@code ql/methods/finitedifferences/solvers/fdmhestonsolver.{hpp,cpp}}.
+ * Java port of C++ {@code ql/methods/finitedifferences/solvers/fdmhestonsolver.{hpp,cpp}}.
  * <p>
  * Wraps {@link Fdm2DimSolver} with an {@link FdmHestonOp} operator. The solution is in log-spot space;
  * {@link #valueAt(double, double)} converts from {@code (S, v)} to {@code (log S, v)}.
@@ -111,7 +111,7 @@ public class FdmHestonSolver extends LazyObject {
     /**
      * Analytic delta at {@code (s, v)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver::deltaAt}: {@code derivativeX(log s, v) / s} where the spline is in
+     * Mirrors C++ {@code FdmHestonSolver::deltaAt}: {@code derivativeX(log s, v) / s} where the spline is in
      * log-spot space. The {@code 1/s} factor is the chain-rule jacobian {@code dlog(s)/ds = 1/s}.
      */
     public double deltaAt(final double s, final double v) {
@@ -122,7 +122,7 @@ public class FdmHestonSolver extends LazyObject {
     /**
      * Analytic gamma at {@code (s, v)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver::gammaAt}: {@code (derivativeXX(x, v) - derivativeX(x, v)) / (s * s)}
+     * Mirrors C++ {@code FdmHestonSolver::gammaAt}: {@code (derivativeXX(x, v) - derivativeX(x, v)) / (s * s)}
      * with {@code x = log s}. The chain rule for d²/ds² of f(log s) yields {@code (f''(log s) - f'(log s)) / s²}.
      */
     public double gammaAt(final double s, final double v) {
@@ -134,7 +134,7 @@ public class FdmHestonSolver extends LazyObject {
     /**
      * Time derivative (theta) at {@code (s, v)}.
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver::thetaAt}: delegates to {@link Fdm2DimSolver#thetaAt} in log-spot
+     * Mirrors C++ {@code FdmHestonSolver::thetaAt}: delegates to {@link Fdm2DimSolver#thetaAt} in log-spot
      * space.
      */
     public double thetaAt(final double s, final double v) {
@@ -145,7 +145,7 @@ public class FdmHestonSolver extends LazyObject {
     /**
      * Mean-variance delta at {@code (s, v)} — delta with respect to the mean-reverting variance factor.
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver::meanVarianceDeltaAt}:
+     * Mirrors C++ {@code FdmHestonSolver::meanVarianceDeltaAt}:
      * {@code deltaAt(s, v) + alpha * derivativeY(log s, v)} with {@code alpha = rho * sigma / s}. Accounts for the
      * instantaneous correlation between the equity log-return and the variance factor in the Heston SDE — the chain
      * rule adds a {@code rho * sigma / s} cross-term coming from the variance-direction spline derivative.
@@ -161,7 +161,7 @@ public class FdmHestonSolver extends LazyObject {
     /**
      * Mean-variance gamma at {@code (s, v)} — second derivative wrt spot with the variance cross-term included.
      * <p>
-     * Mirrors C++ v1.42.1 {@code FdmHestonSolver::meanVarianceGammaAt}:
+     * Mirrors C++ {@code FdmHestonSolver::meanVarianceGammaAt}:
      * {@code gammaAt(s, v) + derivativeYY(x, v) * alpha^2 + 2 * derivativeXY(x, v) * alpha / s} with {@code x = log s}
      * and {@code alpha = rho * sigma / s}.
      */

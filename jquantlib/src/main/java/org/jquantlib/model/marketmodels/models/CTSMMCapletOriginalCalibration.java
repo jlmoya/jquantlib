@@ -32,8 +32,7 @@ import java.util.List;
 /**
  * "Original" CTSMM caplet calibration — solves a quadratic per rate to fit caplet vols.
  *
- * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalswaptioncalibration.{hpp,cpp}}
- * (QuantLib v1.42.1).
+ * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalswaptioncalibration.{hpp,cpp}}.
  *
  * <p>Naming note: C++ class is
  * {@code CTSMMCapletOriginalCalibration} but file name is {@code capletcoterminalswaptioncalibration.cpp}.

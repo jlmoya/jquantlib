@@ -36,12 +36,12 @@ import org.jquantlib.cashflow.Leg;
 /**
  * Base class for year-on-year inflation cap-like instruments.
  *
- * <p>Top-level alias matching the v1.42.1 C++ class name {@code QuantLib::YoYInflationCapFloor}
+ * <p>Top-level alias matching the v1.44.1 C++ class name {@code QuantLib::YoYInflationCapFloor}
  * ({@code ql/instruments/inflationcapfloor.{hpp,cpp}}). All functionality is inherited from
  * the existing {@link InflationCapFloor} port (which is the YoY-only inflation cap/floor base
- * class in v1.42.1).
+ * class in v1.44.1).
  *
- * <p>This class exists so that callers using the v1.42.1 type name resolve to the same
+ * <p>This class exists so that callers using the v1.44.1 type name resolve to the same
  * implementation; the {@link YoYInflationCap}, {@link YoYInflationFloor} and {@link YoYInflationCollar}
  * convenience subclasses below mirror the C++ inline subclasses verbatim.
  *

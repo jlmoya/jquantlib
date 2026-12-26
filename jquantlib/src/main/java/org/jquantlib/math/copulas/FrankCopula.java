@@ -38,7 +38,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * {@code C(u, v) = -1/theta * log(1 + (exp(-theta*u)-1)*(exp(-theta*v)-1)/(exp(-theta)-1))}
  * for {@code theta != 0}.
  *
- * <p>Java port of v1.42.1 {@code ql/math/copulas/frankcopula.{hpp,cpp}}.
+ * <p>Java port of C++ {@code ql/math/copulas/frankcopula.{hpp,cpp}}.
  */
 public final class FrankCopula implements Copula {
 

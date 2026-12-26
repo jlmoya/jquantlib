@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Claim associated to a default event.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::Claim}
+ * <p>Mirrors C++ {@code QuantLib::Claim}
  * ({@code ql/instruments/claim.{hpp,cpp}}). A {@code Claim} computes the payment due to the protection buyer when a
  * default event occurs. The abstract {@link #amount(Date, double, double)} hook is implemented by concrete subclasses
  * such as {@link FaceValueClaim}.

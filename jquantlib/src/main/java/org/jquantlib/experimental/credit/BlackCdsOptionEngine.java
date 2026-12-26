@@ -42,7 +42,7 @@ import org.jquantlib.time.Date;
 /**
  * Black-formula CDS-option engine.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::BlackCdsOptionEngine}
+ * <p>Java port of QuantLib {@code QuantLib::BlackCdsOptionEngine}
  * ({@code ql/experimental/credit/blackcdsoptionengine.{hpp,cpp}}).
  *
  * <p>Assumes the exercise date equals the start date of the passed CDS.

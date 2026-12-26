@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Inverse of the cumulative of the convolution of odd-T distributions.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/convolvedstudentt.{hpp,cpp}}.
  *
  * <p>Finds the inverse through a Brent root solver. The convolved distribution

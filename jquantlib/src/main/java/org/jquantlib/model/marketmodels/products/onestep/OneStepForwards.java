@@ -34,8 +34,7 @@ import org.jquantlib.model.marketmodels.products.MultiProductOneStep;
 /**
  * One-step Forward Rate Agreements.
  * <p>
- * Mirrors C++ {@code class OneStepForwards} (ql/models/marketmodels/products/onestep/onestepforwards.{hpp,cpp}
- * v1.42.1). Each product i pays {@code (forwardRate(i) - strike[i]) * accrual[i]} at paymentTime[i] in a single
+ * Mirrors C++ {@code class OneStepForwards} (ql/models/marketmodels/products/onestep/onestepforwards.{hpp,cpp}). Each product i pays {@code (forwardRate(i) - strike[i]) * accrual[i]} at paymentTime[i] in a single
  * evolution step.
  *
  * @author Jose Moya

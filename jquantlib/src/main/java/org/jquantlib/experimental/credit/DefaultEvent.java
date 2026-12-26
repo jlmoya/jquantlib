@@ -40,7 +40,7 @@ import java.util.Map;
 /**
  * Credit event on a bond of a certain seniority(ies) / currency.
  *
- * <p>Java port of QuantLib v1.42.1 {@code QuantLib::DefaultEvent}
+ * <p>Java port of QuantLib {@code QuantLib::DefaultEvent}
  * ({@code ql/experimental/credit/defaultevent.{hpp,cpp}}).
  *
  * <p>Represents a credit event affecting all bonds with a given

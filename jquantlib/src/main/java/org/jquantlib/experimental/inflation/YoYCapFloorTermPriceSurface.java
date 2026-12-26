@@ -48,7 +48,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Year-on-year cap/floor term-price surface — abstract base.
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YoYCapFloorTermPriceSurface}
+ * <p>Mirrors C++ {@code QuantLib::YoYCapFloorTermPriceSurface}
  * ({@code ql/experimental/inflation/yoycapfloortermpricesurface.{hpp,cpp}}).
  *
  * <p>Since this can create a YoY term structure it does take a YoY index.

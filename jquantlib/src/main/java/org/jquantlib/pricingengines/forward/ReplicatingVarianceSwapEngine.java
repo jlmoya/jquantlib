@@ -42,7 +42,7 @@ import java.util.List;
  * Kamal &amp; Zou,
  * <em>A Guide to Volatility and Variance Swaps</em> (1999).
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/forward/replicatingvarianceswapengine.hpp}.
  *
  * <p>As in C++, the engine does not listen to its process: after a change of the spot, the volatility or a curve, a swap

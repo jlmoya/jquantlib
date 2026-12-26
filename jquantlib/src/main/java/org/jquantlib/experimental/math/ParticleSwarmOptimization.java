@@ -33,7 +33,7 @@ import org.jquantlib.math.randomnumbers.SobolRsg;
 /**
  * Particle Swarm Optimization (PSO).
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib
  * {@code ql/experimental/math/particleswarmoptimization.{hpp,cpp}}.
  *
  * <p>Reference: Clerc, M., Kennedy, J. (2002) The particle swarm-explosion,
@@ -758,7 +758,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
             }
         }
 
-        // C++ leaveRandomClub: unconditionally leaves one club (no minClubs_ guard in v1.42.1 .cpp)
+        // C++ leaveRandomClub: unconditionally leaves one club (no minClubs_ guard in C++ .cpp)
         private void leaveRandomClub(final int particle, final int currentClubs) {
             final long randIndex = generator_.uniformInt(1, currentClubs);
             int index = 1;
@@ -775,7 +775,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
             }
         }
 
-        // C++ joinRandomClub: unconditionally joins one club (no maxClubs_ guard in v1.42.1 .cpp)
+        // C++ joinRandomClub: unconditionally joins one club (no maxClubs_ guard in C++ .cpp)
         private void joinRandomClub(final int particle, final int currentClubs) {
             final long randIndex =
                     totalClubs_ == currentClubs ? 1 : generator_.uniformInt(1, totalClubs_ - currentClubs);

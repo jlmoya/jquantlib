@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Dupire local-volatility pricing operator.
  * <p>
- * Java port of v1.42.1 {@code ql/experimental/finitedifferences/fdmdupire1dop.{hpp,cpp}}.
+ * Java port of C++ {@code ql/experimental/finitedifferences/fdmdupire1dop.{hpp,cpp}}.
  * <p>
  * Implements the operator {@code 0.5 * sigma_loc(S)^2 * d^2/dS^2} on a 1-D mesh. Time is reversed (the operator is
  * time-independent in the local-vol formulation; {@link #setTime} is a no-op) so that backward solvers can be used

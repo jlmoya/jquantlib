@@ -42,7 +42,7 @@ import org.jquantlib.util.Observer;
 /**
  * Builds a set of curves that form a dependency cycle by driving them through a single global bootstrap.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MultiCurve} ({@code ql/termstructures/multicurve.{hpp,cpp}}).
+ * <p>Java port of QuantLib {@code MultiCurve} ({@code ql/termstructures/multicurve.{hpp,cpp}}).
  *
  * <p>Cycle-build recipe:
  * <ol>

@@ -36,10 +36,10 @@ import org.jquantlib.util.Observer;
 /**
  * Class for the quotation of delta vs vol.
  * <p>
- * Java port of QuantLib v1.42.1 {@code ql/quotes/deltavolquote.hpp}.
+ * Java port of QuantLib {@code ql/quotes/deltavolquote.hpp}.
  *
  * <p>Includes the various delta quotation types in FX markets as well as ATM
- * types. The C++ class lives under {@code ql/quotes} in v1.42.1; JQuantLib keeps it under {@code experimental.fx} (no
+ * types. The C++ class lives under {@code ql/quotes} in v1.44.1; JQuantLib keeps it under {@code experimental.fx} (no
  * behavioural difference — the package path documents that the class is part of the experimental FX tooling).
  *
  * @see org.jquantlib.pricingengines.BlackDeltaCalculator

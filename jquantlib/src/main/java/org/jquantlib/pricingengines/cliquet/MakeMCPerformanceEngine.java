@@ -23,7 +23,7 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * Fluent builder for {@link MCPerformanceEngine}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MakeMCPerformanceEngine}
+ * <p>Java port of QuantLib {@code MakeMCPerformanceEngine}
  * (ql/pricingengines/cliquet/mcperformanceengine.hpp). Note: MCPerformanceEngine is path-driven and
  * does not take explicit time steps (the option's own reset dates determine the time grid).
  *

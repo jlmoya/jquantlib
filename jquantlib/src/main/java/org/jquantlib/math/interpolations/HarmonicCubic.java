@@ -32,7 +32,7 @@ import org.jquantlib.math.matrixutilities.Array;
  * natural boundary conditions and Hyman monotonicity filtering disabled.
  * <p>
  * Mirrors C++ {@code HarmonicCubic} in {@code ql/math/interpolations/cubicinterpolation.hpp}
- * (v1.42.1, lines 284-295).
+ * (v1.44.1, lines 284-295).
  *
  * @author JQuantLib migration contributors
  */

@@ -55,7 +55,7 @@ import java.util.List;
  * A series of forward-starting (deferred-strike) options where the strike for each forward-start option is set equal to
  * a fixed percentage of the spot price at the beginning of each period.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code CliquetOption} in {@code ql/instruments/cliquetoption.{hpp,cpp}}.
+ * Mirrors C++ QuantLib {@code CliquetOption} in {@code ql/instruments/cliquetoption.{hpp,cpp}}.
  */
 public class CliquetOption extends OneAssetOption {
 
@@ -78,7 +78,7 @@ public class CliquetOption extends OneAssetOption {
     /**
      * Cliquet option arguments.
      * <p>
-     * Mirrors C++ QuantLib v1.42.1 {@code CliquetOption::arguments}.
+     * Mirrors C++ QuantLib {@code CliquetOption::arguments}.
      */
     public static class ArgumentsImpl extends OneAssetOption.ArgumentsImpl implements OneAssetOption.Arguments {
 

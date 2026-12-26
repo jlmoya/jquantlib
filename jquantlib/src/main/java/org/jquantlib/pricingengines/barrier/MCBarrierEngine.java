@@ -37,7 +37,7 @@ import org.jquantlib.time.TimeGrid;
 /**
  * Pricing engine for barrier options using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp}}. The template argument {@code RNG} is an argument of
  * the constructor.
  *

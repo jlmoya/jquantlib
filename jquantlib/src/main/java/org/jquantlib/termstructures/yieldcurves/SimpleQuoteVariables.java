@@ -36,9 +36,8 @@ import org.jquantlib.quotes.SimpleQuote;
  * {@link SimpleQuote}s as variables to be solved jointly with the curve data
  * during a {@link GlobalBootstrap}.
  *
- * <p>Faithful port of QuantLib v1.42.1
- * {@code ql/termstructures/globalbootstrapvars.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
+ * <p>Faithful port of QuantLib
+ * {@code ql/termstructures/globalbootstrapvars.{hpp,cpp}}.
  *
  * <h3>Algorithm</h3>
  * <ol>

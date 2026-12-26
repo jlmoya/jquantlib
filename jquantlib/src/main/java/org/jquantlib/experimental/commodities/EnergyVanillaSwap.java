@@ -38,7 +38,7 @@ import java.util.Map;
 /**
  * Vanilla energy swap.
  * <p>
- * Java port of QuantLib v1.42.1 {@code energyvanillaswap.{hpp,cpp}}.
+ * Java port of QuantLib {@code energyvanillaswap.{hpp,cpp}}.
  */
 public class EnergyVanillaSwap extends EnergySwap {
 
@@ -104,7 +104,7 @@ public class EnergyVanillaSwap extends EnergySwap {
     }
 
     /**
-     * Faithful port of C++ v1.42.1 energyvanillaswap.cpp performCalculations.
+     * Faithful port of C++ energyvanillaswap.cpp performCalculations.
      * <p>
      * Iterates each pricing period day by day, populates dailyPositions_ with the fixed-vs-floating leg prices in
      * (baseCurrency, baseUom), accumulates payLegValue / receiveLegValue scaled by the per-day average period quantity,

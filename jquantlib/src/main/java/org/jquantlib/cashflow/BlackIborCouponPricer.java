@@ -38,7 +38,7 @@ import org.jquantlib.time.Date;
 /**
  * Black-formula pricer for capped/floored Ibor coupons.
  * <p>
- * Mirrors C++ QuantLib v1.42.1 {@code BlackIborCouponPricer} in {@code ql/cashflows/couponpricer.{hpp,cpp}}. Supports
+ * Mirrors C++ QuantLib {@code BlackIborCouponPricer} in {@code ql/cashflows/couponpricer.{hpp,cpp}}. Supports
  * <ul>
  *   <li>shifted-lognormal volatility surfaces (via {@link BlackFormula#blackFormula})</li>
  *   <li>normal volatility surfaces (via {@link BlackFormula#bachelierBlackFormula})</li>
@@ -47,7 +47,7 @@ import org.jquantlib.time.Date;
  *       <a href="http://ssrn.com/abstract=2170721">SSRN 2170721</a>).</li>
  * </ul>
  * <p>
- * Cross-validated against v1.42.1 in
+ * Cross-validated against v1.44.1 in
  * {@code migration-harness/references/cashflows/black_ibor_timing_adjustment.json}.
  */
 public class BlackIborCouponPricer extends IborCouponPricer {
@@ -81,7 +81,7 @@ public class BlackIborCouponPricer extends IborCouponPricer {
         this(capletVol, timingAdjustment, new Handle< Quote >(new SimpleQuote(1.0)));
     }
 
-    /** Full constructor mirroring C++ v1.42.1 signature. */
+    /** Full constructor mirroring C++ signature. */
     public BlackIborCouponPricer(final Handle< OptionletVolatilityStructure > capletVol,
             final TimingAdjustment timingAdjustment, final Handle< Quote > correlation) {
         this(capletVol, timingAdjustment, correlation, null);

@@ -33,8 +33,8 @@ import org.jquantlib.time.TimeUnit;
 /**
  * Quoted year-on-year French HICP (i.e. NOT a ratio of FRHICP).
  *
- * <p>Mirrors C++ v1.42.1 {@code QuantLib::YYFRHICP}
- * ({@code ql/indexes/inflation/frhicp.hpp:43-73}).
+ * <p>Mirrors C++ {@code QuantLib::YYFRHICP}
+ * ({@code ql/indexes/inflation/frhicp.hpp:43-53}).
  *
  * <p>Family name is {@code "YY_HICP"}, region France, currency EUR, frequency
  * Monthly, availability lag 1 month, {@code ratio = false}.

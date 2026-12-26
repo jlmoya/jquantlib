@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Black-Scholes linear operator for the Fokker-Planck <strong>forward</strong> Kolmogorov equation.
  *
- * <p>Java port of v1.42.1
+ * <p>Java port of C++
  * {@code ql/methods/finitedifferences/operators/fdmblackscholesfwdop.{hpp,cpp}}.
  *
  * <p>Discretises the forward PDE for the transition density of the GBM (or

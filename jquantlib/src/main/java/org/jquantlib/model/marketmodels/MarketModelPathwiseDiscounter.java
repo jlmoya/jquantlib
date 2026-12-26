@@ -41,7 +41,7 @@ import org.jquantlib.math.transcendental.JQuantMath;
  * discounting back to t_0 multiply the {@code factors[0]} entry by the discount factor of t_0.
  *
  * <p>Mirrors C++ {@code MarketModelPathwiseDiscounter}
- * (ql/models/marketmodels/pathwisediscounter.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/pathwisediscounter.{hpp,cpp}).
  *
  * @author Jose Moya
  * @see MarketModelDiscounter

@@ -48,7 +48,7 @@ public class BootstrapHelperSorter< Helper extends BootstrapHelper > implements 
     /**
      * Orders helpers by pillar date.
      * <p>
-     * Mirrors C++ v1.43 {@code detail::BootstrapHelperSorter}
+     * Mirrors C++ {@code detail::BootstrapHelperSorter}
      * ({@code ql/termstructures/bootstraphelper.hpp:243-254}), which compares {@code pillarDate()}. For helpers that
      * do not set a distinct pillar, {@code pillarDate()} falls back to {@code latestDate()}, so this is unchanged
      * behaviour for them.

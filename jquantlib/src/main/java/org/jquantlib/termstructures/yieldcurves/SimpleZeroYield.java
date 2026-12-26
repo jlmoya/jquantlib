@@ -91,7 +91,7 @@ public class SimpleZeroYield implements Traits {
 
     @Override
     public double minValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Port of C++ SimpleZeroYield::minValueAfter (bootstraptraits.hpp:351-366):
+        // Port of C++ SimpleZeroYield::minValueAfter (bootstraptraits.hpp:374-389):
         //   result = validData ? min(data)*2 or /2 : -maxRate
         //   return max(result, -1.0/times[i] + 1E-8)
         double result;
@@ -111,7 +111,7 @@ public class SimpleZeroYield implements Traits {
 
     @Override
     public double maxValueAfter(final int i, final double[] data, final boolean validData, final double[] times) {
-        // Port of C++ SimpleZeroYield::maxValueAfter (bootstraptraits.hpp:368-381).
+        // Port of C++ SimpleZeroYield::maxValueAfter (bootstraptraits.hpp:391-404).
         if ( validData ) {
             double r = data[0];
             for ( int k = 1; k < data.length; ++k ) {
@@ -126,7 +126,7 @@ public class SimpleZeroYield implements Traits {
 
     @Override
     public void updateGuess(final double[] data, final double value, final int i) {
-        // Port of C++ SimpleZeroYield::updateGuess (bootstraptraits.hpp:396-402).
+        // Port of C++ SimpleZeroYield::updateGuess (bootstraptraits.hpp:419-425).
         data[i] = value;
         if ( i == 1 ) {
             data[0] = value; // first point is updated as well

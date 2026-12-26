@@ -56,7 +56,7 @@ import org.jquantlib.time.Frequency;
  * <p>See <a href="http://www.stat.columbia.edu/~vecer/asian-vecer.pdf">
  * Vecer (2001), Unified Asian pricing</a>.</p>
  *
- * <p>Ported from C++ QuantLib v1.42.1 ql/experimental/exoticoptions/
+ * <p>Ported from C++ QuantLib ql/experimental/exoticoptions/
  * continuousarithmeticasianvecerengine.{hpp,cpp}.</p>
  *
  * @author Jose Moya

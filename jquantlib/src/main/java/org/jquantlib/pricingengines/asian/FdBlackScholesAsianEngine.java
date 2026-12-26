@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Finite-Differences Black-Scholes engine for arithmetic-average discrete Asian options.
  *
- * <p>Java port of {@code QuantLib v1.42.1
+ * <p>Java port of {@code QuantLib
  * ql/pricingengines/asian/fdblackscholesasianengine.{hpp,cpp}}.
  *
  * <p>The engine builds a 2-D log-spot x log-average mesh, applies a discrete

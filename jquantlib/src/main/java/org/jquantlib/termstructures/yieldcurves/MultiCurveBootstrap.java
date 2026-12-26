@@ -46,7 +46,7 @@ import org.jquantlib.util.Observer;
  * {@link MultiCurveBootstrapContributor}s — typically multiple {@link GlobalBootstrap}-bootstrapped
  * {@link PiecewiseYieldCurve}s that form a dependency cycle.
  *
- * <p>Java port of QuantLib v1.42.1 {@code MultiCurveBootstrap}
+ * <p>Java port of QuantLib {@code MultiCurveBootstrap}
  * ({@code ql/termstructures/globalbootstrap.{hpp,cpp}:51-67, 26-118}).
  *
  * <p>Flow:

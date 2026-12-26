@@ -61,7 +61,7 @@ public class USDLibor extends Libor {
     }
 
     public USDLibor(final Period tenor, final Handle< YieldTermStructure > h) {
-        // align(indexes.ibor): match C++ v1.42.1 usdlibor.hpp
+        // align(indexes.ibor): match C++ usdlibor.hpp
         // fixingCalendar=UnitedStates(LiborImpact) (was SETTLEMENT). Per
         // ICE LIBOR holiday calendars, since 2015 the July 4 observance
         // impacts USD LIBOR only when Independence Day falls on a weekday
