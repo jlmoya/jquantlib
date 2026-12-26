@@ -9,7 +9,12 @@ package org.jquantlib.testsuite.cashflows;
 import org.jquantlib.cashflow.AnalyticHaganPricer;
 import org.jquantlib.cashflow.GFunctionFactory;
 import org.jquantlib.cashflow.NumericHaganPricer;
+import org.jquantlib.instruments.Option;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.SimpleQuote;
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 /**
  * {@link AnalyticHaganPricer} and {@link NumericHaganPricer} against C++, for each model of the yield curve. The cases
@@ -22,6 +27,18 @@ public class HaganPricerTest {
      * the prices of C++ itself move by up to 3.9e-7 when the curve changes by its last bit.
      */
     private static final double INTEGRAL_ACROSS_ZERO = 1e-8;
+
+    @Test
+    public void testRefineIntegrationLeavesValueAndLimitsAlone() {
+        final NumericHaganPricer pricer = new NumericHaganPricer(new Handle<>(),
+                GFunctionFactory.YieldCurveModel.Standard, new Handle<>(new SimpleQuote(0.01)));
+        final NumericHaganPricer.ConundrumIntegrand f = new NumericHaganPricer.ConundrumIntegrand(
+                null, null, 1.0, 0.03, 0.02, Option.Type.Call);
+        final double upper = pricer.upperLimit();
+        // QuantLib v1.44.1 conundrumpricer.cpp:397-408 never evaluates the integrand.
+        assertEquals(0.125, pricer.refineIntegration(0.125, f), 0.0);
+        assertEquals(upper, pricer.upperLimit(), 0.0);
+    }
 
     @Test
     public void testAnalyticHaganPricer() {
