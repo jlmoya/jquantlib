@@ -40,11 +40,27 @@ public final class ReferenceCheck {
             differences.add(what + ": C++ " + expected + ", but " + e);
             return;
         }
+        // A finite JSON decimal can overflow during conversion to double.
+        if (Double.isInfinite(expected) && !explicitInfinity(cpp)) {
+            differences.add(what + ": " + actual + ", C++ " + cpp + " exceeds the double range");
+            return;
+        }
+        if (Double.compare(actual, expected) == 0) {
+            return;
+        }
+        // An infinite reference would make both the error and the relative bound infinite.
         final double error = Math.abs(actual - expected);
-        if (Double.compare(actual, expected) != 0
-                && !(error <= Math.max(Tolerance.TIGHT_ABS, relative * Math.abs(expected)))) {
+        if (!Double.isFinite(expected) || !Double.isFinite(actual)
+                || !(error <= Math.max(Tolerance.TIGHT_ABS, relative * Math.abs(expected)))) {
             differences.add(what + ": " + actual + ", C++ " + expected + ", difference " + error);
         }
+    }
+
+    private static boolean explicitInfinity(final Object value) {
+        return switch (value.toString().trim()) {
+        case "Infinity", "+Infinity", "-Infinity" -> true;
+        default -> false;
+        };
     }
 
     public void values(final String what, final Object cpp, final Supplier<double[]> calculated) {
@@ -79,12 +95,20 @@ public final class ReferenceCheck {
             differences.add(what + ": C++ " + cpp + ", but " + e);
             return;
         }
-        final boolean equal = cpp instanceof Number && actual instanceof Number
-                ? ((Number) cpp).longValue() == ((Number) actual).longValue()
+        final boolean equal = cpp instanceof Number left && actual instanceof Number right
+                ? sameNumber(left, right)
                 : cpp.equals(actual);
         if (!equal) {
             differences.add(what + ": " + actual + ", C++ " + cpp);
         }
+    }
+
+    private static boolean sameNumber(final Number expected, final Number actual) {
+        // Converting infinity to long saturates at a finite endpoint, and NaN converts to zero.
+        if (!Double.isFinite(expected.doubleValue()) || !Double.isFinite(actual.doubleValue())) {
+            return expected.equals(actual);
+        }
+        return expected.longValue() == actual.longValue();
     }
 
     /** Dates are serial numbers in a reference, a missing one is null. */
