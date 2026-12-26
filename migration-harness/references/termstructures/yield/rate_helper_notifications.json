@@ -208,8 +208,8 @@
     },
     {
       "expected": {
-        "another_curve": true,
-        "curve": true,
+        "another_curve": false,
+        "curve": false,
         "curve_moves": false,
         "discount": false,
         "evaluation_date": true,
@@ -351,9 +351,9 @@
       "name": "xccy_swap"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T18:17:06Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:35Z",
   "generated_by": "rate_helper_notifications_probe",
   "test_group": "termstructures/yield/rate_helper_notifications"
 }

@@ -121,7 +121,7 @@
         "endDiscounts 0": "not available",
         "endDiscounts 1": 0.9600526778285161,
         "errorEstimate": "not available",
-        "fairRate": "inf",
+        "fairRate": "not available",
         "fairSpread": -0.029812097019673856,
         "fixedLegBPS": -0.0,
         "fixedLegNPV": -0.0,
@@ -235,7 +235,7 @@
         "endDiscounts 0": "not available",
         "endDiscounts 1": 0.9600526778285161,
         "errorEstimate": "not available",
-        "fairRate": "inf",
+        "fairRate": "not available",
         "fairSpread": -0.0300373485568933,
         "fixedLegBPS": -0.0,
         "fixedLegNPV": -0.0,
@@ -925,9 +925,9 @@
       "name": "VarianceSwap/expired"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:50:29Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:48Z",
   "generated_by": "swap_result_availability_probe",
   "test_group": "instruments/swap_result_availability"
 }

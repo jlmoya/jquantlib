@@ -10545,12 +10545,12 @@
             -1,
             2
           ],
-          "eq": 0,
-          "ge": 0,
-          "gt": 1,
-          "le": 0,
-          "lt": 1,
-          "ne": 1,
+          "eq": "undecidable comparison between -29D and -1M",
+          "ge": "undecidable comparison between -29D and -1M",
+          "gt": "undecidable comparison between -1M and -29D",
+          "le": "undecidable comparison between -1M and -29D",
+          "lt": "undecidable comparison between -29D and -1M",
+          "ne": "undecidable comparison between -29D and -1M",
           "sub": "impossible addition between -29D and 1M"
         },
         {
@@ -16665,12 +16665,12 @@
             -29,
             0
           ],
-          "eq": 0,
-          "ge": 0,
-          "gt": 1,
-          "le": 0,
-          "lt": 1,
-          "ne": 1,
+          "eq": "undecidable comparison between -1M and -29D",
+          "ge": "undecidable comparison between -1M and -29D",
+          "gt": "undecidable comparison between -29D and -1M",
+          "le": "undecidable comparison between -29D and -1M",
+          "lt": "undecidable comparison between -1M and -29D",
+          "ne": "undecidable comparison between -1M and -29D",
           "sub": "impossible addition between -1M and 29D"
         },
         {
@@ -21655,9 +21655,9 @@
       "name": "single"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T06:18:56Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:49Z",
   "generated_by": "python/time_period_probe.cpp",
   "test_group": "python/time_period"
 }

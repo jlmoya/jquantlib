@@ -328,20 +328,20 @@
             "zero_resetting": 0.0055321624869434085
           },
           {
-            "diff": 0.0,
+            "diff": 1.465841337200402e-16,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.00512905061223035,
-            "zero_resetting": 0.00512905061223035
+            "zero_resetting": 0.005129050612230497
           },
           {
-            "diff": -1.0928757898653885e-16,
+            "diff": 0.0,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.004926447677144322,
-            "zero_resetting": 0.004926447677144213
+            "zero_resetting": 0.004926447677144322
           },
           {
             "diff": -1.448494102440634e-16,
@@ -368,44 +368,44 @@
             "zero_resetting": 0.004316472293678898
           },
           {
-            "diff": 0.0,
+            "diff": -3.0357660829594124e-17,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.004291081890475354,
-            "zero_resetting": 0.004291081890475354
+            "zero_resetting": 0.004291081890475323
           },
           {
-            "diff": 2.168404344971009e-17,
+            "diff": 0.0,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.004342601979651568,
-            "zero_resetting": 0.00434260197965159
+            "zero_resetting": 0.004342601979651568
           },
           {
-            "diff": 0.0,
+            "diff": -4.0766001685454967e-17,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.004497767089780301,
-            "zero_resetting": 0.004497767089780301
+            "zero_resetting": 0.00449776708978026
           },
           {
-            "diff": 0.0,
+            "diff": -1.0408340855860843e-17,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.004654232788838423,
-            "zero_resetting": 0.004654232788838423
+            "zero_resetting": 0.0046542327888384125
           },
           {
-            "diff": -5.117434254131581e-17,
+            "diff": -5.811323644522304e-17,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.004944597716245279,
-            "zero_resetting": 0.004944597716245227
+            "zero_resetting": 0.0049445977162452205
           }
         ]
       },
@@ -425,20 +425,20 @@
       "expected": {
         "zero_pairs": [
           {
-            "diff": -2.185751579730777e-16,
+            "diff": 0.0,
             "i": 0,
             "maturity_constNotional_serial": 41892,
             "maturity_resetting_serial": 41892,
             "zero_constNotional": 0.01353509590794998,
-            "zero_resetting": 0.013535095907949761
+            "zero_resetting": 0.01353509590794998
           },
           {
-            "diff": 0.0,
+            "diff": 1.4224732503009818e-16,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.013131159637570548,
-            "zero_resetting": 0.013131159637570548
+            "zero_resetting": 0.01313115963757069
           },
           {
             "diff": 0.0,
@@ -457,60 +457,60 @@
             "zero_resetting": 0.012597023075099129
           },
           {
-            "diff": -5.377642775528102e-17,
+            "diff": 5.204170427930421e-17,
             "i": 4,
             "maturity_constNotional_serial": 42989,
             "maturity_resetting_serial": 42989,
             "zero_constNotional": 0.012418169910622995,
-            "zero_resetting": 0.012418169910622941
+            "zero_resetting": 0.012418169910623047
           },
           {
-            "diff": -4.163336342344337e-17,
+            "diff": 4.163336342344337e-17,
             "i": 5,
             "maturity_constNotional_serial": 43353,
             "maturity_resetting_serial": 43353,
             "zero_constNotional": 0.012315878353772972,
-            "zero_resetting": 0.01231587835377293
+            "zero_resetting": 0.012315878353773013
           },
           {
-            "diff": -8.847089727481716e-17,
+            "diff": 5.898059818321144e-17,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.012291719788299403,
-            "zero_resetting": 0.012291719788299314
+            "zero_resetting": 0.012291719788299462
           },
           {
-            "diff": -5.898059818321144e-17,
+            "diff": 3.8163916471489756e-17,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.01234605311610331,
-            "zero_resetting": 0.012346053116103251
+            "zero_resetting": 0.012346053116103348
           },
           {
-            "diff": -4.85722573273506e-17,
+            "diff": -3.8163916471489756e-17,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.012508047720112641,
-            "zero_resetting": 0.012508047720112592
+            "zero_resetting": 0.012508047720112603
           },
           {
-            "diff": -8.673617379884035e-18,
+            "diff": 3.2959746043559335e-17,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.012672988610117756,
-            "zero_resetting": 0.012672988610117748
+            "zero_resetting": 0.01267298861011779
           },
           {
-            "diff": 8.673617379884035e-18,
+            "diff": 3.9898639947466563e-17,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.012984124121856925,
-            "zero_resetting": 0.012984124121856934
+            "zero_resetting": 0.012984124121856965
           }
         ]
       },
@@ -530,92 +530,92 @@
       "expected": {
         "zero_pairs": [
           {
-            "diff": -5.364704751938121e-06,
+            "diff": -5.3647047521532265e-06,
             "i": 0,
             "maturity_constNotional_serial": 41892,
             "maturity_resetting_serial": 41892,
             "zero_constNotional": 0.016473202260682385,
-            "zero_resetting": 0.016467837555930447
+            "zero_resetting": 0.01646783755593023
           },
           {
-            "diff": -1.1356341818636456e-05,
+            "diff": -1.135634181849074e-05,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.016884691676573336,
-            "zero_resetting": 0.0168733353347547
+            "zero_resetting": 0.016873335334754845
           },
           {
-            "diff": -1.796444667918201e-05,
+            "diff": -1.7964446679077928e-05,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.017095219951356593,
-            "zero_resetting": 0.01707725550467741
+            "zero_resetting": 0.017077255504677515
           },
           {
-            "diff": -3.3834469997228583e-05,
+            "diff": -3.3834469997159194e-05,
             "i": 3,
             "maturity_constNotional_serial": 42625,
             "maturity_resetting_serial": 42625,
             "zero_constNotional": 0.01744423931214682,
-            "zero_resetting": 0.01741040484214959
+            "zero_resetting": 0.01741040484214966
           },
           {
-            "diff": -5.069449996914638e-05,
+            "diff": -5.0694499969042295e-05,
             "i": 4,
             "maturity_constNotional_serial": 42989,
             "maturity_resetting_serial": 42989,
             "zero_constNotional": 0.017641231033752404,
-            "zero_resetting": 0.017590536533783258
+            "zero_resetting": 0.01759053653378336
           },
           {
-            "diff": -6.792579957724462e-05,
+            "diff": -6.792579957720299e-05,
             "i": 5,
             "maturity_constNotional_serial": 43353,
             "maturity_resetting_serial": 43353,
             "zero_constNotional": 0.017761505390648347,
-            "zero_resetting": 0.017693579591071103
+            "zero_resetting": 0.017693579591071144
           },
           {
-            "diff": -9.973128284937807e-05,
+            "diff": -9.973128284935032e-05,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.017816747720839264,
-            "zero_resetting": 0.017717016437989886
+            "zero_resetting": 0.017717016437989914
           },
           {
-            "diff": -0.000143994860461516,
+            "diff": -0.00014399486046147783,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.017804506035844037,
-            "zero_resetting": 0.01766051117538252
+            "zero_resetting": 0.01766051117538256
           },
           {
-            "diff": -0.00020845678721111843,
+            "diff": -0.00020845678721104557,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.017701878115005117,
-            "zero_resetting": 0.017493421327794
+            "zero_resetting": 0.01749342132779407
           },
           {
-            "diff": -0.0002645535459622657,
+            "diff": -0.00026455354596224834,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.017587415145462238,
-            "zero_resetting": 0.017322861599499972
+            "zero_resetting": 0.01732286159949999
           },
           {
-            "diff": -0.0003537912957813326,
+            "diff": -0.0003537912957812979,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.01735411552440845,
-            "zero_resetting": 0.017000324228627118
+            "zero_resetting": 0.017000324228627153
           }
         ]
       },
@@ -643,20 +643,20 @@
             "zero_resetting": 0.008464904047110209
           },
           {
-            "diff": 7.6093859427018434e-06,
+            "diff": 7.609385942554392e-06,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.008860366439168774,
-            "zero_resetting": 0.008867975825111476
+            "zero_resetting": 0.008867975825111328
           },
           {
-            "diff": 1.1451408543564426e-05,
+            "diff": 1.1451408543455138e-05,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.009059213261790263,
-            "zero_resetting": 0.009070664670333827
+            "zero_resetting": 0.009070664670333718
           },
           {
             "diff": 1.9859998934024584e-05,
@@ -683,44 +683,44 @@
             "zero_resetting": 0.009682152454076833
           },
           {
-            "diff": 4.97563414837178e-05,
+            "diff": 4.9756341483808e-05,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.009656974295932149,
-            "zero_resetting": 0.009706730637415867
+            "zero_resetting": 0.009706730637415957
           },
           {
-            "diff": 6.9237968659654e-05,
+            "diff": 6.923796865971471e-05,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.009584085440503522,
-            "zero_resetting": 0.009653323409163176
+            "zero_resetting": 0.009653323409163236
           },
           {
-            "diff": 9.833343316725113e-05,
+            "diff": 9.833343316731531e-05,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.009395651149932982,
-            "zero_resetting": 0.009493984583100233
+            "zero_resetting": 0.009493984583100298
           },
           {
-            "diff": 0.0001241969935073372,
+            "diff": 0.00012419699350736495,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.009208812301538341,
-            "zero_resetting": 0.009333009295045679
+            "zero_resetting": 0.009333009295045706
           },
           {
-            "diff": 0.0001665615807421774,
+            "diff": 0.00016656158074219996,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.008867201855758705,
-            "zero_resetting": 0.009033763436500883
+            "zero_resetting": 0.009033763436500905
           }
         ]
       },
@@ -740,92 +740,92 @@
       "expected": {
         "zero_pairs": [
           {
-            "diff": -2.1247481800518164e-06,
+            "diff": -2.1247481802695242e-06,
             "i": 0,
             "maturity_constNotional_serial": 41892,
             "maturity_resetting_serial": 41892,
             "zero_constNotional": 0.0055321624869434085,
-            "zero_resetting": 0.005530037738763357
+            "zero_resetting": 0.005530037738763139
           },
           {
-            "diff": -2.6112471761168335e-06,
+            "diff": -2.6112471759702494e-06,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.00512905061223035,
-            "zero_resetting": 0.005126439365054233
+            "zero_resetting": 0.00512643936505438
           },
           {
-            "diff": -2.8542260544868123e-06,
+            "diff": -2.854226054706255e-06,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.004926447677144322,
-            "zero_resetting": 0.004923593451089835
+            "zero_resetting": 0.004923593451089616
           },
           {
-            "diff": -3.2280212821592796e-06,
+            "diff": -3.228021282449846e-06,
             "i": 3,
             "maturity_constNotional_serial": 42625,
             "maturity_resetting_serial": 42625,
             "zero_constNotional": 0.004596476529631574,
-            "zero_resetting": 0.004593248508349415
+            "zero_resetting": 0.004593248508349124
           },
           {
-            "diff": -3.408223739949194e-06,
+            "diff": -3.4082237402744547e-06,
             "i": 4,
             "maturity_constNotional_serial": 42989,
             "maturity_resetting_serial": 42989,
             "zero_constNotional": 0.004418376552817699,
-            "zero_resetting": 0.0044149683290777494
+            "zero_resetting": 0.004414968329077424
           },
           {
-            "diff": -3.5071675345867137e-06,
+            "diff": -3.5071675348469222e-06,
             "i": 5,
             "maturity_constNotional_serial": 43353,
             "maturity_resetting_serial": 43353,
             "zero_constNotional": 0.004316472293678898,
-            "zero_resetting": 0.004312965126144311
+            "zero_resetting": 0.004312965126144051
           },
           {
-            "diff": -3.533505623574268e-06,
+            "diff": -3.5335056235439102e-06,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.004291081890475354,
-            "zero_resetting": 0.004287548384851779
+            "zero_resetting": 0.00428754838485181
           },
           {
-            "diff": -3.4838210778483786e-06,
+            "diff": -3.4838210784208373e-06,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.004342601979651568,
-            "zero_resetting": 0.00433911815857372
+            "zero_resetting": 0.004339118158573147
           },
           {
-            "diff": -3.328409147703923e-06,
+            "diff": -3.3284091482156664e-06,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.004497767089780301,
-            "zero_resetting": 0.004494438680632597
+            "zero_resetting": 0.004494438680632085
           },
           {
-            "diff": -3.1663347202825e-06,
+            "diff": -3.1663347205756684e-06,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.004654232788838423,
-            "zero_resetting": 0.00465106645411814
+            "zero_resetting": 0.004651066454117847
           },
           {
-            "diff": -2.8504115599861657e-06,
+            "diff": -2.8504115599349913e-06,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.004944597716245279,
-            "zero_resetting": 0.004941747304685292
+            "zero_resetting": 0.004941747304685344
           }
         ]
       },
@@ -845,92 +845,92 @@
       "expected": {
         "zero_pairs": [
           {
-            "diff": -2.177077962350893e-16,
+            "diff": 1.0629060094311318e-06,
             "i": 0,
             "maturity_constNotional_serial": 41892,
             "maturity_resetting_serial": 41892,
             "zero_constNotional": 0.0055321624869434085,
-            "zero_resetting": 0.005532162486943191
+            "zero_resetting": 0.00553322539295284
           },
           {
-            "diff": 4.45427485889268e-06,
+            "diff": 1.0834803547280294e-06,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.00512905061223035,
-            "zero_resetting": 0.005133504887089243
+            "zero_resetting": 0.005130134092585078
           },
           {
-            "diff": 3.174632271200732e-05,
+            "diff": 1.234818528146435e-06,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.004926447677144322,
-            "zero_resetting": 0.004958193999856329
+            "zero_resetting": 0.004927682495672468
           },
           {
-            "diff": 3.0100415822987073e-06,
+            "diff": 1.4854121277597249e-06,
             "i": 3,
             "maturity_constNotional_serial": 42625,
             "maturity_resetting_serial": 42625,
             "zero_constNotional": 0.004596476529631574,
-            "zero_resetting": 0.004599486571213873
+            "zero_resetting": 0.004597961941759334
           },
           {
-            "diff": 2.277367920627306e-06,
+            "diff": 1.4709646114063196e-06,
             "i": 4,
             "maturity_constNotional_serial": 42989,
             "maturity_resetting_serial": 42989,
             "zero_constNotional": 0.004418376552817699,
-            "zero_resetting": 0.004420653920738326
+            "zero_resetting": 0.004419847517429105
           },
           {
-            "diff": 1.7965428357781532e-06,
+            "diff": 1.4070927882581241e-06,
             "i": 5,
             "maturity_constNotional_serial": 43353,
             "maturity_resetting_serial": 43353,
             "zero_constNotional": 0.004316472293678898,
-            "zero_resetting": 0.004318268836514676
+            "zero_resetting": 0.004317879386467156
           },
           {
-            "diff": 9.367025807593618e-06,
+            "diff": 1.3701952667468861e-06,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.004291081890475354,
-            "zero_resetting": 0.004300448916282947
+            "zero_resetting": 0.0042924520857421005
           },
           {
-            "diff": 5.928832598348435e-07,
+            "diff": 1.493121001396383e-06,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.004342601979651568,
-            "zero_resetting": 0.004343194862911403
+            "zero_resetting": 0.004344095100652964
           },
           {
-            "diff": 2.871528671103199e-07,
+            "diff": 1.4761981940135394e-06,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.004497767089780301,
-            "zero_resetting": 0.004498054242647411
+            "zero_resetting": 0.0044992432879743145
           },
           {
-            "diff": 1.4470353002903752e-07,
+            "diff": 1.4493313249437645e-06,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.004654232788838423,
-            "zero_resetting": 0.004654377492368452
+            "zero_resetting": 0.004655682120163367
           },
           {
-            "diff": 1.7258597078059768e-06,
+            "diff": 1.4073129929953812e-06,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.004944597716245279,
-            "zero_resetting": 0.004946323575953085
+            "zero_resetting": 0.004946005029238274
           }
         ]
       },
@@ -958,20 +958,20 @@
             "zero_resetting": 0.0055321624869434085
           },
           {
-            "diff": 0.0,
+            "diff": 1.465841337200402e-16,
             "i": 1,
             "maturity_constNotional_serial": 42073,
             "maturity_resetting_serial": 42073,
             "zero_constNotional": 0.00512905061223035,
-            "zero_resetting": 0.00512905061223035
+            "zero_resetting": 0.005129050612230497
           },
           {
-            "diff": -1.0928757898653885e-16,
+            "diff": 0.0,
             "i": 2,
             "maturity_constNotional_serial": 42257,
             "maturity_resetting_serial": 42257,
             "zero_constNotional": 0.004926447677144322,
-            "zero_resetting": 0.004926447677144213
+            "zero_resetting": 0.004926447677144322
           },
           {
             "diff": -1.448494102440634e-16,
@@ -998,44 +998,44 @@
             "zero_resetting": 0.004316472293678898
           },
           {
-            "diff": 0.0,
+            "diff": -3.0357660829594124e-17,
             "i": 6,
             "maturity_constNotional_serial": 44084,
             "maturity_resetting_serial": 44084,
             "zero_constNotional": 0.004291081890475354,
-            "zero_resetting": 0.004291081890475354
+            "zero_resetting": 0.004291081890475323
           },
           {
-            "diff": 2.168404344971009e-17,
+            "diff": 0.0,
             "i": 7,
             "maturity_constNotional_serial": 45180,
             "maturity_resetting_serial": 45180,
             "zero_constNotional": 0.004342601979651568,
-            "zero_resetting": 0.00434260197965159
+            "zero_resetting": 0.004342601979651568
           },
           {
-            "diff": 0.0,
+            "diff": -4.0766001685454967e-17,
             "i": 8,
             "maturity_constNotional_serial": 47007,
             "maturity_resetting_serial": 47007,
             "zero_constNotional": 0.004497767089780301,
-            "zero_resetting": 0.004497767089780301
+            "zero_resetting": 0.00449776708978026
           },
           {
-            "diff": 0.0,
+            "diff": -1.0408340855860843e-17,
             "i": 9,
             "maturity_constNotional_serial": 48834,
             "maturity_resetting_serial": 48834,
             "zero_constNotional": 0.004654232788838423,
-            "zero_resetting": 0.004654232788838423
+            "zero_resetting": 0.0046542327888384125
           },
           {
-            "diff": -5.117434254131581e-17,
+            "diff": -5.811323644522304e-17,
             "i": 10,
             "maturity_constNotional_serial": 52484,
             "maturity_resetting_serial": 52484,
             "zero_constNotional": 0.004944597716245279,
-            "zero_resetting": 0.004944597716245227
+            "zero_resetting": 0.0049445977162452205
           }
         ]
       },
@@ -1085,9 +1085,9 @@
       "name": "relinking_oldVsNew"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:06:40Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:45:01Z",
   "generated_by": "crosscurrency_probe",
   "test_group": "experimental/crosscurrency"
 }

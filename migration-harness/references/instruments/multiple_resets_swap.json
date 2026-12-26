@@ -4379,7 +4379,102 @@
           "start_date": 46031,
           "type": "Payer"
         },
-        "ends_on_holiday": "number of reset periods (5) is not a multiple of resetsPerCoupon (2)",
+        "ends_on_holiday": {
+          "fair_rate": 0.023827550930248638,
+          "fair_spread": 1.385816853090226e-17,
+          "fixed_day_count": "Actual/360",
+          "fixed_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": 0.011979963106597324,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": 0.023827550930248652,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": 0.01231090131396173,
+              "ex_coupon_date": null,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": 0.023827550930248652,
+              "reference_end": 46398,
+              "reference_start": 46212
+            }
+          ],
+          "fixed_leg_bps": -0.00010014157193187865,
+          "fixed_leg_npv": -0.023861284054419986,
+          "fixed_nominals": [
+            1.0,
+            1.0
+          ],
+          "fixed_rate": 0.023827550930248652,
+          "floating_day_count": "Actual/360",
+          "floating_leg": [
+            {
+              "accrual_end": 46212,
+              "accrual_period": 0.5027777777777778,
+              "accrual_start": 46031,
+              "amount": 0.01123031558841947,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46029,
+                46119
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46212,
+              "rate": 0.02233653929188403,
+              "rate_spread": 0.0,
+              "reference_end": 46212,
+              "reference_start": 46031
+            },
+            {
+              "accrual_end": 46398,
+              "accrual_period": 0.5166666666666667,
+              "accrual_start": 46212,
+              "amount": 0.013070346985318837,
+              "coupon_spread": 0.0,
+              "ex_coupon_date": null,
+              "fixing_dates": [
+                46210,
+                46302
+              ],
+              "gearing": 1.0,
+              "nominal": 1.0,
+              "payment_date": 46398,
+              "rate": 0.025297445778036456,
+              "rate_spread": 0.0,
+              "reference_end": 46398,
+              "reference_start": 46212
+            }
+          ],
+          "floating_leg_bps": 0.00010014157193187865,
+          "floating_leg_npv": 0.023861284054419972,
+          "floating_nominals": [
+            1.0,
+            1.0
+          ],
+          "floating_schedule": [
+            46031,
+            46212,
+            46398
+          ],
+          "maturity_date": 46398,
+          "nominal": 1.0,
+          "npv": -1.3877787807814457e-17,
+          "payment_convention": 4,
+          "start_date": 46031,
+          "type": "Payer"
+        },
         "everything": {
           "fair_rate": 0.027607847061960115,
           "fair_spread": 0.002000000000000083,
@@ -5633,20 +5728,20 @@
               "discount": 0.9372403349324918
             },
             {
-              "date": 47491,
-              "discount": 0.9142606597100983
+              "date": 47493,
+              "discount": 0.9141363085443079
             },
             {
-              "date": 47856,
-              "discount": 0.891297255284463
+              "date": 47857,
+              "discount": 0.8912322397289001
             },
             {
-              "date": 49682,
-              "discount": 0.7707787399897121
+              "date": 49684,
+              "discount": 0.7706452401549352
             },
             {
-              "date": 51509,
-              "discount": 0.6582503562816534
+              "date": 51511,
+              "discount": 0.6581177642342261
             }
           ],
           "given_curve": [
@@ -5661,34 +5756,34 @@
             {
               "earliest_date": 46030,
               "implied_quote": 0.02676585905302247,
-              "latest_date": 47491,
-              "latest_relevant_date": 47491,
+              "latest_date": 47493,
+              "latest_relevant_date": 47493,
               "maturity_date": 47491,
-              "pillar_date": 47491
+              "pillar_date": 47493
             },
             {
               "earliest_date": 46030,
               "implied_quote": 0.027255528160358294,
-              "latest_date": 47856,
-              "latest_relevant_date": 47856,
+              "latest_date": 47857,
+              "latest_relevant_date": 47857,
               "maturity_date": 47856,
-              "pillar_date": 47856
+              "pillar_date": 47857
             },
             {
               "earliest_date": 46030,
               "implied_quote": 0.027957314320683015,
-              "latest_date": 49682,
-              "latest_relevant_date": 49682,
+              "latest_date": 49684,
+              "latest_relevant_date": 49684,
               "maturity_date": 49682,
-              "pillar_date": 49682
+              "pillar_date": 49684
             },
             {
               "earliest_date": 46030,
               "implied_quote": 0.028617480689529583,
-              "latest_date": 51509,
-              "latest_relevant_date": 51509,
+              "latest_date": 51511,
+              "latest_relevant_date": 51511,
               "maturity_date": 51509,
-              "pillar_date": 51509
+              "pillar_date": 51511
             }
           ]
         },
@@ -5800,9 +5895,9 @@
       "name": "helpers"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T11:51:51Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:56Z",
   "generated_by": "multiple_resets_swap_probe",
   "test_group": "instruments/multiple_resets_swap"
 }

@@ -3389,9 +3389,9 @@
       "name": "frozen"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T08:14:20Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:34Z",
   "generated_by": "termstructures/credit/piecewise_default_curve_probe.cpp",
   "test_group": "termstructures/credit/piecewise_default_curve"
 }

@@ -210,20 +210,11 @@
     },
     {
       "expected": {
-        "data": [
-          0.009999863016213943,
-          0.014972328484119078,
-          0.01990066170633622,
-          0.02484503999711422
-        ],
-        "discount": [
-          0.9987990742879843,
-          0.9808416621425227,
-          0.9354206224126876
-        ]
+        "compounded then simple": "CompoundedThenSimple is not supported for direct calculations: use the CashFlow methods",
+        "simple then compounded": "SimpleThenCompounded is not supported for direct calculations: use the CashFlow methods"
       },
       "inputs": {},
-      "name": "zero curve, simple then semiannual"
+      "name": "refused compoundings"
     },
     {
       "expected": {
@@ -283,9 +274,9 @@
       "name": "inflation curves with a seasonality"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T17:17:24Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:49:35Z",
   "generated_by": "interpolated_curve_nodes_probe",
   "test_group": "termstructures/interpolated_curve_nodes"
 }

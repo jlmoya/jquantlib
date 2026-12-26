@@ -5,9 +5,9 @@
         "cap": 0.013310033795755224,
         "capMarket": 0.017356354951329877,
         "capModel": 0.017125341280356553,
-        "swaption": 0.08100471915428642,
+        "swaption": 0.08100471915429244,
         "swaptionMarket": 0.0184458950929639,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "lognormal, relative price"
@@ -17,9 +17,9 @@
         "cap": 0.00023101367097332418,
         "capMarket": 0.017356354951329877,
         "capModel": 0.017125341280356553,
-        "swaption": 0.0014942045515549708,
+        "swaption": 0.0014942045515550818,
         "swaptionMarket": 0.0184458950929639,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "lognormal, price"
@@ -29,9 +29,9 @@
         "cap": -0.0031386298254217904,
         "capMarket": 0.017356354951329877,
         "capModel": 0.017125341280356553,
-        "swaption": -0.020438808777904743,
+        "swaption": -0.020438808777906103,
         "swaptionMarket": 0.0184458950929639,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "lognormal, implied volatility"
@@ -41,9 +41,9 @@
         "cap": 0.016288899552231745,
         "capMarket": 0.017408913320751788,
         "capModel": 0.017125341280356553,
-        "swaption": 0.07836287932669055,
+        "swaption": 0.07836287932669658,
         "swaptionMarket": 0.018393020594726844,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "shifted lognormal, relative price"
@@ -53,9 +53,9 @@
         "cap": 0.00028357204039523506,
         "capMarket": 0.017408913320751788,
         "capModel": 0.017125341280356553,
-        "swaption": 0.0014413300533179137,
+        "swaption": 0.0014413300533180247,
         "swaptionMarket": 0.018393020594726844,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "shifted lognormal, price"
@@ -65,9 +65,9 @@
         "cap": -0.0022838276587303363,
         "capMarket": 0.017408913320751788,
         "capModel": 0.017125341280356553,
-        "swaption": -0.011793690769756726,
+        "swaption": -0.011793690769757559,
         "swaptionMarket": 0.018393020594726844,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "shifted lognormal, implied volatility"
@@ -77,9 +77,9 @@
         "cap": 0.01606735845439078,
         "capMarket": 0.0174049935506309,
         "capModel": 0.017125341280356553,
-        "swaption": 0.07142115157362229,
+        "swaption": 0.07142115157362837,
         "swaptionMarket": 0.018255520864099182,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, relative price"
@@ -89,9 +89,9 @@
         "cap": 0.00027965227027434633,
         "capMarket": 0.0174049935506309,
         "capModel": 0.017125341280356553,
-        "swaption": 0.0013038303226902519,
+        "swaption": 0.0013038303226903629,
         "swaptionMarket": 0.018255520864099182,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, price"
@@ -101,9 +101,9 @@
         "cap": -0.00011205324763027911,
         "capMarket": 0.0174049935506309,
         "capModel": 0.017125341280356553,
-        "swaption": -0.0005356586368021679,
+        "swaption": -0.000535658636802213,
         "swaptionMarket": 0.018255520864099182,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, implied volatility"
@@ -115,7 +115,7 @@
         "capModel": 0.017125341280356553,
         "swaption": 0.9857870584424534,
         "swaptionMarket": 1.1926940297878124,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, far away, relative price"
@@ -127,7 +127,7 @@
         "capModel": 0.017125341280356553,
         "swaption": 1.1757423392464035,
         "swaptionMarket": 1.1926940297878124,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, far away, price"
@@ -137,9 +137,9 @@
         "cap": -0.48261205324767775,
         "capMarket": 1.223937599675912,
         "capModel": 0.017125341280356553,
-        "swaption": -0.48303565863680215,
+        "swaption": -0.4830356586368022,
         "swaptionMarket": 1.1926940297878124,
-        "swaptionModel": 0.01695169054140893
+        "swaptionModel": 0.01695169054140882
       },
       "inputs": {},
       "name": "normal, far away, implied volatility"
@@ -493,9 +493,9 @@
     },
     {
       "expected": {
-        "after": 0.01695169054140893,
+        "after": 0.01695169054140882,
         "black": 0.02208445690047873,
-        "model": 0.01695169054140893
+        "model": 0.01695169054140882
       },
       "inputs": {},
       "name": "a price in between"
@@ -506,9 +506,9 @@
       "name": "no engine"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T19:14:14Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:42:37Z",
   "generated_by": "calibration_helpers_probe",
   "test_group": "model/shortrate/calibrationhelpers/calibration_helpers"
 }

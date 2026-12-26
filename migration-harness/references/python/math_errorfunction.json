@@ -72,18 +72,18 @@
         ],
         [
           6,
-          0.9999999999999998,
-          -0.9999999999999998
+          1,
+          -1
         ],
         [
           7.5,
-          0.9999999999999998,
-          -0.9999999999999998
+          1,
+          -1
         ],
         [
           40,
-          0.9999999999999998,
-          -0.9999999999999998
+          1,
+          -1
         ],
         [
           0.0251,
@@ -1285,9 +1285,9 @@
       "name": "values"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T06:18:52Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:50Z",
   "generated_by": "python/math_errorfunction_probe.cpp",
   "test_group": "python/math_errorfunction"
 }

@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "expected": 0.897365290790812,
+      "expected": 0.897365290790819,
       "inputs": {
         "S": 100.0,
         "barrier": 101.0,
@@ -21,7 +21,7 @@
       "name": "up_out_put_strike101_barrier101_order0"
     },
     {
-      "expected": 0.8943744896351443,
+      "expected": 0.8943744896351513,
       "inputs": {
         "S": 100.0,
         "barrier": 101.0,
@@ -41,9 +41,9 @@
       "name": "up_out_put_strike101_barrier101_order1"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:07:04Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:34Z",
   "generated_by": "perturbative_barrier_engine_probe",
   "test_group": "experimental/perturbative_barrier_engine"
 }

@@ -1846,14 +1846,14 @@
     },
     {
       "expected": {
-        "fairPaySpread": 0.0017887744730509859,
-        "fairRecSpread": 0.001757333728551629,
+        "fairPaySpread": 0.0018277182949086711,
+        "fairRecSpread": 0.0017206663870450952,
         "legs": [
           {
             "cashflows": [
               {
                 "amount": -125000000.0,
-                "dateSerial": 43360,
+                "dateSerial": 43356,
                 "isCoupon": false
               },
               {
@@ -2047,6 +2047,11 @@
                 "rate": 0.02962977159312833
               },
               {
+                "amount": 125000000.0,
+                "dateSerial": 45180,
+                "isCoupon": false
+              },
+              {
                 "accrualEndSerial": 45180,
                 "accrualPeriod": 0.25,
                 "accrualStartSerial": 45090,
@@ -2055,19 +2060,14 @@
                 "isCoupon": true,
                 "nominal": 125000000.0,
                 "rate": 0.02962733918222593
-              },
-              {
-                "amount": 125000000.0,
-                "dateSerial": 45182,
-                "isCoupon": false
               }
             ],
             "currency": "USD",
-            "endDiscounts": 0.8745691897659498,
+            "endDiscounts": 0.8747,
             "inCcyLegBPS": -59106.386568292415,
-            "inCcyLegNPV": -1794842.845857963,
+            "inCcyLegNPV": -1778688.9888821044,
             "legBPS": -59106.386568292415,
-            "legNPV": -1794842.845857963,
+            "legNPV": -1778688.9888821044,
             "npvDateDiscounts": 1.0,
             "startDiscounts": 0.9998699540882624
           },
@@ -2075,7 +2075,7 @@
             "cashflows": [
               {
                 "amount": -102459016.39344263,
-                "dateSerial": 43360,
+                "dateSerial": 43356,
                 "isCoupon": false
               },
               {
@@ -2269,6 +2269,11 @@
                 "rate": 0.01142387961408882
               },
               {
+                "amount": 102459016.39344263,
+                "dateSerial": 45180,
+                "isCoupon": false
+              },
+              {
                 "accrualEndSerial": 45180,
                 "accrualPeriod": 0.25,
                 "accrualStartSerial": 45090,
@@ -2277,25 +2282,20 @@
                 "isCoupon": true,
                 "nominal": 102459016.39344263,
                 "rate": 0.011423658575629823
-              },
-              {
-                "amount": 102459016.39344263,
-                "dateSerial": 45182,
-                "isCoupon": false
               }
             ],
             "currency": "EUR",
-            "endDiscounts": 0.9774362925579447,
+            "endDiscounts": 0.9775,
             "inCcyLegBPS": 51455.727841155436,
-            "inCcyLegNPV": 1853326.9959438443,
+            "inCcyLegNPV": 1858953.577022379,
             "legBPS": 62775.98796620963,
-            "legNPV": 2261058.93505149,
+            "legNPV": 2267923.3639673023,
             "npvDateDiscounts": 1.0,
             "startDiscounts": 0.9999956039656479
           }
         ],
-        "maturityDateSerial": 45182,
-        "npv": 466216.0891935271,
+        "maturityDateSerial": 45180,
+        "npv": 489234.37508519785,
         "startDateSerial": 43356,
         "valuationDateSerial": 43354
       },
@@ -2939,9 +2939,9 @@
       "name": "fixed_vs_floating_receiver"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:07:11Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:47:53Z",
   "generated_by": "v143_xccy_swaps_probe",
   "test_group": "instruments/v143_xccy_swaps"
 }

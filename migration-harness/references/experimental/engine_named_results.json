@@ -723,32 +723,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.018140728967466293,
-          "BarrierOutPrice": 0.01060187308983343,
+          "BarrierInPrice": 0.01814072896499823,
+          "BarrierOutPrice": 0.010601873092301494,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.018140728967466293
+          "lambda": 0.7020538945511162,
+          "value": 0.01814072896499823
         },
         "first": {
-          "BarrierInPrice": 0.010674520653681657,
-          "BarrierOutPrice": 0.016666087246948118,
+          "BarrierInPrice": 0.010674520651119138,
+          "BarrierOutPrice": 0.016666087249510637,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.010674520653681657
+          "lambda": 0.7020538945511162,
+          "value": 0.010674520651119138
         },
         "next spot": {
-          "BarrierInPrice": 0.01944835574302389,
-          "BarrierOutPrice": 0.012962370337868189,
+          "BarrierInPrice": 0.019448355740882238,
+          "BarrierOutPrice": 0.012962370340009839,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.01944835574302389
+          "lambda": 0.7159367041110075,
+          "value": 0.019448355740882238
         },
         "spot": {
-          "BarrierInPrice": 0.01944835573590995,
-          "BarrierOutPrice": 0.012962370344982127,
+          "BarrierInPrice": 0.019448355736476013,
+          "BarrierOutPrice": 0.012962370344416066,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.01944835573590995
+          "lambda": 0.7159367041110075,
+          "value": 0.019448355736476013
         }
       },
       "inputs": {
@@ -762,32 +762,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.01814072895961443,
-          "BarrierOutPrice": 0.010601873097685292,
+          "BarrierInPrice": 0.018140728959579758,
+          "BarrierOutPrice": 0.010601873097719965,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.01814072895961443
+          "lambda": 0.7020538945511162,
+          "value": 0.018140728959579758
         },
         "first": {
-          "BarrierInPrice": 0.010674520644736833,
-          "BarrierOutPrice": 0.016666087255892942,
+          "BarrierInPrice": 0.010674520644722841,
+          "BarrierOutPrice": 0.016666087255906934,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.010674520644736833
+          "lambda": 0.7020538945511162,
+          "value": 0.010674520644722841
         },
         "next spot": {
-          "BarrierInPrice": 0.019448355740027144,
-          "BarrierOutPrice": 0.012962370340864934,
+          "BarrierInPrice": 0.019448355739991784,
+          "BarrierOutPrice": 0.012962370340900295,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.019448355740027144
+          "lambda": 0.7159367041110075,
+          "value": 0.019448355739991784
         },
         "spot": {
-          "BarrierInPrice": 0.019448355744410315,
-          "BarrierOutPrice": 0.012962370336481763,
+          "BarrierInPrice": 0.01944835574437495,
+          "BarrierOutPrice": 0.012962370336517126,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.019448355744410315
+          "lambda": 0.7159367041110075,
+          "value": 0.01944835574437495
         }
       },
       "inputs": {
@@ -871,32 +871,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.022984557369226527,
-          "BarrierOutPrice": 0.02201544263077347,
+          "BarrierInPrice": 0.022984557366758473,
+          "BarrierOutPrice": 0.022015442633241525,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.022984557369226527
+          "lambda": 0.7020538945511162,
+          "value": 0.022984557366758473
         },
         "first": {
-          "BarrierInPrice": 0.015936067754283793,
-          "BarrierOutPrice": 0.029063932245716205,
+          "BarrierInPrice": 0.015936067751721284,
+          "BarrierOutPrice": 0.029063932248278714,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.015936067754283793
+          "lambda": 0.7020538945511162,
+          "value": 0.015936067751721284
         },
         "next spot": {
-          "BarrierInPrice": 0.02302450638533501,
-          "BarrierOutPrice": 0.021975493614664988,
+          "BarrierInPrice": 0.02302450638319337,
+          "BarrierOutPrice": 0.02197549361680663,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.02302450638533501
+          "lambda": 0.7159367041110075,
+          "value": 0.02302450638319337
         },
         "spot": {
-          "BarrierInPrice": 0.023024506378221073,
-          "BarrierOutPrice": 0.021975493621778926,
+          "BarrierInPrice": 0.02302450637878714,
+          "BarrierOutPrice": 0.021975493621212858,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.023024506378221073
+          "lambda": 0.7159367041110075,
+          "value": 0.02302450637878714
         }
       },
       "inputs": {
@@ -910,32 +910,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.022984557361374662,
-          "BarrierOutPrice": 0.022015442638625336,
+          "BarrierInPrice": 0.022984557361340002,
+          "BarrierOutPrice": 0.022015442638659996,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.022984557361374662
+          "lambda": 0.7020538945511162,
+          "value": 0.022984557361340002
         },
         "first": {
-          "BarrierInPrice": 0.01593606774533897,
-          "BarrierOutPrice": 0.02906393225466103,
+          "BarrierInPrice": 0.015936067745324987,
+          "BarrierOutPrice": 0.02906393225467501,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.01593606774533897
+          "lambda": 0.7020538945511162,
+          "value": 0.015936067745324987
         },
         "next spot": {
-          "BarrierInPrice": 0.023024506382338265,
-          "BarrierOutPrice": 0.021975493617661733,
+          "BarrierInPrice": 0.02302450638230291,
+          "BarrierOutPrice": 0.021975493617697087,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.023024506382338265
+          "lambda": 0.7159367041110075,
+          "value": 0.02302450638230291
         },
         "spot": {
-          "BarrierInPrice": 0.023024506386721436,
-          "BarrierOutPrice": 0.021975493613278562,
+          "BarrierInPrice": 0.023024506386686083,
+          "BarrierOutPrice": 0.021975493613313916,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.023024506386721436
+          "lambda": 0.7159367041110075,
+          "value": 0.023024506386686083
         }
       },
       "inputs": {
@@ -1019,32 +1019,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.018140728967466293,
-          "BarrierOutPrice": 0.01060187308983343,
+          "BarrierInPrice": 0.01814072896499823,
+          "BarrierOutPrice": 0.010601873092301494,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.01060187308983343
+          "lambda": 0.7020538945511162,
+          "value": 0.010601873092301494
         },
         "first": {
-          "BarrierInPrice": 0.010674520653681657,
-          "BarrierOutPrice": 0.016666087246948118,
+          "BarrierInPrice": 0.010674520651119138,
+          "BarrierOutPrice": 0.016666087249510637,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.016666087246948118
+          "lambda": 0.7020538945511162,
+          "value": 0.016666087249510637
         },
         "next spot": {
-          "BarrierInPrice": 0.01944835574302389,
-          "BarrierOutPrice": 0.012962370337868189,
+          "BarrierInPrice": 0.019448355740882238,
+          "BarrierOutPrice": 0.012962370340009839,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.012962370337868189
+          "lambda": 0.7159367041110075,
+          "value": 0.012962370340009839
         },
         "spot": {
-          "BarrierInPrice": 0.01944835573590995,
-          "BarrierOutPrice": 0.012962370344982127,
+          "BarrierInPrice": 0.019448355736476013,
+          "BarrierOutPrice": 0.012962370344416066,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.012962370344982127
+          "lambda": 0.7159367041110075,
+          "value": 0.012962370344416066
         }
       },
       "inputs": {
@@ -1058,32 +1058,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.01814072895961443,
-          "BarrierOutPrice": 0.010601873097685292,
+          "BarrierInPrice": 0.018140728959579758,
+          "BarrierOutPrice": 0.010601873097719965,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.010601873097685292
+          "lambda": 0.7020538945511162,
+          "value": 0.010601873097719965
         },
         "first": {
-          "BarrierInPrice": 0.010674520644736833,
-          "BarrierOutPrice": 0.016666087255892942,
+          "BarrierInPrice": 0.010674520644722841,
+          "BarrierOutPrice": 0.016666087255906934,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.016666087255892942
+          "lambda": 0.7020538945511162,
+          "value": 0.016666087255906934
         },
         "next spot": {
-          "BarrierInPrice": 0.019448355740027144,
-          "BarrierOutPrice": 0.012962370340864934,
+          "BarrierInPrice": 0.019448355739991784,
+          "BarrierOutPrice": 0.012962370340900295,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.012962370340864934
+          "lambda": 0.7159367041110075,
+          "value": 0.012962370340900295
         },
         "spot": {
-          "BarrierInPrice": 0.019448355744410315,
-          "BarrierOutPrice": 0.012962370336481763,
+          "BarrierInPrice": 0.01944835574437495,
+          "BarrierOutPrice": 0.012962370336517126,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.012962370336481763
+          "lambda": 0.7159367041110075,
+          "value": 0.012962370336517126
         }
       },
       "inputs": {
@@ -1167,32 +1167,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.022984557369226527,
-          "BarrierOutPrice": 0.02201544263077347,
+          "BarrierInPrice": 0.022984557366758473,
+          "BarrierOutPrice": 0.022015442633241525,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.02201544263077347
+          "lambda": 0.7020538945511162,
+          "value": 0.022015442633241525
         },
         "first": {
-          "BarrierInPrice": 0.015936067754283793,
-          "BarrierOutPrice": 0.029063932245716205,
+          "BarrierInPrice": 0.015936067751721284,
+          "BarrierOutPrice": 0.029063932248278714,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.029063932245716205
+          "lambda": 0.7020538945511162,
+          "value": 0.029063932248278714
         },
         "next spot": {
-          "BarrierInPrice": 0.02302450638533501,
-          "BarrierOutPrice": 0.021975493614664988,
+          "BarrierInPrice": 0.02302450638319337,
+          "BarrierOutPrice": 0.02197549361680663,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.021975493614664988
+          "lambda": 0.7159367041110075,
+          "value": 0.02197549361680663
         },
         "spot": {
-          "BarrierInPrice": 0.023024506378221073,
-          "BarrierOutPrice": 0.021975493621778926,
+          "BarrierInPrice": 0.02302450637878714,
+          "BarrierOutPrice": 0.021975493621212858,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.021975493621778926
+          "lambda": 0.7159367041110075,
+          "value": 0.021975493621212858
         }
       },
       "inputs": {
@@ -1206,32 +1206,32 @@
     {
       "expected": {
         "call volatility": {
-          "BarrierInPrice": 0.022984557361374662,
-          "BarrierOutPrice": 0.022015442638625336,
+          "BarrierInPrice": 0.022984557361340002,
+          "BarrierOutPrice": 0.022015442638659996,
           "VanillaPrice": 0.028742602057299723,
-          "lambda": 0.7020538945511169,
-          "value": 0.022015442638625336
+          "lambda": 0.7020538945511162,
+          "value": 0.022015442638659996
         },
         "first": {
-          "BarrierInPrice": 0.01593606774533897,
-          "BarrierOutPrice": 0.02906393225466103,
+          "BarrierInPrice": 0.015936067745324987,
+          "BarrierOutPrice": 0.02906393225467501,
           "VanillaPrice": 0.027340607900629775,
-          "lambda": 0.7020538945511169,
-          "value": 0.02906393225466103
+          "lambda": 0.7020538945511162,
+          "value": 0.02906393225467501
         },
         "next spot": {
-          "BarrierInPrice": 0.023024506382338265,
-          "BarrierOutPrice": 0.021975493617661733,
+          "BarrierInPrice": 0.02302450638230291,
+          "BarrierOutPrice": 0.021975493617697087,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.021975493617661733
+          "lambda": 0.7159367041110075,
+          "value": 0.021975493617697087
         },
         "spot": {
-          "BarrierInPrice": 0.023024506386721436,
-          "BarrierOutPrice": 0.021975493613278562,
+          "BarrierInPrice": 0.023024506386686083,
+          "BarrierOutPrice": 0.021975493613313916,
           "VanillaPrice": 0.03241072608089208,
-          "lambda": 0.7159367041110082,
-          "value": 0.021975493613278562
+          "lambda": 0.7159367041110075,
+          "value": 0.021975493613313916
         }
       },
       "inputs": {
@@ -1314,10 +1314,10 @@
     },
     {
       "expected": {
-        "barrierIn": 3.7685763780394463,
-        "barrierOut": 4.506949337671914,
-        "rebateIn": -25.305635108239343,
-        "value": 3.7685763780394463,
+        "barrierIn": 3.7685763780395494,
+        "barrierOut": 4.506949337671811,
+        "rebateIn": -25.305635108239347,
+        "value": 3.7685763780395494,
         "vanilla": 8.27552571571136
       },
       "inputs": {
@@ -1330,7 +1330,7 @@
       "expected": {
         "barrierIn": 3.4940758030843537,
         "barrierOut": 3.7869838810242995,
-        "rebateIn": -25.305635108239343,
+        "rebateIn": -25.305635108239347,
         "value": 3.4940758030843537,
         "vanilla": 7.281059684108653
       },
@@ -1342,10 +1342,10 @@
     },
     {
       "expected": {
-        "barrierIn": 3.7685763780394463,
-        "barrierOut": 4.506949337671914,
-        "rebateIn": -25.305635108239343,
-        "value": 4.506949337671914,
+        "barrierIn": 3.7685763780395494,
+        "barrierOut": 4.506949337671811,
+        "rebateIn": -25.305635108239347,
+        "value": 4.506949337671811,
         "vanilla": 8.27552571571136
       },
       "inputs": {
@@ -1358,7 +1358,7 @@
       "expected": {
         "barrierIn": 3.4940758030843537,
         "barrierOut": 3.7869838810242995,
-        "rebateIn": -25.305635108239343,
+        "rebateIn": -25.305635108239347,
         "value": 3.7869838810242995,
         "vanilla": 7.281059684108653
       },
@@ -1921,9 +1921,9 @@
       "name": "discrete average, put, 2 past fixings"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T20:21:57Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:45:07Z",
   "generated_by": "engine_named_results_probe",
   "test_group": "experimental/engine_named_results"
 }

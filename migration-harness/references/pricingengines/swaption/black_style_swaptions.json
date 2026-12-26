@@ -677,12 +677,12 @@
     },
     {
       "expected": {
-        "NPV": 19204.070871728894,
+        "NPV": 19204.070871728898,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.030471133191935267,
-          "delta": -2089119.138703597,
-          "forwardPrice": 19590.945331439238,
+          "delta": -2089119.1387035975,
+          "forwardPrice": 19590.94533143924,
           "impliedVolatility": 0.25,
           "spreadCorrection": 0.0,
           "stdDev": 0.2503422315086137,
@@ -777,19 +777,19 @@
     },
     {
       "expected": {
-        "NPV": 14428.319074094234,
+        "NPV": 14428.319074094237,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.03047113319193526,
-          "delta": -1736245.824661391,
-          "forwardPrice": 14718.983911961295,
+          "delta": -1736245.8246613916,
+          "forwardPrice": 14718.983911961299,
           "impliedVolatility": 0.25,
           "spreadCorrection": 0.002028866057161525,
           "stdDev": 0.2503422315086137,
           "strike": 0.028971133942838474,
           "swapLength": 5.0,
           "timeToExpiry": 1.0027397260273974,
-          "vega": 69063.60064084244
+          "vega": 69063.60064084246
         },
         "valuationDate": 42265
       },
@@ -1077,19 +1077,19 @@
     },
     {
       "expected": {
-        "NPV": 23607.804219535687,
+        "NPV": 23607.80421953569,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.030471133191935267,
-          "delta": -2060533.632169938,
-          "forwardPrice": 24083.39382568663,
+          "delta": -2060533.6321699384,
+          "forwardPrice": 24083.393825686635,
           "impliedVolatility": 0.26196370235934663,
           "spreadCorrection": 0.0,
           "stdDev": 0.2623223112915885,
           "strike": 0.031,
           "swapLength": 5.0,
           "timeToExpiry": 1.0027397260273974,
-          "vega": 85000.8445226941
+          "vega": 85000.84452269411
         },
         "valuationDate": 42265
       },
@@ -1177,19 +1177,19 @@
     },
     {
       "expected": {
-        "NPV": 18775.754280020734,
+        "NPV": 18775.754280020737,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.03047113319193526,
-          "delta": -1777628.7233302952,
-          "forwardPrice": 19154.000113482565,
+          "delta": -1777628.7233302956,
+          "forwardPrice": 19154.00011348257,
           "impliedVolatility": 0.26196370235934663,
           "spreadCorrection": 0.002028866057161525,
           "stdDev": 0.2623223112915885,
           "strike": 0.028971133942838474,
           "swapLength": 5.0,
           "timeToExpiry": 1.0027397260273974,
-          "vega": 82678.35909813593
+          "vega": 82678.35909813594
         },
         "valuationDate": 42265
       },
@@ -2277,19 +2277,19 @@
     },
     {
       "expected": {
-        "NPV": 16681.691751601356,
+        "NPV": 16681.69175160136,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.030471133191935267,
-          "delta": -2325795.3343041847,
-          "forwardPrice": 17017.75177379988,
+          "delta": -2325795.334304185,
+          "forwardPrice": 17017.751773799882,
           "impliedVolatility": 0.008732123411978222,
           "spreadCorrection": 0.0,
           "stdDev": 0.008744077043052951,
           "strike": 0.031,
           "swapLength": 5.0,
           "timeToExpiry": 1.0027397260273974,
-          "vega": 1769518.7147424377
+          "vega": 1769518.7147424382
         },
         "valuationDate": 42265
       },
@@ -2377,19 +2377,19 @@
     },
     {
       "expected": {
-        "NPV": 12378.978784953919,
+        "NPV": 12378.978784953923,
         "additional": {
-          "annuity": 4437571.328273294,
+          "annuity": 4437571.3282732945,
           "atmForward": 0.03047113319193526,
-          "delta": -1916577.2050345803,
-          "forwardPrice": 12628.358760750878,
+          "delta": -1916577.2050345808,
+          "forwardPrice": 12628.358760750882,
           "impliedVolatility": 0.008732123411978222,
           "spreadCorrection": 0.002028866057161525,
           "stdDev": 0.008744077043052951,
           "strike": 0.028971133942838474,
           "swapLength": 5.0,
           "timeToExpiry": 1.0027397260273974,
-          "vega": 1746865.2736191824
+          "vega": 1746865.2736191829
         },
         "valuationDate": 42265
       },
@@ -2487,9 +2487,9 @@
       "name": "notifications"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T17:31:31Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:42:35Z",
   "generated_by": "black_style_swaptions_probe",
   "test_group": "pricingengines/swaption/black_style_swaptions"
 }

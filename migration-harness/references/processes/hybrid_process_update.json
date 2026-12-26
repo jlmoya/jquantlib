@@ -31,9 +31,9 @@
       "name": "update"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T10:54:23Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:33Z",
   "generated_by": "hybrid_process_update_probe",
   "test_group": "processes/hybrid_process_update"
 }

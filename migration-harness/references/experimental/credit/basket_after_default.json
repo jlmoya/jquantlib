@@ -250,9 +250,9 @@
       "name": "defaults_2"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T08:39:27Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:42:28Z",
   "generated_by": "experimental/credit/basket_after_default_probe.cpp",
   "test_group": "experimental/credit/basket_after_default"
 }

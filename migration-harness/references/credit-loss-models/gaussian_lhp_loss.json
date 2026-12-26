@@ -25,7 +25,7 @@
       "name": "etl_mezz_5pct_prob_20pct_corr"
     },
     {
-      "expected": 0.0003356864643409835,
+      "expected": 0.00033568646434140026,
       "inputs": {
         "attach": 0.3,
         "correl": 0.2,
@@ -155,9 +155,9 @@
       "name": "pol_avg10pct_pf20pct_50pct_corr"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:06:49Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:23Z",
   "generated_by": "gaussian_lhp_loss_probe.cpp (Phase 4m.7)",
   "test_group": "credit-loss-models/gaussian_lhp_loss"
 }

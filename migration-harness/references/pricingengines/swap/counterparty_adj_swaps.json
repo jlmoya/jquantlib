@@ -44,8 +44,8 @@
     },
     {
       "expected": {
-        "NPV": 15898.774547824229,
-        "NPV with more volatility": 15898.774547824229,
+        "NPV": 15898.774547824227,
+        "NPV with more volatility": 15898.774547824227,
         "fairRate": 0.03137562013845059,
         "fairSpread": "result not available"
       },
@@ -58,8 +58,8 @@
     },
     {
       "expected": {
-        "NPV": 17458.117404698336,
-        "NPV with more volatility": 17458.117404698336,
+        "NPV": 17458.117404698332,
+        "NPV with more volatility": 17458.117404698332,
         "fairRate": 0.03170669906120528,
         "fairSpread": "result not available"
       },
@@ -184,8 +184,8 @@
     },
     {
       "expected": {
-        "NPV": -18702.890345368196,
-        "NPV with more volatility": -18702.890345368196,
+        "NPV": -18702.890345368192,
+        "NPV with more volatility": -18702.890345368192,
         "fairRate": 0.03197098865117866,
         "fairSpread": "result not available"
       },
@@ -198,8 +198,8 @@
     },
     {
       "expected": {
-        "NPV": -18538.381764375954,
-        "NPV with more volatility": -18538.381764375954,
+        "NPV": -18538.381764375947,
+        "NPV with more volatility": -18538.381764375947,
         "fairRate": 0.03193606026866244,
         "fairSpread": "result not available"
       },
@@ -301,9 +301,9 @@
       "name": "error/no swaption engine"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T18:50:32Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:45:01Z",
   "generated_by": "counterparty_adj_swaps_probe",
   "test_group": "pricingengines/swap/counterparty_adj_swaps"
 }

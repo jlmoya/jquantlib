@@ -9161,17 +9161,17 @@
         ],
         "moved": [
           {
-            "earliest_date": 46036,
+            "earliest_date": 46035,
             "latest_date": 46772,
             "today": 46032
           },
           {
-            "earliest_date": 46393,
+            "earliest_date": 46392,
             "latest_date": 47129,
             "today": 46388
           },
           {
-            "earliest_date": 46121,
+            "earliest_date": 46119,
             "latest_date": 46856,
             "today": 46115
           }
@@ -9194,9 +9194,9 @@
       "name": "helpers"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T11:37:45Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:42:27Z",
   "generated_by": "average_bma_probe",
   "test_group": "cashflows/average_bma"
 }

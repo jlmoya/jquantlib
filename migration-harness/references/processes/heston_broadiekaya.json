@@ -243,7 +243,7 @@
     {
       "expected": {
         "evolved": [
-          106.0098304235648,
+          106.00983042356478,
           0.1007352287360755
         ]
       },
@@ -271,9 +271,9 @@
       "name": "bk_trapezoidal_highV0"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T02:06:55Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:26Z",
   "generated_by": "heston_broadiekaya_probe",
   "test_group": "processes/heston_broadiekaya"
 }

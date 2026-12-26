@@ -353,9 +353,9 @@
     },
     {
       "expected": [
-        0.20529940729256974,
-        0.20803105133608835,
-        0.19686179135444787
+        0.20529941690032952,
+        0.208031051247907,
+        0.19686178187498674
       ],
       "inputs": {},
       "name": "markov, implied volatilities"
@@ -363,8 +363,8 @@
     {
       "expected": [
         1.0,
-        1.010558616773876,
-        1.0852793493751867
+        1.0105593276767448,
+        1.0852788242027267
       ],
       "inputs": {},
       "name": "markov, the first volatility is fixed"
@@ -408,9 +408,9 @@
       "name": "settings, defaults"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T19:03:41Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:45:45Z",
   "generated_by": "gaussian1d_calibration_probe",
   "test_group": "model/shortrate/gaussian1d_calibration"
 }

@@ -177,7 +177,7 @@
     },
     {
       "expected": {
-        "error": 1.0400362545033563,
+        "error": 1.040036254503357,
         "npv": 13.294859303359791
       },
       "inputs": {
@@ -190,7 +190,7 @@
     },
     {
       "expected": {
-        "npv": 12.757924685094608
+        "npv": 12.757924685094599
       },
       "inputs": {
         "low_discrepancy": true,
@@ -201,9 +201,9 @@
       "name": "BroadieKayaExactSchemeTrapezoidal/low_discrepancy"
     }
   ],
-  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
-  "cpp_version": "1.43",
-  "generated_at": "2026-12-25T04:34:42Z",
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T02:46:54Z",
   "generated_by": "mc_european_heston_probe",
   "test_group": "pricingengines/vanilla/mc_european_heston"
 }

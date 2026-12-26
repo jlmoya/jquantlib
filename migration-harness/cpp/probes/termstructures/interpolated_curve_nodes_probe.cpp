@@ -103,12 +103,22 @@ int main() {
              {"continuous", Continuous, Annual},
              {"simple", Simple, Annual},
              {"annual", Compounded, Annual},
-             {"quarterly", Compounded, Quarterly},
-             {"simple then semiannual", SimpleThenCompounded, Semiannual}}) {
+             {"quarterly", Compounded, Quarterly}}) {
         InterpolatedZeroCurve<Linear> curve({today, today + 90, today + 400, today + 1000}, {0.01, 0.015, 0.02, 0.025},
                                             act, Calendar(), Linear(), std::get<1>(c), std::get<2>(c));
         out.addCase("zero curve, " + std::get<0>(c), json::object(),
                     {{"data", curve.data()}, {"discount", {curve.discount(0.1), curve.discount(1.0), curve.discount(2.7)}}});
+    }
+
+    // the two mixed compoundings have a meaning only for a leg, not for a single time
+    {
+        json e;
+        for (const auto c : {SimpleThenCompounded, CompoundedThenSimple})
+            e[c == SimpleThenCompounded ? "simple then compounded" : "compounded then simple"] = error([&] {
+                InterpolatedZeroCurve<Linear>({today, today + 90, today + 400}, {0.01, 0.015, 0.02}, act, Calendar(),
+                                              Linear(), c, Semiannual);
+            });
+        out.addCase("refused compoundings", json::object(), e);
     }
 
     // spreads over a base that comes later
