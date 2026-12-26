@@ -113,7 +113,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
     }
 
     public BootstrapHelper(final double quote) {
-        this.quote = new Handle< Quote >(new SimpleQuote(quote));
+        this(new Handle< Quote >(new SimpleQuote(quote)));
     }
 
     /**
