@@ -1493,7 +1493,7 @@ public class MatrixTest {
     		final SymmetricSchurDecomposition schur = M.schur();
     		final Array eigenValues = schur.eigenvalues();
     		final Matrix eigenVectors = schur.eigenvectors();
-    		final double minHolder = Constants.QL_MAX_REAL;
+    		double minHolder = Constants.QL_MAX_REAL;
 
     		final int N = M.cols();
     		final int offset = M.offset();
@@ -1510,6 +1510,11 @@ public class MatrixTest {
     			if (tol > 1.0e-15) {
                     fail("Eigenvector definition not satisfied");
                 }
+                // check decreasing ordering
+                if (!(eigenValues.get(i) < minHolder)) {
+                    fail("Eigenvalues not ordered: " + eigenValues);
+                }
+                minHolder = eigenValues.get(i);
     		}
 
     		// check normalization

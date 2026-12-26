@@ -57,6 +57,7 @@ import org.jquantlib.indexes.ibor.JPYLibor;
 import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.instruments.BMASwap;
 import org.jquantlib.instruments.ForwardRateAgreement;
+import org.jquantlib.instruments.Futures;
 import org.jquantlib.instruments.MakeVanillaSwap;
 import org.jquantlib.instruments.Position;
 import org.jquantlib.instruments.VanillaSwap;
@@ -87,6 +88,7 @@ import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.LocalBootstrap;
 import org.jquantlib.termstructures.RateHelper;
+import org.jquantlib.termstructures.Pillar;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.ZeroSpreadedTermStructure;
 import org.jquantlib.termstructures.yieldcurves.BMASwapRateHelper;
@@ -118,6 +120,7 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.ASX;
 import org.jquantlib.time.IMM;
 import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
@@ -132,6 +135,7 @@ import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.time.calendars.WeekendsOnly;
+import org.jquantlib.util.LazyObject;
 import org.jquantlib.util.Pair;
 import org.junit.After;
 import org.junit.Assume;
@@ -140,6 +144,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * @author Srinivas Hasti
@@ -209,6 +214,18 @@ public class PiecewiseYieldCurveTest {
     	new Datum( 3, TimeUnit.Months, 4.557 ),
     	new Datum( 6, TimeUnit.Months, 4.496 ),
     	new Datum( 9, TimeUnit.Months, 4.490 )
+    };
+
+    private final Datum immFutData[] = {
+        new Datum( 1, TimeUnit.Months, 4.581 ),
+        new Datum( 2, TimeUnit.Months, 4.573 ),
+        new Datum( 3, TimeUnit.Months, 4.557 )
+    };
+
+    private final Datum asxFutData[] = {
+        new Datum( 1, TimeUnit.Months, 4.581 ),
+        new Datum( 2, TimeUnit.Months, 4.573 ),
+        new Datum( 3, TimeUnit.Months, 4.557 )
     };
 
     private final Datum swapData[] = {
@@ -284,15 +301,20 @@ public class PiecewiseYieldCurveTest {
 
 		public final int deposits;
 		public final int fras;
+		public final int immFuts;
+		public final int asxFuts;
 		public final int swaps;
 		public final int bonds;
 		public final int bmas;
 		public SimpleQuote[] rates;
 		public final SimpleQuote[] fraRates;
+		public final SimpleQuote[] immFutPrices;
+		public final SimpleQuote[] asxFutPrices;
 		public final SimpleQuote[] prices;
 		public final SimpleQuote[] fractions;
 		public RateHelper[] instruments;
-		public final RateHelper[] fraHelpers;
+		public final RateHelper[] immFutHelpers;
+		public final RateHelper[] asxFutHelpers;
 		public final RateHelper[] bondHelpers;
 		public final RateHelper[] bmaHelpers;
 		public final Schedule[] schedules;
@@ -331,6 +353,8 @@ public class PiecewiseYieldCurveTest {
 
 			deposits = depositData.length;
             fras = fraData.length;
+            immFuts = immFutData.length;
+            asxFuts = asxFutData.length;
             swaps = swapData.length;
             bonds = bondData.length;
             bmas = bmaData.length;
@@ -339,6 +363,8 @@ public class PiecewiseYieldCurveTest {
             // market elements
             rates = new SimpleQuote[deposits+swaps];
             fraRates = new SimpleQuote[fras];
+            immFutPrices = new SimpleQuote[immFuts];
+            asxFutPrices = new SimpleQuote[asxFuts];
             fractions = new SimpleQuote[bmas];
             prices = new SimpleQuote[bonds];
             
@@ -357,6 +383,14 @@ public class PiecewiseYieldCurveTest {
             for (int i=0; i<bonds; i++) {
                 prices[i] = new SimpleQuote(bondData[i].price());
             }
+
+            for (int i=0; i<immFuts; i++) {
+                immFutPrices[i] = new SimpleQuote(100.0 - immFutData[i].rate());
+            }
+
+            for (int i=0; i<asxFuts; i++) {
+                asxFutPrices[i] = new SimpleQuote(100.0 - asxFutData[i].rate());
+            }
             
             for (int i=0; i<bmas; i++) {
                 fractions[i] = new SimpleQuote(bmaData[i].rate()/100);
@@ -364,7 +398,6 @@ public class PiecewiseYieldCurveTest {
 
             // rate helpers
             instruments = new RateHelper[deposits+swaps];
-            fraHelpers  = new RateHelper[fras];
             bondHelpers = new RateHelper[bonds];
             schedules   = new Schedule[bonds];
             bmaHelpers  = new RateHelper[bmas];
@@ -372,12 +405,8 @@ public class PiecewiseYieldCurveTest {
             final IborIndex euribor6m = new Euribor(new Period(6, TimeUnit.Months), new Handle<YieldTermStructure>());
             for (int i=0; i<deposits; i++) {
                 final Handle<Quote> r = new Handle<Quote>(rates[i]);
-                instruments[i] = new
-                    DepositRateHelper(r, new Period(depositData[i].n(),depositData[i].units()),
-                                      euribor6m.fixingDays(), calendar,
-                                      euribor6m.businessDayConvention(),
-                                      euribor6m.endOfMonth(),
-                                      euribor6m.dayCounter());
+                instruments[i] = new DepositRateHelper(r,
+                        new Euribor(new Period(depositData[i].n(), depositData[i].units()), new Handle<YieldTermStructure>()));
             }
 
             for (int i=0; i<swaps; i++) {
@@ -390,16 +419,18 @@ public class PiecewiseYieldCurveTest {
             }
 
             final Euribor euribor3m = new Euribor(new Period(3, TimeUnit.Months), new Handle<YieldTermStructure>());
-            for (int i=0; i<fras; i++) {
-                final Handle<Quote> r = new Handle<Quote>(fraRates[i]);
-                fraHelpers[i] = new
-                    FraRateHelper(r, fraData[i].n(), fraData[i].n() + 3,
-                                  euribor3m.fixingDays(),
-                                  euribor3m.fixingCalendar(),
-                                  euribor3m.businessDayConvention(),
-                                  euribor3m.endOfMonth(),
-                                  euribor3m.dayCounter());
+            immFutHelpers = immFutHelpers(euribor3m);
+
+            final List<RateHelper> asxHelpers = new ArrayList<>();
+            Date asxDate = new Date();
+            for (int i=0; i<asxFuts; i++) {
+                asxDate = nextFuturesDate(Futures.Type.ASX, asxDate, euribor3m);
+                if (euribor3m.fixingCalendar().isBusinessDay(asxDate)) {
+                    asxHelpers.add(new FuturesRateHelper(new Handle<Quote>(asxFutPrices[i]), asxDate, euribor3m,
+                            new Handle<Quote>(), Futures.Type.ASX));
+                }
             }
+            asxFutHelpers = asxHelpers.toArray(new RateHelper[0]);
 
             for (int i=0; i<bonds; i++) {
                 final Handle<Quote> p = new Handle<Quote>(prices[i]);
@@ -423,7 +454,37 @@ public class PiecewiseYieldCurveTest {
                                         bondRedemption, issue);
             }
         }
+
+        private RateHelper[] fraHelpers(final boolean useIndexedFra) {
+            final RateHelper[] helpers = new RateHelper[fras];
+            final Euribor euribor3m = new Euribor(new Period(3, TimeUnit.Months), new Handle<YieldTermStructure>());
+            for (int i=0; i<fras; i++) {
+                helpers[i] = new FraRateHelper(new Handle<Quote>(fraRates[i]), fraData[i].n(), fraData[i].n() + 3,
+                        euribor3m.fixingDays(), euribor3m.fixingCalendar(), euribor3m.businessDayConvention(),
+                        euribor3m.endOfMonth(), euribor3m.dayCounter(), Pillar.Choice.LastRelevantDate, new Date(),
+                        useIndexedFra);
+            }
+            return helpers;
+        }
+
+        private RateHelper[] immFutHelpers(final IborIndex index) {
+            final RateHelper[] helpers = new RateHelper[immFuts];
+            Date immDate = new Date();
+            for (int i=0; i<immFuts; i++) {
+                immDate = nextFuturesDate(Futures.Type.IMM, immDate, index);
+                helpers[i] = new FuturesRateHelper(new Handle<Quote>(immFutPrices[i]), immDate, index,
+                        new Handle<Quote>(), Futures.Type.IMM);
+            }
+            return helpers;
+        }
 	}
+
+    /** The next date of a future whose fixing is not before the evaluation date. */
+    private static Date nextFuturesDate(final Futures.Type type, final Date date, final IborIndex index) {
+        final UnaryOperator<Date> next = d -> type == Futures.Type.ASX ? ASX.nextDate(d, false) : IMM.nextDate(d, false);
+        final Date first = next.apply(date);
+        return index.fixingDate(first).lt(new Settings().evaluationDate()) ? next.apply(first) : first;
+    }
     
     
     
@@ -549,43 +610,64 @@ public class PiecewiseYieldCurveTest {
             }
         }
 
-        // check FRA
-        vars.termStructure = new PiecewiseYieldCurve<T,I,B>(
-        							classT, classI, classB,
-        							vars.settlement, vars.fraHelpers,
-                                    new Actual360(),
-									new Handle/*<Quote>*/[0],
-									new Date[0],
-                                    1.0e-12,
-                                    interpolator);
-        curveHandle.linkTo(vars.termStructure);
-
         final IborIndex euribor3m = new Euribor3M(curveHandle);
-        for (int i=0; i<vars.fras; i++) {
-            final Date start = vars.calendar.advance(vars.settlement,
-		                                       fraData[i].n(),
-		                                       fraData[i].units(),
-		                                       euribor3m.businessDayConvention(),
-		                                       euribor3m.endOfMonth());
-            final Date end = vars.calendar.advance(start, 3, TimeUnit.Months,
-                                             euribor3m.businessDayConvention(),
-                                             euribor3m.endOfMonth());
 
-            final ForwardRateAgreement fra = new ForwardRateAgreement(euribor3m, start, end, Position.Long,
-            													fraData[i].rate()/100, 100.0, curveHandle);
-            /*@Rate*/ final double expectedRate  = fraData[i].rate()/100;
-            /*@Rate*/ final double estimatedRate = fra.forwardRate().rate();
-            if (Math.abs(expectedRate-estimatedRate) > tolerance) {
-            	throw new RuntimeException(
-            			String.format("#%d %s %s %f %s %f",
-        					i+1, " FRA failure:",
-                            "\n  estimated rate: ", estimatedRate,
-                            "\n  expected rate:  ", expectedRate));
+        // the curves on FRAs and futures have the default bootstrap in C++
+        for (final boolean useIndexedFra : new boolean[] { true, false }) {
+            curveHandle.linkTo(curve(classT, classI, vars, vars.fraHelpers(useIndexedFra), interpolator));
+            for (int i=0; i<vars.fras; i++) {
+                check(i + 1 + (useIndexedFra ? " indexed FRA" : " FRA (at par)"), fraData[i].rate()/100,
+                        fra(vars, i, useIndexedFra, euribor3m, curveHandle).forwardRate().rate(), tolerance);
             }
+        }
+
+        curveHandle.linkTo(curve(classT, classI, vars, vars.immFutHelpers, interpolator));
+        Date immStart = new Date();
+        for (int i=0; i<vars.immFuts; i++) {
+            immStart = nextFuturesDate(Futures.Type.IMM, immStart, euribor3m);
+            final ForwardRateAgreement immFut = new ForwardRateAgreement(euribor3m, immStart, Position.Long,
+                    immFutData[i].rate()/100, 100.0, curveHandle);
+            check(i + 1 + " IMM futures", immFutData[i].rate()/100, immFut.forwardRate().rate(), tolerance);
+        }
+
+        curveHandle.linkTo(curve(classT, classI, vars, vars.asxFutHelpers, interpolator));
+        Date asxStart = new Date();
+        for (int i=0; i<vars.asxFuts; i++) {
+            asxStart = nextFuturesDate(Futures.Type.ASX, asxStart, euribor3m);
+            if (euribor3m.fixingCalendar().isHoliday(asxStart)) {
+                continue;
+            }
+            final ForwardRateAgreement asxFut = new ForwardRateAgreement(euribor3m, asxStart, Position.Long,
+                    asxFutData[i].rate()/100, 100.0, curveHandle);
+            check(i + 1 + " ASX futures", asxFutData[i].rate()/100, asxFut.forwardRate().rate(), tolerance);
         }
     }
 
+    private static <T extends Traits, I extends Interpolator> YieldTermStructure curve(final Class<T> classT,
+            final Class<I> classI, final CommonVars vars, final RateHelper[] helpers, final Interpolator interpolator) {
+        return new PiecewiseYieldCurve<>(classT, classI, IterativeBootstrap.class, vars.settlement, helpers,
+                new Actual360(), interpolator, null);
+    }
 
+    /** The FRA on which a helper of {@link CommonVars#fraHelpers} is built. */
+    private ForwardRateAgreement fra(final CommonVars vars, final int i, final boolean indexed, final IborIndex index,
+            final Handle<YieldTermStructure> discountCurve) {
+        final Date start = vars.calendar.advance(vars.settlement, fraData[i].n(), fraData[i].units(),
+                index.businessDayConvention(), index.endOfMonth());
+        assertEquals(TimeUnit.Months, fraData[i].units());
+        if (indexed) {
+            return new ForwardRateAgreement(index, start, Position.Long, fraData[i].rate()/100, 100.0, discountCurve);
+        }
+        final Date end = vars.calendar.advance(vars.settlement, 3 + fraData[i].n(), TimeUnit.Months,
+                index.businessDayConvention(), index.endOfMonth());
+        return new ForwardRateAgreement(index, start, end, Position.Long, fraData[i].rate()/100, 100.0, discountCurve);
+    }
+
+    private static void check(final String what, final double expected, final double estimated, final double tolerance) {
+        if (!(Math.abs(expected - estimated) <= tolerance)) {
+            fail(what + " failure:\n  estimated rate: " + estimated + "\n  expected rate:  " + expected);
+        }
+    }
 
     private <T extends Traits, I extends Interpolator, B extends Bootstrap> void testBMACurveConsistency(
     		final Class<T> classT,
@@ -842,11 +924,13 @@ public class PiecewiseYieldCurveTest {
 							    		vars.calendar,
 							            vars.instruments,
 							            new Actual360());
+	    ((LazyObject) vars.termStructure).forwardFirstNotificationOnly();
+
 	    final Flag f = new Flag();
 	    vars.termStructure.addObserver(f);
 
 	    for (int i=0; i<vars.deposits+vars.swaps; i++) {
-	        /*@Time*/ final double testTime = new Actual360().yearFraction(vars.settlement, vars.instruments[i].latestDate());
+	        /*@Time*/ final double testTime = new Actual360().yearFraction(vars.settlement, vars.instruments[i].pillarDate());
 	        /*@DiscountFactor*/ final double discount = vars.termStructure.discount(testTime);
 	        f.lower();
 	        vars.rates[i].setValue(vars.rates[i].value()*1.01);
@@ -1057,63 +1141,18 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-	/**
-	 * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:792}
-	 * {@code BOOST_AUTO_TEST_CASE(testParFraRegression)}.
-	 * <p>
-	 * Regression on at-par FRA bootstrap (CommonVars instantiated with fixed
-	 * evaluation date 23-Feb-2023, bootstrapped over fraData, checked round-trip
-	 * via {@code ForwardRateAgreement::forwardRate()}). Tolerance 1.0e-6 mirrors
-	 * upstream loose tolerance — FRA at-par strike convention has a small but
-	 * non-zero rounding residue post-bootstrap.
-	 */
+	/** C++ {@code piecewiseyieldcurve.cpp}, testParFraRegression. */
 	@Test
 	public void testParFraRegression() {
 	    QL.info("Testing regression for at-par FRA...");
 
 	    final CommonVars vars = new CommonVars(new Date(23, Month.February, 2023));
-	    final Euribor euribor3m = new Euribor(new Period(3, TimeUnit.Months), new Handle<YieldTermStructure>());
-	    final RateHelper[] fraHelpers = new RateHelper[vars.fras];
-	    for (int i = 0; i < vars.fras; i++) {
-	        final Handle<Quote> r = new Handle<Quote>(vars.fraRates[i]);
-	        fraHelpers[i] = new FraRateHelper(r, fraData[i].n(), fraData[i].n() + 3,
-	                                          euribor3m.fixingDays(),
-	                                          euribor3m.fixingCalendar(),
-	                                          euribor3m.businessDayConvention(),
-	                                          euribor3m.endOfMonth(),
-	                                          euribor3m.dayCounter());
-	    }
-
 	    final RelinkableHandle<YieldTermStructure> curveHandle = new RelinkableHandle<YieldTermStructure>();
-	    final IborIndex euribor3mCurved = new Euribor(new Period(3, TimeUnit.Months), curveHandle);
-
-	    vars.termStructure = new PiecewiseYieldCurve(
-	            ZeroYield.class, Linear.class, IterativeBootstrap.class,
-	            vars.settlement, fraHelpers, new Actual360());
-	    curveHandle.linkTo(vars.termStructure);
-
+	    final IborIndex euribor3m = new Euribor3M(curveHandle);
+	    curveHandle.linkTo(curve(ZeroYield.class, Linear.class, vars, vars.fraHelpers(false), new Linear()));
 	    for (int i = 0; i < vars.fras; i++) {
-	        final Date start = vars.calendar.advance(vars.settlement,
-	                                                  fraData[i].n(),
-	                                                  fraData[i].units(),
-	                                                  euribor3mCurved.businessDayConvention(),
-	                                                  euribor3mCurved.endOfMonth());
-	        if (fraData[i].units() != TimeUnit.Months) {
-	            throw new RuntimeException("fraData units must be Months (mirrors C++ BOOST_REQUIRE)");
-	        }
-	        final Date end = vars.calendar.advance(vars.settlement, 3 + fraData[i].n(), TimeUnit.Months,
-	                                                euribor3mCurved.businessDayConvention(),
-	                                                euribor3mCurved.endOfMonth());
-	        final ForwardRateAgreement fra = new ForwardRateAgreement(euribor3mCurved, start, end, Position.Long,
-	                                                                  fraData[i].rate() / 100, 100.0, curveHandle);
-	        final double expectedRate = fraData[i].rate() / 100;
-	        final double estimatedRate = fra.forwardRate().rate();
-	        final double tolerance = 1.0e-6; // matches v1.42.1 piecewiseyieldcurve.cpp:821 loose tolerance for at-par FRA
-	        if (Math.abs(expectedRate - estimatedRate) > tolerance) {
-	            throw new RuntimeException(
-	                String.format("#%d FRA (at par) failure: estimated=%.10f expected=%.10f",
-	                              i + 1, estimatedRate, expectedRate));
-	        }
+	        check(i + 1 + " FRA (at par)", fraData[i].rate() / 100,
+	                fra(vars, i, false, euribor3m, curveHandle).forwardRate().rate(), 1.0e-9);
 	    }
 	}
 
@@ -1124,38 +1163,16 @@ public class PiecewiseYieldCurveTest {
 	    final CommonVars vars = new CommonVars();
 	    new Settings().setEvaluationDate(vars.today);
 
-	    // Synthetic 8-pillar IMM futures price ladder mirroring upstream immFutData
-	    // (rates 4.604..4.875, prices = 100.0 - rate). Source: v1.42.1
-	    // piecewiseyieldcurve.cpp:148-156 immFutData literal.
-	    final double[] immRates = {4.604, 4.612, 4.736, 4.804, 4.840, 4.866, 4.875, 4.875};
-	    final int immFuts = immRates.length;
-	    final SimpleQuote[] immFutPrices = new SimpleQuote[immFuts];
-	    for (int i = 0; i < immFuts; i++) {
-	        immFutPrices[i] = new SimpleQuote(100.0 - immRates[i]);
-	    }
-
 	    final IborIndex index = new IborIndex("foo", new Period(3, TimeUnit.Months), 2, new Currency(),
 	                                          new Canada(), BusinessDayConvention.ModifiedFollowing, true,
 	                                          new Actual365Fixed(Actual365Fixed.Convention.Canadian));
 
-	    final RateHelper[] immFutHelpers = new RateHelper[immFuts];
-	    Date immDate = new Date();
-	    for (int i = 0; i < immFuts; i++) {
-	        final Handle<Quote> r = new Handle<Quote>(immFutPrices[i]);
-	        immDate = IMM.nextDate(immDate, false);
-	        // if the fixing is before the evaluation date, jump forward one future maturity
-	        if (index.fixingDate(immDate).lt(new Settings().evaluationDate())) {
-	            immDate = IMM.nextDate(immDate, false);
-	        }
-	        immFutHelpers[i] = new FuturesRateHelper(r, immDate, index);
-	    }
-
 	    final PiecewiseYieldCurve termStructure = new PiecewiseYieldCurve(
 	            Discount.class, LogLinear.class, IterativeBootstrap.class,
-	            vars.settlement, immFutHelpers, new Actual360());
+	            vars.settlement, vars.immFutHelpers(index), new Actual360());
 
 	    // must not throw
-	    assertEquals(immFuts + 1, termStructure.nodes().size());
+	    assertEquals(vars.immFuts + 1, termStructure.nodes().size());
 	}
 
 	/**
@@ -1920,14 +1937,7 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-	/**
-	 * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:2142}
-	 * {@code BOOST_AUTO_TEST_CASE(testFraForDates)}. Exercises the new dated
-	 * {@link FraRateHelper#FraRateHelper(Handle, Date, Date, org.jquantlib.indexes.IborIndex, org.jquantlib.termstructures.Pillar.Choice, Date, boolean)}
-	 * ctor (Phase1-closure-A7-D-562-fra) with {@code Pillar.LastRelevantDate},
-	 * no custom pillar, and {@code useIndexedCoupon=false} (forecast-rate path).
-	 * Round-trip via {@code ForwardRateAgreement.forwardRate()} to tolerance 1e-9.
-	 */
+	/** C++ {@code piecewiseyieldcurve.cpp}, testFraForDates. */
 	@Test
 	public void testFraForDates() {
 	    QL.info("Testing FraRateHelper with custom dates...");
@@ -1944,8 +1954,7 @@ public class PiecewiseYieldCurveTest {
 	                fraData[i].n() + 3, fraData[i].units(),
 	                euribor6m.businessDayConvention(), euribor6m.endOfMonth());
 	        helpers[i] = new FraRateHelper(r, startDate, endDate, euribor6m,
-	                org.jquantlib.termstructures.Pillar.Choice.LastRelevantDate,
-	                null, false);
+	                Pillar.Choice.LastRelevantDate, new Date(), false);
 	    }
 
 	    final PiecewiseYieldCurve curve = new PiecewiseYieldCurve(
@@ -1955,35 +1964,9 @@ public class PiecewiseYieldCurveTest {
 	    h.linkTo(curve);
 	    final Euribor6M euribor6mCurved = new Euribor6M(h);
 
-	    // Round-trip check: with useIndexedCoupon=false the helper bootstraps the curve so that
-	    //   (discount(start)/discount(end)-1)/yearFraction(start,end) == quote
-	    // The Java ForwardRateAgreement.forwardRate() always uses index.fixing() (i.e. the
-	    // useIndexedCoupon=true path), which evaluates over the index's natural tenor and would
-	    // not match. We therefore reproduce the par-coupon approximation directly off the curve
-	    // — equivalent to C++ ForwardRateAgreement::calculateForwardRate() in the
-	    // useIndexedCoupon_==false branch (forwardrateagreement.cpp:102-107 in v1.42.1).
-	    final double tolerance = 1.0e-9;
 	    for (int i = 0; i < vars.fras; i++) {
-	        if (fraData[i].units() != TimeUnit.Months) {
-	            throw new RuntimeException(
-	                    "fraData units must be Months (mirrors C++ BOOST_REQUIRE in testFraForDates)");
-	        }
-	        final Date start = vars.calendar.advance(vars.settlement,
-	                fraData[i].n(), fraData[i].units(),
-	                euribor6mCurved.businessDayConvention(), euribor6mCurved.endOfMonth());
-	        final Date end = vars.calendar.advance(vars.settlement,
-	                fraData[i].n() + 3, fraData[i].units(),
-	                euribor6mCurved.businessDayConvention(), euribor6mCurved.endOfMonth());
-	        final double dStart = curve.discount(start);
-	        final double dEnd = curve.discount(end);
-	        final double tau = euribor6mCurved.dayCounter().yearFraction(start, end);
-	        final double estimatedRate = (dStart / dEnd - 1.0) / tau;
-	        final double expectedRate = fraData[i].rate() / 100;
-	        if (Math.abs(expectedRate - estimatedRate) > tolerance) {
-	            throw new RuntimeException(String.format(
-	                    "#%d FRA (testFraForDates): expected=%.10f estimated=%.10f",
-	                    i + 1, expectedRate, estimatedRate));
-	        }
+	        check(i + 1 + " FRA", fraData[i].rate() / 100,
+	                fra(vars, i, false, euribor6mCurved, new Handle<YieldTermStructure>()).forwardRate().rate(), 1.0e-9);
 	    }
 	}
 

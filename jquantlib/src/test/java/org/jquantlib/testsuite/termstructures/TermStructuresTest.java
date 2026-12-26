@@ -59,7 +59,6 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.AbstractYieldTermStructure;
 import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.IterativeBootstrap;
@@ -204,14 +203,14 @@ public class TermStructuresTest {
     }
 
 
-    /**
-     * C++ ref: test-suite/termstructures.cpp BOOST_AUTO_TEST_CASE(testImplied).
-     * Tolerance 1.0e-10 per C++.
-     */
+    /** Port of {@code testImplied}: the implied curve follows a moving original one. */
     @Test
     public void testImplied() {
         QL.info("Testing consistency of implied term structure...");
 
+        final SimpleQuote flatRate = new SimpleQuote();
+        final YieldTermStructure original =
+                new FlatForward(settlementDays, new NullCalendar(), new Handle<Quote>(flatRate), new Actual360());
         final double tolerance = 1.0e-10;
         final Date today = new Settings().evaluationDate().clone();
         final Date newToday = today.add(new Period(3, TimeUnit.Years));
@@ -219,16 +218,18 @@ public class TermStructuresTest {
         final Date testDate = newSettlement.add(new Period(5, TimeUnit.Years));
 
         final YieldTermStructure implied = new ImpliedTermStructure<YieldTermStructure>(
-                new Handle<YieldTermStructure>(termStructure), newSettlement);
+                new Handle<YieldTermStructure>(original), newSettlement);
 
-        final /*@DiscountFactor*/ double baseDiscount = termStructure.discount(newSettlement);
-        final /*@DiscountFactor*/ double discount = termStructure.discount(testDate);
-        final /*@DiscountFactor*/ double impliedDiscount = implied.discount(testDate);
-
-        if (Math.abs(discount - baseDiscount * impliedDiscount) > tolerance) {
-            fail("unable to reproduce discount from implied curve\n"
-                    + "    calculated: " + (baseDiscount * impliedDiscount) + "\n"
-                    + "    expected:   " + discount);
+        for (int i = 1; i < 4; i++) {
+            flatRate.setValue(i / 100.0);
+            final double baseDiscount = original.discount(newSettlement);
+            final double discount = original.discount(testDate);
+            final double impliedDiscount = implied.discount(testDate);
+            if (Math.abs(discount - baseDiscount * impliedDiscount) > tolerance) {
+                fail("unable to reproduce discount from implied curve\n"
+                        + "    calculated: " + (baseDiscount * impliedDiscount) + "\n"
+                        + "    expected:   " + discount);
+            }
         }
     }
 
@@ -244,17 +245,7 @@ public class TermStructuresTest {
         final Date newToday = today.add(new Period(3, TimeUnit.Years));
         final Date newSettlement = calendar.advance(newToday, settlementDays, TimeUnit.Days);
 
-        final RelinkableHandle<YieldTermStructure> h = new RelinkableHandle<YieldTermStructure>(
-                new AbstractYieldTermStructure() {
-                    @Override
-                    protected double discountImpl(final double t) {
-                        throw new UnsupportedOperationException();
-                    }
-                    @Override
-                    public Date maxDate() {
-                        throw new UnsupportedOperationException();
-                    }
-                } );
+        final RelinkableHandle<YieldTermStructure> h = new RelinkableHandle<YieldTermStructure>();
 
         final YieldTermStructure implied = new ImpliedTermStructure<YieldTermStructure>(h, newSettlement);
 
@@ -429,7 +420,7 @@ public class TermStructuresTest {
         spreaded.referenceDate();
         // if we do this, the curve can't work anymore. But it shouldn't
         // throw as long as we don't try to use it.
-        underlying.linkTo(null);
+        underlying.reset();
     }
 
 

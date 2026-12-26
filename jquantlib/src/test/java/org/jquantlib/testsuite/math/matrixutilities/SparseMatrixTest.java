@@ -145,6 +145,18 @@ public class SparseMatrixTest {
     }
 
     @Test
+    public void filledRows() {
+        final JSONArray cpp = (JSONArray) ReferenceReader.load(REF_GROUP).getCase("filled1").expectedRaw();
+        final int[][] entries = { { 3, 1, 42 }, { 1, 2, 6 }, { 3, 2, 43 }, { 5, 0, 0 }, { 7, 3, 44 } };
+        final SparseMatrix m = new SparseMatrix(8, 4);
+        assertEquals(cpp.getInt(0), m.filled1());
+        for (int i = 0; i < entries.length; i++) {
+            m.set(entries[i][0], entries[i][1], entries[i][2]);
+            assertEquals("after entry " + i, cpp.getInt(i + 1), m.filled1());
+        }
+    }
+
+    @Test
     public void testCopyConstructor() {
         final SparseMatrix a = new SparseMatrix(3, 3);
         a.set(0, 0, 1.0); a.set(1, 1, 2.0); a.set(2, 2, 3.0);

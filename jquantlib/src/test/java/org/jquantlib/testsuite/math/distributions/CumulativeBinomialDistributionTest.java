@@ -22,10 +22,13 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
-import static org.junit.Assert.fail;
-
 import org.jquantlib.QL;
+import org.jquantlib.math.distributions.BinomialDistribution;
 import org.jquantlib.math.distributions.CumulativeBinomialDistribution;
+import org.jquantlib.testsuite.util.CppComparison;
+import org.jquantlib.testsuite.util.ReferenceReader;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /**
@@ -38,39 +41,27 @@ public class CumulativeBinomialDistributionTest {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
 
+    /**
+     * Against C++ and not against the exact sums: its incomplete beta function is up to 2.3e-12 away from them.
+     */
     @Test
     public void testCumulativeBinomialDistribution() {
-
-        final double[] testvalues = {		1.52587890625E-5,
-                2.593994140625E-4,
-                0.00209045410156,
-                0.01063537597656,
-                0.03840637207031,
-                0.10505676269531,
-                0.22724914550781,
-                0.40180969238281,
-                0.59819030761719,
-                0.77275085449219,
-                0.89494323730469,
-                0.96159362792969,
-                0.98936462402344,
-                0.99790954589844,
-                0.99974060058594,
-                0.99998474121094 };
-
-        final double p = 0.5; 					// probability that an event occurs
-        final int n = testvalues.length;			// number of trials
-
-        final CumulativeBinomialDistribution cumbinomdist = new CumulativeBinomialDistribution(p,n);
-        for (int i=0;i<testvalues.length;i++) {
-            final double expected = testvalues[i];
-            final double realised = cumbinomdist.op(i); // i = number of successful events
-            final double tolerance = 1.0e-11;
-            if (Math.abs(expected-realised)>tolerance) {
-                fail("x: " + i + " expected: " + expected + " realised: " + realised);
+        final ReferenceReader reader = ReferenceReader.load("math/distributions/cumulative_binomial");
+        final CppComparison comparison = new CppComparison();
+        for (final String name : reader.caseNames()) {
+            final JSONObject inputs = reader.getCase(name).inputs();
+            final double p = inputs.getDouble("p");
+            final int n = inputs.getInt("n");
+            final JSONObject cpp = (JSONObject) reader.getCase(name).expectedRaw();
+            final JSONArray probabilities = cpp.getJSONArray("probabilities");
+            final JSONArray cumulative = cpp.getJSONArray("cumulative");
+            final BinomialDistribution binomial = new BinomialDistribution(p, n);
+            final CumulativeBinomialDistribution sum = new CumulativeBinomialDistribution(p, n);
+            for (int k = 0; k < cumulative.length(); k++) {
+                comparison.tight(name + ": exactly " + k, binomial.op(k), probabilities.getDouble(k));
+                comparison.tight(name + ": at most " + k, sum.op(k), cumulative.getDouble(k));
             }
         }
-
+        comparison.verify();
     }
 }
-
