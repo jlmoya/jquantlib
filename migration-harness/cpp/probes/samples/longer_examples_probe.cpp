@@ -2,8 +2,27 @@
 // What the examples of QuantLib print that calculate for longer, line by line; example_outputs_probe.cpp has the others.
 // The sources are those of the submodule, unchanged; each one gets a namespace of its own. The headers which they include
 // are read before, so that nothing of them falls into the namespace.
-//
 #include <ql/quantlib.hpp>
+
+// Link the affected QuantLib calculations into this executable so they too use the
+// elementary functions of sample_math.cpp. One ulp can change an optimizer's path
+// or the finite differences used to match a swaption's delta and gamma.
+// On arm64 macOS the system math library changes eight fit iteration counts,
+// one firefly endpoint and 35 lines of the Gaussian calibration report.
+#include <ql/termstructures/yield/nonlinearfittingmethods.cpp>
+#include <ql/interestrate.cpp>
+#include <ql/termstructures/yield/flatforward.cpp>
+#include <ql/math/distributions/normaldistribution.cpp>
+#include <ql/pricingengines/blackformula.cpp>
+#include <ql/models/shortrate/onefactormodels/markovfunctional.cpp>
+#include <ql/models/shortrate/onefactormodels/gsr.cpp>
+#include <ql/models/shortrate/onefactormodels/gaussian1dmodel.cpp>
+#include <ql/processes/gsrprocesscore.cpp>
+#include <ql/processes/gsrprocess.cpp>
+#include <ql/pricingengines/swaption/gaussian1dswaptionengine.cpp>
+#include <ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.cpp>
+#include <ql/pricingengines/swaption/basketgeneratingengine.cpp>
+#include <ql/experimental/math/fireflyalgorithm.cpp>
 #include <ql/version.hpp>
 #include <algorithm>
 #include <ctime>
