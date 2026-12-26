@@ -97,5 +97,9 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `Cmaes` (cmaes.cpp:157-187) can return a point that the constraint refuses, when the constraint has no bounds of its own.
 - Second-order loop of `BarrierUPD` (perturbativebarrieroptionengine.cpp): adds `dvv` where `ddvv` seems meant. A suspicion from reading, not confirmed.
 - `OptionletStripper1::capletVols()` returns a matrix of zeros that nothing fills.
+- `JuQuadraticApproximationEngine`: delta and gamma of a put are NaN when the rate is tiny and positive (1e-14); its value is fine. v1.44.1.
+- `RoughHestonModel` checks the Hurst exponent in its constructor only: `setParams` accepts 0.51.
+- `HestonProcess`, exact scheme with Lobatto integration: `cornishFisherEps` divides fourth differences by 1e-8. For kappa = 2 and its two neighbours it
+  gives -7048, 13018 and 7895, and the sign picks the upper limit of the integration.
 - The Gaussian1d engines price averaged overnight coupons as compounded ones, and lookback without observation shift, and lockout, as the plain ratio of two
   bonds. The header says so.
