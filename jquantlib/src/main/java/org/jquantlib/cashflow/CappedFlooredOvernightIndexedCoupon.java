@@ -111,7 +111,11 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
                         + ")");
             }
         }
-        this.underlying_.addObserver(this);
+        registerWith(underlying_);
+        if ( nakedOption ) {
+            // the option never asks the coupon for its rate, so the coupon would pass on no change
+            this.underlying_.alwaysForwardNotifications();
+        }
     }
 
     //
@@ -195,13 +199,12 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     public double effectiveCapletVolatility() {
-        // ensure rate() has been computed at least once
-        rate();
+        calculate();
         return effectiveCapletVolatility_;
     }
 
     public double effectiveFloorletVolatility() {
-        rate();
+        calculate();
         return effectiveFloorletVolatility_;
     }
 
@@ -210,7 +213,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
     //
 
     @Override
-    public double rate() {
+    protected void performCalculations() {
         QL.require(underlying_.pricer() != null, "underlying coupon pricer not set");
 
         // C++: nakedOption => swapletRate = 0, otherwise underlying.rate()
@@ -234,11 +237,11 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
             capletRate = sign * cfPricer.capletRate(effectiveCap(), dailyCapFloor_);
         }
 
-        // refresh effective vols (Black variants set them; base returns NULL_REAL).
+        rate_ = swapletRate + floorletRate - capletRate;
+
+        // the Black pricers know them, the others give NULL_REAL
         effectiveCapletVolatility_ = cfPricer.effectiveCapletVolatility();
         effectiveFloorletVolatility_ = cfPricer.effectiveFloorletVolatility();
-
-        return swapletRate + floorletRate - capletRate;
     }
 
     @Override
@@ -259,8 +262,9 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
     }
 
     @Override
-    public void update() {
-        notifyObservers();
+    public void alwaysForwardNotifications() {
+        super.alwaysForwardNotifications();
+        underlying_.alwaysForwardNotifications();
     }
 
     @Override

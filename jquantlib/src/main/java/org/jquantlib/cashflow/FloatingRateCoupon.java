@@ -55,7 +55,6 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
@@ -64,7 +63,7 @@ import org.jquantlib.util.Visitor;
  * @author Ueli Hofstetter
  * @author Zahid Hussain
  */
-public class FloatingRateCoupon extends Coupon implements Observer {
+public class FloatingRateCoupon extends Coupon {
 
     protected InterestRateIndex index_;
     protected DayCounter dayCounter_;
@@ -74,6 +73,8 @@ public class FloatingRateCoupon extends Coupon implements Observer {
     protected boolean isInArrears_;
     protected FloatingRateCouponPricer pricer_;
     protected BusinessDayConvention fixingConvention_;
+    /** What {@link #performCalculations()} works out and {@link #rate()} returns. */
+    protected double rate_;
 
     public FloatingRateCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final InterestRateIndex index, final double gearing, final double spread,
@@ -117,18 +118,17 @@ public class FloatingRateCoupon extends Coupon implements Observer {
         if ( dayCounter_.empty() )
             dayCounter_ = index.dayCounter();
 
-        Date evaluationDate = new Settings().evaluationDate();
-        this.index_.addObserver(this);
-        evaluationDate.addObserver(this);
+        registerWith(index_);
+        registerWith(new Settings().evaluationDate());
     }
 
     public void setPricer(final FloatingRateCouponPricer pricer) {
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(this);
+            unregisterWith(pricer_);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(this);
+            registerWith(pricer_);
         }
         update();
     }
@@ -186,9 +186,15 @@ public class FloatingRateCoupon extends Coupon implements Observer {
     }
 
     public /*Rate*/ double rate() {
+        calculate();
+        return rate_;
+    }
+
+    @Override
+    protected void performCalculations() {
         QL.require(pricer_ != null, "pricer not set");
         pricer_.initialize(this);
-        return pricer_.swapletRate();
+        rate_ = pricer_.swapletRate();
     }
 
     public /*Rate*/ double adjustedFixing() {
@@ -209,10 +215,6 @@ public class FloatingRateCoupon extends Coupon implements Observer {
 
     public /*Rate*/ double convexityAdjustment() {
         return convexityAdjustmentImpl(indexFixing());
-    }
-
-    public void update() {
-        notifyObservers();
     }
 
     //

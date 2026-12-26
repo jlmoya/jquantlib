@@ -64,13 +64,17 @@ public final class DataFormatters {
         if ( x == Constants.NULL_REAL ) {
             return "null";
         }
-        final double percent = x * 100.0;
-        if ( Double.isNaN(percent) || Double.isInfinite(percent) ) {
-            return withoutDigits(percent) + " %";
+        return fixed(x * 100.0, 6) + " %";
+    }
+
+    /** A number as C++ prints it with {@code std::fixed} and {@code std::setprecision(digits)}. */
+    public static String fixed(final double x, final int digits) {
+        if ( Double.isNaN(x) || Double.isInfinite(x) ) {
+            return withoutDigits(x);
         }
-        final BigDecimal rounded = new BigDecimal(percent).setScale(6, RoundingMode.HALF_EVEN);
-        final String sign = rounded.signum() == 0 && Math.copySign(1.0, percent) < 0.0 ? "-" : "";
-        return sign + rounded.toPlainString() + " %";
+        final BigDecimal rounded = new BigDecimal(x).setScale(digits, RoundingMode.HALF_EVEN);
+        final String sign = rounded.signum() == 0 && Math.copySign(1.0, x) < 0.0 ? "-" : "";
+        return sign + rounded.toPlainString();
     }
 
     /** ( 1 0.25 ) */

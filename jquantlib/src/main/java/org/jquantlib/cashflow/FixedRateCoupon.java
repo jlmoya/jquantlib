@@ -39,6 +39,7 @@ import org.jquantlib.util.Visitor;
 public class FixedRateCoupon extends Coupon {
 
     private final InterestRate rate;
+    private double amount;
 
     //
     // constructors
@@ -63,12 +64,6 @@ public class FixedRateCoupon extends Coupon {
             final Date exCouponDate) {
         this(nominal, paymentDate, new InterestRate(rate, dayCounter, Compounding.Simple, Frequency.Annual),
                 accrualStartDate, accrualEndDate, refPeriodStart, refPeriodEnd, exCouponDate);
-    }
-
-    /** @param dayCounter not used, the coupon has the day counter of its rate */
-    public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
-            final DayCounter dayCounter, final Date accrualStartDate, final Date accrualEndDate) {
-        this(nominal, paymentDate, interestRate, accrualStartDate, accrualEndDate);
     }
 
     public FixedRateCoupon(final double nominal, final Date paymentDate, final InterestRate interestRate,
@@ -140,7 +135,13 @@ public class FixedRateCoupon extends Coupon {
 
     @Override
     public double amount() {
-        return nominal() * (rate.compoundFactor(accrualStartDate_, accrualEndDate_, refPeriodStart_, refPeriodEnd_)
+        calculate();
+        return amount;
+    }
+
+    @Override
+    protected void performCalculations() {
+        amount = nominal() * (rate.compoundFactor(accrualStartDate_, accrualEndDate_, refPeriodStart_, refPeriodEnd_)
                 - 1.0);
     }
 

@@ -168,6 +168,18 @@ int main() {
         out.addCase("cpi, " + name, json::object(), {{"dates", dates(cpi)}});
     }
 
+    // a CPI leg with the interpolation that it has by default
+    json interpolations = json::array();
+    for (const auto& flow : Leg(CPILeg(regular, ext::make_shared<UKRPI>(), 250.0, 3 * Months)
+                                    .withNotionals(100.0)
+                                    .withFixedRates(0.01))) {
+        if (auto c = ext::dynamic_pointer_cast<CPICoupon>(flow))
+            interpolations.push_back((int)c->observationInterpolation());
+        else
+            interpolations.push_back((int)ext::dynamic_pointer_cast<CPICashFlow>(flow)->interpolation());
+    }
+    out.addCase("cpi, default interpolation", json::object(), interpolations);
+
     // capped and floored coupons
     auto e6 = ext::make_shared<Euribor6M>(curve);
     const Date start(18, September, 2016), end(18, March, 2017), ex(10, March, 2017);

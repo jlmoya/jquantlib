@@ -1,0 +1,3254 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "default gearings": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+        "family": "spread",
+        "own gearings": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.2346) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-20.0000)",
+        "rounded gearings": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(0.0001) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-0.0000)"
+      },
+      "inputs": {},
+      "name": "names"
+    },
+    {
+      "expected": {
+        "later": 1.6599714016532485e-05,
+        "on a holiday": "Fixing date September 19th, 2015 is not valid",
+        "past": 0.010000000000000002,
+        "past, none known": "null",
+        "past, on a holiday": "September 12th, 2015 is not a valid fixing date",
+        "today": 0.009999999999999998,
+        "today, forecast": 0.009999999999999998,
+        "today, none known": -1.716422092992373e-05,
+        "today, one known": -0.008497523298352069,
+        "today, one known, enforced": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000) fixing for September 16th, 2015",
+        "today, one known, forecast": -0.008497523298352069,
+        "yesterday": 0.010000000000000002,
+        "yesterday, none known": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000) fixing for September 15th, 2015",
+        "yesterday, one known": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000) fixing for September 15th, 2015"
+      },
+      "inputs": {},
+      "name": "fixings"
+    },
+    {
+      "expected": {
+        "calendar": "index1 fixingCalendar (TARGET)must be equal to index2 fixingCalendar (UK settlement)",
+        "convention": "index1 fixedLegConvention (Following)must be equal to index2 fixedLegConvention (Unadjusted",
+        "currency": "index1 currency (EUR)must be equal to index2 currency (USD)",
+        "day counter": "index1 dayCounter (30/360 (Bond Basis))must be equal to index2 dayCounter (Actual/360)",
+        "fixing days": "index1 fixing days (2)must be equal to index2 fixing days (1)",
+        "maturity": "SwapSpreadIndex does not provide a single maturity date",
+        "native fixing": "native fixings not allowed for EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000); refer to underlying indices instead",
+        "tenor": "index1 fixedLegTenor (1Y)must be equal to index2 fixedLegTenor (6M"
+      },
+      "inputs": {},
+      "name": "refused"
+    },
+    {
+      "expected": {
+        "capped coupon": {
+          "cap": 0.05,
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42628,
+          "floor": "null",
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            0.0
+          ]
+        },
+        "capped coupon in arrears": {
+          "cap": 0.05,
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42810,
+          "floor": "null",
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            1.0
+          ]
+        },
+        "capped coupon with all arguments": {
+          "cap": 0.05,
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            42804
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42628,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            0.0
+          ]
+        },
+        "capped coupon with all arguments in arrears": {
+          "cap": 0.05,
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            42804
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42810,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            1.0
+          ]
+        },
+        "coupon": {
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42628,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            0.0
+          ]
+        },
+        "coupon in arrears": {
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42810,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            1.0
+          ]
+        },
+        "coupon with all arguments": {
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            42804
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42628,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            0.0
+          ]
+        },
+        "coupon with all arguments in arrears": {
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            42804
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42810,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.5,
+            0.001,
+            2.0,
+            1.0
+          ]
+        },
+        "shortest": {
+          "date": 42812,
+          "dates": [
+            42631,
+            42812,
+            42631,
+            42812,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42628,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        }
+      },
+      "inputs": {},
+      "name": "coupons"
+    },
+    {
+      "expected": [
+        {
+          "cap": 0.05,
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.001
+        },
+        {
+          "date": 42853,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42671,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg, bare"
+    },
+    {
+      "expected": [
+        {
+          "date": 42857,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42263,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42857,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42374,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42674,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg paid at the end, bare"
+    },
+    {
+      "expected": [
+        {
+          "cap": "null",
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42374,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42674,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42852,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg in arrears, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42671,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42671,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42671,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42374,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg without strikes, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42374,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg without strikes, bare"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42376,
+          "dates": [
+            42265,
+            42376,
+            42265,
+            42376,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42374,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42676,
+          "dates": [
+            42376,
+            42676,
+            42376,
+            42676,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42857,
+          "dates": [
+            42676,
+            42856,
+            42676,
+            42856,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg without strikes, bare"
+    },
+    {
+      "expected": [
+        {
+          "cap": 0.05,
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.001
+        },
+        {
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42627,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42809,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42991,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 43173,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg, regular"
+    },
+    {
+      "expected": [
+        {
+          "date": 43361,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42263,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42445,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42628,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42810,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42992,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 43174,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg paid at the end, regular"
+    },
+    {
+      "expected": [
+        {
+          "cap": "null",
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42445,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42628,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42810,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42992,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 43174,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 43357,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg in arrears, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42627,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42809,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42991,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 43173,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42627,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42809,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42991,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 43173,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42258,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42627,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42809,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42991,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 43173,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42445,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg without strikes, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42445,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg without strikes, regular"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42447,
+          "dates": [
+            42265,
+            42447,
+            42265,
+            42447,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42445,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42632,
+          "dates": [
+            42447,
+            42632,
+            42447,
+            42632,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42814,
+          "dates": [
+            42632,
+            42814,
+            42632,
+            42814,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42996,
+          "dates": [
+            42814,
+            42996,
+            42814,
+            42996,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43178,
+          "dates": [
+            42996,
+            43178,
+            42996,
+            43178,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43361,
+          "dates": [
+            43178,
+            43361,
+            43178,
+            43361,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg without strikes, regular"
+    },
+    {
+      "expected": [
+        {
+          "cap": 0.05,
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42318,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.001
+        },
+        {
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42608,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42789,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42975,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 200.0,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg, stubs"
+    },
+    {
+      "expected": [
+        {
+          "date": 43279,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42321,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42425,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42611,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42790,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42976,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "floating",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg paid at the end, stubs"
+    },
+    {
+      "expected": [
+        {
+          "cap": "null",
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42425,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42611,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42790,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 42976,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "cap": "null",
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "30/360 (Bond Basis)",
+          "fixing_date": 43277,
+          "floor": 0.01,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "capped or floored",
+          "nominal": 100.0,
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "cms spread leg in arrears, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42318,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42608,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42789,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42975,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42318,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42608,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42789,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42975,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.05,
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42318,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.03,
+          "put_strike": 0.01,
+          "terms": [
+            1.0,
+            0.001,
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 0.002
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42608,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42789,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "call_payoff": 0.07,
+          "call_strike": 0.06,
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/360",
+          "fixing_date": 42975,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 200.0,
+          "options": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "put_payoff": 0.02,
+          "put_strike": 0.01,
+          "terms": [
+            1.5,
+            0.002,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42425,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.0000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-1.0000)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms spread leg without strikes, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42425,
+          "index": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital cms leg without strikes, stubs"
+    },
+    {
+      "expected": [
+        {
+          "call_payoff": "null",
+          "call_strike": "null",
+          "date": 42429,
+          "dates": [
+            42325,
+            42429,
+            42247,
+            42429,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "fixing_date": 42425,
+          "index": "Euribor6M Actual/360",
+          "kind": "digital",
+          "nominal": 100.0,
+          "options": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "put_payoff": "null",
+          "put_strike": "null",
+          "terms": [
+            1.0,
+            0.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "date": 42613,
+          "dates": [
+            42429,
+            42613,
+            42429,
+            42613,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42794,
+          "dates": [
+            42613,
+            42794,
+            42613,
+            42794,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 42978,
+          "dates": [
+            42794,
+            42978,
+            42794,
+            42978,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        },
+        {
+          "date": 43279,
+          "dates": [
+            42978,
+            43279,
+            42978,
+            43159,
+            0
+          ],
+          "day_counter": "Actual/365 (Fixed)",
+          "kind": "fixed",
+          "nominal": 200.0,
+          "rate": 1.0
+        }
+      ],
+      "inputs": {},
+      "name": "digital ibor leg without strikes, stubs"
+    },
+    {
+      "expected": {
+        "cap below floor": "cap level (0.01) less than floor level (0.025)",
+        "caps": "too many caps (20), only 6 required",
+        "floors": "too many floors (20), only 6 required",
+        "gearings": "too many gearings (20), only 6 required",
+        "no index": "no index provided",
+        "no notionals": "no notional given",
+        "nominals": "too many nominals (20), only 6 required",
+        "spreads": "too many spreads (20), only 6 required",
+        "zero in arrears": "in-arrears and zero features are not compatible"
+      },
+      "inputs": {},
+      "name": "refused by a cms spread leg"
+    },
+    {
+      "expected": {
+        "call strikes": "too many call rates (20), only 6 required",
+        "gearings": "too many gearings (20), only 6 required",
+        "no notionals": "no notional given",
+        "nominals": "too many nominals (20), only 6 required",
+        "put strikes": "too many put rates (20), only 6 required",
+        "spreads": "too many spreads (20), only 6 required"
+      },
+      "inputs": {},
+      "name": "refused by a digital cms spread leg"
+    },
+    {
+      "expected": {
+        "call strikes": "too many call rates (20), only 6 required",
+        "gearings": "too many gearings (20), only 6 required",
+        "no notionals": "no notional given",
+        "nominals": "too many nominals (20), only 6 required",
+        "put strikes": "too many put rates (20), only 6 required",
+        "spreads": "too many spreads (20), only 6 required"
+      },
+      "inputs": {},
+      "name": "refused by a digital cms leg"
+    },
+    {
+      "expected": {
+        "call strikes": "too many call rates (20), only 6 required",
+        "gearings": "too many gearings (20), only 6 required",
+        "no notionals": "no notional given",
+        "nominals": "too many nominals (20), only 6 required",
+        "put strikes": "too many put rates (20), only 6 required",
+        "spreads": "too many spreads (20), only 6 required"
+      },
+      "inputs": {},
+      "name": "refused by a digital ibor leg"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T02:41:30Z",
+  "generated_by": "cms_spread_legs_probe",
+  "test_group": "experimental/coupons/cms_spread_legs"
+}

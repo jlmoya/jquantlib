@@ -191,6 +191,8 @@ public class RangeAccrualLeg {
         QL.require(upperTriggers_.size() <= n,
                 "too many upperTriggers (" + upperTriggers_.size() + "), only " + n + " required");
 
+        // C++ creates the leg with n empty places and then appends n coupons (rangeaccrual.cpp:643), so that its leg starts
+        // with n null cash flows. That is a bug, which this port does not share.
         final Leg leg = new Leg();
         // the following is not always correct
         final Calendar calendar = schedule_.calendar();

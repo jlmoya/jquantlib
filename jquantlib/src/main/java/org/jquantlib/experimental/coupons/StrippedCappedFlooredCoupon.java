@@ -53,11 +53,17 @@ public class StrippedCappedFlooredCoupon extends FloatingRateCoupon {
               underlying.referencePeriodStart(), underlying.referencePeriodEnd(), underlying.dayCounter(),
               underlying.isInArrears());
         this.underlying_ = underlying;
-        underlying.addObserver(this);
+        registerWith(underlying);
     }
 
     @Override
-    public double rate() {
+    public void deepUpdate() {
+        update();
+        underlying_.deepUpdate();
+    }
+
+    @Override
+    protected void performCalculations() {
         QL.require(underlying_.underlying().pricer() != null, "pricer not set");
         underlying_.underlying().pricer().initialize(underlying_.underlying());
         double floorletRate = 0.0;
@@ -70,7 +76,7 @@ public class StrippedCappedFlooredCoupon extends FloatingRateCoupon {
         }
         // If the underlying is collared, return the embedded collar; otherwise the
         // value of a long floor (or long cap) respectively.
-        return (underlying_.isFloored() && underlying_.isCapped())
+        rate_ = (underlying_.isFloored() && underlying_.isCapped())
                 ? (floorletRate - capletRate)
                 : (floorletRate + capletRate);
     }

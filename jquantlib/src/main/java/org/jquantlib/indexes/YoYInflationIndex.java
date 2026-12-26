@@ -90,17 +90,6 @@ public class YoYInflationIndex extends InflationIndex {
     }
 
     /**
-     * @deprecated Indexes no longer interpolate, coupons do; an index is a ratio if it has an underlying index.
-     *         {@code interpolated} and {@code ratio} have no effect.
-     */
-    @Deprecated
-    public YoYInflationIndex(final String familyName, final Region region, final boolean revised,
-            final boolean interpolated, final boolean ratio, final Frequency frequency, final Period availabilityLag,
-            final Currency currency, final Handle< YoYInflationTermStructure > yoyInflation) {
-        this(familyName, region, revised, frequency, availabilityLag, currency, yoyInflation);
-    }
-
-    /**
      * An index which stores no past fixings of its own: they are the ratio of the past fixings of the underlying
      * index.
      */

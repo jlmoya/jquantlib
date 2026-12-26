@@ -508,9 +508,7 @@ public class Bond extends Instrument {
     @Override
     public void deepUpdate() {
         for ( final CashFlow cf : cashflows_ ) {
-            if ( cf instanceof final Observer o ) {
-                o.deepUpdate();
-            }
+            cf.deepUpdate();
         }
         update();
     }
