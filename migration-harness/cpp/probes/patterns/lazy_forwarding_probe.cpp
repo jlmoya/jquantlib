@@ -16,6 +16,9 @@
 #include <ql/instruments/nonstandardswaption.hpp>
 #include <ql/instruments/stock.hpp>
 #include <ql/instruments/swaption.hpp>
+#include <ql/models/shortrate/twofactormodels/g2.hpp>
+#include <ql/pricingengines/swaption/blackswaptionengine.hpp>
+#include <ql/pricingengines/swaption/g2swaptionengine.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -143,6 +146,25 @@ int main() {
         const auto other = vanilla();
         composite.subtract(other);
         out.addCase("swap subtracted from a composite", json::object(), updates(other));
+    }
+    // an engine that prices the swap of the swaption while it calculates
+    const auto g2 = ext::make_shared<G2>(curve);
+    const std::vector<std::pair<std::string, ext::shared_ptr<PricingEngine>>> engines = {
+        {"Black", ext::make_shared<BlackSwaptionEngine>(curve, 0.2)},
+        {"Bachelier", ext::make_shared<BachelierSwaptionEngine>(curve, 0.01)},
+        {"G2", ext::make_shared<G2SwaptionEngine>(g2, 6.0, 16)}};
+    for (const auto& engine : engines) {
+        Swaption swaption(vanilla(), exercise);
+        swaption.setPricingEngine(engine.second);
+        Counter counter;
+        counter.registerWith(ext::shared_ptr<Observable>(&swaption, [](Observable*) {}));
+        json seen = json::array();
+        for (int i = 0; i < 2; ++i) {
+            swaption.NPV();
+            seen.push_back(json{{"calculated", swaption.isCalculated()}, {"updates", counter.take()}});
+        }
+        counter.unregisterWithAll();
+        out.addCase("swaption after its price, " + engine.first + " engine", json::object(), seen);
     }
     const auto coupon = [&] {
         return ext::make_shared<OvernightIndexedCoupon>(Date(16, June, 2016), 1.0, Date(16, March, 2016),

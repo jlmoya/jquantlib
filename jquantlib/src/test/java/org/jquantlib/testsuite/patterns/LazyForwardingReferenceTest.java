@@ -30,6 +30,11 @@ import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.model.shortrate.twofactormodels.G2;
+import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.G2SwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -197,5 +202,36 @@ public class LazyForwardingReferenceTest {
         final VanillaSwap subtracted = vanilla();
         composite.subtract(subtracted);
         check("swap subtracted from a composite", subtracted);
+    }
+
+    /** An engine that prices the swap of the swaption while it calculates. */
+    private void checkAfterPrice(final String engineName, final PricingEngine engine) {
+        final Swaption swaption = new Swaption(vanilla(), exercise());
+        swaption.setPricingEngine(engine);
+        final Counter counter = new Counter();
+        swaption.addObserver(counter);
+        final JSONArray seen = new JSONArray();
+        for (int i = 0; i < 2; i++) {
+            swaption.NPV();
+            seen.put(new JSONObject().put("calculated", swaption.isCalculated()).put("updates", counter.take()));
+        }
+        final JSONArray expected =
+                REFERENCE.getCase("swaption after its price, " + engineName + " engine").expectedArray();
+        assertTrue(expected + " but was " + seen, expected.similar(seen));
+    }
+
+    @Test
+    public void swaptionAfterItsPriceWithBlack() {
+        checkAfterPrice("Black", new BlackSwaptionEngine(curve, 0.2));
+    }
+
+    @Test
+    public void swaptionAfterItsPriceWithBachelier() {
+        checkAfterPrice("Bachelier", new BachelierSwaptionEngine(curve, 0.01));
+    }
+
+    @Test
+    public void swaptionAfterItsPriceWithG2() {
+        checkAfterPrice("G2", new G2SwaptionEngine(new G2(curve), 6.0, 16));
     }
 }
