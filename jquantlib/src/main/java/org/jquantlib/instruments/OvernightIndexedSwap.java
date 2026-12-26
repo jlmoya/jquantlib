@@ -350,7 +350,7 @@ public class OvernightIndexedSwap extends FixedVsFloatingSwap {
             final boolean telescopicValueDates, final RateAveraging.Type averagingMethod, final int lookbackDays,
             final int lockoutDays, final boolean applyObservationShift) {
         super(type, fixedNominals, fixedSchedule, fixedRate, fixedDC, overnightNominals, overnightSchedule,
-                overnightIndex, spread, new DayCounter(), null, paymentLag, paymentCalendar);
+                overnightIndex, spread, new DayCounter(), paymentAdjustment, paymentLag, paymentCalendar);
         this.overnightIndex_ = overnightIndex;
         this.paymentLag_ = paymentLag;
         this.paymentCalendar_ = paymentCalendar == null ? new Calendar() : paymentCalendar;
