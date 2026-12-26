@@ -51,7 +51,6 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
-import org.jquantlib.util.Observer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -268,9 +267,7 @@ public class Swap extends Instrument {
     public void deepUpdate() {
         for ( final Leg leg : legs ) {
             for ( final CashFlow cf : leg ) {
-                if ( cf instanceof final Observer o ) {
-                    o.deepUpdate();
-                }
+                cf.deepUpdate();
             }
         }
         update();
