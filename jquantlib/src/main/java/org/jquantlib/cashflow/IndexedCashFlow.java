@@ -84,7 +84,7 @@ public class IndexedCashFlow extends CashFlow {
         this.fixingDate_ = fixingDate.clone();
         this.paymentDate_ = paymentDate.clone();
         this.growthOnly_ = growthOnly;
-        index_.addObserver(this);
+        registerWith(index_);
     }
 
     //

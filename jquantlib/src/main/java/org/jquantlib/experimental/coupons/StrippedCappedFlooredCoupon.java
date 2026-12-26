@@ -53,7 +53,7 @@ public class StrippedCappedFlooredCoupon extends FloatingRateCoupon {
               underlying.referencePeriodStart(), underlying.referencePeriodEnd(), underlying.dayCounter(),
               underlying.isInArrears());
         this.underlying_ = underlying;
-        underlying.addObserver(this);
+        registerWith(underlying);
     }
 
     @Override

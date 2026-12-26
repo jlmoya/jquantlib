@@ -25,9 +25,13 @@ package org.jquantlib.cashflow;
 import org.jquantlib.Settings;
 import org.jquantlib.time.Date;
 import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Base class for cash flows.
@@ -42,6 +46,7 @@ import org.jquantlib.util.Visitor;
 public abstract class CashFlow extends Event implements Observer, Comparable< CashFlow > {
 
     private final Calculation calculation;
+    private final List< Observable > observables = new ArrayList<>(3);
 
     protected CashFlow() {
         this(new Calculation());
@@ -156,6 +161,31 @@ public abstract class CashFlow extends Event implements Observer, Comparable< Ca
     @Override
     public void update() {
         calculation.update();
+    }
+
+    /** Observes an object, and keeps it for {@link #observables()} and {@link #unregisterWithAll()}. */
+    protected final void registerWith(final Observable observable) {
+        observables.add(observable);
+        observable.addObserver(this);
+    }
+
+    /** Ends {@link #registerWith(Observable)}. */
+    protected final void unregisterWith(final Observable observable) {
+        observables.removeIf(o -> o == observable);
+        observable.deleteObserver(this);
+    }
+
+    /** The flow observes nothing any more: what it has calculated stays until {@link #update()} is called. */
+    public final void unregisterWithAll() {
+        for ( final Observable observable : observables ) {
+            observable.deleteObserver(this);
+        }
+        observables.clear();
+    }
+
+    /** What the flow observes. */
+    public final List< Observable > observables() {
+        return List.copyOf(observables);
     }
 
     //

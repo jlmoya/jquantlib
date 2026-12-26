@@ -252,7 +252,7 @@ public class DigitalCoupon extends FloatingRateCoupon {
             throw new LibraryException("unsupported replication type");
         }
 
-        this.underlying_.addObserver(this);
+        registerWith(underlying_);
     }
 
     //

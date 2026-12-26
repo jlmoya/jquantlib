@@ -101,11 +101,10 @@ public abstract class InflationCoupon extends Coupon {
         this.fixingDays_ = fixingDays;
         this.rate_ = Double.NaN;
 
-        // C++ registerWith(index_) and registerWith(evaluationDate)
         if ( index_ != null ) {
-            index_.addObserver(this);
+            registerWith(index_);
         }
-        new Settings().evaluationDate().addObserver(this);
+        registerWith(new Settings().evaluationDate());
     }
 
     //
@@ -116,11 +115,11 @@ public abstract class InflationCoupon extends Coupon {
     public void setPricer(final InflationCouponPricer pricer) {
         QL.require(checkPricerImpl(pricer), "pricer given is wrong type");
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(this);
+            unregisterWith(pricer_);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(this);
+            registerWith(pricer_);
         }
         update();
     }

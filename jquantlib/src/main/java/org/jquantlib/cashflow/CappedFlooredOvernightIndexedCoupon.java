@@ -111,7 +111,7 @@ public class CappedFlooredOvernightIndexedCoupon extends FloatingRateCoupon {
                         + ")");
             }
         }
-        this.underlying_.addObserver(this);
+        registerWith(underlying_);
         if ( nakedOption ) {
             // the option never asks the coupon for its rate, so the coupon would pass on no change
             this.underlying_.alwaysForwardNotifications();

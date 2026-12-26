@@ -134,7 +134,7 @@ public class CappedFlooredCoupon extends FloatingRateCoupon {
             }
         }
 
-        this.underlying_.addObserver(this);
+        registerWith(underlying_);
     }
 
     @Override

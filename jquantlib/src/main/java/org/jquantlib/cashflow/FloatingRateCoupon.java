@@ -118,18 +118,17 @@ public class FloatingRateCoupon extends Coupon {
         if ( dayCounter_.empty() )
             dayCounter_ = index.dayCounter();
 
-        Date evaluationDate = new Settings().evaluationDate();
-        this.index_.addObserver(this);
-        evaluationDate.addObserver(this);
+        registerWith(index_);
+        registerWith(new Settings().evaluationDate());
     }
 
     public void setPricer(final FloatingRateCouponPricer pricer) {
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(this);
+            unregisterWith(pricer_);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(this);
+            registerWith(pricer_);
         }
         update();
     }

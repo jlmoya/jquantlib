@@ -89,11 +89,11 @@ public class EquityCashFlow extends IndexedCashFlow {
 
     public void setPricer(final EquityCashFlowPricer pricer) {
         if ( pricer_ != null ) {
-            pricer_.deleteObserver(this);
+            unregisterWith(pricer_);
         }
         pricer_ = pricer;
         if ( pricer_ != null ) {
-            pricer_.addObserver(this);
+            registerWith(pricer_);
         }
         update();
     }

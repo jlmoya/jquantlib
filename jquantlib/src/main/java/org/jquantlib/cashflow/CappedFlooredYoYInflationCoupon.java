@@ -107,8 +107,7 @@ public class CappedFlooredYoYInflationCoupon extends YoYInflationCoupon {
         this.isFloored_ = false;
         this.isCapped_ = false;
         setCommon(cap, floor);
-        // Match C++ registerWith(underlying).
-        underlying.addObserver(this);
+        registerWith(underlying);
     }
 
     /** Convenience: wrap an underlying with no cap/floor (pure pass-through). */
