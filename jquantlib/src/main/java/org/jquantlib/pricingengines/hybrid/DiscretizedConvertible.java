@@ -101,6 +101,12 @@ public class DiscretizedConvertible extends DiscretizedAsset {
 
     public DiscretizedConvertible(final ConvertibleBond.ArgumentsImpl arguments,
             final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
+            final Handle< Quote > creditSpread) {
+        this(arguments, process, dividends, creditSpread, new TimeGrid());
+    }
+
+    public DiscretizedConvertible(final ConvertibleBond.ArgumentsImpl arguments,
+            final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final Handle< Quote > creditSpread, final TimeGrid grid) {
         this.arguments = arguments;
         this.process = process;
@@ -112,15 +118,11 @@ public class DiscretizedConvertible extends DiscretizedAsset {
             }
         }
 
-        dividendValues = new Array(this.dividends.size()).fill(0.0);
-
-        final Date settlementDate = this.process.riskFreeRate().currentLink().referenceDate();
-        // as in C++, taken from the complete list: past dividends shift the values
+        dividendValues = new Array(this.dividends.size());
         for ( int i = 0; i < this.dividends.size(); i++ ) {
-            if ( dividends.get(i).date().ge(settlementDate) ) {
-                dividendValues.set(i, dividends.get(i).amount()
-                        * this.process.riskFreeRate().currentLink().discount(dividends.get(i).date()));
-            }
+            final Dividend dividend = this.dividends.get(i);
+            dividendValues.set(i, dividend.amount()
+                    * this.process.riskFreeRate().currentLink().discount(dividend.date()));
         }
 
         final DayCounter dayCounter = this.process.riskFreeRate().currentLink().dayCounter();

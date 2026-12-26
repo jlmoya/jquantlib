@@ -38,14 +38,17 @@
  */
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.SavedSettings;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.BlackIborCouponPricer;
+import org.jquantlib.cashflow.FixedDividend;
 import org.jquantlib.cashflow.IborCouponPricer;
 import org.jquantlib.cashflow.PricerSetter;
+import org.jquantlib.cashflow.SimpleCashFlow;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
@@ -54,10 +57,12 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.indexes.Euribor1Y;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.instruments.CallabilitySchedule;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.instruments.bonds.ConvertibleBond;
 import org.jquantlib.instruments.bonds.ConvertibleFixedCouponBond;
 import org.jquantlib.instruments.bonds.ConvertibleFloatingRateBond;
 import org.jquantlib.instruments.bonds.ConvertibleZeroCouponBond;
@@ -69,6 +74,7 @@ import org.jquantlib.methods.lattices.CoxRossRubinstein;
 import org.jquantlib.pricingengines.BinomialConvertibleEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.bond.DiscountingBondEngine;
+import org.jquantlib.pricingengines.hybrid.DiscretizedConvertible;
 import org.jquantlib.pricingengines.vanilla.BinomialVanillaEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
 import org.jquantlib.quotes.Handle;
@@ -128,9 +134,13 @@ public class ConvertibleBondTest {
 
 		// setup
 		CommonVars() {
+			this(new Date(16, Month.September, 2015));
+		}
+
+		CommonVars(final Date today) {
 			calendar = new Target();
 
-			today = new Date(16, Month.September, 2015);
+			this.today = today;
 			new Settings().setEvaluationDate(today.clone());
 
 			dayCounter = new Actual360();
@@ -390,4 +400,35 @@ public class ConvertibleBondTest {
 					+ error);
 		}
 	}
+
+    /** test-suite/convertiblebonds.cpp:355-387, v1.44.1. */
+    @Test
+    public void testDividendsSpanningSettlementDate() {
+        QL.info("Testing convertible bond dividend values spanning the settlement date...");
+
+        final CommonVars vars = new CommonVars(new Date(15, Month.January, 2024));
+
+        final ConvertibleBond.ArgumentsImpl args = new ConvertibleBond.ArgumentsImpl();
+        args.exercise = new EuropeanExercise(vars.maturityDate);
+        args.conversionRatio = vars.conversionRatio;
+        args.cashflows.add(new SimpleCashFlow(vars.redemption, vars.maturityDate));
+        args.issueDate = vars.issueDate;
+        args.settlementDate = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
+        args.settlementDays = vars.settlementDays;
+        args.redemption = vars.redemption;
+
+        final Date beforeSettlement = vars.calendar.advance(vars.today, 1, TimeUnit.Days);
+        final Date afterSettlement = vars.calendar.advance(args.settlementDate, 1, TimeUnit.Years);
+        final double futureAmount = 10.0;
+        final DividendSchedule dividends = new DividendSchedule();
+        dividends.add(new FixedDividend(1.0, beforeSettlement));
+        dividends.add(new FixedDividend(futureAmount, afterSettlement));
+
+        final DiscretizedConvertible convertible =
+                new DiscretizedConvertible(args, vars.process, dividends, vars.creditSpread);
+
+        final double expected = futureAmount * vars.riskFreeRate.currentLink().discount(afterSettlement);
+        assertEquals(1, convertible.dividendValues().size());
+        assertEquals(expected, convertible.dividendValues().get(0), 1.0e-14 * expected);
+    }
 }
