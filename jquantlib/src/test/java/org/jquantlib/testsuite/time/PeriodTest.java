@@ -47,6 +47,7 @@ import static org.junit.Assert.fail;
 import java.util.HashSet;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
@@ -349,6 +350,38 @@ public class PeriodTest {
         assertEquals(Frequency.Biweekly,         new Period(2, TimeUnit.Weeks).frequency());
         assertEquals(Frequency.Weekly,           new Period(1, TimeUnit.Weeks).frequency());
         assertEquals(Frequency.Daily,            new Period(1, TimeUnit.Days).frequency());
+    }
+
+    /** Port of {@code test-suite/period.cpp::testNegativePeriodComparison} (v1.44.1). */
+    @Test
+    public void testNegativePeriodComparison() {
+        QL.info("Testing comparison of negative periods...");
+
+        final Period[] testValues = {
+                new Period(1, TimeUnit.Days), new Period(27, TimeUnit.Days), new Period(28, TimeUnit.Days),
+                new Period(30, TimeUnit.Days), new Period(31, TimeUnit.Days), new Period(32, TimeUnit.Days),
+                new Period(365, TimeUnit.Days), new Period(366, TimeUnit.Days), new Period(367, TimeUnit.Days),
+                new Period(1, TimeUnit.Weeks), new Period(4, TimeUnit.Weeks), new Period(5, TimeUnit.Weeks),
+                new Period(52, TimeUnit.Weeks), new Period(53, TimeUnit.Weeks),
+                new Period(1, TimeUnit.Months), new Period(2, TimeUnit.Months), new Period(12, TimeUnit.Months),
+                new Period(1, TimeUnit.Years), new Period(2, TimeUnit.Years)
+        };
+
+        // negating both periods must reverse their ordering, and must keep undecidable comparisons undecidable
+        for (final Period p1 : testValues) {
+            for (final Period p2 : testValues) {
+                assertEquals(p1 + " < " + p2 + " and " + p2.negative() + " < " + p1.negative(),
+                        lessThan(p1, p2), lessThan(p2.negative(), p1.negative()));
+            }
+        }
+    }
+
+    private static String lessThan(final Period p1, final Period p2) {
+        try {
+            return String.valueOf(p1.lt(p2));
+        } catch (final LibraryException e) {
+            return "undecidable";
+        }
     }
 
     @Test

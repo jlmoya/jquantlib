@@ -556,10 +556,12 @@ public class Period implements Cloneable {
         }
     }
 
+    // C++ parity: period.cpp:262-278 (v1.44.1). For negative lengths, the longer month or year gives the minimum.
+
     private int getMinDays() {
         return switch ( units ) {
-            case Years -> length * 365;
-            case Months -> length * 28;
+            case Years -> length * (length >= 0 ? 365 : 366);
+            case Months -> length * (length >= 0 ? 28 : 31);
             case Weeks -> length * 7;
             default -> length;
         };
@@ -567,8 +569,8 @@ public class Period implements Cloneable {
 
     private int getMaxDays() {
         return switch ( units ) {
-            case Years -> length * 366;
-            case Months -> length * 31;
+            case Years -> length * (length >= 0 ? 366 : 365);
+            case Months -> length * (length >= 0 ? 31 : 28);
             case Weeks -> length * 7;
             default -> length;
         };
