@@ -91,7 +91,9 @@ public class RandomDefaultLM< P extends CopulaPolicy > extends RandomLM< P > {
     @Override
     protected DefaultSimEvent event(final double[] sample, final int iName, final int dayFromRef,
             final DefaultProbabilityTermStructure curve) {
-        return new DefaultSimEvent(iName, dayFromRef);
+        // After a hazard decrease the original horizon probabilities can admit much later defaults.
+        // v1.44.1 randomdefaultlatentmodel.hpp:793-796 stores the day in 16 bits.
+        return new DefaultSimEvent(iName, dayFromRef & 0xFFFF);
     }
 
     @Override
