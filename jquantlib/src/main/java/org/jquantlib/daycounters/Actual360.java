@@ -68,7 +68,6 @@ public class Actual360 extends DayCounter {
      * adds 1 to the actual difference and {@code yearFraction} divides {@code (daysBetween + 1) / 360.0}; this is the
      * ISDA-CDS-engine-compatible variant flagged as "Actual/360 (inc)".
      *
-     * @since Phase 3d L0 A.2
      */
     public Actual360(final boolean includeLastDay) {
         super.impl = new Impl(includeLastDay);
