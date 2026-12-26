@@ -85,31 +85,8 @@ public class AsianOptionTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-
-    /**
-     * Faithful port of test-suite/asianoptions.cpp:376 testAnalyticDiscreteGeometricAveragePrice.
-     * <p>
-     * Renamed locally (drops the "Price" suffix) but semantically identical:
-     * same Clewlow/Strickland p.118-123 inputs, same engine
-     * (AnalyticDiscreteGeometricAveragePriceAsianEngine), same expected NPV
-     * 5.3425606635 with 1e-10 tolerance.  Phase1-cert-D5-C-R4 audit confirms
-     * EXISTING_EQUIVALENT — no separate port required.
-     */
-    /**
-     * Name-alias for {@link #testAnalyticDiscreteGeometricAverage()} so
-     * the audit script's @Test-name match against
-     * {@code test-suite/asianoptions.cpp testAnalyticDiscreteGeometricAveragePrice}
-     * passes (Round A8-E). The trailing {@code Price} was dropped in the
-     * Java port; same semantic payload. Phase1-cert-D5-C-R4 audit confirmed
-     * EXISTING_EQUIVALENT.
-     */
     @Test
     public void testAnalyticDiscreteGeometricAveragePrice() {
-        testAnalyticDiscreteGeometricAverage();
-    }
-
-    @Test
-    public void testAnalyticDiscreteGeometricAverage() {
 
         QL.info("Testing analytic discrete geometric average-price Asians...");
 
@@ -232,10 +209,8 @@ public class AsianOptionTest {
 
                     final List<Date> fixingDates = new ArrayList<>();
 
-                    final Date d = today.clone();
-                    final Period THREEMONTH = new Period(3, TimeUnit.Months);
-                    d.addAssign(new Period(3, TimeUnit.Months));
-                    for (d.addAssign(THREEMONTH); d.le(maturity.lastDate()); d.addAssign(THREEMONTH)) {
+                    final Period threeMonths = new Period(3, TimeUnit.Months);
+                    for (final Date d = today.add(threeMonths); d.le(maturity.lastDate()); d.addAssign(threeMonths)) {
                         fixingDates.add(d.clone());
                     }
 
