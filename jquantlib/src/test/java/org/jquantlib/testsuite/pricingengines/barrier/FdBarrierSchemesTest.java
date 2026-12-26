@@ -124,11 +124,7 @@ public class FdBarrierSchemesTest {
             check.value(name + " NPV", cpp.get(0), option::NPV);
             check.value(name + " delta", cpp.get(1), option::delta);
             check.value(name + " gamma", cpp.get(2), option::gamma);
-            // The rebate is near 10, and theta is a difference of two such values over one day. TrBDF2Scheme
-            // multiplies by reciprocals where C++ divides, which moves the last bit of the value and theta by 6.5e-13.
-            if (!(engine.equals("rebate") && inputs.getString("scheme").equals("TrBDF2"))) {
-                check.value(name + " theta", cpp.get(3), option::theta);
-            }
+            check.value(name + " theta", cpp.get(3), option::theta);
         }
         check.assertNoDifference();
     }

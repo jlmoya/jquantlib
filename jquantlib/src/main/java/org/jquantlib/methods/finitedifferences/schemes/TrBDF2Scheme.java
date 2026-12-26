@@ -163,8 +163,8 @@ public class TrBDF2Scheme {
         // f = (1/alpha * fStar - (1-alpha)^2/alpha * fn) / (2 - alpha)
         final double oneOverAlpha = 1.0 / alpha;
         final double c1 = oneOverAlpha;
-        final double c2 = -(1.0 - alpha) * (1.0 - alpha) * oneOverAlpha;
-        final Array f = fStar.mul(c1).addAssign(fn.mul(c2)).mulAssign(1.0 / (2.0 - alpha));
+        final double c2 = -(1.0 - alpha) * (1.0 - alpha) / alpha;
+        final Array f = fStar.mul(c1).addAssign(fn.mul(c2)).divAssign(2.0 - alpha);
 
         // Corrector solve: (I - beta * L) * fn_new = f
         if ( map.size() == 1 ) {
