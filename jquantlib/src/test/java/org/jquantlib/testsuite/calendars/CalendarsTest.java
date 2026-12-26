@@ -45,8 +45,6 @@ import org.jquantlib.time.calendars.Germany;
 import org.jquantlib.time.calendars.India;
 import org.jquantlib.time.calendars.Israel;
 import org.jquantlib.time.calendars.Italy;
-import org.jquantlib.time.calendars.JointCalendar;
-import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
 import org.jquantlib.time.calendars.Mexico;
 import org.jquantlib.time.calendars.NewZealand;
 import org.jquantlib.time.calendars.NorthMacedonia;
