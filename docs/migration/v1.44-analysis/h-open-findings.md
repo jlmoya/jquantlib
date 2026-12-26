@@ -152,3 +152,9 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - In `particleswarmoptimization.hpp` the built-in `DecreasingInertia` leaves the particle count uninitialized
   and never increments its iteration counter. Java follows the documented linear schedule. A separate C++
   implementation of that schedule reproduced the Java result.
+- For `DateParser::parseFormatted`, Boost 1.92 supplies a signed long duration. QuantLib converts the duration
+  to `Date::serial_type` (`int_fast32_t`) and adds it to 367. Failed extraction, positive infinity and negative
+  infinity respectively give serials 365, 366 and 367 in the macOS reference build. The first two fail the
+  range check. The Linux build uses 64 bits and rejects all three. For the first two the addition overflows
+  a signed integer. Python matches the observed native builds, including the error text. Java uses the 32-bit
+  reference for `Date.add(int)` on both platforms. Ordinary dates agree in the 233-input probe.

@@ -285,7 +285,7 @@ public class DateParser {
 
     private record SpecialMatch(int end, String name) {
         Date date() {
-            // The pinned Boost durations narrow to day offsets 0, -1 and -2.
+            // Date.add(int) uses the 32-bit day offsets of the macOS QuantLib reference.
             return switch ( name ) {
                 case "-infinity" -> Date.minDate();
                 case "+infinity" -> Date.minDate().add(-1);
@@ -298,7 +298,7 @@ public class DateParser {
 
     private static Date failedExtraction() {
         // Boost leaves a not-a-date-time value. Its day difference narrowed
-        // to QuantLib's Integer is -2, so the Date range check reports 365.
+        // to the 32-bit Date::serial_type of that build is -2, so the range check reports 365.
         return Date.minDate().add(-2);
     }
 
