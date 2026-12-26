@@ -64,13 +64,6 @@ import org.jquantlib.util.Visitor;
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/digitalcoupon.hpp/cpp}.
  *
- * <h3>Java port note</h3>
- * The C++ implementation uses {@code LazyObject::performCalculations} +
- * {@code calculate()} to memoise the rate. This Java port computes the rate
- * on every {@link #rate()} call (matching how
- * {@link FloatingRateCoupon#rate()} works in JQuantLib), which is correct
- * but does not benefit from C++ caching.
- *
  * @author Cristina Duminuco (C++ original)
  * @author Giorgio Facchinetti (C++ original)
  */
@@ -268,38 +261,26 @@ public class DigitalCoupon extends FloatingRateCoupon {
 
     @Override
     public void setPricer(final FloatingRateCouponPricer pricer) {
-        if ( this.pricer_ != null ) {
-            this.pricer_.deleteObserver(this);
-        }
-        this.pricer_ = pricer;
-        if ( this.pricer_ != null ) {
-            this.pricer_.addObserver(this);
-        }
-        update();
+        super.setPricer(pricer);
         underlying_.setPricer(pricer);
     }
 
     @Override
-    public double rate() {
+    protected void performCalculations() {
         QL.require(underlying_.pricer() != null, "pricer not set");
 
         final Date fixingDate = underlying_.fixingDate();
         final Settings s = new Settings();
         final Date today = s.evaluationDate();
-        final boolean enforceTodaysHistoricFixings = s.isEnforcesTodaysHistoricFixings();
         final double underlyingRate = nakedOption_ ? 0.0 : underlying_.rate();
 
-        if ( fixingDate.lt(today) || (fixingDate.equals(today) && enforceTodaysHistoricFixings) ) {
-            // must have been fixed
-            return underlyingRate + callCsi_ * callPayoff() + putCsi_ * putPayoff();
-        } else if ( fixingDate.equals(today) ) {
-            // might have been fixed
-            if ( underlying_.index().hasHistoricalFixing(fixingDate) ) {
-                return underlyingRate + callCsi_ * callPayoff() + putCsi_ * putPayoff();
-            }
-            return underlyingRate + callCsi_ * callOptionRate() + putCsi_ * putOptionRate();
+        // on its fixing date the rate is fixed if it has to be, or if the index knows it
+        final boolean fixed = fixingDate.lt(today) || fixingDate.equals(today)
+                && (s.isEnforcesTodaysHistoricFixings() || underlying_.index().hasHistoricalFixing(fixingDate));
+        if ( fixed ) {
+            rate_ = underlyingRate + callCsi_ * callPayoff() + putCsi_ * putPayoff();
         } else {
-            return underlyingRate + callCsi_ * callOptionRate() + putCsi_ * putOptionRate();
+            rate_ = underlyingRate + callCsi_ * callOptionRate() + putCsi_ * putOptionRate();
         }
     }
 
@@ -403,11 +384,6 @@ public class DigitalCoupon extends FloatingRateCoupon {
     //
     // implements Observer
     //
-
-    @Override
-    public void update() {
-        notifyObservers();
-    }
 
     @Override
     public void deepUpdate() {

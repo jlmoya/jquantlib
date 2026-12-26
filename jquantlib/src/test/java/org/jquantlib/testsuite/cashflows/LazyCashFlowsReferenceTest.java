@@ -80,6 +80,9 @@ import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.AbstractYieldTermStructure;
+import org.jquantlib.termstructures.Compounding;
+import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.ConstantOptionletVolatility;
@@ -87,10 +90,10 @@ import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilitySt
 import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
-import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
+import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
@@ -170,6 +173,43 @@ public class LazyCashFlowsReferenceTest {
         }
     }
 
+    /**
+     * A flat curve that notifies as the one of C++, which is a lazy object: twice if it was asked for a discount since the
+     * last change, else once. {@code FlatForward} of the port always notifies once.
+     */
+    private static final class FlatCurve extends AbstractYieldTermStructure {
+        private final Quote quote;
+        private InterestRate rate;
+
+        private FlatCurve(final Quote quote) {
+            super(TODAY.clone(), new Calendar(), new Actual365Fixed());
+            this.quote = quote;
+            quote.addObserver(this);
+        }
+
+        @Override
+        protected double discountImpl(final double t) {
+            if (rate == null) {
+                rate = new InterestRate(quote.value(), dayCounter(), Compounding.Continuous, Frequency.Annual);
+            }
+            return rate.discountFactor(t);
+        }
+
+        @Override
+        public Date maxDate() {
+            return Date.maxDate();
+        }
+
+        @Override
+        public void update() {
+            if (rate != null) {
+                rate = null;
+                notifyObservers();
+            }
+            super.update();
+        }
+    }
+
     private static final class Market {
         private final SimpleQuote rate = new SimpleQuote(0.03);
         private final SimpleQuote discountRate = new SimpleQuote(0.02);
@@ -179,8 +219,7 @@ public class LazyCashFlowsReferenceTest {
         private final Handle<YieldTermStructure> discount = flat(discountRate);
 
         private static Handle<YieldTermStructure> flat(final SimpleQuote quote) {
-            return new Handle<YieldTermStructure>(
-                    new FlatForward(TODAY.clone(), new Handle<Quote>(quote), new Actual365Fixed()));
+            return new Handle<YieldTermStructure>(new FlatCurve(quote));
         }
 
         private Handle<OptionletVolatilityStructure> optionletVol() {
@@ -594,6 +633,127 @@ public class LazyCashFlowsReferenceTest {
     @Test
     public void changesOfIndexedFlows() {
         changes(indexedFlows());
+    }
+
+    @Test
+    public void changesOfFloatingRateCoupons() {
+        changes(floatingRateCoupons());
+    }
+
+    @Test
+    public void changesOfInstruments() {
+        changes(instruments());
+    }
+
+    /** A calculation that fails, and what follows. */
+    @Test
+    public void failedCalculations() {
+        final Map<String, Supplier<Subject>> makers = floatingRateCoupons();
+        for (final String name : List.of("Ibor coupon", "capped Ibor coupon", "digital Ibor coupon", "overnight coupon",
+                "capped overnight coupon")) {
+            reset(false);
+            final JSONObject cpp = expected("failed: " + name);
+            final Subject s = makers.get(name).get();
+            final Watch watch = new Watch(s);
+            outcome(name, cpp, "first value", s.value);
+            final Index index = ((FloatingRateCoupon) s.object).index();
+            settings.setEvaluationDate(FIXING.add(2));
+            index.clearFixings();
+            seen(name, cpp, "fixing gone", watch::take);
+            outcome(name, cpp, "value without fixing", s.value);
+            index.addFixing(FIXING, 0.05);
+            seen(name, cpp, "fixing back", watch::take);
+            index.addFixing(FIXING, 0.05);
+            seen(name, cpp, "fixing repeated", watch::take);
+            if (name.contains("overnight")) {
+                index.addFixing(FIXING.add(1), 0.05);
+            }
+            outcome(name, cpp, "value with fixing", s.value);
+        }
+        check.assertNoDifference();
+    }
+
+    /** A kept rate does not ask the pricer, which stays with the coupon that asked last. */
+    @Test
+    public void onePricerForTwoIborCoupons() {
+        reset(false);
+        final Market m = new Market();
+        final IborCoupon first = m.ibor();
+        final IborCoupon second = m.ibor(END, new Date(21, Month.September, 2016));
+        final FloatingRateCouponPricer pricer = m.iborPricer();
+        final DigitalIborCoupon digital = digital(first, 0.03, 0.03);
+        digital.setPricer(pricer);
+        final CappedFlooredCoupon capped = new CappedFlooredCoupon(first, 0.03, NONE);
+        second.setPricer(pricer);
+        final String name = "one pricer for two Ibor coupons";
+        final JSONObject cpp = expected(name);
+        outcome(name, cpp, "call", digital::callOptionRate);
+        outcome(name, cpp, "put", digital::putOptionRate);
+        outcome(name, cpp, "digital", digital::rate);
+        outcome(name, cpp, "capped", capped::rate);
+        outcome(name, cpp, "second", second::rate);
+        outcome(name, cpp, "call after another coupon", digital::callOptionRate);
+        outcome(name, cpp, "put after another coupon", digital::putOptionRate);
+        outcome(name, cpp, "digital after another coupon", digital::rate);
+        outcome(name, cpp, "capped after another coupon", capped::rate);
+        capped.update();
+        digital.update();
+        outcome(name, cpp, "capped updated after another coupon", capped::rate);
+        outcome(name, cpp, "digital updated after another coupon", digital::rate);
+        capped.deepUpdate();
+        outcome(name, cpp, "capped deeply updated", capped::rate);
+        second.update();
+        second.rate();
+        digital.deepUpdate();
+        outcome(name, cpp, "digital deeply updated", digital::rate);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void volatilitiesOfACappedOvernightCoupon() {
+        reset(false);
+        final Market m = new Market();
+        final CappedFlooredOvernightIndexedCoupon capped =
+                new CappedFlooredOvernightIndexedCoupon(m.overnight(), 0.035, 0.02);
+        final FloatingRateCouponPricer pricer = m.overnightPricer();
+        capped.setPricer(pricer);
+        final String name = "volatilities of a capped overnight coupon";
+        final JSONObject cpp = expected(name);
+        final boolean before = capped.isCalculated();
+        outcome(name, cpp, "caplet volatility", capped::effectiveCapletVolatility);
+        outcome(name, cpp, "floorlet volatility", capped::effectiveFloorletVolatility);
+        seen(name, cpp, "calculated by the caplet volatility", () -> "[" + before + "," + capped.isCalculated() + "]");
+        final CappedFlooredOvernightIndexedCoupon other =
+                new CappedFlooredOvernightIndexedCoupon(m.overnight(), 0.01, 0.005);
+        other.setPricer(pricer);
+        other.rate();
+        outcome(name, cpp, "caplet volatility after another coupon", capped::effectiveCapletVolatility);
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void whatCalculates() {
+        reset(false);
+        final Date d = new Date(1, Month.December, 2015);
+        final Market m = new Market();
+        final JSONObject cpp = expected("calculated");
+        final FixedRateCoupon fixed = fixedRate();
+        calculated(cpp, "accrued amount of a fixed-rate coupon", fixed, () -> fixed.accruedAmount(d));
+        calculated(cpp, "rate of a fixed-rate coupon", fixed, fixed::rate);
+        calculated(cpp, "amount of a fixed-rate coupon", fixed, fixed::amount);
+        final IborCoupon ibor = m.ibor();
+        ibor.setPricer(new BlackIborCouponPricer());
+        calculated(cpp, "fixing of an Ibor coupon", ibor, ibor::indexFixing);
+        calculated(cpp, "accrued amount of an Ibor coupon", ibor, () -> ibor.accruedAmount(d));
+        final IborCoupon adjusted = m.ibor();
+        adjusted.setPricer(new BlackIborCouponPricer());
+        calculated(cpp, "adjusted fixing of an Ibor coupon", adjusted, adjusted::adjustedFixing);
+        final OvernightIndexedCoupon overnight = m.overnight();
+        calculated(cpp, "accrued amount of an overnight coupon", overnight, () -> overnight.accruedAmount(d));
+        calculated(cpp, "amount of an overnight coupon", overnight, overnight::amount);
+        final SimpleCashFlow simple = new SimpleCashFlow(NOMINAL, END);
+        calculated(cpp, "amount of a simple cash flow", simple, simple::amount);
+        check.assertNoDifference();
     }
 
     private void calculated(final JSONObject cpp, final String name, final CashFlow flow, final DoubleSupplier f) {
