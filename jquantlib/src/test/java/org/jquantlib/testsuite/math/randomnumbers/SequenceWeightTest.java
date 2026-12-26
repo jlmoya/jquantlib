@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.RandomizedLDS;
 import org.jquantlib.methods.montecarlo.PathGenerator;
 import org.jquantlib.methods.montecarlo.Sample;
 import org.jquantlib.processes.OrnsteinUhlenbeckProcess;
@@ -35,5 +36,43 @@ public class SequenceWeightTest {
             assertEquals(weight, path.next().weight(), 0.0);
             assertEquals(weight, path.antithetic().weight(), 0.0);
         }
+    }
+
+    private static final class WeightedPoints implements RandomizedLDS.Lds {
+        private int draws;
+
+        @Override
+        public int dimension() {
+            return 1;
+        }
+
+        @Override
+        public double[] nextSequence() {
+            return new double[] { ++draws == 1 ? 0.25 : 0.75 };
+        }
+
+        @Override
+        public double lastWeight() {
+            return draws == 1 ? 0.25 : 0.75;
+        }
+    }
+
+    @Test
+    public void randomizedWeightsUseTheCurrentPointAndShift() {
+        final var shift = new RandomSequenceGenerator<>(Weighted.class, 1, new Weighted());
+        final var sequence = new RandomizedLDS(WeightedPoints::new, shift);
+        assertEquals(1.0, sequence.lastWeight(), 0.0);
+        assertEquals(0.62454011442605406, sequence.nextSequence()[0], 0.0);
+        assertEquals(0.125, sequence.lastWeight(), 0.0);
+        assertEquals(0.12454011442605406, sequence.nextSequence()[0], 0.0);
+        assertEquals(0.375, sequence.lastWeight(), 0.0);
+        sequence.nextRandomizer();
+        assertEquals(0.375, sequence.lastWeight(), 0.0);
+        assertEquals(0.046542984317056835, sequence.nextSequence()[0], 0.0);
+        assertEquals(0.125, sequence.lastWeight(), 0.0);
+
+        final var unit = new RandomizedLDS(() -> RandomizedLDS.sobolAdapter(1, 42), shift);
+        unit.nextSequence();
+        assertEquals(0.5, unit.lastWeight(), 0.0);
     }
 }
