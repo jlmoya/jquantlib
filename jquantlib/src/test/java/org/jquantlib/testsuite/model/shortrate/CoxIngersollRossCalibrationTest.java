@@ -14,7 +14,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.fail;
 
-/** Cross-validated tests for CoxIngersollRoss against v1.42.1. */
+/** CIR bond and option prices against QuantLib v1.44.1 (coxingersollross.cpp, lines 64–123). */
 public class CoxIngersollRossCalibrationTest {
 
     @Test
@@ -46,7 +46,7 @@ public class CoxIngersollRossCalibrationTest {
             final double optionTol = 4.8e-14;
             final double expCall = s.getDouble("discountBondOptionCall");
             final double gotCall = model.discountBondOption(Option.Type.Call, strike, t, T);
-            if (Math.abs(gotCall - expCall) > optionTol) {
+            if (!Double.isFinite(gotCall) || Math.abs(gotCall - expCall) > optionTol) {
                 fail("discountBondOptionCall[" + i + "] (t=" + t + ", T=" + T
                         + "): exp=" + expCall + " got=" + gotCall
                         + " diff=" + Math.abs(gotCall - expCall));
@@ -54,7 +54,7 @@ public class CoxIngersollRossCalibrationTest {
 
             final double expPut = s.getDouble("discountBondOptionPut");
             final double gotPut = model.discountBondOption(Option.Type.Put, strike, t, T);
-            if (Math.abs(gotPut - expPut) > optionTol) {
+            if (!Double.isFinite(gotPut) || Math.abs(gotPut - expPut) > optionTol) {
                 fail("discountBondOptionPut[" + i + "] (t=" + t + ", T=" + T
                         + "): exp=" + expPut + " got=" + gotPut
                         + " diff=" + Math.abs(gotPut - expPut));
