@@ -38,6 +38,7 @@ public class LatticeRsg {
     private final int dimensionality_;
     private final int n_;
     private final double[] z_;
+    private final boolean signed_;
     private final Sample sequence_;
     private long i_ = 0;
     public LatticeRsg(final int dimensionality, final double[] z, final int n) {
@@ -45,6 +46,12 @@ public class LatticeRsg {
         this.n_ = n;
         this.z_ = z.clone();
         this.sequence_ = new Sample(dimensionality);
+        // The sign bit also distinguishes -0.0, which fmod preserves.
+        boolean signed = n < 0;
+        for ( int j = 0; j < dimensionality && !signed; ++j ) {
+            signed = Double.doubleToRawLongBits(z_[j]) < 0;
+        }
+        this.signed_ = signed;
     }
 
     /** Skip to the n-th sample in the low-discrepancy sequence. */
@@ -53,10 +60,15 @@ public class LatticeRsg {
     }
 
     public Sample nextSequence() {
-        for ( int j = 0; j < dimensionality_; ++j ) {
-            final double theta = (double) i_ * z_[j] / (double) n_;
-            // Keep the fast positive case and preserve fmod's sign, including negative zero.
-            sequence_.value[j] = theta > 0.0 ? theta - Math.floor(theta) : theta % 1.0;
+        if ( signed_ || i_ < 0 ) {
+            for ( int j = 0; j < dimensionality_; ++j ) {
+                sequence_.value[j] = (i_ * z_[j] / n_) % 1.0;
+            }
+        } else {
+            for ( int j = 0; j < dimensionality_; ++j ) {
+                final double theta = i_ * z_[j] / n_;
+                sequence_.value[j] = theta - Math.floor(theta);
+            }
         }
         ++i_;
         return sequence_;
