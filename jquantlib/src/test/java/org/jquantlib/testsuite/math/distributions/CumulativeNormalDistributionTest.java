@@ -24,7 +24,6 @@ package org.jquantlib.testsuite.math.distributions;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
@@ -79,33 +78,15 @@ public class CumulativeNormalDistributionTest {
 
 	@Test
 	public void testExtremes(){
-		double z = -40;
-		// double tolerance = (Math.abs(z)<3.01) ? 1.0e-15: 1.0e-14;
-		final double tolerance = 1.0e-15;
-
 		final CumulativeNormalDistribution cnd = new CumulativeNormalDistribution();
-
-		// assertEquals(0, cnd.evaluate(z),1.0e-15);
-		if (Math.abs(0.0-(cnd.op(z)))>tolerance) {
-			fail("expected: 1.0" + " but is: " + cnd.op(z));
-		}
-
+		final double tolerance = 1.0e-15;
+		double z = -40;
+		assertEquals("at " + z, 0.0, cnd.op(z), tolerance);
 		z = -10;
-		// assertEquals(0, cnd.evaluate(z),1.0e-15);
-		if (Math.abs(0.0-cnd.op(z))>tolerance) {
-			fail("expected: 1.0" + " but is: " + cnd.op(z));
-		}
-
+		assertEquals("at " + z, 0.0, cnd.op(z), tolerance);
 		z = 10;
-		// assertEquals(1.0, cnd.evaluate(z),1.0e-15);
-		if (Math.abs(1.0-(cnd.op(z)))>tolerance) {
-			fail("expected: 1.0" + " but is: " + cnd.op(z));
-		}
-
+		assertEquals("at " + z, 1.0, cnd.op(z), tolerance);
 		z = 40;
-		// assertEquals(1.0, cnd.evaluate(z),1.0e-15);
-		if (cnd.op(z) != 1.0) {
-			fail("expected: 1.0" + " but is: " + cnd.op(z));
-		}
+		assertEquals("at " + z, 1.0, cnd.op(z), 0.0);
 	}
 }
