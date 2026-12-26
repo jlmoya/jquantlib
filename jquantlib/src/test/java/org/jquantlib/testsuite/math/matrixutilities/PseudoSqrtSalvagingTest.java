@@ -90,16 +90,21 @@ public class PseudoSqrtSalvagingTest {
         assertEquals("columns", cpp.cols(), m.cols());
         if (name.equals("pseudoSqrt/Hypersphere/bad_correlation_4")) {
             // The minimum is flat: C++'s own root moves by 3e-8 when its input changes in the last bit. How close the root
-            // comes to the given matrix, which is what the optimizer minimizes, moves by 2e-11.
+            // comes to the given matrix moves by 1.43918e-11 relative for a one-ulp correlation change.
             final Matrix target = matrix(in.getJSONArray("matrix"));
             final double distance = distance(cpp, target);
-            assertEquals("distance", distance, distance(m, target), 2.1e-11 * distance);
+            assertEquals("distance", distance, distance(m, target), 1.44e-11 * distance);
             return;
         }
         // These two run an optimizer on a finite-difference gradient with a step of 1e-8, which magnifies rounding.
         // One ulp in a C++ correlation moves the 3x3 hypersphere root by 7.3e-9.
-        // The other optimized roots differ by 1.6391e-9 between Linux and macOS.
-        final double limit = name.equals("pseudoSqrt/Hypersphere/bad_correlation_3") ? 7.4e-9 : 1.64e-9;
+        // The 3x3 lower triangular root moves by 5.19684e-11 for the same perturbation.
+        // Its 4x4 counterpart differs by 1.63911e-9 between Linux and macOS.
+        final double limit = switch (name) {
+            case "pseudoSqrt/Hypersphere/bad_correlation_3" -> 7.4e-9;
+            case "pseudoSqrt/LowerDiagonal/bad_correlation_3" -> 5.20e-11;
+            default -> 1.64e-9;
+        };
         final boolean optimized = name.startsWith("pseudoSqrt/Hypersphere/bad") || name.startsWith("pseudoSqrt/LowerDiagonal/bad");
         for (int i = 0; i < cpp.rows(); i++) {
             for (int j = 0; j < cpp.cols(); j++) {
