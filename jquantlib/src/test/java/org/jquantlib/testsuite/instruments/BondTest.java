@@ -490,6 +490,19 @@ public class BondTest {
 
 	@Test
 	public void testCachedFloating() {
+		final Settings settings = new Settings();
+		final boolean previous = settings.isUseIndexedCoupon();
+		try {
+			settings.setUseIndexedCoupon(false);
+			checkCachedFloating();
+			settings.setUseIndexedCoupon(true);
+			checkCachedFloating();
+		} finally {
+			settings.setUseIndexedCoupon(previous);
+		}
+	}
+
+	private void checkCachedFloating() {
 
 	    QL.info("Testing floating-rate bond prices against cached values...");
 
