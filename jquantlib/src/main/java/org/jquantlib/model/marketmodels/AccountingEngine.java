@@ -141,8 +141,7 @@ public class AccountingEngine {
     /**
      * Accumulate {@code numberOfPaths} path realizations of the per-product NPV vector into {@code stats}.
      * <p>
-     * Mirrors C++ {@code AccountingEngine::multiplePathValues}; uses Java {@link GenericSequenceStatistics}
-     * (incremental statistics) which mirrors C++ {@code SequenceStatisticsInc} per design P3H-3.
+     * C++ v1.44.1 takes a {@code SequenceStatisticsInc}, which keeps no samples; the other types are allowed as well.
      */
     public void multiplePathValues(final GenericSequenceStatistics stats, final int numberOfPaths) {
         final double[] values = new double[product_.numberOfProducts()];

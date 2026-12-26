@@ -1203,53 +1203,46 @@ public class ArrayTest {
     // C++ test-suite/array.cpp ports (Phase1-cert-D5-C-R2)
     // -----------------------------------------------------------------------
 
-    /**
-     * Faithful port of {@code test-suite/array.cpp:134}
-     * {@code BOOST_AUTO_TEST_CASE(testArrayFunctions)} — Pow only.
-     *
-     * <p>The Exp/Log/Sqrt/Abs paths are already covered by {@link #exp()},
-     * {@link #log()}, {@link #sqrt()}, {@link #abs()}; this method adds the
-     * elementwise pow check (no analogous test exists). The C++ tolerance
-     * was {@code 10 * QL_EPSILON} (~2.22e-15); we use the same.
-     *
-     * <p>Uses {@link Array#transform(Ops.DoubleOp)} since Array has no
-     * dedicated {@code .pow(scalar)} method.
-     */
+    /** The functions of C++'s {@code Array} element by element, against those of a single number. */
     @Test
-    public void testArrayFunctions_pow() {
+    public void testArrayFunctions() {
         final Array a = new Array(5);
         for (int i = 0; i < a.size(); i++) {
-            a.set(i, Math.sin((double) i) + 1.1);
+            a.set(i, JQuantMath.sin(i) + 1.1);
         }
+        final double exponential = -2.3;
 
-        final double exponent = -2.3;
-        final Array p = a.clone().transform(new Ops.DoubleOp() {
-            @Override public double op(final double x) { return Math.pow(x, exponent); }
-        });
+        final Array p = a.pow(exponential);
+        final Array e = a.exp();
+        final Array l = a.log();
+        final Array s = a.sqrt();
+        final Array b = a.abs();
 
-        final double tol = 10.0 * 2.2204460492503131e-16;
         for (int i = 0; i < a.size(); i++) {
-            final double expected = Math.pow(a.get(i), exponent);
-            if (Math.abs(p.get(i) - expected) > tol) {
-                fail("Array Pow failed at i=" + i
-                        + ": expected " + expected + " got " + p.get(i));
-            }
+            final double x = JQuantMath.sin(i) + 1.1;
+            assertEquals("the array itself", x, a.get(i), 0.0);
+            assertEquals("Pow", JQuantMath.pow(x, exponential), p.get(i), 0.0);
+            assertEquals("Exp", JQuantMath.exp(x), e.get(i), 0.0);
+            assertEquals("Log", JQuantMath.log(x), l.get(i), 0.0);
+            assertEquals("Sqrt", Math.sqrt(x), s.get(i), 0.0);
+            assertEquals("Abs", Math.abs(x), b.get(i), 0.0);
         }
     }
 
-    /**
-     * Name-alias for {@link #testArrayFunctions_pow()} so the audit
-     * script's @Test-name match against
-     * {@code test-suite/array.cpp testArrayFunctions} passes (Round A8-E).
-     * The C++ {@code testArrayFunctions} is an umbrella that exercises
-     * pow / abs / exp / log; the Java port splits those across
-     * {@link #abs()}, {@link #exp()}, {@link #log()} and the
-     * {@code _pow} sibling above. Phase1-cert-D5-C-R2 confirmed
-     * EXISTING_EQUIVALENT.
-     */
     @Test
-    public void testArrayFunctions() {
-        testArrayFunctions_pow();
+    public void pow() {
+        for (final Set<Address.Flags> flags : List.of(jFlags, fFlags)) {
+            final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags);
+            for (final Array x : new Array[] { a, range(augmented(a)), range(augmented(range(augmented(a)))) }) {
+                final Array result = x.pow(3.0);
+                if (result == x) {
+                    fail("'pow' must return a new instance");
+                }
+                if (!equals(result, new Array(new double[] { 1.0, 8.0, 27.0, 64.0 }))) {
+                    fail("'pow' failed");
+                }
+            }
+        }
     }
 
     /**

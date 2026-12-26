@@ -71,71 +71,9 @@ public class CompoundOptionTest {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
 
-    /**
-     * Mirrors anchor case from C++ test-suite/compoundoption.cpp::testValues
-     * (first row of the 21-row matrix). Source: Haug 2007. Tolerance 1e-3
-     * per C++ comment ("price/theta is very sensitive with respect to the
-     * implementation of the bivariate normal").
-     * <p>
-     * Inputs: Put-on-Call, strikeMother=50, strikeDaughter=520, S=500,
-     * q=0.03, r=0.08, t_mother=0.25y, t_daughter=0.5y, vol=0.35.
-     * Expected NPV=21.1965, delta=-0.1966, gamma=0.0007.
-     */
+    /** Values of Haug (2007), sitmo.com and mathfinance.com; the limit is that of the C++ test suite. */
     @Test
     public void testValues() {
-        QL.info("Testing compound-option NPV (Haug 2007 anchor case)...");
-
-        final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
-
-        final SimpleQuote spot = new SimpleQuote(500.0);
-        final SimpleQuote rRate = new SimpleQuote(0.08);
-        final SimpleQuote qRate = new SimpleQuote(0.03);
-        final SimpleQuote vol = new SimpleQuote(0.35);
-
-        final YieldTermStructure rTS = Utilities.flatRate(today, rRate, dc);
-        final YieldTermStructure qTS = Utilities.flatRate(today, qRate, dc);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
-        // Mother: put with strike 50; Daughter: call with strike 520
-        final StrikedTypePayoff payoffMother = new PlainVanillaPayoff(Option.Type.Put, 50.0);
-        final StrikedTypePayoff payoffDaughter = new PlainVanillaPayoff(Option.Type.Call, 520.0);
-
-        final Date matDateMom = today.add(timeToDays(0.25));
-        final Date matDateDaughter = today.add(timeToDays(0.5));
-
-        final Exercise exerciseMother = new EuropeanExercise(matDateMom);
-        final Exercise exerciseDaughter = new EuropeanExercise(matDateDaughter);
-
-        final CompoundOption option = new CompoundOption(payoffMother, exerciseMother,
-                                                         payoffDaughter, exerciseDaughter);
-
-        final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(spot),
-                new Handle<YieldTermStructure>(qTS),
-                new Handle<YieldTermStructure>(rTS),
-                new Handle<BlackVolTermStructure>(volTS));
-
-        final PricingEngine engine = new AnalyticCompoundOptionEngine(stochProcess);
-        option.setPricingEngine(engine);
-
-        final double calculated = option.NPV();
-        final double expected = 21.1965; // Haug 2007
-        final double tolerance = 1.0e-3;
-        assertEquals("Compound NPV (Haug 2007 anchor case)", expected, calculated, tolerance);
-    }
-
-    /**
-     * Full 21-row Haug 2007 + sitmo + mathfinance VBA test matrix.
-     * Mirrors the bulk of C++ test-suite/compoundoption.cpp::testValues.
-     * <p>
-     * Per the C++ comment, tolerance is 1e-3 since the price/theta is very
-     * sensitive to the bivariate-normal implementation; Java uses
-     * {@code BivariateNormalDistribution} (West 2004 DP) which differs slightly
-     * from the C++ implementations referenced for the Haug/sitmo/VBA values.
-     */
-    @Test
-    public void testValuesAllRows() {
         QL.info("Testing compound-option NPV + Greeks (full 21-row matrix)...");
 
         final DayCounter dc = new Actual360();

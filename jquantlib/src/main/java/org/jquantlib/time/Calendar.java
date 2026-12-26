@@ -81,7 +81,7 @@ public class Calendar {
     // a per-instance field but routes the mutable holiday sets through these
     // static maps so that {@code new Target().addHoliday(d)} is visible to
     // any subsequent {@code new Target()} instance, matching the C++ test
-    // {@code testModifiedCalendarsShared}.
+    // {@code testModifiedCalendars}.
     //
     // The sharing key defaults to {@code Impl.getClass()} (per-Impl-subclass
     // sharing). BespokeCalendar and JointCalendar override

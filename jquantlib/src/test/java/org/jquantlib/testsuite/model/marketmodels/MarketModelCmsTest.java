@@ -30,7 +30,7 @@ import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
-import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.math.statistics.SequenceStatisticsInc;
 import org.jquantlib.model.marketmodels.AccountingEngine;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
@@ -193,18 +193,18 @@ public class MarketModelCmsTest {
         return out;
     }
 
-    private SequenceStatistics simulate(final MarketModelEvolver evolver,
+    private SequenceStatisticsInc simulate(final MarketModelEvolver evolver,
             final MarketModelMultiProduct product) {
         final int initialNumeraire = evolver.numeraires()[0];
         final double initialNumeraireValue = todaysDiscounts[initialNumeraire];
         final AccountingEngine engine = new AccountingEngine(evolver, product, initialNumeraireValue);
-        final SequenceStatistics stats = new SequenceStatistics(product.numberOfProducts());
+        final SequenceStatisticsInc stats = new SequenceStatisticsInc(product.numberOfProducts());
         engine.multiplePathValues(stats, paths_);
         return stats;
     }
 
     /** Port of {@code checkCMSAndSwaptions}. */
-    private void checkCMSAndSwaptions(final SequenceStatistics stats,
+    private void checkCMSAndSwaptions(final SequenceStatisticsInc stats,
             final double fixedRate, final StrikedTypePayoff[] displacedPayoff, final String config) {
 
         final Array results = stats.mean();
@@ -315,7 +315,7 @@ public class MarketModelCmsTest {
                         + (EvolutionDescription.isInTerminalMeasure(evolution, numeraires)
                                 ? "Terminal measure" : "Money Market measure")
                         + ", predictor corrector, MT BGF";
-                final SequenceStatistics stats = simulate(evolver, product);
+                final SequenceStatisticsInc stats = simulate(evolver, product);
                 checkCMSAndSwaptions(stats, fixedRate, displacedPayoff, config);
             }
         }
