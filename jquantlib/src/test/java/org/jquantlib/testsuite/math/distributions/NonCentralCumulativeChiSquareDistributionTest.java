@@ -3,8 +3,11 @@
  */
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
 import org.jquantlib.math.distributions.NonCentralCumulativeChiSquareDistribution;
@@ -26,6 +29,27 @@ public class NonCentralCumulativeChiSquareDistributionTest {
     @Test
     public void inverseCdfRoundTripsAtCdfX() {
         runFingerprint("inv_cdf_at_cdf_x");
+    }
+
+    @Test
+    public void boostRejectsLargeFiniteNonCentrality() {
+        assertBoostNonCentralityError(1.0e20, "1e+20");
+    }
+
+    @Test
+    public void boostNonCentralityLimitIsInclusive() {
+        final double limit = 0x1.0p63;
+        new BoostNonCentralChiSquared(1.0, Math.nextDown(limit));
+        new BoostNonCentralChiSquared(1.0, limit);
+        assertBoostNonCentralityError(Math.nextUp(limit), "9.2233720368547779e+18");
+    }
+
+    private static void assertBoostNonCentralityError(final double ncp, final String value) {
+        final LibraryException error = assertThrows(LibraryException.class,
+                () -> new BoostNonCentralChiSquared(1.0, ncp));
+        assertEquals("Error in function boost::math::non_central_chi_squared_distribution<double>"
+                + "::non_central_chi_squared_distribution(double,double): Non centrality parameter is "
+                + value + ", but must be > 0, and a countable value such that x+1 != x", error.getMessage());
     }
 
     @Test

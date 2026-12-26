@@ -11,6 +11,7 @@ package org.jquantlib.math.distributions;
 import org.jquantlib.QL;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.transcendental.JQuantMath;
+import org.jquantlib.util.DataFormatters;
 
 /**
  * Boost's non-central chi-squared distribution. C++ QuantLib takes it from Boost where it needs more accuracy than its own
@@ -20,6 +21,8 @@ public final class BoostNonCentralChiSquared {
 
     private static final double EPSILON = Math.ulp(1.0);
     private static final int MAX_TERMS = 1000000;
+    // Boost 1.92 check_non_centrality: double(LLONG_MAX) minus 200 root iterations rounds to 2^63.
+    private static final double MAX_NON_CENTRALITY = 0x1.0p63;
 
     private final double k;
     private final double l;
@@ -31,6 +34,11 @@ public final class BoostNonCentralChiSquared {
     public BoostNonCentralChiSquared(final double df, final double ncp) {
         QL.require(df > 0.0 && df < Double.POSITIVE_INFINITY, "degrees of freedom must be positive");
         QL.require(ncp >= 0.0 && ncp < Double.POSITIVE_INFINITY, "non-centrality must not be negative");
+        if (ncp > MAX_NON_CENTRALITY) {
+            throw new LibraryException("Error in function boost::math::non_central_chi_squared_distribution<double>"
+                    + "::non_central_chi_squared_distribution(double,double): Non centrality parameter is "
+                    + DataFormatters.number(ncp, 17) + ", but must be > 0, and a countable value such that x+1 != x");
+        }
         this.k = df;
         this.l = ncp;
     }
