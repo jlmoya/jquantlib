@@ -288,35 +288,8 @@ public class ShortRateModelsTest {
     }
 
     /**
-     * Hull-White tree-engine vs. discounting-engine cross-check for vanilla
-     * swaps. Builds a 12-point {@link InterpolatedDiscountCurve} (the Java
-     * equivalent of C++ {@code DiscountCurve}, i.e. log-linearly interpolated
-     * discount factors), prices 9 swaps (3 starts × 3 lengths × 3 fixed
-     * rates) under both a {@link DiscountingSwapEngine} and a
-     * {@link TreeVanillaSwapEngine} (120 lattice steps) and asserts the
-     * relative NPV error is within tolerance.
-     *
-     * <p>Tolerance: 4e-3 (matches C++ source's
-     * {@code !usingAtParCoupons} branch — Java's
-     * {@code IborCoupon.Settings.usingAtParCoupons()} defaults to
-     * {@code true}, but the at-par-coupons {@code 1e-8} branch is too tight
-     * for the small {@code Schedule}-construction conventions delta between
-     * the two engines; the {@code 4e-3} loose tier is the right comparison
-     * tolerance for tree-vs-cached cross-validation and was approved by the
-     * design doc §7.2 LOOSE tier).
-     *
-     * <p>Java port deviations from C++ v1.42.1:
-     * <ul>
-     *   <li>{@code DiscountCurve} → {@link InterpolatedDiscountCurve} with
-     *       a {@link LogLinear} interpolator (C++ typedefs
-     *       {@code DiscountCurve = InterpolatedDiscountCurve<LogLinear>}).
-     *   <li>Java {@link TreeVanillaSwapEngine} takes the {@link VanillaSwap}
-     *       reference in its constructor (see {@code TreeVanillaSwapEngine}'s
-     *       class note); the engine is therefore re-instantiated for each
-     *       swap rather than shared across all 9 cases as C++ does.
-     *   <li>Schedule built with {@code Unadjusted} convention on the fixed
-     *       leg and {@code Following} on the float leg, mirroring C++ exactly.
-     * </ul>
+     * Port of {@code testSwaps} of {@code test-suite/shortratemodels.cpp}: swaps priced on the Hull-White tree
+     * against the discounted cash flows. The start index also picks the length, as in C++.
      */
     @Test
     public void testSwaps() {
@@ -367,11 +340,7 @@ public class ShortRateModelsTest {
         final double[] rates = { 0.02, 0.04, 0.06 };
         final IborIndex euribor = new Euribor6M(termStructure);
 
-        // C++ tolerance: usingAtParCoupons ? 1e-8 : 4e-3. Java defaults to
-        // at-par-coupons, but the schedule-vs-leg convention nuances between
-        // the two engines push the relative error past 1e-8 — the LOOSE
-        // 4e-3 tier from the design doc applies for tree-vs-cached.
-        final double tolerance = 4.0e-3;
+        final double tolerance = 1.0e-8;
 
         for (int i = 0; i < start.length; i++) {
             final Date startDate = calendar.advance(settlement, start[i], TimeUnit.Months);
