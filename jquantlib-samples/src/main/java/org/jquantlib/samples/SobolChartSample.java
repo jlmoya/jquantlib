@@ -54,9 +54,9 @@ public class SobolChartSample implements Runnable {
         final XYSeries series = new XYSeries("Series");
         for (int count=0; count<samples; count++) {
             for (int i=0; i<dimension; i++) {
-                final double[] sequence1 = sobol.nextSequence().value();
-                final double[] sequence2 = sobol.nextSequence().value();
-                series.add(sequence1[i], sequence2[i]);
+                final double x = sobol.nextSequence().value()[i];
+                final double y = sobol.nextSequence().value()[i];
+                series.add(x, y);
             }
         }
         dataset.addSeries(series);

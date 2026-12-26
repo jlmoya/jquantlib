@@ -31,6 +31,7 @@ public class TestSamples {
             final double y = data.getYValue(0, i);
             assertTrue(x >= 0 && x < 1);
             assertTrue(y >= 0 && y < 1);
+            assertTrue("coordinates come from consecutive Sobol draws", x != y);
         }
         assertEquals(800, chart.createBufferedImage(800, 570).getWidth());
     }
