@@ -2,6 +2,8 @@
 package org.jquantlib.testsuite.util;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -132,7 +134,16 @@ public final class ReferenceReader {
             return ((Number) expected).doubleValue();
         }
 
-        public long expectedLong() { return ((Number) expected).longValue(); }
+        public long expectedLong() {
+            final Number number = (Number) expected;
+            return switch (number) {
+                case BigInteger integer -> integer.longValueExact();
+                case BigDecimal decimal -> decimal.longValueExact();
+                case Double _, Float _ -> new BigDecimal(number.doubleValue()).longValueExact();
+                default -> number.longValue();
+            };
+        }
+
         public String expectedString() { return (String) expected; }
         public JSONArray expectedArray() { return (JSONArray) expected; }
         public Object expectedRaw() { return expected; }

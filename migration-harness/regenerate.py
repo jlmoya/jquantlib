@@ -44,6 +44,8 @@ def strip_timestamp(text):
 
 def run_probe(binary, runs, timeout, root):
     """Return ({relative path: text}, problem or None) for one probe."""
+    if runs <= 0:
+        return {}, "runs must be positive"
     first = None
     for i in range(runs):
         cwd = root / f"{binary.name}.{i}"
@@ -131,6 +133,11 @@ def differences(old, new, path=""):
         yield path, None
 
 
+def load_reference(text):
+    # JSON routes bare -0 through the integer parser, which would discard its sign.
+    return json.loads(text, parse_int=lambda token: -0.0 if token == "-0" else int(token))
+
+
 def case_differences(old, new):
     if ("cases" in old) != ("cases" in new):
         yield "/cases", None
@@ -142,12 +149,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pattern", nargs="?", default="", help="part of a probe name")
     parser.add_argument("--write", action="store_true", help="replace the references that changed")
-    parser.add_argument("--runs", type=int, default=3, help="runs per probe (default 3)")
+    parser.add_argument("--runs", type=int, default=3, help="positive number of runs per probe (default 3)")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
     parser.add_argument("--timeout", type=int, default=600, help="seconds allowed for one run")
     parser.add_argument("--probes", type=Path, default=HARNESS / "cpp/build/probes", help="folder of the built probes")
     parser.add_argument("--references", type=Path, default=HARNESS / "references")
     args = parser.parse_args()
+    if args.runs <= 0:
+        parser.error("--runs must be positive")
 
     problems = []
     names = [p.stem for p in (HARNESS / "cpp/probes").rglob("*_probe.cpp")]
@@ -185,7 +194,7 @@ def main():
         old = target.read_text() if target.exists() else None
         if old is not None and strip_timestamp(old) == strip_timestamp(text):
             continue
-        found = [] if old is None else list(case_differences(json.loads(old), json.loads(text)))
+        found = [] if old is None else list(case_differences(load_reference(old), load_reference(text)))
         numbers = [d for d in found if d[1] is not None]
         worst = max(numbers, key=lambda d: d[1], default=None)
         note = "new" if old is None else f"{len(found)} values"
