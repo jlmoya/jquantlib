@@ -1,0 +1,2951 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            4.011111111111121,
+            3.9888888888888863,
+            4.0000000000000036
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [],
+          "floating_coupons": [],
+          "floating_fixing_dates": [],
+          "floating_nominals": [],
+          "floating_pay_dates": [],
+          "floating_reset_dates": [],
+          "floating_spreads": [],
+          "nominal": 100.0,
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 4.011111111111121,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.9888888888888863,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 4.0000000000000036,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.04,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 0,
+        "spread": 0.001,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "base"
+    },
+    {
+      "expected": "Floating nominal size (0) does not match schedule size (7) - 1",
+      "inputs": {},
+      "name": "base/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.022222222222214,
+            3.262222222222224,
+            3.2355555555555604
+          ],
+          "fixed_nominals": [
+            100.0,
+            80.0,
+            80.0
+          ],
+          "fixed_pay_dates": [
+            42452,
+            42817,
+            43181
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42447,
+            42814
+          ],
+          "floating_accrual_times": [],
+          "floating_coupons": [],
+          "floating_fixing_dates": [],
+          "floating_nominals": [],
+          "floating_pay_dates": [],
+          "floating_reset_dates": [],
+          "floating_spreads": [],
+          "nominal": "null",
+          "type": "Receiver"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 2.022222222222214,
+            "date": 42452,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42081,
+            "start": 42265
+          },
+          {
+            "amount": 3.262222222222224,
+            "date": 42817,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 80.0,
+            "reference_end": 42814,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 3.2355555555555604,
+            "date": 43181,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 80.0,
+            "reference_end": 43178,
+            "reference_start": 42814,
+            "start": 42814
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          80.0
+        ],
+        "fixed_rate": 0.04,
+        "fixed_schedule": [
+          42265,
+          42447,
+          42814,
+          43178
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [],
+        "floating_nominals": [
+          100.0,
+          80.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": "nominal is not constant",
+        "nominals": [
+          100.0,
+          80.0
+        ],
+        "payer0": false,
+        "payer1": true,
+        "payment_convention": 2,
+        "spread": 0.0,
+        "type": "Receiver",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "base/amortizing"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "base/amortizing/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            4.011111111111121,
+            3.9888888888888863,
+            4.0000000000000036
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42633,
+            42997,
+            43362
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [],
+          "floating_coupons": [],
+          "floating_fixing_dates": [],
+          "floating_nominals": [],
+          "floating_pay_dates": [],
+          "floating_reset_dates": [],
+          "floating_spreads": [],
+          "nominal": "null",
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 4.011111111111121,
+            "date": 42633,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.9888888888888863,
+            "date": 42997,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 4.0000000000000036,
+            "date": 43362,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0
+        ],
+        "fixed_rate": 0.04,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": "nominal is not constant",
+        "nominals": "different nominals on fixed and floating leg",
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 0,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "base/different nominals"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "base/different nominals/nonstandard"
+    },
+    {
+      "expected": "null floating index provided",
+      "inputs": {},
+      "name": "base/no index"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "base/no fixed nominal"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.5069444444444366,
+            2.4930555555555456,
+            2.499999999999991
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            0.5055555555555555,
+            0.5138888888888888,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5083333333333333
+          ],
+          "floating_coupons": [
+            1.5576904053202798,
+            1.583555981231962,
+            1.5576904053202798,
+            1.5576904053202798,
+            1.5576904053202798,
+            1.5663115781520354
+          ],
+          "floating_fixing_dates": [
+            42263,
+            42445,
+            42628,
+            42810,
+            42992,
+            43174
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42447,
+            42632,
+            42814,
+            42996,
+            43178,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "nominal": 100.0,
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [
+          {
+            "amount": 1.5576904053202798,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.583555981231962,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.5663115781520354,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 0,
+        "spread": 0.001,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "vanilla"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.031426612862932954,
+        "fair_spread": -0.005300986325721118,
+        "fixed_leg_bps": -0.028822788651387113,
+        "fixed_leg_npv": -7.205697162846753,
+        "floating_leg_bps": 0.02939744584692514,
+        "floating_leg_npv": 9.058026205772777,
+        "npv": 1.8523290429260237
+      },
+      "inputs": {},
+      "name": "vanilla/results"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 1.5576904053202798,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.583555981231962,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.5576904053202798,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.5663115781520354,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 0,
+        "spread": 0.001,
+        "type": "Payer"
+      },
+      "inputs": {},
+      "name": "vanilla/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            1.2638888888888866,
+            2.54861111111111,
+            2.5277777777777732
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42447,
+            42814,
+            43178
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42447,
+            42814
+          ],
+          "floating_accrual_times": [
+            0.4986301369863014,
+            0.5068493150684932,
+            0.4986301369863014,
+            0.4986301369863014,
+            0.4986301369863014,
+            0.5013698630136987
+          ],
+          "floating_coupons": [
+            1.486489166891235,
+            1.5111785020370039,
+            1.486489166891235,
+            1.486489166891235,
+            1.486489166891235,
+            1.4947182688622818
+          ],
+          "floating_fixing_dates": [
+            42263,
+            42445,
+            42628,
+            42810,
+            42992,
+            43174
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42447,
+            42632,
+            42814,
+            42996,
+            43178,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": 100.0,
+          "type": "Receiver"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 1.2638888888888866,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42081,
+            "start": 42265
+          },
+          {
+            "amount": 2.54861111111111,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42814,
+            "start": 42814
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42447,
+          42814,
+          43178
+        ],
+        "floating_day_counter": "Actual/365 (Fixed)",
+        "floating_leg": [
+          {
+            "amount": 1.486489166891235,
+            "date": 42447,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.5111785020370039,
+            "date": 42632,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 42814,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 42996,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 43178,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.4947182688622818,
+            "date": 43361,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": false,
+        "payer1": true,
+        "payment_convention": 2,
+        "spread": 0.0,
+        "type": "Receiver",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "vanilla/no day counter"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.035263243779161166,
+        "fair_spread": -0.008676762684269219,
+        "fixed_leg_bps": 0.024512765467775796,
+        "fixed_leg_npv": 6.128191366943941,
+        "floating_leg_bps": -0.02899474110929603,
+        "floating_leg_npv": -8.643996243915806,
+        "npv": -2.515804876971865
+      },
+      "inputs": {},
+      "name": "vanilla/no day counter/results"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 1.2638888888888866,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42081,
+            "start": 42265
+          },
+          {
+            "amount": 2.54861111111111,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42814,
+            "start": 42814
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 1.486489166891235,
+            "date": 42447,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.5111785020370039,
+            "date": 42632,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 42814,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 42996,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.486489166891235,
+            "date": 43178,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.4947182688622818,
+            "date": 43361,
+            "day_counter": "Actual/365 (Fixed)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 2,
+        "spread": 0.0,
+        "type": "Receiver"
+      },
+      "inputs": {},
+      "name": "vanilla/no day counter/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.5069444444444366,
+            2.4930555555555456,
+            2.499999999999991
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            0.5055555555555555,
+            0.5138888888888888,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5083333333333333
+          ],
+          "floating_coupons": [
+            "null",
+            "null",
+            "null",
+            "null",
+            "null",
+            "null"
+          ],
+          "floating_fixing_dates": [
+            42263,
+            42445,
+            42628,
+            42810,
+            42992,
+            43174
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42447,
+            42632,
+            42814,
+            42996,
+            43178,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": 100.0,
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": "null term structure set to this instance of Euribor6M Actual/360",
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor6M Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 0,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "vanilla/no forecast curve"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.5069444444444366,
+            2.4930555555555456,
+            2.499999999999991
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            1.0194444444444444,
+            1.011111111111111,
+            1.0138888888888888
+          ],
+          "floating_coupons": [
+            3.062393766313143,
+            3.036984254083186,
+            3.045453395351694
+          ],
+          "floating_fixing_dates": [
+            42629,
+            42993,
+            43360
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": 100.0,
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "",
+        "floating_leg": [
+          {
+            "amount": 3.062393766313143,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.036984254083186,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 3.045453395351694,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "index": "SOFRON Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 1,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "overnight"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.030483337041412078,
+        "fair_spread": -0.005403191059887979,
+        "fixed_leg_bps": -0.028822788651387113,
+        "fixed_leg_npv": -7.205697162846753,
+        "floating_leg_bps": 0.02925031946810691,
+        "floating_leg_npv": 8.786147809336178,
+        "npv": 1.5804506464894255
+      },
+      "inputs": {},
+      "name": "overnight/results"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 3.062393766313143,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.036984254083186,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 3.045453395351694,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 1,
+        "spread": 0.0,
+        "type": "Payer"
+      },
+      "inputs": {},
+      "name": "overnight/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.54861111111111,
+            2.5277777777777732,
+            2.5347222222222188
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42634,
+            42998,
+            43363
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            0.5055555555555555,
+            0.5138888888888888,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5083333333333333
+          ],
+          "floating_coupons": [
+            1.6082459608758353,
+            1.634944870120851,
+            1.6082459608758353,
+            1.6082459608758353,
+            1.6082459608758353,
+            1.6171449114853687
+          ],
+          "floating_fixing_dates": [
+            42446,
+            42629,
+            42811,
+            42993,
+            43175,
+            43360
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42451,
+            42634,
+            42816,
+            42998,
+            43180,
+            43363
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.002,
+            0.002,
+            0.002,
+            0.002,
+            0.002,
+            0.002
+          ],
+          "nominal": 100.0,
+          "type": "Receiver"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42634,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 42998,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.5347222222222188,
+            "date": 43363,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "",
+        "floating_leg": [
+          {
+            "amount": 1.6082459608758353,
+            "date": 42451,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.634944870120851,
+            "date": 42634,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 42816,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 42998,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 43180,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.6171449114853687,
+            "date": 43363,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "SOFRON Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0
+        ],
+        "payer0": false,
+        "payer1": true,
+        "payment_convention": 0,
+        "spread": 0.002,
+        "type": "Receiver",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "overnight/two schedules"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.03197170617533178,
+        "fair_spread": -0.004936944061900054,
+        "fixed_leg_bps": 0.02924711412928286,
+        "fixed_leg_npv": 7.311778532320707,
+        "floating_leg_bps": -0.029393676000020255,
+        "floating_leg_npv": -9.350801394178253,
+        "npv": -2.0390228618575463
+      },
+      "inputs": {},
+      "name": "overnight/two schedules/results"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.5347222222222188,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 1.6082459608758353,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.634944870120851,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.6082459608758353,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.6171449114853687,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 0,
+        "spread": 0.002,
+        "type": "Receiver"
+      },
+      "inputs": {},
+      "name": "overnight/two schedules/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.54861111111111,
+            2.0222222222222186,
+            1.5208333333333313
+          ],
+          "fixed_nominals": [
+            100.0,
+            80.0,
+            60.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            1.0194444444444444,
+            1.011111111111111,
+            1.0138888888888888
+          ],
+          "floating_coupons": [
+            3.062393766313143,
+            2.4295874032665488,
+            1.8272720372110163
+          ],
+          "floating_fixing_dates": [
+            42629,
+            42993,
+            43360
+          ],
+          "floating_nominals": [
+            100.0,
+            80.0,
+            60.0
+          ],
+          "floating_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": "null",
+          "type": "Payer"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.0222222222222186,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 80.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.5208333333333313,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 60.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          80.0,
+          60.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "",
+        "floating_leg": [
+          {
+            "amount": 3.062393766313143,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4295874032665488,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 80.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.8272720372110163,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 60.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          80.0,
+          60.0
+        ],
+        "floating_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "index": "SOFRON Actual/360",
+        "legs": 2,
+        "nominal": "nominal is not constant",
+        "nominals": [
+          100.0,
+          80.0,
+          60.0
+        ],
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 1,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "overnight/amortizing"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.030037993522651716,
+        "fair_spread": -0.0050379935226517155,
+        "fixed_leg_bps": -0.023488958478059214,
+        "fixed_leg_npv": -5.872239619514796,
+        "floating_leg_bps": 0.023488958478059214,
+        "floating_leg_npv": 7.0556118261777705,
+        "npv": 1.1833722066629742
+      },
+      "inputs": {},
+      "name": "overnight/amortizing/results"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "overnight/amortizing/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.54861111111111,
+            2.5277777777777732,
+            2.5347222222222188
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            0.5055555555555555,
+            0.5138888888888888,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5083333333333333
+          ],
+          "floating_coupons": [
+            1.5071348497647241,
+            1.3789503831087657,
+            1.3564213647882517,
+            1.3564213647882517,
+            1.3564213647882517,
+            1.3639304203368319
+          ],
+          "floating_fixing_dates": [
+            42446,
+            42629,
+            42811,
+            42993,
+            43175,
+            43360
+          ],
+          "floating_nominals": [
+            100.0,
+            90.0,
+            90.0,
+            90.0,
+            90.0,
+            90.0
+          ],
+          "floating_pay_dates": [
+            42447,
+            42632,
+            42814,
+            42996,
+            43178,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": "null",
+          "type": "Payer"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.5347222222222188,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "",
+        "floating_leg": [
+          {
+            "amount": 1.5071348497647241,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.3789503831087657,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 90.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.3564213647882517,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 90.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.3564213647882517,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 90.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.3564213647882517,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 90.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.3639304203368319,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 90.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          90.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "SOFRON Actual/360",
+        "legs": 2,
+        "nominal": "nominal is not constant",
+        "nominals": "different nominals on fixed and floating leg",
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 0,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "overnight/different nominals"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.0274761039052306,
+        "fair_spread": -0.0026866359663409657,
+        "fixed_leg_bps": -0.02925031946810691,
+        "fixed_leg_npv": -7.3125798670267175,
+        "floating_leg_bps": 0.02695818531859495,
+        "floating_leg_npv": 8.03684816966894,
+        "npv": 0.7242683026422219
+      },
+      "inputs": {},
+      "name": "overnight/different nominals/results"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "overnight/different nominals/nonstandard"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "overnight/no fixed nominal"
+    },
+    {
+      "expected": "no notional given",
+      "inputs": {},
+      "name": "overnight/no overnight nominal"
+    },
+    {
+      "expected": "null floating index provided",
+      "inputs": {},
+      "name": "overnight/no index"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.5069444444444366,
+            2.4930555555555456,
+            2.499999999999991
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42632,
+            42996,
+            43361
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            0.5055555555555555,
+            0.5138888888888888,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5055555555555555,
+            0.5083333333333333
+          ],
+          "floating_coupons": [
+            1.507145127552123,
+            1.532186283854342,
+            1.507155063019705,
+            1.5071646567108798,
+            1.5071540365444447,
+            1.5155083965638694
+          ],
+          "floating_fixing_dates": [
+            42416,
+            42598,
+            42782,
+            42963,
+            43146,
+            43328
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42447,
+            42632,
+            42814,
+            42996,
+            43178,
+            43361
+          ],
+          "floating_reset_dates": [
+            42265,
+            42447,
+            42632,
+            42814,
+            42996,
+            43178
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": "null",
+          "type": "Payer"
+        },
+        "fixed_day_counter": "30/360 (Bond Basis)",
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [
+          {
+            "amount": 1.507145127552123,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.532186283854342,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.507155063019705,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.5071646567108798,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.5071540365444447,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.5155083965638694,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42447,
+          42632,
+          42814,
+          42996,
+          43178,
+          43361
+        ],
+        "index": "Euribor1M Actual/360",
+        "legs": 2,
+        "nominal": "nominal is not constant",
+        "nominals": "different nominals on fixed and floating leg",
+        "payer0": true,
+        "payer1": false,
+        "payment_convention": 4,
+        "spread": 0.0,
+        "type": "Payer",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "multiple resets"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.030407105019097238,
+        "fair_spread": -0.00530140767986465,
+        "fixed_leg_bps": -0.028822788651387113,
+        "fixed_leg_npv": -7.205697162846753,
+        "floating_leg_bps": 0.02939744584692514,
+        "floating_leg_npv": 8.764175614659694,
+        "npv": 1.5584784518129409
+      },
+      "inputs": {},
+      "name": "multiple resets/results"
+    },
+    {
+      "expected": "nominal is not constant",
+      "inputs": {},
+      "name": "multiple resets/nonstandard"
+    },
+    {
+      "expected": {
+        "arguments": {
+          "fixed_coupons": [
+            2.54861111111111,
+            2.5277777777777732,
+            2.5347222222222188
+          ],
+          "fixed_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "fixed_pay_dates": [
+            42634,
+            42998,
+            43363
+          ],
+          "fixed_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_accrual_times": [
+            1.0194444444444444,
+            1.011111111111111,
+            1.0138888888888888
+          ],
+          "floating_coupons": [
+            3.1222126889835478,
+            3.0966815858775316,
+            3.105201203700886
+          ],
+          "floating_fixing_dates": [
+            42598,
+            42963,
+            43328
+          ],
+          "floating_nominals": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "floating_pay_dates": [
+            42634,
+            42998,
+            43363
+          ],
+          "floating_reset_dates": [
+            42265,
+            42632,
+            42996
+          ],
+          "floating_spreads": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nominal": 100.0,
+          "type": "Receiver"
+        },
+        "fixed_day_counter": "Actual/360",
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42634,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 42998,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.5347222222222188,
+            "date": 43363,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rate": 0.025,
+        "fixed_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "floating_day_counter": "Actual/360",
+        "floating_leg": [
+          {
+            "amount": 3.1222126889835478,
+            "date": 42634,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.0966815858775316,
+            "date": 42998,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 3.105201203700886,
+            "date": 43363,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "floating_schedule": [
+          42265,
+          42632,
+          42996,
+          43361
+        ],
+        "index": "Euribor1M Actual/360",
+        "legs": 2,
+        "nominal": 100.0,
+        "nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payer0": false,
+        "payer1": true,
+        "payment_convention": 0,
+        "spread": 0.001,
+        "type": "Receiver",
+        "validate": "valid"
+      },
+      "inputs": {},
+      "name": "multiple resets/as many coupons"
+    },
+    {
+      "expected": {
+        "fair_rate": 0.03062659077631943,
+        "fair_spread": -0.0046265907763194305,
+        "fixed_leg_bps": 0.02924711412928286,
+        "fixed_leg_npv": 7.311778532320707,
+        "floating_leg_bps": -0.02924711412928286,
+        "floating_leg_npv": -8.957393958258553,
+        "npv": -1.6456154259378462
+      },
+      "inputs": {},
+      "name": "multiple resets/as many coupons/results"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 2.54861111111111,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.5277777777777732,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.5347222222222188,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 3.1643382107575877,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 3.138095365194297,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 3.146842284240583,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 0,
+        "spread": 0.001,
+        "type": "Receiver"
+      },
+      "inputs": {},
+      "name": "multiple resets/as many coupons/nonstandard"
+    },
+    {
+      "expected": "number of reset periods (36) is not a multiple of resetsPerCoupon (7)",
+      "inputs": {},
+      "name": "multiple resets/not a multiple"
+    },
+    {
+      "expected": {
+        "fixed_leg": [
+          {
+            "amount": 2.5069444444444366,
+            "date": 42632,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 2.4930555555555456,
+            "date": 42996,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 2.499999999999991,
+            "date": 43361,
+            "day_counter": "30/360 (Bond Basis)",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 42996,
+            "start": 42996
+          }
+        ],
+        "fixed_nominals": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "fixed_rates": [
+          0.025,
+          0.025,
+          0.025
+        ],
+        "floating_leg": [
+          {
+            "amount": 1.5071348497647241,
+            "date": 42447,
+            "day_counter": "Actual/360",
+            "end": 42447,
+            "nominal": 100.0,
+            "reference_end": 42447,
+            "reference_start": 42265,
+            "start": 42265
+          },
+          {
+            "amount": 1.532167092343073,
+            "date": 42632,
+            "day_counter": "Actual/360",
+            "end": 42632,
+            "nominal": 100.0,
+            "reference_end": 42632,
+            "reference_start": 42447,
+            "start": 42447
+          },
+          {
+            "amount": 1.5071348497647241,
+            "date": 42814,
+            "day_counter": "Actual/360",
+            "end": 42814,
+            "nominal": 100.0,
+            "reference_end": 42814,
+            "reference_start": 42632,
+            "start": 42632
+          },
+          {
+            "amount": 1.5071348497647241,
+            "date": 42996,
+            "day_counter": "Actual/360",
+            "end": 42996,
+            "nominal": 100.0,
+            "reference_end": 42996,
+            "reference_start": 42814,
+            "start": 42814
+          },
+          {
+            "amount": 1.5071348497647241,
+            "date": 43178,
+            "day_counter": "Actual/360",
+            "end": 43178,
+            "nominal": 100.0,
+            "reference_end": 43178,
+            "reference_start": 42996,
+            "start": 42996
+          },
+          {
+            "amount": 1.515478244818702,
+            "date": 43361,
+            "day_counter": "Actual/360",
+            "end": 43361,
+            "nominal": 100.0,
+            "reference_end": 43361,
+            "reference_start": 43178,
+            "start": 43178
+          }
+        ],
+        "floating_nominals": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "payment_convention": 0,
+        "spread": 0.0,
+        "type": "Payer"
+      },
+      "inputs": {},
+      "name": "non-standard swaption on an overnight swap"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T02:21:49Z",
+  "generated_by": "fixed_vs_floating_swaps_probe",
+  "test_group": "instruments/fixed_vs_floating_swaps"
+}

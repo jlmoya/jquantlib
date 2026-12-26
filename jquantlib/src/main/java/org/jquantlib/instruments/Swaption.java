@@ -44,33 +44,15 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/instruments/swaption.hpp}.
  *
- * <h3>Java port deviations from C++ v1.42.1</h3>
+ * <h3>Differences from C++</h3>
  * <ul>
- * <li>C++ {@code Swaption::arguments} multiply-inherits from
- *     {@code FixedVsFloatingSwap::arguments} and {@code Option::arguments}.
- *     Java has no multiple inheritance, and {@link VanillaSwap.ArgumentsImpl}
- *     is currently a non-static inner class (cannot be extended without an
- *     enclosing instance). This scaffold therefore extends only
- *     {@link Swap.ArgumentsImpl} (the static base) and exposes the swaption
- *     fields ({@code swap}, {@code ois}, {@code settlementType},
- *     {@code settlementMethod}, {@code exercise}) as direct members.
- *     Swap-leg fields ({@code legs}, {@code payer}) come via
- *     {@code Swap.setupArguments}; vanilla-specific fields are not yet
- *     propagated. Engines that need fixed/floating leg details should read
- *     them from the underlying swap reference held on the arguments —
- *     {@code args.swap} when the underlying is a {@link VanillaSwap}, or
- *     {@code args.ois} when it is an {@link OvernightIndexedSwap}.
- * <li>The C++ {@code FixedVsFloatingSwap} hierarchy is not yet ported; rather
- *     than introducing a new parent class (which would require touching
- *     {@code VanillaSwap}, {@code OvernightIndexedSwap}, and their make-builders
- *     — all out of scope here), Java {@link Swaption} stores the underlying as
- *     {@link Swap} and polymorphically dispatches via two typed accessors
- *     ({@link #underlying()} for the {@code VanillaSwap} case,
- *     {@link #underlyingOis()} for the {@code OvernightIndexedSwap} case).
- *     This mirrors the C++ {@code Swaption} class which retained a
- *     {@code vanilla_} field for backwards-compatible {@code underlyingSwap()}.
- *     Per the C++ class warning (swaption.hpp:60-68) only some engines are made for overnight swaps; the others take
- *     the floating leg as a vanilla one.
+ * <li>C++ {@code Swaption::arguments} inherits from {@code FixedVsFloatingSwap::arguments} and
+ *     {@code Option::arguments}. Java has no multiple inheritance: {@link Swaption.ArgumentsImpl} extends only
+ *     {@link Swap.ArgumentsImpl} and has the fields of the swaption itself. Engines that need the details of the two
+ *     legs read them from the swap that the arguments hold.
+ * <li>C++ holds the swap as a {@code FixedVsFloatingSwap}. Here it is a {@link VanillaSwap}, see {@link #underlying()},
+ *     or an {@link OvernightIndexedSwap}, see {@link #underlyingOis()}; the arguments have a field for each.
+ * <li>Only some engines are made for overnight swaps; the others take the floating leg as a vanilla one, as in C++.
  * </ul>
  *
  * @author Praneet Tiwari
@@ -235,10 +217,6 @@ public class Swaption extends Option {
 
     @Override
     protected void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
-        // Chain to the underlying swap so that Swap-level fields are populated.
-        // Both VanillaSwap and OvernightIndexedSwap inherit Swap.setupArguments
-        // (which populates legs + payer); VanillaSwap further overrides it to
-        // populate vanilla-leg fields.
         swap_.setupArguments(args);
 
         QL.require(args instanceof Swaption.ArgumentsImpl, "wrong argument type");
@@ -368,8 +346,7 @@ public class Swaption extends Option {
     public enum PriceType {Spot, Forward}
 
     /**
-     * Marker interface for swaption arguments. In C++ this inherits from both {@code FixedVsFloatingSwap::arguments}
-     * and {@code Option::arguments}; see the class-level note for the Java compromise.
+     * Marker interface for swaption arguments; see the class-level note.
      */
     public interface Arguments extends Swap.Arguments, Option.Arguments {
         /* marking interface */
