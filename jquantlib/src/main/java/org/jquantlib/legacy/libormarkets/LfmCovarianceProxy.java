@@ -86,7 +86,7 @@ public class LfmCovarianceProxy extends LfmCovarianceParameterization {
 
         double tmp = 0.0;
         final Var_Helper helper = new Var_Helper(this, i, j);
-        // Phase 5e.5b-CFC-d-138 — instantiate the GaussKronrodAdaptive
+        // instantiate the GaussKronrodAdaptive
         // integrator INSIDE the sub-interval loop so its per-integration
         // evaluation budget is not exhausted by cumulative counters across
         // the 64 chunks. The previous single-instance reuse made the
