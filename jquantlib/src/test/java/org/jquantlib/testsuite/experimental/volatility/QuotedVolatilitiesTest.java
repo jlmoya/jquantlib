@@ -264,9 +264,9 @@ public class QuotedVolatilitiesTest {
         for (int i = 0; i < moneyness.length; i++) {
             volatilities[i] = section.volatility(section.atmLevel() + moneyness[i]);
         }
-        // The fit of C++ itself moves these by up to 4e-11 of their value when each quote changes by 6e-17; with other
-        // quotes it is less stable
-        check.values(what + ", volatilities", smile.get("volatilities"), 4.1e-11, () -> volatilities);
+        // Moving one spread by 2^-54 (one ulp of the fitted volatility) changes the
+        // QuantLib 1.44.1 smile by up to 3.08334e-11 relative across the three quote states.
+        check.values(what + ", volatilities", smile.get("volatilities"), 3.09e-11, () -> volatilities);
         check.same(what + ", notified", cpp.get("notified"), counter::since);
     }
 
