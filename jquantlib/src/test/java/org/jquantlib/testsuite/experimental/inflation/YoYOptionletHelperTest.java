@@ -1,11 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for YoYOptionletHelper against C++ v1.42.1 via
- migration-harness/references/experimental/inflation/yoy_optionlet_helper.json
- (Phase 2s Track B).
-
- This source code is released under the BSD License.
-*/
+ */
 package org.jquantlib.testsuite.experimental.inflation;
 
 import java.util.ArrayList;

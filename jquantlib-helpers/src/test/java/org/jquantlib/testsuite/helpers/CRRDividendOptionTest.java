@@ -34,13 +34,11 @@ public class CRRDividendOptionTest implements Runnable {
     final private List<Date> divDates;
     final private List<Double> divAmounts;
 
-
     public static void main(final String[] args) {
         new CRRDividendOptionTest().run();
     }
 
     private final boolean quiet = false;
-
 
     public CRRDividendOptionTest() {
         this.calendar = new Target();
@@ -66,7 +64,6 @@ public class CRRDividendOptionTest implements Runnable {
         }
     }
 
-
     public void run() {
         testEuropeanDividendOption();
         testAmericanDividendOption();
@@ -90,8 +87,8 @@ public class CRRDividendOptionTest implements Runnable {
         final double delta  = option.delta();
         final double gamma  = option.gamma();
         final double theta  = option.theta();
-        final double vega   = option.vega(); //TODO
-        final double rho    = option.rho();  //TODO
+        final double vega   = option.vega();
+        final double rho    = option.rho();
 
         // market price: simply guess something 10% higher than theoretical
         // final double ivol = option.impliedVolatility(value*1.10);
@@ -125,11 +122,10 @@ public class CRRDividendOptionTest implements Runnable {
         final double delta = option.delta();
         final double gamma = option.gamma();
         final double theta = option.theta();
-        final double vega  = option.vega(); //TODO
-        final double rho   = option.rho();  //TODO
+        final double vega  = option.vega();
+        final double rho   = option.rho();
 
         // market price: simply guess something 10% higher than theoretical
-        //FIXME final double ivol = option.impliedVolatility(value*1.10);
 
         if (!quiet) {
             QL.info(String.format("value       = %13.9f", value));

@@ -16,7 +16,7 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
 /**
- * Phase 4f.5 — ZabrModel evaluation tests (gamma == 1.0 closed form).
+ * ZabrModel evaluation tests (gamma == 1.0 closed form).
  *
  * <p>The C++ test {@code zabr.cpp testConsistency} verifies that the four
  * ZABR evaluation modes at gamma=1 reproduce the Hagan SABR closed-form
@@ -24,11 +24,11 @@ import org.junit.Test;
  *
  * <p>This Java test exercises the Java ZabrModel directly:
  * <ol>
- *   <li>{@code lognormalVolatility} at gamma=1 should match the SABR Hagan
- *       lognormal volatility (the formula is mathematically identical when
- *       the integral {@code x(strike)} reduces to its closed form).</li>
- *   <li>Construction at non-unit gamma is permitted (constructor doesn't
- *       evaluate); evaluation throws.</li>
+ * <li>{@code lognormalVolatility} at gamma=1 should match the SABR Hagan
+ * lognormal volatility (the formula is mathematically identical when
+ * the integral {@code x(strike)} reduces to its closed form).</li>
+ * <li>Construction at non-unit gamma is permitted (constructor doesn't
+ * evaluate); evaluation throws.</li>
  * </ol>
  *
  * <p>Note: at gamma=1 the formulae for ZABR lognormalVolatility match
@@ -99,7 +99,7 @@ public class ZabrModelTest {
 
     @Test
     public void testGammaNonUnitLognormalVolReturnsFinite() {
-        // Phase 4f.5b — gamma != 1 now uses adaptive Runge-Kutta. Verify the
+        // gamma != 1 uses adaptive Runge-Kutta. Verify the
         // result is finite and positive (cross-validated against C++ in
         // ZabrModelCrossValidationTest).
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 0.5);
@@ -110,7 +110,7 @@ public class ZabrModelTest {
 
     @Test
     public void testLocalVolReturnsFinite() {
-        // Phase 4f.5b — localVolatility now wired through F(y(f), x(f)).
+        // localVolatility uses F(y(f), x(f)).
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 1.0);
         final double v = zabr.localVolatility(0.05);
         assertTrue("local vol > 0", v > 0);
@@ -119,7 +119,7 @@ public class ZabrModelTest {
 
     @Test
     public void testFullFdPriceReturnsFiniteAtTheMoney() {
-        // Phase 4f.5c — FullFdPrice now wired through FdmZabrOp 2-D PDE.
+        // FullFdPrice uses FdmZabrOp 2-D PDE.
         // ATM call must satisfy intrinsic <= price <= forward.
         final ZabrModel zabr = new ZabrModel(1.0, 0.05, 0.10, 0.5, 0.30, -0.10, 1.0);
         final double price = zabr.fullFdPrice(0.05);

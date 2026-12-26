@@ -33,13 +33,13 @@ import org.json.JSONArray;
 import org.junit.Test;
 
 /**
- * Phase 2l Track B fingerprint test for
+ * fingerprint test for
  * {@link FdmAmericanStepCondition}, {@link FdmBermudanStepCondition},
  * and {@link FdmDividendHandler}.
  *
  * <p>Cross-validates {@code applyTo()} results against
  * {@code migration-harness/references/methods/finitedifferences/step_conditions.json}
- * (oracle: C++ QuantLib v1.42.1 via step_conditions_probe.cpp).
+ * (oracle: C++ QuantLib v1.44.1 via step_conditions_probe.cpp).
  *
  * <p>Tier: TIGHT (abs 1e-14 + rel 1e-12). All three classes are pure
  * arithmetic / linear interpolation with no transcendental accumulation.

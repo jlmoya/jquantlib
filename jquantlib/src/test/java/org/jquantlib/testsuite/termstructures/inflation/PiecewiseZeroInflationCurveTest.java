@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for PiecewiseZeroInflationCurve against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/zero_inflation_curve.json
- (scenario P_*). Phase 2p A.1.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;
@@ -73,12 +69,7 @@ public class PiecewiseZeroInflationCurveTest {
 
         final Date refDate = cal.adjust(evalDate, bdc);
 
-        // Build UKRPI and seed UKRPI fixings exactly as the C++ probe does
-        // (zero_inflation_curve_probe.cpp:49-69). The bootstrap requires the
-        // baseFixing at startDate - swapObsLag = May 1, 2007 to compute
-        // ZCIIS fair-rate; missing it would raise "Missing RPI fixing".
-        // Phase1-closure-A8-A-563: the Index.addFixings NPE that originally
-        // blocked this seeding has been resolved (see Index.java:146-178).
+        // Reference: zero_inflation_curve_probe.cpp.
         final UKRPI ukRpi = new UKRPI();
         seedUkRpiFixings(ukRpi);
 

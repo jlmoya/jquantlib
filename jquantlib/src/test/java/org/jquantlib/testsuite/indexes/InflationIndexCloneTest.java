@@ -45,16 +45,16 @@ import org.junit.Test;
 
 /**
  * Smoke tests for {@code clone(Handle<...>)} on inflation indexes added in
- * Phase 2q L0 A.1, mirroring C++ v1.42.1 {@code ZeroInflationIndex::clone}
+ * mirroring C++ v1.44.1 {@code ZeroInflationIndex::clone}
  * and {@code YoYInflationIndex::clone}.
  *
  * <p>These tests verify two things:
  * <ol>
- *   <li>The clone is a distinct instance (never the same object as {@code this}).</li>
- *   <li>Forecasted fixings via the cloned instance route through the new
- *       term-structure handle (i.e. with a different curve installed under the
- *       new handle, the cloned index produces a different forecast than the
- *       original index).</li>
+ * <li>The clone is a distinct instance (never the same object as {@code this}).</li>
+ * <li>Forecasted fixings via the cloned instance route through the new
+ * term-structure handle (i.e. with a different curve installed under the
+ * new handle, the cloned index produces a different forecast than the
+ * original index).</li>
  * </ol>
  */
 public class InflationIndexCloneTest {

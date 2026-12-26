@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for MultiplicativePriceSeasonality + KerkhofSeasonality
- against QuantLib v1.42.1 via
- migration-harness/references/termstructures/inflation/seasonality.json
- (Phase 2q L1 Track C — Seasonality).
-*/
+ */
 package org.jquantlib.testsuite.termstructures.inflation;
 
 import java.util.ArrayList;
@@ -97,7 +93,7 @@ public class SeasonalityTest {
         curveSeasK.enableExtrapolation();
         curveSeasK.setSeasonality(seasK);
 
-        // Phase 2q D.2: parallel YoY curve to validate the
+        // parallel YoY curve to validate the
         // InterpolatedYoYInflationCurve.yoyRate seasonality wiring.
         // Same nodes as the probe.
         final double[] yoyNodeRates = new double[]{
@@ -178,7 +174,7 @@ public class SeasonalityTest {
                 mismatches.add(fmt(name + ".adjusted", expAdj, actAdj));
             }
         } else if (name.startsWith("M_correctYoYRate_curve_")) {
-            // Phase 2q D.2: validates that
+            // validates that
             // InterpolatedYoYInflationCurve.yoyRate(d, ext) applies seasonality
             // when one is installed via setSeasonality. With stationary
             // monthly factors, factor(d) / factor(d-1Y) is 1 to within

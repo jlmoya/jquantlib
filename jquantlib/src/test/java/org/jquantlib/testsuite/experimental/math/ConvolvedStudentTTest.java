@@ -18,7 +18,7 @@ import org.jquantlib.experimental.math.InverseCumulativeBehrensFisher;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link CumulativeBehrensFisher} and
+ * tests for {@link CumulativeBehrensFisher} and
  * {@link InverseCumulativeBehrensFisher}.
  *
  * <p>Validates the basic invariants of the convolution of Student-T

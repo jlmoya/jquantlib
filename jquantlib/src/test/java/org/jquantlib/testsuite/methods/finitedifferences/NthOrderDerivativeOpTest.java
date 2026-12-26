@@ -406,9 +406,6 @@ public class NthOrderDerivativeOpTest {
         }
     }
 
-    // ----------------------------------------------------------------------
-    // Body-filled in Phase 5e.5b-CFC-d-122 — compare ops + 9-point mixed.
-
     /**
      * Java port of C++ {@code testCompareFirstDerivativeOpNonUniformGrid}.
      * <p>Verifies that the 3-point {@link NthOrderDerivativeOp} agrees with
@@ -517,12 +514,6 @@ public class NthOrderDerivativeOpTest {
             }
         }
     }
-
-    // ----------------------------------------------------------------------
-    // Phase 5e.5b-CFC-d-277 — body-fill the high-order Heston tests with the
-    // FdmHestonNthOrderOp composite + FdmBackwardSolver + AnalyticHestonEngine
-    // wiring.  See the inline Java helpers below (GridSetup, AvgPayoffFct,
-    // priceReport, FdmMispricingCostFunction) for the C++ pricing harness port.
 
     /**
      * Grid-setup record (Java port of the C++ {@code GridSetup} struct).
@@ -791,8 +782,6 @@ public class NthOrderDerivativeOpTest {
      * discretisation reaches convergence order &gt;= 3.6 against the
      * analytic Heston engine after a Levenberg-Marquardt mesh-density
      * calibration over (alpha, density).
-     *
-     * <p>Phase 5e.5b-CFC-d-277.
      */
     @Test
     public void testHigherOrderHestonOptionPricing() {
@@ -864,8 +853,6 @@ public class NthOrderDerivativeOpTest {
      * <p>Verifies that {@link RichardsonExtrapolation} on top of the high-order
      * Heston FDM (nPoints=5) attains convergence order &gt;= 4.9 against the
      * analytic engine.
-     *
-     * <p>Phase 5e.5b-CFC-d-277.
      */
     @Test
     public void testHigherOrderAndRichardsonExtrapolation() {

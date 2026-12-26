@@ -17,9 +17,7 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.Problem;
 import org.junit.Test;
 
-/**
- * Phase 4k tests for {@link FireflyAlgorithm}.
- */
+/** tests for {@link FireflyAlgorithm}. */
 public class FireflyAlgorithmTest {
 
     /** Sphere f(x) = sum_i x_i^2, minimum at origin. */

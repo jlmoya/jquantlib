@@ -33,16 +33,14 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Phase 5h.5-HHW WI-4 tests for {@link AnalyticH1HWEngine}.
- *
  * <p>Smoke tests:
  * <ul>
- *   <li>{@code rhoSr = 0}: H1-HW should reduce identically to the basic
- *       {@link AnalyticHestonHullWhiteEngine} (the I4 add-on is multiplied
- *       by {@code eta * rhoSr}).</li>
- *   <li>{@code rhoSr > 0}: NPV must remain positive and within a sensible
- *       neighborhood of the rhoSr=0 reference.</li>
- *   <li>Negative {@code rhoSr} must be rejected at construction.</li>
+ * <li>{@code rhoSr = 0}: H1-HW should reduce identically to the basic
+ * {@link AnalyticHestonHullWhiteEngine} (the I4 add-on is multiplied
+ * by {@code eta * rhoSr}).</li>
+ * <li>{@code rhoSr > 0}: NPV must remain positive and within a sensible
+ * neighborhood of the rhoSr=0 reference.</li>
+ * <li>Negative {@code rhoSr} must be rejected at construction.</li>
  * </ul>
  */
 public class AnalyticH1HWEngineTest {

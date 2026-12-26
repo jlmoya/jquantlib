@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for ZeroCouponInflationSwap against
- QuantLib v1.42.1 via
- migration-harness/references/instruments/zero_coupon_inflation_swap.json
- (Phase 2p A.3).
-*/
+ */
 package org.jquantlib.testsuite.instruments;
 
 import java.util.ArrayList;

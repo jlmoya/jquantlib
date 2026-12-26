@@ -18,7 +18,7 @@ import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.junit.Test;
 
 /**
- * Phase 4f.5 — ZabrSmileSection unit tests.
+ * ZabrSmileSection unit tests.
  *
  * <p>Mirrors the C++ test {@code zabr.cpp testConsistency}: for gamma=1
  * (closed-form ZABR), the ShortMaturityLognormal flavor should produce
@@ -49,7 +49,7 @@ public class ZabrSmileSectionTest {
 
     @Test
     public void testLocalVolatilityFlavor_constructionAndCallPrice() {
-        // Phase 4f.5c — LocalVolatility now wired through ZabrModel.fdPrice.
+        // LocalVolatility uses ZabrModel.fdPrice.
         // Use a tiny moneyness × refinement grid for speed.
         final ZabrSmileSection s = new ZabrSmileSection(1.0, 0.05,
                 new double[]{0.10, 0.5, 0.30, -0.10, 1.0},
@@ -63,7 +63,7 @@ public class ZabrSmileSectionTest {
 
     @Test
     public void testFullFdFlavor_constructionAndCallPrice() {
-        // Phase 4f.5c — FullFd now wired through ZabrModel.fullFdPrice.
+        // FullFd uses ZabrModel.fullFdPrice.
         // Use a 2-tick × refinement=2 grid (4 FullFd evaluations × ~1-3s each).
         final ZabrSmileSection s = new ZabrSmileSection(1.0, 0.05,
                 new double[]{0.10, 0.5, 0.30, -0.10, 1.0},

@@ -43,10 +43,6 @@ import org.junit.Test;
  * TIGHT-tier structural tests for
  * {@link org.jquantlib.math.GeneralLinearLeastSquares}.
  *
- * <p>Phase 5h.5-MC-AME WI-1 — covers the two single-variate use sites
- * exercised by the LSM machinery: linear (y = a + b·x) and quadratic
- * (y = a + b·x + c·x²) regression against deterministic data.
- *
  * <p>Cross-validation strategy: synthesise data from known coefficients,
  * recover them via the SVD-based regression. Tolerance is bit-exact (the
  * model has no noise so the LSE solution is exact up to floating-point
@@ -72,7 +68,6 @@ public class GeneralLinearLeastSquaresTest {
         b.add(new Ops.DoubleOp() { @Override public double op(final double x) { return x * x; } });
         return b;
     }
-
 
     @Test
     public void test1dLinearRegression() {
@@ -116,7 +111,7 @@ public class GeneralLinearLeastSquaresTest {
 
     //
     // -------------------------------------------------------------------
-    // Multi-variate (Array-state) regression tests — Phase MC-extras.
+    // Multi-variate (Array-state) regression tests.
     // Cross-validated bit-exactly against C++ v1.42.1
     // GeneralLinearLeastSquares<vector<Array>, vector<Real>,
     //                            vector<function<Real(Array)>>> via probe
@@ -127,7 +122,6 @@ public class GeneralLinearLeastSquaresTest {
     private static final String MULTI_GROUP = "math/general_linear_least_squares_multi";
     private static final double TIGHT = 1.0e-12;
     private static final double REL = 1.0e-10;
-
 
     private static List<Ops.ObjectToDouble<Array>> linear2dBasis() {
         final List<Ops.ObjectToDouble<Array>> v = new ArrayList<>();

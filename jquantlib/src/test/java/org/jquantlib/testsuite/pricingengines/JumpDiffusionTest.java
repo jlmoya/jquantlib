@@ -13,20 +13,13 @@ public class JumpDiffusionTest {
 
     @Test
     public void testMerton76() {
-        // Phase 5e.5b-CFC-d-9 body-fill — delegate to the canonical
-        // implementation in JumpDiffusionEngineTest. The C++ test
-        // {@code jumpdiffusion.cpp::testMerton76} is reproduced verbatim
-        // (Haug 108-row table) in JumpDiffusionEngineTest#testMerton76.
+        // Reference: jumpdiffusion.cpp.
         new JumpDiffusionEngineTest().testMerton76();
     }
 
     @Test
     public void testGreeks() {
-        // Phase 5e.5b-CFC-d-9 body-fill — delegate to the canonical
-        // implementation in JumpDiffusionEngineTest. The C++ test
-        // {@code jumpdiffusion.cpp::testGreeks} (parametric grid +
-        // numerical-derivative perturbations) is reproduced in
-        // JumpDiffusionEngineTest#testGreeks.
+        // Reference: jumpdiffusion.cpp.
         new JumpDiffusionEngineTest().testGreeks();
     }
 }

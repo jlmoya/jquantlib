@@ -1,20 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Phase 4m.7c-b — Handle<Quote> reactive constructor for LatentModel.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
-
- This program is distributed in the hope that it will be useful, but WITHOUT
- ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- FOR A PARTICULAR PURPOSE.  See the license for more details.
  */
 package org.jquantlib.testsuite.experimental.credit;
 
@@ -38,7 +23,7 @@ import org.jquantlib.util.Observer;
 import org.junit.Test;
 
 /**
- * Phase 4m.7c-b unit tests for {@link LatentModel}'s reactive single-factor
+ * unit tests for {@link LatentModel}'s reactive single-factor
  * {@code Handle<Quote>} constructor and the corresponding observer wiring.
  *
  * <p>Cross-validation strategy: tests verify the quote-driven idiosyncratic

@@ -33,10 +33,10 @@ import org.jquantlib.model.marketmodels.Utilities;
 import org.junit.Test;
 
 /**
- * Tests for {@link Utilities} — Phase 3h A.1.
+ * Tests for {@link Utilities}.
  *
  * <p>These tests cross-validate against the C++ algorithms in
- * {@code ql/models/marketmodels/utilities.cpp} (QuantLib v1.42.1). For
+ * {@code ql/models/marketmodels/utilities.cpp} (QuantLib v1.44.1). For
  * deterministic functions (mergeTimes, isInSubset, checkIncreasing*),
  * expected values are derived from the algorithms themselves applied to
  * canonical test inputs (5-rate grid, identity tau spacing, etc.).

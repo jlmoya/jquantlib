@@ -1,6 +1,6 @@
 // jquantlib/src/test/java/org/jquantlib/testsuite/model/marketmodels/HistoricalRatesAnalysisTest.java
 //
-// Phase 2 L4-B+C — smoke-test HistoricalRatesAnalysis port.
+// Historical rates for the sample fixings.
 //
 // Verifies the algorithm wiring against a synthetic 5-day fixing series.
 // Cross-validates by computing the relative differences by hand and comparing

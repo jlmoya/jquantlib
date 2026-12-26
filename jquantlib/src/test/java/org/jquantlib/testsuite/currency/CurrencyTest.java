@@ -37,13 +37,11 @@ import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Rounding;
 import org.junit.Test;
 
-//FIXME: http://bugs.jquantlib.org/view.php?id=474
 public class CurrencyTest {
 
     public CurrencyTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
-
 
     @Test
     public void testCurrencies(){
@@ -69,28 +67,26 @@ public class CurrencyTest {
         assertTrue(euro.ne(chf));
         assertFalse(chf2.ne(chf));
         assertTrue(chf2.eq(chf));
-        
+
         assertFalse(euro.eq(null));
         assertTrue(chf.eq(chf2));
         assertTrue(chf.eq(chf));
-        
+
         assertTrue(Currency.operatorEquals(chf, chf2));
         assertTrue(Currency.operatorNotEquals(chf, euro));
-        
+
         var testSet = new HashSet<Currency>();
         testSet.add(chf);
-        
+
         assertTrue(testSet.contains(chf));
         assertFalse(testSet.contains(euro));
     }
-
 
     @Test(expected = LibraryException.class)
     public void testLeakyCurrencyInitialization(){
         final CHFCurrency chf = new CHFCurrency();
         chf.triangulationCurrency().code();
     }
-
 
     /** Port of {@code test-suite/currency.cpp}, {@code testBespokeConstructor}. */
     @Test

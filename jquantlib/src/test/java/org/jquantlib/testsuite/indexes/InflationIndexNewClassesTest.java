@@ -39,7 +39,7 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Smoke tests for the 12 inflation index classes ported in Phase 2v L0 A.1.
+ * Smoke tests for the 12 inflation index classes.
  *
  * <p>Each test verifies the constructor wires up the correct {@code name},
  * {@code familyName}, {@code frequency} and {@code availabilityLag}

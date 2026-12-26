@@ -38,15 +38,14 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase Body-Fill-5 port of {@code test-suite/softbarrieroption.cpp}
- * v1.42.1 (208 LOC, 1 case).
+ * Tests from {@code test-suite/softbarrieroption.cpp}
+ * v1.44.1 (208 LOC, 1 case).
  *
  * <p>Exercises the soft-barrier (range-barrier) option (Hart-Ross 1994):
  * a partial-knockout barrier that activates between two barrier levels
  * with linearly-decreasing notional. Cross-validated against the Haug 2007
  * reference table.
  *
- * <p><strong>Body-fill (Phase Body-Fill-5):</strong>
  * <ul>
  *   <li>{@link #testSoftBarrierHaug()} — 59 reference cases from Haug 2007
  *       p.166 (DownOut Call across barrier-level / vol / maturity grids),
@@ -54,7 +53,7 @@ import org.junit.Test;
  *       at {@code DownOut, S=100, K=100, U=95, L=90, T=1.0, vol=0.3}.
  * </ul>
  *
- * <p>Source: {@code test-suite/softbarrieroption.cpp} v1.42.1 @ {@code 099987f0ca}.
+ * <p>Source: {@code test-suite/softbarrieroption.cpp} v1.44.1.
  */
 public class SoftBarrierOptionTest {
 
@@ -157,8 +156,7 @@ public class SoftBarrierOptionTest {
             new SoftBarrierOptionData(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 1.0, 0.2, 9.4698, 1e-4),
 
             new SoftBarrierOptionData(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 1.0, 0.3, 5.2300, 1e-4),
-            // Skipped: { DownOut, Call, 100, 100, 95, 90, 0.05, 0.1, 1.0, 0.3, 7.2046, 1e-4 } —
-            //   C++ flags this as having a numerical error of ~3e-4 for tight barriers + high vol.
+            // The high-volatility row is commented out in softbarrieroption.cpp:145.
             new SoftBarrierOptionData(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 1.0, 0.3, 8.7092, 1e-4),
             new SoftBarrierOptionData(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 1.0, 0.3, 9.8118, 1e-4),
             new SoftBarrierOptionData(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 75, 0.05, 0.1, 1.0, 0.3, 10.5964, 1e-4),

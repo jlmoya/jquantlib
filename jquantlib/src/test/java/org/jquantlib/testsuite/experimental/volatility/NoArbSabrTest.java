@@ -35,17 +35,16 @@ import org.jquantlib.termstructures.volatilities.SabrSmileSection;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/noarbsabr.cpp (Phase 5e.5b-CFC-d-200).
- *
+ * Reference: noarbsabr.cpp.
  * <p>Direct-named equivalent of the C++ suite. Both cases are now active:
  * <ol>
- *   <li>{@code testAbsorptionMatrix} — exercises the package-visible
- *       {@code D0Interpolator} which interpolates the 1.2M-entry
- *       absorption-count table ({@code NoArbSabrAbsorptions}). Verifies the
- *       16 corner/interior reference cells from C++.</li>
- *   <li>{@code testConsistencyWithHagan} — compares {@code NoArbSabrSmileSection}
- *       to {@code SabrSmileSection} across vanilla price, digital price, and
- *       density, mirroring the C++ tolerances (1e-5 / 1e-3 / 1.0).</li>
+ * <li>{@code testAbsorptionMatrix} — exercises the package-visible
+ * {@code D0Interpolator} which interpolates the 1.2M-entry
+ * absorption-count table ({@code NoArbSabrAbsorptions}). Verifies the
+ * 16 corner/interior reference cells from C++.</li>
+ * <li>{@code testConsistencyWithHagan} — compares {@code NoArbSabrSmileSection}
+ * to {@code SabrSmileSection} across vanilla price, digital price, and
+ * density, mirroring the C++ tolerances (1e-5 / 1e-3 / 1.0).</li>
  * </ol>
  */
 public class NoArbSabrTest {

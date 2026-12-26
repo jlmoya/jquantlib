@@ -28,9 +28,7 @@ import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.jquantlib.model.marketmodels.models.FwdPeriodAdapter;
 import org.junit.Test;
 
-/**
- * Smoke tests for {@link FwdPeriodAdapter} — Phase 3j A.3.
- */
+/** Smoke tests for {@link FwdPeriodAdapter}. */
 public class FwdPeriodAdapterTest {
 
     public FwdPeriodAdapterTest() {

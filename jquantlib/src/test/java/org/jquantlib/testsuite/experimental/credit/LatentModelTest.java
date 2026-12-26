@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of the LatentModel + multidim integration backend ports
- against C++ QuantLib v1.42.1 reference values produced by the
- latent_model_probe. See phase 4m.6.5 design notes.
  */
 package org.jquantlib.testsuite.experimental.credit;
 
@@ -32,17 +28,8 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4m.6.5 cross-validation. One @Test method per group, collect-all-failures
+ * cross-validation. One @Test method per group, collect-all-failures
  * pattern.
- *
- * <p>Tolerance tiers (per phase1-design §4.2):
- * <ul>
- *   <li><b>idiosyncFctrs / latentVariableCorrel / latentVarValue</b>: TIGHT —
- *       these are simple {@code sqrt}/{@code inner_product} computations.</li>
- *   <li><b>multidim_quadrature_*</b>: TIGHT — numerical integration tier;
- *       per-dimension floating-point cancellation accumulates.</li>
- *   <li><b>multidim_trapezoid</b>: TIGHT — same.</li>
- * </ul>
  */
 public class LatentModelTest {
 

@@ -51,10 +51,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Integration test for {@link MCEuropeanEngine} (Phase 5h.5-MC-INFRA
- * WI-8). Cross-validates the MC NPV against
- * {@link AnalyticEuropeanEngine} (closed-form Black-Scholes).
- *
  * <p>Tier: LOOSE — Monte Carlo convergence is O(1/√N). With N=10000
  * samples, antithetic on, the standard error is ~1% of the price for
  * ATM options at vol=20% / T=1y; we use a 5% relative tolerance with

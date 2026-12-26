@@ -49,7 +49,6 @@ import org.junit.Test;
  *
  */
 
-
 public class SingaporeCalendarTest {
 
 	public SingaporeCalendarTest() {
@@ -63,7 +62,6 @@ public class SingaporeCalendarTest {
       	final int year = 2004;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -98,7 +96,6 @@ public class SingaporeCalendarTest {
 		//christmas  -- weekend in yr 2004
     	//expectedHol.add(new Date(25,DECEMBER,year));
 
-
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
@@ -111,7 +108,6 @@ public class SingaporeCalendarTest {
       	final int year = 2005;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -143,7 +139,6 @@ public class SingaporeCalendarTest {
 		//christmas  -- weekend in yr 2005
     	//expectedHol.add(new Date(25,DECEMBER,year));
 
-
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
@@ -156,7 +151,6 @@ public class SingaporeCalendarTest {
       	final int year = 2006;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -184,17 +178,13 @@ public class SingaporeCalendarTest {
     	// Hari Raya Puasa -- weekend in 2007
 		expectedHol.add(new Date(24,October,year));
 
-
-
 		//christmas
     	expectedHol.add(new Date(25,December,year));
-
 
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
     }
-
 
 	//	2007 - SGX Trading Holidays
 	//
@@ -218,7 +208,6 @@ public class SingaporeCalendarTest {
       	final int year = 2007;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -247,19 +236,16 @@ public class SingaporeCalendarTest {
 		// Deepavali
 		expectedHol.add(new Date(8,November,year));
 
-
 		// Hari Raya Haji
 		expectedHol.add(new Date(20,December,year));
 
 		//christmas
     	expectedHol.add(new Date(25,December,year));
 
-
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
     }
-
 
 	//	2008 - SGX Trading Holidays
 	//
@@ -282,13 +268,11 @@ public class SingaporeCalendarTest {
       	final int year = 2008;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
     	//New year's day
     	expectedHol.add(new Date(1,January,year));
-
 
 		//Chinese New Year
     	expectedHol.add(new Date(7,February,year));
@@ -323,7 +307,6 @@ public class SingaporeCalendarTest {
     	cbt.checkHolidayList(expectedHol, c, year);
     }
 
-
 	//	2009 - SGX Trading Holidays
 	//
 	//	01 Jan Thu    New Year's Day
@@ -338,13 +321,11 @@ public class SingaporeCalendarTest {
 	//	27 Nov Fri    Hari Raya Haji
 	//	25 Dec Fri    Christmas Day
 
-
 	@Test
 	public void testSingaporeYear2009() {
       	final int year = 2009;
       	QL.info("Testing Singapore's holiday list for the year " + year + "...");
 
-        
       	final Calendar c = new Singapore(Singapore.Market.SGX);
     	final List<Date> expectedHol = new ArrayList<>();
 
@@ -382,76 +363,10 @@ public class SingaporeCalendarTest {
 		//christmas
     	expectedHol.add(new Date(25,December,year));
 
-
         // Call the Holiday Check
         final CalendarUtil cbt = new CalendarUtil();
     	cbt.checkHolidayList(expectedHol, c, year);
     }
-
-
-//	@Test
-//	public void testSingaporeYear2010() {
-//      	final int year = 2010;
-//      	QL.info("Testing Singapore's holiday list for the year " + year + "...");
-//
-//        
-//      	final Calendar c = Singapore.getCalendar(Singapore.Market.SGX);
-//    	final List<Date> expectedHol = new ArrayList<>();
-//
-//    	//New year's day
-//    	expectedHol.add(new Date(1,JANUARY,year));
-//		expectedHol.add(new Date(2,APRIL,year));
-//    	// National Day --
-//    	expectedHol.add(new Date(9,AUGUST,year));
-//
-//        // Call the Holiday Check
-//        CalendarUtil cbt = new CalendarUtil();
-//    	cbt.checkHolidayList(expectedHol, c, year);
-//    }
-//
-//
-//	// 2011 - Year in Future
-//	@Test
-//	public void testSingaporeYear2011() {
-//      	final int year = 2011;
-//      	QL.info("Testing Singapore's holiday list for the year " + year + "...");
-//
-//        
-//      	final Calendar c = Singapore.getCalendar(Singapore.Market.SGX);
-//    	final List<Date> expectedHol = new ArrayList<>();
-//
-//    	expectedHol.add(new Date(22,APRIL,year));
-//    	// National Day --
-//    	expectedHol.add(new Date(9,AUGUST,year));
-//
-//        // Call the Holiday Check
-//        CalendarUtil cbt = new CalendarUtil();
-//    	cbt.checkHolidayList(expectedHol, c, year);
-//    }
-//
-//	// 2012 - Year in Future
-//	@Test
-//	public void testSingaporeYear2012() {
-//      	final int year = 2012;
-//      	QL.info("Testing Singapore's holiday list for the year " + year + "...");
-//
-//        
-//      	final Calendar c = Singapore.getCalendar(Singapore.Market.SGX);
-//    	final List<Date> expectedHol = new ArrayList<>();
-//
-//    	expectedHol.add(new Date(6,APRIL,year));
-//    	//labour day
-//    	expectedHol.add(new Date(1,MAY,year));
-//    	// National Day -- weekend in yr 2008
-//    	expectedHol.add(new Date(9,AUGUST,year));
-//		//christmas
-//    	expectedHol.add(new Date(25,DECEMBER,year));
-//
-//
-//        // Call the Holiday Check
-//        CalendarUtil cbt = new CalendarUtil();
-//    	cbt.checkHolidayList(expectedHol, c, year);
-//    }
 
 }
 

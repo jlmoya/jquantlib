@@ -15,7 +15,7 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link ZigguratRng} and {@link PolarStudentTRng}.
+ * tests for {@link ZigguratRng} and {@link PolarStudentTRng}.
  *
  * <p>Validates basic statistical sanity of the produced variates. Does not
  * attempt bit-exact reproduction of the C++ implementation since that would

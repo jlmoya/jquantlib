@@ -44,11 +44,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2h WI-2 fingerprint test for {@link FdHullWhiteSwaptionEngine}.
- *
  * <p>Cross-validates {@code Swaption.NPV()} for a 5Y x 5Y ATM payer
  * swaption priced under a Hull-White model (a = 0.1, sigma = 0.01) using
- * the finite-difference engine against a C++ v1.42.1 probe (see
+ * the finite-difference engine against a C++ v1.44.1 probe (see
  * {@code migration-harness/cpp/probes/pricingengines/swaption/fdhullwhiteswaptionengine_probe.cpp}).
  */
 public class FdHullWhiteSwaptionEngineTest {
@@ -133,7 +131,7 @@ public class FdHullWhiteSwaptionEngineTest {
         final double expAtmRate = exp.getDouble("atm_rate");
         final double expSwaptionNPV = exp.getDouble("fd_hw_swaption_npv");
 
-        // Fixture parity: swap fixture is shared with Phase 2f
+        // Fixture parity: swap fixture is shared with
         // JamshidianSwaptionEngineTest, which lands these at the tight
         // tier. Use tight here to make any fixture drift loud.
         if (!Tolerance.tight(swap0NPV, expSwap0NPV)) {

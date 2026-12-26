@@ -32,19 +32,17 @@ import org.junit.Test;
  * @author Dominik Holenstein
  **/
 
-
 public class GammaDistributionTest {
 
 	public GammaDistributionTest() {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 	}
 
-	//FIXME Compare the test values to QuantLib
 	@Test
 	public void testGammaDisribution() {
 
-		// Phase 5h.5-RND align: Reference values updated to the regularized
-		// LOWER incomplete gamma P(a, x) (matching C++ v1.42.1
+		// align: Reference values updated to the regularized
+		// LOWER incomplete gamma P(a, x) (matching C++ v1.44.1
 		// CumulativeGammaDistribution::operator()(x)). Previous values were
 		// the upper-tail Q(a, x) = 1 - P(a, x), which the JQuantLib op(x)
 		// returned only for x >= a+1 due to a missing "1.0 - " in the

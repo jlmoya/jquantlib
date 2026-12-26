@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k.5 C.12 test.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -33,16 +33,16 @@ import org.jquantlib.model.marketmodels.products.pathwise.MarketModelPathwiseCas
 import org.junit.Test;
 
 /**
- * Tests for {@link CallSpecifiedPathwiseMultiProduct} (Phase 3k.5 C.12).
+ * Tests for {@link CallSpecifiedPathwiseMultiProduct}.
  *
  * <p>These are structural / contract tests:
  * <ol>
- *   <li>Before exercise the underlying product generates its normal cash flows.</li>
- *   <li>After exercise the rebate product takes over, with timeIndex shifted by rebateOffset.</li>
- *   <li>{@code alreadyDeflated}, {@code numberOfProducts}, {@code maxNumberOfCashFlowsPerProductPerStep}
- *       mirror the underlying.</li>
- *   <li>{@code reset()} restores the un-exercised state.</li>
- *   <li>Disabling callability suppresses exercise.</li>
+ * <li>Before exercise the underlying product generates its normal cash flows.</li>
+ * <li>After exercise the rebate product takes over, with timeIndex shifted by rebateOffset.</li>
+ * <li>{@code alreadyDeflated}, {@code numberOfProducts}, {@code maxNumberOfCashFlowsPerProductPerStep}
+ * mirror the underlying.</li>
+ * <li>{@code reset()} restores the un-exercised state.</li>
+ * <li>Disabling callability suppresses exercise.</li>
  * </ol>
  *
  * <p>Expected values are derived analytically from the C++ logic, not from MC simulation.

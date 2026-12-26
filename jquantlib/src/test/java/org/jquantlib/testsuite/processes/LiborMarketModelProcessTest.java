@@ -49,26 +49,6 @@ import org.junit.Test;
  * Java port of {@code test-suite/libormarketmodelprocess.cpp} v1.42.1
  * (327 LOC, 3 test cases).
  *
- * <p>Status (Phase 5e.5b-CFC-d-228):
- * <ul>
- *   <li>{@code testInitialisation} — body-filled. Exercises
- *       {@link LiborForwardModelProcess#nextIndexReset(double)} as a
- *       std::upper_bound search on the fixing-time vector for every fixing
- *       index across a 5-year sweep of evaluation dates.</li>
- *   <li>{@code testLambdaBootstrapping} — body-filled. Verifies the
- *       {@link LfmHullWhiteParameterization} bootstrap reproduces the
- *       expected lambda sequence from C++
- *       test-suite/libormarketmodelprocess.cpp lines 148-191 to 1e-10
- *       tolerance.</li>
- *   <li>{@code testMonteCarloCapletPricing} — body-filled. Wires
- *       {@link LowDiscrepancy} (Sobol + inverse normal CDF) into a
- *       {@link MultiPathGenerator} and prices a strip of caplets and
- *       ratchet caps under both the 1-factor and 3-factor LFM, comparing
- *       the Monte-Carlo NPVs against C++ cached expectations within the
- *       generator's reported {@code errorEstimate()} tolerance (plus a
- *       1e-5 reference error for the ratchet leg, matching C++).</li>
- * </ul>
- *
  * <p>Source: {@code test-suite/libormarketmodelprocess.cpp} v1.42.1 @
  * {@code 099987f0ca}.
  */

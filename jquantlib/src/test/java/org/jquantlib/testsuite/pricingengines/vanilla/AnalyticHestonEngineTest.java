@@ -33,9 +33,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4a.5 A.5.2 cross-validation for {@link AnalyticHestonEngine}.
+ * cross-validation for {@link AnalyticHestonEngine}.
  *
- * <p>Reproduces the cached value from the QuantLib v1.42.1 test suite
+ * <p>Reproduces the cached value from the QuantLib v1.44.1 test suite
  * (test-suite/hestonmodel.cpp, {@code testAnalyticVsCached}, expected1
  * = 0.0404774515) exactly to within {@code 1e-6} (loose-numerical tier).
  *

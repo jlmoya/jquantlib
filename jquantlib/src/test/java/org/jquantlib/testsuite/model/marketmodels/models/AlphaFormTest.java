@@ -24,7 +24,7 @@ import org.junit.Test;
 /**
  * Tests for {@link AlphaFormInverseLinear} and {@link AlphaFormLinearHyperbolic}.
  *
- * <p>Phase 3j B.1 (Track B). Cross-validated against C++ formulas in
+ * <p>Cross-validated against C++ formulas in
  * {@code ql/models/marketmodels/models/alphaformconcrete.cpp}.
  */
 public class AlphaFormTest {

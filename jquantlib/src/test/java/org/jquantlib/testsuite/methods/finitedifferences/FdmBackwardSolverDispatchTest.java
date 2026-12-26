@@ -35,7 +35,7 @@ import org.junit.Test;
 
 /**
  * Dispatch-coverage test for {@link FdmBackwardSolver}: verifies that all
- * Phase 5j.5 newly-wired scheme types
+ *  newly-wired scheme types
  * (CrankNicolson, CraigSneyd, ModifiedCraigSneyd, ExplicitEuler,
  * MethodOfLines, TrBDF2) successfully run a rollback without throwing
  * and produce a finite, non-trivial result.
@@ -50,8 +50,6 @@ import org.junit.Test;
  * <p>Each scheme is checked for: (1) no exception, (2) all values finite,
  * (3) some values changed from the seed (the rollback actually ran). Per-
  * scheme convergence-rate validation is in {@link FdmSchemesTest}.
- *
- * @author Phase 5j.5 — FdmBackwardSolver scheme dispatch
  */
 public class FdmBackwardSolverDispatchTest {
 
@@ -180,7 +178,6 @@ public class FdmBackwardSolverDispatchTest {
     }
 
     // =========================================================================
-    // @Test — collect-all-failures over all 6 newly-wired scheme types.
     // =========================================================================
 
     @Test

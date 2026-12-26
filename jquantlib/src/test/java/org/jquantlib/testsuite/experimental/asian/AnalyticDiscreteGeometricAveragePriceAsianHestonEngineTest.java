@@ -35,7 +35,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4a.5 A.5.3 cross-validation for
+ * cross-validation for
  * {@link AnalyticDiscreteGeometricAveragePriceAsianHestonEngine}.
  *
  * <p>Reproduces selected reference values from

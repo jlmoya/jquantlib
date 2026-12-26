@@ -16,9 +16,7 @@ import org.jquantlib.experimental.math.PiecewiseIntegral;
 import org.jquantlib.math.integrals.SimpsonIntegral;
 import org.junit.Test;
 
-/**
- * Phase 4k tests for {@link PiecewiseIntegral}.
- */
+/** tests for {@link PiecewiseIntegral}. */
 public class PiecewiseIntegralTest {
 
     @Test

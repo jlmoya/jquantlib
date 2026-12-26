@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 2 L4-A.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -22,7 +22,7 @@ import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerato
 import org.junit.Test;
 
 /**
- * Phase 2 L4-A — {@link Burley2020SobolBrownianGenerator} + factory tests.
+ * {@link Burley2020SobolBrownianGenerator} + factory tests.
  *
  * <p>Cross-validation strategy: the algorithm is the same as
  * {@code SobolBrownianGenerator} but with {@link Burley2020SobolRsg} as the uniform source.

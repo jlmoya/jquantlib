@@ -45,9 +45,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track B.3 fingerprint test for
- * {@link Gaussian1dFloatFloatSwaptionEngine}.
- *
  * <p>Cross-validates {@code FloatFloatSwaption.NPV()} across a 72-cell grid of
  * European float-float swaptions priced under a vol-step Gsr Gaussian1d model
  * against

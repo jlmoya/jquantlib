@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.12.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -40,7 +40,7 @@ import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
 /**
- * Phase 3k B.12 — LongstaffSchwartzExerciseStrategy.
+ * LongstaffSchwartzExerciseStrategy.
  *
  * <p>Algorithmic test: pre-computed coefficients chosen so that the
  * continuation value can be predicted directly from the basis evaluation.

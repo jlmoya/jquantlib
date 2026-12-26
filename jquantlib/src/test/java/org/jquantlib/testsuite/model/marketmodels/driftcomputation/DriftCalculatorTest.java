@@ -42,18 +42,18 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Tests for the four drift calculators — Phase 3h A.10-A.13.
+ * Tests for the four drift calculators — A.13.
  *
  * <p>Cross-validation via:
  * <ul>
- *   <li><b>Hand-computed cases</b>: small inputs where we can derive expected drifts
- *       analytically from the formula in
- *       {@code ql/models/marketmodels/driftcomputation/lmmdriftcalculator.cpp}.</li>
- *   <li><b>Internal-consistency invariants</b>: zero-volatility → zero drifts,
- *       full-factor plain == reduced equivalence (must produce identical drifts
- *       by construction since they implement the same mathematics).</li>
- *   <li><b>Numeraire invariants</b>: drift at numeraire_-1 is zero (per the
- *       eq-7 reference of Joshi 2003).</li>
+ * <li><b>Hand-computed cases</b>: small inputs where we can derive expected drifts
+ * analytically from the formula in
+ * {@code ql/models/marketmodels/driftcomputation/lmmdriftcalculator.cpp}.</li>
+ * <li><b>Internal-consistency invariants</b>: zero-volatility → zero drifts,
+ * full-factor plain == reduced equivalence (must produce identical drifts
+ * by construction since they implement the same mathematics).</li>
+ * <li><b>Numeraire invariants</b>: drift at numeraire_-1 is zero (per the
+ * eq-7 reference of Joshi 2003).</li>
  * </ul>
  *
  * <p>Tolerance: 1e-12 (TIGHT) for plain calculations, 1e-12 for plain↔reduced

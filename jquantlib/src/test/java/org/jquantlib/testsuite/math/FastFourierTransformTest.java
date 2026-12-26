@@ -29,7 +29,7 @@ import org.jquantlib.math.FastFourierTransform;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/fastfouriertransform.cpp (Phase 5a).
+ * Java port of QuantLib v1.44.1 test-suite/fastfouriertransform.cpp.
  *
  * <p>Mirrors C++ {@code BOOST_AUTO_TEST_CASE(testSimple)} and
  * {@code BOOST_AUTO_TEST_CASE(testInverse)}. Tolerances match C++ exactly

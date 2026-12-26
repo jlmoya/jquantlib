@@ -57,22 +57,16 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 {@code test-suite/varianceswaps.cpp}
- * (Phase 5e.5b-CFC-d-180).
- *
+ * Reference: varianceswaps.cpp.
  * <p>The C++ file has two test cases:
  * <ol>
- *   <li>{@code testReplicatingVarianceSwap} — variance-swap pricing via
- *       the replicating-portfolio engine of Demeterfi, Derman, Kamal &amp;
- *       Zou (1999).</li>
- *   <li>{@code testMCVarianceSwap} — variance-swap pricing via Monte
- *       Carlo on a Black-Scholes-Merton process with a piecewise-flat
- *       vol curve.</li>
+ * <li>{@code testReplicatingVarianceSwap} — variance-swap pricing via
+ * the replicating-portfolio engine of Demeterfi, Derman, Kamal &amp;
+ * Zou (1999).</li>
+ * <li>{@code testMCVarianceSwap} — variance-swap pricing via Monte
+ * Carlo on a Black-Scholes-Merton process with a piecewise-flat
+ * vol curve.</li>
  * </ol>
- *
- * <p>Both are body-filled. The replicating test runs at the C++ tight
- * tolerance ({@code 1e-4}); the MC test runs at the LOOSE MC tier
- * ({@code 1e-2}, per Phase 5e.5b-CFC-d-180 task spec).
  */
 public class VarianceSwapsTest {
 
@@ -96,7 +90,6 @@ public class VarianceSwapsTest {
             this.v = v;
         }
     }
-
 
     /**
      * Port of C++ {@code testReplicatingVarianceSwap}.
@@ -223,7 +216,6 @@ public class VarianceSwapsTest {
                 + " tolerance=" + tol,
                 error <= tol);
     }
-
 
     /**
      * Port of C++ {@code testMCVarianceSwap}.

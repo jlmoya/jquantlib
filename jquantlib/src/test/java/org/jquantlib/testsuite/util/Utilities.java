@@ -59,7 +59,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 public class Utilities {
 
     //
-    // TODO: reimplement norm() using Iterators, aiming to identify if our API is complete
     //
     //
 
@@ -73,7 +72,6 @@ public class Utilities {
 //                      - 0.5*f2.front() - 0.5*f2.back());
 //        return std::sqrt(I);
 //    }
-
 
     public static double norm(final Array arr, final double h) {
 

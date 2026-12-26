@@ -15,12 +15,10 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j tests for {@link GaussNonCentralChiSquaredPolynomial}.
+ * tests for {@link GaussNonCentralChiSquaredPolynomial}.
  *
  * <p>Validates moments against known closed-form values and checks that
  * the Gaussian quadrature produces correct integrals of polynomial functions.
- *
- * @author Phase 4j port
  */
 public class GaussNonCentralChiSquaredPolynomialTest {
 

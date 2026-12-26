@@ -46,7 +46,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 4m.7b kernel test for {@link RandomDefaultLM}. End-to-end MC
+ * kernel test for {@link RandomDefaultLM}. End-to-end MC
  * simulation against a tiny basket with flat hazard-rate curves; uses Sobol
  * sequences with a fixed seed for determinism.
  *
@@ -55,7 +55,7 @@ import org.junit.Test;
  * default probabilities; we test against analytical references with
  * generous slack.
  *
- * <p>Cross-validated semantically against C++ v1.42.1 ql/experimental/credit/
+ * <p>Cross-validated semantically against C++ v1.44.1 ql/experimental/credit/
  * randomdefaultlatentmodel.{hpp}: probAtLeastNEvents counts paths whose
  * defaulting-name count meets the threshold; expectedTrancheLoss
  * accumulates clipped {@code [0, detach-attach]} loss per path.
@@ -234,8 +234,6 @@ public class RandomDefaultLMTest {
             assertTight("ratio ~ (1-0.6)/(1-0.0) = 0.4", 0.4, etlHigh / etlLow, 0.05);
         }
     }
-
-    // ====== Phase 4m.7c WI-3 — loss-distribution / VaR tests =================
 
     @Test
     public void lossDistributionIsMonotoneNonDecreasing() {

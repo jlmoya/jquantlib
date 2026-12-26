@@ -45,12 +45,10 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2j.5 Track A.3 fingerprint test for {@link Gaussian1dNonstandardSwaptionEngine}.
- *
  * <p>Cross-validates {@code NonstandardSwaption.NPV()} across a 92-cell grid of
  * European non-standard swaptions priced under a vol-step Gsr Gaussian1d model
  * against {@code migration-harness/cpp/probes/pricingengines/swaption/
- * gaussian1d_nonstandard_swaption_engine_probe.cpp} (oracle: C++ QuantLib v1.42.1).
+ * gaussian1d_nonstandard_swaption_engine_probe.cpp} (oracle: C++ QuantLib v1.44.1).
  *
  * <p>The grid covers two engine variants (default 64-pt/7sd, high-density 128-pt/7sd),
  * five exercise-tenor combinations (1Y/3Y, 1Y/5Y, 2Y/3Y, 2Y/5Y, 5Y/3Y, 5Y/5Y),

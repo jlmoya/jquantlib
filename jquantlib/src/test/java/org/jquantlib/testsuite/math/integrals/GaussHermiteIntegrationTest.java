@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation of the GaussHermiteIntegration family port against
- C++ QuantLib v1.42.1 reference values produced by the
- gauss_hermite_integration_probe. See phase2j.5 Track C.1 design notes.
  */
 package org.jquantlib.testsuite.math.integrals;
 

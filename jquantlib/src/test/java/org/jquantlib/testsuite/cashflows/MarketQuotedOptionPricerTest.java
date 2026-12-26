@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validated tests for MarketQuotedOptionPricer against QuantLib v1.42.1
- via migration-harness/references/cashflows/market_quoted_option_pricer.json
- (Phase 5e.5 WI-4).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

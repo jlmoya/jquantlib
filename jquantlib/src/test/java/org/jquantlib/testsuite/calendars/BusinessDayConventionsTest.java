@@ -34,16 +34,12 @@ import org.jquantlib.time.calendars.SouthAfrica;
 import org.junit.Test;
 
 /**
- * Port of QuantLib v1.42.1 test-suite/businessdayconventions.cpp
+ * Port of QuantLib v1.44.1 test-suite/businessdayconventions.cpp
  *
  * Exercises Calendar.advance(date, period, convention, endOfMonth) over the
  * full BusinessDayConvention enum using the SouthAfrica calendar.
  *
- * Phase 5c — calendar/time/indexes test ports.
- *
- * Phase 5e.5b-CFC-d-14: HalfMonthModifiedFollowing and Nearest enum values
- * (and the corresponding {@link Calendar#adjust(Date, BusinessDayConvention)}
- * dispatch) ported from C++ v1.42.1; both tests un-ignored.
+ * calendar/time/indexes test ports.
  *
  * @author Jose Moya
  */

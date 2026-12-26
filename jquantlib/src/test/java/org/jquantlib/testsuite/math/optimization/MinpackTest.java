@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for the Minpack port. See phase2a-design.md §3.2.
  */
 package org.jquantlib.testsuite.math.optimization;
 

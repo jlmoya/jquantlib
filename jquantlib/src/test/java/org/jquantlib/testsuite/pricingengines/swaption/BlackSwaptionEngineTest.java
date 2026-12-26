@@ -42,8 +42,6 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2e WI-3 fingerprint test for {@link BlackSwaptionEngine}.
- *
  * <p>Cross-validates {@code Swaption.NPV()} for a 5Y x 5Y ATM payer swaption
  * priced under Black76 (shifted-lognormal, displacement = 0) against a C++
  * v1.42.1 probe (see

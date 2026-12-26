@@ -38,11 +38,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2m Track A fingerprint test for {@link FdBlackScholesVanillaEngine}.
+ * fingerprint test for {@link FdBlackScholesVanillaEngine}.
  *
  * <p>Cross-validates NPV, delta, and gamma across a 33-case grid of
  * (strike, maturity, vol, type, exercise, scheme, grid) combinations
- * against the C++ v1.42.1 probe
+ * against the C++ v1.44.1 probe
  * {@code migration-harness/cpp/probes/pricingengines/vanilla/fd_black_scholes_vanilla_engine_probe.cpp}.
  *
  * <p><strong>Tolerance tier</strong> — {@link Tolerance#loose} (1e-8 relative).

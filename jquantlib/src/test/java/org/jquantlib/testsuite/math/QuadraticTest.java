@@ -20,9 +20,7 @@ import org.jquantlib.QL;
 import org.jquantlib.math.Quadratic;
 import org.junit.Test;
 
-/**
- * Tests for {@link Quadratic} — Phase 3j L0.3.
- */
+/** Tests for {@link Quadratic}. */
 public class QuadraticTest {
 
     public QuadraticTest() {

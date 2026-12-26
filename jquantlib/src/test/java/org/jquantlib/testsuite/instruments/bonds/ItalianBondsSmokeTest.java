@@ -50,16 +50,16 @@ import org.junit.Test;
 
 /**
  * Construction + structural smoke tests for the Italian-bond family ported
- * in Phase 2 L3-B (BTP, CCTEU, RendistatoBasket, RendistatoCalculator,
+ * in  (BTP, CCTEU, RendistatoBasket, RendistatoCalculator,
  * RendistatoEquivalentSwap{Length,Spread}Quote).
  *
  * <p>The C++ test-suite has no dedicated cases for these classes; smoke
  * coverage focuses on:
  * <ol>
- *   <li>cashflows non-empty / maturity alignment for BTP and CCTEU,</li>
- *   <li>Rendistato basket weight normalization and outstanding sum,</li>
- *   <li>Rendistato calculator wiring + quote adapter sanity (value()
- *       runs without throwing, isValid() returns true).</li>
+ * <li>cashflows non-empty / maturity alignment for BTP and CCTEU,</li>
+ * <li>Rendistato basket weight normalization and outstanding sum,</li>
+ * <li>Rendistato calculator wiring + quote adapter sanity (value()
+ * runs without throwing, isValid() returns true).</li>
  * </ol>
  */
 public class ItalianBondsSmokeTest {

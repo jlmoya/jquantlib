@@ -41,15 +41,13 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j smoke tests for {@link SquareRootCLVModel}.
+ * smoke tests for {@link SquareRootCLVModel}.
  *
  * <p>Tests collocation point properties and mapping function sanity.
  * Mirrors the structure of the C++ {@code squarerootclvmodel.cpp} test
  * {@code testSquareRootCLVVanillaPricing}.
  *
- * <p>Reference values from QuantLib v1.42.1 {@code SquareRootCLVModel}.
- *
- * @author Phase 4j port
+ * <p>Reference values from QuantLib v1.44.1 {@code SquareRootCLVModel}.
  */
 public class SquareRootCLVModelTest {
 
@@ -192,12 +190,7 @@ public class SquareRootCLVModelTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    //  Phase 1 D5-D R3 — faithful ports of v1.42.1 squarerootclvmodel.cpp.
-    //  Replaces the existing smoke tests above with stronger semantics:
-    //  Gauss-Lobatto integration of CLV-mapped payoff against
-    //  Black-Scholes/BlackCalculator reference.
-    // -----------------------------------------------------------------------
+    // Reference: squarerootclvmodel.cpp.
 
     /**
      * Mirrors C++ {@code testSquareRootCLVVanillaPricing}
@@ -434,12 +427,5 @@ public class SquareRootCLVModelTest {
         }
     }
 
-    // testForwardSkew (squarerootclvmodel.cpp:439) is BLOCKED — the C++ test
-    // is COMMENTED OUT in v1.42.1 ("This test takes very long" — see line 437
-    // of squarerootclvmodel.cpp). It is not an active test in the source-of-
-    // truth, so a Java port would be testing nothing — i.e. there is no
-    // oracle to validate against. No @Ignore'd placeholder is added per task
-    // constraints; the missing entry in `docs/migration/d5-missing-tests.json`
-    // appears to be a tooling artefact that does not distinguish active
-    // BOOST_AUTO_TEST_CASE from commented-out blocks.
+    // The forward skew experiment is commented out in squarerootclvmodel.cpp:439.
 }

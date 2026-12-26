@@ -330,10 +330,6 @@ public class CashFlowsTest {
      * {@link CashFlows#accruedAmount(Leg, boolean)} fall back to
      * {@link Settings#evaluationDate()} (matching C++ header default
      * {@code settlementDate = Date()}).
-     *
-     * <p>Phase 5e.5b-CFC-d-97 — bodied after porting the default-date
-     * static overloads + MakeSchedule fluent API
-     * ({@code .from/.to/.withFrequency/.withCalendar/.withConvention}).
      */
     @Test
     public void testDefaultSettlementDate() {
@@ -500,11 +496,6 @@ public class CashFlowsTest {
      * the prior end-of-month obtained by walking back one tenor from the
      * first regular date (28-Feb-2017) using
      * {@code Calendar.advance(end, -tenor, BDC, endOfMonth=true)}.
-     *
-     * <p>Phase 5e.5b-CFC-d-137 — un-ignored after fixing the
-     * {@link FixedRateLeg} irregular-reference-period computation to
-     * honor {@code schedule.endOfMonth()} (mirrors C++
-     * {@code FixedRateLeg::operator Leg()} lines 198-204).
      */
     @Test
     public void testIrregularFirstCouponReferenceDatesAtEndOfMonth() {
@@ -538,12 +529,6 @@ public class CashFlowsTest {
      * first coupon's reference period start lands on the effective date
      * (30-Sep-2017) and the first cashflow amount is 0.9375 (notional 100,
      * coupon 1.875%, ActualActual ISMA).
-     *
-     * <p>Phase 5e.5b-CFC-d-137 — un-ignored after fixing both the Schedule
-     * generator (removing the in-branch {@code convention=Preceding}
-     * mutation that mis-snapped EOM-flagged schedule dates) and the
-     * {@link FixedRateLeg} irregular-reference-period computation (now
-     * honoring {@code schedule.endOfMonth()}).
      */
     @Test
     public void testIrregularFirstCouponReferenceDatesAtEndOfCalendarMonth() {
@@ -586,14 +571,6 @@ public class CashFlowsTest {
      * period end of 31-Aug-2018 — i.e. the next end-of-month obtained by
      * walking forward one tenor from the last regular date (28-Feb-2018)
      * using {@code Calendar.advance(start, +tenor, BDC, endOfMonth=true)}.
-     *
-     * <p>Phase 5e.5b-CFC-d-137 — un-ignored after fixing the
-     * {@link FixedRateLeg} irregular-reference-period computation to
-     * honor {@code schedule.endOfMonth()} (mirrors C++
-     * {@code FixedRateLeg::operator Leg()} lines 264-268). The previous
-     * Java impl used {@code start.add(tenor) + calendar.adjust(...)}
-     * which ignored the EOM flag and snapped to 28-Aug-2018 instead of
-     * 31-Aug-2018.
      */
     @Test
     public void testIrregularLastCouponReferenceDatesAtEndOfMonth() {
@@ -628,15 +605,6 @@ public class CashFlowsTest {
      * tenor + rule + endOfMonth + isRegular vector) preserves the irregular
      * first/last reference periods of the source schedule, while the bare
      * date-vector ctor falls back to schedule-period boundaries.
-     *
-     * <p>Phase 5e.5b-CFC-d-191: un-ignored — the 8-arg metadata-preserving
-     * {@link Schedule} ctor landed in Phase 5e.5b-CFC-d-93 (Schedule.java:111),
-     * making the previous "missing ctor" reason stale. Test body mirrors the
-     * C++ assertions exactly: build a {@code MakeSchedule} with irregular
-     * first/last period, clone it twice (with and without metadata),
-     * attach to {@link FixedRateLeg} / {@link IborLeg} variants, and check
-     * the resulting first/last coupon {@code referencePeriodStart/End}
-     * dates.
      */
     @Test
     public void testPartialScheduleLegConstruction() {
@@ -772,6 +740,7 @@ public class CashFlowsTest {
     }
 
     /**
+     * Reference: iborcoupon.cpp.
      * Mirror of C++ {@code CashFlowTests::testFixedIborCouponWithoutForecastCurve}
      * (test-suite/cashflows.cpp v1.42.1 lines 536-564). Verifies that an
      * {@link IborCoupon} whose fixing date is in the past and whose
@@ -780,10 +749,6 @@ public class CashFlowsTest {
      * the index — i.e., {@link IborCoupon#indexFixing()} must short-
      * circuit on the past fixing before consulting the (null)
      * termStructure.
-     *
-     * <p>Phase 5e.5b-CFC-d-111: un-ignored after threading hasFixed() /
-     * past-fixing short-circuit into {@link IborCoupon#indexFixing()}
-     * (mirrors C++ iborcoupon.cpp:110-128).
      */
     @Test
     public void testFixedIborCouponWithoutForecastCurve() {
@@ -844,23 +809,19 @@ public class CashFlowsTest {
      * (test-suite/cashflows.cpp v1.42.1 lines 576-619). Exercises the
      * {@link IborCoupon#hasFixed()} contract:
      * <ul>
-     *   <li>{@code fixingDate < today}: always {@code true} (regardless of
-     *       whether a fixing was stored — and a subsequent {@code rate()}
-     *       must throw if it isn't).</li>
-     *   <li>{@code fixingDate == today} with no fixing and
-     *       {@code enforcesTodaysHistoricFixings == false}:
-     *       {@code false}.</li>
-     *   <li>{@code fixingDate == today} with a stored fixing:
-     *       {@code true}.</li>
-     *   <li>{@code fixingDate == today} with
-     *       {@code enforcesTodaysHistoricFixings == true}: {@code true}
-     *       (and {@code rate()} throws when no fixing is stored).</li>
-     *   <li>{@code fixingDate > today}: always {@code false}.</li>
+     * <li>{@code fixingDate < today}: always {@code true} (regardless of
+     * whether a fixing was stored — and a subsequent {@code rate()}
+     * must throw if it isn't).</li>
+     * <li>{@code fixingDate == today} with no fixing and
+     * {@code enforcesTodaysHistoricFixings == false}:
+     * {@code false}.</li>
+     * <li>{@code fixingDate == today} with a stored fixing:
+     * {@code true}.</li>
+     * <li>{@code fixingDate == today} with
+     * {@code enforcesTodaysHistoricFixings == true}: {@code true}
+     * (and {@code rate()} throws when no fixing is stored).</li>
+     * <li>{@code fixingDate > today}: always {@code false}.</li>
      * </ul>
-     *
-     * <p>Phase 5e.5b-CFC-d-111: un-ignored after porting
-     * {@link IborCoupon#hasFixed()} and relying on the existing
-     * {@link Settings#setEnforcesTodaysHistoricFixings} accessor.
      */
     @Test
     public void testIborCouponKnowsWhenitHasFixed() {

@@ -37,14 +37,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2e WI-3 fingerprint test for {@link SwaptionHelper}.
- *
  * <p>Cross-validates the helper's {@code marketValue()} / {@code blackPrice(vol)}
  * / {@code modelValue()} on a 5Y x 5Y ATM swaption built from a Period
  * (5Y maturity, 5Y length, vol=20%, ATM strike from the curve) under a
  * HullWhite (a=0.1, sigma=0.01) tree (100 steps). C++ probe at
  * {@code migration-harness/cpp/probes/model/shortrate/calibrationhelpers/swaptionhelper_probe.cpp}.
- *
  */
 public class SwaptionHelperTest {
 

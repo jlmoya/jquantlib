@@ -40,15 +40,6 @@ import org.junit.Test;
  * against a cached MC reference value (BSM correlated multi-asset paths under
  * Mersenne-Twister PseudoRandom).
  *
- * <p>Phase 5e.5b-CFC-d-27: un-ignored + body-filled after two upstream blockers
- * were fixed:
- * <ol>
- *   <li>{@code MersenneTwisterUniformRng} long-seed dispatch (Phase 5e.5b-CFC-d-23,
- *       commit {@code 3bfef9c2}).</li>
- *   <li>{@code SymmetricSchurDecomposition} eigen-pair sort + sign normalize
- *       (Phase 5e.5b-CFC-d-27, commit {@code b83f5776}).</li>
- * </ol>
- *
  * <p>Source: {@code test-suite/himalayaoption.cpp} v1.42.1 @ {@code 099987f0ca}.
  */
 public class HimalayaOptionTest {

@@ -1,13 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validated tests for YoYOptionletVolatilitySurface family against
- QuantLib v1.42.1 via
- migration-harness/references/termstructures/volatility/inflation/yoy_optionlet_vol.json.
- Phase 2r Track B.
-
- This source code is release under the BSD License.
-*/
+ */
 package org.jquantlib.testsuite.termstructures.volatility.inflation;
 
 import java.util.ArrayList;

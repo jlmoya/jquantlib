@@ -1,12 +1,10 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 1.3 closure
- — d5-C-math-misc worktree.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
  This file is a faithful Java port of v1.42.1
  test-suite/marketmodel_cms.cpp::testMultiStepCmSwapsAndSwaptions
- @ 099987f0ca2c11c505dc4348cdb9ce01a598e1e5.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/

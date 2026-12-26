@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C tests.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -32,7 +32,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for the more complex pathwise products (Phase 3k Track C C.2 + C.5).
+ * Tests for the more complex pathwise products.
  *
  * <p>For caplets we verify the ITM/OTM payoff branch and the cross-validation
  * of analytic Swaptions against the Numerical (FD-bumped) twin.

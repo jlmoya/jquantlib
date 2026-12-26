@@ -304,8 +304,6 @@ public class InterpolationsTest {
      * interpolant's discrete sign (using the {@link #signOf(double, double)}
      * helper, mirroring the C++ {@code sign} free function at line 209) must
      * match the sign of the segment's endpoint difference.
-     *
-     * <p>Phase 5e.5b-CFC-d-92.
      */
     @Test
     public void testFritschButland() {
@@ -364,8 +362,6 @@ public class InterpolationsTest {
      * left-condition value with {@code FirstDerivative} boundary condition).
      * The left- and right-side derivatives at the switch point must agree
      * within a tight 1e-12 tolerance.
-     *
-     * <p>Phase 5e.5b-CFC-d-92.
      */
     @Test
     public void testMixedLinearCubicMatchDerivatives() {
@@ -455,14 +451,14 @@ public class InterpolationsTest {
     }
 
     /**
-     * Java port of QuantLib v1.42.1 {@code testKernelInterpolation}
+     * Java port of QuantLib v1.44.1 {@code testKernelInterpolation}
      * (test-suite/interpolations.cpp lines 1503-1600).
      *
-     * <p>Phase 1: verify that y-values at the support nodes are reproduced
+     * <p>verify that y-values at the support nodes are reproduced
      * exactly (within the C++ tolerance of {@code 2e-5}) for several
      * Gaussian-kernel bandwidths {@code lambda in [0.05, 2.55]}.
      *
-     * <p>Phase 2: at a parallel test grid, compare against the reference
+     * <p>at a parallel test grid, compare against the reference
      * R-pracma values given in the C++ test for {@code sigma = 2.05}.
      */
     @Test
@@ -480,7 +476,7 @@ public class InterpolationsTest {
         final double tolerance = 2.0e-5;
         final Array x = new Array(deltaGrid);
 
-        // Phase 1: pinning at the support nodes.
+        // pinning at the support nodes.
         for (final double sigma : lambdaVec) {
             final GaussianKernel myKernel = new GaussianKernel(0.0, sigma);
             for (final double[] currY : yd) {
@@ -497,7 +493,7 @@ public class InterpolationsTest {
             }
         }
 
-        // Phase 2: reference values at the test grid (sigma = 2.05).
+        // reference values at the test grid (sigma = 2.05).
         // Source: parallel implementation in R (per C++ comment).
         final double[] testDeltaGrid = { 0.121, 0.279, 0.678, 0.790, 0.980 };
         final double[][] ytd = {
@@ -642,8 +638,6 @@ public class InterpolationsTest {
      * of {@code f(x,y) = (y/10) sin(x) + cos(y)} on {@code [0, 4.95]^2} and
      * checks that the partial derivatives reproduce the analytic
      * derivatives within {@code tol = 0.005} at interior probe points.
-     *
-     * <p>Phase 5e.5b-CFC-d-95.
      */
     @Test
     public void testBicubicDerivatives() {
@@ -694,8 +688,6 @@ public class InterpolationsTest {
      * captures a value at {@code (x[2]+0.1, y[4])}, mutates
      * {@code f[4][3] += 1.0}, calls {@code spline.update()} and asserts the
      * recomputed value differs by at least {@code 0.5}.
-     *
-     * <p>Phase 5e.5b-CFC-d-95.
      */
     @Test
     public void testBicubicUpdate() {
@@ -734,8 +726,6 @@ public class InterpolationsTest {
      * interpolations.cpp lines 1841-1877). Known order of convergence;
      * reference values from
      * www.ipvs.uni-stuttgart.de/.../Richardson.pdf.
-     *
-     * <p>Phase 5e.5b-CFC-d-91.
      */
     @Test
     public void testRichardsonExtrapolation() {
@@ -770,8 +760,6 @@ public class InterpolationsTest {
      * interpolations.cpp lines 1795-1839). Exercises the order-of-convergence
      * solver across known {@code (exponent, factor)} pairs, a high-order
      * case, the high-order failure case, and the {@code limCos} limit.
-     *
-     * <p>Phase 5e.5b-CFC-d-91.
      */
     @Test
     public void testUnknownRichardsonExtrapolation() {
@@ -1026,14 +1014,7 @@ public class InterpolationsTest {
     }
 
     /**
-     * Faithful port of {@code testFlochKennedySabrIsSmoothAroundATM}
-     * (C++ interpolations.cpp lines 2154-2196) AND
-     * {@code testLeFlochKennedySabrExample} (lines 2198-2232). The C++ test
-     * suite has the Floc'h-Kennedy coverage split across two cases; the
-     * Java {@code @Ignore} marker collapsed them into a single
-     * {@code testFlochKennedySabr} bucket, so we exercise both reference
-     * checks here (Phase 5e.5b-CFC-d-245).
-     *
+     * Reference: interpolations.cpp.
      * <p>Tolerance: 1e-8 for ATM reproduction (matches C++) and 1e-5 for
      * the smoothness sweep around ATM (matches C++).
      */
@@ -1122,8 +1103,6 @@ public class InterpolationsTest {
      * Faithful port of {@code testLagrangeInterpolationDerivative}
      * (C++ interpolations.cpp lines 2320-2348). Cross-checks the analytic
      * derivative against a centred finite-difference of the value.
-     *
-     * <p>Phase 5e.5b-CFC-d-94.
      */
     @Test
     public void testLagrangeInterpolationDerivative() {
@@ -1162,8 +1141,6 @@ public class InterpolationsTest {
      * (C++ interpolations.cpp lines 2350-2400). Test example from
      * Berrut &amp; Trefethen (2004) — interpolation of
      * {@code exp(x)/cos(x)} on Chebyshev nodes.
-     *
-     * <p>Phase 5e.5b-CFC-d-94.
      */
     @Test
     public void testLagrangeInterpolationOnChebyshevPoints() {
@@ -1232,8 +1209,6 @@ public class InterpolationsTest {
     /**
      * Faithful port of {@code testBSplines} (C++ interpolations.cpp lines
      * 2402-2442). Reference values from the R package {@code splines2}.
-     *
-     * <p>Phase 5e.5b-CFC-d-91.
      */
     @Test
     public void testBSplines() {
@@ -1284,8 +1259,6 @@ public class InterpolationsTest {
      * (C++ interpolations.cpp lines 2444-2475). Validates that backward-flat
      * interpolation collapses to a constant function with a linear primitive
      * when only a single (x, y) sample is supplied.
-     *
-     * <p>Phase 5e.5b-CFC-d-94.
      */
     @Test
     public void testBackwardFlatOnSinglePoint() {
@@ -1334,8 +1307,6 @@ public class InterpolationsTest {
      * interpolation of {@code sin}, {@code cos}, and {@code exp(-x*x)}
      * reproduces the underlying functions on {@code [-0.99, 1.0)} within
      * spectral tolerances.
-     *
-     * <p>Phase 5e.5b-CFC-d-96.
      */
     @Test
     public void testChebyshevInterpolation() {
@@ -1388,8 +1359,6 @@ public class InterpolationsTest {
      * reproduction of {@code sin} at Chebyshev nodes and at perturbations
      * of {@code +/- 50 * eps} around them, for both first and second kind
      * nodes.
-     *
-     * <p>Phase 5e.5b-CFC-d-96.
      */
     @Test
     public void testChebyshevInterpolationOnNodes() {
@@ -1452,8 +1421,6 @@ public class InterpolationsTest {
      * Faithful port of {@code testChebyshevInterpolationUpdateY}
      * (C++ interpolations.cpp lines 2572-2598) — verifies that
      * {@code updateY()} re-installs the new node values exactly.
-     *
-     * <p>Phase 5e.5b-CFC-d-96.
      */
     @Test
     public void testChebyshevInterpolationUpdateY() {
@@ -1490,8 +1457,6 @@ public class InterpolationsTest {
      * inner-point reconstruction, boundary/corner cases, 1D col/row
      * vectors, non-equidistant grids, single-point edge cases, and a
      * real-world surface-completion case.
-     *
-     * <p>Phase 5e.5b-CFC-d-96.
      */
     @Test
     public void testLaplaceInterpolation() {
@@ -1757,19 +1722,19 @@ public class InterpolationsTest {
      * swaption-vol surface tests). This test pins down the contract
      * directly:
      * <ol>
-     *   <li>inside the box, the decorator must agree exactly with the
-     *       wrapped bilinear interpolation;</li>
-     *   <li>outside the box (left, right, top, bottom, four corners), the
-     *       value must equal the wrapped interpolation evaluated at the
-     *       boundary, i.e. {@code op(clamp(x), clamp(y))};</li>
-     *   <li>the decorator must report the same xMin/xMax/yMin/yMax as the
-     *       wrapped interpolation, and {@code isInRange} must match;</li>
-     *   <li>once the consumer enables extrapolation on the decorator
-     *       (mirrors how {@code SwaptionVolatilityMatrix} drives it via
-     *       {@code interpolation_(x, y, true)} in C++ swaptionvolmatrix.cpp),
-     *       out-of-range queries succeed and return the boundary value —
-     *       the decorator's {@code FlatExtrapolator2DImpl::value} short-
-     *       circuits via the {@code bindX}/{@code bindY} clamp helpers.</li>
+     * <li>inside the box, the decorator must agree exactly with the
+     * wrapped bilinear interpolation;</li>
+     * <li>outside the box (left, right, top, bottom, four corners), the
+     * value must equal the wrapped interpolation evaluated at the
+     * boundary, i.e. {@code op(clamp(x), clamp(y))};</li>
+     * <li>the decorator must report the same xMin/xMax/yMin/yMax as the
+     * wrapped interpolation, and {@code isInRange} must match;</li>
+     * <li>once the consumer enables extrapolation on the decorator
+     * (mirrors how {@code SwaptionVolatilityMatrix} drives it via
+     * {@code interpolation_(x, y, true)} in C++ swaptionvolmatrix.cpp),
+     * out-of-range queries succeed and return the boundary value
+     * the decorator's {@code FlatExtrapolator2DImpl::value} short-
+     * circuits via the {@code bindX}/{@code bindY} clamp helpers.</li>
      * </ol>
      *
      * <p>Reference values come from the analytic surface {@code f(x,y) =
@@ -1777,8 +1742,6 @@ public class InterpolationsTest {
      * Bilinear interpolation reproduces it bit-exactly inside the box; the
      * flat-extrapolated values outside the box equal {@code clamp(x,0,4) +
      * clamp(y,0,4)}.
-     *
-     * <p>Phase 5e.5b-CFC-d-154.
      */
     @Test
     public void testFlatExtrapolator2D() {
@@ -1883,13 +1846,7 @@ public class InterpolationsTest {
     }
 
     /**
-     * Faithful port of {@code testSabrSingleCases}
-     * (C++ interpolations.cpp lines 2054-2078). Calibrates SABR against a
-     * pathological short-expiry / low-forward smile that historically threw
-     * (QL 1.4) before the Halton multi-restart + parameter-transformation
-     * machinery were added; today both maxError and rmsError must come in
-     * under 1% (Phase 5e.5b-CFC-d-245).
-     *
+     * Reference: interpolations.cpp.
      * <p>Inputs (mirror C++): strikes = {0.01,0.01125,0.0125,0.01375,0.015},
      * vols = {0.1667,0.2020,0.2785,0.3279,0.3727}, tte = 0.3833,
      * forward = 0.011025, beta fixed = 0.25, alpha/nu/rho free.

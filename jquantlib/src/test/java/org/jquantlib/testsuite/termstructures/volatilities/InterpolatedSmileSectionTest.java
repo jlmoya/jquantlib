@@ -53,11 +53,7 @@ import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/interpolatedsmilesection.cpp
- * (Phase 5g.5b WI-2). All 5 C++ cases ported faithfully, plus 2
- * probe-driven Cubic-interpolator cases cross-validated against
- * {@code migration-harness/references/termstructures/volatility/smile-section/smile_section.json}.
- *
+ * Reference: interpolatedsmilesection.cpp.
  * <p>Tier: TIGHT (1e-12) for analytic queries; node-coincident queries
  * are bit-exact.
  */
@@ -278,10 +274,6 @@ public class InterpolatedSmileSectionTest {
     // Probe-driven cross-validation: Cubic interpolator
     // =====================================================================
 
-    /**
-     * Phase 5g.5b WI-2 probe-driven test for Cubic interpolator path.
-     * Cross-validates against C++ v1.42.1 reference values.
-     */
     @Test
     public void testInterpolatedCubicGrid() {
         final ReferenceReader ref = ReferenceReader.load(REF_GROUP);
@@ -318,10 +310,6 @@ public class InterpolatedSmileSectionTest {
         assertEquals("atm_query",  ex.getDouble("atm_query"),  sec.atmLevel(),  0.0);
     }
 
-    /**
-     * Phase 5g.5b WI-2 probe-driven test for Cubic interpolator with
-     * flatStrikeExtrapolation=true. Cross-validates against C++ refs.
-     */
     @Test
     public void testInterpolatedCubicFlatExtrapolation() {
         final ReferenceReader ref = ReferenceReader.load(REF_GROUP);

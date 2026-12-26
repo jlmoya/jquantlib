@@ -38,8 +38,8 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5i.5-MGR — JQuantLib port of {@code QuantoEngine<VanillaOption,
- * AnalyticEuropeanEngine>} cross-validated against C++ QuantLib v1.42.1.
+ * JQuantLib port of {@code QuantoEngine<VanillaOption,
+ * AnalyticEuropeanEngine>} cross-validated against C++ QuantLib v1.44.1.
  *
  * <p>References:
  * {@code migration-harness/references/pricingengines/quanto/quanto_vanilla_engine.json}.

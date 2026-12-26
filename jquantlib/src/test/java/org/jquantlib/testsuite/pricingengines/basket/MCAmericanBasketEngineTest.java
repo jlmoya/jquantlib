@@ -42,25 +42,23 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 4i.5b WI-2 MC tests for {@link MCAmericanBasketEngine}.
- *
  * <p>Cross-validation matches the C++ test-suite/basketoption.cpp v1.42.1 cases:
  * <ul>
- *   <li>{@code testGlassermanMaxOption2D} — re-uses the 2-asset American
- *       max-of-N Boyle/Glasserman 2004 reference values
- *       {@code [8.08, 13.90, 21.34]} (same as
- *       {@code MCLongstaffSchwartzEngineTest.testAmericanMaxOption}). This
- *       exercises the full LSMC pipeline through a {@link BasketOption} +
- *       {@link MaxBasketPayoff} payoff, vs the {@code VanillaOption} +
- *       custom {@code AmericanMaxPathPricer} path of the existing
- *       {@code MCAmericanMaxEngine} test. Both should reproduce the same
- *       reference values within MC tolerance.</li>
- *   <li>{@code testTavellaValues3D} — reproduces the 3-asset American max-call
- *       reference value 18.082 from Tavella 2002 (basketoption.cpp::testTavellaValues
- *       line 650): {@code MaxBasket Call K=100, S1=S2=S3=100, r=0.05, q=0.10,
- *       T=3.0, sigma=0.20, rho_{12}=-0.25, rho_{13}=0.25, rho_{23}=0.30}.</li>
- *   <li>{@code testStructural} — sanity: error estimate &gt; 0, NPV &gt; 0
- *       for an ITM American max call.</li>
+ * <li>{@code testGlassermanMaxOption2D} — re-uses the 2-asset American
+ * max-of-N Boyle/Glasserman 2004 reference values
+ * {@code [8.08, 13.90, 21.34]} (same as
+ * {@code MCLongstaffSchwartzEngineTest.testAmericanMaxOption}). This
+ * exercises the full LSMC pipeline through a {@link BasketOption} +
+ * {@link MaxBasketPayoff} payoff, vs the {@code VanillaOption} +
+ * custom {@code AmericanMaxPathPricer} path of the existing
+ * {@code MCAmericanMaxEngine} test. Both should reproduce the same
+ * reference values within MC tolerance.</li>
+ * <li>{@code testTavellaValues3D} — reproduces the 3-asset American max-call
+ * reference value 18.082 from Tavella 2002 (basketoption.cpp::testTavellaValues
+ * line 650): {@code MaxBasket Call K=100, S1=S2=S3=100, r=0.05, q=0.10,
+ * T=3.0, sigma=0.20, rho_{12}=-0.25, rho_{13}=0.25, rho_{23}=0.30}.</li>
+ * <li>{@code testStructural} — sanity: error estimate &gt; 0, NPV &gt; 0
+ * for an ITM American max call.</li>
  * </ul>
  *
  * <p>Tolerances: those of the C++ tests, 2.34 error estimates for Glasserman's values and 1% of the spot price for
@@ -71,7 +69,6 @@ public class MCAmericanBasketEngineTest {
     public MCAmericanBasketEngineTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
     }
-
 
     @Test
     public void testGlassermanMaxOption2D() {

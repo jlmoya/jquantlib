@@ -55,14 +55,7 @@ import org.junit.Test;
  */
 public class AbcdInterpolationTest {
 
-    // Calibration is Levenberg-Marquardt with rootEpsilon=1e-8 / functionEpsilon=0.3e-4,
-    // so the optimum is reproducible only to the LOOSE tier (1e-8) per
-    // docs/migration/phase1-design.md §4.2 — not a tolerance gap in the port but the LM
-    // end-criteria itself. See the C++ AbcdCalibration ctor (abcdcalibration.cpp lines
-    // 79-86): default epsfcn/xtol/gtol = 1e-8, functionEpsilon = 0.3e-4. Where the
-    // optimum has near-degenerate sensitivity (e.g. b ~ 5e-5 in the dfixed/factory
-    // cases) the param can drift several rootEpsilons before the cost-function
-    // delta drops below functionEpsilon.
+    // Reference: abcdcalibration.cpp.
     private static final double PARAM_TOL = 1.0e-8;
     // op() / k / errors derive from the same params via deterministic algebra;
     // they will inherit the 1e-8 LM drift but otherwise be exact, so keep loose 1e-8.

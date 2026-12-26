@@ -16,14 +16,6 @@ import org.junit.Test;
  * Direct construction + cross-checks for the (now concrete)
  * {@link GeneralStatistics} class.
  *
- * <p>Phase 4m.7c WI-2: GeneralStatistics was previously declared
- * {@code abstract} purely as an inheritance scaffold. C++ v1.42.1 declares
- * it as a concrete class (see {@code ql/math/statistics/generalstatistics.hpp}),
- * and the random loss models (RandomDefaultLM, RandomLossLM) instantiate it
- * directly to back per-name VaR-split statistics. This test confirms the
- * direct-instantiation paths produce the analytic mean/variance/percentile
- * values expected from a small known sample.
- *
  * <p>Tolerance tier: TIGHT (1e-12 abs).
  */
 public class GeneralStatisticsTest {

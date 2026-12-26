@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for CPICoupon + CPICouponPricer against
- QuantLib v1.42.1 via
- migration-harness/references/cashflows/cpi_coupon.json
- (Phase 2q L1 Track C — Section A cases A1..A6).
-*/
+ */
 package org.jquantlib.testsuite.cashflows;
 
 import java.util.ArrayList;

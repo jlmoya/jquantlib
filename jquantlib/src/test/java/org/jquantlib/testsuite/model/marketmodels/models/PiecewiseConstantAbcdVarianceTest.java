@@ -21,9 +21,7 @@ import org.jquantlib.model.marketmodels.models.PiecewiseConstantAbcdVariance;
 import org.jquantlib.termstructures.volatility.AbcdFunction;
 import org.junit.Test;
 
-/**
- * Tests for {@link PiecewiseConstantAbcdVariance} — Phase 3j B.2.
- */
+/** Tests for {@link PiecewiseConstantAbcdVariance}. */
 public class PiecewiseConstantAbcdVarianceTest {
 
     public PiecewiseConstantAbcdVarianceTest() {

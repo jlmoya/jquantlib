@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.10-B.11.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -34,9 +34,7 @@ import org.jquantlib.model.marketmodels.callability.TriggeredSwapExercise;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.10-B.11 — TriggeredSwapExercise + ParametricExerciseAdapter.
- */
+/** B.11 — TriggeredSwapExercise + ParametricExerciseAdapter. */
 public class ParametricExerciseTest {
 
     @Test

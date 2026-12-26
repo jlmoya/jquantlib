@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3h Track B.7.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -15,9 +15,9 @@ import org.jquantlib.model.marketmodels.browniangenerators.MTBrownianGeneratorFa
 import org.junit.Test;
 
 /**
- * Phase 3h B.7 — MTBrownianGenerator tests.
+ * MTBrownianGenerator tests.
  *
- * Cross-validates against C++ v1.42.1
+ * Cross-validates against C++ v1.44.1
  * {@code ql/models/marketmodels/browniangenerators/mtbrowniangenerator.cpp}:
  * structural invariants (factors/steps reported, weight=1.0, exhaustion check)
  * and statistical sanity (mean ≈ 0, variance ≈ 1 over many samples).

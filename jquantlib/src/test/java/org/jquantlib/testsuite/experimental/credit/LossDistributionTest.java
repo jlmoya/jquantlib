@@ -25,11 +25,11 @@ import org.jquantlib.experimental.credit.ProbabilityOfNEvents;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for the {@link LossDist} family.
+ * tests for the {@link LossDist} family.
  *
  * <p>Cross-validation: closed-form binomial identities, sum-to-one of
  * exact-N-events probability vector, monotonicity of cumulative
- * (excess) probabilities. Reference: QuantLib v1.42.1
+ * (excess) probabilities. Reference: QuantLib v1.44.1
  * {@code ql/experimental/credit/lossdistribution.{hpp,cpp}}.
  */
 public class LossDistributionTest {

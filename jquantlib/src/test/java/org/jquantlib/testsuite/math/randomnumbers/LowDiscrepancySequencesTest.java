@@ -681,18 +681,7 @@ public class LowDiscrepancySequencesTest {
         }
     }
 
-    /**
-     * Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 886-900
-     * ({@code testMersenneTwisterDiscrepancy}). Pivot table is the
-     * j=10 (1023-samples) column of the C++ {@code dim*DiscrMersenneTwis}
-     * constants (lines 559-716). Java MT bit-exact alignment for the
-     * scalar seed 123456 was confirmed against C++ via a standalone probe
-     * (the {@code init_genrand} path through {@link
-     * MersenneTwisterUniformRng#setSeed(long)} already mirrors C++
-     * {@code seedInitialization} per the Phase 5e.5b-CFC-d-23 fix).
-     *
-     * <p>Phase 5e.5b-CFC-d-165: enabled.
-     */
+    /** Reference: lowdiscrepancysequences.cpp. */
     @Test
     public void testMersenneTwisterDiscrepancy() {
         QL.info("Testing Mersenne-twister discrepancy...");
@@ -890,8 +879,6 @@ public class LowDiscrepancySequencesTest {
      * JoeKuoD7's {@code JoeKuoD7initializers} table covers dims 1..1899,
      * so the full {2,3,5,10,15,30,50,100} grid is tabulated and
      * pivot-comparable.
-     *
-     * <p>Phase 5e.5b-CFC-d-268.
      */
     private static final double[] JOEKUOD7_SOBOL_DISCR = {
             8.326481e-04, 1.209684e-03, 1.614030e-03, 7.222213e-04,
@@ -958,11 +945,6 @@ public class LowDiscrepancySequencesTest {
     /**
      * SobolLevitanLemieux Sobol discrepancy @ 1023 samples,
      * dim {2,3,5,10,15,30,50,100}.
-     *
-     * <p>Phase 5e.5b-CFC-d-177: enabled alongside
-     * {@link #testSobolLevitanSobolDiscrepancy()}. SobolLevitanLemieux's
-     * {@code Linitializers} table covers dims 2..360, so dims 50 and
-     * 100 are tabulated and pivot-comparable.
      */
     @Test
     public void testSobolLevitanLemieuxSobolDiscrepancy() {
@@ -975,14 +957,6 @@ public class LowDiscrepancySequencesTest {
     /**
      * JoeKuoD7 Sobol discrepancy @ 1023 samples,
      * dim {2,3,5,10,15,30,50,100}.
-     *
-     * <p>Phase 5e.5b-CFC-d-268: enabled after porting the Joe-Kuo D7
-     * 1899-dimensional direction-integer table
-     * ({@link org.jquantlib.math.randomnumbers.JoeKuoD7Initializers})
-     * and wiring it through
-     * {@link org.jquantlib.math.randomnumbers.SobolRsg.DirectionIntegers#JoeKuoD7}.
-     * The reference pivot values are cross-validated against the C++
-     * {@code sobol_rsg_probe} (case {@code discrepancy_joekuod7_dim_grid}).
      */
     @Test
     public void testJoeKuoD7SobolDiscrepancy() {
@@ -996,11 +970,6 @@ public class LowDiscrepancySequencesTest {
      * sequence against the C++ pivot
      * (case {@code joekuod7_dim33_first15} in
      * {@code migration-harness/references/math/randomnumbers/sobol_rsg.json}).
-     *
-     * <p>Bit-exact tolerance: the only floating-point op applied to each
-     * 32-bit direction integer is multiplication by {@code 2^-64}, which
-     * is exact under IEEE-754 binary64 for every representable
-     * direction-integer value. Phase 5e.5b-CFC-d-268.
      */
     @Test
     public void testJoeKuoD7Dim33First15() {
@@ -1052,10 +1021,6 @@ public class LowDiscrepancySequencesTest {
     /**
      * Smoke test: instantiate a JoeKuoD7 Sobol generator at the max
      * tabulated dimension (1899) and verify the first sample is sane.
-     *
-     * <p>Exercises the boundary of the JoeKuoD7Initializers table —
-     * regression guard for off-by-one bugs in the {@code maxTabulated}
-     * computation. Phase 5e.5b-CFC-d-268.
      */
     @Test
     public void testJoeKuoD7MaxDimensionSmoke() {
@@ -1075,15 +1040,7 @@ public class LowDiscrepancySequencesTest {
         }
     }
 
-    /**
-     * Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 1027-1069.
-     * <p>Phase 5e.5b-CFC-d-145: enabled after {@code SobolRsg.skipTo} was
-     * exposed (was previously {@code private}) and corrected (it used
-     * {@code =} instead of {@code ^=} when accumulating direction integers,
-     * dropping all but the last set bit of the Gray code; and it left
-     * {@code firstDraw} unset so the next {@code nextInt32Sequence} call
-     * Gray-stepped past the just-installed sample).
-     */
+    /** Java port of C++ test-suite/lowdiscrepancysequences.cpp lines 1027-1069. */
     @Test
     public void testSobolSkipping() {
         QL.info("Testing Sobol sequence skipping...");

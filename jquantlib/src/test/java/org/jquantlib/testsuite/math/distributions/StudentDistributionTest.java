@@ -17,12 +17,12 @@ import org.jquantlib.math.distributions.StudentDistribution;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for {@link StudentDistribution},
+ * tests for {@link StudentDistribution},
  * {@link CumulativeStudentDistribution} and {@link InverseCumulativeStudent}.
  *
  * <p>Cross-validation: closed-form Gamma identities (small-n exact values)
  * + symmetry properties of the Student-T distribution. Reference values:
- * QuantLib v1.42.1 {@code ql/math/distributions/studenttdistribution.{hpp,cpp}}.
+ * QuantLib v1.44.1 {@code ql/math/distributions/studenttdistribution.{hpp,cpp}}.
  */
 public class StudentDistributionTest {
 

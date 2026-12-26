@@ -38,13 +38,13 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@code org.jquantlib.experimental.credit}
+ * foundation tests for {@code org.jquantlib.experimental.credit}
  * POJO + enum classes: {@link Loss}, {@link Seniority}, {@link AtomicDefault},
  * {@link Restructuring}, {@link DefaultType}, {@link FailureToPay},
  * {@link RecoveryRateQuote}, {@link DefaultProbKey},
  * {@link NorthAmericaCorpDefaultKey}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1 source (header inspection
+ * <p>Cross-validated against C++ QuantLib v1.44.1 source (header inspection
  * of {@code ql/experimental/credit/{loss,defaulttype,recoveryratequote,
  * defaultprobabilitykey}.{hpp,cpp}}). No probe binaries needed for these
  * pure-data classes; behaviour is structural and reproducible from the

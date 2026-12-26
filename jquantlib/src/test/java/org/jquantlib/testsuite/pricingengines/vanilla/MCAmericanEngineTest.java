@@ -53,16 +53,14 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Integration test for {@link MCAmericanEngine} (Phase 5h.5-MC-AME WI-5).
- *
  * <p>Cross-validation strategy:
  * <ul>
- *   <li>American CALL with q=0 (no dividends) must equal European CALL —
- *       no early-exercise premium. Cross-validates against
- *       {@link AnalyticEuropeanEngine}.</li>
- *   <li>American PUT must be {@code >=} European PUT (early-exercise
- *       premium positive). Cross-validates against a published reference
- *       price (Longstaff-Schwartz canonical example).</li>
+ * <li>American CALL with q=0 (no dividends) must equal European CALL
+ * no early-exercise premium. Cross-validates against
+ * {@link AnalyticEuropeanEngine}.</li>
+ * <li>American PUT must be {@code >=} European PUT (early-exercise
+ * premium positive). Cross-validates against a published reference
+ * price (Longstaff-Schwartz canonical example).</li>
  * </ul>
  *
  * <p>Tier: LOOSE — Monte Carlo convergence O(1/√N). With N=10000

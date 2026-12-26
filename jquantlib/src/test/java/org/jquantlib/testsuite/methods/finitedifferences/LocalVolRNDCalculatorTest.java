@@ -1,17 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Phase 5h.5-RND-b — LocalVolRNDCalculator tests.
-
- This source code is release under the BSD License.
-
- This file is part of JQuantLib, a free-software/open-source library
- for financial quantitative analysts and developers - http://jquantlib.org/
-
- JQuantLib is free software: you can redistribute it and/or modify it
- under the terms of the JQuantLib license.  You should have received a
- copy of the license along with this program; if not, please email
- <jquant-devel@lists.sourceforge.net>. The license is also available online at
- <http://www.jquantlib.org/index.php/LICENSE.TXT>.
  */
 package org.jquantlib.testsuite.methods.finitedifferences;
 
@@ -48,8 +36,6 @@ import static org.junit.Assert.assertEquals;
  * lognormal PDF/CDF at non-trivial tolerance (LOOSE 1e-5 — the
  * discretisation error of a 101-point concentrating mesh + Douglas
  * scheme on this benchmark is well inside that band).
- *
- * @author Phase 5h.5-RND-b
  */
 public class LocalVolRNDCalculatorTest {
 

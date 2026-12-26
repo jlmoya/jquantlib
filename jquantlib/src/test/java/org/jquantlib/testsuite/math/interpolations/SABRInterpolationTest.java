@@ -20,7 +20,6 @@
  When applicable, the original copyright notice follows this notice.
  */
 
-
 package org.jquantlib.testsuite.math.interpolations;
 
 import static java.lang.Math.abs;
@@ -49,14 +48,7 @@ import org.junit.Test;
 
 public class SABRInterpolationTest {
 
-    // Phase 2d WI-3: un-skipped after porting the Halton multi-restart loop
-    // from xabrinterpolation.hpp::XABRInterpolationImpl::calculate (lines
-    // ~138-236). The full-arity SABRInterpolation ctor exposes
-    // errorAccept/useMaxError/maxGuesses/shift to drive the loop; with
-    // errorAccept=1e-10 (matching C++ test-suite/interpolations.cpp:1378
-    // which passes 1E-10 as the 18th positional arg) all 64 IsFixed × vegaW
-    // × method combinations converge to within 5e-8 of the true params.
-    //
+    // Reference: interpolations.cpp.
     // Cross-validated against migration-harness/cpp/probes/math/interpolations
     // /sabr_calibration_probe.cpp -> sabr_calibration.json (fixture_1 case).
     @Test
@@ -155,14 +147,7 @@ public class SABRInterpolationTest {
         final Case probeCase = reader.getCase("fixture_1");
         final JSONObject combos = (JSONObject) probeCase.expectedRaw();
 
-        // Test looping over all possibilities. errorAccept=1e-10 mirrors
-        // C++ test-suite/interpolations.cpp:1378 ("method, 1E-10)") which
-        // tightens the Halton-loop accept threshold so the random restart
-        // mechanism can break out of the local minimum near alpha~0.299
-        // that the first iteration falls into. Without this Halton loop
-        // (Phase 2d WI-3) and tight accept threshold, the calibration
-        // tolerance assertion below cannot be met for several IsFixed
-        // topologies.
+        // Reference: interpolations.cpp.
         final String[] methodNames = {"Simplex", "LM"};
         for (int j=0; j<methods_.size(); ++j) {
           for (int i=0; i<vegaWeighted.length; ++i) {

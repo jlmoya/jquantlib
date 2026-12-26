@@ -39,7 +39,7 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/svivolatility.cpp (Phase 5g).
+ * Java port of QuantLib v1.44.1 test-suite/svivolatility.cpp.
  *
  * <p>Direct-named equivalent. The C++ file has a single test
  * {@code testSviSmileSection} which exercises the time- and date-based
@@ -47,10 +47,6 @@ import org.junit.Test;
  * {@code (a, b, sigma, rho, m)}, choosing a strike such that the
  * log-moneyness equals {@code m} so that the variance reduces to
  * {@code a + b * sigma}.
- *
- * <p>Existing {@link SviSmileSectionTest} covers Gatheral-baseline cases
- * with different parameters and a smile-shape sanity check; this class
- * mirrors the C++ test exactly to support the Phase 5 audit.
  */
 public class SviVolatilityTest {
 

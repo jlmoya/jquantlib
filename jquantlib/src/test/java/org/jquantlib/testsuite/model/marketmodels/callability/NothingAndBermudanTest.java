@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.5-B.6.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -33,9 +33,7 @@ import org.jquantlib.model.marketmodels.callability.NothingExerciseValue;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
 import org.junit.Test;
 
-/**
- * Phase 3k B.5-B.6 — exercise value implementations.
- */
+/** B.6 — exercise value implementations. */
 public class NothingAndBermudanTest {
 
     private static final double TOL = 1.0e-12;

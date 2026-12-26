@@ -48,9 +48,9 @@ import org.junit.Test;
 
 /**
  * Spot checks for the per-leg {@code startDiscounts[i]} / {@code endDiscounts[i]}
- * fields populated by {@code DiscountingSwapEngine} (Phase 2q L0 A.2).
+ * fields populated by {@code DiscountingSwapEngine}.
  *
- * <p>Mirrors C++ v1.42.1 {@code DiscountingSwapEngine::calculate}
+ * <p>Mirrors C++ v1.44.1 {@code DiscountingSwapEngine::calculate}
  * (pricingengines/swap/discountingswapengine.cpp:71-105). For each leg, the
  * start discount is the curve's discount at the leg's start date (or
  * accrualStart for Coupon legs), and the end discount is at the leg's maturity.
@@ -64,7 +64,7 @@ public class SwapResultsDiscountFactorsTest {
     @Test
     public void discountingSwapEngine_populatesStartAndEndDiscounts() {
         // Reuse the ZCIIS setup from ZeroCouponInflationSwapTest (anchored on
-        // Phase 2p A.3): UKRPI on a 6-pillar curve with 5% Continuous A/365F
+        // UKRPI on a 6-pillar curve with 5% Continuous A/365F
         // FlatForward nominal discount curve.
         final Date evalDate = new Date(13, Month.August, 2007);
         new Settings().setEvaluationDate(evalDate);

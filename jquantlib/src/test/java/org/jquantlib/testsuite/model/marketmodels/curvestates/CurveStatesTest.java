@@ -45,7 +45,7 @@ import org.junit.Test;
 
 /**
  * Tests for {@link LMMCurveState}, {@link CoterminalSwapCurveState},
- * {@link CMSwapCurveState} — Phase 3h A.4-A.6.
+ * {@link CMSwapCurveState} — A.6.
  *
  * <p>Cross-validation: deterministic algebra. Expected values derived from
  * the LMM/CTSMM/CMSMM definitions applied to canonical 5-rate flat-curve
@@ -284,9 +284,7 @@ public class CurveStatesTest {
         }
     }
 
-    // -------------------------------------------------------------------
-    // C++ v1.42.1 test-suite/curvestates.cpp direct ports (Phase1-cert-D5-D-R2)
-    // -------------------------------------------------------------------
+    // C++ v1.44.1 test-suite/curvestates.cpp direct ports
 
     /**
      * Builder for the v1.42.1 {@code CommonVars} fixture in

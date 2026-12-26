@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k Track C tests.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -33,7 +33,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for the simpler pathwise products (Phase 3k Track C C.1, C.3, C.4).
+ * Tests for the simpler pathwise products.
  *
  * <p>Verifies the {@code amount[]} vector entries (payoff at index 0,
  * derivatives at indices ≥ 1) against analytic expressions derived directly

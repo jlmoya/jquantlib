@@ -38,9 +38,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 4n.5b fingerprint test for {@link FdHestonRebateEngine}.
+ * fingerprint test for {@link FdHestonRebateEngine}.
  *
- * <p>Cross-validates rebate-engine NPV/delta/gamma against the C++ v1.42.1
+ * <p>Cross-validates rebate-engine NPV/delta/gamma against the C++ v1.44.1
  * probe ({@code migration-harness/cpp/probes/pricingengines/barrier/
  * fd_heston_rebate_engine_probe.cpp}). All four barrier types exercised
  * (DownOut/UpOut/DownIn/UpIn). Note the C++ rebate engine treats In/Out
@@ -48,8 +48,6 @@ import org.junit.Test;
  * Upper for {@code Up*}) is what determines the result, not the In/Out
  * label, since the inner-value calculator is the constant rebate
  * regardless.
- *
- * @author Phase 4n.5b port
  */
 public class FdHestonRebateEngineTest {
 

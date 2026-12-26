@@ -27,7 +27,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase Production-Audit smoke tests for {@link NoExceptLocalVolSurface}.
+ * Smoke tests for {@link NoExceptLocalVolSurface}.
  *
  * <p>Mirrors the behavioural contract of the C++ v1.42.1 header
  * (noexceptlocalvolsurface.hpp): when the parent Dupire derivation
@@ -38,7 +38,6 @@ import static org.junit.Assert.assertTrue;
  * equals the Black vol, so the wrapper must be a no-op. We verify both
  * the no-op and the override-fallback paths.
  *
- * @author Phase Production-Audit
  */
 public class NoExceptLocalVolSurfaceTest {
 

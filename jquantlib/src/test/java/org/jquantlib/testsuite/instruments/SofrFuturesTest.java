@@ -60,12 +60,7 @@ import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
- * Port of QuantLib v1.42.1 {@code test-suite/sofrfutures.cpp} (221 LOC).
- *
- * <p>Exercises {@link Sofr}, {@link OvernightIndexFuture},
- * {@link SofrFutureRateHelper} / {@link OvernightIndexFutureRateHelper} and
- * {@code PiecewiseYieldCurve<Discount, Linear>} bootstrapping with
- * {@link Pillar} support — all ported in Phase 5e.5b-CFC-d-74.
+ * Port of QuantLib v1.44.1 {@code test-suite/sofrfutures.cpp} (221 LOC).
  *
  * <p>Reference: {@code test-suite/sofrfutures.cpp} @ v1.42.1.
  *

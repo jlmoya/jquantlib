@@ -20,13 +20,13 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.junit.Test;
 
 /**
- * Phase 4m.6 tests for the {@link OneFactorStudentCopula} family.
+ * tests for the {@link OneFactorStudentCopula} family.
  *
  * <p>Cross-validation: degenerate-correlation collapses (c=0, c=1) reduce
  * to closed-form Student-T or Gaussian CDFs. Symmetry of Y-CDF at 0 holds
  * by construction.
  *
- * <p>Reference: QuantLib v1.42.1
+ * <p>Reference: QuantLib v1.44.1
  * {@code ql/experimental/credit/onefactorstudentcopula.{hpp,cpp}}.
  *
  * <p>Tests use a small integration grid (50 steps) to keep runtime tractable

@@ -35,28 +35,20 @@ import org.junit.Test;
  * Body-filled cross-validation port of
  * {@code test-suite/swaptionvolatilitymatrix.cpp} v1.42.1 (364 LOC, 2 cases).
  *
- * <p><strong>Phase 5e.5b-CFC-d-108 body-fills.</strong> The C++
- * {@code testSwaptionVolMatrixCoherence} and
- * {@code testSwaptionVolMatrixObservability} cases exercise
- * {@link SwaptionVolatilityMatrix} through every constructor permutation:
- * <ul>
- *  <li>(floating refdate × fixed refdate) × (handle-quote vols × matrix vols)</li>
- * </ul>
- *
  * <p>This Java port covers the substantive behaviors that don't depend on
  * out-of-scope downstream classes ({@code BlackSwaptionEngine},
  * {@code EuriborSwapIsdaFixA}, {@code MakeSwaption}):
  * <ul>
- *  <li><strong>Coherence</strong> — at every grid node {@code (i, j)}, the
- *      ATM vol read by both {@code (Period, Period)} and {@code (Time, Time)}
- *      lookups equals the input cell to bit-exact precision (C++ uses
- *      {@code tolerance = 1.0e-16}). All four ctor variants are exercised.</li>
- *  <li><strong>Observability</strong> — for the handle-based ctors, a change
- *      in the underlying {@link SimpleQuote#setValue(double)} propagates
- *      through the lazy hook so the next {@code volatility(...)} call
- *      returns the new value. For the matrix-input ctors, the wrapping
- *      {@code SimpleQuote} created inside the ctor still behaves as a
- *      market-data link (parity with C++ {@code volsHandle_}).</li>
+ * <li><strong>Coherence</strong> — at every grid node {@code (i, j)}, the
+ * ATM vol read by both {@code (Period, Period)} and {@code (Time, Time)}
+ * lookups equals the input cell to bit-exact precision (C++ uses
+ * {@code tolerance = 1.0e-16}). All four ctor variants are exercised.</li>
+ * <li><strong>Observability</strong> — for the handle-based ctors, a change
+ * in the underlying {@link SimpleQuote#setValue(double)} propagates
+ * through the lazy hook so the next {@code volatility(...)} call
+ * returns the new value. For the matrix-input ctors, the wrapping
+ * {@code SimpleQuote} created inside the ctor still behaves as a
+ * market-data link (parity with C++ {@code volsHandle_}).</li>
  * </ul>
  *
  * <p>Reference values come from the analytic input matrix; no probe-driven

@@ -28,7 +28,7 @@ import org.jquantlib.termstructures.volatility.AbcdFunction;
 import org.junit.Test;
 
 /**
- * Smoke tests for {@link AbcdVol} — Phase 3j A.2.
+ * Smoke tests for {@link AbcdVol}.
  *
  * <p>The per-step covariance is
  * {@code Cov_k[i][j] = k_i*k_j * AbcdFunction.covariance(t_{k-1},t_k,T_i,T_j) * corr[i][j]}.

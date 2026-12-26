@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f integration test for {@link SviInterpolation}.
+ * integration test for {@link SviInterpolation}.
  *
  * <p>Demonstrates that the SVI calibration loop (Halton restarts +
  * Levenberg-Marquardt + 5-parameter SVI direct/inverse transformations)

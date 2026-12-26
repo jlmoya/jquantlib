@@ -47,10 +47,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Phase 4m foundation tests for {@code DefaultEvent}, {@code BankruptcyEvent},
+ * foundation tests for {@code DefaultEvent}, {@code BankruptcyEvent},
  * {@code FailureToPayEvent}, {@code Issuer}, {@code Pool}.
  *
- * <p>Cross-validated against C++ QuantLib v1.42.1
+ * <p>Cross-validated against C++ QuantLib v1.44.1
  * ({@code ql/experimental/credit/{defaultevent,issuer,pool}.{hpp,cpp}}).
  */
 public class CreditPoolIssuerTest {
@@ -341,7 +341,7 @@ public class CreditPoolIssuerTest {
         pool.clear();
         assertEquals(0, pool.size());
         assertTrue(pool.names().isEmpty());
-        // After clear, defaultKeys should also be empty (regression Phase 4m.7b).
+
         assertTrue(pool.defaultKeys().isEmpty());
     }
 
@@ -350,7 +350,7 @@ public class CreditPoolIssuerTest {
      * insertion order. Prior implementation backed the map with {@code HashMap},
      * which produced non-deterministic order — basket / latent-model consumers
      * rely on {@code defaultKeys()[i]} corresponding to {@code names()[i]}.
-     * Phase 4m.7b: switched to {@code LinkedHashMap}.
+     * switched to {@code LinkedHashMap}.
      */
     @Test
     public void poolDefaultKeysAlignWithNamesInsertionOrder() {

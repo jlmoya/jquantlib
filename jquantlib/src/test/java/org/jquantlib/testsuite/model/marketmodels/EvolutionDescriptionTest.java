@@ -29,10 +29,10 @@ import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.junit.Test;
 
 /**
- * Tests for {@link EvolutionDescription} — Phase 3h A.2.
+ * Tests for {@link EvolutionDescription}.
  *
  * <p>Cross-validated against {@code ql/models/marketmodels/evolutiondescription.cpp}
- * (QuantLib v1.42.1).
+ * (QuantLib v1.44.1).
  */
 public class EvolutionDescriptionTest {
 

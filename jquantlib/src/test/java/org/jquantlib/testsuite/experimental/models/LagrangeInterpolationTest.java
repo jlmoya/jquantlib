@@ -14,11 +14,9 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j tests for {@link LagrangeInterpolation}.
+ * tests for {@link LagrangeInterpolation}.
  *
  * <p>Validates barycentric Lagrange interpolation on simple polynomial functions.
- *
- * @author Phase 4j port
  */
 public class LagrangeInterpolationTest {
 

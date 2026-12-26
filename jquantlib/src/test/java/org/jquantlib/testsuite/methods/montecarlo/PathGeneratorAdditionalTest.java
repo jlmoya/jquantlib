@@ -49,22 +49,19 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Java port of the structural and convergence checks for
- * {@code QuantLib::PathGenerator&lt;GSG&gt;} (Phase 5h.5-MC-INFRA WI-3).
- *
  * <p>Cross-validation strategy:
- *   <ul>
- *     <li>Zero-Gaussian sequence: path collapses to the deterministic
- *         drift trajectory of {@code GeneralizedBlackScholesProcess}.
- *         TIGHT 1e-12 — Euler discretization is closed-form when the
- *         random increment is zero.</li>
- *     <li>Antithetic-after-next reuses the last sequence with negated
- *         increments and applies the same Euler step. The pair-mean
- *         of {@code path.back()} and {@code antithetic.back()} equals
- *         the deterministic drift back-value (TIGHT 1e-10).</li>
- *     <li>Constructor-mismatch and dimension-mismatch raise
- *         {@code LibraryException}.</li>
- *   </ul>
+ * <ul>
+ * <li>Zero-Gaussian sequence: path collapses to the deterministic
+ * drift trajectory of {@code GeneralizedBlackScholesProcess}.
+ * TIGHT 1e-12 — Euler discretization is closed-form when the
+ * random increment is zero.</li>
+ * <li>Antithetic-after-next reuses the last sequence with negated
+ * increments and applies the same Euler step. The pair-mean
+ * of {@code path.back()} and {@code antithetic.back()} equals
+ * the deterministic drift back-value (TIGHT 1e-10).</li>
+ * <li>Constructor-mismatch and dimension-mismatch raise
+ * {@code LibraryException}.</li>
+ * </ul>
  *
  * <p>The random numbers here are a fixed sequence, {@link DeterministicGsg}; {@link PathGeneratorTest} has the
  * paths of a Mersenne twister.

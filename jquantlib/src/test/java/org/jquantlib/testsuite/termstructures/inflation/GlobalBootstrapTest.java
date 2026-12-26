@@ -55,15 +55,15 @@ import org.junit.Test;
  * Smoke tests for the {@link GlobalBootstrap} strategy on
  * {@link PiecewiseZeroInflationCurve}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code GlobalBootstrap<Curve>} template
- * specialized for inflation curves (Phase 2v L0 A.2). The tests:
+ * <p>Java port of QuantLib v1.44.1 {@code GlobalBootstrap<Curve>} template
+ * specialized for inflation curves. The tests:
  * <ol>
- *   <li>Build a UK RPI piecewise zero-inflation curve via the iterative
- *       bootstrap (default).</li>
- *   <li>Build the same curve via {@link GlobalBootstrap}.</li>
- *   <li>Compare the two sets of pillar values.</li>
- *   <li>Verify {@code helper.impliedQuote()} round-trips with the global
- *       bootstrap.</li>
+ * <li>Build a UK RPI piecewise zero-inflation curve via the iterative
+ * bootstrap (default).</li>
+ * <li>Build the same curve via {@link GlobalBootstrap}.</li>
+ * <li>Compare the two sets of pillar values.</li>
+ * <li>Verify {@code helper.impliedQuote()} round-trips with the global
+ * bootstrap.</li>
  * </ol>
  *
  * Comparisons use 1e-12 relative and 1e-14 absolute accuracy.
@@ -99,7 +99,7 @@ public class GlobalBootstrapTest {
         final UKRPI ukRpi = new UKRPI();
         InflationCommonVars.addCanonicalUkRpiFixings(ukRpi, 31);
 
-        // 4 synthetic ZCIIS quotes (1Y/2Y/5Y/10Y) — same as the Phase 2p
+        // 4 synthetic ZCIIS quotes (1Y/2Y/5Y/10Y) — same as the
         // PiecewiseZeroInflationCurveTest.
         final double[] quoteRates = { 0.0250, 0.0290, 0.0330, 0.0360 };
         final Period[] tenors = {

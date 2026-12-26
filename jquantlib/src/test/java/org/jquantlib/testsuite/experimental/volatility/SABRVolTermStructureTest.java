@@ -17,7 +17,7 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Phase 4f smoke tests for {@link SABRVolTermStructure}.
+ * smoke tests for {@link SABRVolTermStructure}.
  *
  * <p>Cross-checks the analytic SABR closed form (Hagan) wrapped by the
  * term-structure shell.

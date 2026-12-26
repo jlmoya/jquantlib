@@ -42,34 +42,21 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Phase 5h.5-MC-AME port of {@code test-suite/mclongstaffschwartzengine.cpp}
+ * port of {@code test-suite/mclongstaffschwartzengine.cpp}
  * v1.42.1 (311 LOC, 2 test cases).
  *
  * <p>The two C++ tests are:
  * <ul>
- *   <li>{@code testAmericanOption} — prices an ITM American put on a
- *       single-asset Black-Scholes process via Longstaff-Schwartz MC
- *       ({@code MCAmericanEngine}) and compares to a reference FD price
- *       from {@code FdBlackScholesVanillaEngine}.</li>
- *   <li>{@code testAmericanMaxOption} — prices a multi-asset American
- *       max-of-N call (the "Boyle 1989" basket) using the LS regression
- *       with a custom multi-asset path pricer
- *       ({@code AmericanMaxPathPricer}). Compares to reference values
- *       from Andersen 1999.</li>
+ * <li>{@code testAmericanOption} — prices an ITM American put on a
+ * single-asset Black-Scholes process via Longstaff-Schwartz MC
+ * ({@code MCAmericanEngine}) and compares to a reference FD price
+ * from {@code FdBlackScholesVanillaEngine}.</li>
+ * <li>{@code testAmericanMaxOption} — prices a multi-asset American
+ * max-of-N call (the "Boyle 1989" basket) using the LS regression
+ * with a custom multi-asset path pricer
+ * ({@code AmericanMaxPathPricer}). Compares to reference values
+ * from Andersen 1999.</li>
  * </ul>
- *
- * <p>Phase 5h.5-MC-AME landed:
- * <ul>
- *   <li>{@link MCAmericanEngine} (single-asset).</li>
- *   <li>{@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine}
- *       (template base).</li>
- *   <li>{@link LsmBasisSystem.PolynomialType} basis families.</li>
- * </ul>
- *
- * <p>{@code testAmericanMaxOption} (multi-asset American max-of-N call) is
- * body-filled and active as of Phase MC-extras WI-6 — drives
- * {@link MCAmericanMaxEngine} to reproduce the Glasserman 2004 reference
- * values [8.08, 13.90, 21.34] within 2.34 error estimates.
  */
 public class MCLongstaffSchwartzEngineTest {
 
@@ -138,10 +125,7 @@ public class MCLongstaffSchwartzEngineTest {
 
     @Test
     public void testAmericanMaxOption() {
-        // Phase MC-extras WI-6: Java port of test-suite/mclongstaffschwartzengine.cpp
-        // ::testAmericanMaxOption.
-        // Reference values from "Monte Carlo Methods in Financial Engineering"
-        // (Glasserman, 2004 Springer, p. 462): expected = {8.08, 13.90, 21.34}.
+        // Reference: mclongstaffschwartzengine.cpp.
 
         final Option.Type type = Option.Type.Call;
         final double strike = 100.0;

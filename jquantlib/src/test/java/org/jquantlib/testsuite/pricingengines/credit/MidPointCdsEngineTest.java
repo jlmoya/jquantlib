@@ -1,8 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Java port test for Phase 3b Track B MidPointCdsEngine — cross-validates a
- lattice of CDS NPVs / fair-spreads against the C++ probe.
-*/
+ */
 
 package org.jquantlib.testsuite.pricingengines.credit;
 
@@ -42,7 +40,7 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 3b Track B fingerprint test for {@link MidPointCdsEngine}.
+ * fingerprint test for {@link MidPointCdsEngine}.
  *
  * <p>Cross-validates CDS NPV / leg breakdown / fair spread / fair upfront
  * for a 7-case lattice (Buyer/Seller, running-only vs upfront+running, varied
@@ -186,7 +184,7 @@ public class MidPointCdsEngineTest {
      * Sanity test: at-par CDS has fair-spread close to running-spread modulo
      * the small "365/360 + day-count + discount" noise that the C++ probe also
      * captures. This is independent of any reference file, ensuring the
-     * Phase 3b L0 wiring + Track B engine remain coupled correctly.
+     *  wiring and engine remain coupled correctly.
      */
     @Test
     public void atParCdsFairSpreadIsCloseToInputSpread() {

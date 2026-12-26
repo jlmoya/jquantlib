@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Cross-validated tests for YearOnYearInflationSwap against
- QuantLib v1.42.1 via
- migration-harness/references/instruments/year_on_year_inflation_swap.json
- (Phase 2q B).
-*/
+ */
 package org.jquantlib.testsuite.instruments;
 
 import java.util.ArrayList;

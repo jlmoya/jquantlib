@@ -39,7 +39,6 @@
 
 package org.jquantlib.testsuite.instruments;
 
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -676,10 +675,6 @@ public class DividendOptionTest {
                         false, -Constants.NULL_REAL, model));
         final double calculated = option.NPV();
 
-        // Theta behaviour — C++ throws for Spot (dividend-at-T0 hits a stopping-time = 0 / theta-rollback edge)
-        // and is expected to return a finite value for Escrowed (PV-discounted dividends don't pin a grid node).
-        // Java now mirrors C++ as of Phase 1.2-C (Fdm1DimSolver T=0 NaN → NULL_REAL fix, commit f89df992):
-        // option.theta() on Spot throws "theta not provided" (was: returned NaN). Escrowed remains finite.
         switch ( model ) {
             case Spot:
                 try {

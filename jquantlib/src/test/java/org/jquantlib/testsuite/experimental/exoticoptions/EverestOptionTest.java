@@ -36,10 +36,6 @@ import org.junit.Test;
 /**
  * Java port of {@code test-suite/everestoption.cpp::testCached} v1.42.1.
  *
- * <p>Phase 5e.5b-CFC-d-27: un-ignored + body-filled after MT long-seed
- * dispatch (commit {@code 3bfef9c2}) and PseudoSqrt(Spectral) column-order
- * fix (commit {@code b83f5776}).
- *
  * <p>Source: {@code test-suite/everestoption.cpp} v1.42.1 @ {@code 099987f0ca}.
  */
 public class EverestOptionTest {

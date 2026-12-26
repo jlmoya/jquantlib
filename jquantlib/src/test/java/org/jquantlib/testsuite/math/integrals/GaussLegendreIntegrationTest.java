@@ -1,12 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Smoke test for the Phase 4a.5 A.5.1 port of GaussLegendreIntegration
- (and its dependency GaussJacobiPolynomial) against textbook analytical
- values. Coverage:
-   1. Polynomial exactness — Gauss-Legendre with n nodes integrates
-      polynomials of degree <= 2n-1 exactly on [-1, 1].
-   2. Smooth analytical integrands (cos, exp) at modest order n=16.
  */
 package org.jquantlib.testsuite.math.integrals;
 
@@ -19,16 +12,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4a.5 A.5.1 — GaussLegendreIntegration smoke tests.
+ * GaussLegendreIntegration smoke tests.
  *
  * <p>Verifies the runtime Golub-Welsch eigendecomposition path through
  * {@link org.jquantlib.math.integrals.GaussJacobiPolynomial} (alpha=beta=0)
  * computes correct nodes/weights for the Gauss-Legendre quadrature on
  * {@code [-1, 1]} with {@code w(x)=1}.
- *
- * <p>Tolerance tier per phase1-design §4.2 is LOOSE (1e-8) for numerical
- * integration. For polynomial exactness we tighten to 1e-12 since the rule
- * should be exact up to round-off.
  */
 public class GaussLegendreIntegrationTest {
 

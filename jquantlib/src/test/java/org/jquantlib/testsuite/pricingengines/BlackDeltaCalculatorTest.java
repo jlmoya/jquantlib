@@ -58,9 +58,7 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1
- * {@code test-suite/blackdeltacalculator.cpp} (Phase 5e.5b-CFC-d-29).
- *
+ * Reference: blackdeltacalculator.cpp.
  * <p>Exercises the FX premium-adjusted / unadjusted delta conventions
  * implemented in {@link BlackDeltaCalculator}: {@code testDeltaValues},
  * {@code testDeltaPriceConsistency}, {@code testPutCallParity},

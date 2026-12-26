@@ -32,9 +32,6 @@ import org.jquantlib.time.Date;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-75 port of {@code test-suite/twoassetbarrieroption.cpp}
- * v1.42.1 (144 LOC, 1 case).
- *
  * <p>Exercises the two-asset barrier option (Heynen-Kat 1994 closed form;
  * the payoff depends on asset 1, the barrier is monitored on asset 2)
  * cross-validated against the Haug 1998 reference table for the four

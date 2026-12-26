@@ -622,13 +622,9 @@ public class ObservableTest {
      * helper lifetime via {@code weak_ptr} inside the deferred queue.
      *
      * <p>Java port: {@link ZeroCouponInflationSwapHelper} is GC-managed,
-     * but the deferred-updates path is still exercised end-to-end —
+     * but the deferred-updates path is still exercised end-to-end
      * the test passes if the construct / disable / setEvaluationDate /
      * enable sequence runs to completion without throwing.
-     *
-     * <p>Phase 5e.5b-CFC-d-209 — un-ignored after
-     * {@link ZeroCouponInflationSwapHelper} landed
-     * (Phase 5e.5b-CFC-d-204).
      */
     @Test
     public void testDeferredObserverLifetime() {

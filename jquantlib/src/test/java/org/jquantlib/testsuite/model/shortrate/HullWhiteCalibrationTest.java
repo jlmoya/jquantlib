@@ -1,6 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Tests for HullWhite arguments_-indirection. See phase2b-design §3.3 WI-3.
  */
 package org.jquantlib.testsuite.model.shortrate;
 
@@ -146,12 +145,7 @@ public class HullWhiteCalibrationTest {
 
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final JSONArray samples = exp.getJSONArray("samples");
-        // Phase 2g WI-1: tight tier promotion (was LOOSE due to pre-fix
-        // Brent.solveImpl Java/C++ pre-loop init divergence — same noise
-        // floor as BK tree). Phase 2g WI-1 aligned Java Brent with C++
-        // brent.hpp; the per-step phi calibration now matches C++
-        // bit-faithfully and the tree discount/underlying values match
-        // at tight tier.
+
         for (int k = 0; k < samples.length(); k++) {
             final JSONObject s = samples.getJSONObject(k);
             final int i = s.getInt("i");

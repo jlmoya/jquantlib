@@ -43,8 +43,6 @@ import org.junit.Test;
  * confirm: (a) the right {@code Type} flag is set by each constructor, (b) the {@code capRates}
  * / {@code floorRates} accessors return the expected populated/empty vectors, (c) all four are
  * still instances of {@link InflationCapFloor}.
- *
- * @author JQuantLib migration team (Phase 2 L3-A)
  */
 public class Phase2L3AYoYInflationCapFloorAliasTest {
 

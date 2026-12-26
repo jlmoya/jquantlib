@@ -44,7 +44,6 @@ import org.jquantlib.math.matrixutilities.internal.Address;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.junit.Test;
 
-
 /**
  *
  * @author Richard Gomes
@@ -54,7 +53,6 @@ public class ArrayTest {
 
     private final Set<Address.Flags> jFlags;
     private final Set<Address.Flags> fFlags;
-
 
     public ArrayTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -94,7 +92,6 @@ public class ArrayTest {
         return true;
     }
 
-
     /** The array itself, a range of a longer one, a range of that range, and the same with the other addressing. */
     private List<Array> views(final Set<Address.Flags> flags) {
         final Array a = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flags);
@@ -114,7 +111,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void toFortran() {
         toFortran(jFlags);
@@ -126,7 +122,6 @@ public class ArrayTest {
             converted(a, a.toFortran(), fFlags);
         }
     }
-
 
     @Test
     public void toJava() {
@@ -194,7 +189,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void iterator() {
         iterator(jFlags, jFlags);
@@ -218,9 +212,6 @@ public class ArrayTest {
             pos++;
         }
     }
-
-
-
 
     @Test
     public void testClone() {
@@ -251,7 +242,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void abs() {
         abs(jFlags, jFlags);
@@ -281,7 +271,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void accumulate() {
         final Array aA = new Array(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0 });
@@ -298,7 +287,6 @@ public class ArrayTest {
             fail("'accumulate' failed");
         }
     }
-
 
     @Test
     public void add() {
@@ -332,7 +320,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void addAssign() {
         addAssign(jFlags, jFlags);
@@ -365,7 +352,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void sub() {
         sub(jFlags, jFlags);
@@ -397,7 +383,6 @@ public class ArrayTest {
             }
         }
     }
-
 
     @Test
     public void subAssign() {
@@ -433,7 +418,6 @@ public class ArrayTest {
             }
         }
     }
-
 
     @Test
     public void mul() {
@@ -494,7 +478,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void mulAssign() {
         mulAssign(jFlags, jFlags);
@@ -530,7 +513,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void div() {
         div(jFlags, jFlags);
@@ -562,7 +544,6 @@ public class ArrayTest {
             }
         }
     }
-
 
     @Test
     public void divAssign() {
@@ -599,7 +580,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void dotProduct() {
         dotProduct(jFlags, jFlags);
@@ -622,13 +602,11 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void innerProduct() {
         // when working with real numbers, both dotProduct and innerProduct give the same results
         dotProduct();
     }
-
 
     @Test
     public void outerProduct() {
@@ -658,7 +636,6 @@ public class ArrayTest {
             fail("'outerProduct' failed");
         }
     }
-
 
     @Test
     public void transform() {
@@ -699,12 +676,11 @@ public class ArrayTest {
         }
     }
 
-
     /**
      * @see <a href="http://gcc.gnu.org/viewcvs/trunk/libstdc%2B%2B-v3/testsuite/25_algorithms/lower_bound/">lower_bound test cases</a>
      */
     @Test
-    //TODO: test range(augmented(...))
+
     public void lowerBound_Case1() {
         lowerBound_Case1(jFlags);
         lowerBound_Case1(fFlags);
@@ -731,12 +707,11 @@ public class ArrayTest {
         }
     }
 
-
     /**
      * @see <a href="http://gcc.gnu.org/viewcvs/trunk/libstdc%2B%2B-v3/testsuite/25_algorithms/lower_bound/">lower_bound test cases</a>
      */
     @Test
-    //TODO: test range(augmented(...))
+
     public void lowerBound_Case2() {
         lowerBound_Case2(jFlags, jFlags);
         lowerBound_Case2(jFlags, fFlags);
@@ -790,13 +765,11 @@ public class ArrayTest {
             assertTrue(MESSAGE, pos==2+offsetC);
     }
 
-
-
     /**
      * @see <a href="http://gcc.gnu.org/viewcvs/trunk/libstdc%2B%2B-v3/testsuite/25_algorithms/upper_bound/">upper_bound test cases</a>
      */
     @Test
-    //TODO: test range(augmented(...))
+
     public void upperBound_Case1() {
         upperBound_Case1(jFlags);
         upperBound_Case1(fFlags);
@@ -823,12 +796,11 @@ public class ArrayTest {
         }
     }
 
-
     /**
      * @see <a href="http://gcc.gnu.org/viewcvs/trunk/libstdc%2B%2B-v3/testsuite/25_algorithms/upper_bound/">upper_bound test cases</a>
      */
     @Test
-    //TODO: test range(augmented(...))
+
     public void upperBound_Case2() {
         upperBound_Case2(jFlags, jFlags);
         upperBound_Case2(jFlags, fFlags);
@@ -848,7 +820,6 @@ public class ArrayTest {
         final String MESSAGE = "upperBound Case 2 failed";
 
         final int N = A.size();
-
 
             final double first = A.first();
             final double  last = A.last();
@@ -884,7 +855,6 @@ public class ArrayTest {
             assertTrue(MESSAGE, pos==2+offsetC);
     }
 
-
     @Test
     public void adjacentDifference() {
         adjacentDifference(jFlags, jFlags);
@@ -901,7 +871,6 @@ public class ArrayTest {
         adjacentDifference(range(augmented(range(augmented(aA)))), range(augmented(range(augmented(aB)))));
     }
 
-
     private void adjacentDifference(final Array aA, final Array aB) {
         final Array result = aA.adjacentDifference();
         if (result == aA) {
@@ -914,7 +883,6 @@ public class ArrayTest {
             fail("'adjacentDifferences' failed");
         }
     }
-
 
     @Test
     public void exp() {
@@ -945,7 +913,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void fillScalar() {
         fillScalar(jFlags, jFlags);
@@ -969,7 +936,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void fillArray() {
         fillArray(jFlags, jFlags);
@@ -992,11 +958,6 @@ public class ArrayTest {
             fail("'fill' failed");
         }
     }
-
-
-
-
-
 
     @Test
     public void first() {
@@ -1035,7 +996,6 @@ public class ArrayTest {
             fail("'last' failed");
         }
     }
-
 
     @Test
     public void log() {
@@ -1088,7 +1048,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void max() {
         max(jFlags);
@@ -1110,7 +1069,6 @@ public class ArrayTest {
             fail("'max' failed");
         }
     }
-
 
     @Test
     public void sort() {
@@ -1137,7 +1095,6 @@ public class ArrayTest {
             fail("'sort' failed");
         }
     }
-
 
     @Test
     public void sqrt() {
@@ -1168,7 +1125,6 @@ public class ArrayTest {
         }
     }
 
-
     @Test
     public void sqr() {
         sqr(jFlags, jFlags);
@@ -1198,10 +1154,7 @@ public class ArrayTest {
         }
     }
 
-
-    // -----------------------------------------------------------------------
-    // C++ test-suite/array.cpp ports (Phase1-cert-D5-C-R2)
-    // -----------------------------------------------------------------------
+    // C++ test-suite/array.cpp ports
 
     /** The functions of C++'s {@code Array} element by element, against those of a single number. */
     @Test
@@ -1372,7 +1325,6 @@ public class ArrayTest {
         assertTrue("size after second shrink", a.size() == 10);
         assertTrue("second shrink must preserve backing buffer", a.$ == bufBeforeNoop);
     }
-
 
     @Test
     public void swap() {

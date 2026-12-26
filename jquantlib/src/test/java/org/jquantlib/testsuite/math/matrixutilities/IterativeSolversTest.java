@@ -1,9 +1,5 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
-
- Cross-validation tests for BiCGStab and GMRES iterative solvers (Phase 2l
- Track A). Reference values from migration-harness QuantLib v1.42.1 probe.
- Tolerance tier: TIGHT (abs 1e-14 + rel 1e-12).
  */
 package org.jquantlib.testsuite.math.matrixutilities;
 

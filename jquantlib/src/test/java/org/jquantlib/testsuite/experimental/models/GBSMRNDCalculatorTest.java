@@ -30,7 +30,7 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j tests for {@link GBSMRNDCalculator}.
+ * tests for {@link GBSMRNDCalculator}.
  *
  * <p>For flat constant-vol BS model the CDF should match the lognormal CDF
  * analytically: P(S_T <= k) = N( [ln(k/F) / (vol*sqrt(T))] - vol*sqrt(T)/2 )
@@ -38,8 +38,6 @@ import static org.junit.Assert.*;
  *
  * <p>Reference: closed-form lognormal CDF. Tolerance: tight {@code 1e-5}
  * (finite-difference CDF approximation).
- *
- * @author Phase 4j port
  */
 public class GBSMRNDCalculatorTest {
 

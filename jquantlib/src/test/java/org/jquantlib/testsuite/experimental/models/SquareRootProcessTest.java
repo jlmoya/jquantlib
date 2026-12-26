@@ -11,11 +11,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-/**
- * Phase 4j tests for {@link SquareRootProcess}.
- *
- * @author Phase 4j port
- */
+/** tests for {@link SquareRootProcess}. */
 public class SquareRootProcessTest {
 
     @Test

@@ -25,7 +25,7 @@ import org.junit.Test;
  * {@code test-suite/distributions.cpp} {@code checkBivariateAtZero<...>} and
  * {@code checkBivariateTail<...>} called with the West-2004 template parameter.
  *
- * <p>Phase 2 L1-D port.
+ * <p> port.
  */
 public class BivariateCumulativeNormalDistributionWe04DPTest {
 

@@ -57,8 +57,6 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
 /**
- * Integration test for {@link MCEuropeanBasketEngine} (Phase 4i.5 WI-1).
- *
  * <p>Cross-validates the MC NPV against simple analytic identities for
  * basket options on independent (uncorrelated) GBM assets and the
  * single-asset degenerate case.

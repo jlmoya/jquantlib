@@ -40,7 +40,6 @@ public class FDDividendOptionTest implements Runnable {
 
     private final boolean quiet = false;
 
-
     public FDDividendOptionTest() {
         this.calendar = new Target();
         this.today = new Date(15, Month.May, 1998);
@@ -92,7 +91,6 @@ public class FDDividendOptionTest implements Runnable {
         final double rho    = option.rho();
 
         // market price: simply guess something 10% higher than theoretical
-        //FIXME
         final double ivol = option.impliedVolatility(value*1.10);
 
         if (!quiet) {
@@ -129,7 +127,6 @@ public class FDDividendOptionTest implements Runnable {
         final double rho   = option.rho();
 
         // market price: simply guess something 10% higher than theoretical
-        //FIXME
         final double ivol = option.impliedVolatility(value*1.10);
 
         if (!quiet) {

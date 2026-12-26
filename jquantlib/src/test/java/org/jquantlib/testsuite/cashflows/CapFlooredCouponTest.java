@@ -64,18 +64,7 @@ import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/capflooredcoupon.cpp (Phase 5e).
- *
- * <p>Mirrors {@code BOOST_AUTO_TEST_CASE(testLargeRates)} and
- * {@code BOOST_AUTO_TEST_CASE(testDecomposition)} from
- * {@code test-suite/capflooredcoupon.cpp}.  Both exercise the
- * cap/floored IBOR leg pricing pipeline via
- * {@link PricerSetter#setCouponPricer(Leg, org.jquantlib.cashflow.FloatingRateCouponPricer)}
- * wiring through the {@link BlackIborCouponPricer}.  Body-filled in
- * Phase 5e.5b-CFC-d-31 after the {@code CappedFlooredIborCouponVisitor}
- * was wired into {@link PricerSetter}.
- */
+/** Java port of QuantLib v1.44.1 test-suite/capflooredcoupon.cpp. */
 public class CapFlooredCouponTest {
 
     public CapFlooredCouponTest() {

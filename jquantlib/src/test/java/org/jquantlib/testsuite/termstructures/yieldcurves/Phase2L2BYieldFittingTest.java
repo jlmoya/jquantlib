@@ -34,22 +34,20 @@ import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
- * Cross-validation tests for the Phase2-L2-B yield fitting methods ports.
+ * Cross-validation tests for the yield fitting methods ports.
  *
- * <p>Reference values come from the C++ v1.42.1 formulas in
+ * <p>Reference values come from the C++ v1.44.1 formulas in
  * {@code ql/termstructures/yield/nonlinearfittingmethods.cpp} evaluated symbolically
  * (no external probe required because all four methods are pure closed-form discount
  * functions of an {@code x[]} parameter vector).
  *
  * <p>Covers:
  * <ul>
- *   <li>{@link ExponentialSplinesFitting} — constrained and unconstrained, free vs. fixed kappa.</li>
- *   <li>{@link CubicBSplinesFitting}      — constrained and unconstrained.</li>
- *   <li>{@link NaturalCubicFitting}       — natural-cubic-spline discount.</li>
- *   <li>Size + clone semantics.</li>
+ * <li>{@link ExponentialSplinesFitting} — constrained and unconstrained, free vs. fixed kappa.</li>
+ * <li>{@link CubicBSplinesFitting}      — constrained and unconstrained.</li>
+ * <li>{@link NaturalCubicFitting}       — natural-cubic-spline discount.</li>
+ * <li>Size + clone semantics.</li>
  * </ul>
- *
- * <p>Phase 2 forward closure L2-B.
  */
 public class Phase2L2BYieldFittingTest {
 

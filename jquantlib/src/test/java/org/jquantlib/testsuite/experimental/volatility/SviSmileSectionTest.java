@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f smoke tests for SVI smile section + checkSviParameters.
+ * smoke tests for SVI smile section + checkSviParameters.
  *
  * <p>Validates parameter checks, total-variance closed form, and that
  * {@link SviSmileSection#volatilityImpl(double)} reproduces the expected

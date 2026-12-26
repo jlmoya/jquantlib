@@ -46,17 +46,17 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Construction smoke test for {@link AmortizingFloatingRateBond} (Phase 5d.5-Bonds).
+ * Construction smoke test for {@link AmortizingFloatingRateBond}.
  *
  * <p>The C++ test-suite has no dedicated {@code amortizingfloatingratebond} cases
  * (the existing {@code amortizingbond.cpp} covers fixed-rate only). The
  * present test exercises the construction path of the simplest 5-arg
  * overload and asserts:
  * <ol>
- *   <li>cashflows are non-empty,</li>
- *   <li>each Coupon's nominal aligns with the supplied amortizing
- *       notionals vector,</li>
- *   <li>maturity date matches the schedule end date.</li>
+ * <li>cashflows are non-empty,</li>
+ * <li>each Coupon's nominal aligns with the supplied amortizing
+ * notionals vector,</li>
+ * <li>maturity date matches the schedule end date.</li>
  * </ol>
  */
 public class AmortizingFloatingRateBondSmokeTest {

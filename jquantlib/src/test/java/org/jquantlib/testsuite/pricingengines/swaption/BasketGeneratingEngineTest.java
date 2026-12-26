@@ -54,12 +54,12 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2k Track B fingerprint test for {@link BasketGeneratingEngine}.
+ * fingerprint test for {@link BasketGeneratingEngine}.
  *
  * <p>Validates {@code NonstandardSwaption.calibrationBasket()} against the C++
  * oracle in
  * {@code migration-harness/cpp/probes/pricingengines/swaption/basket_generating_engine_probe.cpp}
- * (C++ QuantLib v1.42.1).
+ * (C++ QuantLib v1.44.1).
  *
  * <p>Verifies:
  * <ul>
@@ -67,6 +67,7 @@ import org.junit.Test;
  * <li>{@code helper_vols}: constant-vol surface → 0.15 for all helpers (TIGHT).
  * <li>Fixed rates and notionals of each helper swap.
  * </ul>
+ *
  * <p>Single {@code @Test} with collect-all-failures pattern.
  */
 public class BasketGeneratingEngineTest {

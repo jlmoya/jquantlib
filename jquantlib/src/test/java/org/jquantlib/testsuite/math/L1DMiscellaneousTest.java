@@ -39,7 +39,7 @@ import org.junit.Test;
  * Tests for L1-D miscellaneous batch: DoublingConvergenceSteps, StatsHolder,
  * BiCGStabResult, GMRESResult, SalvagingAlgorithm, OdeFctWrapper.
  *
- * <p>Phase 2 L1-D port.
+ * <p> port.
  */
 public class L1DMiscellaneousTest {
 

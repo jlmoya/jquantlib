@@ -506,11 +506,6 @@ public class OvernightIndexedCouponTest {
         checkOis("coupon amount", pastCoupon.amount(), expectedAmount, 1e-8);
     }
 
-    /**
-     * Mirror of C++ {@code testPastSpreadedCouponRate} (cpp:346-367).
-     * Un-ignored in Phase 5e.5b-CFC-d-182 — daily-spread compounding is
-     * implemented in {@link CompoundingOvernightIndexedCouponPricer#compute}.
-     */
     @Test
     public void testPastSpreadedCouponRate() {
         QL.info("Testing rate for past overnight-indexed coupon with compounded spread...");
@@ -1376,17 +1371,12 @@ public class OvernightIndexedCouponTest {
     }
 
     /**
+     * Reference: oiscoupon_lockout_legnpv_probe.cpp.
      * Mirror of C++ {@code testOvernightLegNPV}
      * (overnightindexedcoupon.cpp:1018-1036). Builds a quarterly SOFR leg with
      * {@code lockoutDays=3} and {@code telescopicValueDates=true}, then sums
      * {@code cf.amount() * discount(cf.date())} over a flat 0.15% / Act-360
-     * discount curve and compares to the cached NPV captured from C++ v1.42.1.
-     *
-     * <p>Expected NPV {@code 34883.949669756257} matches the C++ hardcoded
-     * value verbatim and was reproduced by
-     * {@code migration-harness/cpp/probes/cashflows/oiscoupon_lockout_legnpv_probe.cpp};
-     * see {@code migration-harness/references/cashflows/oiscoupon_lockout_legnpv.json}
-     * (Phase 5e.5b-CFC-d-241).
+     * discount curve and compares to the cached NPV captured from C++ v1.44.1.
      */
     @Test
     public void testOvernightLegNPV() {

@@ -39,12 +39,10 @@ import org.junit.Test;
 
 /**
  * Cross-validated metadata test for {@link GenericIndexes} against
- * C++ v1.42.1 {@code QuantLib::GenericRegion}, {@code GenericCPI} and
+ * C++ v1.44.1 {@code QuantLib::GenericRegion}, {@code GenericCPI} and
  * {@code YYGenericCPI} reference values.
  *
  * <p>All checks are string-exact (TIGHT — metadata is deterministic).
- *
- * @author JQuantLib migration contributors (Phase 2s L0)
  */
 public class GenericIndexesTest {
 

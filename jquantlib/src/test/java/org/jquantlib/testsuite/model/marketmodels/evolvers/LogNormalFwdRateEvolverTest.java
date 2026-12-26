@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3i Commit 2.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
  */
@@ -30,9 +30,6 @@ import org.jquantlib.model.marketmodels.evolvers.volprocesses.SquareRootAndersen
 import org.junit.Test;
 
 /**
- * Phase 3i Commit 2 — structural tests for log-normal forward-rate evolvers
- * (Euler, Pc, Balland).
- *
  * <p>Uses a minimal flat-vol mock {@link MarketModel} together with a
  * deterministic zero-Brownian generator. That setup makes the closed-form
  * expectation computable: with all Brownian increments equal to zero the

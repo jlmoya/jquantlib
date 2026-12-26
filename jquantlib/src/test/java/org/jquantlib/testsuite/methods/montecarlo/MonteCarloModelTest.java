@@ -34,11 +34,8 @@ import org.jquantlib.methods.montecarlo.Sample;
 import org.junit.Test;
 
 /**
- * Java port of the structural integration tests for
- * {@code QuantLib::MonteCarloModel} (Phase 5h.5-MC-INFRA WI-5).
- *
  * <p>These tests use a synthetic non-{@code Path} payload (a boxed
- * {@code Double}) so they are independent of the path-generator port —
+ * {@code Double}) so they are independent of the path-generator port
  * they exercise the addSamples / accumulator / antithetic / control-variate
  * branches directly.
  */

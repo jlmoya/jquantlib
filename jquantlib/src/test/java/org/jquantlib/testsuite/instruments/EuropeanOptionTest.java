@@ -121,7 +121,6 @@ import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 import org.junit.function.ThrowingRunnable;
 
-
 /**
  * European Options test suite
  *
@@ -134,7 +133,6 @@ public class EuropeanOptionTest {
     public EuropeanOptionTest() {
         QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
     }
-
 
     private record EuropeanOptionData(Option.Type type, /*@Real*/ double strike,
                                       double s, /*@Real*/ double q,
@@ -168,7 +166,6 @@ public class EuropeanOptionTest {
         PseudoMonteCarlo, QuasiMonteCarlo,
         FFT; }
 
-
     private GeneralizedBlackScholesProcess makeProcess(
             final Quote u,
             final YieldTermStructure q,
@@ -180,7 +177,6 @@ public class EuropeanOptionTest {
                 new Handle<YieldTermStructure>(r),
                 new Handle<BlackVolTermStructure>(vol));
     }
-
 
     private VanillaOption makeOption(
             final StrikedTypePayoff payoff,
@@ -251,11 +247,9 @@ public class EuropeanOptionTest {
         return option;
     }
 
-
     private int timeToDays(/*@Time*/ final double t) {
         return (int) (t*360+0.5);
     }
-
 
     @Test
     public void testValues() {
@@ -340,13 +334,11 @@ public class EuropeanOptionTest {
             rRate.setValue(values[i].r());
             vol.setValue(values[i].v());
 
-
             final BlackScholesMertonProcess stochProcess = new BlackScholesMertonProcess(
                     new Handle<Quote>(spot),
                     new Handle<YieldTermStructure>(qTS),
                     new Handle<YieldTermStructure>(rTS),
                     new Handle<BlackVolTermStructure>(volTS));
-
 
             final EuropeanOption option = new EuropeanOption(payoff, exercise);
             option.setPricingEngine(new AnalyticEuropeanEngine(stochProcess));
@@ -394,7 +386,6 @@ public class EuropeanOptionTest {
         // tolerance is fixed
         final double tolerance = 1e-4;
 
-
         final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter         dc    = new Actual360();
@@ -406,7 +397,6 @@ public class EuropeanOptionTest {
         final YieldTermStructure    rTS   = Utilities.flatRate(today, rRate, dc);
         final SimpleQuote           vol   = new SimpleQuote(0.0);
         final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
-
 
         StrikedTypePayoff payoff;
         Date exDate;
@@ -584,7 +574,6 @@ public class EuropeanOptionTest {
                     values[i].result(), calculated, error, tolerance);
         }
 
-
         //testing theta per day
         i++;
         payoff = new PlainVanillaPayoff(values[i].type(), values[i].strike());
@@ -604,7 +593,6 @@ public class EuropeanOptionTest {
             REPORT_FAILURE("theta per day", payoff, exercise, values[i].s(), values[i].q(), values[i].r(), today, values[i].v(),
                     values[i].result(), calculated, error, tolerance);
         }
-
 
         //testing rho
         i++;
@@ -647,7 +635,6 @@ public class EuropeanOptionTest {
         }
     }
 
-
     @Test
     public void testGreeks() {
         QL.info("Testing analytic European option greeks...");
@@ -687,7 +674,7 @@ public class EuropeanOptionTest {
             for (final double strike : strikes) {
                 for (final double residualTime : residualTimes) {
 
-                    final Date exDate = today.add( timeToDays(residualTime) ); //TODO: code review
+                    final Date exDate = today.add( timeToDays(residualTime) );
                     final Exercise exercise = new EuropeanExercise(exDate);
 
                     for (int kk=0; kk<4; kk++) {
@@ -696,7 +683,7 @@ public class EuropeanOptionTest {
                         if (kk==0) {
                             payoff = new PlainVanillaPayoff(type, strike);
                         } else if (kk==1) {
-                            //FIXME check constructor
+
                             payoff = new CashOrNothingPayoff(type, strike, 100);
                         } else if (kk==2) {
                             payoff = new AssetOrNothingPayoff(type, strike);
@@ -817,7 +804,6 @@ public class EuropeanOptionTest {
         }
 
     }
-
 
     @Test
     public void testImpliedVol() {
@@ -987,8 +973,6 @@ public class EuropeanOptionTest {
         }
     }
 
-
-
     private void testEngineConsistency(
             final EngineType engine,
             final int binomialSteps, final int samples,
@@ -1088,7 +1072,6 @@ public class EuropeanOptionTest {
         }
     }
 
-
     @Test
     public void testJRBinomialEngines() {
 
@@ -1104,7 +1087,6 @@ public class EuropeanOptionTest {
         relativeTol.put("theta", 0.03);
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
-
 
     @Test
     public void testCRRBinomialEngines() {
@@ -1122,7 +1104,6 @@ public class EuropeanOptionTest {
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
 
-
     @Test
     public void testEQPBinomialEngines() {
 
@@ -1138,7 +1119,6 @@ public class EuropeanOptionTest {
         relativeTol.put("theta", 0.03);
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
-
 
     @Test
     public void testTGEOBinomialEngines() {
@@ -1156,7 +1136,6 @@ public class EuropeanOptionTest {
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
 
-
     @Test
     public void testTIANBinomialEngines() {
 
@@ -1172,7 +1151,6 @@ public class EuropeanOptionTest {
         relativeTol.put("theta", 0.03);
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
-
 
     @Test
     public void testLRBinomialEngines() {
@@ -1190,7 +1168,6 @@ public class EuropeanOptionTest {
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
 
-
     @Test
     public void testJOSHIBinomialEngines() {
 
@@ -1206,7 +1183,6 @@ public class EuropeanOptionTest {
         relativeTol.put("theta", 0.03);
         testEngineConsistency(engine, timeSteps, samples, relativeTol, true);
     }
-
 
     private static BlackScholesMertonProcess flatProcess(final Date today, final double q, final double r,
             final double vol, final DayCounter dc) {
@@ -1311,12 +1287,10 @@ public class EuropeanOptionTest {
         testEngineConsistency(engine, timeSteps, gridPoints, relativeTol, true);
     }
 
-
     @Test
     public void testIntegralEngines() {
 
         QL.info("Testing integral engines against analytic results...");
-
 
         final EngineType engine = EngineType.Integral;
         final int timeSteps = 300;
@@ -1325,7 +1299,6 @@ public class EuropeanOptionTest {
         relativeTol.put("value", 0.0001);
         testEngineConsistency(engine, timeSteps, gridPoints, relativeTol);
     }
-
 
     @Test
     public void testMcEngines() {

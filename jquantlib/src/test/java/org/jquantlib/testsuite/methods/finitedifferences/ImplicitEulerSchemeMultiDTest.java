@@ -36,7 +36,7 @@ import org.junit.Test;
  * exercised when {@code map.size() != 1}. The 1-D fast path is already
  * covered by the schemes derived from it (CrankNicolson, TrBDF2, etc.) in
  * {@link FdmSchemesTest}; this test specifically validates the
- * BiCGStab and GMRES iterative-solver branches added in Phase 5j.5.
+ * BiCGStab and GMRES iterative-solver branches added in
  *
  * <p>Oracle: 2-D heat equation
  * {@code u_t = u_xx + u_yy} on {@code [0, pi] x [0, pi]} with Dirichlet
@@ -49,8 +49,6 @@ import org.junit.Test;
  * physical discretization error. We also cross-check the two iterative
  * solvers against each other and verify the iteration counter is non-zero
  * (the multi-d branch was actually engaged).
- *
- * @author Phase 5j.5 — multi-d ImplicitEulerScheme test
  */
 public class ImplicitEulerSchemeMultiDTest {
 
@@ -237,7 +235,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — BiCGStab path: residual check after one step
+    // BiCGStab path: residual check after one step
     // =========================================================================
 
     @Test
@@ -272,7 +270,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — GMRES path: residual check after one step
+    // GMRES path: residual check after one step
     // =========================================================================
 
     @Test
@@ -307,7 +305,7 @@ public class ImplicitEulerSchemeMultiDTest {
     }
 
     // =========================================================================
-    // @Test — BiCGStab and GMRES agree on the result of a single step
+    // BiCGStab and GMRES agree on the result of a single step
     // =========================================================================
 
     @Test

@@ -37,11 +37,6 @@ import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.time.TimeGrid;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 ql/methods/montecarlo/multipath.hpp
- * structural tests (Phase 5h.5-MC-INFRA WI-2). TIGHT tier — structural
- * identities only.
- */
 public class MultiPathTest {
 
     public MultiPathTest() {

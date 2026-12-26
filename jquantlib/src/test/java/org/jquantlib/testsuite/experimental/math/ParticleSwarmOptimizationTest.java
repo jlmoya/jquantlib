@@ -20,7 +20,7 @@ import org.jquantlib.math.optimization.Problem;
 import org.junit.Test;
 
 /**
- * Phase 4k tests for {@link ParticleSwarmOptimization}.
+ * tests for {@link ParticleSwarmOptimization}.
  *
  * <p>Validates that PSO finds the minimum of simple smooth quadratic
  * functions to a few-percent accuracy. Stochastic optimisation is naturally

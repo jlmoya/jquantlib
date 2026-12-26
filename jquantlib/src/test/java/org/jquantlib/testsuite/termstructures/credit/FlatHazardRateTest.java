@@ -1,10 +1,6 @@
 /*
  Copyright (C) 2026 JQuantLib migration contributors.
- Smoke tests for FlatHazardRate (Phase 3a L0).
- Cross-validated against the C++ closed forms:
-   S(t) = exp(-h t)
-   p(d1,d2) = S(d1) - S(d2)
-*/
+ */
 package org.jquantlib.testsuite.termstructures.credit;
 
 import static org.jquantlib.testsuite.util.Tolerance.assertTight;
@@ -31,11 +27,11 @@ import org.junit.Test;
  * needing CDS support: {@code testDefaultProbability} and
  * {@code testFlatHazardRate} (both inlined here as L0 smoke tests).
  *
- * <p>Phase 3a L0 — first credit-subsystem tests. Validates that:
+ * <p>first credit-subsystem tests. Validates that:
  * <ul>
- *   <li>{@code FlatHazardRate.survivalProbability(t)} matches {@code exp(-h t)}.
- *   <li>{@code defaultProbability(d1, d2)} matches {@code p(d2) - p(d1)}.
- *   <li>Date- and time-based accessors agree.
+ * <li>{@code FlatHazardRate.survivalProbability(t)} matches {@code exp(-h t)}.
+ * <li>{@code defaultProbability(d1, d2)} matches {@code p(d2) - p(d1)}.
+ * <li>Date- and time-based accessors agree.
  * </ul>
  */
 public class FlatHazardRateTest {

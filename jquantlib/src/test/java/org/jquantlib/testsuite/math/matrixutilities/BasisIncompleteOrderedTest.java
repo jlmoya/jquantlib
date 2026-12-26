@@ -22,9 +22,7 @@ import org.jquantlib.math.matrixutilities.BasisIncompleteOrdered;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.junit.Test;
 
-/**
- * Tests for {@link BasisIncompleteOrdered} — Phase 3j Track B align.
- */
+/** Tests for {@link BasisIncompleteOrdered}. */
 public class BasisIncompleteOrderedTest {
 
     public BasisIncompleteOrderedTest() {

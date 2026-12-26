@@ -78,16 +78,14 @@ import static org.jquantlib.testsuite.util.Tolerance.assertTight;
 import static org.junit.Assert.*;
 
 /**
- * Phase 4j smoke tests for {@link NormalCLVModel}.
+ * smoke tests for {@link NormalCLVModel}.
  *
  * <p>Tests mirror the structure of the C++ {@code normalclvmodel.cpp} test
  * {@code testBSCumlativeDistributionFunction}: flat BS model, constant vol,
  * compare CDF with manual Black-Scholes CDF values.
  *
- * <p>Reference values from QuantLib v1.42.1 {@code NormalCLVModel::cdf},
+ * <p>Reference values from QuantLib v1.44.1 {@code NormalCLVModel::cdf},
  * cross-validated by running the C++ test suite.
- *
- * @author Phase 4j port
  */
 public class NormalCLVModelTest {
 
@@ -279,12 +277,7 @@ public class NormalCLVModelTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    //  Phase 1 D5-D R3 — four faithful ports of v1.42.1 normalclvmodel.cpp.
-    //  These are stronger than the existing Java smoke tests above (which
-    //  only assert monotonicity / sign / round-trip) and cross-validate the
-    //  full CDF / collocation / MC pipeline against the C++ reference.
-    // -----------------------------------------------------------------------
+    // Reference: normalclvmodel.cpp.
 
     /**
      * Mirrors C++ {@code testBSCumlativeDistributionFunction}
@@ -353,14 +346,6 @@ public class NormalCLVModelTest {
      * vs direct Fourier inversion via {@code HestonRNDCalculator}) agree to
      * well within 1e-6 across the iteration {@code x=10..385 step 25}; max
      * empirical residual ~4.4e-7 (around the wing transition at x=185).
-     *
-     * <p>Re-validated Phase 1 closure A3-C-v2-550 (2026-05-20): an earlier
-     * R3-vintage scoping comment claimed Java HestonRNDCalculator diverged at
-     * deep-OTM by ~3.8e-6; cross-validation with v1.42.1 (commit
-     * {@code 099987f0c}) showed that claim was incorrect — Java
-     * {@code HestonRNDCalculator.cdf(log(10), 1.0) = 5.479e-7} matches C++ to
-     * 10 decimals, and the full {@code NormalCLVModel.cdf} pipeline residual
-     * stays under 5e-7.
      */
     @Test
     public void testHestonCumlativeDistributionFunction() {
