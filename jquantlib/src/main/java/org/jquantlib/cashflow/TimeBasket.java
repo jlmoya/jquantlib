@@ -34,10 +34,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 import org.jquantlib.QL;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Series;
 
 /**
  * Distribution over a number of dates.
@@ -45,9 +45,8 @@ import org.jquantlib.time.Date;
  * Wraps a {@code Date -> Real} map (kept in ascending date order) and provides the redistribution ("rebin") algorithm
  * used to spread cashflow amounts over a different time grid.
  * <p>
- * Port of C++ QuantLib v1.42.1 {@code ql/cashflows/timebasket.hpp/cpp} ({@code class TimeBasket}). The C++ class
- * privately inherits {@code std::map<Date,Real>}; this Java port composes a {@link TreeMap} keyed by {@link Date} (which
- * is naturally ordered) and re-exposes the relevant map operations.
+ * As in QuantLib v1.44.1 {@code ql/cashflows/timebasket.hpp:36-57}, an iterator can update a value
+ * but cannot change the corresponding date.
  *
  * @author Decillion Pty (C++ original)
  * @author StatPro Italia (C++ original)
@@ -59,7 +58,7 @@ public class TimeBasket {
     //
 
     /** Backing store; {@link Date} sorts ascending so iteration order matches C++ {@code std::map<Date,Real>}. */
-    private final TreeMap< Date, Double > map_ = new TreeMap< Date, Double >();
+    private final Series< Date, Double > map_ = new Series<>(Date.class, Double.class);
 
     //
     // public constructors
@@ -77,7 +76,7 @@ public class TimeBasket {
     public TimeBasket(final List< Date > dates, final List< Double > values) {
         QL.require(dates.size() == values.size(), "number of dates differs from number of values");
         for ( int i = 0; i < dates.size(); i++ ) {
-            map_.put(dates.get(i).clone(), values.get(i));
+            map_.put(dates.get(i), values.get(i));
         }
     }
 
@@ -106,7 +105,7 @@ public class TimeBasket {
 
     /** Element assignment. Mirror of C++ {@code using super::operator[]} write side. */
     public void set(final Date d, final double value) {
-        map_.put(d.clone(), value);
+        map_.put(d, value);
     }
 
     /** Membership. Mirror of C++ {@code TimeBasket::hasDate(const Date&)} (timebasket.hpp:76-79). */
@@ -169,7 +168,7 @@ public class TimeBasket {
         final TimeBasket result = new TimeBasket();
 
         for ( final Date sbucket : sbuckets ) {
-            result.map_.put(sbucket.clone(), 0.0);
+            result.map_.put(sbucket, 0.0);
         }
 
         for ( final Map.Entry< Date, Double > j : map_.entrySet() ) {
