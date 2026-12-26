@@ -346,8 +346,9 @@ public class WrongPayoffsTest {
     public void monteCarloOnOneAsset() {
         final GjrGarchProcess garch =
                 new GjrGarchProcess(rate, dividend, spot, 0.0001, 2e-6, 0.024, 0.93, 0.059, 0.1, 365.0);
-        final HybridHestonHullWhiteProcess hybrid = new HybridHestonHullWhiteProcess(hestonProcess,
-                new HullWhiteForwardProcess(rate, 0.1, 0.01), 0.2);
+        final HullWhiteForwardProcess hullWhite = new HullWhiteForwardProcess(rate, 0.1, 0.01);
+        hullWhite.setForwardMeasureTime(dc.yearFraction(TODAY, EXPIRY));
+        final HybridHestonHullWhiteProcess hybrid = new HybridHestonHullWhiteProcess(hestonProcess, hullWhite, 0.2);
         vanilla("MCEuropeanEngine",
                 () -> new MCEuropeanEngine(process, 5, NONE, false, false, 63, NULL_REAL, NONE, 42));
         vanilla("MCEuropeanHestonEngine",
