@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dSwaptionEngine",
+      "inputs": {},
+      "name": "swaption/no model, par yield curve"
+    },
+    {
+      "expected": 0.018406609689347674,
+      "inputs": {},
+      "name": "swaption/first"
+    },
+    {
+      "expected": 0.030660948869423405,
+      "inputs": {},
+      "name": "swaption/second"
+    },
+    {
+      "expected": 0.022238754606456045,
+      "inputs": {},
+      "name": "swaption/other volatility"
+    },
+    {
+      "expected": 0.030660948869423405,
+      "inputs": {},
+      "name": "swaption/second again"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption/null pointer"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption, discount/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dSwaptionEngine",
+      "inputs": {},
+      "name": "swaption, discount/no model, par yield curve"
+    },
+    {
+      "expected": 0.017919011010088772,
+      "inputs": {},
+      "name": "swaption, discount/first"
+    },
+    {
+      "expected": 0.02912225361590773,
+      "inputs": {},
+      "name": "swaption, discount/second"
+    },
+    {
+      "expected": 0.021183285059451645,
+      "inputs": {},
+      "name": "swaption, discount/other volatility"
+    },
+    {
+      "expected": 0.02912225361590773,
+      "inputs": {},
+      "name": "swaption, discount/second again"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption, discount/null pointer"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "nonstandard/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dNonstandardSwaptionEngine",
+      "inputs": {},
+      "name": "nonstandard/no model, par yield curve"
+    },
+    {
+      "expected": 0.014596781215965813,
+      "inputs": {},
+      "name": "nonstandard/first"
+    },
+    {
+      "expected": 0.7491427471654893,
+      "inputs": {},
+      "name": "nonstandard/first, basket"
+    },
+    {
+      "expected": 0.024256227290161365,
+      "inputs": {},
+      "name": "nonstandard/second"
+    },
+    {
+      "expected": 0.7530649090045972,
+      "inputs": {},
+      "name": "nonstandard/second, basket"
+    },
+    {
+      "expected": 0.017587292529548767,
+      "inputs": {},
+      "name": "nonstandard/other volatility"
+    },
+    {
+      "expected": 0.7531199021037002,
+      "inputs": {},
+      "name": "nonstandard/other volatility, basket"
+    },
+    {
+      "expected": 0.024256227290161365,
+      "inputs": {},
+      "name": "nonstandard/second again"
+    },
+    {
+      "expected": 0.7530649090045972,
+      "inputs": {},
+      "name": "nonstandard/second again, basket"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "nonstandard/null pointer"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "nonstandard, discount/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dNonstandardSwaptionEngine",
+      "inputs": {},
+      "name": "nonstandard, discount/no model, par yield curve"
+    },
+    {
+      "expected": 0.014225212834609145,
+      "inputs": {},
+      "name": "nonstandard, discount/first"
+    },
+    {
+      "expected": 0.742944838518453,
+      "inputs": {},
+      "name": "nonstandard, discount/first, basket"
+    },
+    {
+      "expected": 0.02311118491904716,
+      "inputs": {},
+      "name": "nonstandard, discount/second"
+    },
+    {
+      "expected": 0.7423321205263205,
+      "inputs": {},
+      "name": "nonstandard, discount/second, basket"
+    },
+    {
+      "expected": 0.016790674025716303,
+      "inputs": {},
+      "name": "nonstandard, discount/other volatility"
+    },
+    {
+      "expected": 0.7423922967324639,
+      "inputs": {},
+      "name": "nonstandard, discount/other volatility, basket"
+    },
+    {
+      "expected": 0.02311118491904716,
+      "inputs": {},
+      "name": "nonstandard, discount/second again"
+    },
+    {
+      "expected": 0.7423321205263205,
+      "inputs": {},
+      "name": "nonstandard, discount/second again, basket"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "nonstandard, discount/null pointer"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "float float/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dFloatFloatSwaptionEngine",
+      "inputs": {},
+      "name": "float float/no model, par yield curve"
+    },
+    {
+      "expected": 0.004384863451758461,
+      "inputs": {},
+      "name": "float float/first"
+    },
+    {
+      "expected": 0.004404386492037425,
+      "inputs": {},
+      "name": "float float/second"
+    },
+    {
+      "expected": 0.004404765011043145,
+      "inputs": {},
+      "name": "float float/other volatility"
+    },
+    {
+      "expected": 0.004404386492037425,
+      "inputs": {},
+      "name": "float float/second again"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "float float/null pointer"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "float float, discount/no model"
+    },
+    {
+      "expected": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dFloatFloatSwaptionEngine",
+      "inputs": {},
+      "name": "float float, discount/no model, par yield curve"
+    },
+    {
+      "expected": 0.004354892402594092,
+      "inputs": {},
+      "name": "float float, discount/first"
+    },
+    {
+      "expected": 0.00435441698266834,
+      "inputs": {},
+      "name": "float float, discount/second"
+    },
+    {
+      "expected": 0.004354771268881812,
+      "inputs": {},
+      "name": "float float, discount/other volatility"
+    },
+    {
+      "expected": 0.00435441698266834,
+      "inputs": {},
+      "name": "float float, discount/second again"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "float float, discount/null pointer"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T07:47:32Z",
+  "generated_by": "gaussian1d_model_handle_probe",
+  "test_group": "pricingengines/swaption/gaussian1d_model_handle"
+}

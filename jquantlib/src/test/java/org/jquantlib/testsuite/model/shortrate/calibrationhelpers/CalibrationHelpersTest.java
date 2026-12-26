@@ -159,7 +159,7 @@ public class CalibrationHelpersTest {
                     actual360, actual360, curve, CalibrationErrorType.RelativePriceError, Constants.NULL_REAL, 1.0,
                     VolatilityType.ShiftedLognormal, 0.0, Constants.NULL_NATURAL, averaging);
             h.setPricingEngine(new BlackSwaptionEngine(curve, 0.20));
-            final OvernightIndexedSwap swap = h.underlyingOis();
+            final OvernightIndexedSwap swap = (OvernightIndexedSwap) h.underlying();
             check.value(name + ", rate", e.get("rate"), swap::fixedRate);
             check.same(name + ", dates", e.get("overnightDates"), () -> swap.overnightSchedule().size());
             check.date(name + ", last date", e.get("lastOvernightDate"), () -> swap.overnightSchedule().dates().getLast());

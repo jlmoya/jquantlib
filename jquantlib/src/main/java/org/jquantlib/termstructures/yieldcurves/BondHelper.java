@@ -47,6 +47,8 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Generic bond helper for curve bootstrapping / fitting.
@@ -136,5 +138,19 @@ public class BondHelper extends RateHelper {
             case Dirty -> bond_.dirtyPrice();
             case null -> throw new LibraryException("This price type isn't implemented.");
         };
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< BondHelper > v = (pv != null) ? pv.visitor(BondHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

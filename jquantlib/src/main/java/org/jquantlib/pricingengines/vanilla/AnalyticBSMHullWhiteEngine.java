@@ -92,6 +92,7 @@ public class AnalyticBSMHullWhiteEngine
         final OneAssetOption.ArgumentsImpl args = (OneAssetOption.ArgumentsImpl) arguments_;
         QL.require(process_.x0() > 0.0, "negative or null underlying given");
 
+        QL.require(args.payoff instanceof StrikedTypePayoff, "non-striked payoff given");
         final StrikedTypePayoff payoff = (StrikedTypePayoff) args.payoff;
         QL.require(payoff != null, "non-striked payoff given");
 

@@ -1,0 +1,825 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.035484187359806546,
+        "swap told": 0,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.0701020610170759
+      },
+      "inputs": {
+        "change": "curve",
+        "helper": "swap"
+      },
+      "name": "swap, curve"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.02799034844769253,
+        "swap told": 0,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.054472389977682785
+      },
+      "inputs": {
+        "change": "discount",
+        "helper": "swap"
+      },
+      "name": "swap, discount"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.027861737817177018,
+        "swap told": 0,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.05504325700618674
+      },
+      "inputs": {
+        "change": "quote",
+        "helper": "swap"
+      },
+      "name": "swap, quote"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.030408025335808817,
+        "swap told": 1,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.06007366678246739
+      },
+      "inputs": {
+        "change": "Euribor fixing",
+        "helper": "swap"
+      },
+      "name": "swap, Euribor fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.027861737817177018,
+        "swap told": 0,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.05504325700618674
+      },
+      "inputs": {
+        "change": "Estr fixing",
+        "helper": "swap"
+      },
+      "name": "swap, Estr fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.027861737817177018,
+        "swap told": 1,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.05504325700618674
+      },
+      "inputs": {
+        "change": "pricer",
+        "helper": "swap"
+      },
+      "name": "swap, pricer"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.027883184059392618,
+        "swap told": 1,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.05504325700618674
+      },
+      "inputs": {
+        "change": "evaluation date",
+        "helper": "swap"
+      },
+      "name": "swap, evaluation date"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027861737817177018,
+        "implied quote after": 0.027861737817177018,
+        "swap told": 0,
+        "value": 0.05504325700618674,
+        "value after": 0.05504325700618674,
+        "value after a deep update": 0.05504325700618674
+      },
+      "inputs": {
+        "change": "helper",
+        "helper": "swap"
+      },
+      "name": "swap, helper"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.029756975806329192,
+        "swap told": 0,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.030064036943018298
+      },
+      "inputs": {
+        "change": "curve",
+        "helper": "ois"
+      },
+      "name": "ois, curve"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019859312119985952,
+        "swap told": 0,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.019939122997515067
+      },
+      "inputs": {
+        "change": "discount",
+        "helper": "ois"
+      },
+      "name": "ois, discount"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019858998304963345,
+        "swap told": 0,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02006392257659353
+      },
+      "inputs": {
+        "change": "quote",
+        "helper": "ois"
+      },
+      "name": "ois, quote"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019858998304963345,
+        "swap told": 0,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02006392257659353
+      },
+      "inputs": {
+        "change": "Euribor fixing",
+        "helper": "ois"
+      },
+      "name": "ois, Euribor fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019886559494601216,
+        "swap told": 1,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02009176816913154
+      },
+      "inputs": {
+        "change": "Estr fixing",
+        "helper": "ois"
+      },
+      "name": "ois, Estr fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019858998304963345,
+        "swap told": 1,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02006392257659353
+      },
+      "inputs": {
+        "change": "pricer",
+        "helper": "ois"
+      },
+      "name": "ois, pricer"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019858998304963568,
+        "swap told": 1,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02048546172143419
+      },
+      "inputs": {
+        "change": "evaluation date",
+        "helper": "ois"
+      },
+      "name": "ois, evaluation date"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.019858998304963345,
+        "implied quote after": 0.019858998304963345,
+        "swap told": 0,
+        "value": 0.02006392257659353,
+        "value after": 0.02006392257659353,
+        "value after a deep update": 0.02006392257659353
+      },
+      "inputs": {
+        "change": "helper",
+        "helper": "ois"
+      },
+      "name": "ois, helper"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.034910745032001714,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.03522677750797266
+      },
+      "inputs": {
+        "change": "curve",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, curve"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.027415992989554838,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027457168772800234
+      },
+      "inputs": {
+        "change": "discount",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, discount"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.027396853512310648,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027644865848952906
+      },
+      "inputs": {
+        "change": "quote",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, quote"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.029901953658856454,
+        "swap told": 1,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.030172643626730652
+      },
+      "inputs": {
+        "change": "Euribor fixing",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, Euribor fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.027396853512310648,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027644865848952906
+      },
+      "inputs": {
+        "change": "Estr fixing",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, Estr fixing"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 0,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.027396853512310648,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027644865848952906
+      },
+      "inputs": {
+        "change": "pricer",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, pricer"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 2,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.02739685351231065,
+        "swap told": 1,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027644865848952906
+      },
+      "inputs": {
+        "change": "evaluation date",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, evaluation date"
+    },
+    {
+      "expected": {
+        "calculated": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "calculated after": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "helper told": 1,
+        "implied quote": 0.027396853512310648,
+        "implied quote after": 0.027396853512310648,
+        "swap told": 0,
+        "value": 0.027644865848952906,
+        "value after": 0.027644865848952906,
+        "value after a deep update": 0.027644865848952906
+      },
+      "inputs": {
+        "change": "helper",
+        "helper": "multiple resets"
+      },
+      "name": "multiple resets, helper"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T05:43:08Z",
+  "generated_by": "swap_helper_graph_probe",
+  "test_group": "termstructures/yield/swap_helper_graph"
+}

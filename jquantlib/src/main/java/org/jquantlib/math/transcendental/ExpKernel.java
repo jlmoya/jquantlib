@@ -39,11 +39,11 @@ final class ExpKernel {
             { 0x1.1111111111111p-7, 0x1.12faa0e1c0f7bp-63 }, { 0x1.6c16c16da6973p-10, -0x1.4ba45ab25d2a3p-64 },
             { 0x1.a01a019eb7f31p-13, -0x1.9091d845ecd36p-67 }, };
     /** {@code 2^(i/64)} table — 64 double-double entries [lo, hi]. Stored as two parallel arrays. */
-    private static final double[] T0_LO = new double[64];
-    private static final double[] T0_HI = new double[64];
+    static final double[] T0_LO = new double[64];
+    static final double[] T0_HI = new double[64];
     /** {@code 2^(i/4096)} table — 64 double-double entries [lo, hi]. */
-    private static final double[] T1_LO = new double[64];
-    private static final double[] T1_HI = new double[64];
+    static final double[] T1_LO = new double[64];
+    static final double[] T1_HI = new double[64];
 
     // ---------------- Double-double helpers ----------------
 

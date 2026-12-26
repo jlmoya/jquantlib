@@ -37,8 +37,6 @@
 package org.jquantlib.pricingengines.swaption.gaussian1d;
 
 import org.jquantlib.QL;
-import org.jquantlib.cashflow.FixedRateCoupon;
-import org.jquantlib.cashflow.Leg;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.Settlement;
@@ -49,7 +47,6 @@ import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gaussian1dModel;
-import org.jquantlib.pricingengines.swaption.UnderlyingSwap;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.time.Date;
 
@@ -81,12 +78,6 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * <h3>Java port deviations from C++ v1.42.1</h3>
  * <ul>
- *   <li>C++ accesses {@code arguments_.fixedCoupons}, {@code fixedPayDates}, and
- *       {@code fixedResetDates} which are projected into {@code Swaption::arguments}
- *       via its {@code FixedVsFloatingSwap::arguments} base. In Java,
- *       {@link Swaption.ArgumentsImpl} does not extend
- *       {@link VanillaSwap.ArgumentsImpl} (different inheritance branch), so
- *       fixed-leg data is read directly from {@code args.swap.fixedLeg()}.</li>
  *   <li>C++ {@code rStarFinder::operator()(Rate)} is the cost function for the
  *       Brent solver; Java exposes it as the {@link Ops.DoubleOp#op(double)}
  *       contract on the {@link RStarFinder} inner class (Phase 2f WI-2 precedent).</li>
@@ -135,30 +126,21 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         QL.require(exercise.type() == Exercise.Type.European,
                 "cannot use the Jamshidian decomposition on exotic swaptions");
 
-        final UnderlyingSwap swap = new UnderlyingSwap(args);
-        if ( !(swap.spread() == 0.0) ) {
-            throw new LibraryException("non zero spread (" + number(swap.spread()) + ") not allowed");
+        if ( !(args.swap.spread() == 0.0) ) {
+            throw new LibraryException("non zero spread (" + number(args.swap.spread()) + ") not allowed");
         }
 
-        final double nominal = swap.constantNominal();
+        final double nominal = args.nominal;
         QL.require(nominal != Constants.NULL_REAL, "non-constant nominals are not supported yet");
 
         // Build the amounts[] vector = fixed coupons with notional added to last.
         // Mirrors C++ lines 83-85:
         //   std::vector<Real> amounts(arguments_.fixedCoupons);
         //   amounts.back() += arguments_.nominal;
-        final Leg fixedLeg = swap.fixedLeg();
-        final int n = fixedLeg.size();
-
-        final double[] amounts = new double[n];
-        final Date[] fixedPayDates = new Date[n];
-        final Date[] fixedResetDates = new Date[n];
-        for ( int i = 0; i < n; i++ ) {
-            final FixedRateCoupon coupon = (FixedRateCoupon) fixedLeg.get(i);
-            amounts[i] = coupon.amount();
-            fixedPayDates[i] = coupon.date();
-            fixedResetDates[i] = coupon.accrualStartDate();
-        }
+        final double[] amounts = args.fixedCoupons.stream().mapToDouble(Double::doubleValue).toArray();
+        final int n = amounts.length;
+        final Date[] fixedPayDates = args.fixedPayDates.toArray(new Date[0]);
+        final Date[] fixedResetDates = args.fixedResetDates.toArray(new Date[0]);
         amounts[n - 1] += nominal;
 
         // Find startIndex = upper_bound(fixedResetDates, exercise.date(0) - 1)
@@ -194,7 +176,7 @@ public class Gaussian1dJamshidianSwaptionEngine extends Swaption.EngineImpl {
         // C++ lines 105-107:
         //   Option::Type w = (arguments_.type == Swap::Payer)
         //       ? Option::Put : Option::Call;
-        final Option.Type w = (swap.type() == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
+        final Option.Type w = (args.type == VanillaSwap.Type.Payer) ? Option.Type.Put : Option.Type.Call;
 
         // Sum weighted bond-option prices (C++ lines 109-123)
         double value = 0.0;

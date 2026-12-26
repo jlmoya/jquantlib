@@ -31,6 +31,7 @@ import org.jquantlib.methods.finitedifferences.stepconditions.FdmStepConditionCo
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogBasketInnerValue;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -180,7 +181,7 @@ public class Fd2dBlackScholesVanillaEngine extends BasketOption.Engine {
     public void calculate() {
 
         // 1. Payoff (must be a BasketPayoff)
-        final BasketPayoff payoff = (BasketPayoff) arguments_.payoff;
+        final BasketPayoff payoff = UncheckedCast.to(BasketPayoff.class, arguments_.payoff);
         QL.require(payoff != null, "non-basket payoff given");
 
         // 2. Mesher (per-asset log-space mesh; concentration point = spot)

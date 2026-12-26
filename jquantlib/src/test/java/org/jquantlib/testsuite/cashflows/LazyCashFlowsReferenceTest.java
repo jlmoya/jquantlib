@@ -80,9 +80,6 @@ import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.AbstractYieldTermStructure;
-import org.jquantlib.termstructures.Compounding;
-import org.jquantlib.termstructures.InterestRate;
 import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.ConstantOptionletVolatility;
@@ -90,10 +87,10 @@ import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilitySt
 import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
 import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
@@ -173,43 +170,6 @@ public class LazyCashFlowsReferenceTest {
         }
     }
 
-    /**
-     * A flat curve that notifies as the one of C++, which is a lazy object: twice if it was asked for a discount since the
-     * last change, else once. {@code FlatForward} of the port always notifies once.
-     */
-    private static final class FlatCurve extends AbstractYieldTermStructure {
-        private final Quote quote;
-        private InterestRate rate;
-
-        private FlatCurve(final Quote quote) {
-            super(TODAY.clone(), new Calendar(), new Actual365Fixed());
-            this.quote = quote;
-            quote.addObserver(this);
-        }
-
-        @Override
-        protected double discountImpl(final double t) {
-            if (rate == null) {
-                rate = new InterestRate(quote.value(), dayCounter(), Compounding.Continuous, Frequency.Annual);
-            }
-            return rate.discountFactor(t);
-        }
-
-        @Override
-        public Date maxDate() {
-            return Date.maxDate();
-        }
-
-        @Override
-        public void update() {
-            if (rate != null) {
-                rate = null;
-                notifyObservers();
-            }
-            super.update();
-        }
-    }
-
     private static final class Market {
         private final SimpleQuote rate = new SimpleQuote(0.03);
         private final SimpleQuote discountRate = new SimpleQuote(0.02);
@@ -219,7 +179,8 @@ public class LazyCashFlowsReferenceTest {
         private final Handle<YieldTermStructure> discount = flat(discountRate);
 
         private static Handle<YieldTermStructure> flat(final SimpleQuote quote) {
-            return new Handle<YieldTermStructure>(new FlatCurve(quote));
+            return new Handle<YieldTermStructure>(
+                    new FlatForward(TODAY.clone(), new Handle<Quote>(quote), new Actual365Fixed()));
         }
 
         private Handle<OptionletVolatilityStructure> optionletVol() {

@@ -43,17 +43,12 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * %Swaption class.
  * <p>
  * Port of C++ QuantLib v1.42.1 {@code ql/instruments/swaption.hpp}.
- *
- * <h3>Differences from C++</h3>
- * <ul>
- * <li>C++ {@code Swaption::arguments} inherits from {@code FixedVsFloatingSwap::arguments} and
- *     {@code Option::arguments}. Java has no multiple inheritance: {@link Swaption.ArgumentsImpl} extends only
- *     {@link Swap.ArgumentsImpl} and has the fields of the swaption itself. Engines that need the details of the two
- *     legs read them from the swap that the arguments hold.
- * <li>C++ holds the swap as a {@code FixedVsFloatingSwap}. Here it is a {@link VanillaSwap}, see {@link #underlying()},
- *     or an {@link OvernightIndexedSwap}, see {@link #underlyingOis()}; the arguments have a field for each.
- * <li>Only some engines are made for overnight swaps; the others take the floating leg as a vanilla one, as in C++.
- * </ul>
+ * <p>
+ * The underlying is any swap of a fixed against a floating leg. Only some engines are made for overnight swaps; the
+ * others take the floating leg as a vanilla one.
+ * <p>
+ * C++ {@code Swaption::arguments} has the bases {@code FixedVsFloatingSwap::arguments} and {@code Option::arguments}.
+ * {@link ArgumentsImpl} extends the first one and has the fields of the second one itself.
  *
  * @author Praneet Tiwari
  */
@@ -63,92 +58,40 @@ public class Swaption extends Option {
     // private fields
     //
 
-    private final Swap swap_;
-    /**
-     * Cached {@link VanillaSwap} view of {@link #swap_} ({@code null} when the underlying is an
-     * {@link OvernightIndexedSwap}). Mirrors C++ {@code vanilla_} (swaption.hpp:137).
-     */
-    private final VanillaSwap vanilla_;
-    /**
-     * Cached {@link OvernightIndexedSwap} view of {@link #swap_} ({@code null} when the underlying is a
-     * {@link VanillaSwap}).
-     */
-    private final OvernightIndexedSwap ois_;
+    private final FixedVsFloatingSwap swap_;
     private final Settlement.Type settlementType_;
     private final Settlement.Method settlementMethod_;
 
     //
-    // public constructors — VanillaSwap underlying
+    // public constructors
     //
 
     /**
      * Constructs a physically-settled swaption (PhysicalOTC method by default).
      */
-    public Swaption(final VanillaSwap swap, final Exercise exercise) {
+    public Swaption(final FixedVsFloatingSwap swap, final Exercise exercise) {
         this(swap, exercise, Settlement.Type.Physical, Settlement.Method.PhysicalOTC);
     }
 
     /**
-     * Constructs a swaption with the given settlement type, with the method {@link Settlement.Method#PhysicalOTC}, which cash settlement
-     * does not accept.
+     * Constructs a swaption with the given settlement type, with the method {@link Settlement.Method#PhysicalOTC},
+     * which cash settlement does not accept.
      */
-    public Swaption(final VanillaSwap swap, final Exercise exercise, final Settlement.Type delivery) {
+    public Swaption(final FixedVsFloatingSwap swap, final Exercise exercise, final Settlement.Type delivery) {
         this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
     }
 
     /**
      * Constructs a swaption with explicit settlement type and method.
      */
-    public Swaption(final VanillaSwap swap, final Exercise exercise, final Settlement.Type delivery,
+    public Swaption(final FixedVsFloatingSwap swap, final Exercise exercise, final Settlement.Type delivery,
             final Settlement.Method settlementMethod) {
         super(null /* payoff */, exercise);
         this.swap_ = swap;
-        this.vanilla_ = swap;
-        this.ois_ = null;
         this.settlementType_ = delivery;
         this.settlementMethod_ = settlementMethod;
         observeSwap();
     }
-
-    //
-    // public constructors — OvernightIndexedSwap underlying
-    //
-
-    /**
-     * Constructs a physically-settled swaption on an {@link OvernightIndexedSwap} (PhysicalOTC method by default).
-     * <p>
-     * Mirrors the C++ templated ctor {@code Swaption(ext::shared_ptr<FixedVsFloatingSwap>, ...)} (swaption.hpp:94-97)
-     * with the {@code OvernightIndexedSwap} subclass.
-     */
-    public Swaption(final OvernightIndexedSwap swap, final Exercise exercise) {
-        this(swap, exercise, Settlement.Type.Physical, Settlement.Method.PhysicalOTC);
-    }
-
-    /**
-     * Constructs an OIS swaption with the given settlement type, with the method
-     * {@link Settlement.Method#PhysicalOTC}, which cash settlement does not accept.
-     */
-    public Swaption(final OvernightIndexedSwap swap, final Exercise exercise, final Settlement.Type delivery) {
-        this(swap, exercise, delivery, Settlement.Method.PhysicalOTC);
-    }
-
-    /**
-     * Constructs an OIS swaption with explicit settlement type and method.
-     */
-    public Swaption(final OvernightIndexedSwap swap, final Exercise exercise, final Settlement.Type delivery,
-            final Settlement.Method settlementMethod) {
-        super(null /* payoff */, exercise);
-        this.swap_ = swap;
-        this.vanilla_ = null;
-        this.ois_ = swap;
-        this.settlementType_ = delivery;
-        this.settlementMethod_ = settlementMethod;
-        observeSwap();
-    }
-
-    //
-    // public inspectors
-    //
 
     /**
      * The swap of an expired swaption is not calculated again, and would keep later notifications for itself. The
@@ -159,8 +102,12 @@ public class Swaption extends Option {
         swap_.alwaysForwardNotifications();
     }
 
+    //
+    // public inspectors
+    //
+
     public VanillaSwap.Type type() {
-        return vanilla_ != null ? vanilla_.type() : ois_.type();
+        return swap_.type();
     }
 
     public Settlement.Type settlementType() {
@@ -171,33 +118,14 @@ public class Swaption extends Option {
         return settlementMethod_;
     }
 
-    /**
-     * @return the underlying swap as a {@link VanillaSwap}, or {@code null} when the underlying is an
-     * {@link OvernightIndexedSwap}. Mirrors C++ {@code underlyingSwap()} (the {@code vanilla_} branch, swaption.hpp:137
-     * + swaption.cpp:150).
-     */
-    public VanillaSwap underlying() {
-        return vanilla_;
-    }
-
-    /**
-     * Backwards-compatible alias for {@link #underlying()} (matches the C++ legacy accessor {@code underlyingSwap()}).
-     */
-    public VanillaSwap underlyingSwap() {
-        return vanilla_;
+    /** The underlying swap. */
+    public FixedVsFloatingSwap underlying() {
+        return swap_;
     }
 
     //
     // overrides Instrument
     //
-
-    /**
-     * @return the underlying swap as an {@link OvernightIndexedSwap}, or {@code null} when the underlying is a
-     * {@link VanillaSwap}.
-     */
-    public OvernightIndexedSwap underlyingOis() {
-        return ois_;
-    }
 
     @Override
     public void deepUpdate() {
@@ -210,25 +138,22 @@ public class Swaption extends Option {
         return new SimpleEvent(exercise.lastDate()).hasOccurred(null, null);
     }
 
-    //
-    // implied volatility — mirrors C++ v1.42.1 swaption.cpp lines 182-205
-    // plus the anonymous-namespace ImpliedSwaptionVolHelper (swaption.cpp:38-103).
-    //
-
     @Override
-    protected void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
+    public void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         swap_.setupArguments(args);
 
         QL.require(args instanceof Swaption.ArgumentsImpl, "wrong argument type");
         final Swaption.ArgumentsImpl a = (Swaption.ArgumentsImpl) args;
 
-        a.swap = vanilla_;
-        a.ois = ois_;
+        a.swap = swap_;
         a.settlementType = settlementType_;
         a.settlementMethod = settlementMethod_;
         a.exercise = exercise;
-        // payoff is intentionally left null (matches C++ Swaption which passes an empty Payoff).
     }
+
+    //
+    // implied volatility
+    //
 
     /**
      * Implied volatility (full-arity overload).
@@ -348,7 +273,7 @@ public class Swaption extends Option {
     /**
      * Marker interface for swaption arguments; see the class-level note.
      */
-    public interface Arguments extends Swap.Arguments, Option.Arguments {
+    public interface Arguments extends FixedVsFloatingSwap.Arguments, Option.Arguments {
         /* marking interface */
     }
 
@@ -396,11 +321,8 @@ public class Swaption extends Option {
                 throw new LibraryException("unknown VolatilityType (" + type + ")");
             }
 
-            // Mirrors C++ swaption.setupArguments(engine_->getArguments()).
-            // Swaption.setupArguments is protected on Instrument; this is
-            // a nested class of Swaption so the call is permitted.
+            // the arguments are not validated
             swaption.setupArguments(engine_.getArguments());
-            engine_.getArguments().validate();
             this.results_ = (Instrument.ResultsImpl) engine_.getResults();
         }
 
@@ -433,17 +355,9 @@ public class Swaption extends Option {
     /**
      * %Arguments for swaption calculation.
      */
-    public static class ArgumentsImpl extends Swap.ArgumentsImpl implements Swaption.Arguments {
+    public static class ArgumentsImpl extends FixedVsFloatingSwap.ArgumentsImpl implements Swaption.Arguments {
 
-        /**
-         * {@link VanillaSwap}-typed underlying view (null when the underlying is an {@link OvernightIndexedSwap}).
-         */
-        public VanillaSwap swap;
-        /**
-         * {@link OvernightIndexedSwap}-typed underlying view (null when the underlying is a {@link VanillaSwap}).
-         * Mirrors the C++ template hierarchy via runtime dispatch — see class-level note.
-         */
-        public OvernightIndexedSwap ois;
+        public FixedVsFloatingSwap swap;
         public Settlement.Type settlementType = Settlement.Type.Physical;
         public Settlement.Method settlementMethod = Settlement.Method.PhysicalOTC;
         public Exercise exercise;
@@ -454,7 +368,7 @@ public class Swaption extends Option {
         @Override
         public void validate() /* @ReadOnly */ {
             super.validate();
-            QL.require(swap != null || ois != null, "swap not set");
+            QL.require(swap != null, "swap not set");
             QL.require(exercise != null, "exercise not set");
             Settlement.checkTypeAndMethodConsistency(settlementType, settlementMethod);
         }

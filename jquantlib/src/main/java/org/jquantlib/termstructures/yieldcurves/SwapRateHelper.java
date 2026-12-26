@@ -30,6 +30,7 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.MakeVanillaSwap;
+import org.jquantlib.instruments.SimplifyNotificationGraph;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -331,6 +332,9 @@ public class SwapRateHelper extends RelativeDateRateHelper {
             PricerSetter.setCouponPricer(swap.floatingLeg(), couponPricer);
         }
 
+        // The coupons observe nothing: impliedQuote() calls deepUpdate(), and the bootstrap has less to notify.
+        SimplifyNotificationGraph.simplifyNotificationGraph(swap, true);
+
         this.earliestDate = swap.startDate();
         this.maturityDate = swap.maturityDate();
         // the last floating coupon can need the curve after the swap's maturity
@@ -405,7 +409,7 @@ public class SwapRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< SwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< SwapRateHelper > v = (pv != null) ? pv.visitor(SwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

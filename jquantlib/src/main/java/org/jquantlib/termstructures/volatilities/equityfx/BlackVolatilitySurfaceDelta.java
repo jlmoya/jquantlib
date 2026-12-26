@@ -52,6 +52,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.FlatSmileSection;
 import org.jquantlib.termstructures.volatilities.InterpolatedSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 import org.jquantlib.time.*;
 
 import java.util.ArrayList;
@@ -476,5 +478,20 @@ public class BlackVolatilitySurfaceDelta extends BlackVolatilityTermStructure {
     /** Supported interpolation methods for the smile sections. */
     public enum SmileInterpolationMethod {
         Linear, NaturalCubic, FinancialCubic, CubicSpline
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< BlackVolatilitySurfaceDelta > v =
+                (pv != null) ? pv.visitor(BlackVolatilitySurfaceDelta.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

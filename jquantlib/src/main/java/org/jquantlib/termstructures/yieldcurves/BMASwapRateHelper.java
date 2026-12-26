@@ -153,7 +153,7 @@ public class BMASwapRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BMASwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BMASwapRateHelper > v = (pv != null) ? pv.visitor(BMASwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

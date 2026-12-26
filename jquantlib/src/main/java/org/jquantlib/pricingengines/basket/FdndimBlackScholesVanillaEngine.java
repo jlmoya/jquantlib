@@ -189,6 +189,7 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
         }
         final FdmMesher mesher = new FdmMesherComposite(meshers);
 
+        QL.require(arguments_.payoff instanceof BasketPayoff, "basket payoff expected");
         final BasketPayoff payoff = (BasketPayoff) arguments_.payoff;
         QL.require(payoff != null, "basket payoff expected");
 

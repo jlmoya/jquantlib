@@ -39,10 +39,10 @@ import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
 import org.jquantlib.methods.montecarlo.PathPricer;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.StochasticProcess1D;
+import org.jquantlib.processes.StochasticProcessArray;
 import org.jquantlib.time.TimeGrid;
 
 /**

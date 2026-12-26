@@ -371,8 +371,8 @@ public class Swap extends Instrument {
     //
 
     static public class ArgumentsImpl implements Swap.Arguments {
-        public List< Leg > legs;
-        public double[] payer;
+        public List< Leg > legs = new ArrayList<>();
+        public double[] payer = new double[0];
 
         @Override
         public void validate() /* @ReadOnly */ {

@@ -10,9 +10,8 @@ import org.jquantlib.indexes.OvernightIndexedSwapIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.indexes.EuriborSwapIsdaFixA;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.MakeSwaption;
-import org.jquantlib.instruments.OvernightIndexedSwap;
-import org.jquantlib.instruments.Swap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.Constants;
@@ -83,18 +82,14 @@ public class MakeSwaptionIndexTest {
             check.same(name, "a swaption", e::toString);
             return;
         }
-        final VanillaSwap vanilla = swaption.underlying();
-        final OvernightIndexedSwap overnight = swaption.underlyingOis();
-        final Swap swap = vanilla != null ? vanilla : overnight;
+        final FixedVsFloatingSwap swap = swaption.underlying();
         swap.setPricingEngine(new DiscountingSwapEngine(flat(0.040)));
         // first, because the engine of the swaption gives the swap its own curve
         check.value(name + " swap npv", cpp.get("swap_npv"), swap::NPV);
         check.value(name + " npv", cpp.get("npv"), swaption::NPV);
         check.date(name + " exercise", cpp.get("exercise"), () -> swaption.exercise().date(0));
-        check.value(name + " fixed rate", cpp.get("fixed_rate"),
-                () -> vanilla != null ? vanilla.fixedRate() : overnight.fixedRate());
-        check.same(name + " type", cpp.get("type"),
-                () -> (vanilla != null ? vanilla.type() : overnight.type()) == VanillaSwap.Type.Payer ? 1 : -1);
+        check.value(name + " fixed rate", cpp.get("fixed_rate"), swap::fixedRate);
+        check.same(name + " type", cpp.get("type"), () -> swap.type() == VanillaSwap.Type.Payer ? 1 : -1);
         check.date(name + " start", cpp.get("start"), swap::startDate);
         final Leg fixed = swap.leg(0);
         final Leg floating = swap.leg(1);

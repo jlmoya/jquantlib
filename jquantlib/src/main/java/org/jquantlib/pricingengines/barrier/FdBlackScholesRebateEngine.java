@@ -45,6 +45,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet
 import org.jquantlib.methods.finitedifferences.utilities.FdmDirichletBoundary;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -159,7 +160,7 @@ public class FdBlackScholesRebateEngine extends BarrierOption.EngineImpl {
 
     @Override
     public void calculate() {
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         QL.require(payoff != null, "non-striked payoff given");
         final double maturity = process.time(a.exercise.lastDate());
 

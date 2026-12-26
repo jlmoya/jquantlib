@@ -30,7 +30,6 @@ package org.jquantlib.quotes;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.pricingengines.BlackFormula;
-import org.jquantlib.util.LazyObject;
 
 /**
  * Quote for the implied standard deviation of an underlying.
@@ -39,23 +38,15 @@ import org.jquantlib.util.LazyObject;
  * {@code ql/quotes/impliedstddevquote.cpp} v1.42.1
  * (commit {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  *
- * <p>A {@link LazyObject} subclass that solves the Black 1976 implied stdev
+ * <p>Solves the Black 1976 implied stdev
  * problem via {@link BlackFormula#blackFormulaImpliedStdDev}. Per the C++
  * implementation, if the solver throws the cached value falls back to 0.0
  * (no propagation to the caller).
  *
- * <p>Unlike its C++ counterpart, this class does <b>not</b> extend {@link Quote}
- * — Java single inheritance forces a choice. Following the convention used
- * by other lazy-object quotes (and by JQuantLib's broader migration pattern),
- * we extend {@link LazyObject} and expose the {@link Quote}-style API
- * ({@code value()}, {@code isValid()}) directly. Code that needs to register
- * this as a {@link Quote} can wrap it.
- *
  * @see Quote
- * @see LazyObject
  * @see BlackFormula#blackFormulaImpliedStdDev
  */
-public class ImpliedStdDevQuote extends LazyObject {
+public class ImpliedStdDevQuote extends LazyQuote {
 
     private static final double DISCOUNT = 1.0;
     private static final double DISPLACEMENT = 0.0;

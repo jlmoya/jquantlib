@@ -190,7 +190,8 @@ public class OvernightIborBasisSwapRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< OvernightIborBasisSwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< OvernightIborBasisSwapRateHelper > v =
+                (pv != null) ? pv.visitor(OvernightIborBasisSwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

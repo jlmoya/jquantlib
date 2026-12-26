@@ -84,6 +84,14 @@ public class GridModelLocalVolSurface extends LocalVolTermStructure {
                 FixedLocalVolSurface.Extrapolation.ConstantExtrapolation);
     }
 
+    /** Constant volatilities above the last strike. */
+    public GridModelLocalVolSurface(final Date referenceDate, final List< Date > dates,
+            final List< double[] > strikes, final DayCounter dayCounter,
+            final FixedLocalVolSurface.Extrapolation lowerExtrapolation) {
+        this(referenceDate, dates, strikes, dayCounter, lowerExtrapolation,
+                FixedLocalVolSurface.Extrapolation.ConstantExtrapolation);
+    }
+
     public GridModelLocalVolSurface(final Date referenceDate, final List< Date > dates,
             final List< double[] > strikes, final DayCounter dayCounter,
             final FixedLocalVolSurface.Extrapolation lowerExtrapolation,

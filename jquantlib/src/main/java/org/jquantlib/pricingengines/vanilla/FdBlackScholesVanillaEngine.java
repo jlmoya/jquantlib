@@ -53,6 +53,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmEscrowedLogInnerValu
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.time.Date;
 
@@ -411,7 +412,7 @@ public class FdBlackScholesVanillaEngine extends OneAssetOption.EngineImpl {
     public void calculate() {
 
         // --- retrieve arguments ---
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) a.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, a.payoff);
         QL.require(payoff != null, "non-striked payoff given");
 
         // maturity / settlement (per v1.42.1)

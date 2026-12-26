@@ -189,7 +189,7 @@ public class DepositRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< DepositRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< DepositRateHelper > v = (pv != null) ? pv.visitor(DepositRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

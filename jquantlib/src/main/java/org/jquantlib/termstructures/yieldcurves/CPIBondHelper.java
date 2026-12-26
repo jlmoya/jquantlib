@@ -38,6 +38,8 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * CPI bond helper for curve bootstrap.
@@ -98,5 +100,19 @@ public class CPIBondHelper extends BondHelper {
         this(price, settlementDays, faceAmount, baseCPI, observationLag, cpiIndex, observationInterpolation, schedule,
                 fixedRate, accrualDayCounter, paymentConvention, issueDate, paymentCalendar, exCouponPeriod,
                 exCouponCalendar, exCouponConvention, exCouponEndOfMonth, Bond.Price.Type.Clean);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< CPIBondHelper > v = (pv != null) ? pv.visitor(CPIBondHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

@@ -193,7 +193,7 @@ public class BlackVarianceCurve extends BlackVarianceTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackVarianceCurve > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackVarianceCurve > v = (pv != null) ? pv.visitor(BlackVarianceCurve.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

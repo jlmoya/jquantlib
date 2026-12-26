@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.DiscretizedOption;
+import org.jquantlib.instruments.FixedVsFloatingSwap;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.math.matrixutilities.Array;
@@ -55,11 +56,11 @@ public class DiscretizedSwaption extends DiscretizedOption {
     }
 
     /** The swap built again on dates that agree with the exercise dates. */
-    private record SnappedSwap(VanillaSwap.ArgumentsImpl arguments, CouponAdjustment[] fixedCouponAdjustments,
+    private record SnappedSwap(Swaption.ArgumentsImpl arguments, CouponAdjustment[] fixedCouponAdjustments,
             CouponAdjustment[] floatingCouponAdjustments) {
 
         private static SnappedSwap of(final Swaption.ArgumentsImpl args) {
-            final UnderlyingSwap swap = new UnderlyingSwap(args);
+            final FixedVsFloatingSwap swap = args.swap;
             final List< Date > fixedDates = dates(swap.fixedSchedule());
             final List< Date > floatDates = dates(swap.floatingSchedule());
             final CouponAdjustment[] fixedAdjustments = new CouponAdjustment[swap.fixedLeg().size()];
@@ -73,8 +74,9 @@ public class DiscretizedSwaption extends DiscretizedOption {
             final VanillaSwap snapped = new VanillaSwap(swap.type(), swap.nominal(), new Schedule(fixedDates),
                     swap.fixedRate(), swap.fixedDayCount(), new Schedule(floatDates), swap.iborIndex(),
                     swap.spread(), swap.floatingDayCount(), swap.paymentConvention());
-            final VanillaSwap.ArgumentsImpl arguments = new VanillaSwap.ArgumentsImpl();
-            snapped.setupArguments(arguments);
+            final Swaption.ArgumentsImpl arguments = new Swaption.ArgumentsImpl();
+            new Swaption(snapped, args.exercise, args.settlementType, args.settlementMethod)
+                    .setupArguments(arguments);
             return new SnappedSwap(arguments, fixedAdjustments, floatingAdjustments);
         }
 

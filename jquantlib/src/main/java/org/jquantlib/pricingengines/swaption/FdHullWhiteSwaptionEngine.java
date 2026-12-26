@@ -30,7 +30,6 @@ package org.jquantlib.pricingengines.swaption;
 
 import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.math.Constants;
@@ -179,16 +178,15 @@ public class FdHullWhiteSwaptionEngine extends Swaption.EngineImpl {
             t2d.put(t, exerciseDate);
         }
 
-        final Handle< YieldTermStructure > fwdTs = (args.ois != null
-                ? args.ois.overnightIndex() : args.swap.iborIndex()).termStructure();
+        final Handle< YieldTermStructure > fwdTs = args.swap.iborIndex().termStructure();
         QL.require(!fwdTs.empty(), "empty Handle cannot be dereferenced");
         QL.require(fwdTs.currentLink().dayCounter().equals(dc), "day counter of forward and discount curve must match");
         QL.require(fwdTs.currentLink().referenceDate().eq(referenceDate),
                 "reference date of forward and discount curve must match");
 
         final HullWhite fwdModel = new HullWhite(fwdTs, model_.a(), model_.sigma());
-        final FdmInnerValueCalculator calculator = FdmAffineModelSwapInnerValue.of(model_, fwdModel, args, t2d, mesher,
-                0);
+        final FdmInnerValueCalculator calculator = new FdmAffineModelSwapInnerValue<>(model_, fwdModel, args.swap, t2d,
+                mesher, 0);
 
         // 4. Step conditions (European with no dividends -> empty composite,
         //    matching C++ behaviour).

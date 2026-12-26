@@ -263,7 +263,7 @@ public class FraRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< FraRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< FraRateHelper > v = (pv != null) ? pv.visitor(FraRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

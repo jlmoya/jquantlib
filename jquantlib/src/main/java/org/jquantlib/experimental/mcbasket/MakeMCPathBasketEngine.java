@@ -27,9 +27,9 @@ package org.jquantlib.experimental.mcbasket;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Constants;
-import org.jquantlib.model.shortrate.StochasticProcessArray;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
+import org.jquantlib.processes.StochasticProcessArray;
 
 /**
  * Monte Carlo path-dependent basket engine factory (fluent builder).

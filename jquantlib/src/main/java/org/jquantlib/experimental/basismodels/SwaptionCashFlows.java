@@ -106,8 +106,7 @@ public class SwaptionCashFlows {
         swaption_ = swaption;
         exerciseTimes_ = new ArrayList<>();
 
-        initSwap(swaption.underlying() != null ? swaption.underlying() : swaption.underlyingOis(), discountCurve,
-                contTenorSpread);
+        initSwap(swaption.underlying(), discountCurve, contTenorSpread);
 
         DayCounter dc = new Actual365Fixed();
         List< Date > exerciseDates = swaption.exercise().dates();

@@ -49,6 +49,7 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmDirichletBoundary;
 import org.jquantlib.methods.finitedifferences.utilities.FdmDividendHandler;
 import org.jquantlib.methods.finitedifferences.utilities.FdmLogInnerValue;
 import org.jquantlib.model.equity.HestonModel;
+import org.jquantlib.pricingengines.UncheckedCast;
 import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
 import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.termstructures.LocalVolTermStructure;
@@ -172,7 +173,7 @@ public class FdHestonBarrierEngine extends BarrierOption.EngineImpl {
                 process, leverageFct, maturity, Math.max(5, tGrid / 50), 0.0001, mixingFactor);
 
         // 1.2 The equity mesher
-        final StrikedTypePayoff payoff = (StrikedTypePayoff) args.payoff;
+        final StrikedTypePayoff payoff = UncheckedCast.to(StrikedTypePayoff.class, args.payoff);
         final boolean down = args.barrierType == BarrierType.DownIn || args.barrierType == BarrierType.DownOut;
         final double bound = JQuantMath.log(args.barrier);
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid,

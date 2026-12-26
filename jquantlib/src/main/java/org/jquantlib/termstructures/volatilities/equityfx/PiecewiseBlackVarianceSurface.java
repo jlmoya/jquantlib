@@ -267,7 +267,8 @@ public class PiecewiseBlackVarianceSurface extends BlackVarianceTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< PiecewiseBlackVarianceSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< PiecewiseBlackVarianceSurface > v =
+                (pv != null) ? pv.visitor(PiecewiseBlackVarianceSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

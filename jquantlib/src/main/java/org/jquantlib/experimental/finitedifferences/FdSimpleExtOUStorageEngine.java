@@ -172,12 +172,8 @@ public class FdSimpleExtOUStorageEngine
 
     @Override
     public void calculate() {
-        // 1. Exercise — C++ QL_REQUIRE(arguments_.exercise->type() == Bermudan).
-        //    BermudanExercise with a single date silently downgrades to
-        //    European in jquantlib (see exercise/BermudanExercise.java:96),
-        //    so accept European here too to match that behaviour.
-        QL.require(arguments_.exercise.type() == Exercise.Type.Bermudan
-                || arguments_.exercise.type() == Exercise.Type.European, "Bermudan exercise supported only");
+        // 1. Exercise
+        QL.require(arguments_.exercise.type() == Exercise.Type.Bermudan, "Bermudan exercise supported only");
 
         // 2. Mesher
         final Date refDate = rTS_.referenceDate();

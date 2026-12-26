@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "earliestDate": 42450,
+        "earliestDate later": 42450,
+        "impliedQuote": 102.33432990358057,
+        "impliedQuote later": 101.8872725884228,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -1.3343299035805671,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "defaults"
+    },
+    {
+      "expected": {
+        "earliestDate": 42448,
+        "earliestDate later": 42448,
+        "impliedQuote": 102.33481099203743,
+        "impliedQuote later": 101.88776076700802,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -1.3348109920374327,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "unadjusted"
+    },
+    {
+      "expected": {
+        "earliestDate": 42450,
+        "earliestDate later": 42450,
+        "impliedQuote": 104.19019817985779,
+        "impliedQuote later": 103.77049205982172,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -3.190198179857788,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "redemption"
+    },
+    {
+      "expected": {
+        "earliestDate": 42632,
+        "earliestDate later": 42632,
+        "impliedQuote": 101.87698117168611,
+        "impliedQuote later": 101.87698117168613,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -0.8769811716861113,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "issued later"
+    },
+    {
+      "expected": {
+        "earliestDate": 42448,
+        "earliestDate later": 42448,
+        "impliedQuote": 102.3402087834484,
+        "impliedQuote later": 101.88776076700802,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -1.3402087834484036,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "payment calendar"
+    },
+    {
+      "expected": {
+        "earliestDate": 42450,
+        "earliestDate later": 42450,
+        "impliedQuote": 102.33432990358057,
+        "impliedQuote later": 101.8879300145934,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -1.3343299035805671,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "ex coupon"
+    },
+    {
+      "expected": {
+        "earliestDate": 42450,
+        "earliestDate later": 42450,
+        "impliedQuote": 102.35655212580278,
+        "impliedQuote later": 103.86505036620058,
+        "latestDate": 43178,
+        "latestRelevantDate": 43178,
+        "maturityDate": 43178,
+        "pillarDate": 43178,
+        "quoteError": -1.3565521258027786,
+        "told of the date": 0,
+        "told of the quote": 1,
+        "without curve": "term structure not set"
+      },
+      "inputs": {},
+      "name": "dirty"
+    },
+    {
+      "expected": {
+        "dates": [
+          42263,
+          42814,
+          43178,
+          43543,
+          43909
+        ],
+        "discounts": [
+          1.0,
+          0.9743907433120259,
+          0.9515422079136349,
+          0.9179056351828159,
+          0.8722284855776674
+        ]
+      },
+      "inputs": {},
+      "name": "curve"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T06:25:15Z",
+  "generated_by": "fixed_rate_bond_helper_probe",
+  "test_group": "termstructures/yield/fixed_rate_bond_helper"
+}

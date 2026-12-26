@@ -70,9 +70,9 @@ public abstract class SpreadBlackScholesVanillaEngine extends BasketOption.Engin
 
     @Override
     public final void calculate() {
-        QL.require(arguments_.exercise.type() == Exercise.Type.European, "not a European exercise");
+        QL.require(arguments_.exercise.type() == Exercise.Type.European, "not an European exercise");
 
-        QL.require(arguments_.payoff instanceof SpreadBasketPayoff, "spread payoff expected");
+        QL.require(arguments_.payoff instanceof SpreadBasketPayoff, " spread payoff expected");
         final SpreadBasketPayoff spreadPayoff = (SpreadBasketPayoff) arguments_.payoff;
 
         QL.require(spreadPayoff.basePayoff() instanceof PlainVanillaPayoff, "non-plain payoff given");
