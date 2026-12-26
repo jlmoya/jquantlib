@@ -322,6 +322,14 @@ public class CmsNormalTest {
         }
     }
 
+    // v1.44.1 cms_normal.cpp:320,380 rounds the excess to tenths. Only a positive
+    // result fails, so the negative half-tie rule cannot affect this comparison.
+    private static void checkRoundedExcess(final double difference, final double tol) {
+        if (Math.round(10.0 * (difference - tol)) / 10.0 > 0.0) {
+            fail("Rounded CMS excess over " + tol + " is positive, difference " + difference);
+        }
+    }
+
     /**
      * Hagan-pricer flat-vol equivalence for coupons (normal-vol surface).
      * Mirrors C++ {@code cms_normal.cpp::testFairRate} — replicates a
@@ -383,11 +391,8 @@ public class CmsNormalTest {
             final double rate1 = coupon.rate();
 
             final double difference = Math.abs(rate1 - rate0);
-            // C++ uses tol = 2e-4 with std::round(10*(diff-tol))/10 > 0
-            // (effectively allows ~5e-5 slack); we use a straight 2e-4
-            // tolerance matching cms.cpp::testFairRate.
             final double tol = 2.0e-4;
-
+            checkRoundedExcess(difference, tol);
             if (difference > tol) {
                 fail("\nCoupon payment date: " + paymentDate
                         + "\nCoupon start date:   " + startDate
@@ -452,6 +457,7 @@ public class CmsNormalTest {
 
                 final double difference = Math.abs(priceNum - priceAn);
                 final double tol = 2.0e-4;
+                checkRoundedExcess(difference, tol);
                 if (difference > tol) {
                     fail("\nLength in Years:  " + swapLengths[sl]
                             + "\nswap index:       " + swapIndex.name()
