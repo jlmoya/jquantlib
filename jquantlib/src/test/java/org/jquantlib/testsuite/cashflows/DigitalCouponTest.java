@@ -22,7 +22,10 @@
 
 package org.jquantlib.testsuite.cashflows;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+
+import java.util.Arrays;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -1064,12 +1067,10 @@ public class DigitalCouponTest {
         final double spread = 0.0;
 
         final double gap = 1.0e-04;
-        final DigitalReplication subReplication =
-                new DigitalReplication(Replication.Type.Sub, gap);
-        final DigitalReplication centralReplication =
-                new DigitalReplication(Replication.Type.Central, gap);
-        final DigitalReplication superReplication =
-                new DigitalReplication(Replication.Type.Super, gap);
+        final DigitalReplication[] replications = {
+                new DigitalReplication(Replication.Type.Sub, gap),
+                new DigitalReplication(Replication.Type.Central, gap),
+                new DigitalReplication(Replication.Type.Super, gap) };
 
         for (final double capletVolatility : vols) {
             final RelinkableHandle<OptionletVolatilityStructure> volatility =
@@ -1092,47 +1093,41 @@ public class DigitalCouponTest {
                             vars.fixingDays, vars.index,
                             gearing, spread);
                     final double cashRate = 0.005;
-                    final DigitalCoupon subCashLongDigitalCallCoupon = new DigitalCoupon(
-                            underlying,
-                            strike, Position.Long, false, cashRate,
-                            nullstrike, Position.Long, false, nullstrike,
-                            subReplication, false);
-                    final DigitalCoupon centralCashLongDigitalCallCoupon = new DigitalCoupon(
-                            underlying,
-                            strike, Position.Long, false, cashRate,
-                            nullstrike, Position.Long, false, nullstrike,
-                            centralReplication, false);
-                    final DigitalCoupon superCashLongDigitalCallCoupon = new DigitalCoupon(
-                            underlying,
-                            strike, Position.Long, false, cashRate,
-                            nullstrike, Position.Long, false, nullstrike,
-                            superReplication, false);
-                    final BlackIborCouponPricer pricer =
-                            new BlackIborCouponPricer(volatility);
-                    subCashLongDigitalCallCoupon.setPricer(pricer);
-                    centralCashLongDigitalCallCoupon.setPricer(pricer);
-                    superCashLongDigitalCallCoupon.setPricer(pricer);
-                    final double subDigitalPrice =
-                            subCashLongDigitalCallCoupon.price(vars.termStructure);
-                    final double centralDigitalPrice =
-                            centralCashLongDigitalCallCoupon.price(vars.termStructure);
-                    final double superDigitalPrice =
-                            superCashLongDigitalCallCoupon.price(vars.termStructure);
-                    final double tolerance = 1.0e-09;
-                    if ((subDigitalPrice > centralDigitalPrice
-                            && Math.abs(centralDigitalPrice - subDigitalPrice) > tolerance)
-                            || (centralDigitalPrice > superDigitalPrice
-                            && Math.abs(centralDigitalPrice - superDigitalPrice) > tolerance)) {
-                        fail("\nCash-or-nothing: Floating Rate Coupon + Call Digital option"
-                                + "\nVolatility = " + capletVolatility
-                                + "\nStrike = " + strike
-                                + "\nExercise = " + (k + 1) + " years"
-                                + "\nSub-Replication Price = " + subDigitalPrice
-                                + "\nCentral-Replication Price = " + centralDigitalPrice
-                                + "\nOver-Replication Price = " + superDigitalPrice);
+                    final BlackIborCouponPricer pricer = new BlackIborCouponPricer(volatility);
+
+                    for (final Position position : new Position[] { Position.Long, Position.Short }) {
+                        final double[] callPrices = new double[replications.length];
+                        final double[] putPrices = new double[replications.length];
+                        for (int i = 0; i < replications.length; i++) {
+                            final DigitalCoupon callCoupon = new DigitalCoupon(underlying,
+                                    strike, position, false, cashRate,
+                                    nullstrike, Position.Long, false, nullstrike,
+                                    replications[i], false);
+                            callCoupon.setPricer(pricer);
+                            callPrices[i] = callCoupon.price(vars.termStructure);
+                            final DigitalCoupon putCoupon = new DigitalCoupon(underlying,
+                                    nullstrike, Position.Long, false, nullstrike,
+                                    strike, position, false, cashRate,
+                                    replications[i], false);
+                            putCoupon.setPricer(pricer);
+                            putPrices[i] = putCoupon.price(vars.termStructure);
+                        }
+                        final String text = position + ", volatility = " + capletVolatility + ", strike = " + strike
+                                + ", exercise = " + (k + 1) + " years";
+                        checkReplicationPrices("call, " + text, callPrices);
+                        checkReplicationPrices("put, " + text, putPrices);
                     }
                 }
             }
+        }
+    }
+
+    /** The prices of the sub, central and super replication come in this order. */
+    private static void checkReplicationPrices(final String text, final double[] prices) {
+        final double tolerance = 1.0e-09;
+        for (int i = 1; i < prices.length; i++) {
+            assertTrue("cash-or-nothing " + text + ": " + Arrays.toString(prices),
+                    prices[i - 1] - prices[i] <= tolerance);
         }
     }
 }
