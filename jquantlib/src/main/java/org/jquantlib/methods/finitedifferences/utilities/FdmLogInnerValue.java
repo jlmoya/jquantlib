@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.instruments.Payoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.integrals.SimpsonIntegral;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -112,16 +113,14 @@ public class FdmLogInnerValue implements FdmInnerValueCalculator {
         final double a = loc - dm / 2.0;
         final double b = loc + dp / 2.0;
 
-        // f(x) = payoff(exp(x))
-        final double fa = payoff.get(JQuantMath.exp(a));
-        final double fb = payoff.get(JQuantMath.exp(b));
-
         try {
+            final double fa = payoff.get(JQuantMath.exp(a));
+            final double fb = payoff.get(JQuantMath.exp(b));
             final double acc = (fa != 0.0 || fb != 0.0) ? (fa + fb) * 5e-5 : 1e-4;
             final SimpsonIntegral simpson = new SimpsonIntegral(acc, 8);
             final Ops.DoubleOp f = x -> payoff.get(JQuantMath.exp(x));
             return simpson.op(f, a, b) / (b - a);
-        } catch ( final Exception ex ) {
+        } catch ( final LibraryException ex ) {
             return innerValue(iter, t);
         }
     }

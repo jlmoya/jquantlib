@@ -24,6 +24,7 @@
 package org.jquantlib.methods.finitedifferences.utilities;
 
 import org.jquantlib.instruments.Payoff;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.integrals.SimpsonIntegral;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpIterator;
@@ -108,15 +109,14 @@ public class FdmCellAveragingInnerValue implements FdmInnerValueCalculator {
         final double a = loc - mesher_.dminus(iter, direction_) / 2.0;
         final double b = loc + mesher_.dplus(iter, direction_) / 2.0;
 
-        final double fa = payoff_.get(gridMapping_.applyAsDouble(a));
-        final double fb = payoff_.get(gridMapping_.applyAsDouble(b));
-
         try {
+            final double fa = payoff_.get(gridMapping_.applyAsDouble(a));
+            final double fb = payoff_.get(gridMapping_.applyAsDouble(b));
             final double acc = (fa != 0.0 || fb != 0.0) ? (fa + fb) * 5e-5 : 1e-4;
             final double integral = new SimpsonIntegral(acc, 8).op(x -> payoff_.get(gridMapping_.applyAsDouble(x)), a,
                     b);
             return integral / (b - a);
-        } catch ( final Exception e ) {
+        } catch ( final LibraryException e ) {
             return innerValue(iter, t);
         }
     }
