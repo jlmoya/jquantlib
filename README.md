@@ -68,6 +68,13 @@ It prints `NPV=10.4506  delta=0.6368  vega=37.5240`.
 Each class in [jquantlib-samples](jquantlib-samples/src/main/java/org/jquantlib/samples) has a `main` method.
 Run `org.jquantlib.samples.AllSamples` for the console examples.
 
+The executable examples keep the QuantLib workloads. In the output tests, GlobalOptimizer runs
+dimensions 3 and 10 with a fixed firefly seed. MarketModels uses 512 training paths, 512 pricing
+paths for the floater or 128 for the Bermudan, 128 vega paths and 8 outer by 15 inner paths.
+The C++ comparison uses the same inputs. Its [longer example probe](migration-harness/cpp/probes/samples/longer_examples_probe.cpp)
+uses selected elementary functions from `sample_math.cpp` to reproduce the optimizer and calibration
+steps. These comparisons cover the smaller runs. They do not measure full-size simulation results.
+
 | Topic | Programs |
 |---|---|
 | Bonds and credit | `Bonds`, `CallableBonds`, `ConvertibleBonds`, `FittedBondCurve`, `Repo`, `CDS`, `CVAIRS`, `BasketLosses`, `LatentModels` |
@@ -120,8 +127,8 @@ The tests do not need C++. To build the C++ side, for new probes only: `git subm
 
 ## Sister project
 
-[PQuantLib](https://github.com/jlmoya/pquantlib) is the Python port of the same version of QuantLib. Both use the same method and the same probes, and a
-defect found in one is looked for in the other.
+[PQuantLib](https://github.com/jlmoya/pquantlib) is the Python port of the same version of QuantLib. The two ports share many C++ probes. Each also has
+its own fixtures and tests. A defect found in one port is checked in the other.
 
 ## License and thanks
 

@@ -1,16 +1,15 @@
 // migration-harness/cpp/probes/cashflows/capped_floored_yoy_inflation_coupon_probe.cpp
-// Reference values for CappedFlooredYoYInflationCoupon against QuantLib v1.42.1.
-// Phase 2q L1 Track D — cross-track close-out (D.1).
+// Reference values for CappedFlooredYoYInflationCoupon against QuantLib.
 //
 // Builds a YYUKRPI YoY index seeded with monthly fixings and bound to a
 // 6-pillar Linear-interpolated YoY curve, then constructs CappedFlooredYoY
 // coupons in several scenarios:
 //   PASS_*  — no cap and no floor — pure pass-through (rate == underlying yoy
-//             coupon rate). This is the only scenario the Java test can
-//             actually drive without a vol-dependent pricer; cap()/floor()
+//             coupon rate). The cap()/floor()
 //             accessors return Null<Rate>(), isCapped()/isFloored() are false.
-//   META_*  — cap- or floor-only constructions, no rate() probe (rate would
-//             require a YoY optionlet pricer not yet ported). We probe the
+//   META_*  — cap- or floor-only constructions, metadata only.
+//             CappedFlooredYoYInflationCouponTest also uses the Black pricer.
+//             This probe checks the
 //             metadata accessors: cap(), floor(), effectiveCap(),
 //             effectiveFloor(), isCapped(), isFloored(), and the date_serial
 //             of the underlying coupon.
@@ -212,7 +211,7 @@ int main() {
 
     // ---------------------------------------------------------------
     // Scenario META — capped/floored configurations: probe metadata accessors
-    // only (no rate() since YoY optionlet pricer not yet ported).
+    // only. Optionlet pricing is a separate test.
     // ---------------------------------------------------------------
     {
         struct Spec {

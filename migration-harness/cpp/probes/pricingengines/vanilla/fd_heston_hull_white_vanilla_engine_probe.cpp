@@ -4,15 +4,14 @@
 //
 // Exercises FdHestonHullWhiteVanillaEngine on a small set of European vanilla
 // calls/puts under a Heston stochastic-vol + Hull-White stochastic-rate hybrid.
-// controlVariate=false (analytic control-variate requires engines not yet ported).
+// This probe disables the optional analytic control variate.
 //
 // Process: S=100, r=5% flat, q=2% flat.
 // Heston:  v0=0.04 (20% vol), kappa=1.0, theta=0.04, sigma=0.3, rho=-0.7.
 // HW:      a=0.01, sigma=0.01.
 // Eval:    2026-01-15.
 //
-// Tolerance tier: LOOSE (1e-4 abs) -- 3-factor FD on small grids accumulates
-// significant numerical noise.
+// The Java reference test compares these grid prices at tight precision.
 
 #include <ql/version.hpp>
 

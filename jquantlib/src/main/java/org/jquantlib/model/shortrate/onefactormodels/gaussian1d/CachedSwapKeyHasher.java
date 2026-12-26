@@ -31,7 +31,7 @@ package org.jquantlib.model.shortrate.onefactormodels.gaussian1d;
 
 /**
  * Hash functor for {@link CachedSwapKey}, mirroring the C++ {@code CachedSwapKeyHasher}
- * struct from {@code ql/models/shortrate/onefactormodels/gaussian1d.hpp} lines 166-175.
+ * struct from {@code ql/models/shortrate/onefactormodels/gaussian1dmodel.hpp} lines 175-184.
  *
  * <p>The C++ functor combines four sub-hashes via {@code boost::hash_combine}:
  * <ol>

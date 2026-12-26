@@ -1,11 +1,11 @@
 // migration-harness/cpp/probes/heston-slv/fdm_heston_greens_fct_probe.cpp
 //
-// Reference values for FdmHestonGreensFct (Phase 5h.5-SLV-b).
+// Reference values for FdmHestonGreensFct.
 //
 // Sample the Heston Fokker-Planck Green's function on a small uniform 2D
 // (x, v) grid for the Plain transformation, with the ZeroCorrelation and
-// Gaussian closed-form approximations. SemiAnalytical relies on
-// HestonProcess::pdf which JQuantLib has not yet ported, so we skip it.
+// Gaussian closed-form approximations. FdmHestonGreensFctTest exercises the
+// SemiAnalytical branch separately through HestonProcess.pdf.
 
 #include <ql/version.hpp>
 #include <ql/methods/finitedifferences/utilities/fdmhestongreensfct.hpp>
