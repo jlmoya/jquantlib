@@ -50,13 +50,13 @@ public class TimeBasketTest {
     }
 
     // Serial-numbered dates so date differences are obvious integers.
-    private static final Date D50 = new Date(50L);
-    private static final Date D100 = new Date(100L);
-    private static final Date D150 = new Date(150L);
-    private static final Date D200 = new Date(200L);
-    private static final Date D250 = new Date(250L);
-    private static final Date D300 = new Date(300L);
-    private static final Date D400 = new Date(400L);
+    private static final Date D50 = new Date(40_050L);
+    private static final Date D100 = new Date(40_100L);
+    private static final Date D150 = new Date(40_150L);
+    private static final Date D200 = new Date(40_200L);
+    private static final Date D250 = new Date(40_250L);
+    private static final Date D300 = new Date(40_300L);
+    private static final Date D400 = new Date(40_400L);
 
     // ------------------------------------------------------------------
     // construction + map interface
@@ -100,14 +100,14 @@ public class TimeBasketTest {
         for (final var e : tb.entries()) {
             order.add(e.getKey().serialNumber());
         }
-        assertEquals(Arrays.asList(100L, 200L, 300L), order);
+        assertEquals(Arrays.asList(40_100L, 40_200L, 40_300L), order);
 
         // reverseEntries() descending.
         final List<Long> rorder = new ArrayList<>();
         for (final var e : tb.reverseEntries()) {
             rorder.add(e.getKey().serialNumber());
         }
-        assertEquals(Arrays.asList(300L, 200L, 100L), rorder);
+        assertEquals(Arrays.asList(40_300L, 40_200L, 40_100L), rorder);
     }
 
     @Test(expected = RuntimeException.class)
