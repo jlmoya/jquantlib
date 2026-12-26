@@ -57,6 +57,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
+import org.jquantlib.util.DefaultObservable;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.ObservableSettings;
 import org.jquantlib.util.Observer;
@@ -93,6 +94,37 @@ public class ObservableTest {
         private volatile int counter = 0;
         @Override public void update() { ++counter; }
         int counter() { return counter; }
+    }
+
+    @Test
+    public void testDuplicateRegistration() {
+        QL.info("Testing duplicate observer registration...");
+
+        final Observable observable = new DefaultObservable(new SimpleQuote());
+        final UpdateCounter firstObserver = new UpdateCounter();
+        final UpdateCounter secondObserver = new UpdateCounter();
+
+        observable.addObserver(firstObserver);
+        assertEquals(1, observable.countObservers());
+        observable.addObserver(firstObserver);
+        assertEquals(1, observable.countObservers());
+        observable.addObserver(secondObserver);
+
+        observable.notifyObservers();
+        assertEquals(1, firstObserver.counter());
+        assertEquals(1, secondObserver.counter());
+
+        observable.deleteObserver(firstObserver);
+        assertEquals(1, observable.countObservers());
+        observable.notifyObservers();
+        assertEquals(1, firstObserver.counter());
+        assertEquals(2, secondObserver.counter());
+
+        observable.addObserver(firstObserver);
+        assertEquals(2, observable.countObservers());
+        observable.notifyObservers();
+        assertEquals(2, firstObserver.counter());
+        assertEquals(3, secondObserver.counter());
     }
 
     /**
