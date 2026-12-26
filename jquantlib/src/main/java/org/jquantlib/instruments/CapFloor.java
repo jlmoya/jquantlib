@@ -97,6 +97,9 @@ public class CapFloor extends Instrument {
     private final List</*@Rate*/ Double > capRates_;
     private final List</*@Rate*/ Double > floorRates_;
 
+    /** The curve that is observed but not used, if one was given; an observable does not keep itself alive. */
+    private Handle< YieldTermStructure > termStructure_;
+
     /** The rates of the last caplet or floorlet given are used for the ones that follow. */
     public CapFloor(final CapFloor.Type type, final Leg floatingLeg, final List</*@Rate*/ Double > capRates,
             final List</*@Rate*/ Double > floorRates) {
@@ -159,8 +162,9 @@ public class CapFloor extends Instrument {
         if ( engine != null ) {
             setPricingEngine(engine);
         }
-        if ( termStructure != null ) {
-            termStructure.addObserver(this);
+        termStructure_ = termStructure;
+        if ( termStructure_ != null ) {
+            termStructure_.addObserver(this);
         }
     }
 
