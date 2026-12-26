@@ -107,9 +107,12 @@ public class Schedule {
         this.firstDate_ = new Date();
         this.nextToLastDate_ = new Date();
 
-        QL.require(this.isRegular_.isEmpty() || this.isRegular_.size() == dates.size() - 1,
-                "isRegular size (" + this.isRegular_.size() + ") must be zero or equal to the number of dates minus 1 ("
-                        + (dates.size() - 1) + ")");
+        if ( !isRegular_.isEmpty() && isRegular_.size() != dates.size() - 1 ) {
+            // QuantLib v1.44.1 schedule.cpp:70-73 subtracts one from an unsigned size.
+            throw new LibraryException("isRegular size (" + isRegular_.size()
+                    + ") must be zero or equal to the number of dates minus 1 ("
+                    + Long.toUnsignedString(dates.size() - 1L) + ")");
+        }
     }
 
     public Schedule(final List< Date > dates, final Calendar calendar, final BusinessDayConvention convention,

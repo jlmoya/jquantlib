@@ -7,6 +7,7 @@
 package org.jquantlib.testsuite.time;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,6 +24,7 @@ import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -161,5 +163,14 @@ public class ScheduleFromDatesReferenceTest {
         } else if (!expected.toString().equals(actual.toString())) {
             failures.add(name + ": " + actual + ", C++ " + expected);
         }
+    }
+
+    @Test
+    public void emptyScheduleRejectsRegularityFlags() {
+        final LibraryException error = assertThrows(LibraryException.class,
+                () -> new Schedule(List.of(), new NullCalendar(), BusinessDayConvention.Unadjusted,
+                        null, null, null, null, List.of(true)));
+        assertEquals("isRegular size (1) must be zero or equal to the number of dates minus 1 (18446744073709551615)",
+                error.getMessage());
     }
 }
