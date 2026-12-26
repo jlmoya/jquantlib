@@ -41,9 +41,7 @@ import org.jquantlib.pricingengines.PricingEngine;
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
  * <p>The C++ class is templated on {@code <RNG = PseudoRandom, S = Statistics>};
- * the Java port specialises both ({@code PseudoRandom} = Mersenne-Twister +
- * InverseCumulativeNormal, {@code Statistics}), consistent with the
- * already-ported {@link MCPathBasketEngine}, which is itself RNG/S-collapsed.
+ * the Java port has {@code Statistics} only, and pseudo-random numbers unless {@link #withLowDiscrepancy()} is called.
  * The terminal conversion {@code operator ext::shared_ptr<PricingEngine>() const}
  * (C++ lines 323-338) is realised as the {@link #value()} method, matching the
  * established JQuantLib builder idiom
@@ -62,6 +60,9 @@ import org.jquantlib.pricingengines.PricingEngine;
  */
 public class MakeMCPathBasketEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final StochasticProcessArray process_;
     private boolean antithetic_ = false;
     private boolean controlVariate_ = false;
@@ -72,6 +73,7 @@ public class MakeMCPathBasketEngine {
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private boolean brownianBridge_ = false;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     // C++ mcpathbasketengine.hpp:225, 247-251 — explicit ctor takes the process.
     public MakeMCPathBasketEngine(final StochasticProcessArray process) {
@@ -99,10 +101,10 @@ public class MakeMCPathBasketEngine {
     }
 
     // C++ mcpathbasketengine.hpp:276-286 — guards "number of samples already
-    // set" and that the RNG policy allows an error estimate. PseudoRandom
-    // always allows an error estimate, so the second guard is a no-op here.
+    // set" and that the RNG policy allows an error estimate.
     public MakeMCPathBasketEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -116,6 +118,13 @@ public class MakeMCPathBasketEngine {
     // C++ mcpathbasketengine.hpp:295-300
     public MakeMCPathBasketEngine withSeed(final long seed) {
         this.seed_ = seed;
+        return this;
+    }
+
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCPathBasketEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
         return this;
     }
 
@@ -161,6 +170,6 @@ public class MakeMCPathBasketEngine {
     public PricingEngine value() {
         // C++ mcpathbasketengine.hpp:327-337
         return new MCPathBasketEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, controlVariate_,
-                samples_, tolerance_, maxSamples_, seed_);
+                samples_, tolerance_, maxSamples_, seed_, lowDiscrepancy_);
     }
 }

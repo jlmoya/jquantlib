@@ -63,8 +63,20 @@ public class MCAmericanPathEngine extends MCLongstaffSchwartzPathEngine {
             final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
             final int nCalibrationSamples) {
+        this(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, nCalibrationSamples, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCAmericanPathEngine(final StochasticProcessArray processes, final int timeSteps, final int timeStepsPerYear,
+            final boolean brownianBridge, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final int nCalibrationSamples, final boolean lowDiscrepancy) {
         super(processes, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, controlVariate,
-                requiredSamples, requiredTolerance, maxSamples, seed, nCalibrationSamples);
+                requiredSamples, requiredTolerance, maxSamples, seed, nCalibrationSamples, lowDiscrepancy);
         this.processArray_ = processes;
     }
 

@@ -28,6 +28,9 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.AmericanExercise;
 import org.jquantlib.exercise.BermudanExercise;
 import org.jquantlib.exercise.EuropeanExercise;
+import org.jquantlib.experimental.barrieroption.DoubleBarrierOption;
+import org.jquantlib.experimental.barrieroption.DoubleBarrierType;
+import org.jquantlib.experimental.barrieroption.MakeMCDoubleBarrierEngine;
 import org.jquantlib.experimental.mcbasket.MakeMCAmericanPathEngine;
 import org.jquantlib.experimental.mcbasket.MakeMCPathBasketEngine;
 import org.jquantlib.experimental.mcbasket.PathMultiAssetOption;
@@ -382,6 +385,23 @@ public class LowDiscrepancyEnginesTest {
         check.assertNoDifference();
     }
 
+    @Test
+    public void doubleBarrierOptions() {
+        for (final boolean a : new boolean[] {false, true}) {
+            for (final DoubleBarrierType type : new DoubleBarrierType[] {DoubleBarrierType.KnockOut,
+                    DoubleBarrierType.KnockIn}) {
+                final DoubleBarrierOption option = new DoubleBarrierOption(type, 80.0, 125.0, 1.0, call, european);
+                option.setPricingEngine(new MakeMCDoubleBarrierEngine(bs).withLowDiscrepancy().withSteps(12)
+                        .withBrownianBridge().withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+                compare("double barrier " + (type == DoubleBarrierType.KnockIn ? "in" : "out") + suffix(a), option);
+            }
+        }
+        refusal("double barrier",
+                () -> new MakeMCDoubleBarrierEngine(bs).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCDoubleBarrierEngine(bs).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
+    }
+
     /** Pays 1 when the first asset is above 100, and the average at the end; can be exercised into the best asset. */
     private static final class PathPayments extends PathPayoff {
         @Override
@@ -430,6 +450,26 @@ public class LowDiscrepancyEnginesTest {
                 return List.of(TODAY.add(90), TODAY.add(180), TODAY.add(270), TODAY.add(360));
             }
         };
+    }
+
+    @Test
+    public void payoffsOfAPath() {
+        final PathMultiAssetOption option = pathOption();
+        for (final boolean a : new boolean[] {false, true}) {
+            option.setPricingEngine(new MakeMCPathBasketEngine(both).withLowDiscrepancy().withSteps(4)
+                    .withAntitheticVariate(a).withSamples(1023).withSeed(42).value());
+            compare("path basket" + suffix(a), option);
+            option.setPricingEngine(new MakeMCAmericanPathEngine(both).withLowDiscrepancy().withSteps(4)
+                    .withAntitheticVariate(a).withSamples(1023).withCalibrationSamples(511).withSeed(42).value());
+            compare("american path" + suffix(a), option);
+        }
+        refusal("path basket",
+                () -> new MakeMCPathBasketEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCPathBasketEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        refusal("american path",
+                () -> new MakeMCAmericanPathEngine(both).withLowDiscrepancy().withAbsoluteTolerance(0.01),
+                () -> new MakeMCAmericanPathEngine(both).withAbsoluteTolerance(0.01).withLowDiscrepancy());
+        check.assertNoDifference();
     }
 
     @Test

@@ -33,11 +33,13 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  * Fluent builder for {@link MCDoubleBarrierEngine}.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/barrieroption/mcdoublebarrierengine.hpp} {@code MakeMCDoubleBarrierEngine<RNG,S>} factory (Phase
- * 5e.5b-CFC-d-278). Specialised for {@code RNG = PseudoRandom} — see {@link MCDoubleBarrierEngine} for that
- * limitation.
+ * ql/experimental/barrieroption/mcdoublebarrierengine.hpp} {@code MakeMCDoubleBarrierEngine<RNG,S>} factory. The
+ * random numbers are pseudo-random unless {@link #withLowDiscrepancy()} is called; in C++ they are a template argument.
  */
 public final class MakeMCDoubleBarrierEngine {
+
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
 
     private final GeneralizedBlackScholesProcess process_;
     private int steps_ = McSimulation.NULL_SAMPLES;
@@ -48,6 +50,7 @@ public final class MakeMCDoubleBarrierEngine {
     private int maxSamples_ = McSimulation.NULL_SAMPLES;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
 
     public MakeMCDoubleBarrierEngine(final GeneralizedBlackScholesProcess process) {
         this.process_ = process;
@@ -89,6 +92,7 @@ public final class MakeMCDoubleBarrierEngine {
 
     public MakeMCDoubleBarrierEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -103,12 +107,19 @@ public final class MakeMCDoubleBarrierEngine {
         return this;
     }
 
+    /** Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers. */
+    public MakeMCDoubleBarrierEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
         return new MCDoubleBarrierEngine(process_, steps_, stepsPerYear_, brownianBridge_, antithetic_, samples_,
-                tolerance_, maxSamples_, seed_);
+                tolerance_, maxSamples_, seed_, lowDiscrepancy_);
     }
 }
