@@ -144,6 +144,16 @@ public class SampleOutputTest {
         sameLines("Replication", new Replication());
     }
 
+    @Test
+    public void cds() throws IOException {
+        longerExample("CDS", new CDS());
+    }
+
+    private static void longerExample(final String example, final Runnable sample) throws IOException {
+        sameLines(example, linesOf(example, "longer/examples.json"),
+                output(sample).lines().filter(line -> !line.startsWith(" time to ")).toList());
+    }
+
     private static void sameLines(final String example, final Runnable sample) throws IOException {
         sameLines(example, linesOf(example), output(sample).lines().toList());
     }
@@ -168,7 +178,11 @@ public class SampleOutputTest {
     }
 
     private static List<String> linesOf(final String example) throws IOException {
-        final Path file = harness().resolve("references/samples/example_outputs.json");
+        return linesOf(example, "example_outputs.json");
+    }
+
+    private static List<String> linesOf(final String example, final String filename) throws IOException {
+        final Path file = harness().resolve("references/samples").resolve(filename);
         final JSONArray cases = new JSONObject(Files.readString(file)).getJSONArray("cases");
         for ( int i = 0; i < cases.length(); i++ ) {
             if ( cases.getJSONObject(i).getString("name").equals(example) ) {
