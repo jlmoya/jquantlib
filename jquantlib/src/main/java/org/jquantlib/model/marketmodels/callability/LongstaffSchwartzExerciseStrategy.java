@@ -36,7 +36,7 @@ import java.util.List;
  * Longstaff-Schwartz exercise strategy for callable market-model products.
  *
  * <p>Java port of {@code LongstaffSchwartzExerciseStrategy}
- * (ql/models/marketmodels/callability/lsstrategy.{hpp,cpp} v1.42.1).
+ * (ql/models/marketmodels/callability/lsstrategy.cpp:81-84,124-131, v1.44.1).
  *
  * <p>Online phase only: regression coefficients are computed offline (e.g. via
  * {@link CollectNodeData} + a regression) and supplied at construction. During simulation, this strategy:
@@ -54,7 +54,7 @@ import java.util.List;
  * {@link CurveState#discountRatio(int, int)} between consecutive numeraires.
  *
  * @author Jose Moya
- * @see "ql/models/marketmodels/callability/lsstrategy.hpp" v1.42.1
+ * @see "ql/models/marketmodels/callability/lsstrategy.cpp:81-84,124-131, v1.44.1"
  */
 public class LongstaffSchwartzExerciseStrategy implements ExerciseStrategy {
 
@@ -134,7 +134,7 @@ public class LongstaffSchwartzExerciseStrategy implements ExerciseStrategy {
             this.controlDiscounters_.add(new MarketModelDiscounter(t, rateTimes));
         }
 
-        final int[] basisSizes = basisSystem_.numberOfFunctions();
+        final int[] basisSizes = basisSystem_.valueSizes();
         this.basisValues_ = new ArrayList<>(basisSystem_.numberOfExercises());
         for ( int i = 0; i < basisSystem_.numberOfExercises(); i++ ) {
             this.basisValues_.add(new double[basisSizes[i]]);
