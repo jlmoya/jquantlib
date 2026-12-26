@@ -259,6 +259,10 @@ public final class ECB {
         if (in == null || in.length() != 5) {
             return false;
         }
+        // The month occupies three bytes in QuantLib. Unicode uppercasing can turn a long s into S.
+        if (in.charAt(0) > 0x7f || in.charAt(1) > 0x7f || in.charAt(2) > 0x7f) {
+            return false;
+        }
         final String month = in.substring(0, 3).toUpperCase();
         boolean validMonth = false;
         for (final String mc : MONTH_CODES) {
