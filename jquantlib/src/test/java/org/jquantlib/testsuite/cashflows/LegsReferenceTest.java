@@ -1,6 +1,8 @@
 package org.jquantlib.testsuite.cashflows;
 
 import org.jquantlib.Settings;
+import org.jquantlib.cashflow.CPICashFlow;
+import org.jquantlib.cashflow.CPICoupon;
 import org.jquantlib.cashflow.CPILeg;
 import org.jquantlib.cashflow.CappedFlooredCoupon;
 import org.jquantlib.cashflow.CappedFlooredIborCoupon;
@@ -221,6 +223,16 @@ public class LegsReferenceTest {
         legs("regular", regular());
         legs("bare", new Schedule(List.of(new Date(18, Month.September, 2015), new Date(7, Month.January, 2016),
                 new Date(2, Month.November, 2016), new Date(1, Month.May, 2017)), target));
+        check.assertNoDifference();
+    }
+
+    @Test
+    public void defaultInterpolationOfCpiLeg() {
+        final Leg leg = cpiLeg(250.0).withNotionals(100.0).withFixedRates(0.01).Leg();
+        check.values("interpolation", reference.getCase("cpi, default interpolation").expectedRaw(),
+                () -> leg.stream().mapToDouble(flow -> (flow instanceof final CPICoupon c
+                        ? c.observationInterpolation()
+                        : ((CPICashFlow) flow).interpolation()).ordinal()).toArray());
         check.assertNoDifference();
     }
 

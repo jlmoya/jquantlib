@@ -93,7 +93,7 @@ public class CPILeg {
         this.paymentDayCounter_ = new Thirty360(Thirty360.Convention.BondBasis);
         this.paymentAdjustment_ = BusinessDayConvention.ModifiedFollowing;
         this.paymentCalendar_ = schedule.calendar();
-        this.observationInterpolation_ = CPI.InterpolationType.AsIndex;
+        this.observationInterpolation_ = CPI.InterpolationType.Flat;
         this.subtractInflationNominal_ = true;
         this.caps_ = new double[0];
         this.floors_ = new double[0];

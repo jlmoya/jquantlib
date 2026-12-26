@@ -390,6 +390,19 @@
       "name": "cpi, stubs"
     },
     {
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "inputs": {},
+      "name": "cpi, default interpolation"
+    },
+    {
       "expected": {
         "1": {
           "cap missing": false,
@@ -562,7 +575,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T18:56:23Z",
+  "generated_at": "2026-12-26T02:30:01Z",
   "generated_by": "legs_probe",
   "test_group": "cashflows/legs"
 }
