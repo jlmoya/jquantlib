@@ -338,6 +338,7 @@ public class BlackFormulaTest {
                         + " k=" + k + " s=" + s
                         + " estimate=" + estimate + " error=" + error);
             }
+            assertTrue("RS is a lower bound: s=" + s + " estimate=" + estimate, c <= 1e-6 || error >= 0.0);
         }
     }
 

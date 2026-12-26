@@ -143,7 +143,7 @@ public class AssetSwapTest {
         final Schedule overnightSchedule = new Schedule(bond.settlementDate(), bond.maturityDate(),
                 new Period(6, TimeUnit.Months), overnight.fixingCalendar(), overnight.businessDayConvention(),
                 overnight.businessDayConvention(), DateGeneration.Rule.Backward, false);
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         for (final boolean isPar : new boolean[] { true, false }) {
             checkConsistency(bond, iborIndex, null, isPar, today, bond.settlementDate());

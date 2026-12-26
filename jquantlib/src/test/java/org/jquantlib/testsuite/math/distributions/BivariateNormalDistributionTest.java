@@ -22,9 +22,15 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.function.DoubleFunction;
+
 import org.jquantlib.QL;
+import org.jquantlib.math.Ops;
+import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionDr78;
+import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionWe04DP;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.junit.Test;
 
@@ -37,12 +43,45 @@ public class BivariateNormalDistributionTest {
 		QL.info("::::: "+this.getClass().getSimpleName()+" :::::");
 	}
 
-	/** C++-name alias for `distributions.cpp::testBivariate`. */
 	@Test
-	public void testBivariate() { testBivariateAtZero(); testHaugValues(); }
+	public void testBivariate() {
+	    final DoubleFunction<Ops.BinaryDoubleOp> drezner = BivariateCumulativeNormalDistributionDr78::new;
+	    final DoubleFunction<Ops.BinaryDoubleOp> west =
+	            rho -> new BivariateCumulativeNormalDistributionWe04DP(rho)::op;
+
+	    checkBivariateAtZero("Drezner 1978", drezner, 1.0e-6);
+	    checkBivariate("Drezner 1978", drezner);
+	    // due to relative low accuracy of Dr78, it does not pass with a smaller perturbation
+	    checkBivariateTail("Drezner 1978", drezner, 1.0e-5);
+
+	    checkBivariateAtZero("West 2004", west, 1.0e-15);
+	    checkBivariate("West 2004", west);
+	    checkBivariateTail("West 2004", west, 1.0e-6);
+	    checkBivariateTail("West 2004", west, 1.0e-8);
+	}
 
 	@Test
-	public void testBivariateAtZero() {
+	public void testBivariateNormalDistribution() {
+	    checkBivariateAtZero("BivariateNormalDistribution", BivariateNormalDistribution::new, 1.0e-15);
+	    checkBivariate("BivariateNormalDistribution", BivariateNormalDistribution::new);
+	}
+
+	/** Numerical errors in the tails can make garbage greeks for partial-time barrier options. */
+	private static void checkBivariateTail(final String tag, final DoubleFunction<Ops.BinaryDoubleOp> bivariate,
+	        final double tolerance) {
+	    final double x = -6.9;
+	    double y = 6.9;
+	    final Ops.BinaryDoubleOp bvn = bivariate.apply(-0.999);
+	    for (int i = 0; i < 10; i++) {
+	        final double cdf0 = bvn.op(x, y);
+	        y = y + tolerance;
+	        final double cdf1 = bvn.op(x, y);
+	        assertTrue(tag + " cdf must be decreasing in the tails: " + cdf0 + ", " + cdf1 + " at y=" + y, cdf0 <= cdf1);
+	    }
+	}
+
+	private static void checkBivariateAtZero(final String tag, final DoubleFunction<Ops.BinaryDoubleOp> bivariate,
+	        final double tolerance) {
 
 	    /*
 	    BVN(0.0,0.0,rho) = 1/4 + arcsin(rho)/(2*M_PI)
@@ -53,15 +92,14 @@ public class BivariateNormalDistributionTest {
 	    final double x = 0.0;
 	    final double y = 0.0;
 
-	    final double tolerance = 1.0e-15;
 	    for (final double element : rho) {
 	        for (Integer sgn=-1; sgn < 2; sgn+=2) {
-	            final BivariateNormalDistribution bvn= new BivariateNormalDistribution(sgn*element);
+	            final Ops.BinaryDoubleOp bvn = bivariate.apply(sgn*element);
 	            final double expected = 0.25 + Math.asin(sgn*element) / (2*Math.PI) ;
 	            final double realised = bvn.op(x,y);
 
 	            if (Math.abs(realised-expected)>=tolerance)
-	            	fail(" bivariate cumulative distribution\n"
+	            	fail(tag + " bivariate cumulative distribution\n"
                             + "    rho: " + sgn*element + "\n"
                             + "    expected:  " + expected + "\n"
                             + "    realised:  " + realised + "\n"
@@ -71,8 +109,7 @@ public class BivariateNormalDistributionTest {
 	}
 
 
-	@Test
-	public void testHaugValues() {
+	private static void checkBivariate(final String tag, final DoubleFunction<Ops.BinaryDoubleOp> bivariate) {
 
 	    final double[][] values = {
 	        /* The data below are from
@@ -140,12 +177,12 @@ public class BivariateNormalDistributionTest {
 	    	final double rho = values[i][2];
 	    	final double result = values[i][3];
 
-	        final BivariateNormalDistribution bcd = new BivariateNormalDistribution(rho);
+	        final Ops.BinaryDoubleOp bcd = bivariate.apply(rho);
 	        final double value = bcd.op(a, b);
 
 	        final double tolerance = 1.0e-6;
 	        if (Math.abs(value-result) >= tolerance)
-	        	fail(" bivariate cumulative distribution\n"
+	        	fail(tag + " bivariate cumulative distribution\n"
                       + "    case: " + i+1 + "\n"
                       + "    a:    " + a + "\n"
                       + "    b:    " + b + "\n"

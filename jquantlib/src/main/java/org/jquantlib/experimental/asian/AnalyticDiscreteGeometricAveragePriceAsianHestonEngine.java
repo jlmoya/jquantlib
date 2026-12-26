@@ -86,6 +86,7 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
             final double xiRightLimit) {
         super();
         this.process_ = process;
+        this.process_.addObserver(this);
         this.xiRightLimit_ = xiRightLimit;
         this.integrator_ = new GaussLegendreIntegration(128);
 
@@ -236,19 +237,18 @@ public class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine extends Disc
         final DiscreteAveragingAsianOption.ResultsImpl res = (DiscreteAveragingAsianOption.ResultsImpl) results_;
         res.value = value;
 
-        final Map< String, Object > additionalResults = res.additionalResults();
-        additionalResults.put("dcf", expiryDcf);
-        additionalResults.put("s0", s0_.currentLink().value());
-        additionalResults.put("strike", strike);
-        additionalResults.put("expiryTime", expiryTime);
-        additionalResults.put("term1", term1);
-        additionalResults.put("term2", term2);
-        additionalResults.put("xiRightLimit", xiRightLimit_);
-        additionalResults.put("fixingTimes", fixingTimes);
-        additionalResults.put("tauK", tauK);
-        additionalResults.put("adjustedStrike", adjustedStrike);
-        additionalResults.put("prefactor", prefactor);
-        additionalResults.put("kStar", kStar);
+        res.additionalResults().put("dcf", expiryDcf);
+        res.additionalResults().put("s0", s0_.currentLink().value());
+        res.additionalResults().put("strike", strike);
+        res.additionalResults().put("expiryTime", expiryTime);
+        res.additionalResults().put("term1", term1);
+        res.additionalResults().put("term2", term2);
+        res.additionalResults().put("xiRightLimit", xiRightLimit_);
+        res.additionalResults().put("fixingTimes", fixingTimes);
+        res.additionalResults().put("tauK", tauK);
+        res.additionalResults().put("adjustedStrike", adjustedStrike);
+        res.additionalResults().put("prefactor", prefactor);
+        res.additionalResults().put("kStar", kStar);
     }
 
     private Complex F(final Complex z1, final Complex z2, final double tau) {

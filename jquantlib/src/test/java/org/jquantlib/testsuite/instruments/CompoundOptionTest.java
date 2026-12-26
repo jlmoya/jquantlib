@@ -64,21 +64,7 @@ class CompoundOptionData {
     }
 }
 
-/**
- * Phase 5k port of {@code test-suite/compoundoption.cpp} v1.42.1
- * (346 LOC, 2 cases).
- *
- * <p>Exercises the compound option (option-on-option, Geske 1979 / Wystup
- * 2002): put-call parity across all four child/mother combinations and
- * the Haug 2007 / Hull 2009 / Wystup 2002 analytic-engine reference values.
- *
- * <p><strong>Phase 4h.5 partial: testValues bodied (single anchor case)</strong>
- * — uses the newly ported {@link AnalyticCompoundOptionEngine} +
- * {@link CompoundOption}. Full 21-case coverage and put-call parity stay
- * Phase 5k.5 carry-forwards.
- *
- * <p>Source: {@code test-suite/compoundoption.cpp} v1.42.1 @ {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/compoundoption.cpp}. */
 public class CompoundOptionTest {
 
     public CompoundOptionTest() {

@@ -207,7 +207,7 @@ public class ConstNotionalCrossCurrencySwapPricingTest {
 
     private static Schedule schedule(final Calendar calendar, final int tenorInMonths,
             final BusinessDayConvention convention, final DateGeneration.Rule rule) {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         return new Schedule(calendar.advance(today, 2, TimeUnit.Days), calendar.advance(today, years(5)),
                 tenorInMonths == 12 ? years(1) : months(tenorInMonths), calendar, convention, convention, rule, false);
     }

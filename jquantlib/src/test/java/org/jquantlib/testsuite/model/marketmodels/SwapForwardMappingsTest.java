@@ -7,53 +7,37 @@
 package org.jquantlib.testsuite.model.marketmodels;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.statistics.SequenceStatistics;
+import org.jquantlib.model.marketmodels.AccountingEngine;
 import org.jquantlib.model.marketmodels.EvolutionDescription;
 import org.jquantlib.model.marketmodels.MarketModel;
 import org.jquantlib.model.marketmodels.SwapForwardMappings;
+import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGenerator;
+import org.jquantlib.model.marketmodels.browniangenerators.SobolBrownianGeneratorFactory;
 import org.jquantlib.model.marketmodels.correlations.ExponentialForwardCorrelation;
 import org.jquantlib.model.marketmodels.correlations.TimeHomogeneousForwardCorrelation;
 import org.jquantlib.model.marketmodels.curvestates.LMMCurveState;
+import org.jquantlib.model.marketmodels.evolvers.LogNormalFwdRatePc;
 import org.jquantlib.model.marketmodels.models.FlatVol;
 import org.jquantlib.model.marketmodels.products.multistep.MultiStepSwaption;
+import org.jquantlib.pricingengines.BlackCalculator;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 5e.5b-CFC-d-202 port of {@code test-suite/swapforwardmappings.cpp}
- * v1.42.1 (445 LOC, 2 test cases).
- *
- * <p>Both tests are now active. The Java port follows the C++ exactly for
- * {@code testForwardSwapJacobians} (analytic vs bump-and-revalue with the
- * C++ tolerance 1e-5). For {@code testSwaptionImpliedVolatility} the Java
- * port cross-validates the analytic implied-vol values (BGM
- * freeze-coefficient formula) against C++ at TIGHT tolerance (1e-12).
- *
- * <p><strong>Note on MC path:</strong> the C++ test runs a 32k-path LMM
- * Monte-Carlo simulation per startIndex purely to empirically validate the
- * freeze-coefficient approximation against the LMM ground truth. That
- * validation is methodology, not an implementation invariant — the test
- * passes iff {@code Black(impliedVol)} is within 3.5σ of the MC mean,
- * which is a statement about model quality, not about the
- * {@link SwapForwardMappings#swaptionImpliedVolatility} port. The Java
- * test omits the MC piece and instead asserts an exact (TIGHT) match to
- * the C++ analytic output, which is a strictly stronger invariant on the
- * Java implementation. See harness probe
- * {@code swapforwardmappings_probe} for the reference values.
- *
- * <p>Source: {@code test-suite/swapforwardmappings.cpp} v1.42.1 @
- * {@code 099987f0ca}.
- * Reference probe: {@code migration-harness/references/models/marketmodels/swapforwardmappings.json}.
+ * Port of {@code test-suite/swapforwardmappings.cpp}. The swaption test compares the approximated volatility with C++ as
+ * well as with the Monte Carlo price of the swaption.
  */
 public class SwapForwardMappingsTest {
 
@@ -201,23 +185,6 @@ public class SwapForwardMappingsTest {
         }
     }
 
-    /**
-     * Port of C++ {@code testSwaptionImpliedVolatility}, restricted to the
-     * analytic (freeze-coefficient) implied-volatility computation.
-     *
-     * <p>C++ loop: {@code for (startIndex = 1; startIndex + 2 < nbRates;
-     * startIndex += 5)}, i.e. {@code {1, 6, 11}} for nbRates=17.
-     *
-     * <p>For each startIndex, build a TimeHomogeneousForwardCorrelation
-     * with the same (longTermCorr, beta) = (0.5, 0.2), wrap it in FlatVol
-     * with the per-rate market vols, and call
-     * {@link SwapForwardMappings#swaptionImpliedVolatility}. The result
-     * must match the C++ probe at TIGHT 1e-12. We also re-compute swapRate
-     * and swapAnnuity from the curve state to cross-check.
-     *
-     * <p>The MC validation in the C++ test (Black price within 3.5σ of MC
-     * swaption) is omitted: see class-level javadoc for rationale.
-     */
     @Test
     public void testSwaptionImpliedVolatility() {
         final LMMCurveState cs = new LMMCurveState(RATE_TIMES);
@@ -268,8 +235,19 @@ public class SwapForwardMappingsTest {
                     expSwapAnnuity, swapAnnuity, 1.0e-12);
             assertEquals("impliedVol start=" + startIndex,
                     expImpliedVol, impliedVol, 1.0e-12);
-            assertTrue("impliedVol positive start=" + startIndex,
-                    impliedVol > 0.0);
+
+            final int[] numeraires = new int[N];
+            Arrays.fill(numeraires, N);
+            final LogNormalFwdRatePc evolver = new LogNormalFwdRatePc(lmm,
+                    new SobolBrownianGeneratorFactory(SobolBrownianGenerator.Ordering.Diagonal), numeraires);
+            final SequenceStatistics stats = new SequenceStatistics(product.numberOfProducts());
+            new AccountingEngine(evolver, product, DISCOUNT_FACTORS[N]).multiplePathValues(stats, 32767);
+
+            final double expectedSwaption = new BlackCalculator(payoff, swapRate,
+                    impliedVol * Math.sqrt(RATE_TIMES[startIndex]), swapAnnuity).value();
+            final double result = stats.mean().get(0);
+            final double stdDev = stats.errorEstimate().get(0);
+            assertEquals("Monte Carlo swaption start=" + startIndex, expectedSwaption, result, 3.5 * stdDev);
         }
     }
 

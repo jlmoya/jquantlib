@@ -75,7 +75,7 @@ public class IsdaCdsEngineTest {
     public void testEnginePricesNonZero() {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(eval);
 
@@ -122,7 +122,7 @@ public class IsdaCdsEngineTest {
     public void testEngineRejectsNonAct365FixedDiscountCurve() {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(eval);
 
@@ -156,7 +156,7 @@ public class IsdaCdsEngineTest {
     public void testEngineRequiresEvalDateMatchesCurves() {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             // Build curves anchored at eval, then move evaluationDate.
             s.setEvaluationDate(eval);
@@ -192,7 +192,7 @@ public class IsdaCdsEngineTest {
     public void testIncludeSettlementDateFlowsTogglesUpfront() {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(eval);
 
@@ -256,7 +256,7 @@ public class IsdaCdsEngineTest {
     public void testWeekendsOnlyCalendarCdsPriced() {
         final Date eval = new Date(15, Month.May, 2026);
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(eval);
 

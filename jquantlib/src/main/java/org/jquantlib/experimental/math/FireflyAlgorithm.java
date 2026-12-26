@@ -27,6 +27,8 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.SeedGenerator;
+import org.jquantlib.math.randomnumbers.SobolRsg;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 import java.util.Arrays;
@@ -41,40 +43,22 @@ import java.util.Comparator;
  * <p>Reference: Yang, Xin-She (2009) Firefly Algorithm, Levy Flights and
  * Global Optimization. Research and Development in Intelligent Systems XXVI, pp 209-218.
  *
- * <p>This Java port keeps the algorithm core; the {@link Intensity} and
- * {@link RandomWalk} hierarchies are simplified into inner classes ({@link ExponentialIntensity},
- * {@link InverseLawSquareIntensity}, {@link GaussianWalk}, {@link LevyFlightWalk}). Bounds must be supplied explicitly
- * to the constructor since {@code Constraint::upperBound} is not available in JQuantLib.
+ * <p>Port of {@code ql/experimental/math/fireflyalgorithm.hpp}. The fireflies start within the bounds of the
+ * constraint of the problem. As in C++, an optimizer that is used again goes on with the fireflies that it has.
  */
 public class FireflyAlgorithm extends OptimizationMethod {
-
-    //
-    // Intensity hierarchy
-    //
 
     final double mutation_;
     final double crossover_;
     final int M_;
 
-    //
-    // Random walk hierarchy
-    //
     final int Mde_;
     final int Mfa_;
     final Intensity intensity_;
 
-    //
-    // Helper to mirror the C++ std::pair<Real, Size>.
-    //
     final RandomWalk randomWalk_;
-
-    //
-    // FireflyAlgorithm state
-    //
-    final java.util.Random generator_;
+    final StandardRandomEngine generator_;
     final MersenneTwisterUniformRng rng_;
-    final double[] lowerBoundsExternal_;
-    final double[] upperBoundsExternal_;
     final int distMin_;
     final int distMax_;
     Array[] x_;
@@ -84,9 +68,32 @@ public class FireflyAlgorithm extends OptimizationMethod {
     Array lX_;
     Array uX_;
     int N_;
+
+    /** A firefly algorithm without differential evolution. */
+    public FireflyAlgorithm(final int M, final Intensity intensity, final RandomWalk randomWalk) {
+        this(M, intensity, randomWalk, 0);
+    }
+
+    public FireflyAlgorithm(final int M, final Intensity intensity, final RandomWalk randomWalk, final int Mde) {
+        this(M, intensity, randomWalk, Mde, 1.0);
+    }
+
     public FireflyAlgorithm(final int M, final Intensity intensity, final RandomWalk randomWalk, final int Mde,
-            final double mutation, final double crossover, final long seed, final double[] lowerBounds,
-            final double[] upperBounds) {
+            final double mutation) {
+        this(M, intensity, randomWalk, Mde, mutation, 0.5);
+    }
+
+    public FireflyAlgorithm(final int M, final Intensity intensity, final RandomWalk randomWalk, final int Mde,
+            final double mutation, final double crossover) {
+        this(M, intensity, randomWalk, Mde, mutation, crossover, SeedGenerator.getInstance().get());
+    }
+
+    /**
+     * @param M   the number of fireflies
+     * @param Mde how many of them, the worst ones, move by differential evolution
+     */
+    public FireflyAlgorithm(final int M, final Intensity intensity, final RandomWalk randomWalk, final int Mde,
+            final double mutation, final double crossover, final long seed) {
         this.mutation_ = mutation;
         this.crossover_ = crossover;
         this.M_ = M;
@@ -94,47 +101,45 @@ public class FireflyAlgorithm extends OptimizationMethod {
         this.Mfa_ = M_ - Mde_;
         this.intensity_ = intensity;
         this.randomWalk_ = randomWalk;
-        this.generator_ = new java.util.Random(seed);
+        this.generator_ = new StandardRandomEngine(seed);
         this.distMin_ = Mfa_;
         this.distMax_ = (Mde > 0 ? M_ - 1 : M_);
         this.rng_ = new MersenneTwisterUniformRng(seed);
-        this.lowerBoundsExternal_ = lowerBounds.clone();
-        this.upperBoundsExternal_ = upperBounds.clone();
         QL.require(M_ >= Mde_, "Differential Evolution subpopulation cannot be larger than total population");
     }
 
-    private int randInRange(final int lo, final int hi) {
-        // C++ uniform_int_distribution<>(min, max) is inclusive on both ends
-        if ( hi <= lo )
-            return lo;
-        return lo + generator_.nextInt(hi - lo + 1);
+    private int randomIndex() {
+        return (int) generator_.uniformInt(distMin_, distMax_);
     }
 
-    private void startState(final Problem P, final EndCriteria endCriteria) {
+    private void startState(final Problem P) {
         N_ = P.currentValue().size();
-        QL.require(lowerBoundsExternal_.length == N_, "lowerBounds length must equal problem dimension");
-        QL.require(upperBoundsExternal_.length == N_, "upperBounds length must equal problem dimension");
+        uX_ = P.constraint().upperBound(P.currentValue());
+        lX_ = P.constraint().lowerBound(P.currentValue());
 
-        x_ = new Array[M_];
-        xI_ = new Array[M_];
-        xRW_ = new Array[M_];
-        values_ = new ValueIndex[M_];
-        uX_ = new Array(N_);
-        lX_ = new Array(N_);
-        for ( int j = 0; j < N_; ++j ) {
-            lX_.set(j, lowerBoundsExternal_[j]);
-            uX_.set(j, upperBoundsExternal_[j]);
+        final boolean first = x_ == null;
+        if ( first ) {
+            x_ = new Array[M_];
+            xI_ = new Array[M_];
+            xRW_ = new Array[M_];
+            values_ = new ValueIndex[0];
         }
+        final int known = values_.length;
+        values_ = Arrays.copyOf(values_, known + M_);
 
+        final SobolRsg sobol = new SobolRsg(N_);
         for ( int i = 0; i < M_; ++i ) {
-            x_[i] = new Array(N_);
-            xI_[i] = new Array(N_);
-            xRW_[i] = new Array(N_);
+            final double[] sample = sobol.nextSequence().value();
+            final Array x = new Array(N_);
             for ( int j = 0; j < N_; ++j ) {
-                final double bound = uX_.get(j) - lX_.get(j);
-                x_[i].set(j, lX_.get(j) + bound * rng_.next().value());
+                x.set(j, lX_.get(j) + (uX_.get(j) - lX_.get(j)) * sample[j]);
             }
-            values_[i] = new ValueIndex(P.value(x_[i]), i);
+            if ( first ) {
+                x_[i] = x;
+                xI_[i] = new Array(N_);
+                xRW_[i] = new Array(N_);
+            }
+            values_[known + i] = new ValueIndex(P.value(x), i);
         }
 
         intensity_.init(this);
@@ -143,6 +148,7 @@ public class FireflyAlgorithm extends OptimizationMethod {
 
     @Override
     public EndCriteria.Type minimize(final Problem P, final EndCriteria endCriteria) {
+        QL.require(!P.constraint().empty(), "Firefly Algorithm is a constrained optimizer");
         EndCriteria.Type ecType;
         P.reset();
         int iteration = 0;
@@ -150,7 +156,7 @@ public class FireflyAlgorithm extends OptimizationMethod {
         final int maxIteration = endCriteria.getMaxIterations();
         final int maxIStationary = endCriteria.getMaxStationaryStateIterations();
 
-        startState(P, endCriteria);
+        startState(P);
 
         final boolean isFA = Mfa_ > 0;
         final Array z = new Array(N_);
@@ -173,36 +179,35 @@ public class FireflyAlgorithm extends OptimizationMethod {
                 break;
 
             // Sort values ascending
-            Arrays.sort(values_, new Comparator< ValueIndex >() {
-                @Override
-                public int compare(final ValueIndex o1, final ValueIndex o2) {
-                    return Double.compare(o1.value, o2.value);
-                }
-            });
+            Arrays.sort(values_, Comparator.comparingDouble((final ValueIndex v) -> v.value)
+                    .thenComparingInt(v -> v.index));
 
             // Differential evolution sub-population
             if ( Mfa_ < M_ ) {
                 int indexBest = values_[0].index;
-                Array xBest = x_[indexBest];
+                final Array xBest = x_[indexBest];
                 for ( int i = Mfa_; i < M_; ++i ) {
                     if ( !isFA ) {
-                        indexBest = randInRange(distMin_, distMax_);
-                        xBest = x_[indexBest];
+                        // C++ does not take another firefly here: it moves the best one to the place of the other
+                        indexBest = randomIndex();
+                        for ( int j = 0; j < N_; ++j ) {
+                            xBest.set(j, x_[indexBest].get(j));
+                        }
                     }
                     int indexR1;
                     do {
-                        indexR1 = randInRange(distMin_, distMax_);
+                        indexR1 = randomIndex();
                     } while ( indexR1 == indexBest );
                     int indexR2;
                     do {
-                        indexR2 = randInRange(distMin_, distMax_);
+                        indexR2 = randomIndex();
                     } while ( indexR2 == indexBest || indexR2 == indexR1 );
 
                     final int index = values_[i].index;
                     final Array x = x_[index];
                     final Array xR1 = x_[indexR1];
                     final Array xR2 = x_[indexR2];
-                    final int rIndex = randInRange(0, N_ - 1);
+                    final int rIndex = (int) generator_.uniformInt(0, N_ - 1);
                     for ( int j = 0; j < N_; ++j ) {
                         double zj;
                         if ( j == rIndex || rng_.next().value() <= crossover_ ) {
@@ -217,10 +222,10 @@ public class FireflyAlgorithm extends OptimizationMethod {
                         z.set(j, zj);
                     }
                     final double val = P.value(z);
-                    if ( val < values_[i].value ) {
+                    if ( val < values_[index].value ) {
                         for ( int j = 0; j < N_; ++j )
                             x.set(j, z.get(j));
-                        values_[i].value = val;
+                        values_[index].value = val;
                         if ( val < bestValue ) {
                             bestValue = val;
                             bestX = x.clone();
@@ -252,7 +257,7 @@ public class FireflyAlgorithm extends OptimizationMethod {
                     if ( !Double.isNaN(val) ) {
                         for ( int j = 0; j < N_; ++j )
                             x.set(j, z.get(j));
-                        values_[i].value = val;
+                        values_[index].value = val;
                         if ( val < bestValue ) {
                             bestValue = val;
                             bestX = x.clone();
@@ -390,59 +395,79 @@ public class FireflyAlgorithm extends OptimizationMethod {
         }
     }
 
-    /** Gaussian random walk: each component drawn from a centred Gaussian. */
-    public static class GaussianWalk extends RandomWalk {
-        protected final double sigma_;
-        protected final java.util.Random rng_;
-        /** Step multiplier; mutable so {@link DecreasingGaussianWalk} can decay it per iteration (C++ delta_). */
+    /** Random walk in a random direction, with steps from a distribution. */
+    public abstract static class DistributionRandomWalk extends RandomWalk {
+        private final IsotropicRandomWalk walkRandom_;
         protected double delta_;
 
-        public GaussianWalk(final double sigma, final double delta, final long seed) {
-            this.sigma_ = sigma;
+        protected DistributionRandomWalk(final IsotropicRandomWalk.RadiusDistribution distribution, final double delta,
+                final long seed) {
+            this.walkRandom_ = new IsotropicRandomWalk(new StandardRandomEngine(seed), distribution, 1,
+                    new double[] { 1.0 }, seed);
             this.delta_ = delta;
-            this.rng_ = new java.util.Random(seed);
         }
 
         @Override
         protected void walkImpl(final Array xRW) {
-            for ( int j = 0; j < N_; ++j ) {
-                xRW.set(j, delta_ * sigma_ * rng_.nextGaussian());
-            }
+            walkRandom_.nextReal(xRW);
+            xRW.mulAssign(delta_);
+        }
+
+        @Override
+        protected void init(final FireflyAlgorithm fa) {
+            super.init(fa);
+            walkRandom_.setDimension(N_, lX_, uX_);
         }
     }
 
-    /** Levy-flight random walk; each step drawn from a 1-D Levy flight distribution. */
-    public static class LevyFlightWalk extends RandomWalk {
-        private final LevyFlightDistribution lfd_;
-        private final double delta_;
-        private final java.util.Random rng_;
+    /** Gaussian random walk. */
+    public static class GaussianWalk extends DistributionRandomWalk {
+
+        public GaussianWalk(final double sigma) {
+            this(sigma, 0.9);
+        }
+
+        public GaussianWalk(final double sigma, final double delta) {
+            this(sigma, delta, SeedGenerator.getInstance().get());
+        }
+
+        public GaussianWalk(final double sigma, final double delta, final long seed) {
+            super(engine -> engine.normal(0.0, sigma), delta, seed);
+        }
+    }
+
+    /** Levy flight random walk. */
+    public static class LevyFlightWalk extends DistributionRandomWalk {
+
+        public LevyFlightWalk(final double alpha) {
+            this(alpha, 0.5);
+        }
+
+        public LevyFlightWalk(final double alpha, final double xm) {
+            this(alpha, xm, 0.9);
+        }
+
+        public LevyFlightWalk(final double alpha, final double xm, final double delta) {
+            this(alpha, xm, delta, SeedGenerator.getInstance().get());
+        }
 
         public LevyFlightWalk(final double alpha, final double xm, final double delta, final long seed) {
-            this.lfd_ = new LevyFlightDistribution(xm, alpha);
-            this.delta_ = delta;
-            this.rng_ = new java.util.Random(seed);
-        }
-
-        @Override
-        protected void walkImpl(final Array xRW) {
-            for ( int j = 0; j < N_; ++j ) {
-                final double u = rng_.nextDouble();
-                final double sign = (rng_.nextDouble() < 0.5) ? -1.0 : 1.0;
-                xRW.set(j, delta_ * sign * lfd_.draw(u));
-            }
+            super(new LevyFlightDistribution(xm, alpha)::draw, delta, seed);
         }
     }
 
-    /**
-     * Decreasing Gaussian random walk: like {@link GaussianWalk}, but the step multiplier {@code delta} is
-     * squared (i.e. shrinks, since {@code delta < 1}) every time all fireflies have been processed in an
-     * iteration.
-     *
-     * <p>C++ fireflyalgorithm.hpp:255.
-     */
+    /** Gaussian random walk with a step size that decreases: every time that all fireflies have moved it is squared. */
     public static class DecreasingGaussianWalk extends GaussianWalk {
         private final double delta0_;
         private int iteration_;
+
+        public DecreasingGaussianWalk(final double sigma) {
+            this(sigma, 0.9);
+        }
+
+        public DecreasingGaussianWalk(final double sigma, final double delta) {
+            this(sigma, delta, SeedGenerator.getInstance().get());
+        }
 
         public DecreasingGaussianWalk(final double sigma, final double delta, final long seed) {
             super(sigma, delta, seed);
@@ -451,10 +476,8 @@ public class FireflyAlgorithm extends OptimizationMethod {
 
         @Override
         protected void walkImpl(final Array xRW) {
-            // C++ fireflyalgorithm.hpp:263-272
             iteration_++;
             if ( iteration_ > Mfa_ ) {
-                // Every time all the fireflies have been processed, multiply delta by itself
                 iteration_ = 0;
                 delta_ *= delta_;
             }
@@ -463,13 +486,12 @@ public class FireflyAlgorithm extends OptimizationMethod {
 
         @Override
         protected void init(final FireflyAlgorithm fa) {
-            // C++ fireflyalgorithm.hpp:273-277
             super.init(fa);
             iteration_ = 0;
             delta_ = delta0_;
         }
 
-        /** Exposes the current step multiplier for cross-validation. */
+        /** The present factor of the steps. */
         public double currentDelta() {
             return delta_;
         }

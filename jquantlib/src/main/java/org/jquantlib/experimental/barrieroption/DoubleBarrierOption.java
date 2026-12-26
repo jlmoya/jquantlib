@@ -30,7 +30,6 @@ import org.jquantlib.instruments.ImpliedVolatilityHelper;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -126,7 +125,7 @@ public class DoubleBarrierOption extends OneAssetOption {
     public void setupArguments(final PricingEngine.Arguments arguments) {
         super.setupArguments(arguments);
         QL.require(DoubleBarrierOption.Arguments.class.isAssignableFrom(arguments.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final DoubleBarrierOption.ArgumentsImpl a = (DoubleBarrierOption.ArgumentsImpl) arguments;
         a.barrierType = barrierType;
         a.barrier_lo = barrier_lo;

@@ -84,7 +84,7 @@ public class RiskNeutralDensityCalculatorTest {
 
     @Test
     public void testDensityAgainstOptionPrices() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double s0 = 100.0;
         final double r = 0.075;
         final double q = 0.04;
@@ -116,7 +116,7 @@ public class RiskNeutralDensityCalculatorTest {
 
     @Test
     public void testBSMagainstHestonRND() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double s0 = 10.0;
         final double r = 0.155;
         final double q = 0.0721;
@@ -327,7 +327,7 @@ public class RiskNeutralDensityCalculatorTest {
 
     @Test
     public void testSmileSectionRNDvsBSM() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date maturity = today.add(new Period(1, TimeUnit.Years));
         final double v = 0.20;
         final BlackScholesMertonProcess process = flatProcess(today, 100.0, 0.05, 0.02, v);
@@ -350,7 +350,7 @@ public class RiskNeutralDensityCalculatorTest {
 
     @Test
     public void testSmileSectionRNDvsHeston() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date maturity = today.add(new Period(1, TimeUnit.Years));
         final Handle<YieldTermStructure> rTS = flat(today, 0.05);
         final Handle<YieldTermStructure> qTS = flat(today, 0.02);
@@ -372,7 +372,7 @@ public class RiskNeutralDensityCalculatorTest {
 
     @Test
     public void testSmileSectionRNDMissingAtmLevel() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final SmileSection smile =
                 new FlatSmileSection(today.add(new Period(1, TimeUnit.Years)), 0.20, DC, today);
         final SmileSectionRNDCalculator rnd = new SmileSectionRNDCalculator(smile);

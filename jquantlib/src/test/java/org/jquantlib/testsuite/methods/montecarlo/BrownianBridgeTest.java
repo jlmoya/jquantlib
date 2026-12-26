@@ -57,21 +57,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/brownianbridge.cpp (Phase 5a).
- *
- * <p>2 BOOST_AUTO_TEST_CASE methods exercising
- * {@code BrownianBridge::transform} on Sobol/InverseCumulative variates,
- * plus path-generation comparison between brownianBridge=true vs false
- * via {@code PathGenerator}.
- *
- * <p>Phase 5a.5 carry-forward: both cases require running 100k+ Sobol
- * samples through {@code SequenceStatistics} and comparing covariance
- * matrices; in JQuantLib the {@code SequenceStatistics.covariance}
- * implementation diverges from the C++ unbiased estimator (see
- * {@code CovarianceTest.testCovariance} carry-forward). The tests cannot
- * pass with the current statistics implementation.
- */
+/** Port of {@code test-suite/brownianbridge.cpp}. The transformed variates are compared with C++ as well. */
 public class BrownianBridgeTest {
 
     public BrownianBridgeTest() {

@@ -32,12 +32,14 @@ package org.jquantlib.testsuite.math.interpolations;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.LaplaceInterpolation;
 import org.jquantlib.experimental.volatility.NoArbSabrInterpolation;
 import org.jquantlib.experimental.volatility.NoArbSabrSmileSection;
 import org.jquantlib.math.BSpline;
+import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.GaussianKernel;
 import org.jquantlib.math.KernelFunction;
@@ -68,34 +70,8 @@ import org.jquantlib.termstructures.volatilities.Sabr;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/interpolations.cpp (Phase 5g).
- *
- * <p>The C++ file has 38 test cases — the largest in Phase 5g — covering
- * cubic spline endpoint conditions, Hyman filter, multi-spline, functor
- * adapter, Fritsch-Butland, BackwardFlat / ForwardFlat, mixed
- * linear-cubic, SABR / NoArbSABR / FlochKennedy, Kernel, BicubicSpline,
- * Richardson extrapolation, Lagrange, B-Splines, Chebyshev,
- * LaplaceInterpolation, FlatExtrapolation.
- *
- * <p><b>Existing Java coverage</b> ({@link InterpolationTest} sibling class):
- * 11 tests already cover testSplineErrorOnGaussianValues, testSplineOnGaussianValues,
- * testSplineOnGenericValues, testSimmetricEndConditions,
- * testDerivativeEndConditions, testNonRestrictiveHymanFilter,
- * testMultiSpline, testAsFunctor, testBackwardFlat, testForwardFlat,
- * testSabrInterpolation. {@link FlatForwardInterpolationTest},
- * {@link LinearInterpolationTest}, {@link BackwardInterpolationTest},
- * {@link BilinearInterpolationTest} and the SABR-focused tests
- * ({@code SABRInterpolationTest}, {@code SABRInterpolationConstructionTest},
- * {@code XABRInterpolationImplTest}) provide additional coverage.
- *
- * <p>This class adds two Lagrange-interpolation tests that are not yet
- * covered (Java {@link LagrangeInterpolation} class is present but
- * untested), plus deferral markers for the C++ tests that require
- * production classes still missing in JQuantLib (BSpline,
- * ChebyshevInterpolation, LaplaceInterpolation, RichardsonExtrapolation,
- * KernelInterpolation, BicubicSpline, Fritsch-Butland,
- * FlochKennedy SABR, Mixed Linear-Cubic, NoArbSABR interpolation, and
- * the SABR transformations / single-cases tests).
+ * Port of {@code test-suite/interpolations.cpp}. The cases for splines, step functions and SABR are in {@link
+ * InterpolationTest}.
  */
 public class InterpolationsTest {
 
@@ -632,6 +608,24 @@ public class InterpolationsTest {
                              expected, calc, tolerance);
             }
         }
+
+        // test updating mechanism by changing initial variables
+        final double[] x2 = { 60.0, 95.0, 105.0, 135.0 };
+        final double[] y2 = { 12.5, 13.7, 15.0, 19.0, 26.5, 27.5, 29.2, 36.5 };
+        for (int i = 0; i < x2.length; ++i) {
+            xVec1.set(i, x2[i]);
+        }
+        for (int j = 0; j < y2.length; ++j) {
+            yVec1.set(j, y2[j]);
+        }
+        kernel2DEp.update();
+
+        for (int i = 0; i < M1.rows(); ++i) {
+            for (int j = 0; j < M1.columns(); ++j) {
+                assertEquals("2D Epanechnikov Kernel updated interpolation at x=" + x2[i] + ", y=" + y2[j],
+                             M1.get(i, j), kernel2DEp.op(x2[i], y2[j]), tolerance);
+            }
+        }
     }
 
     /** Epanechnikov kernel, mirrors C++ test-suite/interpolations.cpp lines 198-205. */
@@ -955,27 +949,14 @@ public class InterpolationsTest {
         }
     }
 
-    /**
-     * Faithful port of {@code testTransformations} (C++ interpolations.cpp
-     * lines 2080-2152). Round-trips SABR and no-arbitrage SABR parameter
-     * vectors {alpha,beta,nu,rho} through the {@code direct}/{@code inverse}
-     * unconstrained-space maps via the
-     * {@link XABRInterpolation.ParameterTransformation} hook
-     * (Phase 5e.5b-CFC-d-245).
-     *
-     * <p><b>Iteration count:</b> C++ runs 1e6 Halton samples; the Java
-     * test trims to 5000 to keep the suite snappy while still exercising a
-     * wide swath of [-25,25]^4 input space. The transformation contract is
-     * deterministic — any high-discrepancy sample produces the same
-     * round-trip identity, so a smaller sweep is sufficient for regression.
-     */
+    /** C++ {@code testTransformations}: a million points of a Halton sequence there and back. */
     @Test
     public void testTransformations() {
         QL.info("Testing Sabr and no-arbitrage Sabr transformation functions...");
 
         final double size = 25.0;   // test inputs from [-size,size]^4
-        final int sweeps = 5000;    // C++ uses 1e6; smaller keeps suite fast
-        final double tol = 1.0e-9;  // round-trip should be tight (no clamp losses)
+        final int sweeps = 1000000;
+        final int tolerance = 100000;  // times the machine precision
 
         final boolean[] fixed = { false, false, false, false };
         final double[] params = { 0.0, 0.0, 0.0, 0.0 };
@@ -1007,9 +988,9 @@ public class InterpolationsTest {
             final Array zSabrInv = sabrXf.inverse(ySabr, fixed, params, forward);
             final Array zSabr = sabrXf.direct(zSabrInv, fixed, params, forward);
             for (int j = 0; j < 4; ++j) {
-                assertEquals("SabrInterpolation: direct(inverse(y))[" + j
-                                + "] mismatch (y=" + ySabr.get(j) + ")",
-                        ySabr.get(j), zSabr.get(j), tol);
+                if (!Closeness.isClose(zSabr.get(j), ySabr.get(j), tolerance)) {
+                    fail("SabrInterpolation: direct(inverse(" + ySabr + ")) = " + zSabr);
+                }
             }
 
             // --- NoArbSabr round trip ---
@@ -1037,9 +1018,9 @@ public class InterpolationsTest {
             final Array zNoArbInv = noarbXf.inverse(yNoArb, fixed, params, forward);
             final Array zNoArb = noarbXf.direct(zNoArbInv, fixed, params, forward);
             for (int j = 0; j < 4; ++j) {
-                assertEquals("NoArbSabrInterpolation: direct(inverse(y))[" + j
-                                + "] mismatch (y=" + yNoArb.get(j) + ")",
-                        yNoArb.get(j), zNoArb.get(j), tol);
+                if (!Closeness.isClose(zNoArb.get(j), yNoArb.get(j), tolerance)) {
+                    fail("NoArbSabrInterpolation: direct(inverse(" + yNoArb + ")) = " + zNoArb);
+                }
             }
         }
     }
@@ -1516,7 +1497,8 @@ public class InterpolationsTest {
     public void testLaplaceInterpolation() {
         QL.info("Testing Laplace interpolation...");
 
-        final double tol = 1e-12;
+        // 1e-12 percent in C++; the values are between 1 and 7
+        final double tol = 1e-14;
         final double na  = Constants.NULL_REAL;
 
         // Full matrix — nothing missing, identity.
@@ -1724,8 +1706,7 @@ public class InterpolationsTest {
                 coord -> Constants.NULL_REAL, new double[0][]);
         assertEquals(0.0, l0.op(new int[0]), tol);
 
-        // Field-observed surface completion: large mostly-NA matrix, looser
-        // tolerance (matches C++ comment "we need more iterations").
+        // a surface observed in the field, which needs more iterations
         final double[] tx = {0.0849315, 0.257534, 0.509589, 1.00548, 2.00274, 3.00274,
                              4.00274, 5.00548, 7.00822, 10.0082, 15.011, 20.0137,
                              30.0219, 70.0493};
@@ -1760,7 +1741,7 @@ public class InterpolationsTest {
         LaplaceInterpolation.laplaceInterpolation(m52, tx, ty, 1e-6, 100);
         for (int i = 0; i < m52.rows(); ++i) {
             for (int j = 0; j < m52.columns(); ++j) {
-                assertEquals("m52[" + i + "," + j + "]", 1.0, m52.get(i, j), 0.1);
+                assertEquals("m52[" + i + "," + j + "]", 1.0, m52.get(i, j), 0.001);
             }
         }
     }

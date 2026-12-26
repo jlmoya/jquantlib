@@ -46,6 +46,7 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.termstructures.volatilities.swaption.XabrSwaptionVolatilityCube;
 import org.jquantlib.time.Period;
+import org.jquantlib.util.Observer;
 
 /**
  * ZABR volatility cube for swaptions, with the parameters alpha, beta, nu, rho and gamma; a gamma of one is close to

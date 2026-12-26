@@ -71,7 +71,7 @@ public class MakeVanillaSwapSpotDateTest {
 
     @Before
     public void setUp() {
-        savedEvaluationDate = new Settings().evaluationDate();
+        savedEvaluationDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY);
     }
 

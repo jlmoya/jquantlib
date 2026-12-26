@@ -23,6 +23,7 @@ import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Money;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
 
 import java.util.Map;
@@ -46,6 +47,8 @@ public class EnergyFuture extends EnergyCommodity {
         this.quantity_ = quantity;
         this.tradePrice_ = tradePrice;
         this.index_ = index;
+        new Settings().evaluationDate().addObserver(this);
+        index_.addObserver(this);
     }
 
     /** Mirrors the C++ default of {@code false}. */
@@ -107,10 +110,10 @@ public class EnergyFuture extends EnergyCommodity {
         } else {
             quoteValue = index_.forwardPrice(evaluationDate);
             addPricingError(PricingError.Level.Warning,
-                    "curve [" + index_.name() + "] has stale quotes; " + "using forward price from [" + (
-                            index_.forwardCurve() != null ? index_.forwardCurve().name() : "<no forward curve>") + "]");
+                    "curve [" + index_.name() + "] has last quote date of " + lastQuoteDate.isoDate()
+                            + " using forward price from [" + index_.forwardCurve().name() + "]");
         }
-        if ( Double.isNaN(quoteValue) ) {
+        if ( quoteValue == Constants.NULL_REAL ) {
             throw new LibraryException("missing quote for [" + index_.name() + "]");
         }
 

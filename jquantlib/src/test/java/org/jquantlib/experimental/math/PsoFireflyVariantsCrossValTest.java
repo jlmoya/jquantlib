@@ -14,10 +14,9 @@
  * These deterministic algorithms are validated by transcribing the exact C++
  * formula / control flow and asserting the closed-form result, with a
  * `// C++ <file>:<line>` citation for each expected value. RNG-driven pieces
- * are validated against an INDEPENDENT reference draw from the same RNG and/or
- * by pinning the deterministic part of the formula (the inertia/step scaling
- * and the per-iteration decay), never by bit-matching C++'s std::mt19937
- * pipeline (which JQuantLib cannot reproduce).
+ * are validated against an independent draw from the same RNG and by pinning
+ * the deterministic part of the formula. RandomOptimizersReferenceTest compares
+ * complete runs with C++.
  *
  * The class lives in package org.jquantlib.experimental.math so it can populate
  * the package-private PSO / FireflyAlgorithm state arrays directly without
@@ -45,17 +44,11 @@ public class PsoFireflyVariantsCrossValTest {
 
     /** Build a bare PSO whose state arrays we overwrite for white-box testing of inertia/topology. */
     private static ParticleSwarmOptimization barePso(final int M, final int N) {
-        final double[] lb = new double[N];
-        final double[] ub = new double[N];
-        for (int j = 0; j < N; ++j) {
-            lb[j] = -1.0;
-            ub[j] = 1.0;
-        }
         // PSO-In ctor (omega) avoids the phi constriction validation; topology/inertia unused here.
         final ParticleSwarmOptimization pso = new ParticleSwarmOptimization(
                 M, new ParticleSwarmOptimization.GlobalTopology(),
                 new ParticleSwarmOptimization.TrivialInertia(),
-                0.7, 1.0, 1.0, 42L, lb, ub);
+                0.7, 1.0, 1.0, 42L);
         pso.N_ = N;
         pso.X_ = new Array[M];
         pso.V_ = new Array[M];
@@ -302,31 +295,17 @@ public class PsoFireflyVariantsCrossValTest {
         inertia.setSize(M, N, c0, dummyEndCriteria());
         inertia.init(pso);
 
-        // Mirror the exact RNG usage: simple-random rng_ for counter<=threshold calls, then the
-        // flight RNG (java.util.Random(seed)) once the Levy branch triggers.
-        final MersenneTwisterUniformRng simpleRef = new MersenneTwisterUniformRng(seed);
-        final java.util.Random flightRef = new java.util.Random(seed);
-        final LevyFlightDistribution flightRef2 = new LevyFlightDistribution(1.0, alpha);
+        final StandardRandomEngine radiusRef = new StandardRandomEngine(seed);
+        final MersenneTwisterUniformRng signRef = new MersenneTwisterUniformRng(seed);
 
-        // calls 1,2,3 -> counter 1,2,3; 3<=2 is false on the 3rd, so:
-        //   call1 counter=1 (<=2) simple ; call2 counter=2 (<=2) simple ; call3 counter=3 (>2) Levy.
         inertia.setValues(); // counter 1 -> simple
-        simpleRef.next();
         inertia.setValues(); // counter 2 -> simple
-        simpleRef.next();
-        inertia.setValues(); // counter 3 -> Levy (sign-symmetric step)
+        inertia.setValues(); // counter 3 -> Levy
         // C++ hpp:291 fills V via IsotropicRandomWalk::nextReal; for N==1
-        // (isotropicrandomwalk.hpp:72-77) that is `radius = flight(); sign = (u<0.5)? -radius : radius`.
-        // The port mirrors the sibling LevyFlightWalk idiom: draw the radius, then draw a sign coin from
-        // the SAME flight RNG. Pin the full sign-bearing formula (reverting the +/- fix fails this).
-        final double u = flightRef.nextDouble();
-        final double radius = flightRef2.draw(u); // Levy radius >= xm = 1 (always positive)
-        final double sign = (flightRef.nextDouble() < 0.5) ? -1.0 : 1.0;
-        final double expected = sign * radius;
-        assertEquals(expected, pso.V_[0].get(0), TIGHT);
-        // Sanity: the radius itself is >= 1, so a magnitude-only port would have the WRONG sign whenever
-        // the coin is negative -- assert the signed value matches, not just |value|.
-        assertEquals(Math.abs(radius), Math.abs(pso.V_[0].get(0)), TIGHT);
+        // (isotropicrandomwalk.hpp:72-77) that is `radius = flight(); u < 0.5 ? -radius : radius`.
+        final double radius = new LevyFlightDistribution(1.0, alpha).draw(radiusRef.uniform());
+        final double sign = signRef.next().value() < 0.5 ? -1.0 : 1.0;
+        assertEquals(sign * radius, pso.V_[0].get(0), TIGHT);
     }
 
     // ------------------------------------------------------------------
@@ -339,12 +318,10 @@ public class PsoFireflyVariantsCrossValTest {
         final int N = 1;
         final double delta0 = 0.5;
         // FireflyAlgorithm with Mde=0 so Mfa_ == M == 3.
-        final double[] lb = { -1.0 };
-        final double[] ub = { 1.0 };
         final FireflyAlgorithm fa = new FireflyAlgorithm(
                 Mfa, new FireflyAlgorithm.ExponentialIntensity(1.0, 0.1, 0.1),
                 new FireflyAlgorithm.GaussianWalk(0.5, 0.9, 1L),
-                0, 1.0, 0.5, 3L, lb, ub);
+                0, 1.0, 0.5, 3L);
         // Populate the package-private FA state the walk needs (normally set by private startState()).
         fa.N_ = N;
         fa.lX_ = new Array(N);

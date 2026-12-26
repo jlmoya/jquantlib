@@ -15,7 +15,6 @@ import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
-import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
@@ -62,21 +61,7 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
-/**
- * Phase 5b.5b body-fill of {@code test-suite/nthorderderivativeop.cpp}
- * v1.42.1.  Tests covering {@code testHigherOrderHestonOptionPricing},
- * {@code testHigherOrderAndRichardsonExtrapolation}, and
- * {@code testCompare*} (which exercise FdHestonVanillaEngine + Richardson
- * extrapolation, both Phase 5j.5+ scope) remain {@code @Ignore}'d.
- *
- * <p>Tolerance: tier TIGHT — {@code 1e-12} absolute (matches C++
- * {@code close_enough} which is 42 * QL_EPSILON ~ 9.32e-15).  Java picks
- * {@code 1e-12} to absorb the dense-conversion {@code Matrix.get} round-trip
- * without losing the Fornberg-coefficient bit-pattern check.
- *
- * <p>Source: {@code test-suite/nthorderderivativeop.cpp} v1.42.1
- * @ {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/nthorderderivativeop.cpp}. */
 public class NthOrderDerivativeOpTest {
 
     private static final double TOL = 1e-12;

@@ -62,31 +62,7 @@ import org.jquantlib.time.TimeSeries;
 import org.json.JSONObject;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/volatilitymodels.cpp (Phase 5g).
- *
- * <p>The C++ file contains a single {@code testConstruction} test that builds
- * a {@link TimeSeries} of three dated values, runs them through a
- * {@link SimpleLocalEstimator} and a {@link ConstantEstimator}, and exercises
- * the resulting series' iterator. The body is faithfully ported; the iterator
- * exercise becomes a non-null check on the returned {@link TimeSeries}.
- *
- * <p>The C++ test references {@code GarmanKlass} via include but does not
- * exercise it. JQuantLib has the full GarmanKlass family
- * ({@code org.jquantlib.model.volatility.GarmanKlassSigma1..6},
- * {@code GarmanKlassOpenClose}, {@code GarmanKlassSimpleSigma}); the include
- * is therefore omitted as it is unused by the C++ test body.
- *
- * <p>Note: an existing {@link EstimatorsTest} in this package already covers
- * the same construction with five dates; this class is the direct C++-named
- * equivalent (three-date variant) for Phase 5 audit completeness.
- *
- * <p>Phase 5e.5b-CFC-d-190: the formerly-{@code @Ignore}'d
- * {@code testGjrGarchModelDeferred} is now body-filled. It cross-validates
- * the Java {@link AnalyticGJRGARCHEngine} (driving {@link GjrGarchModel}
- * over {@link GjrGarchProcess}) against the migration-harness probe
- * {@code models/equity/gjrgarch_engine_probe.cpp}.
- */
+/** Port of {@code test-suite/volatilitymodels.cpp}. It also compares {@link AnalyticGJRGARCHEngine} with C++. */
 public class VolatilityModelsTest {
 
     public VolatilityModelsTest() {

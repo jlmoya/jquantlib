@@ -16,19 +16,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Phase 4f smoke tests for the ZABR/NoArbSABR scaffolding.
- *
- * <p>Verifies that:
- * <ul>
- *   <li>{@link ZabrModel} constructor validates SABR + gamma bounds.</li>
- *   <li>{@link NoArbSabrModel} constructor validates Doust 2012 bounds.</li>
- *   <li>{@link NoArbSabrSmileSection#volatilityImpl(double)} falls back to
- *       the Hagan SABR closed form when the deferred {@code optionPrice}
- *       throws (which it always does in the Phase 4f scaffold).</li>
- * </ul>
- *
- * <p>Pricing/density methods are deliberately not tested — they throw
- * {@link UnsupportedOperationException} until Phase 4f.5.
+ * The constructors of {@link ZabrModel} and {@link NoArbSabrModel} check their arguments, and the volatility of a
+ * {@link NoArbSabrSmileSection} at the money is close to that of the SABR formula.
  */
 public class ZabrAndNoArbSabrSmokeTest {
 
@@ -71,13 +60,7 @@ public class ZabrAndNoArbSabrSmokeTest {
     @Test
     public void testNoArbSabrSmileSectionAtmAgreesWithHagan() {
         // alpha, beta, nu, rho selected so unsafeSabrVolatility succeeds.
-        // After Phase 5e.5b-CFC-d-200 the full NoArbSabrModel (D0Interpolator +
-        // absorption tables) is in place, so NoArbSabrSmileSection no longer
-        // falls back to Hagan — it returns the no-arbitrage-corrected ATM
-        // vol, which differs from the direct SABR Hagan formula by O(1e-4)
-        // for these parameters (the correction is the whole point of the
-        // model). Loosen the agreement tolerance to a smoke-level 1e-3 to
-        // pin down that the no-arb section is *close* to Hagan at ATM.
+        // The correction for the missing arbitrage changes the volatility by about 1e-4.
         final double[] params = {0.05, 0.5, 0.30, -0.30};
         final NoArbSabrSmileSection s = new NoArbSabrSmileSection(1.0, 0.05, params);
 

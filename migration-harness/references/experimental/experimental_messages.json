@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "CatBond": "wrong arguments type",
+        "CdsOption": "wrong argument type",
+        "DoubleBarrierOption": "wrong argument type",
+        "EverestOption": "wrong argument type",
+        "HimalayaOption": "wrong argument type",
+        "NthToDefault": "wrong argument type",
+        "PagodaOption": "wrong argument type",
+        "PartialTimeBarrierOption": "wrong argument type",
+        "PerpetualFutures": "wrong argument type",
+        "SoftBarrierOption": "wrong argument type",
+        "SyntheticCDO": "wrong argument type",
+        "TwoAssetCorrelationOption": "wrong argument type",
+        "VanillaVPPOption": "wrong argument type",
+        "VarianceOption": "wrong argument type"
+      },
+      "inputs": null,
+      "name": "arguments"
+    },
+    {
+      "expected": {
+        "CatBond": "wrong result type",
+        "CdsOption": "wrong results type",
+        "EverestOption": "no results returned from pricing engine",
+        "NthToDefault": "wrong result type",
+        "SyntheticCDO": "wrong result type"
+      },
+      "inputs": null,
+      "name": "results"
+    },
+    {
+      "expected": {
+        "extrapolated": 0.2,
+        "late option": "time (10.5) is past max curve time (10.0082)",
+        "long length": "bondLength (5.25) is past max curve bondLength (5.00548)",
+        "long tenor": "bond tenor (6Y) is past max tenor (5Y)",
+        "negative length": "negative bondLength (-0.25) given",
+        "negative tenor": "negative bond tenor (-1Y) given",
+        "redemption": "positive redemption required: -5.5 not allowed",
+        "smile of a negative tenor": "negative bond tenor (-3M) given",
+        "strike": "strike (0.123457) is outside the curve domain [0.01,0.1]",
+        "strike by times": "strike (0.005) is outside the curve domain [0.01,0.1]"
+      },
+      "inputs": null,
+      "name": "callable bonds"
+    },
+    {
+      "expected": {
+        "Backward": "no error",
+        "CDS": "unknown DateGeneration::Rule (8)",
+        "CDS2015": "unknown DateGeneration::Rule (9)",
+        "Forward": "no error",
+        "OldCDS": "unknown DateGeneration::Rule (7)",
+        "ThirdWednesday": "stub date (October 16th, 2015) not allowed with ThirdWednesday DateGeneration::Rule",
+        "ThirdWednesdayInclusive": "unknown DateGeneration::Rule (4)",
+        "Twentieth": "stub date (October 16th, 2015) not allowed with Twentieth DateGeneration::Rule",
+        "TwentiethIMM": "stub date (October 16th, 2015) not allowed with TwentiethIMM DateGeneration::Rule",
+        "Zero": "stub date (October 16th, 2015) not allowed with Zero DateGeneration::Rule",
+        "mean": "Mean 100.5of the loss distribution must be less than the maximum loss 100",
+        "standard deviation": "Standard deviation of 60.25 is impossible to achieve in gamma distribution with mean 50"
+      },
+      "inputs": null,
+      "name": "cat bonds"
+    },
+    {
+      "expected": {
+        "condition for hours": "vpp type is not supported",
+        "glued": "left meshers rightmost point (1.5) may not be greater than right meshers leftmost point (1.25)",
+        "mesher for hours": "vpp type is not supported",
+        "spread payoff": " basket payoff expected",
+        "starts and hours": "start and running hour limt together is not supported"
+      },
+      "inputs": null,
+      "name": "finite differences"
+    },
+    {
+      "expected": {
+        "coordinates": "LaplaceInterpolation::operator(): expected 2 coordinates, got 3",
+        "interpolated": 1.0,
+        "moment": "only moments up to 28 are supported."
+      },
+      "inputs": null,
+      "name": "math"
+    },
+    {
+      "expected": {
+        "expected shortfall": "Percentile argument out of bounds.",
+        "percentile": "Percentile argument out of bounds."
+      },
+      "inputs": null,
+      "name": "large homogeneous pool"
+    },
+    {
+      "expected": {
+        "no coupon": "FloatingLeg CashFlow is no Coupon."
+      },
+      "inputs": null,
+      "name": "swaption cash flows"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T19:31:35Z",
+  "generated_by": "experimental_messages_probe",
+  "test_group": "experimental/experimental_messages"
+}

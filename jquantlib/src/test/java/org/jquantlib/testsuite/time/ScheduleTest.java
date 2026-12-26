@@ -683,7 +683,7 @@ public class ScheduleTest {
         inputs.add(new CdsInput(new Date(19, Month.December, 2016), p5Y, new Date(20, Month.September, 2016), new Date(20, Month.December, 2021)));
         inputs.add(new CdsInput(new Date(20, Month.December, 2016), p5Y, new Date(20, Month.December, 2016), new Date(20, Month.December, 2021)));
         inputs.add(new CdsInput(new Date(21, Month.December, 2016), p5Y, new Date(20, Month.December, 2016), new Date(20, Month.December, 2021)));
-        // 0M tenor block (subset — see C++ schedule.cpp:561-566)
+        // 0M tenor block (C++ schedule.cpp:561-566)
         inputs.add(new CdsInput(new Date(20, Month.March, 2016), p0M, new Date(21, Month.December, 2015), new Date(20, Month.June, 2016)));
         inputs.add(new CdsInput(new Date(21, Month.March, 2016), p0M, new Date(21, Month.March, 2016), new Date(20, Month.June, 2016)));
         inputs.add(new CdsInput(new Date(19, Month.June, 2016), p0M, new Date(21, Month.March, 2016), new Date(20, Month.June, 2016)));

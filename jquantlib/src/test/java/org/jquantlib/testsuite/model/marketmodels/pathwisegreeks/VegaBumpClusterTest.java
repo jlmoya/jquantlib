@@ -25,12 +25,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests for {@link VegaBumpCluster} (Phase 3k Track C C.10).
- *
- * <p>Verifies the half-open range constructor preconditions and the
- * doesIntersect predicate; full {@link
- * org.jquantlib.model.marketmodels.pathwisegreeks.VegaBumpCollection} tests
- * are deferred until a small MarketModel can be cheaply built (Phase 3l).
+ * The constructor of {@link VegaBumpCluster} checks its ranges, and two clusters are compared for common elements.
  */
 public class VegaBumpClusterTest {
 

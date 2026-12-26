@@ -79,7 +79,7 @@ public class MakeOISTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
         savedReferenceDateEvents = new Settings().includeReferenceDateEvents();
     }
 
@@ -195,7 +195,7 @@ public class MakeOISTest {
 
     private static MakeOIS couponToday(final MakeOIS m) {
         final Sofr sofr = new Sofr();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         for (Date d = new Date(20, Month.March, 2025); d.lt(today); d = d.add(1)) {
             if (sofr.isValidFixingDate(d)) {
                 sofr.addFixing(d, 0.04);

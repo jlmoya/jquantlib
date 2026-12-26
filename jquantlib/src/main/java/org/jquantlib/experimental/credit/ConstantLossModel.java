@@ -51,8 +51,6 @@ import org.jquantlib.time.Date;
  * this model still serves to allow pricing of digital-type products like
  * {@link NthToDefault}.
  *
- * <p>Phase 1 closure (A3-A-v2 TODO #553).
- *
  * @param <P> the {@link CopulaPolicy} subtype controlling distributions
  */
 public class ConstantLossModel< P extends CopulaPolicy > extends DefaultLossModel {

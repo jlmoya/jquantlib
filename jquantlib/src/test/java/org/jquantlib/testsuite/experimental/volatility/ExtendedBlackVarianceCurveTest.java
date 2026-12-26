@@ -6,6 +6,8 @@
  */
 package org.jquantlib.testsuite.experimental.volatility;
 
+import java.util.List;
+
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.experimental.volatility.ExtendedBlackVarianceCurve;
 import org.jquantlib.quotes.Handle;

@@ -19,11 +19,13 @@
 
 package org.jquantlib.experimental.commodities;
 
+import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.SimpleEvent;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Money;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Calendar;
@@ -56,8 +58,6 @@ public class EnergyVanillaSwap extends EnergySwap {
             final Handle< YieldTermStructure > receiveLegTermStructure,
             final Handle< YieldTermStructure > discountTermStructure) {
         super(calendar, payCurrency, receiveCurrency, pricingPeriods, commodityType, secondaryCosts);
-        // Match C++ v1.42.1 energyvanillaswap.cpp: payReceive_(payer ? 1 : 0).
-        // Used as a sign predicate (payReceive_ > 0) inside performCalculations.
         this.payReceive_ = payer ? 1 : 0;
         this.fixedPrice_ = fixedPrice;
         this.fixedPriceUnitOfMeasure_ = fixedPriceUnitOfMeasure;
@@ -65,15 +65,12 @@ public class EnergyVanillaSwap extends EnergySwap {
         this.payLegTermStructure_ = payLegTermStructure;
         this.receiveLegTermStructure_ = receiveLegTermStructure;
         this.discountTermStructure_ = discountTermStructure;
+        QL.require(!pricingPeriods_.isEmpty(), "no pricing periods");
+        index_.addObserver(this);
     }
 
     @Override
     public boolean isExpired() {
-        // Mirrors the C++ override which short-circuits on the absence of
-        // pricing periods first.
-        if ( pricingPeriods_.isEmpty() ) {
-            return true;
-        }
         final Date endDate = pricingPeriods_.get(pricingPeriods_.size() - 1).endDate();
         return new SimpleEvent(endDate).hasOccurred(null, null);
     }
@@ -161,7 +158,7 @@ public class EnergyVanillaSwap extends EnergySwap {
             final Date lastQuoteDate = index_.lastQuoteDate();
             if ( lastQuoteDate.lt(evaluationDate.sub(1)) ) {
                 addPricingError(PricingError.Level.Warning,
-                        "index [" + index_.name() + "] has stale quote date " + lastQuoteDate);
+                        "index [" + index_.name() + "] has last quote date of " + lastQuoteDate.isoDate());
             }
 
             double totalQuantityAmount = 0.0;
@@ -186,11 +183,11 @@ public class EnergyVanillaSwap extends EnergySwap {
 
                     if ( quoteValue == 0.0 ) {
                         addPricingError(PricingError.Level.Warning,
-                                "pay quote value for curve [" + index_.name() + "] is 0 for date " + stepDate);
+                                "pay quote value for curve [" + index_.name() + "] is 0 for date " + stepDate.isoDate());
                     }
-                    if ( Double.isNaN(quoteValue) ) {
+                    if ( quoteValue == Constants.NULL_REAL ) {
                         throw new LibraryException(
-                                "curve [" + index_.name() + "] missing value for pricing date " + stepDate);
+                                "curve [" + index_.name() + "] missing value for pricing date: " + stepDate);
                     }
 
                     final double fixedLegPriceValue =
@@ -212,9 +209,10 @@ public class EnergyVanillaSwap extends EnergySwap {
 
                 double payLegValue = 0.0;
                 double receiveLegValue = 0.0;
-                for ( final Map.Entry< Date, EnergyDailyPosition > entry : dailyPositions_.subMap(periodStartDate, true,
-                        pricingPeriod.endDate(), true).entrySet() ) {
-                    final EnergyDailyPosition dp = entry.getValue();
+                for ( final EnergyDailyPosition dp : dailyPositions_.tailMap(periodStartDate, true).values() ) {
+                    if ( dp.date.gt(pricingPeriod.endDate()) ) {
+                        break;
+                    }
                     dp.quantityAmount = avgDailyQuantityAmount;
                     dp.riskDelta = (-dp.payLegPrice + dp.receiveLegPrice) * avgDailyQuantityAmount;
                     payLegValue += -dp.payLegPrice * avgDailyQuantityAmount;

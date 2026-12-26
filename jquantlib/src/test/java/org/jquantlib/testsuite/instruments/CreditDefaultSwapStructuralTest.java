@@ -52,12 +52,8 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Phase 3b L0 structural smoke test for {@link CreditDefaultSwap}.
- *
- * <p>Verifies construction with various parameter combinations, basic
- * structural getters, and arguments validation. Engine-driven tests are
- * deferred to Phase 3b Track C (full creditdefaultswap.cpp test port) once
- * Track B's {@code MidPointCdsEngine} lands.
+ * Construction, accessors and argument checks of {@link CreditDefaultSwap}. The tests of C++ are in {@link
+ * CreditDefaultSwapTest}.
  */
 public class CreditDefaultSwapStructuralTest {
 
@@ -290,10 +286,7 @@ public class CreditDefaultSwapStructuralTest {
 
     @Test
     public void testImpliedHazardRateAndConventionalSpreadWired() {
-        // Phase 3b Track B follow-up — impliedHazardRate / conventionalSpread
-        // are wired through MidPointCdsEngine and now require a non-empty
-        // discount curve handle. Without one, they propagate the engine's
-        // "no discount term structure set" error, not UnsupportedOperationException.
+        // Both price with an engine, which asks for a discount curve.
         final Calendar calendar = new UnitedStates(UnitedStates.Market.SETTLEMENT);
         final DayCounter dc = new Actual360();
         final Schedule schedule = cdsSchedule(calendar);

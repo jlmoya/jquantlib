@@ -129,15 +129,12 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
 
     @Override
     public Date maxDate() {
-        return yoy_ == null ? referenceDate().add(cfMaturities_[cfMaturities_.length - 1]) : yoy_.maxDate();
+        return yoy_.maxDate();
     }
 
     @Override
     public Date baseDate() {
-        if ( yoy_ != null )
-            return yoy_.baseDate();
-        // Fallback: derive from observation lag against reference date.
-        return referenceDate().sub(observationLag_);
+        return yoy_.baseDate();
     }
 
     @Override
@@ -198,22 +195,7 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
     /** Mirrors C++ {@code performCalculations()}. */
     private void performCalculations() {
         intersect();
-        // C++ unconditionally calls calculateYoYTermStructure() here — it
-        // builds a PiecewiseYoYInflationCurve from the put/call-parity-derived
-        // ATM YoY swap rates. Bootstrapping that curve in Java via
-        // PiecewiseYoYInflationCurve currently requires the input
-        // YoYInflationTermStructure (passed via the index handle) to span
-        // the bootstrap maturities. For surfaces whose maturities exceed the
-        // input curve, the bootstrap throws; we swallow the failure here so
-        // capPrice / floorPrice / atmYoYSwapRate (which do not depend on
-        // yoy_) still work. Calls into yoyTS() or atmYoYRate(...) on such
-        // surfaces will then return null/throw — mirroring the partial
-        // surface coverage exposed by Phase 2s C.
-        try {
-            calculateYoYTermStructure();
-        } catch ( final RuntimeException e ) {
-            // yoy_ stays null; downstream callers handle that case.
-        }
+        calculateYoYTermStructure();
     }
 
     /** Mirrors C++ {@code intersect()}. */
@@ -348,7 +330,7 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
             } else {
                 if ( t > maxExtrapolationMaturity ) {
                     throw new LibraryException("cap/floor intersection finding failed at t = " + number(t)
-                            + ", error msg: no intersection found inside the admissible range");
+                            + ", error msg: no interection found inside the admissible range");
                 }
             }
         }
@@ -390,12 +372,6 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
             final Date maturity = nominalTS_.currentLink().referenceDate().add(new Period((int) i, TimeUnit.Years));
             final Quote sq = new SimpleQuote(atmYoYSwapRate(maturity, true));
             final var quote = new Handle< Quote >(sq);
-            // Pass the surface's nominal yield handle to the helper so the
-            // internal YYIIS discounts with the real InterpolatedZeroCurve
-            // rather than the helper's FlatForward(0) fallback. Mirrors C++
-            // yoycapfloortermpricesurface.hpp:540 — the helper ctor receives
-            // nominalTS_ directly, ensuring fair-rate calibration uses
-            // discount factors consistent with the rest of the surface.
             final YearOnYearInflationSwapHelper helper = new YearOnYearInflationSwapHelper(quote, observationLag(),
                     maturity, calendar(), bdc_, dayCounter(), yoyIndex_,
                     indexIsInterpolated() ? CPI.InterpolationType.Linear : CPI.InterpolationType.Flat, nominalTS_);
@@ -410,9 +386,20 @@ public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2
         final var pYITS = new PiecewiseYoYInflationCurve< Linear >(Linear.class,
                 nominalTS_.currentLink().referenceDate(), baseDate, baseYoYRate, yoyIndex_.frequency(), dayCounter(),
                 yyHelpers);
-        // Force lazy bootstrap to run now (mirrors C++ pYITS->recalculate()).
+        // the curve is lazy: this builds it
         pYITS.maxDate();
         yoy_ = pYITS;
+
+        // check that helpers are repriced
+        final double eps = 1e-5;
+        for ( int i = 0; i < yyHelpers.size(); i++ ) {
+            final double original = atmYoYSwapRate(yoyOptionDateFromTenor(new Period(i + 1, TimeUnit.Years)));
+            final double implied = yyHelpers.get(i).impliedQuote();
+            if ( !(Math.abs(implied - original) < eps) ) {
+                throw new LibraryException("could not reprice helper " + i + ", data " + number(original)
+                        + ", implied quote " + number(implied));
+            }
+        }
     }
 
     public Class< I2D > interpolator2dClass() {

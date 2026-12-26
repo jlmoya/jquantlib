@@ -15,6 +15,7 @@ import org.jquantlib.QL;
 import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.time.*;
@@ -28,6 +29,68 @@ import org.jquantlib.time.*;
  * @category instruments
  */
 public class FloatingCatBond extends CatBond {
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                Constants.NULL_INTEGER);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, new Array(new double[] { 1.0 }));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, new Array(new double[] { 0.0 }));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings,
+            final Array spreads) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, spreads, new Array(0));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings,
+            final Array spreads, final Array caps) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, spreads, caps, new Array(0));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings,
+            final Array spreads, final Array caps, final Array floors) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, spreads, caps, floors, false);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings,
+            final Array spreads, final Array caps, final Array floors, final boolean inArrears) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, spreads, caps, floors, inArrears, 100.0);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention paymentConvention, final int fixingDays, final Array gearings,
+            final Array spreads, final Array caps, final Array floors, final boolean inArrears,
+            final double redemption) {
+        this(settlementDays, faceAmount, schedule, iborIndex, accrualDayCounter, notionalRisk, paymentConvention,
+                fixingDays, gearings, spreads, caps, floors, inArrears, redemption, new Date());
+    }
 
     /**
      * Constructor taking an already-built {@link Schedule}.
@@ -66,6 +129,141 @@ public class FloatingCatBond extends CatBond {
     }
 
     /**
+     * Constructor that builds the schedule from start/maturity parameters, with the default arguments of C++.
+     */
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk) {
+
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, BusinessDayConvention.Following, BusinessDayConvention.Following,
+                Constants.NULL_INTEGER, new Array(new double[] { 1.0 }), new Array(new double[] { 0.0 }),
+                new Array(0), new Array(0), false, 100.0, new Date(), new Date(), DateGeneration.Rule.Backward, false);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, BusinessDayConvention.Following);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, Constants.NULL_INTEGER);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays,
+                new Array(new double[] { 1.0 }));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings,
+                new Array(new double[] { 0.0 }));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                new Array(0));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, new Array(0));
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, false);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, inArrears, 100.0);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, inArrears, redemption, new Date());
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, inArrears, redemption, issueDate, new Date());
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Date stubDate) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, inArrears, redemption, issueDate, stubDate, DateGeneration.Rule.Backward);
+    }
+
+    public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
+            final Date maturityDate, final Frequency couponFrequency, final Calendar calendar,
+            final IborIndex iborIndex, final DayCounter accrualDayCounter, final NotionalRisk notionalRisk,
+            final BusinessDayConvention accrualConvention, final BusinessDayConvention paymentConvention,
+            final int fixingDays, final Array gearings, final Array spreads, final Array caps, final Array floors,
+            final boolean inArrears, final double redemption, final Date issueDate, final Date stubDate,
+            final DateGeneration.Rule rule) {
+        this(settlementDays, faceAmount, startDate, maturityDate, couponFrequency, calendar, iborIndex,
+                accrualDayCounter, notionalRisk, accrualConvention, paymentConvention, fixingDays, gearings, spreads,
+                caps, floors, inArrears, redemption, issueDate, stubDate, rule, false);
+    }
+
+    /**
      * Constructor that builds the schedule from start/maturity parameters.
      */
     public FloatingCatBond(final int settlementDays, final double faceAmount, final Date startDate,
@@ -94,10 +292,10 @@ public class FloatingCatBond extends CatBond {
         case ThirdWednesday:
         case Twentieth:
         case TwentiethIMM:
-            throw new IllegalArgumentException(
-                    "stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration.Rule");
+            throw new LibraryException(
+                    "stub date (" + stubDate + ") not allowed with " + rule + " DateGeneration::Rule");
         default:
-            throw new IllegalArgumentException("unknown DateGeneration.Rule (" + rule + ")");
+            throw new LibraryException("unknown DateGeneration::Rule (" + rule.ordinal() + ")");
         }
 
         final Schedule schedule = new Schedule(startDate, maturityDate_, new Period(couponFrequency), calendar,

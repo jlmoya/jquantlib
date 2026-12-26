@@ -37,10 +37,7 @@ import org.jquantlib.methods.montecarlo.Sample;
  * <p>The C++ template specializes on the underlying generator type
  * (e.g. {@code BoxMullerGaussianRng}, {@code PolarStudentTRng}) to use a native sampler bypassing inversion. In the
  * Java port the {@code UniformRandomSequenceGenerator} interface decouples the algorithm, so client code can pass a
- * Box-Muller / polar-T -based generator directly if desired (Phase 4m.7b base implementation: generic copula-inversion
- * path only; specialized samplers may be added in a follow-up phase if profiling shows them necessary).
- *
- * <p>Phase 4m.7b foundation.
+ * Box-Muller / polar-T -based generator directly if desired.
  */
 public final class FactorSampler< P extends CopulaPolicy > {
 

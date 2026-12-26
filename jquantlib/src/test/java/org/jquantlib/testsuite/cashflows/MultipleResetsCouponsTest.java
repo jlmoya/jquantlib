@@ -27,7 +27,6 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor1M;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
@@ -43,39 +42,8 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-/**
- * Phase 5d skeleton port of {@code test-suite/multipleresetscoupons.cpp}
- * v1.42.1 (288 LOC, 5 cases).
- *
- * <p>Exercises multiple-resets coupons — coupons whose payoff depends on
- * the compounded or arithmetic-averaged value of an IBOR fixing taken at
- * multiple sub-period reset dates within a single accrual period. Tests
- * compounded vs averaged variants, ex-coupon cashflow logic, leg
- * consistency checks, and a regression case.
- *
- * <p><strong>All 5 cases deferred to Phase 5d.5</strong> — Java has no
- * multiple-resets coupon family:
- * <ul>
- *   <li>No {@code MultipleResetsCoupon} class
- *       (C++ {@code ql/cashflows/multipleresetscoupon.hpp});
- *   <li>No compounded / averaged sub-period IBOR pricer for this coupon;
- *   <li>No {@code MultipleResetsLeg} builder;
- *   <li>No ex-coupon date treatment for the multiple-resets case.
- * </ul>
- *
- * <p>Phase 5d.5 carry-forward: the entire multiple-resets coupon family
- * belongs to a future production-code phase.
- *
- * <p>Source: {@code test-suite/multipleresetscoupons.cpp} v1.42.1 @
- * {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/multipleresetscoupons.cpp}. */
 public class MultipleResetsCouponsTest {
-
-    private static final String REASON_CONSISTENCY =
-            "Phase 5d.5-MR carry: Java MultipleResetsLeg builder does not yet "
-          + "validate against zero-gearing or oversized gearings vector at "
-          + "Leg() build time, so 2 of the 6 BOOST_CHECK_THROW sub-cases in "
-          + "C++ testMultipleResetsLegConsistencyChecks would not throw.";
 
     /**
      * Mirrors C++ {@code multipleresetscoupons.cpp::CommonVars}. As of

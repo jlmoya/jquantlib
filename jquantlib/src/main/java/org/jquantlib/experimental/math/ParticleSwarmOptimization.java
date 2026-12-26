@@ -27,6 +27,8 @@ import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
 import org.jquantlib.math.optimization.Problem;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
+import org.jquantlib.math.randomnumbers.SeedGenerator;
+import org.jquantlib.math.randomnumbers.SobolRsg;
 
 /**
  * Particle Swarm Optimization (PSO).
@@ -38,35 +40,18 @@ import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
  * stability and convergence in a multidimensional complex space. IEEE Transactions on Evolutionary Computation, 6(2):
  * 58-73.
  *
- * <p>This Java port keeps the canonical PSO-Co algorithm with constriction
- * factor {@code chi}; the Inertia and Topology hierarchies are simplified to inner classes ({@link TrivialInertia},
- * {@link DecreasingInertia}, {@link GlobalTopology}) that are sufficient for the test suite. The QuantLib
- * {@code Constraint::upperBound/lowerBound} API does not yet exist in JQuantLib, so this implementation requires the
- * bounds to be provided explicitly.
+ * <p>Port of {@code ql/experimental/math/particleswarmoptimization.hpp}. The swarm starts within the bounds of the
+ * constraint of the problem. As in C++, an optimizer that is used again goes on with the particles that it has.
  */
 public class ParticleSwarmOptimization extends OptimizationMethod {
-
-    //
-    // Inertia hierarchy (subset of the C++ classes)
-    //
 
     final int M_;
     final double c0_;
     final double c1_;
-
-    //
-    // Topology hierarchy (subset of the C++ classes)
-    //
     final double c2_;
     final MersenneTwisterUniformRng rng_;
-
-    //
-    // PSO state
-    //
     final Topology topology_;
     final Inertia inertia_;
-    final double[] lowerBoundsExternal_;
-    final double[] upperBoundsExternal_;
     Array[] X_;
     Array[] V_;
     Array[] pBX_;
@@ -76,30 +61,48 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
     Array lX_;
     Array uX_;
     int N_;
+
+    /** PSO-Co with {@code c1 = c2 = 2.05} and a seed that is different every time. */
+    public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia) {
+        this(M, topology, inertia, 2.05, 2.05);
+    }
+
+    /** PSO-Co with a seed that is different every time. */
+    public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double c1,
+            final double c2) {
+        this(M, topology, inertia, c1, c2, SeedGenerator.getInstance().get());
+    }
+
+    public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double c1) {
+        this(M, topology, inertia, c1, 2.05);
+    }
+
     /**
-     * Construct a PSO-Co optimiser. The constriction factor is automatically derived from {@code c1 + c2} so
-     * {@code phi*phi - 4*phi} must be non-zero.
+     * PSO with constriction factor (PSO-Co). The factor follows from {@code phi = c1 + c2}, and
+     * {@code phi * phi - 4 * phi} must not be zero.
      */
     public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double c1,
-            final double c2, final long seed, final double[] lowerBounds, final double[] upperBounds) {
+            final double c2, final long seed) {
         this.M_ = M;
         this.rng_ = new MersenneTwisterUniformRng(seed);
         this.topology_ = topology;
         this.inertia_ = inertia;
-        this.lowerBoundsExternal_ = lowerBounds.clone();
-        this.upperBoundsExternal_ = upperBounds.clone();
         final double phi = c1 + c2;
         QL.ensure(phi * phi - 4.0 * phi != 0.0, "Invalid phi");
         this.c0_ = 2.0 / Math.abs(2.0 - phi - Math.sqrt(phi * phi - 4.0 * phi));
         this.c1_ = c0_ * c1;
         this.c2_ = c0_ * c2;
     }
-    /**
-     * Construct a PSO-In optimiser with explicit inertia coefficient {@code omega}. The coefficients {@code c1} and
-     * {@code c2} are NOT scaled by the constriction factor.
-     */
+
+    /** PSO-In with a seed that is different every time. */
     public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double omega,
-            final double c1, final double c2, final long seed, final double[] lowerBounds, final double[] upperBounds) {
+            final double c1, final double c2) {
+        this(M, topology, inertia, omega, c1, c2, SeedGenerator.getInstance().get());
+    }
+
+    /** PSO with inertia factor (PSO-In): {@code c1} and {@code c2} are taken as they are. */
+    public ParticleSwarmOptimization(final int M, final Topology topology, final Inertia inertia, final double omega,
+            final double c1, final double c2, final long seed) {
         this.M_ = M;
         this.c0_ = omega;
         this.c1_ = c1;
@@ -107,43 +110,44 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
         this.rng_ = new MersenneTwisterUniformRng(seed);
         this.topology_ = topology;
         this.inertia_ = inertia;
-        this.lowerBoundsExternal_ = lowerBounds.clone();
-        this.upperBoundsExternal_ = upperBounds.clone();
     }
 
     private void startState(final Problem P, final EndCriteria endCriteria) {
         QL.require(topology_ != null, "Invalid topology");
         QL.require(inertia_ != null, "Invalid inertia");
         N_ = P.currentValue().size();
-        QL.require(lowerBoundsExternal_.length == N_, "lowerBounds length must equal problem dimension");
-        QL.require(upperBoundsExternal_.length == N_, "upperBounds length must equal problem dimension");
-
         topology_.setSize(M_);
         inertia_.setSize(M_, N_, c0_, endCriteria);
-        X_ = new Array[M_];
-        V_ = new Array[M_];
-        pBX_ = new Array[M_];
-        pBF_ = new double[M_];
-        gBX_ = new Array[M_];
-        gBF_ = new double[M_];
-        uX_ = new Array(N_);
-        lX_ = new Array(N_);
-        for ( int j = 0; j < N_; ++j ) {
-            lX_.set(j, lowerBoundsExternal_[j]);
-            uX_.set(j, upperBoundsExternal_[j]);
-        }
+        uX_ = P.constraint().upperBound(P.currentValue());
+        lX_ = P.constraint().lowerBound(P.currentValue());
 
+        final boolean first = X_ == null;
+        if ( first ) {
+            X_ = new Array[M_];
+            V_ = new Array[M_];
+            pBX_ = new Array[M_];
+            gBX_ = new Array[M_];
+        }
+        pBF_ = new double[M_];
+        gBF_ = new double[M_];
+
+        final SobolRsg sobol = new SobolRsg(N_ * 2);
         for ( int i = 0; i < M_; ++i ) {
-            X_[i] = new Array(N_);
-            V_[i] = new Array(N_);
-            gBX_[i] = new Array(N_);
+            final double[] sample = sobol.nextSequence().value();
+            final Array x = new Array(N_);
+            final Array v = new Array(N_);
             for ( int j = 0; j < N_; ++j ) {
                 final double bound = uX_.get(j) - lX_.get(j);
-                X_[i].set(j, lX_.get(j) + bound * rng_.next().value());
-                V_[i].set(j, bound * (2.0 * rng_.next().value() - 1.0));
+                x.set(j, lX_.get(j) + bound * sample[2 * j]);
+                v.set(j, bound * (2.0 * sample[2 * j + 1] - 1.0));
             }
-            pBX_[i] = X_[i].clone();
-            pBF_[i] = P.value(X_[i]);
+            if ( first ) {
+                X_[i] = x;
+                V_[i] = v;
+                pBX_[i] = x.clone();
+                gBX_[i] = new Array(N_);
+            }
+            pBF_[i] = P.value(x);
         }
 
         topology_.init(this);
@@ -152,6 +156,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
 
     @Override
     public EndCriteria.Type minimize(final Problem P, final EndCriteria endCriteria) {
+        QL.require(!P.constraint().empty(), "PSO is a constrained optimizer");
         EndCriteria.Type ecType;
         P.reset();
         int iteration = 0;
@@ -260,6 +265,9 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
     /**
      * Decreasing inertia: starts from c0 and linearly decreases to threshold * c0 over the maximum number of
      * iterations.
+     *
+     * <p>The class of C++ cannot be used: it reads the number of particles without ever setting it. It does not
+     * count its iterations either; here it does.
      */
     public static class DecreasingInertia extends Inertia {
         private final double threshold_;
@@ -268,8 +276,12 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
         private int maxIterations_;
         private int iteration_;
 
+        public DecreasingInertia() {
+            this(0.5);
+        }
+
         public DecreasingInertia(final double threshold) {
-            QL.require(threshold >= 0.0 && threshold < 1.0, "Threshold must be in [0,1)");
+            QL.require(threshold >= 0.0 && threshold < 1.0, "Threshold must be a Real in [0, 1)");
             this.threshold_ = threshold;
         }
 
@@ -307,6 +319,14 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
         private final MersenneTwisterUniformRng rng_;
         private double c0_;
         private int M_;
+
+        public SimpleRandomInertia() {
+            this(0.5);
+        }
+
+        public SimpleRandomInertia(final double threshold) {
+            this(threshold, SeedGenerator.getInstance().get());
+        }
 
         public SimpleRandomInertia(final double threshold, final long seed) {
             QL.require(threshold >= 0.0 && threshold < 1.0, "Threshold must be a Real in [0, 1)");
@@ -418,33 +438,27 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
     }
 
     /**
-     * Levy-flight inertia. While a particle keeps receiving frequent updates to its personal best it behaves
-     * like a {@link SimpleRandomInertia} with threshold {@code 0.5}; after {@code threshold} iterations without
-     * improvement the velocity is overwritten by a sign-symmetric Levy-flight step {@code ~ +/- u^{-1/alpha}}.
-     *
-     * <p>C++ (hpp:291) fills the Levy velocity through {@code IsotropicRandomWalk::nextReal}, which draws the
-     * Levy radius and then places it isotropically on an N-sphere. For {@code N == 1}
-     * (isotropicrandomwalk.hpp:72-77) that reduces to applying a random {@code +/-} sign to the radius. This
-     * port reproduces the 1-D sign-symmetric step exactly; for {@code N > 1} it applies an independent
-     * per-dimension {@code +/-} sign rather than the full isotropic-sphere direction -- a deliberate, noted
-     * simplification matching the sibling {@code FireflyAlgorithm.LevyFlightWalk}.
-     *
-     * <p>C++ particleswarmoptimization.hpp:262.
+     * Levy-flight inertia. As long as a particle keeps improving its personal best value, this is a
+     * {@link SimpleRandomInertia} with a threshold of 0.5; after {@code threshold} iterations without improvement the
+     * velocity becomes a Levy flight {@code ~ u^{-1/alpha}} in a random direction.
      */
     public static class LevyFlightInertia extends Inertia {
         private final MersenneTwisterUniformRng rng_;
-        private final LevyFlightDistribution flight_;
-        private final java.util.Random flightRng_;
+        private final IsotropicRandomWalk flight_;
         private final int threshold_;
         private double[] personalBestF_;
         private int[] adaptiveCounter_;
         private double c0_;
         private int M_, N_;
 
+        public LevyFlightInertia(final double alpha, final int threshold) {
+            this(alpha, threshold, SeedGenerator.getInstance().get());
+        }
+
         public LevyFlightInertia(final double alpha, final int threshold, final long seed) {
             this.rng_ = new MersenneTwisterUniformRng(seed);
-            this.flight_ = new LevyFlightDistribution(1.0, alpha);
-            this.flightRng_ = new java.util.Random(seed);
+            this.flight_ = new IsotropicRandomWalk(new StandardRandomEngine(seed),
+                    new LevyFlightDistribution(1.0, alpha)::draw, 1, new double[] { 1.0 }, seed);
             this.threshold_ = threshold;
         }
 
@@ -461,6 +475,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
             super.init(pso);
             // C++ copies the personal best fitness snapshot at init time
             this.personalBestF_ = pso.pBF_.clone();
+            flight_.setDimension(N_, pso.lX_, pso.uX_);
         }
 
         @Override
@@ -477,24 +492,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
                     // Simple Random Inertia with threshold 0.5
                     pso_.V_[i].mulAssign(c0_ * (0.5 + 0.5 * rng_.next().value()));
                 } else {
-                    // Trigger a Levy-flight pattern for the velocity.
-                    //
-                    // C++ hpp:291 fills the velocity via IsotropicRandomWalk::nextReal. For the 1-D case
-                    // (isotropicrandomwalk.hpp:72-77) that draws the Levy radius and then applies a random
-                    // +/- SIGN (rng_.nextReal() < 0.5 ? -radius : radius), so the step is sign-symmetric;
-                    // the bare flight_.draw(u) is always positive (xm * u^(-1/alpha) >= 1). We restore the
-                    // +/- sign here using the same draw-then-coin idiom as the sibling
-                    // FireflyAlgorithm.LevyFlightWalk (fireflyalgorithm.hpp / LevyFlightWalk.walkImpl).
-                    //
-                    // DELIBERATE SIMPLIFICATION: C++'s IsotropicRandomWalk places the radius isotropically on
-                    // an N-sphere for N > 1; this port applies an independent per-dimension +/- sign instead,
-                    // which is exact for N == 1 (the PSO/Levy use here) and a noted simplification for N > 1.
-                    final Array v = pso_.V_[i];
-                    for ( int j = 0; j < N_; ++j ) {
-                        final double radius = flight_.draw(flightRng_.nextDouble());
-                        final double sign = (flightRng_.nextDouble() < 0.5) ? -1.0 : 1.0;
-                        v.set(j, sign * radius);
-                    }
+                    flight_.nextReal(pso_.V_[i]);
                 }
             }
         }
@@ -616,10 +614,8 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
      *
      * <p>C++ particleswarmoptimization.hpp:401 / particleswarmoptimization.cpp ClubsTopology.
      *
-     * <p>Note: the random club assignment uses a {@code std::uniform_int_distribution} over
-     * {@code std::mt19937} in C++. JQuantLib cannot bit-match that pipeline, so a {@link java.util.Random}
-     * draw over the same inclusive range {@code [1, totalClubs]} is used. When {@code defaultClubs == totalClubs}
-     * the assignment is RNG-free (every particle belongs to every club), so behaviour is identical to C++.
+     * <p>C++ takes the random numbers 1 to {@code totalClubs} as indices of its clubs, where the last one lies outside.
+     * Here the clubs are counted from 0. With {@code defaultClubs == totalClubs} nothing is drawn for the start.
      */
     public static class ClubsTopology extends Topology {
         private final int totalClubs_;
@@ -633,7 +629,12 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
         private boolean[][] particles4clubs_;
         private int[] bestByClub_;
         private int[] worstByClub_;
-        private final java.util.Random generator_;
+        private final StandardRandomEngine generator_;
+
+        public ClubsTopology(final int defaultClubs, final int totalClubs, final int maxClubs, final int minClubs,
+                final int resetIteration) {
+            this(defaultClubs, totalClubs, maxClubs, minClubs, resetIteration, SeedGenerator.getInstance().get());
+        }
 
         public ClubsTopology(final int defaultClubs, final int totalClubs, final int maxClubs, final int minClubs,
                 final int resetIteration, final long seed) {
@@ -650,17 +651,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
             this.iteration_ = 0;
             this.bestByClub_ = new int[totalClubs];
             this.worstByClub_ = new int[totalClubs];
-            this.generator_ = new java.util.Random(seed);
-        }
-
-        // C++ uses std::uniform_int_distribution<Size>; inclusive on both ends.
-        // When hi <= lo the range is empty/degenerate; C++ (UB for lo>hi) effectively yields `lo`
-        // and the subsequent club-scan loop no-ops because the particle has no eligible clubs. We
-        // reproduce that no-op behaviour explicitly rather than throwing on nextInt(<=0).
-        private int draw(final int lo, final int hi) {
-            if ( hi <= lo )
-                return lo;
-            return lo + generator_.nextInt(hi - lo + 1);
+            this.generator_ = new StandardRandomEngine(seed);
         }
 
         @Override
@@ -669,25 +660,12 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
             if ( defaultClubs_ < totalClubs_ ) {
                 clubs4particles_ = new boolean[M_][totalClubs_];
                 particles4clubs_ = new boolean[totalClubs_][M_];
-                // Assign particles to clubs randomly.
-                //
-                // DELIBERATE DIVERGENCE (corrects a v1.42.1 bug): C++
-                // particleswarmoptimization.cpp:272-275 draws
-                //   Size index = distribution_(generator_);
-                // where distribution_ is uniform_int_distribution<Size>(1, totalClubs_),
-                // i.e. the INCLUSIVE range [1, totalClubs_], and then uses `index` DIRECTLY
-                // as a 0-based subscript into clubSet / particles4clubs_, both sized
-                // totalClubs_. That is a genuine off-by-one bug: index 0 is never assigned
-                // (club 0 is unreachable) and index == totalClubs_ is an out-of-bounds access
-                // (undefined behaviour in C++). Faithfully replicating it in Java would throw
-                // ArrayIndexOutOfBoundsException, so we draw the same inclusive [1, totalClubs_]
-                // and shift it down by one into the correct 0-based range [0, totalClubs_-1].
                 for ( int i = 0; i < M_; ++i ) {
                     final boolean[] clubSet = clubs4particles_[i];
                     for ( int j = 0; j < defaultClubs_; ++j ) {
-                        int index = draw(1, totalClubs_) - 1;
+                        int index = (int) generator_.uniformInt(1, totalClubs_) - 1;
                         while ( clubSet[index] ) {
-                            index = draw(1, totalClubs_) - 1;
+                            index = (int) generator_.uniformInt(1, totalClubs_) - 1;
                         }
                         clubSet[index] = true;
                         particles4clubs_[index][i] = true;
@@ -782,7 +760,7 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
 
         // C++ leaveRandomClub: unconditionally leaves one club (no minClubs_ guard in v1.42.1 .cpp)
         private void leaveRandomClub(final int particle, final int currentClubs) {
-            final int randIndex = draw(1, currentClubs);
+            final long randIndex = generator_.uniformInt(1, currentClubs);
             int index = 1;
             final boolean[] clubSet = clubs4particles_[particle];
             for ( int j = 0; j < totalClubs_; ++j ) {
@@ -799,7 +777,8 @@ public class ParticleSwarmOptimization extends OptimizationMethod {
 
         // C++ joinRandomClub: unconditionally joins one club (no maxClubs_ guard in v1.42.1 .cpp)
         private void joinRandomClub(final int particle, final int currentClubs) {
-            final int randIndex = totalClubs_ == currentClubs ? 1 : draw(1, totalClubs_ - currentClubs);
+            final long randIndex =
+                    totalClubs_ == currentClubs ? 1 : generator_.uniformInt(1, totalClubs_ - currentClubs);
             int index = 1;
             final boolean[] clubSet = clubs4particles_[particle];
             for ( int j = 0; j < totalClubs_; ++j ) {

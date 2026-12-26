@@ -71,7 +71,7 @@ public class AndreasenHugeVolatilityInterplTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
     }
 
     @After

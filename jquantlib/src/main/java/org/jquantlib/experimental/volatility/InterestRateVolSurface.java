@@ -78,9 +78,7 @@ public abstract class InterestRateVolSurface extends BlackVolSurface {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< InterestRateVolSurface > v = (pv != null)
-                ? pv.visitor(this.getClass())
-                : null;
+        final Visitor< InterestRateVolSurface > v = (pv != null) ? pv.visitor(InterestRateVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

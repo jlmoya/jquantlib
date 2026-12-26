@@ -35,12 +35,6 @@ import static org.junit.Assert.assertTrue;
  * both inside the FD grid (interpolation path) and outside the right end
  * (exponential extrapolation path).
  *
- * <p>Cross-validation against C++ v1.42.1 references for
- * {@code ZabrSmileSection<ZabrLocalVolatility>} /
- * {@code ZabrSmileSection<ZabrFullFd>} is carry-forward to a session with
- * the C++ harness build available — see Phase 4f.5d note in
- * {@code docs/migration/phase4f-progress.md}.
- *
  * <p>Uses a small moneyness grid + low fdRefinement to keep runtime
  * acceptable: each {@link Evaluation#FullFd} strike triggers a 100×100
  * Hundsdorfer rollback (~few seconds per strike), so we limit the FullFd

@@ -34,6 +34,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.CmsCoupon;
 import org.jquantlib.cashflow.CmsCouponPricer;
+import org.jquantlib.cashflow.Coupon;
 import org.jquantlib.cashflow.LinearTsrPricer;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -54,12 +55,15 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.swaption.ConstantSwaptionVolatility;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -96,7 +100,7 @@ public class CmsSpreadCouponTest {
     public void setUp() {
         // Mirrors C++ TestData ctor: refDate = 23-Feb-2018; flat forward at 2%.
         refDate = new Date(23, Month.February, 2018);
-        savedEvalDate = new Settings().evaluationDate();
+        savedEvalDate = new Settings().evaluationDate().clone();
         savedEnforce = new Settings().isEnforcesTodaysHistoricFixings();
         new Settings().setEvaluationDate(refDate);
 
@@ -224,7 +228,7 @@ public class CmsSpreadCouponTest {
      *
      * <p>Identity checks (first half of the C++ test) mirror exactly:
      * the spread-coupon rate must equal the difference of the two component
-     * coupon rates at {@code 100*QL_EPSILON} (the C++ {@code eqTol}).
+     * coupon rates at {@code 100*QL_EPSILON} percent (the C++ {@code eqTol}).
      */
     @Test
     public void testCouponPricing() {
@@ -235,8 +239,8 @@ public class CmsSpreadCouponTest {
         // TIGHT tier: 1e-12 rel, 1e-14 abs near zero.
         final double tightRel = 1.0e-12;
         final double tightAbsNearZero = 1.0e-14;
-        // Identity rate-vs-component-diff: C++ uses 100*QL_EPSILON ≈ 2.22e-14.
-        final double identityTol = 100.0 * Constants.QL_EPSILON;
+        // 100*QL_EPSILON percent
+        final double identityTol = Constants.QL_EPSILON;
 
         // ------------------------------------------------------------------
         // TestData fixture (mirrors C++ cmsspread.cpp:50-94 TestData struct).
@@ -429,6 +433,68 @@ public class CmsSpreadCouponTest {
         if (relErr > relTol) {
             fail(tag + ": expected=" + expected + " actual=" + actual
                     + " relErr=" + relErr + " > tol=" + relTol);
+        }
+    }
+
+    /** The pricer keeps the date on which it was initialized (lognormalcmsspreadpricer.cpp:152), not the live one. */
+    @Test
+    public void testPricerKeepsTheDateOfItsInitialization() {
+        final Handle<SwaptionVolatilityStructure> volatility = new Handle<SwaptionVolatilityStructure>(
+                new ConstantSwaptionVolatility(refDate, new Target(), BusinessDayConvention.Following,
+                        new Handle<Quote>(new SimpleQuote(0.20)), new Actual365Fixed(),
+                        VolatilityType.ShiftedLognormal, 0.0));
+        final CmsCouponPricer cmsPricer = new LinearTsrPricer(volatility, new Handle<Quote>(new SimpleQuote(0.01)),
+                yts2, new LinearTsrPricer.Settings(), null);
+        final LognormalCmsSpreadPricer pricer = new LognormalCmsSpreadPricer(cmsPricer,
+                new Handle<Quote>(new SimpleQuote(0.6)), yts2, 32);
+        final SwapSpreadIndex index = new SwapSpreadIndex("cms10y2y",
+                new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years), yts2),
+                new EuriborSwapIsdaFixA(new Period(2, TimeUnit.Years), yts2));
+        final Date start = new Date(25, Month.February, 2019);
+        final Date end = new Date(25, Month.February, 2020);
+        final CmsSpreadCoupon coupon = new CmsSpreadCoupon(end, 10000.0, start, end, index.fixingDays(), index, 1.0,
+                0.0, new Date(), new Date(), new Actual360(), false);
+        coupon.setPricer(pricer);
+        pricer.initialize(coupon);
+        final double caplet = pricer.capletPrice(0.001);
+        final double floorlet = pricer.floorletPrice(0.001);
+        new Settings().setEvaluationDate(new Date(1, Month.March, 2019));
+        assertEquals(caplet, pricer.capletPrice(0.001), 0.0);
+        assertEquals(floorlet, pricer.floorletPrice(0.001), 0.0);
+    }
+
+    /** Coupons with an ex-coupon date, compared with the values of C++. */
+    @Test
+    public void testExCouponDate() {
+        final ReferenceReader ref = ReferenceReader.load("experimental/cms_spread_coupon_pricing");
+        final SwapSpreadIndex index = new SwapSpreadIndex("cms10y2y",
+                new EuriborSwapIsdaFixA(new Period(10, TimeUnit.Years)),
+                new EuriborSwapIsdaFixA(new Period(2, TimeUnit.Years)));
+        final Date start = new Date(23, Month.February, 2028);
+        final Date end = new Date(23, Month.February, 2029);
+        final Date exDate = new Date(9, Month.February, 2029);
+        final CmsSpreadCoupon plain = new CmsSpreadCoupon(end, 10000.0, start, end, 2, index, 1.0, 0.0, new Date(),
+                new Date(), new Actual360(), false, exDate);
+        final CappedFlooredCmsSpreadCoupon capped = new CappedFlooredCmsSpreadCoupon(end, 10000.0, start, end, 2,
+                index, 1.0, 0.0, 0.03, Constants.NULL_RATE, new Date(), new Date(), new Actual360(), false, exDate);
+        final ReferenceCheck check = new ReferenceCheck();
+        checkExCoupon(check, ref, "ex_coupon_plain", plain);
+        checkExCoupon(check, ref, "ex_coupon_capped", capped);
+        check.assertNoDifference();
+    }
+
+    private static void checkExCoupon(final ReferenceCheck check, final ReferenceReader ref, final String name,
+            final Coupon coupon) {
+        final JSONObject cpp = (JSONObject) ref.getCase(name).expectedRaw();
+        final Date exDate = new Date(cpp.getLong("exCouponDate"));
+        final Date[] dates = { exDate.sub(1), exDate, coupon.date() };
+        check.date(name + " exCouponDate", cpp.getLong("exCouponDate"), () -> coupon.exCouponDate());
+        for ( int i = 0; i < dates.length; i++ ) {
+            final Date d = dates[i];
+            check.value(name + " accruedPeriod " + i, cpp.getJSONArray("accruedPeriods").getDouble(i),
+                    () -> coupon.accruedPeriod(d));
+            check.same(name + " tradingExCoupon " + i, cpp.getJSONArray("tradingExCoupon").getBoolean(i),
+                    () -> coupon.tradingExCoupon(d));
         }
     }
 }

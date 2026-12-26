@@ -102,6 +102,21 @@ public class FdSimpleExtOUStorageEngine
     }
 
     public FdSimpleExtOUStorageEngine(final ExtendedOrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid) {
+        this(process, rTS, tGrid, 100);
+    }
+
+    public FdSimpleExtOUStorageEngine(final ExtendedOrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final Integer yGrid) {
+        this(process, rTS, tGrid, xGrid, yGrid, null);
+    }
+
+    public FdSimpleExtOUStorageEngine(final ExtendedOrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final Integer yGrid, final List< ShapePoint > shape) {
+        this(process, rTS, tGrid, xGrid, yGrid, shape, FdmSchemeDesc.Douglas());
+    }
+
+    public FdSimpleExtOUStorageEngine(final ExtendedOrnsteinUhlenbeckProcess process, final YieldTermStructure rTS,
             final int tGrid, final int xGrid, final Integer yGrid, final List< ShapePoint > shape,
             final FdmSchemeDesc schemeDesc) {
         super(new VanillaStorageOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());

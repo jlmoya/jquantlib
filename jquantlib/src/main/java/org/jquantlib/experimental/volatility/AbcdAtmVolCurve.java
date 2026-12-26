@@ -32,6 +32,8 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.AbcdInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.EndCriteria;
@@ -44,6 +46,8 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * Abcd-interpolated at-the-money (no-smile) volatility curve.
@@ -93,6 +97,17 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
     }
 
     public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
+            final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag) {
+        this(settlementDays, cal, optionTenors, volsHandles, inclusionFlag, BusinessDayConvention.Following);
+    }
+
+    public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
+            final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag,
+            final BusinessDayConvention bdc) {
+        this(settlementDays, cal, optionTenors, volsHandles, inclusionFlag, bdc, new Actual365Fixed());
+    }
+
+    public AbcdAtmVolCurve(final int settlementDays, final Calendar cal, final List< Period > optionTenors,
             final List< Handle< Quote > > volsHandles, final List< Boolean > inclusionFlag,
             final BusinessDayConvention bdc, final DayCounter dc) {
         super(settlementDays, cal, bdc, dc);
@@ -139,7 +154,9 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
         QL.require(optionTenors_.get(0).gt(new Period(0, TimeUnit.Days)),
                 "negative first option tenor: " + optionTenors_.get(0));
         for ( int i = 1; i < nOptionTenors_; ++i ) {
-            QL.require(optionTenors_.get(i).gt(optionTenors_.get(i - 1)), "non increasing option tenor at index " + i);
+            QL.require(optionTenors_.get(i).gt(optionTenors_.get(i - 1)),
+                    "non increasing option tenor: " + ordinal(i) + " is " + optionTenors_.get(i - 1) + ", "
+                            + ordinal(i + 1) + " is " + optionTenors_.get(i));
         }
         if ( inclusionInInterpolation_.size() == 1 ) {
             final boolean v = inclusionInInterpolation_.get(0);
@@ -148,7 +165,7 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
             }
         } else {
             QL.require(nOptionTenors_ == inclusionInInterpolation_.size(),
-                    "mismatch between number of option tenors (" + nOptionTenors_ + ") and number of inclusion flags ("
+                    "mismatch between number of option tenors (" + nOptionTenors_ + ") and number of inclusion's flags ("
                             + inclusionInInterpolation_.size() + ")");
         }
     }
@@ -221,12 +238,12 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
 
     @Override
     public double minStrike() {
-        return Double.NEGATIVE_INFINITY;
+        return Constants.QL_MIN_REAL;
     }
 
     @Override
     public double maxStrike() {
-        return Double.POSITIVE_INFINITY;
+        return Constants.QL_MAX_REAL;
     }
 
     @Override
@@ -297,11 +314,11 @@ public class AbcdAtmVolCurve extends BlackAtmVolCurve {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< AbcdAtmVolCurve > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< AbcdAtmVolCurve > v = (pv != null) ? pv.visitor(AbcdAtmVolCurve.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
-            super.accept(pv);
+            throw new LibraryException("not a AbcdAtmVolCurve visitor");
         }
     }
 }

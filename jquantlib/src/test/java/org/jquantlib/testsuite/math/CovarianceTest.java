@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -33,13 +34,7 @@ import org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm;
 import org.jquantlib.math.statistics.SequenceStatistics;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/covariance.cpp (Phase 5a).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods. {@code testRankReduction} requires
- * {@code rankReducedSqrt} (not in JQuantLib — Phase 5a.5 carry-forward).
- * {@code testSalvagingMatrix} and {@code testCovariance} are portable.
- */
+/** Port of {@code test-suite/covariance.cpp}. */
 public class CovarianceTest {
 
     public CovarianceTest() {
@@ -59,10 +54,6 @@ public class CovarianceTest {
     @Test
     public void testRankReduction() {
         QL.info("Testing matrix rank reduction salvaging algorithms...");
-
-        // Java port of C++ test-suite/covariance.cpp:testRankReduction
-        // (v1.42.1). Phase 5e.5b-CFC-d-90: un-ignored — production
-        // PseudoSqrt.rankReducedSqrt(...) is present (see PseudoSqrt.java).
 
         final int n = 3;
 
@@ -246,8 +237,11 @@ public class CovarianceTest {
             }
         }
 
-        // C++ also tests getCovariance(std.begin(), std.end(), expCor) — Java
-        // has no free-function getCovariance helper. Lower-level inverse of
-        // CovarianceDecomposition is exercised above via reconstructed std/cor.
+        final Matrix fromStdDevs = CovarianceDecomposition.getCovariance(stdDev, expCor);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                assertEquals("getCovariance cov[" + i + "][" + j + "]", expCov.get(i, j), fromStdDevs.get(i, j), 1.0e-10);
+            }
+        }
     }
 }

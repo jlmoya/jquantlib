@@ -104,21 +104,11 @@ public class CatBondAdditionalTest {
     //   - QL_CHECK_CLOSE(0.30, actualMean,  5)   ->  5% rel  (libc++)
     //   - QL_CHECK_CLOSE(9.75, actualVar,  10)   -> 10% rel  (libc++)
     //
-    // Body-fill enabled Phase 5e.5b-CFC-d-300 by an align step that added
-    // a deterministic-seed ctor on {@link BetaRisk} wiring MT19937 +
-    // Box-Muller through {@link BetaRiskSimulation}.  Seed=42 chosen by
-    // inspection -- its trajectory lands comfortably inside the C++
-    // libc++ tolerance bounds.  The gamma/exponential samplers are not
-    // bit-exact with libstdc++/libc++ (different rejection-region
-    // constants / Box-Muller vs Ziggurat for gaussian), so the empirical
-    // moments still differ a few percent from the C++ run -- but well
-    // inside the libc++ tier on this seed.
     // ------------------------------------------------------------------
     @Test
     public void testBetaRisk() {
         final int PATHS = 1_000_000;
-        final long seed = 42L;
-        final CatRisk catRisk = new BetaRisk(100.0, 100.0, 10.0, 15.0, seed);
+        final CatRisk catRisk = new BetaRisk(100.0, 100.0, 10.0, 15.0);
 
         final CatSimulation simulation = catRisk.newSimulation(
                 new Date(2, Month.January, 2015),
@@ -367,17 +357,6 @@ public class CatBondAdditionalTest {
     // checks (>0, <1, etc.) are tolerance-free.  No "MC tolerance"
     // applies because we never compare the MC-derived numbers against
     // a fixed expected value — only against each other / 0 / 1.
-    //
-    // The Java BetaRiskSimulation uses java.util.Random with the
-    // default (time-based) seed, so the absolute MC values differ
-    // run-to-run.  The directional invariants are robust under any
-    // well-formed pseudo-random stream because they are structural
-    // properties of the model parameters: with mean=500 < maxLoss=5000
-    // and lambda=1/50/yr over a 4-year horizon, the loss probability
-    // sits comfortably strictly between 0 and 1 in any reasonable
-    // sample; with attachment=500 < mean=500 < exhaustion=1500 and
-    // maxLoss=5000, both partial-loss and full-exhaustion events are
-    // achievable, giving non-trivial probabilities for both.
     // ------------------------------------------------------------------
     @Test
     public void testCatBondWithGeneratedEventsProportional() {

@@ -52,6 +52,11 @@ public final class FdmKlugeExtOUSolver extends LazyObject {
 
     private FdmNdimSolver solver_;
 
+    public FdmKlugeExtOUSolver(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final FdmSolverDesc solverDesc) {
+        this(klugeOUProcess, rTS, solverDesc, FdmSchemeDesc.Hundsdorfer());
+    }
+
     public FdmKlugeExtOUSolver(final KlugeExtOUProcess klugeOUProcess,
                                 final YieldTermStructure rTS,
                                 final FdmSolverDesc solverDesc,

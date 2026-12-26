@@ -54,6 +54,11 @@ public class FdmExpExtOUInnerValueCalculator implements FdmInnerValueCalculator 
         this(payoff, mesher, null, 0);
     }
 
+    public FdmExpExtOUInnerValueCalculator(final Payoff payoff, final FdmMesher mesher,
+            final List< ShapePoint > shape) {
+        this(payoff, mesher, shape, 0);
+    }
+
     public FdmExpExtOUInnerValueCalculator(final Payoff payoff, final FdmMesher mesher, final List< ShapePoint > shape,
             final int direction) {
         this.payoff_ = payoff;

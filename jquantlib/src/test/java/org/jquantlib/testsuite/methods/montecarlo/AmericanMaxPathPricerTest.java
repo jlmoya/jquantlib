@@ -63,16 +63,6 @@ import org.junit.Test;
  *
  * <p>Tier: TIGHT for structural assertions; LOOSE 1e-3 for the regression
  * pricing convergence (200 calibration paths, no Black-Scholes process).
- *
- * <p>End-to-end MC pricing of the canonical 2-asset American max-call
- * (Glasserman 2004 p.462, expected values [8.08, 13.90, 21.34]) is
- * deferred to Phase MC-extras-b: it requires
- * {@code MCAmericanMaxEngine} which is a derived
- * {@link org.jquantlib.pricingengines.MCLongstaffSchwartzEngine}
- * specialised for {@code MultiVariate} paths +
- * {@link org.jquantlib.model.shortrate.StochasticProcessArray}. See
- * {@code MCLongstaffSchwartzEngineTest.testAmericanMaxOption} (still
- * {@code @Ignore}'d).
  */
 public class AmericanMaxPathPricerTest {
 

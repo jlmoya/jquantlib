@@ -40,7 +40,7 @@ public final class IrregularSettlement {
             return switch (this) {
                 case Physical -> "Delivery";
                 case Cash -> "Cash";
-                default -> throw new LibraryException("unknown IrregularSettlement.Type(" + ordinal() + ")");
+                default -> throw new LibraryException("unknown IrregularSettlement::Type(" + ordinal() + ")");
             };
         }
     }

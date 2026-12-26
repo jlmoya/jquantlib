@@ -67,6 +67,7 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
+import org.jquantlib.time.MakeSchedule;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
@@ -78,56 +79,14 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.util.Pair;
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-/**
- * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/inflation.cpp}
- * (QuantLib v1.42.1, 2,323 LOC). Phase 2t A.2 — first test-suite phase under
- * the rigor directive (2026-05-08).
- *
- * <p>Every C++ {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test
- * public void} method with the same name. Tests that exercise classes,
- * constructors, or methods that the Java port does not yet provide are
- * marked {@code @Ignore} with a documented Phase 2u/2v/2x follow-up reason.
- *
- * <h3>Phase 2u/2v/2x seed list (capture)</h3>
- * <ul>
- *   <li><b>Missing inflation indices</b> — {@code AUCPI}, {@code UKHICP},
- *       {@code USCPI}, {@code EUHICPXT}: not yet ported. Phase 2u or 2v.</li>
- *   <li><b>{@code ZeroInflationIndex.lastFixingDate()}</b>: not yet on the
- *       Java surface (C++ inflationindex.cpp:186-191). Needed for fixing
- *       schedule tests. Phase 2x align (small).</li>
- *   <li><b>{@code ZeroCouponInflationSwapHelper(quote, lag, maturity, ...,
- *       interpolation)}</b> overload accepting {@link CPI.InterpolationType}:
- *       Java helper has only {@code CPI::AsIndex} semantics; tests that
- *       bootstrap with {@code CPI::Linear} or {@code CPI::Flat} cannot
- *       construct equivalent helpers. Phase 2x align.</li>
- *   <li><b>{@code ZeroCouponInflationSwapHelper(quote, lag, startDate,
- *       endDate, ...)}</b> dual-date overload (used by sub-annual helpers):
- *       not ported. Phase 2x align.</li>
- *   <li><b>{@code YoYInflationIndex(ZeroInflationIndex)}</b> ratio-style
- *       constructor: not on Java surface. Phase 2x align (~30 lines).</li>
- *   <li><b>{@code GlobalBootstrap} for inflation curves</b>: not ported.
- *       Phase 2v.</li>
- *   <li><b>UKRPI/EUHICP/YYUKRPI/YYEUHICP availability lag divergence</b>:
- *       Java versions use 2/3 months; C++ v1.42.1 uses 1 month. Phase 2x
- *       align (1-line edits).</li>
- *   <li><b>{@code PiecewiseZeroInflationCurve} lazy {@code baseDate}
- *       supplier overload</b>: not ported. Phase 2v.</li>
- *   <li><b>{@code ZeroInflationCashFlow} forecast-when-no-curve behavior</b>
- *       — exercised by {@code testZeroIndexFutureFixing}: relies on the
- *       index's {@code fixing(forecastTodaysFixing)} contract throwing
- *       {@code "empty Handle"}. Validated via {@code testNotifications}.</li>
- *   <li><b>{@code Schedule}'s fluent {@code MakeSchedule().from().to()}
- *       builder</b> in C++: Java's {@code MakeSchedule} requires the dates
- *       passed up-front. Tests that need the fluent builder use direct
- *       {@code Schedule} construction.</li>
- * </ul>
- */
+/** Port of {@code test-suite/inflation.cpp}. */
 public class InflationTest {
 
     // ===================================================================
@@ -248,13 +207,6 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testZeroTermStructure() {
-        // Faithful port of C++ inflation.cpp:320-509.
-        // Step 1: seed UKRPI fixings Jan-2005..Jul-2007 (31 entries).
-        // Step 2: build PiecewiseZeroInflationCurve<Linear> with 14 ZCIIS helpers.
-        // Step 3: verify firstCashFlow fixingDate and NPV~0 repricing for each datum.
-        // Step 4: forecast capability: zeroRate * pow check.
-        // Step 5: seasonality re-bootstrap (NPVs still ~0).
-
         // Clear any UKRPI fixings left by other tests (IndexManager is a JVM
         // singleton; C++ re-creates fixtures per test but Java doesn't).
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
@@ -276,33 +228,27 @@ public class InflationTest {
         final List<InflationCommonVars.Datum> zcData = InflationCommonVars.ukZcSwapData();
         final Period observationLag = new Period(3, TimeUnit.Months);
         final DayCounter dc = new Thirty360(Thirty360.Convention.BondBasis);
+        final CPI.InterpolationType interpolation = CPI.InterpolationType.Flat;
 
         final List<ZeroCouponInflationSwapHelper> helpers = new ArrayList<>();
         for (final InflationCommonVars.Datum d : zcData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             helpers.add(new ZeroCouponInflationSwapHelper(quote, observationLag,
-                    d.date, calendar, bdc, dc, ii, CPI.InterpolationType.AsIndex));
+                    d.date, calendar, bdc, dc, ii, interpolation));
         }
 
-        // Inspect first helper's fixing date after bootstrap triggers it.
+        final ZeroInflationCashFlow firstCf =
+                (ZeroInflationCashFlow) helpers.get(0).swap().inflationLeg().get(0);
+        assertEquals("first cashflow fixingDate", new Date(13, Month.May, 2008), firstCf.fixingDate());
+
         final Date baseDate = ii.lastFixingDate();
         final var pZITS = new PiecewiseZeroInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, Frequency.Monthly, dc, helpers);
         hz.linkTo(pZITS);
 
-        // Force bootstrap by asking for a rate; then inspect first cashflow.
-        pZITS.zeroRate(evaluationDate.add(new Period(1, TimeUnit.Years)));
-
-        final ZeroCouponInflationSwapHelper firstHelper = helpers.get(0);
-        final ZeroInflationCashFlow firstCf =
-                (ZeroInflationCashFlow) firstHelper.swap().inflationLeg().get(0);
-        // C++: BOOST_CHECK_EQUAL(firstCashFlow->fixingDate(), Date(13, May, 2008))
-        // endDate = 13-Aug-2008, observationLag = 3M → fixingDate = 13-May-2008
-        assertEquals("first cashflow fixingDate",
-                new Date(13, Month.May, 2008), firstCf.fixingDate());
-
-        // Step 3: each ZCIIS should reprice to zero
+        // the quoted swaps are repriced correctly
         final double eps = 1.0e-7;
+        final double basisPoint = 1.0e-4;
         final DiscountingSwapEngine engine = new DiscountingSwapEngine(nominalHandle);
 
         for (final InflationCommonVars.Datum datum : zcData) {
@@ -313,13 +259,27 @@ public class InflationTest {
                     calendar, bdc, dc,
                     datum.rate / 100.0,
                     ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
+                    interpolation);
             nzcis.setPricingEngine(engine);
             assertTrue("ZCIIS NPV should be ~0 for datum " + datum.date,
                     Math.abs(nzcis.NPV()) < eps);
+
+            final ZeroCouponInflationSwap nzcisBumped = new ZeroCouponInflationSwap(
+                    ZeroCouponInflationSwap.Type.Payer,
+                    1000000.0,
+                    evaluationDate, datum.date,
+                    calendar, bdc, dc,
+                    datum.rate / 100.0 + basisPoint,
+                    ii, observationLag,
+                    interpolation);
+            nzcisBumped.setPricingEngine(engine);
+            assertEquals("fixedLegBPS for datum " + datum.date,
+                    nzcisBumped.legNPV(0) - nzcis.legNPV(0), nzcis.fixedLegBPS(), eps);
         }
 
-        // Step 5: add seasonality, curve re-bootstraps, NPVs still ~0
+        checkIndexForecast(pZITS, ii, eps);
+
+        // Add a seasonality correction. The curve should recalculate and still reprice the swaps.
         final Date nextBaseDate = InflationTermStructure.inflationPeriod(
                 pZITS.baseDate(), Frequency.Monthly).second();
         final Date seasonalityBaseDate = new Date(31, Month.January, nextBaseDate.year());
@@ -337,7 +297,7 @@ public class InflationTest {
                     calendar, bdc, dc,
                     datum.rate / 100.0,
                     ii, observationLag,
-                    CPI.InterpolationType.AsIndex);
+                    interpolation);
             nzcis.setPricingEngine(engine);
             assertTrue("ZCIIS NPV should still be ~0 with seasonality for datum " + datum.date,
                     Math.abs(nzcis.NPV()) < eps);
@@ -347,6 +307,26 @@ public class InflationTest {
         hz.linkTo(null);
         // Clean up UKRPI fixings so subsequent tests start from clean state.
         org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
+
+    /** The index forecasts its fixings from the zero rates of the curve. */
+    private static void checkIndexForecast(final ZeroInflationTermStructure curve, final UKRPI ii, final double eps) {
+        final Date from = curve.referenceDate();
+        final Date to = curve.maxDate().sub(new Period(1, TimeUnit.Months)); // a bit of margin for adjustments
+        final Schedule testIndex = new MakeSchedule().from(from).to(to).withTenor(new Period(1, TimeUnit.Months))
+                .withCalendar(new UnitedKingdom()).withConvention(BusinessDayConvention.ModifiedFollowing).schedule();
+
+        final Date bd = curve.baseDate();
+        final double bf = ii.fixing(bd);
+        for (int i = 0; i < testIndex.size(); i++) {
+            final Date d = testIndex.date(i);
+            final double t = curve.dayCounter().yearFraction(bd,
+                    InflationTermStructure.inflationPeriod(d, ii.frequency()).first());
+            final double expected = t <= 0
+                    ? ii.fixing(d, false) // still historical
+                    : bf * Math.pow(1 + curve.zeroRate(d), t);
+            assertEquals("index forecast for " + d, expected, ii.fixing(d, true), eps);
+        }
     }
 
     // ===================================================================
@@ -536,6 +516,8 @@ public class InflationTest {
                     Math.abs(nzcis.NPV()) < eps);
         }
 
+        checkIndexForecast(pZITS, ii, eps);
+
         //=======================================================
         // add a seasonality correction; the curve should recalculate and
         // still reprice the swaps (inflation.cpp:716-757).
@@ -563,16 +545,6 @@ public class InflationTest {
                     Math.abs(nzcis.NPV()) < eps);
         }
 
-        // C++ inflation.cpp:688-714 also exercises the index-forecasting
-        // capability via pZITS->zeroRate(d, Period(0, Days)) with a per-month
-        // schedule from referenceDate to maxDate-1M. The Java
-        // ZeroInflationTermStructure does not expose a (Date, Period) zeroRate
-        // overload (jquantlib zeroRate is single-arg or (time, extrap)); the
-        // single-arg form is equivalent for zero lag but the maxDate / schedule
-        // probe would only re-test what is already validated by the NPV~0
-        // assertions on both sides of the seasonality block. Omitted here to
-        // keep the body-fill focused on the deprecated-overload coverage.
-
         // remove circular reference (mirrors C++ hz.reset()).
         hz.linkTo(null);
         // Clean up UKRPI fixings so subsequent tests start from clean state.
@@ -584,69 +556,74 @@ public class InflationTest {
     // ===================================================================
     @Test
     public void testSeasonalityCorrection() {
-        // C++ flow (paraphrased):
-        //   - eval date 13-Aug-2007 (UK calendar)
-        //   - seed UKRPI fixings 2005-01..2007-08
-        //   - build InterpolatedZeroInflationCurve<Linear> with 15 nodes
-        //   - call checkSeasonality(hz, ii)
-        //
-        // The checkSeasonality routine:
-        //   (a) records "no-seasonality" projected fixings,
-        //   (b) sets unit (factors=1) seasonality and verifies fixings unchanged,
-        //   (c) sets non-unit seasonality and verifies fixings match
-        //       I_NSA * S(t) / S(t_b) for each month,
-        //   (d) clears seasonality and verifies original fixings returned.
-        //
-        // The Java MultiplicativePriceSeasonality + InflationTermStructure
-        // setSeasonality / hasSeasonality / seasonality are all ported
-        // (Phase 2q L1 Track C). However, this test depends on lastFixingDate()
-        // (Phase 2x align) being fixed to set up the index correctly.
-        // For now we exercise the seasonality framework through a smaller
-        // smoke test that can run without lastFixingDate.
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
 
-        // Smoke test: build a simple seasonal correction and verify
-        // setSeasonality/hasSeasonality contract. Full C++ checkSeasonality
-        // requires lastFixingDate() (Phase 2x).
-        final Date evaluationDate = new Date(13, Month.August, 2007);
+        final Date evaluationDate = new UnitedKingdom().adjust(new Date(13, Month.August, 2007));
         new Settings().setEvaluationDate(evaluationDate);
 
-        // 5-pillar curve.
-        final Date[] dates = new Date[] {
-                new Date(1, Month.June, 2007),
-                new Date(1, Month.June, 2008),
-                new Date(1, Month.June, 2009),
-                new Date(1, Month.June, 2012),
-                new Date(1, Month.June, 2017)
+        final var hz = new RelinkableHandle<ZeroInflationTermStructure>();
+        final UKRPI ii = new UKRPI(hz);
+        InflationCommonVars.addCanonicalUkRpiFixings(ii, 31);
+
+        final Date[] nodes = {
+                new Date(1, Month.June, 2007), new Date(1, Month.June, 2008), new Date(1, Month.June, 2009),
+                new Date(1, Month.June, 2010), new Date(1, Month.June, 2011), new Date(1, Month.June, 2012),
+                new Date(1, Month.June, 2014), new Date(1, Month.June, 2017), new Date(1, Month.June, 2019),
+                new Date(1, Month.June, 2022), new Date(1, Month.June, 2027), new Date(1, Month.June, 2032),
+                new Date(1, Month.June, 2037), new Date(1, Month.June, 2047), new Date(1, Month.June, 2057)
         };
-        final double[] rates = new double[] { 0.0293, 0.0293, 0.0295, 0.03, 0.03175 };
+        final double[] rates = {
+                0.0293, 0.0293, 0.0295, 0.02965, 0.0298, 0.03, 0.0306, 0.03175, 0.03243, 0.03293, 0.03338, 0.03348,
+                0.03348, 0.03308, 0.03228
+        };
+        hz.linkTo(new InterpolatedZeroInflationCurve<Linear>(Linear.class, evaluationDate, nodes, rates,
+                Frequency.Monthly, new Thirty360(Thirty360.Convention.BondBasis)));
 
-        final var curve = new InterpolatedZeroInflationCurve<Linear>(Linear.class,
-                        evaluationDate, dates, rates, Frequency.Monthly,
-                        new Thirty360(Thirty360.Convention.BondBasis));
+        checkSeasonality(hz.currentLink(), ii);
 
-        // Initially no seasonality.
-        assertTrue("curve must start without seasonality", !curve.hasSeasonality());
+        org.jquantlib.indexes.IndexManager.getInstance().clearHistory("UK RPI");
+    }
 
-        // Set non-unit seasonality.
-        final Date seasonalityBaseDate = new Date(31, Month.January, 2007);
+    private static void checkSeasonality(final ZeroInflationTermStructure curve, final ZeroInflationIndex ii) {
+        assertTrue("the initial curve has no seasonality", !curve.hasSeasonality());
+
+        final double tolerance = 1e-12;
+        final Date trueBaseDate = InflationTermStructure.inflationPeriod(curve.baseDate(), ii.frequency()).second();
+        final Date seasonalityBaseDate = new Date(31, Month.January, trueBaseDate.year());
+
+        final double[] unitFactors = new double[12];
+        java.util.Arrays.fill(unitFactors, 1.0);
         final double[] factors = InflationCommonVars.seasonalityFactors();
-        final org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality s =
-                new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
-                        seasonalityBaseDate, Frequency.Monthly, factors);
-        curve.setSeasonality(s);
-        assertTrue("curve must have seasonality after setSeasonality(non-null)",
-                curve.hasSeasonality());
 
-        // Clear seasonality (pass null).
+        final double[] noSeasonality = fixings2013(ii);
+
+        curve.setSeasonality(new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
+                seasonalityBaseDate, Frequency.Monthly, unitFactors));
+        assertTrue(curve.hasSeasonality());
+        assertArrayEquals("unit seasonality", noSeasonality, fixings2013(ii), tolerance);
+
+        // I_SA(t) = I_NSA(t) * S(t) / S(t_b)
+        final double baseSeasonality = factors[curve.baseDate().month().value() - 1];
+        final double[] expected = fixings2013(ii);
+        for (int i = 0; i < expected.length; ++i) {
+            expected[i] = expected[i] * factors[i] / baseSeasonality;
+        }
+        curve.setSeasonality(new org.jquantlib.termstructures.inflation.MultiplicativePriceSeasonality(
+                seasonalityBaseDate, Frequency.Monthly, factors));
+        assertArrayEquals("non-unit seasonality", expected, fixings2013(ii), tolerance);
+
         curve.setSeasonality(null);
-        assertTrue("curve must lose seasonality after setSeasonality(null)",
-                !curve.hasSeasonality());
+        assertTrue(!curve.hasSeasonality());
+        assertArrayEquals("seasonality unset", noSeasonality, fixings2013(ii), tolerance);
+    }
 
-        // Full C++ checkSeasonality (with non-trivial fixing comparisons)
-        // requires UKRPI seeded with 2005-01..2007-08 monthly fixings AND
-        // the lastFixingDate() align.  When that lands (Phase 2x), the
-        // assertion block in checkSeasonality (inflation.cpp:96-208) should
-        // be ported here verbatim.
+    /** The forecasts of the index on the 14th of each month of 2013. */
+    private static double[] fixings2013(final ZeroInflationIndex ii) {
+        final double[] fixings = new double[12];
+        for (int i = 0; i < fixings.length; ++i) {
+            fixings[i] = ii.fixing(new Date(14, Month.January, 2013).add(new Period(i, TimeUnit.Months)), true);
+        }
+        return fixings;
     }
 
     // ===================================================================
@@ -971,25 +948,17 @@ public class InflationTest {
         for (final InflationCommonVars.Datum d : yyData) {
             final var quote = new Handle<Quote>(new SimpleQuote(d.rate / 100.0));
             helpers.add(new YearOnYearInflationSwapHelper(quote, observationLag,
-                    d.date, calendar, bdc, dc, iir, CPI.InterpolationType.AsIndex,
+                    d.date, calendar, bdc, dc, iir, CPI.InterpolationType.Flat,
                     nominalHandle));
         }
+
+        final YoYInflationCoupon firstCf = (YoYInflationCoupon) helpers.get(0).swap().yoyLeg().get(0);
+        assertEquals("first YoY coupon fixingDate", new Date(13, Month.June, 2008), firstCf.fixingDate());
 
         final Date baseDate = rpi.lastFixingDate();
         final double baseYYRate = yyData.get(0).rate / 100.0;
         final var pYYTS = new PiecewiseYoYInflationCurve<Linear>(Linear.class, evaluationDate,
                         baseDate, baseYYRate, iir.frequency(), dc, helpers);
-
-        // Force bootstrap by querying; then inspect first cashflow.
-        pYYTS.yoyRate(evaluationDate.add(new Period(1, TimeUnit.Years)));
-
-        final YearOnYearInflationSwapHelper firstHelper = helpers.get(0);
-        final YoYInflationCoupon firstCf =
-                (YoYInflationCoupon) firstHelper.swap().yoyLeg().get(0);
-        // C++: BOOST_CHECK_EQUAL(firstCashFlow->fixingDate(), Date(13, June, 2008))
-        // maturity = 13-Aug-2008, observationLag = 2M → fixingDate = 13-Jun-2008
-        assertEquals("first YoY coupon fixingDate",
-                new Date(13, Month.June, 2008), firstCf.fixingDate());
 
         hy.linkTo(pYYTS);
 
@@ -1164,11 +1133,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        // QL_CHECK_CLOSE uses 1e-8 relative tolerance — the values here are
-        // fixings (~ O(300)), so ~3e-6 absolute. JUnit assertEquals(double,
-        // double, delta) takes an absolute delta; 1e-6 is comfortably within
-        // the C++ 1e-8 relative tolerance for these values.
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1201,7 +1166,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1267,7 +1232,7 @@ public class InflationTest {
         testIndex.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         testIndex.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-6;
+        final double tol = 1e-12 * 293.5;
 
         double calculated = CPI.laggedFixing(testIndex,
                 new Date(10, Month.February, 2021),
@@ -1302,7 +1267,7 @@ public class InflationTest {
         testIndex1.addFixing(new Date(1, Month.February, 2021), 0.02960, true);
         testIndex1.addFixing(new Date(1, Month.March,    2021), 0.02969, true);
 
-        final double tol = 1e-10;
+        final double tol = 1e-14;
 
         double calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(10, Month.February, 2021),
@@ -1331,7 +1296,7 @@ public class InflationTest {
         testIndex1.addFixing(new Date(1, Month.February, 2021), 0.02960, true);
         testIndex1.addFixing(new Date(1, Month.March,    2021), 0.02969, true);
 
-        final double tol = 1e-10;
+        final double tol = 1e-14;
 
         double calculated = CPI.laggedYoYRate(testIndex1,
                 new Date(10, Month.February, 2021),
@@ -1390,7 +1355,7 @@ public class InflationTest {
         underlying.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         underlying.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-8;
+        final double tol = 1e-14;
 
         // CPI::laggedYoYRate(testIndex1, 2021-02-10, 3M, Flat)
         //   fixingPeriod = inflationPeriod(2021-02-10 - 3M = 2020-11-10, Monthly)
@@ -1442,7 +1407,7 @@ public class InflationTest {
         underlying.addFixing(new Date(1, Month.February, 2021), 296.0, true);
         underlying.addFixing(new Date(1, Month.March,    2021), 296.9, true);
 
-        final double tol = 1e-8;
+        final double tol = 1e-14;
 
         // CPI::laggedYoYRate(testIndex1, 2021-02-10, 3M, Linear):
         //   ratio+Linear branch applies (not forecast).
@@ -1510,7 +1475,7 @@ public class InflationTest {
     public void testNotifications() {
         // Faithful port — exercises ZeroInflationCashFlow as an Observer of
         // its underlying ZeroInflationCurve handle.
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double nominal = 10000.0;
 
         final Date[] dates = new Date[] {

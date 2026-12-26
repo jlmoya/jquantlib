@@ -1,0 +1,274 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "checkLosses": "no error",
+        "correlations": [
+          0.2799828884325804,
+          0.4799828884325805,
+          1.479982888432581
+        ]
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "losses in order"
+    },
+    {
+      "expected": {
+        "checkLosses": "first loss level is negative (0)",
+        "correlations": [
+          0.33355431700400906,
+          0.4478400312897234,
+          1.0192686027182947
+        ]
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.0,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "first loss zero"
+    },
+    {
+      "expected": {
+        "checkLosses": "First loss level larger than 100% (1.25)",
+        "correlations": [
+          -0.18701711156741962,
+          -0.15501711156741982,
+          0.004982888432580268
+        ]
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          1.25,
+          1.5
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "first loss above 1"
+    },
+    {
+      "expected": {
+        "checkLosses": "Loss level 1 larger than 100% (1.5)",
+        "correlations": [
+          0.3043026163237369,
+          0.30974479319448517,
+          0.3369556775482267
+        ]
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          1.5
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "second loss above 1"
+    },
+    {
+      "expected": {
+        "constructor": "first tranche tenor is negative (0D)"
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "tenor zero"
+    },
+    {
+      "expected": {
+        "constructor": "non increasing tranche tenor: 1st is 1Y, 2nd is 11M"
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            11,
+            2
+          ]
+        ]
+      },
+      "name": "tenors in the wrong order"
+    },
+    {
+      "expected": {
+        "constructor": "non increasing tranche tenor: 1st is 1Y, 2nd is 12M"
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            12,
+            2
+          ]
+        ]
+      },
+      "name": "equal tenors"
+    },
+    {
+      "expected": {
+        "constructor": "non increasing tranche tenor: 2nd is 2Y, 3rd is 18M"
+      },
+      "inputs": {
+        "columns": 3,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            18,
+            2
+          ]
+        ]
+      },
+      "name": "third tenor too short"
+    },
+    {
+      "expected": {
+        "constructor": "mismatch between number of loss levels (3) and number of rows (2) in the correl matrix"
+      },
+      "inputs": {
+        "columns": 2,
+        "losses": [
+          0.03,
+          0.07,
+          0.1
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "too many losses"
+    },
+    {
+      "expected": {
+        "constructor": "mismatch between number of tranche tenors (2) and number of columns (3) in the correl matrix"
+      },
+      "inputs": {
+        "columns": 3,
+        "losses": [
+          0.03,
+          0.07
+        ],
+        "rows": 2,
+        "tenors": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "name": "too many columns"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T17:21:12Z",
+  "generated_by": "base_correlation_checks_probe",
+  "test_group": "experimental/credit/base_correlation_checks"
+}

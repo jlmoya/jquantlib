@@ -47,24 +47,10 @@ import java.util.List;
 /**
  * Irregular swap: fixed vs floating leg.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
- * {@code ql/experimental/swaptions/irregularswap.{hpp,cpp}}. Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>The legs are given, so that nominals, rates and schedules can change. The fair rate and the fair spread of C++ are
+ * not calculated yet: both are 0.0 once the engine has given the BPS of the leg.
  *
- * <p>Allows building a swap from arbitrary fixed and floating legs (variable
- * notionals, irregular schedules), unlike {@link VanillaSwap} which assumes regular schedules. Both legs are passed in
- * pre-built; this class only registers them as observers and surfaces the necessary arguments to engines.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *   <li>The C++ {@code IrregularSwap::Type} alias is mapped to
- *       {@link VanillaSwap.Type} ({@code Receiver}/{@code Payer}).</li>
- *   <li>{@code Type} is exposed via the existing {@link VanillaSwap#Type}
- *       enum to avoid creating a duplicate symbol.</li>
- *   <li>{@code fairRate}/{@code fairSpread} preserve the C++ {@code 0.0}
- *       fallback when computed via {@link #fetchResults(PricingEngine.Results)}
- *       (legacy DEBUG semantics; both result fields default to {@code 0.0}).</li>
- * </ul>
+ * @see <a href="https://github.com/lballabio/QuantLib/blob/master/ql/experimental/swaptions/irregularswap.hpp">irregularswap.hpp</a>
  */
 public class IrregularSwap extends Swap {
 
@@ -266,12 +252,6 @@ public class IrregularSwap extends Swap {
     public interface Results extends Swap.Results { /* marker */
     }
 
-    /** Type alias to {@link VanillaSwap.Type} (Payer/Receiver). */
-    public static final class TypeRef {
-        private TypeRef() {
-        }
-    }
-
     //
     // public inner classes
     //
@@ -280,18 +260,23 @@ public class IrregularSwap extends Swap {
 
         public VanillaSwap.Type type = VanillaSwap.Type.Receiver;
 
-        public Date[] fixedResetDates;
-        public Date[] fixedPayDates;
-        public double[] fixedCoupons;
-        public double[] fixedNominals;
+        public Date[] fixedResetDates = {};
+        public Date[] fixedPayDates = {};
+        public double[] fixedCoupons = {};
+        public double[] fixedNominals = {};
 
-        public Date[] floatingResetDates;
-        public Date[] floatingFixingDates;
-        public Date[] floatingPayDates;
-        public double[] floatingAccrualTimes;
-        public double[] floatingNominals;
-        public double[] floatingSpreads;
-        public double[] floatingCoupons;
+        public Date[] floatingResetDates = {};
+        public Date[] floatingFixingDates = {};
+        public Date[] floatingPayDates = {};
+        public double[] floatingAccrualTimes = {};
+        public double[] floatingNominals = {};
+        public double[] floatingSpreads = {};
+        public double[] floatingCoupons = {};
+
+        public ArgumentsImpl() {
+            this.legs = new ArrayList<>();
+            this.payer = new double[0];
+        }
 
         @Override
         public void validate() /* @ReadOnly */ {
@@ -306,7 +291,7 @@ public class IrregularSwap extends Swap {
             QL.require(floatingFixingDates.length == floatingPayDates.length,
                     "number of floating fixing dates different from number of floating payment dates");
             QL.require(floatingAccrualTimes.length == floatingPayDates.length,
-                    "number of floating accrual times different from number of floating payment dates");
+                    "number of floating accrual Times different from number of floating payment dates");
             QL.require(floatingSpreads.length == floatingPayDates.length,
                     "number of floating spreads different from number of floating payment dates");
             QL.require(floatingPayDates.length == floatingCoupons.length,

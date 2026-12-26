@@ -1,0 +1,1929 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.03618858133960712,
+          "BarrierOutPrice": 0.031144667421078683,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "lambda": 0.7774457428519536,
+          "value": 0.03618858133960712
+        },
+        "first": {
+          "BarrierInPrice": 0.04052898582179264,
+          "BarrierOutPrice": 0.025396369678957465,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "lambda": 0.7774457428519536,
+          "value": 0.04052898582179264
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03361619373972344,
+          "BarrierOutPrice": 0.027725969686931837,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "lambda": 0.8071457521995707,
+          "value": 0.03361619373972344
+        },
+        "spot": {
+          "BarrierInPrice": 0.03361619372263433,
+          "BarrierOutPrice": 0.02772596970402127,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "lambda": 0.8071457521995701,
+          "value": 0.03361619372263433
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.15,
+        "call": false,
+        "type": 0
+      },
+      "name": "vanna volga, down in"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.0673332487606858,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "value": 0.0673332487606858
+        },
+        "first": {
+          "BarrierInPrice": 0.0659253555007501,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "value": 0.0659253555007501
+        },
+        "next spot": {
+          "BarrierInPrice": 0.06134216342665527,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "value": 0.06134216342665527
+        },
+        "spot": {
+          "BarrierInPrice": 0.0613421634266556,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "value": 0.0613421634266556
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.5,
+        "call": false,
+        "type": 0
+      },
+      "name": "vanna volga, down in, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.031218221751970164,
+          "BarrierOutPrice": 0.013781778248029834,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "lambda": 0.7774457428519536,
+          "value": 0.031218221751970164
+        },
+        "first": {
+          "BarrierInPrice": 0.03587195887276441,
+          "BarrierOutPrice": 0.00912804112723559,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "lambda": 0.7774457428519536,
+          "value": 0.03587195887276441
+        },
+        "next spot": {
+          "BarrierInPrice": 0.030464538104644147,
+          "BarrierOutPrice": 0.014535461895355851,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "lambda": 0.8071457521995707,
+          "value": 0.030464538104644147
+        },
+        "spot": {
+          "BarrierInPrice": 0.030464538087554963,
+          "BarrierOutPrice": 0.014535461912445034,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "lambda": 0.8071457521995701,
+          "value": 0.030464538087554963
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.15,
+        "call": false,
+        "type": 0
+      },
+      "name": "vanna volga, down in, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.5,
+        "call": false,
+        "type": 0
+      },
+      "name": "vanna volga, down in, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.019147064356876915,
+          "BarrierOutPrice": 0.00961097677372826,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "lambda": 0.9245935002658825,
+          "value": 0.019147064356876915
+        },
+        "first": {
+          "BarrierInPrice": 0.00995703411581773,
+          "BarrierOutPrice": 0.017393113754851575,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "lambda": 0.9245935002658825,
+          "value": 0.00995703411581773
+        },
+        "next spot": {
+          "BarrierInPrice": 0.020056346228895527,
+          "BarrierOutPrice": 0.012366663730254936,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "lambda": 0.9087760575516635,
+          "value": 0.020056346228895527
+        },
+        "spot": {
+          "BarrierInPrice": 0.020056346244826252,
+          "BarrierOutPrice": 0.012366663714324322,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "lambda": 0.9087760575516638,
+          "value": 0.020056346244826252
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.5,
+        "call": true,
+        "type": 1
+      },
+      "name": "vanna volga, up in"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028758041130605178,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "value": 0.028758041130605178
+        },
+        "first": {
+          "BarrierInPrice": 0.027350147870669306,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "value": 0.027350147870669306
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03242300995915046,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "value": 0.03242300995915046
+        },
+        "spot": {
+          "BarrierInPrice": 0.032423009959150574,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "value": 0.032423009959150574
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.15,
+        "call": true,
+        "type": 1
+      },
+      "name": "vanna volga, up in, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.020371813624043486,
+          "BarrierOutPrice": 0.024628186375956512,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "lambda": 0.9245935002658825,
+          "value": 0.020371813624043486
+        },
+        "first": {
+          "BarrierInPrice": 0.011287947685715317,
+          "BarrierOutPrice": 0.03371205231428468,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "lambda": 0.9245935002658825,
+          "value": 0.011287947685715317
+        },
+        "next spot": {
+          "BarrierInPrice": 0.02120366884455529,
+          "BarrierOutPrice": 0.02379633115544471,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "lambda": 0.9087760575516635,
+          "value": 0.02120366884455529
+        },
+        "spot": {
+          "BarrierInPrice": 0.021203668860485997,
+          "BarrierOutPrice": 0.023796331139514,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "lambda": 0.9087760575516638,
+          "value": 0.021203668860485997
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.5,
+        "call": true,
+        "type": 1
+      },
+      "name": "vanna volga, up in, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.15,
+        "call": true,
+        "type": 1
+      },
+      "name": "vanna volga, up in, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.03618858133960712,
+          "BarrierOutPrice": 0.031144667421078683,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "lambda": 0.7774457428519536,
+          "value": 0.031144667421078683
+        },
+        "first": {
+          "BarrierInPrice": 0.04052898582179264,
+          "BarrierOutPrice": 0.025396369678957465,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "lambda": 0.7774457428519536,
+          "value": 0.025396369678957465
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03361619373972344,
+          "BarrierOutPrice": 0.027725969686931837,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "lambda": 0.8071457521995707,
+          "value": 0.027725969686931837
+        },
+        "spot": {
+          "BarrierInPrice": 0.03361619372263433,
+          "BarrierOutPrice": 0.02772596970402127,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "lambda": 0.8071457521995701,
+          "value": 0.02772596970402127
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.15,
+        "call": false,
+        "type": 2
+      },
+      "name": "vanna volga, down out"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.0673332487606858,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.0659253555007501,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.06134216342665527,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.0613421634266556,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.5,
+        "call": false,
+        "type": 2
+      },
+      "name": "vanna volga, down out, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.031218221751970164,
+          "BarrierOutPrice": 0.013781778248029834,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.0673332487606858,
+          "lambda": 0.7774457428519536,
+          "value": 0.013781778248029834
+        },
+        "first": {
+          "BarrierInPrice": 0.03587195887276441,
+          "BarrierOutPrice": 0.00912804112723559,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.0659253555007501,
+          "lambda": 0.7774457428519536,
+          "value": 0.00912804112723559
+        },
+        "next spot": {
+          "BarrierInPrice": 0.030464538104644147,
+          "BarrierOutPrice": 0.014535461895355851,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.06134216342665527,
+          "lambda": 0.8071457521995707,
+          "value": 0.014535461895355851
+        },
+        "spot": {
+          "BarrierInPrice": 0.030464538087554963,
+          "BarrierOutPrice": 0.014535461912445034,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.0613421634266556,
+          "lambda": 0.8071457521995701,
+          "value": 0.014535461912445034
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.15,
+        "call": false,
+        "type": 2
+      },
+      "name": "vanna volga, down out, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.5,
+        "call": false,
+        "type": 2
+      },
+      "name": "vanna volga, down out, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.019147064356876915,
+          "BarrierOutPrice": 0.00961097677372826,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "lambda": 0.9245935002658825,
+          "value": 0.00961097677372826
+        },
+        "first": {
+          "BarrierInPrice": 0.00995703411581773,
+          "BarrierOutPrice": 0.017393113754851575,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "lambda": 0.9245935002658825,
+          "value": 0.017393113754851575
+        },
+        "next spot": {
+          "BarrierInPrice": 0.020056346228895527,
+          "BarrierOutPrice": 0.012366663730254936,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "lambda": 0.9087760575516635,
+          "value": 0.012366663730254936
+        },
+        "spot": {
+          "BarrierInPrice": 0.020056346244826252,
+          "BarrierOutPrice": 0.012366663714324322,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "lambda": 0.9087760575516638,
+          "value": 0.012366663714324322
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.5,
+        "call": true,
+        "type": 3
+      },
+      "name": "vanna volga, up out"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028758041130605178,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.027350147870669306,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03242300995915046,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.032423009959150574,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "barrier": 1.15,
+        "call": true,
+        "type": 3
+      },
+      "name": "vanna volga, up out, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.020371813624043486,
+          "BarrierOutPrice": 0.024628186375956512,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.028758041130605178,
+          "lambda": 0.9245935002658825,
+          "value": 0.024628186375956512
+        },
+        "first": {
+          "BarrierInPrice": 0.011287947685715317,
+          "BarrierOutPrice": 0.03371205231428468,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.027350147870669306,
+          "lambda": 0.9245935002658825,
+          "value": 0.03371205231428468
+        },
+        "next spot": {
+          "BarrierInPrice": 0.02120366884455529,
+          "BarrierOutPrice": 0.02379633115544471,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.03242300995915046,
+          "lambda": 0.9087760575516635,
+          "value": 0.02379633115544471
+        },
+        "spot": {
+          "BarrierInPrice": 0.021203668860485997,
+          "BarrierOutPrice": 0.023796331139514,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.032423009959150574,
+          "lambda": 0.9087760575516638,
+          "value": 0.023796331139514
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.5,
+        "call": true,
+        "type": 3
+      },
+      "name": "vanna volga, up out, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08945134139911017,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2806455214839814,
+          "StrikeVol": 0.08651050359914304,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.2904966408800123,
+          "StrikeVol": 0.08903128360125599,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "Forward": 1.290496640880012,
+          "StrikeVol": 0.08903128360125644,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "barrier": 1.15,
+        "call": true,
+        "type": 3
+      },
+      "name": "vanna volga, up out, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.018140728967466293,
+          "BarrierOutPrice": 0.01060187308983343,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.018140728967466293
+        },
+        "first": {
+          "BarrierInPrice": 0.010674520653681657,
+          "BarrierOutPrice": 0.016666087246948118,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.010674520653681657
+        },
+        "next spot": {
+          "BarrierInPrice": 0.01944835574302389,
+          "BarrierOutPrice": 0.012962370337868189,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.01944835574302389
+        },
+        "spot": {
+          "BarrierInPrice": 0.01944835573590995,
+          "BarrierOutPrice": 0.012962370344982127,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.01944835573590995
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.15,
+        "suo wang": false,
+        "type": 0
+      },
+      "name": "double vanna volga, in"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.01814072895961443,
+          "BarrierOutPrice": 0.010601873097685292,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.01814072895961443
+        },
+        "first": {
+          "BarrierInPrice": 0.010674520644736833,
+          "BarrierOutPrice": 0.016666087255892942,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.010674520644736833
+        },
+        "next spot": {
+          "BarrierInPrice": 0.019448355740027144,
+          "BarrierOutPrice": 0.012962370340864934,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.019448355740027144
+        },
+        "spot": {
+          "BarrierInPrice": 0.019448355744410315,
+          "BarrierOutPrice": 0.012962370336481763,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.019448355744410315
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.15,
+        "suo wang": true,
+        "type": 0
+      },
+      "name": "double vanna volga, in, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028742602057299723,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.028742602057299723,
+          "value": 0.028742602057299723
+        },
+        "first": {
+          "BarrierInPrice": 0.027340607900629775,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.027340607900629775,
+          "value": 0.027340607900629775
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.03241072608089208
+        },
+        "spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.03241072608089208
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.35,
+        "suo wang": false,
+        "type": 0
+      },
+      "name": "double vanna volga, in, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028742602057299723,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.028742602057299723,
+          "value": 0.028742602057299723
+        },
+        "first": {
+          "BarrierInPrice": 0.027340607900629775,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.027340607900629775,
+          "value": 0.027340607900629775
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.03241072608089208
+        },
+        "spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.03241072608089208
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.35,
+        "suo wang": true,
+        "type": 0
+      },
+      "name": "double vanna volga, in, touched, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.022984557369226527,
+          "BarrierOutPrice": 0.02201544263077347,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.022984557369226527
+        },
+        "first": {
+          "BarrierInPrice": 0.015936067754283793,
+          "BarrierOutPrice": 0.029063932245716205,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.015936067754283793
+        },
+        "next spot": {
+          "BarrierInPrice": 0.02302450638533501,
+          "BarrierOutPrice": 0.021975493614664988,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.02302450638533501
+        },
+        "spot": {
+          "BarrierInPrice": 0.023024506378221073,
+          "BarrierOutPrice": 0.021975493621778926,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.023024506378221073
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.15,
+        "suo wang": false,
+        "type": 0
+      },
+      "name": "double vanna volga, in, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.022984557361374662,
+          "BarrierOutPrice": 0.022015442638625336,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.022984557361374662
+        },
+        "first": {
+          "BarrierInPrice": 0.01593606774533897,
+          "BarrierOutPrice": 0.02906393225466103,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.01593606774533897
+        },
+        "next spot": {
+          "BarrierInPrice": 0.023024506382338265,
+          "BarrierOutPrice": 0.021975493617661733,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.023024506382338265
+        },
+        "spot": {
+          "BarrierInPrice": 0.023024506386721436,
+          "BarrierOutPrice": 0.021975493613278562,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.023024506386721436
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.15,
+        "suo wang": true,
+        "type": 0
+      },
+      "name": "double vanna volga, in, adapted, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.35,
+        "suo wang": false,
+        "type": 0
+      },
+      "name": "double vanna volga, in, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.045
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.35,
+        "suo wang": true,
+        "type": 0
+      },
+      "name": "double vanna volga, in, adapted, touched, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.018140728967466293,
+          "BarrierOutPrice": 0.01060187308983343,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.01060187308983343
+        },
+        "first": {
+          "BarrierInPrice": 0.010674520653681657,
+          "BarrierOutPrice": 0.016666087246948118,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.016666087246948118
+        },
+        "next spot": {
+          "BarrierInPrice": 0.01944835574302389,
+          "BarrierOutPrice": 0.012962370337868189,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.012962370337868189
+        },
+        "spot": {
+          "BarrierInPrice": 0.01944835573590995,
+          "BarrierOutPrice": 0.012962370344982127,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.012962370344982127
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.15,
+        "suo wang": false,
+        "type": 1
+      },
+      "name": "double vanna volga, out"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.01814072895961443,
+          "BarrierOutPrice": 0.010601873097685292,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.010601873097685292
+        },
+        "first": {
+          "BarrierInPrice": 0.010674520644736833,
+          "BarrierOutPrice": 0.016666087255892942,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.016666087255892942
+        },
+        "next spot": {
+          "BarrierInPrice": 0.019448355740027144,
+          "BarrierOutPrice": 0.012962370340864934,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.012962370340864934
+        },
+        "spot": {
+          "BarrierInPrice": 0.019448355744410315,
+          "BarrierOutPrice": 0.012962370336481763,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.012962370336481763
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.15,
+        "suo wang": true,
+        "type": 1
+      },
+      "name": "double vanna volga, out, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028742602057299723,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.028742602057299723,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.027340607900629775,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.027340607900629775,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.35,
+        "suo wang": false,
+        "type": 1
+      },
+      "name": "double vanna volga, out, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.028742602057299723,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.028742602057299723,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.027340607900629775,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.027340607900629775,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.03241072608089208,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.03241072608089208,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": false,
+        "low": 1.35,
+        "suo wang": true,
+        "type": 1
+      },
+      "name": "double vanna volga, out, touched, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.022984557369226527,
+          "BarrierOutPrice": 0.02201544263077347,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.02201544263077347
+        },
+        "first": {
+          "BarrierInPrice": 0.015936067754283793,
+          "BarrierOutPrice": 0.029063932245716205,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.029063932245716205
+        },
+        "next spot": {
+          "BarrierInPrice": 0.02302450638533501,
+          "BarrierOutPrice": 0.021975493614664988,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.021975493614664988
+        },
+        "spot": {
+          "BarrierInPrice": 0.023024506378221073,
+          "BarrierOutPrice": 0.021975493621778926,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.021975493621778926
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.15,
+        "suo wang": false,
+        "type": 1
+      },
+      "name": "double vanna volga, out, adapted"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.022984557361374662,
+          "BarrierOutPrice": 0.022015442638625336,
+          "VanillaPrice": 0.028742602057299723,
+          "lambda": 0.7020538945511169,
+          "value": 0.022015442638625336
+        },
+        "first": {
+          "BarrierInPrice": 0.01593606774533897,
+          "BarrierOutPrice": 0.02906393225466103,
+          "VanillaPrice": 0.027340607900629775,
+          "lambda": 0.7020538945511169,
+          "value": 0.02906393225466103
+        },
+        "next spot": {
+          "BarrierInPrice": 0.023024506382338265,
+          "BarrierOutPrice": 0.021975493617661733,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.021975493617661733
+        },
+        "spot": {
+          "BarrierInPrice": 0.023024506386721436,
+          "BarrierOutPrice": 0.021975493613278562,
+          "VanillaPrice": 0.03241072608089208,
+          "lambda": 0.7159367041110082,
+          "value": 0.021975493613278562
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.15,
+        "suo wang": true,
+        "type": 1
+      },
+      "name": "double vanna volga, out, adapted, Suo Wang"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.35,
+        "suo wang": false,
+        "type": 1
+      },
+      "name": "double vanna volga, out, adapted, touched"
+    },
+    {
+      "expected": {
+        "call volatility": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "first": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "next spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        },
+        "spot": {
+          "BarrierInPrice": 0.045,
+          "BarrierOutPrice": 0.0,
+          "VanillaPrice": 0.045,
+          "value": 0.0
+        }
+      },
+      "inputs": {
+        "adapted": true,
+        "low": 1.35,
+        "suo wang": true,
+        "type": 1
+      },
+      "name": "double vanna volga, out, adapted, touched, Suo Wang"
+    },
+    {
+      "expected": {
+        "barrierIn": 3.7685763780394463,
+        "barrierOut": 4.506949337671914,
+        "rebateIn": -25.305635108239343,
+        "value": 3.7685763780394463,
+        "vanilla": 8.27552571571136
+      },
+      "inputs": {
+        "side": 1,
+        "type": 0
+      },
+      "name": "Suo Wang, in, call"
+    },
+    {
+      "expected": {
+        "barrierIn": 3.4940758030843537,
+        "barrierOut": 3.7869838810242995,
+        "rebateIn": -25.305635108239343,
+        "value": 3.4940758030843537,
+        "vanilla": 7.281059684108653
+      },
+      "inputs": {
+        "side": -1,
+        "type": 0
+      },
+      "name": "Suo Wang, in, put"
+    },
+    {
+      "expected": {
+        "barrierIn": 3.7685763780394463,
+        "barrierOut": 4.506949337671914,
+        "rebateIn": -25.305635108239343,
+        "value": 4.506949337671914,
+        "vanilla": 8.27552571571136
+      },
+      "inputs": {
+        "side": 1,
+        "type": 1
+      },
+      "name": "Suo Wang, out, call"
+    },
+    {
+      "expected": {
+        "barrierIn": 3.4940758030843537,
+        "barrierOut": 3.7869838810242995,
+        "rebateIn": -25.305635108239343,
+        "value": 3.7869838810242995,
+        "vanilla": 7.281059684108653
+      },
+      "inputs": {
+        "side": -1,
+        "type": 1
+      },
+      "name": "Suo Wang, out, put"
+    },
+    {
+      "expected": {
+        "first": {
+          "P1Hat": 0.5894472048839655,
+          "P2Hat": 0.493657941280778,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 1.0,
+          "resetTime": 0.0,
+          "s0": 100.0,
+          "value": 8.471431085768044
+        },
+        "spot": {
+          "P1Hat": 0.5894472048839655,
+          "P2Hat": 0.493657941280778,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 1.0,
+          "resetTime": 0.0,
+          "s0": 100.0,
+          "value": 8.471431085768044
+        }
+      },
+      "inputs": {
+        "reset": 0,
+        "side": 1
+      },
+      "name": "forward Heston, call, 0 days"
+    },
+    {
+      "expected": {
+        "first": {
+          "P1Hat": 0.5490586847526099,
+          "P2Hat": 0.47378150070725783,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 0.9926300321180354,
+          "resetTime": 0.2465753424657534,
+          "s0": 100.0,
+          "value": 6.146451850467588
+        },
+        "spot": {
+          "P1Hat": 0.5490586847526099,
+          "P2Hat": 0.47378150070725783,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 0.9926300321180354,
+          "resetTime": 0.2465753424657534,
+          "s0": 100.0,
+          "value": 6.146451850467588
+        }
+      },
+      "inputs": {
+        "reset": 90,
+        "side": 1
+      },
+      "name": "forward Heston, call, 90 days"
+    },
+    {
+      "expected": {
+        "first": {
+          "a1": 1.1834319526627217,
+          "a2": 0.5262327416173569,
+          "a3": 4.800699417057322,
+          "a4": 4.827436959317452,
+          "a5": 0.9830571992110452,
+          "dcf": 0.9512294245007139,
+          "exercise": 42628,
+          "expiryTime": 1.0,
+          "qf": 0.9801986733067554,
+          "s0": 100.0,
+          "strike": 95.0,
+          "summationCutoff": 50,
+          "term1": 2.9927404550077554,
+          "term2": 6.888640193449245,
+          "value": 9.399460027504244,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "a1": 1.1834319526627217,
+          "a2": 0.5262327416173569,
+          "a3": 4.8399201302106025,
+          "a4": 4.867852121011141,
+          "a5": 0.9830571992110452,
+          "dcf": 0.9512294245007139,
+          "exercise": 42628,
+          "expiryTime": 1.0,
+          "qf": 0.9801986733067554,
+          "s0": 104.0,
+          "strike": 95.0,
+          "summationCutoff": 50,
+          "term1": 5.012450073208029,
+          "term2": 7.932148885199547,
+          "value": 12.31328341759858,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "side": 1
+      },
+      "name": "continuous average, call"
+    },
+    {
+      "expected": {
+        "first": {
+          "adjustedStrike": 95.0,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 0,
+          "prefactor": 1.0,
+          "s0": 100.0,
+          "strike": 95.0,
+          "tauK": [
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 3.1318359920334586,
+          "term2": 7.5596175314298515,
+          "value": 10.170025182200133,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "adjustedStrike": 95.0,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 0,
+          "prefactor": 1.0,
+          "s0": 104.0,
+          "strike": 95.0,
+          "tauK": [
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 3.1318359920334586,
+          "term2": 7.5596175314298515,
+          "value": 10.170025182200133,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "past": 0,
+        "side": 1
+      },
+      "name": "discrete average, call, 0 past fixings"
+    },
+    {
+      "expected": {
+        "first": {
+          "adjustedStrike": 30.006524256605015,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            -1.0,
+            -1.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 2,
+          "prefactor": 3.165978144872566,
+          "s0": 100.0,
+          "strike": 95.0,
+          "tauK": [
+            -1.0,
+            -1.0,
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 0.9109021835945352,
+          "term2": 1.8704520186449072,
+          "value": 8.376247238029148,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "adjustedStrike": 30.006524256605015,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            -1.0,
+            -1.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 2,
+          "prefactor": 3.165978144872566,
+          "s0": 104.0,
+          "strike": 95.0,
+          "tauK": [
+            -1.0,
+            -1.0,
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 0.9109021835945352,
+          "term2": 1.8704520186449072,
+          "value": 8.376247238029148,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "past": 2,
+        "side": 1
+      },
+      "name": "discrete average, call, 2 past fixings"
+    },
+    {
+      "expected": {
+        "first": {
+          "P1Hat": 0.5894472048839655,
+          "P2Hat": 0.493657941280778,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 1.0,
+          "resetTime": 0.0,
+          "s0": 100.0,
+          "value": 10.330653327667472
+        },
+        "spot": {
+          "P1Hat": 0.5894472048839655,
+          "P2Hat": 0.493657941280778,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 1.0,
+          "resetTime": 0.0,
+          "s0": 100.0,
+          "value": 10.330653327667472
+        }
+      },
+      "inputs": {
+        "reset": 0,
+        "side": -1
+      },
+      "name": "forward Heston, put, 0 days"
+    },
+    {
+      "expected": {
+        "first": {
+          "P1Hat": 0.5490586847526099,
+          "P2Hat": 0.47378150070725783,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 0.9926300321180354,
+          "resetTime": 0.2465753424657534,
+          "s0": 100.0,
+          "value": 8.747245129321298
+        },
+        "spot": {
+          "P1Hat": 0.5490586847526099,
+          "P2Hat": 0.47378150070725783,
+          "dcf": 0.9512294245007139,
+          "expiryRatio": 0.970445533548508,
+          "expiryTime": 1.0,
+          "fwd": 103.0454533953517,
+          "moneyness": 1.05,
+          "nuRightLimit": 2.0,
+          "phiRightLimit": 100.0,
+          "qf": 0.9801986733067554,
+          "resetRatio": 0.9926300321180354,
+          "resetTime": 0.2465753424657534,
+          "s0": 100.0,
+          "value": 8.747245129321298
+        }
+      },
+      "inputs": {
+        "reset": 90,
+        "side": -1
+      },
+      "name": "forward Heston, put, 90 days"
+    },
+    {
+      "expected": {
+        "first": {
+          "a1": 1.1834319526627217,
+          "a2": 0.5262327416173569,
+          "a3": 4.800699417057322,
+          "a4": 4.827436959317452,
+          "a5": 0.9830571992110452,
+          "dcf": 0.9512294245007139,
+          "exercise": 42628,
+          "expiryTime": 1.0,
+          "qf": 0.9801986733067554,
+          "s0": 100.0,
+          "strike": 95.0,
+          "summationCutoff": 50,
+          "term1": 2.9927404550077554,
+          "term2": 6.888640193449245,
+          "value": 3.7058944661101796,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "a1": 1.1834319526627217,
+          "a2": 0.5262327416173569,
+          "a3": 4.8399201302106025,
+          "a4": 4.867852121011141,
+          "a5": 0.9830571992110452,
+          "dcf": 0.9512294245007139,
+          "exercise": 42628,
+          "expiryTime": 1.0,
+          "qf": 0.9801986733067554,
+          "s0": 104.0,
+          "strike": 95.0,
+          "summationCutoff": 50,
+          "term1": 5.012450073208029,
+          "term2": 7.932148885199547,
+          "value": 2.77730342064611,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "side": -1
+      },
+      "name": "continuous average, put"
+    },
+    {
+      "expected": {
+        "first": {
+          "adjustedStrike": 95.0,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 0,
+          "prefactor": 1.0,
+          "s0": 100.0,
+          "strike": 95.0,
+          "tauK": [
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 3.1318359920334586,
+          "term2": 7.5596175314298515,
+          "value": 4.211836085534916,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "adjustedStrike": 95.0,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 0,
+          "prefactor": 1.0,
+          "s0": 104.0,
+          "strike": 95.0,
+          "tauK": [
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 3.1318359920334586,
+          "term2": 7.5596175314298515,
+          "value": 4.211836085534916,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "past": 0,
+        "side": -1
+      },
+      "name": "discrete average, put, 0 past fixings"
+    },
+    {
+      "expected": {
+        "first": {
+          "adjustedStrike": 30.006524256605015,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            -1.0,
+            -1.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 2,
+          "prefactor": 3.165978144872566,
+          "s0": 100.0,
+          "strike": 95.0,
+          "tauK": [
+            -1.0,
+            -1.0,
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 0.9109021835945352,
+          "term2": 1.8704520186449072,
+          "value": 2.889753002016272,
+          "xiRightLimit": 100.0
+        },
+        "spot": {
+          "adjustedStrike": 30.006524256605015,
+          "dcf": 0.9512294245007139,
+          "expiryTime": 1.0,
+          "fixingTimes": [
+            -1.0,
+            -1.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136
+          ],
+          "kStar": 2,
+          "prefactor": 3.165978144872566,
+          "s0": 104.0,
+          "strike": 95.0,
+          "tauK": [
+            -1.0,
+            -1.0,
+            0.0,
+            0.1643835616438356,
+            0.3287671232876712,
+            0.4931506849315068,
+            0.6575342465753424,
+            0.821917808219178,
+            0.9863013698630136,
+            1.0
+          ],
+          "term1": 0.9109021835945352,
+          "term2": 1.8704520186449072,
+          "value": 2.889753002016272,
+          "xiRightLimit": 100.0
+        }
+      },
+      "inputs": {
+        "past": 2,
+        "side": -1
+      },
+      "name": "discrete average, put, 2 past fixings"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T20:21:57Z",
+  "generated_by": "engine_named_results_probe",
+  "test_group": "experimental/engine_named_results"
+}

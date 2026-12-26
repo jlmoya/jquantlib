@@ -77,7 +77,7 @@ public class OvernightIndexedSwapLegsTest {
 
     @Before
     public void setUp() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
         new Settings().setEvaluationDate(TODAY);
     }
 

@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.TimeZone;
 
 import org.jquantlib.QL;
-import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.ASX;
@@ -672,8 +671,6 @@ public class DatesTest {
 
     /**
      * Port of v1.42.1 test-suite/dates.cpp::asxDates (lines 196-246).
-     * Reduced range to keep test runtime sane (Java loops are 4-5x slower
-     * than C++ here).
      */
     @Test
     public void asxDates() {
@@ -789,18 +786,7 @@ public class DatesTest {
         assertEquals(234 + 76, d1.milliseconds());
         assertEquals(253, d1.microseconds());
 
-        // d2 input: 28 Feb 2015 50:165:476.001234253 → 2 March 2015 04:52:57.234253
-        // 50h = 2d 2h; 165min = 2h 45min; 476s = 7m 56s; 1234ms = 1s 234ms
-        // 02:00 + 02:45 + 07:56 ⇒ d+2d, 12:41:56 + 1.234253 ⇒ 12:41:57.234253? No:
-        // Boost time_duration normalizes: 50h becomes 2 days + 2h; 165min adds 2h 45m;
-        // total hours so far = 2+2 = 4; total minutes = 165+0 = 165 → 2h 45m, gives 6h 45m.
-        // 476 s = 7m 56s → 6h 45m + 7m 56s = 6h 52m 56s
-        // 1234ms = 1s 234ms → 6h 52m 57s.234253. Hmm — C++ expects 04:52:57.234253.
-        // The discrepancy is because boost's time_duration constructor takes
-        // (h,m,s,ticks), each can be > its modular bound and boost rolls each
-        // INDEPENDENTLY (50h directly carries to dt += days; 165 minutes adds
-        // 2h45m to time-of-day → 2h+45m time; 476s adds 7m56s → 52m56s; etc).
-        // Java mirrors via timeOfDayNanos summation with day-carry.
+        // each field may be larger than its unit: 50 hours, 165 minutes, 476 seconds and 1234 milliseconds
         final Date d2 = new Date(28, Month.February, 2015, 50, 165, 476, 1234, 253);
         assertEquals(2015, d2.year());
         assertEquals(Month.March, d2.month());

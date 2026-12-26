@@ -24,6 +24,7 @@
  */
 package org.jquantlib.experimental.processes;
 
+import org.jquantlib.processes.EulerDiscretization;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -57,10 +58,49 @@ public class VegaStressedBlackScholesProcess extends GeneralizedBlackScholesProc
 
     public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
             final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, lowerTimeBorderForStressTest, 1000000.0);
+    }
+
+    public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest,
+            final double upperTimeBorderForStressTest) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, lowerTimeBorderForStressTest, upperTimeBorderForStressTest, 0.0);
+    }
+
+    public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest,
+            final double upperTimeBorderForStressTest, final double lowerAssetBorderForStressTest) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, lowerTimeBorderForStressTest, upperTimeBorderForStressTest,
+                lowerAssetBorderForStressTest, 1000000.0);
+    }
+
+    public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest,
+            final double upperTimeBorderForStressTest, final double lowerAssetBorderForStressTest,
+            final double upperAssetBorderForStressTest) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, lowerTimeBorderForStressTest, upperTimeBorderForStressTest,
+                lowerAssetBorderForStressTest, upperAssetBorderForStressTest, 0.0);
+    }
+
+    public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest,
             final double upperTimeBorderForStressTest, final double lowerAssetBorderForStressTest,
             final double upperAssetBorderForStressTest, final double stressLevel) {
-        super(x0, dividendTS, riskFreeTS, blackVolTS);
+        this(x0, dividendTS, riskFreeTS, blackVolTS, lowerTimeBorderForStressTest, upperTimeBorderForStressTest,
+                lowerAssetBorderForStressTest, upperAssetBorderForStressTest, stressLevel, new EulerDiscretization());
+    }
+
+    public VegaStressedBlackScholesProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final double lowerTimeBorderForStressTest,
+            final double upperTimeBorderForStressTest, final double lowerAssetBorderForStressTest,
+            final double upperAssetBorderForStressTest, final double stressLevel, final Discretization1D d) {
+        super(x0, dividendTS, riskFreeTS, blackVolTS, d);
         this.lowerTimeBorderForStressTest_ = lowerTimeBorderForStressTest;
         this.upperTimeBorderForStressTest_ = upperTimeBorderForStressTest;
         this.lowerAssetBorderForStressTest_ = lowerAssetBorderForStressTest;

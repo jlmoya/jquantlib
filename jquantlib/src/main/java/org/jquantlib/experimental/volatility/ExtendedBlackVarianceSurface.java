@@ -78,6 +78,13 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
 
     public ExtendedBlackVarianceSurface(final Date referenceDate, final Calendar calendar, final Date[] dates,
             final double[] strikes, final List< Handle< Quote > > volatilities, final DayCounter dayCounter,
+            final Extrapolation lowerExtrapolation) {
+        this(referenceDate, calendar, dates, strikes, volatilities, dayCounter, lowerExtrapolation,
+                Extrapolation.InterpolatorDefaultExtrapolation);
+    }
+
+    public ExtendedBlackVarianceSurface(final Date referenceDate, final Calendar calendar, final Date[] dates,
+            final double[] strikes, final List< Handle< Quote > > volatilities, final DayCounter dayCounter,
             final Extrapolation lowerExtrapolation, final Extrapolation upperExtrapolation) {
         super(referenceDate, calendar);
 
@@ -122,11 +129,9 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
         for ( int i = 0; i < strikes_.size(); ++i ) {
             variances_.set(i, 0, 0.0);
         }
-        // C++ iterates j in [1, times_.size()] but with times_.size() ==
-        // dates.size()+1, that's an off-by-one in the upper bound (j ==
-        // dates.size()+1 would index past the volatilities_ vector). We
-        // iterate the valid range [1, dates.size()] which is the same
-        // population the C++ code actually fills.
+        // C++ runs over times_.size() instead of the number of dates, which is one less, also as the stride in
+        // volatilities_, and so reads behind the end of its data. This is what its constructor asks for: the
+        // volatilities of all dates for the first strike, then those for the second...
         final int nDates = times_.size() - 1;
         for ( int j = 1; j <= nDates; ++j ) {
             for ( int i = 0; i < strikes_.size(); ++i ) {

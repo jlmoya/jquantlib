@@ -63,7 +63,7 @@ public class SettingsTest {
         final Date d2 = new Date(12, Month.February, 2021);
 
         // Save and restore evaluation date to avoid side-effects
-        final Date saved = new Settings().evaluationDate();
+        final Date saved = new Settings().evaluationDate().clone();
         try {
             new Settings().setEvaluationDate(d1);
 

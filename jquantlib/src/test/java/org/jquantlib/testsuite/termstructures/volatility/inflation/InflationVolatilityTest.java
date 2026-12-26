@@ -38,7 +38,6 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.inflation.InterpolatedYoYCapFloorTermPriceSurface;
 import org.jquantlib.experimental.inflation.InterpolatedYoYOptionletStripper;
 import org.jquantlib.experimental.inflation.KInterpolatedYoYOptionletVolatilitySurface;
-import org.jquantlib.experimental.inflation.YoYCapFloorTermPriceSurfaceLike;
 import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.indexes.inflation.EUHICP;
@@ -57,7 +56,6 @@ import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilityS
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
@@ -69,65 +67,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.fail;
 
-/**
- * Port of QuantLib v1.42.1 {@code test-suite/inflationvolatility.cpp}
- * (Phase 2v Track C).
- *
- * <p>Each {@code BOOST_AUTO_TEST_CASE} block in the C++ source is mirrored
- * by a {@code @Test} method here. The C++ file shares a setup helper
- * {@code setup()} and a price-surface helper {@code setupPriceSurface()};
- * we mirror those as private helpers.
- *
- * <p>Two test cases are present in C++:
- * <ul>
- *   <li>{@code testYoYPriceSurfaceToVol} — exercises
- *       {@link KInterpolatedYoYOptionletVolatilitySurface} +
- *       {@link InterpolatedYoYOptionletStripper}. The C++ headers
- *       ({@code kinterpolatedyoyoptionletvolatilitysurface.hpp:43} and
- *       {@code interpolatedyoyoptionletstripper.hpp:41}) carry a stale
- *       {@code \bug Tests currently fail} note, but the upstream
- *       v1.42.1 test-suite executable actually PASSES this test cleanly
- *       (verified by running
- *       {@code quantlib-test-suite --run_test=QuantLibTests/InflationVolTests/testYoYPriceSurfaceToVol}).
- *       Full-precision reference values are produced by the harness
- *       probe
- *       {@code migration-harness/cpp/probes/experimental/inflation/k_interpolated_yoy_optionlet_vol_surface_probe.cpp}.
- *       <b>Active since Phase 5e.5b-CFC-d-315</b> after the
- *       {@code PiecewiseYoYOptionletVolatility.performCalculations()}
- *       bootstrap was aligned with C++ {@code IterativeBootstrap}
- *       (firstSolver=Brent for {@code !validData}, solver=FDNS for
- *       {@code validData}, bracket-widening retry) plus a
- *       {@code notifyObservers()} call that mirrors C++
- *       {@code YoYOptionletHelper::impliedQuote()}'s
- *       {@code yoyCapFloor_->deepUpdate()} invalidation hook.</li>
- *   <li>{@code testYoYPriceSurfaceToATM} — exercises ATM YoY swap-rate
- *       extraction via {@code atmYoYRate()} which internally bootstraps a
- *       {@code PiecewiseYoYInflationCurve}. Phase 2y A.1 fixed the
- *       {@code CashFlows.bps} npvDate bug that was the prior blocker;
- *       however the bootstrap still fails: a ratio-based {@code YoYInflationIndex}
- *       enters the past-fixing branch for a date before {@code todayMinusLag}
- *       and calls {@code ZeroInflationIndex.fixing()} which returns {@code null}
- *       (no EUHICP fixings seeded, NPE). Root cause: Java's past-branch
- *       threshold for ratio-based indices does not fully mirror C++
- *       {@code YoYInflationIndex::needsForecast(ratio)} which delegates to
- *       {@code underlyingIndex::needsForecast}. {@code @Ignore}d pending
- *       that alignment (Phase 2z or later).</li>
- * </ul>
- *
- * <p>Notes on Java vs C++ divergence in this fixture:
- * <ul>
- *   <li>C++ uses {@code InterpolatedZeroCurve<Cubic>} for the nominal
- *       yield curve. Phase 2x A.1 removed the stale {@code yields[0]==1.0}
- *       assertion from Java's {@link
- *       org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve}, so
- *       this test now uses the actual C++ EUR/GBP zero-rate arrays directly
- *       (no FlatForward substitution needed for the nominal curve).</li>
- *   <li>Concrete {@link InterpolatedYoYCapFloorTermPriceSurface} does not
- *       implement {@link YoYCapFloorTermPriceSurfaceLike}; we wrap it in
- *       an inline adapter for the K-surface integration test (see
- *       {@code adapt(...)}).</li>
- * </ul>
- */
+/** Port of {@code test-suite/inflationvolatility.cpp}. */
 public class InflationVolatilityTest {
 
     // ------------------------------------------------------------------
@@ -164,12 +104,7 @@ public class InflationVolatilityTest {
         final Date eval = new Date(23, Month.November, 2007);
         new Settings().setEvaluationDate(eval);
 
-        // YoY indexes — ratio-based (mirrors C++
-        // YoYInflationIndex(make_shared<UKRPI>(), yoyUK), which uses the
-        // ZII-based ratio constructor).
-        // YoY term structures are built later; for now the index is built
-        // with an empty handle and re-linked indirectly via the
-        // PiecewiseYoYInflationCurve construction below.
+        // the index of the EU gets its curve below
         yoyEU = new Handle<>();
         yoyUK = new Handle<>();
         yoyIndexUK = new YoYInflationIndex(
@@ -177,10 +112,7 @@ public class InflationVolatilityTest {
         yoyIndexEU = new YoYInflationIndex(
                 new EUHICP(), yoyEU);
 
-        // Nominal yield curves — mirror C++ inflationvolatility.cpp:101-155
-        // InterpolatedZeroCurve<Cubic> construction. The Phase 2x A.1 fix
-        // removes the stale yields[0]==1.0 assertion that previously forced
-        // a FlatForward substitution.
+        // nominal yield curves
         final DayCounter dc = new Actual365Fixed();
 
         final double[] timesEUR = {0.0109589, 0.0684932, 0.263014, 0.317808,
@@ -362,71 +294,8 @@ public class InflationVolatilityTest {
     // ------------------------------------------------------------------
 
     /**
-     * Mirrors C++ {@code testYoYPriceSurfaceToVol} (lines 271-352):
-     * conversion from YoY price surface to YoY volatility surface
-     * (K-interpolated, via {@link InterpolatedYoYOptionletStripper}).
-     *
-     * <p><b>Note on the stale C++ {@code \bug} comment.</b> The headers
-     * {@code kinterpolatedyoyoptionletvolatilitysurface.hpp:43} and
-     * {@code interpolatedyoyoptionletstripper.hpp:41} both say
-     * "{@code \bug Tests currently fail.}" but the QuantLib v1.42.1
-     * test-suite executable PASSES this test cleanly (verified by
-     * running {@code quantlib-test-suite --run_test=
-     * QuantLibTests/InflationVolTests/testYoYPriceSurfaceToVol}). The
-     * documentation comment is stale. So the test is un-ignored here.
-     *
-     * <p>The hardcoded C++ {@code volATyear1[]}/{@code volATyear3[]}
-     * tables are coarse 4-decimal rounded targets (e.g. 0.0129,
-     * 0.0094). For a tighter cross-validation, full-precision reference
-     * values are produced by the harness probe
-     * {@code migration-harness/cpp/probes/experimental/inflation/k_interpolated_yoy_optionlet_vol_surface_probe.cpp}.
-     *
-     * <p><b>Recursion fix landed (Phase 5e.5b-CFC-d-313).</b> The
-     * {@code calculate()} method on
-     * {@code org.jquantlib.experimental.inflation.PiecewiseYoYOptionletVolatility}
-     * was re-aligned with C++ {@code LazyObject::calculate()}
-     * ({@code ql/patterns/lazyobject.hpp:256-270}): the
-     * {@code calculated_} flag is now set BEFORE invoking
-     * {@code performCalculations()} (then reset in the catch on
-     * failure), breaking the prior infinite recursion when the
-     * stripper's bootstrap re-enters the curve via the pricer's
-     * {@code volatilityImpl(...)} during NPV evaluation. The
-     * {@link StackOverflowError} that previously gated this test is
-     * gone.
-     *
-     * <p><b>Bootstrap solver alignment landed (Phase 5e.5b-CFC-d-315).</b>
-     * {@code PiecewiseYoYOptionletVolatility.performCalculations()}
-     * now mirrors C++ {@code IterativeBootstrap::calculate()}
-     * ({@code ql/termstructures/iterativebootstrap.hpp:222-365}): on
-     * the first iteration ({@code !validData}) it drives the bootstrap
-     * with {@link org.jquantlib.math.solvers1D.Brent} as
-     * {@code firstSolver_}; subsequent iterations ({@code validData})
-     * use {@link org.jquantlib.math.solvers1D.FiniteDifferenceNewtonSafe}
-     * as {@code solver_}; per-pillar {@code maxAttempts} bracket
-     * widening retries (with {@code minFactor_=2}, {@code maxFactor_=2})
-     * recover from initial brackets that don't span the root. In
-     * addition, {@code BootstrapErrorFn.op()} now calls
-     * {@code notifyObservers()} after writing to {@code data_[i]} to
-     * mirror C++ {@code YoYOptionletHelper::impliedQuote()}'s
-     * {@code yoyCapFloor_->deepUpdate()} call
-     * ({@code yoyoptionlethelpers.cpp:68-71}) — without this, the
-     * helper's cached {@code Instrument.NPV} was stale across solver
-     * iterations and {@code quoteError(min) = quoteError(max)},
-     * yielding the "{@code root not bracketed}" error regardless of
-     * the bracket width.
-     *
-     * <p>Reference values (1e-7 tolerance, matching the Brent solver
-     * tolerance inside the stripper):
-     * <pre>
-     *   K = {-0.01, 0.00, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05}
-     *   volATyear1 = {0.0129027, 0.0094241, 0.0083862, 0.0073982,
-     *                 0.0064515, 0.0057698, 0.0041879, 0.0046454,
-     *                 0.0053885, 0.0064686, 0.0098743}
-     *   volATyear3 = {0.0080058, 0.0058476, 0.0051999, 0.0045827,
-     *                 0.0039909, 0.0035625, 0.0025814, 0.0028649,
-     *                 0.0033279, 0.0040003, 0.0061125}
-     *   Tolerance: 1e-7 (the Brent solver tolerance inside the stripper).
-     * </pre>
+     * From the price surface to the volatility surface. The volatilities of C++ have four digits there; the ones here
+     * come from {@code k_interpolated_yoy_optionlet_vol_surface_probe.cpp}.
      */
     @Test
     public void testYoYPriceSurfaceToVol() {
@@ -453,7 +322,6 @@ public class InflationVolatilityTest {
         final BusinessDayConvention bdc = BusinessDayConvention.ModifiedFollowing;
         final DayCounter dc = new Actual365Fixed();
 
-        final YoYCapFloorTermPriceSurfaceLike capFloorPrices = adapt(priceSurfEU);
         final Period lag = priceSurfEU.observationLag();
 
         // when you have bad data, i.e. very low/constant prices for
@@ -465,51 +333,8 @@ public class InflationVolatilityTest {
         // volatile.
         final double slope = -0.5;
 
-        // Construct the K-interpolated surface. The constructor calls
-        // performCalculations() → stripper.initialize(...) which builds
-        // a PiecewiseYoYOptionletVolatility per strike. Phase 5e.5b-CFC-d-313
-        // fixed the prior infinite recursion (BEFORE-style lazy guard);
-        // Phase 5e.5b-CFC-d-315 ported the IterativeBootstrap solver
-        // selection + bracket-widening retry + notifyObservers()
-        // deepUpdate-equivalent into the bootstrap loop. Both blockers are
-        // now defensive fail() guards (see below) rather than skip paths.
-        KInterpolatedYoYOptionletVolatilitySurface<Linear> yoySurf = null;
-        StackOverflowError caughtRecursion = null;
-        RuntimeException caughtBootstrap = null;
-        try {
-            yoySurf = new KInterpolatedYoYOptionletVolatilitySurface<>(Linear.class,
-                    settlementDays, cal, bdc, dc, lag,
-                    capFloorPrices, yoyPricerUD, yoyOptionletStripper,
-                    slope);
-        } catch (final StackOverflowError soe) {
-            caughtRecursion = soe;
-        } catch (final RuntimeException re) {
-            caughtBootstrap = re;
-        }
-
-        // Defensive: both legacy blockers (BEFORE-style recursion guard from
-        // Phase 5e.5b-CFC-d-313 and the IterativeBootstrap solver-selection /
-        // deepUpdate alignment from Phase 5e.5b-CFC-d-315) are landed; any
-        // regression here surfaces as a hard failure rather than a silent
-        // skip.
-        if (caughtRecursion != null) {
-            fail("Regression: PiecewiseYoYOptionletVolatility.calculate() "
-                    + "lost the BEFORE-style calculated_ guard aligned with "
-                    + "C++ LazyObject (ql/patterns/lazyobject.hpp:256-270) "
-                    + "from Phase 5e.5b-CFC-d-313. The stripper's bootstrap "
-                    + "re-enters the curve's volatilityImpl via the pricer "
-                    + "during NPV evaluation and recurses indefinitely "
-                    + "without the BEFORE-style guard.");
-        }
-        if (caughtBootstrap != null) {
-            fail("Regression: PiecewiseYoYOptionletVolatility.performCalculations() "
-                    + "lost the IterativeBootstrap solver-selection + "
-                    + "bracket-widening retry + deepUpdate-equivalent "
-                    + "notifyObservers() alignment from Phase "
-                    + "5e.5b-CFC-d-315 (mirrors C++ iterativebootstrap.hpp:"
-                    + "222-365 and yoyoptionlethelpers.cpp:68-71). Observed: "
-                    + caughtBootstrap.getMessage());
-        }
+        final var yoySurf = new KInterpolatedYoYOptionletVolatilitySurface<Linear>(Linear.class,
+                settlementDays, cal, bdc, dc, lag, priceSurfEU, yoyPricerUD, yoyOptionletStripper, slope);
 
         // Reference slices produced by
         // migration-harness/cpp/probes/experimental/inflation/k_interpolated_yoy_optionlet_vol_surface_probe.cpp.
@@ -596,25 +421,7 @@ public class InflationVolatilityTest {
     // BOOST_AUTO_TEST_CASE(testYoYPriceSurfaceToATM)
     // ------------------------------------------------------------------
 
-    /**
-     * Mirrors C++ {@code testYoYPriceSurfaceToATM} (lines 354–391):
-     * conversion from YoY cap/floor surface to YoY inflation term
-     * structure. Verifies the cached {@code crv}/{@code swaps}/{@code ayoy}
-     * arrays the C++ test stores.
-     *
-     * <p>Tier: {@link Tolerance#within} with {@code 2e-5} per C++
-     * {@code eps = 2e-5}.
-     *
-     * <p>Phase 5e.5b-CFC-d-289 fix: the surface's
-     * {@code calculateYoYTermStructure()} now forwards its nominal yield
-     * handle {@code nominalTS_} to each {@link
-     * org.jquantlib.termstructures.inflation.YearOnYearInflationSwapHelper},
-     * mirroring C++ {@code yoycapfloortermpricesurface.hpp:540}. This
-     * eliminates the prior FlatForward(0) discount substitution inside the
-     * helpers' internal YYIIS and aligns the bootstrapped
-     * {@link org.jquantlib.termstructures.inflation.PiecewiseYoYInflationCurve}
-     * with C++ reference values within the C++ {@code eps = 2e-5}.
-     */
+    /** From the price surface to the inflation curve, with the values and the tolerance of C++. */
     @Test
     public void testYoYPriceSurfaceToATM() {
         setup();
@@ -635,10 +442,6 @@ public class InflationVolatilityTest {
         for (int i = 0; i < yyATMt.first().length && i < crv.length; i++) {
             final double java = yyATMt.second()[i];
             final double cpp = crv[i];
-            // Tier: per-test tolerance 2e-5 per C++ eps (cap/floor parity
-            // intersection rounding); the surface's nominal-curve discount
-            // path now matches C++ since Phase 5e.5b-CFC-d-289 forwarded
-            // nominalTS_ to the helpers.
             if (!Tolerance.within(java, cpp, eps, "C++ test eps=2e-5")) {
                 mismatches.add(String.format(
                         "could not recover cached yoy swap curve at i=%d: "
@@ -673,76 +476,5 @@ public class InflationVolatilityTest {
             fail(mismatches.size() + " mismatch(es):\n"
                     + String.join("\n", mismatches));
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Inline adapter — wraps InterpolatedYoYCapFloorTermPriceSurface to
-    // satisfy the YoYCapFloorTermPriceSurfaceLike interface contract
-    // expected by KInterpolatedYoYOptionletVolatilitySurface and
-    // InterpolatedYoYOptionletStripper.
-    //
-    // Phase 2x: the concrete YoYCapFloorTermPriceSurface should
-    // implement YoYCapFloorTermPriceSurfaceLike directly, removing the
-    // need for this adapter.
-    // ------------------------------------------------------------------
-
-    private static YoYCapFloorTermPriceSurfaceLike adapt(
-            final InterpolatedYoYCapFloorTermPriceSurface<?, ?> s) {
-        return new YoYCapFloorTermPriceSurfaceLike() {
-            @Override public Date referenceDate() { return s.referenceDate(); }
-            @Override public DayCounter dayCounter() { return s.dayCounter(); }
-            @Override public Calendar calendar() { return s.calendar(); }
-            @Override public BusinessDayConvention businessDayConvention() {
-                return s.businessDayConvention();
-            }
-            @Override public double timeFromReference(final Date d) {
-                return s.timeFromReference(d);
-            }
-            @Override public YoYInflationIndex yoyIndex() { return s.yoyIndex(); }
-            @Override public YoYInflationTermStructure YoYTS() { return s.yoyTS(); }
-            @Override public Period observationLag() { return s.observationLag(); }
-            @Override public Frequency frequency() { return s.frequency(); }
-            @Override public boolean indexIsInterpolated() {
-                return s.indexIsInterpolated();
-            }
-            @Override public int fixingDays() { return s.fixingDays(); }
-            @Override public Date baseDate() { return s.baseDate(); }
-            @Override public List<Double> capStrikes() {
-                return toList(s.capStrikes());
-            }
-            @Override public List<Double> floorStrikes() {
-                return toList(s.floorStrikes());
-            }
-            @Override public List<Double> strikes() {
-                return toList(s.strikes());
-            }
-            @Override public List<Period> maturities() {
-                return Arrays.asList(s.maturities());
-            }
-            @Override public Period minMaturity() {
-                return s.maturities()[0];
-            }
-            @Override public Date yoyOptionDateFromTenor(final Period p) {
-                return s.yoyOptionDateFromTenor(p);
-            }
-            @Override public double capPrice(final Period p, final double k) {
-                return s.capPrice(p, k);
-            }
-            @Override public double floorPrice(final Period p, final double k) {
-                return s.floorPrice(p, k);
-            }
-            @Override public double capPrice(final Date d, final double k) {
-                return s.capPrice(d, k);
-            }
-            @Override public double floorPrice(final Date d, final double k) {
-                return s.floorPrice(d, k);
-            }
-        };
-    }
-
-    private static List<Double> toList(final double[] xs) {
-        final List<Double> r = new ArrayList<>(xs.length);
-        for (final double x : xs) r.add(x);
-        return r;
     }
 }

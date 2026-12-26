@@ -22,7 +22,6 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
-import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.distributions.BivariateNormalDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
@@ -33,8 +32,6 @@ import org.jquantlib.time.Date;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Portfolio loss model with analytical expected tranche loss for a large homogeneous pool with Gaussian one-factor
@@ -153,9 +150,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
      */
     public static double percentilePortfolioLossFractionKernel(final double averageRR, final double averageProb,
             final double perctlIn, final double correl) {
-        if ( !(perctlIn >= 0.0 && perctlIn <= 1.0) ) {
-            throw new LibraryException("Percentile argument out of bounds: " + number(perctlIn));
-        }
+        QL.require(perctlIn >= 0.0 && perctlIn <= 1.0, "Percentile argument out of bounds.");
         if ( perctlIn == 0.0 ) {
             return 0.0;
         }
@@ -289,9 +284,7 @@ public class GaussianLHPLossModel extends DefaultLossModel {
 
     /** Helper used by {@link #percentile(Date, double)} and {@link #expectedShortfall(Date, double)}. */
     public double percentilePortfolioLossFraction(final Date d, final double perctl) {
-        if ( !(perctl >= 0.0 && perctl <= 1.0) ) {
-            throw new LibraryException("Percentile argument out of bounds: " + number(perctl));
-        }
+        QL.require(perctl >= 0.0 && perctl <= 1.0, "Percentile argument out of bounds.");
         if ( perctl == 0.0 ) {
             return 0.0;
         }

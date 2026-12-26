@@ -42,17 +42,19 @@ import org.jquantlib.indexes.inflation.UKRPI;
 import org.jquantlib.instruments.CPICapFloor;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.math.interpolations.factories.Bilinear;
+import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.experimental.inflation.InterpolatingCPICapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
-import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.ZeroInflationTermStructure;
 import org.jquantlib.termstructures.inflation.PiecewiseZeroInflationCurve;
 import org.jquantlib.termstructures.inflation.ZeroCouponInflationSwapHelper;
-import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -68,65 +70,9 @@ import org.junit.Test;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-/**
- * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/inflationcpicapfloor.cpp}
- * (QuantLib v1.42.1, 434 LOC). Phase 2u Track D — replaces the prior smoke
- * test with full inflation cap/floor surface + engine cross-validation.
- *
- * <p>Each {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test} method
- * with the same name. The shared {@code CommonVars} struct is mirrored as a
- * private static inner class.
- *
- * <h3>Tolerance tiers</h3>
- * <ul>
- *   <li>Surface reproduction at grid points: tight {@code 1e-7}
- *       (matches C++ {@code QL_REQUIRE} threshold).</li>
- *   <li>Surface {@code price()} at grid corner: tight {@code 1e-12}
- *       (matches C++ {@code BOOST_ERROR} threshold).</li>
- *   <li>Engine NPV at grid point: tight {@code 1e-10}
- *       (matches C++ threshold).</li>
- * </ul>
- *
- * <h3>Yield curve note</h3>
- * <p>The C++ test builds a 32-pillar zero curve via {@code
- * InterpolatedZeroCurve<Linear>(dates, rates, dcNominal)}. The Java
- * {@link org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve} has
- * a long-standing copy-paste bug ({@code data[0] == 1.0} assertion intended
- * for discount factors but applied to zero rates) that prevents using it
- * here. This is out of Track D scope; it is queued for a future Phase 2x
- * align. As a stand-in we use a {@link FlatForward} 5%/Annual curve for the
- * nominal handle.
- *
- * <p>This substitution does not affect the test outcomes because the
- * {@code performCalculations()} discount-factor path inside
- * {@link InterpolatedCPICapFloorTermPriceSurface} is only exercised when
- * filling cap-strike rows with floor data and vice-versa via put/call
- * parity. All asserted strikes in this test are present in the original
- * input grids ({@code cStrikes}, {@code fStrikes}), so the surface returns
- * the directly-stored prices (not parity-extrapolated values), and the
- * choice of nominal curve has no effect on the asserted residuals.
- *
- * <h3>Observer-cycle workaround</h3>
- * <p>The C++ test uses a {@code RelinkableHandle<ZeroInflationTermStructure>}
- * (initially empty) to construct the index, then {@code linkTo}s the
- * bootstrapped curve afterwards. In Java's WeakReferenceObservable model this
- * triggers an unbounded observer cascade
- * (helper → curve → handle → index → helper → ...). Following the convention
- * established in {@code CPICapFloorTermPriceSurfaceTest} we instead build a
- * helper-bootstrap index without a curve handle, then construct a second
- * index ({@code ii2}) bound to the bootstrapped curve for the surface to
- * consume. UKRPI fixings are stored in the {@code IndexManager} and shared
- * across instances, so {@code ii2} sees the same historical fixings as
- * {@code ii}.
- */
+/** Port of {@code test-suite/inflationcpicapfloor.cpp}. */
 public class CPICapFloorTest {
 
-    /**
-     * Mirror of the C++ {@code CommonVars} struct
-     * ({@code inflationcpicapfloor.cpp:81-301}). Rebuilds on each test
-     * invocation; the C++ relies on the same constructor running per
-     * {@code BOOST_AUTO_TEST_CASE} case.
-     */
     private static final class CommonVars {
 
         // option variables / usual setup
@@ -147,16 +93,12 @@ public class CPICapFloorTest {
         final DayCounter dcZCIIS = new ActualActual(ActualActual.Convention.ISDA);
         final DayCounter dcNominal = new ActualActual(ActualActual.Convention.ISDA);
 
-        // ii is the helper-bootstrap index (no curve handle); ii2 is the
-        // surface-consumer index linked to the bootstrapped pCPIts. See
-        // class-javadoc "Observer-cycle workaround" for rationale.
         final UKRPI ii;
-        final UKRPI ii2;
+        final RelinkableHandle<ZeroInflationTermStructure> hcpi = new RelinkableHandle<>();
         final Handle<YieldTermStructure> nominalUK;
 
         final double baseZeroRate;
-        final PiecewiseZeroInflationCurve<
-                org.jquantlib.math.interpolations.factories.Linear> pCPIts;
+        final PiecewiseZeroInflationCurve<Linear> pCPIts;
 
         // CF surface input
         final double[] cStrikesUK;
@@ -174,14 +116,12 @@ public class CPICapFloorTest {
             settlement = calendar.advance(today, settlementDays, TimeUnit.Days);
             startDate = settlement;
 
-            // UK RPI index (no curve handle) for helper bootstrap.
-            ii = new UKRPI();
+            ii = new UKRPI(hcpi);
 
-            // C++ MakeSchedule().from(1-Jul-2007).to(1-Apr-2010).withFrequency(Monthly)
-            final Schedule rpiSchedule = new MakeSchedule(
-                    new Date(1, Month.July, 2007),
-                    new Date(1, Month.April, 2010),
-                    new Period(1, TimeUnit.Months), calendar, convention)
+            final Schedule rpiSchedule = new MakeSchedule()
+                    .from(new Date(1, Month.July, 2007))
+                    .to(new Date(1, Month.April, 2010))
+                    .withFrequency(Frequency.Monthly)
                     .schedule();
             final double[] fixData = {
                     206.1, 207.3, 208.0, 208.9, 209.7, 210.9,
@@ -195,17 +135,49 @@ public class CPICapFloorTest {
                 ii.addFixing(rpiSchedule.date(i), fixData[i], true);
             }
 
-            // Nominal curve. C++ builds a 32-pillar InterpolatedZeroCurve<Linear>;
-            // Java's InterpolatedZeroCurve has a known data[0]==1.0 assertion
-            // bug (Phase 2x backlog). Use FlatForward 5% as a stand-in — see
-            // class-javadoc rationale above.
-            final FlatForward nominalTS = new FlatForward(
-                    evaluationDate, 0.05, dcNominal,
-                    Compounding.Continuous, Frequency.Annual);
-            nominalUK = new Handle<YieldTermStructure>(nominalTS);
+            final Datum[] nominalData = {
+                    new Datum(new Date(2, Month.June, 2010), 0.499997),
+                    new Datum(new Date(3, Month.June, 2010), 0.524992),
+                    new Datum(new Date(8, Month.June, 2010), 0.524974),
+                    new Datum(new Date(15, Month.June, 2010), 0.549942),
+                    new Datum(new Date(22, Month.June, 2010), 0.549913),
+                    new Datum(new Date(1, Month.July, 2010), 0.574864),
+                    new Datum(new Date(2, Month.August, 2010), 0.624668),
+                    new Datum(new Date(1, Month.September, 2010), 0.724338),
+                    new Datum(new Date(16, Month.September, 2010), 0.769461),
+                    new Datum(new Date(1, Month.December, 2010), 0.997501),
+                    new Datum(new Date(17, Month.March, 2011), 0.916996),
+                    new Datum(new Date(16, Month.June, 2011), 0.984339),
+                    new Datum(new Date(22, Month.September, 2011), 1.06085),
+                    new Datum(new Date(22, Month.December, 2011), 1.141788),
+                    new Datum(new Date(1, Month.June, 2012), 1.504426),
+                    new Datum(new Date(3, Month.June, 2013), 1.92064),
+                    new Datum(new Date(2, Month.June, 2014), 2.290824),
+                    new Datum(new Date(1, Month.June, 2015), 2.614394),
+                    new Datum(new Date(1, Month.June, 2016), 2.887445),
+                    new Datum(new Date(1, Month.June, 2017), 3.122128),
+                    new Datum(new Date(1, Month.June, 2018), 3.322511),
+                    new Datum(new Date(3, Month.June, 2019), 3.483997),
+                    new Datum(new Date(1, Month.June, 2020), 3.616896),
+                    new Datum(new Date(1, Month.June, 2022), 3.8281),
+                    new Datum(new Date(2, Month.June, 2025), 4.0341),
+                    new Datum(new Date(3, Month.June, 2030), 4.070854),
+                    new Datum(new Date(1, Month.June, 2035), 4.023202),
+                    new Datum(new Date(1, Month.June, 2040), 3.954748),
+                    new Datum(new Date(1, Month.June, 2050), 3.870953),
+                    new Datum(new Date(1, Month.June, 2060), 3.85298),
+                    new Datum(new Date(2, Month.June, 2070), 3.757542),
+                    new Datum(new Date(3, Month.June, 2080), 3.651379),
+            };
+            final Date[] nominalDates = new Date[nominalData.length];
+            final double[] nominalRates = new double[nominalData.length];
+            for (int i = 0; i < nominalData.length; i++) {
+                nominalDates[i] = nominalData[i].date;
+                nominalRates[i] = nominalData[i].rate / 100.0;
+            }
+            nominalUK = new Handle<YieldTermStructure>(
+                    new InterpolatedZeroCurve<>(Linear.class, nominalDates, nominalRates, dcNominal));
 
-            // Build zero inflation curve.
-            // ZCIIS market data (rates in percent, divide by 100 in helper).
             final Datum[] zciisData = {
                     new Datum(new Date(1, Month.June, 2011), 3.087),
                     new Datum(new Date(1, Month.June, 2012), 3.12),
@@ -232,23 +204,16 @@ public class CPICapFloorTest {
                 final var qh = new Handle<Quote>(q);
                 helpers.add(new ZeroCouponInflationSwapHelper(
                         qh, observationLag, d.date, calendar,
-                        convention, dcZCIIS, ii, CPI.InterpolationType.AsIndex));
+                        convention, dcZCIIS, ii, CPI.InterpolationType.Flat));
             }
 
-            // C++: baseZeroRate = zciisData[0].rate / 100.0
             baseZeroRate = zciisData[0].rate / 100.0;
             final Date baseDate = ii.lastFixingDate();
             pCPIts = new PiecewiseZeroInflationCurve<>(
-                    org.jquantlib.math.interpolations.factories.Linear.class,
+                    Linear.class,
                     evaluationDate, baseDate, ii.frequency(), dcZCIIS, helpers);
-            // Trigger lazy bootstrap before the cycle-introducing ii2 is
-            // constructed (matches C++ recalculate()).
-            pCPIts.dates();
-
-            // Surface-consumer index — observes the bootstrapped curve.
-            // UKRPI shares fixings via IndexManager so ii2 inherits ii's
-            // historical UK RPI series.
-            ii2 = new UKRPI(new Handle<>(pCPIts));
+            pCPIts.nodes();
+            hcpi.linkTo(pCPIts);
 
             // CPI cap/floor price surface input data
             cfMaturitiesUK = new Period[] {
@@ -298,7 +263,6 @@ public class CPICapFloorTest {
         }
     }
 
-    /** Mirrors the C++ {@code Datum} POD (date/rate pair). */
     private static final class Datum {
         final Date date;
         final double rate;
@@ -309,16 +273,6 @@ public class CPICapFloorTest {
         }
     }
 
-    /**
-     * Port of {@code BOOST_AUTO_TEST_CASE(cpicapfloorpricesurface)}
-     * ({@code inflationcpicapfloor.cpp:304-368}).
-     *
-     * <p>Builds an {@link InterpolatedCPICapFloorTermPriceSurface} from the
-     * standard UK CPI cap/floor data and verifies that the surface
-     * reproduces every input price within {@code 1e-7}, then verifies that
-     * {@link CPICapFloorTermPriceSurface#price(Period, double)} correctly
-     * picks the floor branch for an in-the-money (vs ATM) strike.
-     */
     @Test
     public void cpicapfloorpricesurface() {
         final CommonVars common = new CommonVars();
@@ -332,7 +286,7 @@ public class CPICapFloorTest {
                         common.calendar,
                         common.convention,
                         common.dcZCIIS,
-                        common.ii2,
+                        common.ii,
                         CPI.InterpolationType.Flat,
                         common.nominalUK,
                         common.cStrikesUK,
@@ -379,22 +333,8 @@ public class CPICapFloorTest {
             fail("The requested premium, " + premium
                     + ", does not equal the expected premium, " + expPremium + ".");
         }
-
-        // C++ resets common.hcpi to break the surface↔index circular reference.
-        // Java GC is reachability-based, so this is unnecessary; left as
-        // a doc-only equivalent.
     }
 
-    /**
-     * Port of {@code BOOST_AUTO_TEST_CASE(cpicapfloorpricer)}
-     * ({@code inflationcpicapfloor.cpp:370-430}).
-     *
-     * <p>Builds the same surface as {@code cpicapfloorpricesurface}, then
-     * constructs a 3-year ATM-Call CPI cap with {@code observationLag = 2M}
-     * and {@code observationInterpolation = AsIndex}, and verifies the
-     * {@link InterpolatingCPICapFloorEngine} reproduces the cached price
-     * (227.6 bps from the input grid) within {@code 1e-10}.
-     */
     @Test
     public void cpicapfloorpricer() {
         final CommonVars common = new CommonVars();
@@ -409,7 +349,7 @@ public class CPICapFloorTest {
                         common.calendar,
                         common.convention,
                         common.dcZCIIS,
-                        common.ii2,
+                        common.ii,
                         CPI.InterpolationType.Flat,
                         common.nominalUK,
                         common.cStrikesUK,
@@ -418,15 +358,15 @@ public class CPICapFloorTest {
                         common.cPriceUK,
                         common.fPriceUK);
 
-        final Date startDate = new Settings().evaluationDate();
+        final Date startDate = new Settings().evaluationDate().clone();
         final Date maturity = startDate.add(new Period(3, TimeUnit.Years));
         final Calendar fixCalendar = new UnitedKingdom();
         final Calendar payCalendar = new UnitedKingdom();
         final BusinessDayConvention fixConvention = BusinessDayConvention.Unadjusted;
         final BusinessDayConvention payConvention = BusinessDayConvention.ModifiedFollowing;
         final double strike = 0.03;
-        final CPI.InterpolationType observationInterpolation = CPI.InterpolationType.AsIndex;
-        final double baseCPI = CPI.laggedFixing(common.ii2, startDate,
+        final CPI.InterpolationType observationInterpolation = CPI.InterpolationType.Linear; // because the surface interpolates
+        final double baseCPI = CPI.laggedFixing(common.ii, startDate,
                 common.observationLag, observationInterpolation);
 
         final CPICapFloor aCap = new CPICapFloor(
@@ -437,7 +377,7 @@ public class CPICapFloorTest {
                 fixCalendar, fixConvention,
                 payCalendar, payConvention,
                 strike,
-                common.ii2,
+                common.ii,
                 common.observationLag,
                 observationInterpolation);
 
@@ -455,8 +395,5 @@ public class CPICapFloorTest {
                         + "expected=%g actual=%g diff=%g",
                 cached, npv, Math.abs(cached - npv)),
                 Math.abs(cached - npv) < 1.0e-10);
-
-        // C++ resets common.hcpi to break the surface↔index circular reference.
-        // Java GC is reachability-based, so this is unnecessary.
     }
 }

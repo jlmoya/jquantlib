@@ -33,6 +33,7 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -87,6 +88,10 @@ public class SwaptionCashFlows {
     // -------------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------------
+
+    public SwaptionCashFlows(final Swaption swaption, final Handle< YieldTermStructure > discountCurve) {
+        this(swaption, discountCurve, true);
+    }
 
     /**
      * Full swaption cash-flow constructor.
@@ -154,7 +159,9 @@ public class SwaptionCashFlows {
             floatLeg_.add(new SimpleCashFlow(firstFloatCoupon.nominal(), firstFloatCoupon.accrualStartDate()));
 
             for ( int k = floatIdx; k < iborLeg.size(); k++ ) {
-                Coupon coupon = (Coupon) iborLeg.get(k);
+                if ( !(iborLeg.get(k) instanceof final Coupon coupon) ) {
+                    throw new LibraryException("FloatingLeg CashFlow is no Coupon.");
+                }
                 Date startDate = coupon.accrualStartDate();
                 Date endDate = coupon.accrualEndDate();
                 double liborForwardRate = coupon.rate();

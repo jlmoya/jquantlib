@@ -56,6 +56,11 @@ public class ExtendedOrnsteinUhlenbeckProcess extends StochasticProcess1D {
         this(speed, vol, x0, b, Discretization.MidPoint, 1e-4);
     }
 
+    public ExtendedOrnsteinUhlenbeckProcess(final double speed, final double vol, final double x0,
+            final Ops.DoubleOp b, final Discretization discretization) {
+        this(speed, vol, x0, b, discretization, 1e-4);
+    }
+
     public ExtendedOrnsteinUhlenbeckProcess(final double speed, final double vol, final double x0, final Ops.DoubleOp b,
             final Discretization discretization, final double intEps) {
         super();

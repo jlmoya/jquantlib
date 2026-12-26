@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.finitedifferences;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Uniform1dMesher;
 import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator;
@@ -37,9 +38,8 @@ import org.jquantlib.methods.finitedifferences.utilities.FdmInnerValueCalculator
  *
  * <p>Selects between vanilla, start-limited, and running-hour-limited
  * variants based on the {@code (nStarts, nRunningHours)} pair on the
- * {@link VanillaVPPOption.ArgumentsImpl}. Running-hour limits are not yet
- * supported by the Java port (the C++ implementation likewise stops at
- * the "running-hour" branch).</p>
+ * {@link VanillaVPPOption.ArgumentsImpl}. Running-hour limits are refused,
+ * as in C++.</p>
  *
  * @author Phase 5e.5b-CFC-d-287 port
  */
@@ -54,7 +54,7 @@ public class FdmVPPStepConditionFactory {
         this.args_ = args;
         QL.require(!(args.nStarts != VanillaVPPOption.NULL_INT
                       && args.nRunningHours != VanillaVPPOption.NULL_INT),
-                "start and running hour limit together is not supported");
+                "start and running hour limt together is not supported");
 
         if (args.nRunningHours == VanillaVPPOption.NULL_INT
                 && args.nStarts == VanillaVPPOption.NULL_INT) {
@@ -71,7 +71,7 @@ public class FdmVPPStepConditionFactory {
             case Vanilla -> 2 * args_.tMinUp + args_.tMinDown;
             case StartLimit -> FdmVPPStartLimitStepCondition.nStates(
                         args_.tMinUp, args_.tMinDown, args_.nStarts);
-            default -> throw new IllegalStateException("vpp type is not supported");
+            default -> throw new LibraryException("vpp type is not supported");
         };
 
         return new Uniform1dMesher(0.0, 1.0, nStates);
@@ -95,7 +95,7 @@ public class FdmVPPStepConditionFactory {
                 return new FdmVPPStartLimitStepCondition(
                         params, args_.nStarts, mesh, fuel, spark);
             default:
-                throw new IllegalStateException("vpp type is not supported");
+                throw new LibraryException("vpp type is not supported");
         }
     }
 }

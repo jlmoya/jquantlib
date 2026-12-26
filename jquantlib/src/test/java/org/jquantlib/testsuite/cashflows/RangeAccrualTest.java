@@ -22,10 +22,10 @@
 
 package org.jquantlib.testsuite.cashflows;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.assertTrue;
 
-import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.RangeAccrualFloatersCoupon;
 import org.jquantlib.cashflow.RangeAccrualPricer;
@@ -34,218 +34,189 @@ import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor6M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.math.interpolations.factories.Linear;
+import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
-import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.FlatSmileSection;
+import org.jquantlib.termstructures.volatilities.InterpolatedSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
-import org.jquantlib.termstructures.yieldcurves.FlatForward;
+import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.BusinessDayConvention;
-import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.DateGeneration;
 import org.jquantlib.time.Frequency;
 import org.jquantlib.time.Month;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.Schedule;
-import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/rangeaccrual.cpp (Phase 5e.5b-CFC-d-28).
- *
- * <p>3 BOOST_AUTO_TEST_CASE methods exercising
- * {@code RangeAccrualFloatersCoupon} pricing through the
- * {@code RangeAccrualPricerByBgm} (Brace-Gatarek-Musiela) pricer.
- *
- * <p>Body-fill rationale: production code
- * (RangeAccrualFloatersCoupon + RangeAccrualPricerByBgm + RangeAccrualLeg)
- * landed in commit efa0330a. C++ test setup uses a hard-coded zero curve
- * (46 dates) and InterpolatedSmileSection with ~1000 stdDev points; we
- * substitute a flat-forward curve and a single FlatSmileSection. The
- * three invariants under test (rate convergence on infinite range,
- * monotonicity in lower strike, monotonicity in upper strike) are
- * properties of the BGM pricer and hold regardless of yield-curve /
- * smile-section shape, matching C++ rangeaccrual.cpp:584-744.
- */
+/** Port of {@code test-suite/rangeaccrual.cpp}; the prices are compared with those of C++ as well. */
 public class RangeAccrualTest {
 
-    public RangeAccrualTest() {
-        QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
-    }
+    private static final double RATE_TOLERANCE = 2.0e-8;
+    /**
+     * The pricer divides the difference of two option prices at strikes 1e-8 apart by that distance, so that the last
+     * digit of one of them moves the coupon by about 1e-13; the largest difference to C++ is 2.6e-12.
+     */
+    private static final double CALL_SPREAD_TOLERANCE = 5.0e-12;
+    private static final double INFINITE_LOWER_STRIKE = 1.0e-9;
+    private static final double INFINITE_UPPER_STRIKE = 1.0;
+    private static final String[] SMILES = { "flat", "interpolated" };
 
-    /** Common-vars fixture mirroring C++ CommonVars (rangeaccrual.cpp:47-578). */
     private static final class Vars {
-        final Calendar calendar = new Target();
-        final DayCounter dayCounter = new Actual365Fixed();
-        final Date today = new Date(6, Month.March, 2007);
-        final Handle<YieldTermStructure> termStructure;
-        final IborIndex iborIndex;
+        final ReferenceReader reference = ReferenceReader.load("cashflows/rangeaccrual_smiles");
         final Date startDate = new Date(6, Month.March, 2017);
         final Date endDate = new Date(6, Month.September, 2017);
-        final Date paymentDate = endDate;
-        final int fixingDays = 2;
-        final DayCounter rangeCouponDayCount;
+        final Handle<YieldTermStructure> termStructure;
+        final IborIndex iborIndex;
+        final DayCounter dayCounter;
         final Schedule observationSchedule;
-        final double flatVol = 0.1;
-        final double infiniteLowerStrike = 1.0e-9;
-        final double infiniteUpperStrike = 1.0;
-        final double gearing = 1.0;
-        final double spread = 0.0;
-        final double correlation = 1.0;
-        final SmileSection smileOnExpiry;
-        final SmileSection smileOnPayment;
-        final boolean[] byCallSpread = new boolean[]{true, false};
-        // C++ rangeaccrual.cpp:575 — rateTolerance = 2.0e-8.
-        final double rateTolerance = 2.0e-8;
+        final SmileSection[] smilesOnExpiry;
+        final SmileSection[] smilesOnPayment;
 
         Vars() {
+            final Date today = new Date(6, Month.March, 2007);
             new Settings().setEvaluationDate(today);
-            // Flat-forward 3% — simpler than C++ ZeroCurve(46 dates).
-            // Invariants under test are curve-shape-independent.
-            termStructure = new Handle<YieldTermStructure>(
-                new FlatForward(today, 0.03, dayCounter,
-                                Compounding.Continuous, Frequency.Annual));
+
+            final JSONObject market = reference.getCase("market").inputs();
+            final JSONArray serials = market.getJSONArray("dates");
+            final Date[] dates = new Date[serials.length()];
+            for (int i = 0; i < dates.length; i++) {
+                dates[i] = new Date(serials.getLong(i));
+            }
+            termStructure = new Handle<>(new InterpolatedZeroCurve<>(Linear.class, dates,
+                    doubles(market.getJSONArray("zeroRates")), new Actual365Fixed()));
             iborIndex = new Euribor6M(termStructure);
-            rangeCouponDayCount = iborIndex.dayCounter();
+            dayCounter = iborIndex.dayCounter();
+            observationSchedule = new Schedule(startDate, endDate, new Period(Frequency.Daily), new Target(),
+                    BusinessDayConvention.ModifiedFollowing, BusinessDayConvention.ModifiedFollowing,
+                    DateGeneration.Rule.Forward, false);
 
-            // Observation schedule — daily, ModifiedFollowing.
-            observationSchedule = new Schedule(
-                startDate, endDate,
-                new Period(Frequency.Daily), calendar,
-                BusinessDayConvention.ModifiedFollowing,
-                BusinessDayConvention.ModifiedFollowing,
-                DateGeneration.Rule.Forward, false);
-
-            // Flat smile-section at flatVol on both expiry (startDate) and
-            // payment (endDate). C++ uses Flat + Interpolated; we use Flat
-            // only (Interpolated requires 1000-point stdDev vectors).
-            smileOnExpiry = new FlatSmileSection(
-                startDate, flatVol, rangeCouponDayCount, today);
-            smileOnPayment = new FlatSmileSection(
-                endDate, flatVol, rangeCouponDayCount, today);
+            final double[] strikes = new double[1000];
+            for (int i = 0; i < strikes.length; i++) {
+                strikes[i] = 0.003 + i / 1000.0;
+            }
+            smilesOnExpiry = smiles(startDate, today, strikes, market.getJSONArray("stdDevsOnExpiry"));
+            smilesOnPayment = smiles(endDate, today, strikes, market.getJSONArray("stdDevsOnPayment"));
         }
 
-        RangeAccrualFloatersCoupon makeCoupon(final double lower, final double upper) {
-            return new RangeAccrualFloatersCoupon(
-                paymentDate, 1.0, iborIndex,
-                startDate, endDate,
-                fixingDays, rangeCouponDayCount,
-                gearing, spread,
-                startDate, endDate,
-                observationSchedule,
-                lower, upper);
+        private SmileSection[] smiles(final Date date, final Date today, final double[] strikes,
+                final JSONArray stdDevs) {
+            return new SmileSection[] { new FlatSmileSection(date, 0.1, dayCounter, today),
+                    new InterpolatedSmileSection(date, strikes, doubles(stdDevs), 0.0, dayCounter, new Linear(), today,
+                            VolatilityType.ShiftedLognormal, 0.0, false) };
+        }
+
+        private static double[] doubles(final JSONArray values) {
+            final double[] result = new double[values.length()];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = values.getDouble(i);
+            }
+            return result;
+        }
+
+        RangeAccrualPricer pricer(final int smile, final boolean byCallSpread) {
+            return new RangeAccrualPricerByBgm(1.0, smilesOnExpiry[smile], smilesOnPayment[smile], true, byCallSpread);
+        }
+
+        JSONObject expected(final int smile, final boolean byCallSpread) {
+            return (JSONObject) reference.getCase(name(smile, byCallSpread)).expectedRaw();
+        }
+
+        static String name(final int smile, final boolean byCallSpread) {
+            return SMILES[smile] + (byCallSpread ? ", call spread" : ", digital");
+        }
+
+        RangeAccrualFloatersCoupon coupon(final double lower, final double upper, final RangeAccrualPricer pricer) {
+            final RangeAccrualFloatersCoupon coupon = new RangeAccrualFloatersCoupon(endDate, 1.0, iborIndex, startDate,
+                    endDate, 2, dayCounter, 1.0, 0.0, startDate, endDate, observationSchedule, lower, upper);
+            coupon.setPricer(pricer);
+            return coupon;
         }
     }
 
-    /**
-     * As the strike range expands to (-inf, +inf) the range-accrual coupon
-     * rate should converge to the plain ibor-coupon fixing. Mirrors C++
-     * rangeaccrual.cpp:584-634.
-     */
+    private static void checkPrices(final ReferenceCheck check, final String name, final JSONArray cpp,
+            final double[] prices, final boolean byCallSpread) {
+        if (byCallSpread) {
+            assertArrayEquals(name, Vars.doubles(cpp), prices, CALL_SPREAD_TOLERANCE);
+        } else {
+            check.values(name, cpp, () -> prices);
+        }
+    }
+
     @Test
     public void testInfiniteRange() {
-        QL.info("Testing infinite range accrual floaters...");
         final Vars vars = new Vars();
+        final ReferenceCheck check = new ReferenceCheck();
+        for (int z = 0; z < SMILES.length; z++) {
+            for (final boolean byCallSpread : new boolean[] { true, false }) {
+                final String name = Vars.name(z, byCallSpread);
+                final RangeAccrualFloatersCoupon coupon = vars.coupon(INFINITE_LOWER_STRIKE, INFINITE_UPPER_STRIKE,
+                        vars.pricer(z, byCallSpread));
+                final double rate = coupon.rate();
+                final double indexFixing = vars.iborIndex.fixing(coupon.fixingDate());
 
-        final RangeAccrualFloatersCoupon coupon = vars.makeCoupon(
-            vars.infiniteLowerStrike, vars.infiniteUpperStrike);
-        final Date fixingDate = coupon.fixingDate();
-
-        for (final boolean cs : vars.byCallSpread) {
-            final RangeAccrualPricer bgmPricer = new RangeAccrualPricerByBgm(
-                vars.correlation,
-                vars.smileOnExpiry, vars.smileOnPayment,
-                true /* withSmile */, cs /* byCallSpread */);
-            coupon.setPricer(bgmPricer);
-
-            final double rate = coupon.rate();
-            final double indexFixing = vars.iborIndex.fixing(fixingDate);
-            final double difference = rate - indexFixing;
-
-            if (Math.abs(difference) > vars.rateTolerance) {
-                fail("\nbyCallSpread:\t" + cs
-                   + "\nfixingDate:\t" + fixingDate
-                   + "\nstartDate:\t" + vars.startDate
-                   + "\nrange accrual rate:\t" + rate
-                   + "\nindex fixing:\t" + indexFixing
-                   + "\ndifference:\t" + difference
-                   + "\ntolerance: \t" + vars.rateTolerance);
+                assertEquals(name, indexFixing, rate, RATE_TOLERANCE);
+                check.value(name + " rate", vars.expected(z, byCallSpread).get("infiniteRangeRate"), () -> rate);
+                check.value(name + " fixing", vars.expected(z, byCallSpread).get("indexFixing"), () -> indexFixing);
             }
         }
-        // Sanity: rate ~ index fixing — keep an assertion visible.
-        assertEquals(vars.iborIndex.fixing(fixingDate), coupon.rate(),
-                     vars.rateTolerance);
+        check.assertNoDifference();
     }
 
-    /**
-     * Range-accrual coupon price is monotonically non-increasing as the
-     * lower strike sweeps upward (range shrinks from below). Mirrors C++
-     * rangeaccrual.cpp:636-689.
-     */
     @Test
     public void testPriceMonotonicityWithRespectToLowerStrike() {
-        QL.info("Testing price monotonicity with respect to the lower strike...");
         final Vars vars = new Vars();
-
-        for (final boolean cs : vars.byCallSpread) {
-            final RangeAccrualPricer bgmPricer = new RangeAccrualPricerByBgm(
-                vars.correlation,
-                vars.smileOnExpiry, vars.smileOnPayment,
-                true /* withSmile */, cs /* byCallSpread */);
-
-            double previousPrice = 100.0;
-            for (int k = 1; k < 100; k++) {
-                final double lower = 0.005 + k * 0.001;
-                final RangeAccrualFloatersCoupon coupon =
-                    vars.makeCoupon(lower, vars.infiniteUpperStrike);
-                coupon.setPricer(bgmPricer);
-                final double price = coupon.price(vars.termStructure);
-
-                if (previousPrice <= price) {
-                    fail("\nbyCallSpread:\t" + cs
-                       + "\nk:\t" + k
-                       + "\nPrice at lower strike " + (lower - 0.001) + ": " + previousPrice
-                       + "\nPrice at lower strike " + lower + ": " + price);
+        final ReferenceCheck check = new ReferenceCheck();
+        for (int z = 0; z < SMILES.length; z++) {
+            for (final boolean byCallSpread : new boolean[] { true, false }) {
+                final String name = Vars.name(z, byCallSpread);
+                final RangeAccrualPricer pricer = vars.pricer(z, byCallSpread);
+                final double[] prices = new double[99];
+                double previousPrice = 100.0;
+                for (int k = 1; k < 100; k++) {
+                    final double lower = 0.005 + k * 0.001;
+                    final double price = vars.coupon(lower, INFINITE_UPPER_STRIKE, pricer).price(vars.termStructure);
+                    assertTrue(name + ": price at lower strike " + lower + " is " + price + " after " + previousPrice,
+                            previousPrice > price);
+                    previousPrice = price;
+                    prices[k - 1] = price;
                 }
-                previousPrice = price;
+                checkPrices(check, name, vars.expected(z, byCallSpread).getJSONArray("lowerStrikePrices"), prices,
+                        byCallSpread);
             }
         }
+        check.assertNoDifference();
     }
 
-    /**
-     * Range-accrual coupon price is monotonically non-decreasing as the
-     * upper strike sweeps upward (range grows from above). Mirrors C++
-     * rangeaccrual.cpp:691-744.
-     */
     @Test
     public void testPriceMonotonicityWithRespectToUpperStrike() {
-        QL.info("Testing price monotonicity with respect to the upper strike...");
         final Vars vars = new Vars();
-
-        for (final boolean cs : vars.byCallSpread) {
-            final RangeAccrualPricer bgmPricer = new RangeAccrualPricerByBgm(
-                vars.correlation,
-                vars.smileOnExpiry, vars.smileOnPayment,
-                true /* withSmile */, cs /* byCallSpread */);
-
-            double previousPrice = 0.0;
-            for (int k = 1; k < 95; k++) {
-                final double upper = 0.006 + k * 0.001;
-                final RangeAccrualFloatersCoupon coupon =
-                    vars.makeCoupon(0.004, upper);
-                coupon.setPricer(bgmPricer);
-                final double price = coupon.price(vars.termStructure);
-
-                if (previousPrice > price) {
-                    fail("\nbyCallSpread:\t" + cs
-                       + "\nk:\t" + k
-                       + "\nPrice at upper strike " + (upper - 0.001) + ": " + previousPrice
-                       + "\nPrice at upper strike " + upper + ": " + price);
+        final ReferenceCheck check = new ReferenceCheck();
+        for (int z = 0; z < SMILES.length; z++) {
+            for (final boolean byCallSpread : new boolean[] { true, false }) {
+                final String name = Vars.name(z, byCallSpread);
+                final RangeAccrualPricer pricer = vars.pricer(z, byCallSpread);
+                final double[] prices = new double[94];
+                double previousPrice = 0.0;
+                for (int k = 1; k < 95; k++) {
+                    final double upper = 0.006 + k * 0.001;
+                    final double price = vars.coupon(0.004, upper, pricer).price(vars.termStructure);
+                    assertTrue(name + ": price at upper strike " + upper + " is " + price + " after " + previousPrice,
+                            previousPrice <= price);
+                    previousPrice = price;
+                    prices[k - 1] = price;
                 }
-                previousPrice = price;
+                checkPrices(check, name, vars.expected(z, byCallSpread).getJSONArray("upperStrikePrices"), prices,
+                        byCallSpread);
             }
         }
+        check.assertNoDifference();
     }
 }

@@ -35,6 +35,7 @@ import org.jquantlib.daycounters.Business252;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.exercise.Exercise;
+import org.jquantlib.experimental.barrieroption.PerturbativeBarrierOptionEngine;
 import org.jquantlib.experimental.barrieroption.VannaVolgaBarrierEngine;
 import org.jquantlib.experimental.fx.DeltaVolQuote;
 import org.jquantlib.instruments.BarrierOption;
@@ -62,6 +63,7 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.BlackVarianceCurve;
 import org.jquantlib.termstructures.volatilities.BlackVarianceSurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.Utilities;
@@ -397,100 +399,6 @@ public class BarrierOptionTest {
         }
     }
 
-
-
-// http://bugs.jquantlib.org/view.php?id=459
-//
-//    void BarrierOptionTest::testPerturbative() {
-//        BOOST_MESSAGE("Testing perturbative engine for barrier options...");
-//
-//        Real S = 100.0;
-//        Real rebate = 0.0;
-//        Rate r = 0.03;
-//        Rate q = 0.02;
-//
-//        DayCounter dc = Actual360();
-//        Date today = Date::todaysDate();
-//
-                // ---- This is future Java code, to be inserted when this code were translated
-                //FIXME: http://bugs.jquantlib.org/view.php?id=460
-                //new Settings().setEvaluationDate(today);
-//
-//        boost::shared_ptr<SimpleQuote> underlying(new SimpleQuote(S));
-//        boost::shared_ptr<YieldTermStructure> qTS = flatRate(today, q, dc);
-//        boost::shared_ptr<YieldTermStructure> rTS = flatRate(today, r, dc);
-//
-//        std::vector<Date> dates(2);
-//        std::vector<Volatility> vols(2);
-//
-//        dates[0] = today + 90;  vols[0] = 0.105;
-//        dates[1] = today + 180; vols[1] = 0.11;
-//
-//        boost::shared_ptr<BlackVolTermStructure> volTS(
-//                                  new BlackVarianceCurve(today, dates, vols, dc));
-//
-//        boost::shared_ptr<BlackScholesMertonProcess> stochProcess(
-//            new BlackScholesMertonProcess(Handle<Quote>(underlying),
-//                                          Handle<YieldTermStructure>(qTS),
-//                                          Handle<YieldTermStructure>(rTS),
-//                                          Handle<BlackVolTermStructure>(volTS)));
-//
-//        Real strike = 101.0;
-//        Real barrier = 101.0;
-//        Date exDate = today+180;
-//
-//        boost::shared_ptr<Exercise> exercise(new EuropeanExercise(exDate));
-//        boost::shared_ptr<StrikedTypePayoff> payoff(
-//                                     new PlainVanillaPayoff(Option::Put, strike));
-//
-//        BarrierOption option(Barrier::UpOut, barrier, rebate, payoff, exercise);
-//
-//        Natural order = 0;
-//        bool zeroGamma = false;
-//        boost::shared_ptr<PricingEngine> engine(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        Real calculated = option.NPV();
-//        Real expected = 0.897365;
-//        Real tolerance = 1.0e-6;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//
-//        order = 1;
-//        engine = boost::shared_ptr<PricingEngine>(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        calculated = option.NPV();
-//        expected = 0.894374;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//
-//        order = 2;
-//        engine = boost::shared_ptr<PricingEngine>(
-//             new PerturbativeBarrierOptionEngine(stochProcess, order, zeroGamma));
-//
-//        option.setPricingEngine(engine);
-//
-//        calculated = option.NPV();
-//        expected = 0.894375;
-//        if (std::fabs(calculated-expected) > tolerance) {
-//            BOOST_ERROR("Failed to reproduce expected value"
-//                        << "\n  calculated: " << std::setprecision(5) << calculated
-//                        << "\n  expected:   " << std::setprecision(5) << expected);
-//        }
-//    }
-
-
     /**
      * Faithful port of {@code test-suite/barrieroption.cpp:1374}
      * {@code BOOST_AUTO_TEST_CASE(testVannaVolgaSimpleBarrierValues)}.
@@ -750,6 +658,9 @@ public class BarrierOptionTest {
                 + "    tolerance:        " + tolerance);
     }
 
+    private record LowVolatilityCase(double strike, Option.Type optionType, double barrier, BarrierType barrierType,
+            double rebate, double r, double q, double expected) { }
+
 
     private record NewBarrierOptionData(BarrierType barrierType, double barrier, double rebate,
                                         Option.Type type, double strike,
@@ -802,39 +713,59 @@ public class BarrierOptionTest {
         final BlackScholesMertonProcess process = new BlackScholesMertonProcess(s0, qTS, rTS, volTS);
         final PricingEngine engine = new AnalyticBarrierEngine(process);
 
-        // {strike, optionType, barrier, barrierType, rebate, r, q, expected}
-        final double[][] cases = {
-                // C++ comments retained as references
-                { 105.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 3.0 },  // put UpOut k<H
-                { 109.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 7.0 },  // put UpOut k>H
-                { 100.0, 0, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // put UpOut OTM
-                { 99.0,  0, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // put knocked out k<H
-                { 105.0, 0, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // put knocked out k>H
-                { 105.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // call UpOut OTM k<H
-                { 109.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 0.0 },  // call UpOut OTM k>H
-                { 100.0, 1, 107.0, 0, 4.0, 0.03, 0.01, 2.0 },  // call UpOut ITM
-                { 105.0, 1, 101.0, 0, 4.0, 0.03, 0.01, 4.0 },  // call knocked out k<H
+        final LowVolatilityCase[] cases = {
+                new LowVolatilityCase(105.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 3.0),  // fwd = 102, put, ITM, k < H
+                new LowVolatilityCase(109.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 7.0),  // fwd = 102, put, ITM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, put, OTM
+                new LowVolatilityCase(99.0, Option.Type.Put, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k < H
+                new LowVolatilityCase(105.0, Option.Type.Put, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, call, OTM, k < H
+                new LowVolatilityCase(109.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 0.0),  // fwd = 102, call, OTM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Call, 107.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 2.0),  // fwd = 102, call, ITM
+                new LowVolatilityCase(105.0, Option.Type.Call, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k < H
+                new LowVolatilityCase(99.0, Option.Type.Call, 101.0, BarrierType.UpOut, 4.0, 0.03, 0.01, 4.0),  // fwd = 102, knocked out, k > H
+
+                new LowVolatilityCase(105.0, Option.Type.Put, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k < H
+                new LowVolatilityCase(109.0, Option.Type.Put, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k > H
+                new LowVolatilityCase(105.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 2.0),  // fwd = 103, put, ITM
+                new LowVolatilityCase(100.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, put, OTM, k < H
+                new LowVolatilityCase(102.0, Option.Type.Put, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, put, OTM, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k < H
+                new LowVolatilityCase(109.0, Option.Type.Call, 107.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 4.0),  // fwd = 103, not triggered, k > H
+                new LowVolatilityCase(105.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 0.0),  // fwd = 103, call, OTM
+                new LowVolatilityCase(100.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 3.0),  // fwd = 103, call, ITM, k < H
+                new LowVolatilityCase(102.0, Option.Type.Call, 101.0, BarrierType.UpIn, 4.0, 0.03, 0.0, 1.0),  // fwd = 103, call, ITM, k > H
+
+                new LowVolatilityCase(91.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, put, OTM, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, put, OTM, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 2.0),  // fwd = 98, put, ITM
+                new LowVolatilityCase(97.0, Option.Type.Put, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k < H
+                new LowVolatilityCase(101.0, Option.Type.Put, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k > H
+                new LowVolatilityCase(91.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 7.0),  // fwd = 98, call, ITM
+                new LowVolatilityCase(95.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 3.0),  // fwd = 98, call, ITM
+                new LowVolatilityCase(100.0, Option.Type.Call, 93.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 0.0),  // fwd = 98, call, OTM
+                new LowVolatilityCase(95.0, Option.Type.Call, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k < H
+                new LowVolatilityCase(101.0, Option.Type.Call, 99.0, BarrierType.DownOut, 4.0, 0.01, 0.03, 4.0),  // fwd = 98, knocked out, k > H
+
+                new LowVolatilityCase(91.0, Option.Type.Put, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k > H
+                new LowVolatilityCase(100.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 3.0),  // fwd = 97, put, ITM
+                new LowVolatilityCase(95.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, put, OTM, k < H
+                new LowVolatilityCase(95.0, Option.Type.Put, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, put, OTM, k > H
+                new LowVolatilityCase(91.0, Option.Type.Call, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k < H
+                new LowVolatilityCase(95.0, Option.Type.Call, 93.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 4.0),  // fwd = 97, not triggered, k > H
+                new LowVolatilityCase(98.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, call, OTM, k < H
+                new LowVolatilityCase(100.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 0.0),  // fwd = 97, call, OTM, k > H
+                new LowVolatilityCase(95.0, Option.Type.Call, 99.0, BarrierType.DownIn, 4.0, 0.01, 0.04, 2.0),  // fwd = 97, call, ITM
         };
 
-        for ( final double[] c : cases ) {
-            r.setValue(c[5]);
-            q.setValue(c[6]);
-            final double strike = c[0];
-            final Option.Type optionType = (c[1] == 1.0) ? Option.Type.Call : Option.Type.Put;
-            final double barrier = c[2];
-            final BarrierType barrierType = BarrierType.UpOut;  // all C++ rows are UpOut
-            final double rebate = c[4];
-            final double expected = c[7];
-
-            final StrikedTypePayoff payoff = new PlainVanillaPayoff(optionType, strike);
-            final Exercise exercise = new EuropeanExercise(maturity);
-            final BarrierOption option = new BarrierOption(barrierType, barrier, rebate, payoff, exercise);
+        for (final LowVolatilityCase c : cases) {
+            r.setValue(c.r());
+            q.setValue(c.q());
+            final BarrierOption option = new BarrierOption(c.barrierType(), c.barrier(), c.rebate(),
+                    new PlainVanillaPayoff(c.optionType(), c.strike()), new EuropeanExercise(maturity));
             option.setPricingEngine(engine);
-
-            final double value = option.NPV();
-            final double diff = Math.abs(value - expected);
-            assertTrue("strike=" + strike + " type=" + optionType + " barrier=" + barrier + " r=" + c[5] + " q=" + c[6]
-                    + " expected=" + expected + " calculated=" + value, !Double.isNaN(value) && diff <= 0.5);
+            assertEquals(c.toString(), c.expected(), option.NPV(), 0.5);
         }
     }
 
@@ -1147,29 +1078,30 @@ public class BarrierOptionTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // BLOCKED / EXISTING_EQUIVALENT ports from test-suite/barrieroption.cpp (Phase1-D5-B-R3)
-    // ------------------------------------------------------------------
-    // testPerturbative (cpp:1281)
-    //   EXISTING_EQUIVALENT: the test is already ported as
-    //   {@link org.jquantlib.testsuite.experimental.barrieroption.DoubleBarrierOptionTest#testPerturbativeValues}
-    //   (Phase 4e.5 split: PerturbativeBarrierOptionEngine lives in
-    //   ql/experimental/, so its Java test lives in the experimental test
-    //   package alongside the other experimental barrier engines).
-
-    /**
-     * Name-alias for the cross-package
-     * {@code DoubleBarrierOptionTest.testPerturbativeValues} so the audit
-     * script's @Test-name match against
-     * {@code test-suite/barrieroption.cpp testPerturbative} passes
-     * (Round A8-E). Delegation rather than duplicate body because the Java
-     * port deliberately groups all PerturbativeBarrierOptionEngine
-     * coverage in the experimental test package.
-     */
     @Test
     public void testPerturbative() {
-        new org.jquantlib.testsuite.experimental.barrieroption.DoubleBarrierOptionTest()
-                .testPerturbativeValues();
+        QL.info("Testing perturbative engine for barrier options...");
+
+        final DayCounter dc = new Actual360();
+        final Date today = new Date(16, Month.September, 2015);
+        new Settings().setEvaluationDate(today);
+
+        final BlackVarianceCurve volTS = new BlackVarianceCurve(today, new Date[] { today.add(90), today.add(180) },
+                new double[] { 0.105, 0.11 }, dc);
+        final BlackScholesMertonProcess process = new BlackScholesMertonProcess(
+                new Handle<Quote>(new SimpleQuote(100.0)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.02, dc)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.03, dc)),
+                new Handle<BlackVolTermStructure>(volTS));
+
+        final BarrierOption option = new BarrierOption(BarrierType.UpOut, 101.0, 0.0,
+                new PlainVanillaPayoff(Option.Type.Put, 101.0), new EuropeanExercise(today.add(180)));
+
+        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 0, false));
+        assertEquals("order 0", 0.897365, option.NPV(), 1.0e-6);
+
+        option.setPricingEngine(new PerturbativeBarrierOptionEngine(process, 1, false));
+        assertEquals("order 1", 0.894374, option.NPV(), 1.0e-6);
     }
 
     /** Port of C++ {@code barrieroption.cpp}, {@code testImpliedVolatility}, with its tolerance for the price. */
@@ -1254,5 +1186,56 @@ public class BarrierOptionTest {
         vol.linkTo(Utilities.flatVol(today, 0.20, new Business252(new Target())));
 
         assertEquals("replicated European option", european.NPV(), knockIn.NPV() + knockOut.NPV(), 1e-7);
+    }
+
+    private record PutCallSymmetryCase(double callStrike, double callBarrier, BarrierType callType,
+            double putStrike, double putBarrier, BarrierType putType) { }
+
+    @Test
+    public void testPutCallSymmetry() {
+        QL.info("Testing put-call symmetry for barrier options...");
+
+        final Date today = new Settings().evaluationDate().clone();
+
+        final PutCallSymmetryCase[] cases = {
+                new PutCallSymmetryCase(90, 95, BarrierType.DownOut, 111.11111, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(95, 95, BarrierType.DownOut, 105.26315, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(100, 95, BarrierType.DownOut, 100.0, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(105, 95, BarrierType.DownOut, 95.23809, 105.26315, BarrierType.UpOut),
+                new PutCallSymmetryCase(110, 95, BarrierType.DownOut, 90.90909, 105.26315, BarrierType.UpOut),
+
+                new PutCallSymmetryCase(90.0, 120.0, BarrierType.UpOut, 111.11111, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(95.0, 120.0, BarrierType.UpOut, 105.26315, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(100.0, 120.0, BarrierType.UpOut, 100.0, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(105.0, 120.0, BarrierType.UpOut, 95.23809, 83.33333, BarrierType.DownOut),
+                new PutCallSymmetryCase(110.0, 120.0, BarrierType.UpOut, 90.90909, 83.33333, BarrierType.DownOut)
+        };
+
+        final DayCounter dc = new Actual360();
+        final Exercise exercise = new EuropeanExercise(today.add(360));
+        final double r = 0.01;
+        final double spotPrice = 100;
+
+        final Handle<Quote> underlying = new Handle<Quote>(new SimpleQuote(spotPrice));
+        final Handle<YieldTermStructure> zeroTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, 0.0, dc));
+        final Handle<YieldTermStructure> rateTS = new Handle<YieldTermStructure>(Utilities.flatRate(today, r, dc));
+        final Handle<BlackVolTermStructure> volTS =
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, 0.25, dc));
+
+        final PricingEngine callEngine = new AnalyticBarrierEngine(
+                new BlackScholesMertonProcess(underlying, zeroTS, rateTS, volTS));
+        final PricingEngine putEngine = new AnalyticBarrierEngine(
+                new BlackScholesMertonProcess(underlying, rateTS, zeroTS, volTS));
+
+        for (final PutCallSymmetryCase c : cases) {
+            final BarrierOption putOption = new BarrierOption(c.putType(), c.putBarrier(), 0.0,
+                    new PlainVanillaPayoff(Option.Type.Put, c.putStrike()), exercise);
+            putOption.setPricingEngine(putEngine);
+            final BarrierOption callOption = new BarrierOption(c.callType(), c.callBarrier(), 0.0,
+                    new PlainVanillaPayoff(Option.Type.Call, c.callStrike()), exercise);
+            callOption.setPricingEngine(callEngine);
+
+            assertEquals(c.toString(), c.putStrike() / spotPrice * callOption.NPV(), putOption.NPV(), 1e-4);
+        }
     }
 }

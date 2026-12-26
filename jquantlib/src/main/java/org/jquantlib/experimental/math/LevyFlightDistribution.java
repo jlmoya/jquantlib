@@ -48,6 +48,10 @@ public class LevyFlightDistribution {
         this(1.0, 1.0);
     }
 
+    public LevyFlightDistribution(final double xm) {
+        this(xm, 1.0);
+    }
+
     public LevyFlightDistribution(final double xm, final double alpha) {
         QL.require(alpha > 0.0, "alpha must be larger than 0");
         this.xm_ = xm;
@@ -113,6 +117,11 @@ public class LevyFlightDistribution {
      */
     public double draw(final double u) {
         return xm_ * JQuantMath.pow(u, -1.0 / alpha_);
+    }
+
+    /** Returns a random variate drawn from {@code engine}. */
+    public double draw(final StandardRandomEngine engine) {
+        return draw(engine.uniform());
     }
 
     /** Parameter holder. */

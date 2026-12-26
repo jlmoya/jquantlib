@@ -132,6 +132,23 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
                 Constants.NULL_REAL);
     }
 
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation) {
+        this(cmsPricer, correlation, new Handle<YieldTermStructure>());
+    }
+
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation,
+            final Handle< YieldTermStructure > couponDiscountCurve, final int integrationPoints,
+            final VolatilityType volatilityType) {
+        this(cmsPricer, correlation, couponDiscountCurve, integrationPoints, volatilityType, Constants.NULL_REAL);
+    }
+
+    public LognormalCmsSpreadPricer(final CmsCouponPricer cmsPricer, final Handle< ? extends Quote > correlation,
+            final Handle< YieldTermStructure > couponDiscountCurve, final int integrationPoints,
+            final VolatilityType volatilityType, final double shift1) {
+        this(cmsPricer, correlation, couponDiscountCurve, integrationPoints, volatilityType, shift1,
+                Constants.NULL_REAL);
+    }
+
     /**
      * Full constructor. Mirrors C++ {@code LognormalCmsSpreadPricer} ctor.
      *
@@ -198,7 +215,7 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
         fixingDate_ = coupon_.fixingDate();
         paymentDate_ = coupon_.date();
 
-        today_ = new Settings().evaluationDate();
+        today_ = new Settings().evaluationDate().clone();
 
         // without a curve of its own the coupon is discounted with the curve of the first swap index; the rates do not
         // depend on it
@@ -392,9 +409,7 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
 
     @SuppressWarnings( "unused" )
     private double integrandNormal(final double x) {
-        // Currently unused — see Caspers (2015), eq. 3.20. Kept for API parity
-        // with C++ in case a follow-up refactor wants the integrand-form
-        // normal pricing instead of the closed-form Bachelier branch above.
+        // Caspers (2015), eq. 3.20. The normal case above has a closed form and does not need it.
         final double s = Constants.M_SQRT2 * x;
         final double beta =
                 phi_ * (gearing1_ * adjustedRate1_ + gearing2_ * adjustedRate2_ - k_ + Math.sqrt(fixingTime_) * (

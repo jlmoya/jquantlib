@@ -112,7 +112,7 @@ public class LongstaffSchwartzPathPricerTest {
      * <p>State at step t = Array{S1[t], S2[t]}. Basis: dim=2, order=2
      * Monomial multi-path basis (6 functions: 1, S1, S2, S1², S1·S2, S2²).
      * Mirrors the C++ test-suite/mclongstaffschwartzengine.cpp
-     * AmericanMaxPathPricer (Phase MC-extras carry-forward).
+     * AmericanMaxPathPricer.
      */
     private static final class SyntheticMultiPricer
             implements EarlyExercisePathPricer<MultiPath, Array> {

@@ -23,28 +23,22 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 
 /**
  * Gaussian {@link Sampler}: draws each component of {@code newPoint} from a normal distribution centred on
  * {@code currentPoint[i]} with standard deviation {@code sqrt(temp[i])}.
  *
- * <p>Java port of QuantLib v1.42.1 {@code SamplerGaussian} (in
- * {@code ql/experimental/math/hybridsimulatedannealingfunctors.hpp}). The C++ uses {@code std::mt19937} +
- * {@code std::normal_distribution<Real>}; this port uses {@link MersenneTwisterUniformRng} + {@link BoxMullerGaussianRng}
- * which is the closest in-library equivalent. Because of the algorithm difference the per-draw sequence does not match
- * C++ bit-for-bit, but the resulting empirical distribution is the same.
+ * <p>Java port of {@code SamplerGaussian} in {@code ql/experimental/math/hybridsimulatedannealingfunctors.hpp}.
  *
  * <p>The parameter space must support the entire real line for each dimension.
  */
 public final class SamplerGaussian implements Sampler {
 
-    private final BoxMullerGaussianRng< MersenneTwisterUniformRng > rng_;
+    private final StandardRandomEngine generator_;
 
     public SamplerGaussian(final long seed) {
-        this.rng_ = new BoxMullerGaussianRng<>(new MersenneTwisterUniformRng(seed));
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public SamplerGaussian() {
@@ -56,7 +50,7 @@ public final class SamplerGaussian implements Sampler {
         QL.require(newPoint.size() == currentPoint.size(), "Incompatible input");
         QL.require(newPoint.size() == temp.size(), "Incompatible input");
         for ( int i = 0; i < currentPoint.size(); ++i ) {
-            newPoint.set(i, currentPoint.get(i) + Math.sqrt(temp.get(i)) * rng_.next().value());
+            newPoint.set(i, currentPoint.get(i) + Math.sqrt(temp.get(i)) * generator_.normal(0.0, 1.0));
         }
     }
 }

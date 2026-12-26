@@ -23,8 +23,6 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 
 /**
@@ -37,13 +35,13 @@ public final class SamplerRingGaussian implements Sampler {
 
     private final Array lower_;
     private final Array upper_;
-    private final BoxMullerGaussianRng< MersenneTwisterUniformRng > rng_;
+    private final StandardRandomEngine generator_;
 
     public SamplerRingGaussian(final Array lower, final Array upper, final long seed) {
         QL.require(lower.size() == upper.size(), "Incompatible input");
         this.lower_ = lower.clone();
         this.upper_ = upper.clone();
-        this.rng_ = new BoxMullerGaussianRng<>(new MersenneTwisterUniformRng(seed));
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public SamplerRingGaussian(final Array lower, final Array upper) {
@@ -55,7 +53,7 @@ public final class SamplerRingGaussian implements Sampler {
         QL.require(newPoint.size() == currentPoint.size(), "Incompatible input");
         QL.require(newPoint.size() == temp.size(), "Incompatible input");
         for ( int i = 0; i < currentPoint.size(); ++i ) {
-            double v = currentPoint.get(i) + Math.sqrt(temp.get(i)) * rng_.next().value();
+            double v = currentPoint.get(i) + Math.sqrt(temp.get(i)) * generator_.normal(0.0, 1.0);
             while ( v < lower_.get(i) || v > upper_.get(i) ) {
                 if ( v < lower_.get(i) ) {
                     v = upper_.get(i) + v - lower_.get(i);

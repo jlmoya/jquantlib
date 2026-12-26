@@ -298,24 +298,28 @@ public class PiecewiseYieldCurveTest {
 
 		
 		public CommonVars() {
+			this(new Settings().evaluationDate().clone());
+		}
+
+		public CommonVars(final Date evaluationDate) {
 			// data
 			calendar = new Target();
 			settlementDays = 2;
 			
-			today = calendar.adjust(Date.todaysDate());
+			today = calendar.adjust(evaluationDate);
 			new Settings().setEvaluationDate(today);
 			
 			settlement = calendar.advance(today,settlementDays,TimeUnit.Days);
 			fixedLegConvention = BusinessDayConvention.Unadjusted;
 			fixedLegFrequency = Frequency.Annual;
-			fixedLegDayCounter = new org.jquantlib.daycounters.Thirty360();
+			fixedLegDayCounter = new Thirty360(Thirty360.Convention.BondBasis);
 			bondSettlementDays = 3;
-			bondDayCounter = new ActualActual(Convention.Bond);
+			bondDayCounter = new ActualActual(Convention.ISDA);
 			bondConvention = BusinessDayConvention.Following;
 			bondRedemption = 100.0;
 			bmaFrequency = Frequency.Quarterly;
 			bmaConvention = BusinessDayConvention.Following;
-			bmaDayCounter = new ActualActual(Convention.Bond);
+			bmaDayCounter = new ActualActual(Convention.ISDA);
 
 			deposits = depositData.length;
             fras = fraData.length;
@@ -608,7 +612,7 @@ public class PiecewiseYieldCurveTest {
         vars.calendar = new JointCalendar(new BMAIndex().fixingCalendar(),
                                           new USDLibor(new Period(3, TimeUnit.Months)).fixingCalendar(),
                                           JointCalendarRule.JoinHolidays);
-        vars.today = vars.calendar.adjust(Date.todaysDate());
+        vars.today = vars.calendar.adjust(new Settings().evaluationDate().clone());
         new Settings().setEvaluationDate(vars.today);
         vars.settlement = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
 
@@ -1059,13 +1063,7 @@ public class PiecewiseYieldCurveTest {
 	public void testParFraRegression() {
 	    QL.info("Testing regression for at-par FRA...");
 
-	    // Override the default CommonVars().today with the fixed regression date.
-	    final CommonVars vars = new CommonVars();
-	    vars.today = new Date(23, Month.February, 2023);
-	    new Settings().setEvaluationDate(vars.today);
-	    vars.settlement = vars.calendar.advance(vars.today, vars.settlementDays, TimeUnit.Days);
-
-	    // Rebuild FRA helpers with the fresh settlement (mirrors C++ vars.fraHelpers()).
+	    final CommonVars vars = new CommonVars(new Date(23, Month.February, 2023));
 	    final Euribor euribor3m = new Euribor(new Period(3, TimeUnit.Months), new Handle<YieldTermStructure>());
 	    final RateHelper[] fraHelpers = new RateHelper[vars.fras];
 	    for (int i = 0; i < vars.fras; i++) {
@@ -1111,18 +1109,7 @@ public class PiecewiseYieldCurveTest {
 	    }
 	}
 
-	/**
-	 * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:1034}
-	 * {@code BOOST_AUTO_TEST_CASE(testCA365Futures)}.
-	 * <p>
-	 * Verifies that a piecewise curve built from IMM-dated FuturesRateHelper
-	 * instances backed by an {@link Actual365Fixed} day counter does not throw
-	 * when its nodes are accessed. The C++ variant uses
-	 * {@code Actual365Fixed::Canadian} which Java does not yet expose; we fall
-	 * back to {@link Actual365Fixed} (Standard) since the test is a pure
-	 * NO_THROW probe of curve construction and node access — the specific
-	 * year-fraction convention does not affect whether the construction throws.
-	 */
+	/** C++ takes the Canadian convention, for which the futures helper lacks the reference period. */
 	@Test
 	public void testCA365Futures() {
 	    QL.info("Testing futures rate helpers with act/365 Canadian day counter...");
@@ -1140,7 +1127,6 @@ public class PiecewiseYieldCurveTest {
 	        immFutPrices[i] = new SimpleQuote(100.0 - immRates[i]);
 	    }
 
-	    // C++: Actual365Fixed(Canadian). Java: Standard variant (see Javadoc).
 	    final IborIndex index = new IborIndex("foo", new Period(3, TimeUnit.Months), 2, new Currency(),
 	                                          new Canada(), BusinessDayConvention.ModifiedFollowing, true,
 	                                          new Actual365Fixed());
@@ -1179,7 +1165,7 @@ public class PiecewiseYieldCurveTest {
 	    QL.info("Testing SwapRateHelper last relevant date...");
 
 	    new Settings().setEvaluationDate(new Date(22, Month.December, 2016));
-	    final Date today = new Settings().evaluationDate();
+	    final Date today = new Settings().evaluationDate().clone();
 
 	    final Handle<YieldTermStructure> flat3m = new Handle<YieldTermStructure>(
 	            new FlatForward(today, new Handle<Quote>(new SimpleQuote(0.02)), new Actual365Fixed()));
@@ -1255,233 +1241,6 @@ public class PiecewiseYieldCurveTest {
 	            ForwardRate.class, ConvexMonotone.class, IterativeBootstrap.class,
 	            vars.settlement, vars.instruments, new Actual360());
 	}
-
-	// =====================================================================
-	// Phase1-cert-D5-B-R4 — BLOCKED tests from v1.42.1 piecewiseyieldcurve.cpp
-	// (Re-verified 2026-05-20 by Round A6-A; see
-	// docs/migration/phase1-closure-remaining.md piecewiseyieldcurve bullet
-	// for the current cross-checked status.)
-	// =====================================================================
-	// The following tests are NOT ported; rationale documented per test below.
-	// Tracked for follow-up in Phase 2 / cert-yield-vanilla remediation.
-	//
-	// testConvexMonotoneForwardConsistency (cpp:770) — PORTED in Phase1.3-D5-A-CM.
-	//   ConvexMonotone interpolator was ported in Phase 1.1-A-562; the test was
-	//   unblocked by un-commenting + re-annotating the placeholder body. See
-	//   @Test testConvexMonotoneForwardConsistency() above.
-	//
-	// testLocalBootstrapConsistency (cpp:781) — PORTED in Phase1.4-D5-A-LB.
-	//   Closed by porting (1) ConvexMonotone.localInterpolate() — exposes
-	//   getExistingHelpers() and reuses the preExistingHelpers ctor on
-	//   ConvexMonotoneInterpolation; and (2) the body of
-	//   org.jquantlib.termstructures.LocalBootstrap.calculate() — sliding-window
-	//   PenaltyFunction over Levenberg-Marquardt mirroring v1.42.1
-	//   ql/termstructures/localbootstrap.hpp:134-258. Tolerance contract per the
-	//   C++ original: 1e-6 for testCurveConsistency / 1e-7 for testBMACurveConsistency.
-	//   See @Test testLocalBootstrapConsistency() above.
-	//
-	// testDefaultInstantiation (cpp:1067) — PORTED in Phase1-closure-A7-B-562
-	//   See @Test testDefaultInstantiation() above. Required infra ports of
-	//   MonotonicLogCubic + KrugerLog factories and a faithful port of
-	//   ConvexMonotoneInterpolation + ConvexMonotone factory (the latter at
-	//   ~730 LOC mirroring the C++ detail::SectionHelper hierarchy and the
-	//   ConvexMonotoneImpl::update() Hagan/West machinery).
-	//
-	// testLargeRates (cpp:1231) — BLOCKED
-	//   Java's IterativeBootstrap constructor only accepts a Curve class
-	//   parameter; the C++ overload taking (accuracy, minValue, maxValue,
-	//   maxRetries) — needed to override the default maxValue=3.0 search
-	//   bound — has no Java counterpart. Production-port effort: ~50 LOC
-	//   added to IterativeBootstrap + propagation through PiecewiseYieldCurve.
-	//
-	// testGlobalBootstrap (cpp:1304) — PORTED in Phase1.1-A-562
-	//   See @Test testGlobalBootstrap() below. Required port of SimpleZeroYield
-	//   trait class + InterpolatedSimpleZeroCurve (see Phase1.1-A-562-simplezero).
-	//
-	// testGlobalBootstrapPenalty (cpp:1386) — PORTED in Phase1.1-A-562
-	//   See @Test testGlobalBootstrapPenalty() below. Exercises both the
-	//   non-penalty and gradient-penalty branches of GlobalBootstrap.
-	//
-	// testGlobalBootstrapVariables (cpp:1484) — PORTED in Phase1.1-A-562
-	//   See @Test testGlobalBootstrapVariables() below. Required port of
-	//   SimpleQuoteVariables + AdditionalBootstrapVariables wiring into
-	//   GlobalBootstrap, plus FuturesConvAdjustmentQuote.
-	//
-	// testMultiCurveTwoPiecewiseYieldCurves (cpp:1545) — PORTED in Phase1.3-D5-A-MC2.
-	//   See @Test testMultiCurveTwoPiecewiseYieldCurves() below. The required
-	//   LazyObject.updating_ re-entry guard was already in place; the test wires
-	//   the full IborIborBasisSwapRateHelper + MultiCurve coordinator chain at
-	//   1e-10 tolerance.
-	//
-	// DEPRECATED audit notes preserved below (for traceability):
-	//
-	// _DEPRECATED_testMultiCurveTwoPiecewiseYieldCurves (cpp:1545) — was BLOCKED
-	//   Audit (Phase1-closure-A7-H-562): besides the GlobalBootstrap split,
-	//   this requires the full MultiCurve coordinator family — none of
-	//   which is in Java today:
-	//     * MultiCurve (ql/termstructures/multicurve.{hpp,cpp}, ~185 LOC):
-	//         Observer that owns its member curves via shared ownership and
-	//         routes update() to all of them; offers addBootstrappedCurve /
-	//         addNonBootstrappedCurve which (1) link the caller's internal
-	//         RelinkableHandle to the curve via a null-deleter shared_ptr so
-	//         the handle does not co-own the curve (avoids cycles), and (2)
-	//         return an external Handle whose shared_ptr aliases the MultiCurve
-	//         itself so all members stay alive until the MultiCurve dies.
-	//         The null-deleter aliasing-ctor pattern has no direct Java
-	//         analog — needs careful re-design of RelinkableHandle.linkTo()
-	//         and the external-Handle ownership story.
-	//     * MultiCurveBootstrap + MultiCurveBootstrapContributor +
-	//       MultiCurveBootstrapProvider (ql/termstructures/globalbootstrap.hpp,
-	//       ~65 LOC + the 5-method Contributor protocol):
-	//         The Contributor protocol splits the monolithic GlobalBootstrap
-	//         calculate() into five virtuals — setParentBootstrapper,
-	//         setupCostFunction, setCostFunctionArgument, evaluateCostFunction,
-	//         setToValid — and the MultiCurveBootstrap drives them as a
-	//         single concatenated Levenberg-Marquardt problem across all
-	//         contributors plus their observers.
-	//     * GlobalBootstrap (Java org.jquantlib.termstructures.yieldcurves.
-	//       GlobalBootstrap, currently 423 LOC) must implement
-	//       MultiCurveBootstrapContributor and short-circuit its local
-	//       calculate() when a parentBootstrapper_ is set (delegating to the
-	//       parent's runMultiCurveBootstrap()). This is the very gap called
-	//       out in the existing Javadoc: "MultiCurveBootstrap parent-
-	//       coordinator path is not ported — none of the v1.42.1 yield-curve
-	//       tests exercise it." That comment must be retracted as part of
-	//       any port.
-	//     * PiecewiseYieldCurve (Java) must implement MultiCurveBootstrap-
-	//       Provider and expose its bootstrap as a MultiCurveBootstrap-
-	//       Contributor* (or Java equivalent).
-	//   Effort estimate: ~600+ LOC of new infra with delicate observer /
-	//   shared-ownership semantics on top of the ~800 LOC GlobalBootstrap-
-	//   for-yield port already pending. Out of scope for a single sub-task.
-	//
-	// testMultiCurvePiecewiseYieldCurveAndSpreadedCurve (cpp:1684) — PORTED in Phase1.3-D5-A-MCSpread.
-	//   See @Test testMultiCurvePiecewiseYieldCurveAndSpreadedCurve() below.
-	//   Required: (1) port C++ LazyObject::setCalculated(bool) → added to Java
-	//   LazyObject; (2) call ts.setCalculated(true) in GlobalBootstrap.setupCostFunction
-	//   mirroring cpp:globalbootstrap.hpp:324; (3) re-arm setCalculated(true) on
-	//   every contributor's curve after o.update() in MultiCurveBootstrap.values()
-	//   because the observer cascade through MultiCurve.update() flips calculated
-	//   to false (this is more aggressive than the C++ pattern, which is a sufficient
-	//   adaptation for Java's observer model). All three landed in
-	//   Phase1.3-D5-A-MCSpread infra commit.
-	//
-	// DEPRECATED audit notes preserved below (for traceability):
-	//
-	// _DEPRECATED_testMultiCurvePiecewiseYieldCurveAndSpreadedCurve (cpp:1684) — was BLOCKED
-	//   Audit (Phase1.2-A1): the MultiCurve infrastructure is now in place
-	//   (Phase1.1-A2-MC family), and the SwapRateHelper(rate, ..., discountingCurve)
-	//   overload has been ported (Phase1.2-A1-SRH commit) so the test body can be
-	//   wired. However a full port reveals a residual Java-only blocker on top of
-	//   the C++ semantics: Java's LazyObject.update() resets calculated=false on
-	//   every observer notification (LazyObject.java:272), so when the LM
-	//   inner-loop calls swap.recalculate() inside evaluateCostFunction the swap
-	//   notifies its observers (the SwapRateHelper, and transitively the
-	//   PiecewiseYieldCurve under bootstrap), which immediately invalidates the
-	//   curve's calculated flag. The very next discount() lookup on the curve
-	//   (e.g. via ZeroSpreadedTermStructure inside the swap pricing engine) then
-	//   re-enters PiecewiseYieldCurve.performCalculations -> bootstrap.calculate
-	//   -> runMultiCurveBootstrap, blowing the stack on StackOverflowError. C++
-	//   does not exhibit this because its LazyObject uses an RAII `updating_`
-	//   flag plus a `validity_` mechanism that gates re-entry by source: a curve
-	//   under bootstrap is marked valid mid-iteration so re-entrant reads use
-	//   the cached interpolation. Closing this gap requires a port of the C++
-	//   LazyObject.setValidity() semantics (or equivalent: a per-bootstrap
-	//   freeze flag toggled by GlobalBootstrap.setupCostFunction /
-	//   evaluateCostFunction frames) — estimated ~30-50 LOC on LazyObject /
-	//   GlobalBootstrap, but cross-cutting enough to merit a dedicated
-	//   sub-task. Until that lands, this two-curve cyclic bootstrap cannot
-	//   converge in Java even though all the wiring (MultiCurve,
-	//   addNonBootstrappedCurve, SwapRateHelper discountingCurve overload,
-	//   ZeroSpreadedTermStructure) is present and correct.
-	//   Also still needs PiecewiseSpreadYieldCurve (Java absent) per the
-	//   original audit, but the C++ test itself does not require it — it uses
-	//   ZeroSpreadedTermStructure directly. The Spread* prerequisites remain a
-	//   prerequisite only for testPiecewiseSpreadYieldCurve below.
-	//
-	// testGlobalBootstrapInstrumentWeights (cpp:1742) — PORTED in Phase1-closure-A6-B-562
-	//   See @Test testGlobalBootstrapInstrumentWeights() below. Required an
-	//   align(GlobalBootstrap) commit to remove two non-upstream defensive guards
-	//   (post-minimize residual check + !alive.isEmpty() assertion).
-	//
-	// testPiecewiseSpreadYieldCurve (cpp:1895) — BLOCKED (Phase 1.3 partial — D5-A scope)
-	//   Re-audited in Phase1.3-D5-A: scope of new infra is unchanged. ~270 LOC
-	//   of new infra needed: SpreadBootstrapTraits<Discount> (~30 LOC),
-	//   InterpolatedSpreadDiscountCurve<Interpolator> (~230 LOC, spreaddiscountcurve.hpp
-	//   mirror — extends YieldTermStructure + InterpolatedCurve, multiplies a base
-	//   discount factor by an interpolated spread), PiecewiseSpreadYieldCurve
-	//   wrapper (~10 LOC). Plus integration of the new traits class into
-	//   PiecewiseYieldCurve.constructBaseClass() switch and IsAssignableFrom
-	//   routing. Deferred to Phase 1.4. NB: GlobalBootstrap-for-yield
-	//   prerequisite is now in place (Phase1.1-A-562), so the cpp testfn calling
-	//   testPiecewiseSpreadYieldCurveImpl<GlobalBootstrap>() second is unblocked
-	//   modulo the Spread infra. The dependency is *only* on the Spread classes.
-	//
-	// DEPRECATED audit notes preserved below (for traceability):
-	//
-	// _DEPRECATED_testPiecewiseSpreadYieldCurve (cpp:1895) — was BLOCKED
-	//   Audit (Phase1-closure-A7-H-562): Java has no PiecewiseSpreadYieldCurve.
-	//   The C++ class (ql/termstructures/yield/piecewisespreadyieldcurve.hpp,
-	//   38 LOC) is a thin template wrapper:
-	//     PiecewiseSpreadYieldCurve<Traits, Interpolator, Bootstrap> extends
-	//     PiecewiseYieldCurve<SpreadTraits<Traits>, Interpolator, Bootstrap>.
-	//   The wrapper itself is trivial, but it pulls in two prerequisites
-	//   absent from Java:
-	//     * detail::SpreadTraits<Traits> (ql/termstructures/yield/
-	//       spreadbootstraptraits.hpp, 27 LOC; the only specialisation
-	//       provided in v1.42.1 is SpreadTraits<Discount>): a Traits class
-	//       whose interpolated curve type is InterpolatedSpreadDiscountCurve.
-	//     * InterpolatedSpreadDiscountCurve<Interpolator> (ql/termstructures/
-	//       yield/spreaddiscountcurve.hpp, 229 LOC): an interpolated curve
-	//       that holds a base YieldTermStructure handle and multiplies its
-	//       discount factors by an interpolated spread-multiplier function.
-	//       This is *not* the same as Java's existing
-	//       InterpolatedPiecewiseZeroSpreadedTermStructure, which spreads a
-	//       zero rate rather than a discount-factor multiplier.
-	//   The test also drives the bootstrap with both IterativeBootstrap and
-	//   GlobalBootstrap, so the latter (still absent for yield curves in
-	//   Java) is a hard dependency. Total effort: ~350 LOC of new infra
-	//   on top of the GlobalBootstrap-for-yield port.
-	//
-	// testIterativeBootstrapRetries (cpp:1907) — BLOCKED
-	//   Requires FxSwapRateHelper (not in Java) plus the
-	//   IterativeBootstrap(accuracy, minValue, maxValue, maxAttempts) ctor
-	//   overload (Java has only the curve-class ctor).
-	//
-	// testCustomFuturesHelpers (cpp:2020) — BLOCKED
-	//   Requires Futures::Custom enum + the (price, startDate, length,
-	//   calendar, ...) and (price, startDate, endDate, ...) FuturesRateHelper
-	//   overloads, plus convexity-adjustment plumbing — Java has only the
-	//   IMM-date based overloads.
-	//
-	// testSwapHelpersWithOnceFrequency (cpp:2094) — BLOCKED
-	//   Requires the (rate, tenor, calendar, fixedFreq, ..., index, Frequency)
-	//   SwapRateHelper ctor that propagates a paymentFrequency to the
-	//   floating leg — Java's SwapRateHelper ctors assume the floating leg
-	//   frequency is derived from the index tenor. Also needs Estr OIS index
-	//   (Java has Eonia and partial OvernightIndex).
-	//
-	// testDepositForDates (cpp:2109) — BLOCKED
-	//   Requires (rate, fixingDate, index) DepositRateHelper overload — Java
-	//   has only (rate, tenor, ...) and (rate, index) variants.
-	//
-	// testFraForDates (cpp:2142) — BLOCKED
-	//   Requires (rate, startDate, endDate, index, Pillar::LastRelevantDate,
-	//   customPillarDate, useIndexedCoupon) FraRateHelper overload — Java
-	//   has only month-offset and period-offset variants.
-	//
-	// testDatedSwapHelpers (cpp:2201) — BLOCKED
-	//   Requires (rate, startDate, endDate, ...) SwapRateHelper overload —
-	//   Java has only tenor-based ctors.
-	//
-	// testSwapRateHelperSpotDate was BLOCKED on a Java A3 production bug in
-	// org.jquantlib.termstructures.yieldcurves.RelativeDateRateHelper.update():
-	// `evaluationDate` cached the live Settings DateProxy instead of a value
-	// snapshot, so the equality guard never fired after
-	// Settings.setEvaluationDate(...). Fixed in Phase1-closure-A7-C-562-rdrh by
-	// snapshotting via .clone() in the ctor and on each successful guard branch
-	// (mirrors C++ value semantics of bootstraphelper.hpp:127-147). Test is now
-	// ported below — see @Test testSwapRateHelperSpotDate.
 
 	/**
 	 * Faithful port of {@code test-suite/piecewiseyieldcurve.cpp:1112}
@@ -1743,9 +1502,6 @@ public class PiecewiseYieldCurveTest {
 	 * <p>
 	 * Java mapping notes:
 	 * <ul>
-	 *   <li>C++ {@code CommonVars(Date(23, Oct, 2025))} → {@link CommonVars} default ctor
-	 *       (today is irrelevant; the only date that matters is the curve reference =
-	 *       {@code vars.today}).</li>
 	 *   <li>C++ {@code GlobalBootstrap<CurveType>(1E-10, nullptr, nullptr, {w1, w2})} →
 	 *       Java {@code new GlobalBootstrap(PiecewiseYieldCurve.class, 1.0e-10, null, null, new double[]{w1, w2})}.</li>
 	 *   <li>C++ {@code GlobalBootstrap<CurveType>(helpers, addDates, addPenalties, 1E-10)}
@@ -1758,7 +1514,7 @@ public class PiecewiseYieldCurveTest {
 	public void testGlobalBootstrapInstrumentWeights() {
 	    QL.info("Testing global-bootstrap instrument weights...");
 
-	    final CommonVars vars = new CommonVars();
+	    final CommonVars vars = new CommonVars(new Date(23, Month.October, 2025));
 
 	    // build a curve with overdetermined helper set: two 6M deposits at 1% and 2%
 	    final RateHelper[] helpers = new RateHelper[2];
@@ -1824,10 +1580,9 @@ public class PiecewiseYieldCurveTest {
 	    // check that both approaches result in the same curve at t=0.3
 	    final double d1 = curve1.discount(0.3);
 	    final double d2 = curve2.discount(0.3);
-	    // C++ tolerance: 1E-13 (close-fraction). Java uses absolute-vs-relative; we mirror C++
-	    // by checking abs(d1-d2)/abs(d1) <= 1e-13.
 	    final double relErr = Math.abs(d1 - d2) / Math.abs(d1);
-	    final double tolerance = 1.0e-13;
+	    // 1e-13 percent in C++
+	    final double tolerance = 1.0e-15;
 	    if (relErr > tolerance) {
 	        throw new RuntimeException(String.format(
 	                "GlobalBootstrap weighted-vs-penalty mismatch at t=0.3: curve1=%.16f curve2=%.16f relErr=%.2e tol=%.2e",
@@ -2396,14 +2151,11 @@ public class PiecewiseYieldCurveTest {
 	 *       optimised via {@code SimpleQuoteVariables}.</li>
 	 *   <li>Assert that pillar dates differ (different helper sets).</li>
 	 *   <li>Assert that {@code curve.discount(pillar)} ≈ {@code curveFutures.discount(pillar)} at every
-	 *       deposit/swap pillar, tolerance 1e-6.</li>
+	 *       deposit/swap pillar, tolerance 1e-6 percent.</li>
 	 * </ol>
 	 *
 	 * <p>Java mapping:
 	 * <ul>
-	 *   <li>{@code CommonVars(Date(25, Sep, 2019))} → Java {@code CommonVars()} (uses today). The C++
-	 *       comment notes "fixed evaluationDate to make the test stable... It works for any date,
-	 *       but the tolerance varies"; today is fine at 1e-6 tolerance.</li>
 	 *   <li>{@code Curve = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>}.</li>
 	 *   <li>{@code Curve::bootstrap_type({firstSwap}, nullptr, penalties, 1e-12, nullptr, nullptr,
 	 *       make_shared<SimpleQuoteVariables>(...))} → Java 9-arg GlobalBootstrap ctor.</li>
@@ -2416,7 +2168,7 @@ public class PiecewiseYieldCurveTest {
 	public void testGlobalBootstrapVariables() {
 	    QL.info("Testing global-bootstrap with additional optimisation variables...");
 
-	    final CommonVars vars = new CommonVars();
+	    final CommonVars vars = new CommonVars(new Date(25, Month.September, 2019));
 
 	    // C++ Curve = PiecewiseYieldCurve<Discount, LogLinear, GlobalBootstrap>.
 	    final GlobalBootstrap bootstrap1 = new GlobalBootstrap(PiecewiseYieldCurve.class);
@@ -2517,8 +2269,8 @@ public class PiecewiseYieldCurveTest {
 	        throw new RuntimeException("GlobalBootstrap variables: pillar dates unexpectedly identical");
 	    }
 
-	    // (2) Deposit + swap rates must match at every helper pillar (tolerance 1e-6 per C++).
-	    final double tolerance = 1.0e-6;
+	    // (2) Deposit + swap rates must match at every helper pillar (1e-6 percent in C++).
+	    final double tolerance = 1.0e-8;
 	    for (final RateHelper rh : vars.instruments) {
 	        final Date pillar = rh.latestDate();
 	        final double d1 = curve.discount(pillar);
@@ -2989,23 +2741,25 @@ public class PiecewiseYieldCurveTest {
      *       interpolation is not flat (would be the symptom of forgotten
      *       {@code interpolation.update()}).</li>
      *   <li>Extrapolation preserves a constant spread vs the base curve beyond
-     *       the last pillar (1e-9).</li>
+     *       the last pillar.</li>
      *   <li>Accessors: dates / times / data / nodes all return helpers.length+1
      *       elements, with index 0 = (settlement, 0.0, 1.0).</li>
      *   <li>Round-trip: a manually constructed
      *       {@link InterpolatedSpreadDiscountCurve} fed the same base curve and
      *       {@code curve.dates()} / {@code curve.data()} reproduces the
-     *       bootstrapped discount factors at integer-year offsets (1e-9).</li>
+     *       bootstrapped discount factors at integer-year offsets.</li>
      * </ol>
      */
     @Test
     public void testPiecewiseSpreadYieldCurve() {
         QL.info("Testing PiecewiseSpreadYieldCurve...");
 
-        // Fix evaluation date for stability (mirrors C++ CommonVars vars(Date(23, Sep, 2019)).)
-        new Settings().setEvaluationDate(new Date(23, Month.September, 2019));
+        checkPiecewiseSpreadYieldCurve(IterativeBootstrap.class);
+        checkPiecewiseSpreadYieldCurve(GlobalBootstrap.class);
+    }
 
-        final CommonVars vars = new CommonVars();
+    private < B extends Bootstrap > void checkPiecewiseSpreadYieldCurve(final Class< B > bootstrap) {
+        final CommonVars vars = new CommonVars(new Date(23, Month.September, 2019));
         final DayCounter dc = new Actual365Fixed();
 
         // First, build the base curve. We can use any bootstrapping and interpolation.
@@ -3036,9 +2790,8 @@ public class PiecewiseYieldCurveTest {
         }
 
         // Spread curve uses LogLinear interpolation to give piecewise-constant spreads.
-        final PiecewiseSpreadYieldCurve< LogLinear, IterativeBootstrap > curve =
-                new PiecewiseSpreadYieldCurve< LogLinear, IterativeBootstrap >(
-                        LogLinear.class, IterativeBootstrap.class, baseCurve, helpers, new LogLinear());
+        final PiecewiseSpreadYieldCurve< LogLinear, B > curve = new PiecewiseSpreadYieldCurve< LogLinear, B >(
+                LogLinear.class, bootstrap, baseCurve, helpers, new LogLinear());
         curve.enableExtrapolation();
         final Handle< YieldTermStructure > curveHandle = new Handle< YieldTermStructure >(curve);
 
@@ -3067,7 +2820,7 @@ public class PiecewiseYieldCurveTest {
         // (2) Check that the curve has shape between pillars.
         Date prev = vars.settlement;
         for (int i = 0; i < helpers.length; i++) {
-            final Date pillar = helpers[i].latestDate();
+            final Date pillar = helpers[i].pillarDate();
             final double rate1 = curve.forwardRate(prev, pillar, dc, Compounding.Continuous, Frequency.Annual, true)
                     .rate();
             // mid point: prev + (pillar - prev)/2
@@ -3089,8 +2842,8 @@ public class PiecewiseYieldCurveTest {
             throw new RuntimeException(String.format(
                     "spread curve maxDate %s != base curve maxDate %s", maxDate, baseCurveImpl.maxDate()));
         }
-        final Date maxDateMinus1Y = vars.calendar.advance(maxDate, new Period(-1, TimeUnit.Years));
-        final Date maxDatePlus1Y = vars.calendar.advance(maxDate, new Period( 1, TimeUnit.Years));
+        final Date maxDateMinus1Y = maxDate.sub(new Period(1, TimeUnit.Years));
+        final Date maxDatePlus1Y = maxDate.add(new Period(1, TimeUnit.Years));
         final double rate1 = curve.forwardRate(maxDateMinus1Y, maxDate, dc, Compounding.Continuous, Frequency.Annual,
                 true).rate();
         final double rate2 = curve.forwardRate(maxDate, maxDatePlus1Y, dc, Compounding.Continuous, Frequency.Annual,
@@ -3100,7 +2853,8 @@ public class PiecewiseYieldCurveTest {
         final double baseRate2 = baseCurveImpl.forwardRate(maxDate, maxDatePlus1Y, dc, Compounding.Continuous,
                 Frequency.Annual, true).rate();
         final double spreadDelta = Math.abs((rate1 - baseRate1) - (rate2 - baseRate2));
-        if (spreadDelta > 1e-9) {
+        // 1e-9 percent in C++
+        if (spreadDelta > 1e-11 * Math.abs(rate2 - baseRate2)) {
             throw new RuntimeException(String.format(
                     "spread is not constant beyond last pillar: pre-spread=%.10f post-spread=%.10f delta=%.2e",
                     rate1 - baseRate1, rate2 - baseRate2, spreadDelta));
@@ -3133,13 +2887,13 @@ public class PiecewiseYieldCurveTest {
             throw new RuntimeException("first node " + nodes.get(0) + " != (settlement, 1.0)");
         }
         for (int i = 0; i < helpers.length; i++) {
-            if (!curve.dates()[i + 1].equals(helpers[i].latestDate())) {
+            if (!curve.dates()[i + 1].equals(helpers[i].pillarDate())) {
                 throw new RuntimeException(String.format(
                         "dates[%d] = %s != pillarDate(helpers[%d]) = %s", i + 1, curve.dates()[i + 1], i,
-                        helpers[i].latestDate()));
+                        helpers[i].pillarDate()));
             }
-            final double expectedTime = curve.timeFromReference(helpers[i].latestDate());
-            if (Math.abs(curve.times()[i + 1] - expectedTime) > 1e-14) {
+            final double expectedTime = curve.timeFromReference(helpers[i].pillarDate());
+            if (curve.times()[i + 1] != expectedTime) {
                 throw new RuntimeException(String.format(
                         "times[%d] = %.16f != %f", i + 1, curve.times()[i + 1], expectedTime));
             }
@@ -3162,7 +2916,7 @@ public class PiecewiseYieldCurveTest {
             final Date d = vars.settlement.add(new Period(i, TimeUnit.Years));
             final double d1 = curve.discount(d);
             final double d2 = rawCurve.discount(d);
-            if (Math.abs(d1 - d2) > 1e-9) {
+            if (Math.abs(d1 - d2) > 1e-11 * d2) {
                 throw new RuntimeException(String.format(
                         "round-trip discount mismatch at %dY (%s): bootstrap=%.10f raw=%.10f err=%.2e",
                         i, d, d1, d2, Math.abs(d1 - d2)));
@@ -3190,7 +2944,7 @@ public class PiecewiseYieldCurveTest {
     public void testSwapRateHelperWithCouponPricer() {
         QL.info("Testing SwapRateHelper with a custom coupon pricer...");
 
-        final Date savedEvaluationDate = new Settings().evaluationDate();
+        final Date savedEvaluationDate = new Settings().evaluationDate().clone();
         try {
             final Date today = new Date(15, Month.June, 2020);
             new Settings().setEvaluationDate(today);

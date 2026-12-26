@@ -232,8 +232,6 @@ public class VarianceSwapsTest {
      * result should be {@code v*v} for arbitrary intermediate
      * {@code (t1, v1)} (with {@code 0<=t1<t} and {@code 0<=v1<v}). For
      * {@code v=0.20} the expected fair variance is {@code 0.04}.
-     *
-     * <p>Tolerance: LOOSE 1e-2 (MC tier, Phase 5e.5b-CFC-d-180 spec).
      */
     @Test
     public void testMCVarianceSwap() {
@@ -249,7 +247,7 @@ public class VarianceSwapsTest {
         final double v1        = 0.10;
         final double v         = 0.20;
         final double expected  = 0.04;
-        final double tol       = 1.0e-2;  // LOOSE MC tier per task spec
+        final double tol       = 3.0e-4;
 
         final DayCounter dc = new Actual365Fixed();
         final Date today = Date.todaysDate();

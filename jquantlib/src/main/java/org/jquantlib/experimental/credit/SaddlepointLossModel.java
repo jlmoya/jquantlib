@@ -24,6 +24,7 @@ import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.experimental.math.CopulaPolicy;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.time.Date;
@@ -31,41 +32,15 @@ import org.jquantlib.time.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.ToDoubleBiFunction;
 
 /**
- * Saddle-point portfolio credit-default loss model — analytic kernels and basic Newton-Raphson saddle-point solver.
+ * Default losses of a portfolio by a saddle point expansion.
  *
- * <p>Java port of QuantLib v1.42.1
- * {@code template <class CP> class SaddlePointLossModel} (declared in
- * {@code ql/experimental/credit/saddlepointlossmodel.hpp}).
- *
- * <p>Implements the saddle-point expansion approach to portfolio credit
- * loss. Codependence is dealt with through a latent model. The model conditions on the systemic factor and integrates
- * indirectly. References: Martin/Thompson/Browne "Taking to the Saddle" (Risk 2001), Antonov et al (NumeriX 2005),
- * Annaert et al (Gent 2006), Huang/Oosterlee/Mesters (JCR 2007/JCF 2007).
- *
- * <p>This Phase 4m.7 port covers:
- * <ul>
- *   <li>Static analytic kernels: cumulant generating function K(s) and its
- *       1st-4th derivatives (the heart of every saddle-point method).</li>
- *   <li>Newton-Raphson saddle-point solver
- *       {@link #findSaddleNewton(double[], double[], double, double, int)}.</li>
- *   <li>Combined evaluator {@link #cgf0234DerivCond(double[], double[], double)}
- *       returning K, K2, K3, K4 in a single sweep (matches C++
- *       {@code CumGen0234DerivCond}).</li>
- * </ul>
- *
- * <p>Phase 4m.7c-b adds: basket-driven public dispatchers
- * ({@link #probOverLoss(Date, double)}, {@link #expectedTrancheLoss(Date)},
- * {@link #probOverPortfLoss(Date, double)}, {@link #probDensity(Date, double)},
- * {@link #splitVaRLevel(Date, double)}, {@link #percentile(Date, double)},
- * {@link #expectedShortfall(Date, double)}, {@link #lossDistribution(Date)}),
- * Brent-based saddle-point solver, and {@link SaddleObjectiveFunction} /
- * {@link SaddlePercObjFunction} inner Newton wrappers.
- *
- * <p>Deferred: {@code expectedShortfallSplitCond} (full ESF-split partition),
- * {@code conditionalExpectedTrancheLossCond} integration variant, and base-
- * correlation calibration helpers (small surface; out of time-cap).
+ * <p>The dependence between the names comes from a latent model. The results are conditional on the factor of the market
+ * and are integrated over it. The methods that take conditional probabilities and losses work on any set of names, the
+ * others on the basket of the model. References: Martin, Thompson and Browne, "Taking to the Saddle" (Risk 2001),
+ * Antonov et al. (NumeriX 2005), Annaert et al. (Gent 2006), Huang, Oosterlee and Mesters (JCR 2007, JCF 2007).
  *
  * @param <P> the {@link CopulaPolicy} bound through the underlying {@link ConstantLossLatentModel}
  */
@@ -495,10 +470,6 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
         return remainingNotional_;
     }
 
-    // ========================================================================
-    //  Phase 4m.7c-b — Basket-driven dispatchers + Brent saddle solver
-    // ========================================================================
-
     /** Cached remaining notional vector. */
     public final double[] remainingNotionalsArray() {
         return remainingNotionals_.clone();
@@ -646,6 +617,38 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
     }
 
     /**
+     * The same probability with fewer terms of the expansion. It is cheaper by little, as the search for the saddle point
+     * takes most of the time.
+     */
+    public final double probOverLossPortfCond1stOrder(final double[] invUncondProbs, final double loss,
+            final double[] mktFactor) {
+        if ( loss <= QL_EPSILON_LOCAL )
+            return 1.0;
+        final double relativeLoss = loss / remainingNotional_;
+        if ( relativeLoss >= 1.0 - QL_EPSILON_LOCAL )
+            return 0.0;
+
+        double averageRecovery = 0.0;
+        for ( int i = 0; i < remainingSize_; ++i ) {
+            averageRecovery += copula_.conditionalRecoveryInvP(invUncondProbs[i], i, mktFactor);
+        }
+        averageRecovery /= remainingSize_;
+        if ( relativeLoss > 1.0 - averageRecovery )
+            return 0.0;
+
+        final double saddlePt = findSaddle(invUncondProbs, relativeLoss, mktFactor);
+        if ( saddlePt == 0.0 )
+            return 0.5;
+        final double[] cumulants = cgf02DerivCond(buildCondProbs(invUncondProbs, mktFactor),
+                buildLossInDefRel(invUncondProbs, mktFactor), saddlePt);
+        final double exponent = cumulants[0] - relativeLoss * saddlePt + 0.5 * saddlePt * saddlePt * cumulants[1];
+        if ( Math.abs(exponent) > 700.0 )
+            return 0.0;
+        final double tail = JQuantMath.exp(exponent) * standardNormalCdf(-Math.abs(saddlePt) * Math.sqrt(cumulants[1]));
+        return saddlePt > 0.0 ? tail : 1.0 - tail;
+    }
+
+    /**
      * Conditional probability of the tranche losing more than the fractional amount {@code trancheLossFract} (in [0, 1]
      * of tranche notional). Mirrors C++ {@code probOverLossCond}.
      */
@@ -738,13 +741,84 @@ public class SaddlepointLossModel< P extends CopulaPolicy > extends DefaultLossM
             elCond += pBuf * remainingNotionals_[i] * (1.0 - rr);
         }
         final double saddlePt = findSaddle(invUncondProbs, lossPercRatio, mktFactor);
-        if ( saddlePt == 0.0 ) {
-            // ESF degenerate at saddle == 0: density / saddle blows up.
-            // C++ relies on the same expression; handle defensively.
-            return elCond * probOverLossPortfCond(invUncondProbs, lossPerc, mktFactor);
-        }
         return elCond * probOverLossPortfCond(invUncondProbs, lossPerc, mktFactor)
                 + (lossPerc - elCond) * probDensityCond(invUncondProbs, lossPerc, mktFactor) / saddlePt;
+    }
+
+    /** Expected shortfall of the tranche, conditional on the factor of the market. */
+    public final double expectedShortfallTrancheCond(final double[] invUncondProbs, final double lossPerc,
+            final double percentile, final double[] mktFactor) {
+        final double attachment = basket.attachmentAmount();
+        final double detachment = basket.detachmentAmount();
+        double correctionTerm = 0.0;
+        final double probLOver = probOverLossPortfCond(invUncondProbs, detachment, mktFactor);
+        if ( attachment > QL_EPSILON_LOCAL ) {
+            if ( lossPerc < attachment ) {
+                correctionTerm = ((detachment - 2.0 * attachment) * probOverLossPortfCond(invUncondProbs, lossPerc,
+                        mktFactor) + attachment * probLOver) / (1.0 - percentile);
+            } else {
+                correctionTerm = ((percentile - 1) * attachment + detachment * probLOver) / (1.0 - percentile);
+            }
+        }
+        return expectedShortfallFullPortfolioCond(invUncondProbs, Math.max(lossPerc, attachment), mktFactor)
+                + expectedShortfallFullPortfolioCond(invUncondProbs, detachment, mktFactor) - correctionTerm;
+    }
+
+    /** Parts of the names in the expected shortfall of the portfolio, conditional on the factor of the market. */
+    public final double[] expectedShortfallSplitCond(final double[] invUncondProbs, final double lossPerc,
+            final double[] mktFactor) {
+        final int n = remainingSize_;
+        final double[] lgds = buildLossInDefAbs(invUncondProbs, mktFactor);
+        final double[] p = buildCondProbs(invUncondProbs, mktFactor);
+        final double[] mu = new double[n];
+        final double[] vola = new double[n];
+        double muTot = 0.0;
+        double volaTot = 0.0;
+        for ( int i = 0; i < n; ++i ) {
+            mu[i] = lgds[i] * p[i] / remainingNotionals_[i];
+            muTot += lgds[i] * p[i];
+            vola[i] = lgds[i] * lgds[i] * p[i] * (1.0 - p[i]) / remainingNotionals_[i];
+            volaTot += lgds[i] * lgds[i] * p[i] * (1.0 - p[i]);
+        }
+        final double uEdisp = (lossPerc - muTot) / Math.sqrt(volaTot);
+        final double cumulative = standardNormalCdf(uEdisp);
+        final double density = new NormalDistribution().op(uEdisp);
+        final double[] partition = new double[n];
+        for ( int i = 0; i < n; ++i ) {
+            partition[i] = mu[i] * cumulative + vola[i] / volaTot * density;
+        }
+        return partition;
+    }
+
+    /** The cumulant generating function of the relative loss, integrated over the factor of the market. */
+    public double cumulantGenerating(final Date date, final double s) {
+        return integratedCumulant(date, (p, loss) -> cumulantGeneratingCond(p, loss, s));
+    }
+
+    /** First derivative of {@link #cumulantGenerating(Date, double)}. */
+    public double cumGen1stDerivative(final Date date, final double s) {
+        return integratedCumulant(date, (p, loss) -> cumGen1stDerivativeCond(p, loss, s));
+    }
+
+    /** Second derivative of {@link #cumulantGenerating(Date, double)}. */
+    public double cumGen2ndDerivative(final Date date, final double s) {
+        return integratedCumulant(date, (p, loss) -> cumGen2ndDerivativeCond(p, loss, s));
+    }
+
+    /** Third derivative of {@link #cumulantGenerating(Date, double)}. */
+    public double cumGen3rdDerivative(final Date date, final double s) {
+        return integratedCumulant(date, (p, loss) -> cumGen3rdDerivativeCond(p, loss, s));
+    }
+
+    /** Fourth derivative of {@link #cumulantGenerating(Date, double)}. */
+    public double cumGen4thDerivative(final Date date, final double s) {
+        return integratedCumulant(date, (p, loss) -> cumGen4thDerivativeCond(p, loss, s));
+    }
+
+    private double integratedCumulant(final Date date, final ToDoubleBiFunction< double[], double[] > conditional) {
+        final double[] inv = buildInvUncondProbs(date);
+        return copula_.integratedExpectedValue((final double[] v1) -> conditional.applyAsDouble(buildCondProbs(inv, v1),
+                buildLossInDefRel(inv, v1)));
     }
 
     /**

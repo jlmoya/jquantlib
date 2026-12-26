@@ -26,25 +26,11 @@ import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.time.*;
 
-import java.util.List;
-
 /**
- * Forward-declared interface placeholder for {@code YoYCapFloorTermPriceSurface}.
+ * What {@link YoYOptionletStripper} and {@link KInterpolatedYoYOptionletVolatilitySurface} ask of a surface of
+ * year-on-year cap and floor prices. {@link YoYCapFloorTermPriceSurface} is such a surface.
  *
- * <p>The concrete C++ class
- * {@code ql/experimental/inflation/yoycapfloortermpricesurface.hpp} is scheduled to land in Phase 2s Track C. Track B
- * (this track) needs to reference its API surface for {@link YoYOptionletStripper},
- * {@link InterpolatedYoYOptionletStripper}, and {@link KInterpolatedYoYOptionletVolatilitySurface}.
- *
- * <p>Strategy 1 pattern: define the interface here, in the same package as
- * Track B, capturing exactly the methods Track B needs. When Track C lands, its concrete
- * {@code YoYCapFloorTermPriceSurface} implements this interface (declaring
- * {@code implements YoYCapFloorTermPriceSurfaceLike}). No further refactoring is needed in Track B.
- *
- * <p>This mirrors the same pattern used in Phase 2r Track C for the
- * {@code YoYInflationCapFloorEngine} interface.
- *
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 public interface YoYCapFloorTermPriceSurfaceLike {
 
@@ -67,7 +53,7 @@ public interface YoYCapFloorTermPriceSurfaceLike {
     YoYInflationIndex yoyIndex();
 
     /** Implied YoY term structure (extracted from cap/floor data + nominal curve). */
-    YoYInflationTermStructure YoYTS();
+    YoYInflationTermStructure yoyTS();
 
     /** Observation lag for the YoY rate (typically 2-3 months). */
     Period observationLag();
@@ -85,19 +71,19 @@ public interface YoYCapFloorTermPriceSurfaceLike {
     Date baseDate();
 
     /** Cap strikes (sorted ascending). */
-    List< Double > capStrikes();
+    double[] capStrikes();
 
     /** Floor strikes (sorted ascending). */
-    List< Double > floorStrikes();
+    double[] floorStrikes();
 
     /** All strikes (caps and floors merged + sorted). */
-    List< Double > strikes();
+    double[] strikes();
 
     /** Available cap/floor maturities (tenors). */
-    List< Period > maturities();
+    Period[] maturities();
 
-    /** Smallest maturity present in the surface. */
-    Period minMaturity();
+    /** The date of the first maturity. */
+    Date minMaturity();
 
     /** Convert a tenor to a YoY option date. */
     Date yoyOptionDateFromTenor(Period p);

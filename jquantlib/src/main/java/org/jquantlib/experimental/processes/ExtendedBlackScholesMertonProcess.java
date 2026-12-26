@@ -60,6 +60,12 @@ public class ExtendedBlackScholesMertonProcess extends GeneralizedBlackScholesPr
 
     public ExtendedBlackScholesMertonProcess(final Handle< ? extends Quote > x0,
             final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
+            final Handle< BlackVolTermStructure > blackVolTS, final StochasticProcess1D.Discretization1D d) {
+        this(x0, dividendTS, riskFreeTS, blackVolTS, d, Discretization.Milstein);
+    }
+
+    public ExtendedBlackScholesMertonProcess(final Handle< ? extends Quote > x0,
+            final Handle< YieldTermStructure > dividendTS, final Handle< YieldTermStructure > riskFreeTS,
             final Handle< BlackVolTermStructure > blackVolTS, final StochasticProcess1D.Discretization1D d,
             final Discretization evolDisc) {
         super(x0, dividendTS, riskFreeTS, blackVolTS, d);

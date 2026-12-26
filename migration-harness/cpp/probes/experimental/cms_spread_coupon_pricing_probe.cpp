@@ -25,6 +25,9 @@
 //   {plain,capped,floored,collared}_{ln,sln,n} —
 //       second half of testCouponPricing: 4 cap/floor configurations times 3
 //       volatility regimes = 12 rate references for direct cross-check.
+//
+//   ex_coupon_{plain, capped, capped_underlying} —
+//       coupons with an ex-coupon date.
 
 #include <cstdio>
 #include <ql/version.hpp>
@@ -191,6 +194,27 @@ int main() {
         out.addCase(std::string("capped_")   + t.tag, inp_c, json{{"rate", capped}});
         out.addCase(std::string("floored_")  + t.tag, inp_f, json{{"rate", floored}});
         out.addCase(std::string("collared_") + t.tag, inp_x, json{{"rate", collared}});
+    }
+
+    // coupons with an ex-coupon date: the accrued period is negative from that date on
+    const Date start(23, February, 2028), end(23, February, 2029), exDate(9, February, 2029);
+    auto exCoupon = ext::make_shared<CmsSpreadCoupon>(end, 10000.0, start, end, 2, cms10y2y, 1.0, 0.0,
+                                                      Date(), Date(), Actual360(), false, exDate);
+    auto cappedExCoupon = ext::make_shared<CappedFlooredCmsSpreadCoupon>(
+        end, 10000.0, start, end, 2, cms10y2y, 1.0, 0.0, 0.03, Null<Rate>(), Date(), Date(), Actual360(),
+        false, exDate);
+    const std::vector<std::pair<std::string, ext::shared_ptr<Coupon>>> exCoupons = {
+        {"plain", exCoupon}, {"capped", cappedExCoupon}, {"capped_underlying", cappedExCoupon->underlying()}};
+    for (const auto& c : exCoupons) {
+        json periods = json::array(), trading = json::array();
+        for (const Date& d : {exDate - 1, exDate, end}) {
+            periods.push_back(c.second->accruedPeriod(d));
+            trading.push_back(c.second->tradingExCoupon(d));
+        }
+        out.addCase("ex_coupon_" + c.first, json{{"exCouponDate", exDate.serialNumber()}},
+                    json{{"exCouponDate", c.second->exCouponDate().serialNumber()},
+                         {"accruedPeriods", periods},
+                         {"tradingExCoupon", trading}});
     }
 
     out.write();

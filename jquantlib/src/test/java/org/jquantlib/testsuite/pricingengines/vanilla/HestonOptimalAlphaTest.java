@@ -40,7 +40,7 @@ public class HestonOptimalAlphaTest {
 
     @Test
     public void matchesCpp() {
-        final Date saved = new Settings().evaluationDate();
+        final Date saved = new Settings().evaluationDate().clone();
         try {
             final Date today = new Date(15, Month.January, 2026);
             final DayCounter dc = new Actual365Fixed();

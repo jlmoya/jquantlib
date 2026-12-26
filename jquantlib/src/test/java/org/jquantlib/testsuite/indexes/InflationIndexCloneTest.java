@@ -147,11 +147,6 @@ public class InflationIndexCloneTest {
 
     @Test
     public void yoyInflationIndex_cloneReturnsDistinctInstanceWithNewHandle() {
-        // No concrete YoYInflationTermStructure exists in this branch yet
-        // (Track B in Phase 2q L1 ports InterpolatedYoYInflationCurve), so we
-        // verify clone identity + metadata propagation + handle distinctness
-        // against empty handles. Forecast-through-handle is exercised by Track
-        // B's tests once the concrete curve lands.
         final Handle<YoYInflationTermStructure> tsA =
                 new Handle<YoYInflationTermStructure>();
         final Handle<YoYInflationTermStructure> tsB =

@@ -32,14 +32,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 
-/**
- * Smoke tests confirming {@link RecursiveLossModel} constructs cleanly with a
- * 1-factor {@link ConstantLossLatentModel} and rejects invalid arguments.
- *
- * <p>End-to-end Basket-driven loss-distribution cross-validation against
- * {@code RecursiveLossModel<GaussianCopulaPolicy>} is deferred — full Basket plumbing for credit-pool integration tests
- * is shared between {@code HomogeneousPoolLossModel} / {@code InhomogeneousPoolLossModel} and tracked separately.
- */
+/** A {@link RecursiveLossModel} can be built on a latent model with one factor and refuses wrong arguments. */
 public class RecursiveLossModelSmokeTest {
 
     private static ConstantLossLatentModel<GaussianCopulaPolicy> oneFactorCLLM(final int n) {

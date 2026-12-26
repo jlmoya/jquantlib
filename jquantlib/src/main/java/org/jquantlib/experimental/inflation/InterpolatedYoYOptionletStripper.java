@@ -36,6 +36,7 @@ import org.jquantlib.indexes.CPI;
 import org.jquantlib.indexes.YoYInflationIndex;
 import org.jquantlib.instruments.InflationCapFloor;
 import org.jquantlib.instruments.MakeYoYInflationCapFloor;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.interpolations.Interpolation.Interpolator;
 import org.jquantlib.math.interpolations.factories.Linear;
@@ -94,18 +95,22 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
 
     @Override
     public double minStrike() {
-        return yoyCapFloorTermPriceSurface_.strikes().get(0);
+        return yoyCapFloorTermPriceSurface_.strikes()[0];
     }
 
     @Override
     public double maxStrike() {
-        final List< Double > ks = yoyCapFloorTermPriceSurface_.strikes();
-        return ks.get(ks.size() - 1);
+        final double[] ks = yoyCapFloorTermPriceSurface_.strikes();
+        return ks[ks.length - 1];
     }
 
     @Override
     public List< Double > strikes() {
-        return yoyCapFloorTermPriceSurface_.strikes();
+        final List< Double > result = new ArrayList<>();
+        for ( final double k : yoyCapFloorTermPriceSurface_.strikes() ) {
+            result.add(k);
+        }
+        return result;
     }
 
     @Override
@@ -142,21 +147,19 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
         final DayCounter dc = s.dayCounter();
 
         // switch from caps to floors when out of floors
-        final List< Double > floorStrikes = s.floorStrikes();
-        final double maxFloor = floorStrikes.get(floorStrikes.size() - 1);
+        final double[] floorStrikes = s.floorStrikes();
+        final double maxFloor = floorStrikes[floorStrikes.length - 1];
         InflationCapFloor.Type useType = InflationCapFloor.Type.Floor;
-        final Period TPmin = s.maturities().get(0);
+        final Period TPmin = s.maturities()[0];
 
         // create a "fake index" based on Generic, this should work
         // provided that the lag and frequency are correct
-        final var hYoY = new Handle< YoYInflationTermStructure >(s.YoYTS());
+        final var hYoY = new Handle< YoYInflationTermStructure >(s.yoyTS());
         final YoYInflationIndex anIndex = new YYGenericCPI(frequency_, false, lag_,
                 new org.jquantlib.currencies.Currency(), hYoY);
 
         // strip each K separately
-        final List< Double > Ks = s.strikes();
-        for ( int i = 0; i < Ks.size(); ++i ) {
-            final double K = Ks.get(i);
+        for ( final double K : s.strikes() ) {
             if ( K > maxFloor ) {
                 useType = InflationCapFloor.Type.Cap;
             }
@@ -176,18 +179,16 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
             try {
                 final InflationCapFloor.Type useTypeFinal = useType;
                 found = solver.solve(
-                        new ObjectiveFunction(useTypeFinal, slope, K, lag_, fixingDays_, anIndex, s, p_, priceToMatch),
+                        new ObjectiveFunction(useTypeFinal, slope, K, anIndex, s, p_, priceToMatch),
                         solverTolerance, guess, lo, hi);
             } catch ( final RuntimeException re ) {
-                throw new RuntimeException("failed to find solution because: " + re.getMessage(), re);
+                throw new LibraryException("failed to find solution here because: " + re.getMessage(), re);
             }
 
             // ***create helpers***
             final double notional = 10000;  // work in bps
             final List< YoYOptionletHelper > helpers = new ArrayList<>();
-            final List< Period > mats = s.maturities();
-            for ( int j = 0; j < mats.size(); ++j ) {
-                final Period Tp = mats.get(j);
+            for ( final Period Tp : s.maturities() ) {
                 final double nextPrice = (useType == InflationCapFloor.Type.Cap)
                         ? s.capPrice(Tp, K)
                         : s.floorPrice(Tp, K);
@@ -236,7 +237,6 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
     private static final class ObjectiveFunction implements Ops.DoubleOp {
 
         private final double slope_;
-        private final boolean indexIsInterpolated_;
         private final double[] tvec_ = new double[2];
         private final Date[] dvec_ = new Date[2];
         private final double[] vvec_ = new double[2];
@@ -245,33 +245,27 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
         private final YoYCapFloorTermPriceSurfaceLike surf_;
         private final InflationCapFloorEngine p_;
 
-        @SuppressWarnings( "unused" )
-        ObjectiveFunction(final InflationCapFloor.Type type, final double slope, final double K, final Period lag,
-                final int fixingDays, final YoYInflationIndex anIndex, final YoYCapFloorTermPriceSurfaceLike surf,
+        ObjectiveFunction(final InflationCapFloor.Type type, final double slope, final double K,
+                final YoYInflationIndex anIndex, final YoYCapFloorTermPriceSurfaceLike surf,
                 final InflationCapFloorEngine p, final double priceToMatch) {
             this.slope_ = slope;
-            this.indexIsInterpolated_ = anIndex.interpolated();
             this.priceToMatch_ = priceToMatch;
             this.surf_ = surf;
             this.p_ = p;
 
-            // C++: builds capfloor of length=floor(0.5+timeFromReference(minMaturity()))
-            final int n = (int) Math.floor(
-                    0.5 + surf.timeFromReference(surf.yoyOptionDateFromTenor(surf.minMaturity())));
-            QL.require(n > 0, "first maturity in price surface not > 0: " + n);
-
+            final int n = (int) Math.floor(0.5 + surf.timeFromReference(surf.minMaturity()));
             this.capfloor_ = new MakeYoYInflationCapFloor(type, anIndex, n, surf.calendar(), surf.observationLag(),
-                    CPI.InterpolationType.AsIndex).withNominal(10000.0).withStrike(K).build();
+                    CPI.InterpolationType.Flat).withNominal(10000.0).withStrike(K).build();
 
             // shortest time available from price surface
-            // C++: dvec_[1] = surf_->minMaturity() + Period(7,Days)
-            // surf->minMaturity() returns a Period; + Period yields Period;
-            // assigning to Date implies the C++ has an implicit Date(...) cast.
-            // We simulate the intent: minMaturity_DATE + 7 days.
             dvec_[0] = surf.baseDate();
-            dvec_[1] = surf.yoyOptionDateFromTenor(surf.minMaturity()).add(new Period(7, TimeUnit.Days));
+            dvec_[1] = surf.minMaturity().add(new Period(7, TimeUnit.Days));
             tvec_[0] = surf.dayCounter().yearFraction(surf.referenceDate(), dvec_[0]);
             tvec_[1] = surf.dayCounter().yearFraction(surf.referenceDate(), dvec_[1]);
+
+            if ( !(n > 0) ) {
+                throw new LibraryException("first maturity in price surface not > 0: " + n);
+            }
 
             capfloor_.setPricingEngine(p_);
         }
@@ -287,7 +281,7 @@ public class InterpolatedYoYOptionletStripper< I extends Interpolator > extends 
             // could have Interpolator1D instead of Linear
             final var vCurve = new InterpolatedYoYOptionletVolatilityCurve< Linear >(
                     Linear.class, 0, new Target(), BusinessDayConvention.ModifiedFollowing, new Actual365Fixed(),
-                    surf_.observationLag(), surf_.frequency(), indexIsInterpolated_, dvec_, vvec_, -1.0, 3.0);
+                    surf_.observationLag(), surf_.frequency(), false, dvec_, vvec_, -1.0, 3.0);
             final var hCurve = new Handle< YoYOptionletVolatilitySurface >(vCurve);
             p_.setVolatility(hCurve);
             // hopefully this gets to the pricer ... then

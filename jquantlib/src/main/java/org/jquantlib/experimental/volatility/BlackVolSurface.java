@@ -26,6 +26,7 @@
 package org.jquantlib.experimental.volatility;
 
 import org.jquantlib.daycounters.DayCounter;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
@@ -101,11 +102,11 @@ public abstract class BlackVolSurface extends BlackAtmVolCurve {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackVolSurface > v = (pv != null) ? pv.visitor(BlackVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
-            super.accept(pv);
+            throw new LibraryException("not a BlackVolSurface term structure visitor");
         }
     }
 

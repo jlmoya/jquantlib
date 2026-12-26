@@ -56,12 +56,12 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * expressed via {@link ModifiedBesselFunction#i(double, double)}.
  *
  * <p>Same {@code sigma > 0.1} restriction as C++: low vol-of-vol causes
- * numerical issues in the propagator; the Monte-Carlo
- * {@code MCForwardEuropeanHestonEngine} is the recommended fallback in
- * that regime (deferred to a follow-up Phase).
+ * numerical issues in the propagator; use the Monte-Carlo
+ * {@link org.jquantlib.pricingengines.forward.MCForwardEuropeanHestonEngine} in
+ * that case.
  *
- * <p>Depends on {@link AnalyticHestonEngine#chF(Complex, double)} (Phase
- * 4a.5 A.5.2) and {@link GaussLegendreIntegration} (Phase 4a.5 A.5.1).
+ * <p>Depends on {@link AnalyticHestonEngine#chF(Complex, double)} and
+ * {@link GaussLegendreIntegration}.
  */
 public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.EngineImpl {
 
@@ -87,9 +87,7 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
     private final GaussLegendreIntegration outerIntegrator_;
 
     public AnalyticHestonForwardEuropeanEngine(final HestonProcess process) {
-        // C++ default is 144, but Java GaussLaguerreIntegration supports
-        // only n=128 (see Phase 2f WI-3 C.2 design note); use n=128 here.
-        this(process, 128);
+        this(process, 144);
     }
 
     public AnalyticHestonForwardEuropeanEngine(final HestonProcess process, final int integrationOrder) {
@@ -167,6 +165,20 @@ public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.En
 
         final ForwardVanillaOption.ResultsImpl res = (ForwardVanillaOption.ResultsImpl) results_;
         res.value = value;
+
+        res.additionalResults().put("dcf", expiryDcf);
+        res.additionalResults().put("qf", expiryDividendDiscount);
+        res.additionalResults().put("expiryRatio", expiryRatio);
+        res.additionalResults().put("resetRatio", resetRatio);
+        res.additionalResults().put("moneyness", moneyness);
+        res.additionalResults().put("s0", s0_.currentLink().value());
+        res.additionalResults().put("fwd", F);
+        res.additionalResults().put("resetTime", resetTime);
+        res.additionalResults().put("expiryTime", expiryTime);
+        res.additionalResults().put("P1Hat", p1p2hat[0]);
+        res.additionalResults().put("P2Hat", p1p2hat[1]);
+        res.additionalResults().put("phiRightLimit", phiRightLimit);
+        res.additionalResults().put("nuRightLimit", nuRightLimit);
     }
 
     /**

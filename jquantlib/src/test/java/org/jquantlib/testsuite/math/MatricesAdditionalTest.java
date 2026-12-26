@@ -22,39 +22,26 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.HouseholderReflection;
+import org.jquantlib.math.matrixutilities.HouseholderTransformation;
 import org.jquantlib.math.matrixutilities.Identity;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.PseudoSqrt;
+import org.jquantlib.math.matrixutilities.QRDecomposition;
+import org.jquantlib.math.matrixutilities.SVD;
 import org.jquantlib.math.matrixutilities.SparseMatrix;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
 /**
- * Java port of the C++ tests in test-suite/matrices.cpp not already covered
- * by the existing {@link MatrixTest} (Phase 5b).
- *
- * <p>The C++ file has 20 BOOST_AUTO_TEST_CASEs. {@link MatrixTest} already
- * covers eigenvectors, QR decomposition, matrix arithmetic, and clone/range
- * operators. The remaining cases addressed here are:
- * <ul>
- *   <li>{@code testInverse} (live).</li>
- *   <li>{@code testDeterminant} (live).</li>
- * </ul>
- *
- * <p>Phase 5b deferred (skeleton): testSqrt / testHighamSqrt / testSVD / testQRSolve /
- * testOrthogonalProjection (covered by separate Java OrthogonalProjectionsTest) /
- * testMoorePenroseInverse / testIterativeSolvers
- * (separate IterativeSolversTest exists) / testInitializers / testSparseMatrixMemory
- * (Java has no SparseMatrix) / testOperators / testPrincipalMatrixSqrt /
- * testCholeskySolverFor / testCholeskySolverForIncomplete / testHouseholderTransformation /
- * testHouseholderReflection.
- *
- * <p>Phase1-cert-D5-C-R2: ported {@code testCholeskyDecomposition} against the
- * 11x11 semidefinite test matrix; round-trip {@code L*L^T = m} to 1.0e-12.
+ * Port of {@code test-suite/matrices.cpp}, with the data and tolerances of C++. The eigenvectors and the QR decomposition
+ * are in {@link MatrixTest}, the orthogonal projections and the iterative solvers in tests of their own.
  */
 public class MatricesAdditionalTest {
 
@@ -193,7 +180,7 @@ public class MatricesAdditionalTest {
         // C++ matrices.cpp:174 — for M1, verify pseudoSqrt(A)*pseudoSqrt(A)^T ~ A
         // using SalvagingAlgorithm::None (which routes to CholeskyDecomposition).
         final Matrix m = PseudoSqrt.pseudoSqrt(M1(),
-                org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm.None);
+                PseudoSqrt.SalvagingAlgorithm.None);
         final Matrix prod = m.mul(m.transpose());
         final Matrix diff = prod.sub(M1());
         final double err = norm(diff);
@@ -208,9 +195,9 @@ public class MatricesAdditionalTest {
         // C++ matrices.cpp:194 — pseudoSqrt(M5, Higham) ~ pseudoSqrt(M6, None)
         // within 1e-4 (M6 is the precomputed nearest-correlation-matrix for M5).
         final Matrix tempSqrt = PseudoSqrt.pseudoSqrt(M5(),
-                org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm.Higham);
+                PseudoSqrt.SalvagingAlgorithm.Higham);
         final Matrix ansSqrt = PseudoSqrt.pseudoSqrt(M6(),
-                org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm.None);
+                PseudoSqrt.SalvagingAlgorithm.None);
         final double err = norm(ansSqrt.sub(tempSqrt));
         if (err > 1.0e-4) {
             fail("Higham matrix correction failed; error=" + err);
@@ -286,36 +273,76 @@ public class MatricesAdditionalTest {
         }
     }
 
+    private static Matrix M7() {
+        return new Matrix(new double[][] {
+                { 1.0, 0.3, 0.2 },
+                { 0.9, 1.0, 0.4 },
+                { 0.7, 1.2, 1.0 }
+        });
+    }
+
     @Test
     public void testQRSolve() {
-        QL.info("Testing QR solve...");
-        // C++ matrices.cpp:292 — for square non-singular matrices we expect
-        // A*x ~ b within 1e-12 after qrSolve. We restrict to M1, M2, I3 (3x3
-        // non-singular) plus M5 (4x4) to keep the test fast yet exercise the
-        // pivoting & Householder paths.
         final double tol = 1.0e-12;
         final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1234L);
-        final Matrix[] testMatrices = { M1(), M2(), I3(), M5() };
-        for (final Matrix A : testMatrices) {
-            for (int k = 0; k < 5; ++k) {
-                final double[] bArr = new double[A.rows()];
-                for (int i = 0; i < bArr.length; ++i) {
-                    bArr[i] = rng.next().value();
+        final double[][] big = new double[50][100];
+        for (int i = 0; i < 50; ++i) {
+            big[i][i] = i + 1.0;
+        }
+        final double[][] random = new double[50][200];
+        for (final double[] row : random) {
+            for (int j = 0; j < row.length; ++j) {
+                row[j] = rng.next().value();
+            }
+        }
+        final Matrix bigM = new Matrix(big);
+        final Matrix randM = new Matrix(random);
+        final Matrix[] testMatrices = { M1(), M2(), M3(), M3().transpose(), M4(), M4().transpose(), M5(), I3(),
+                M7(), bigM, bigM.transpose(), randM, randM.transpose() };
+
+        for (int m = 0; m < testMatrices.length; ++m) {
+            final Matrix A = testMatrices[m];
+            for (int k = 0; k < 10; ++k) {
+                final Array b = new Array(A.rows());
+                for (int i = 0; i < b.size(); ++i) {
+                    b.set(i, rng.next().value());
                 }
-                final Array b = new Array(bArr);
-                final Array x = org.jquantlib.math.matrixutilities.QRDecomposition.qrSolve(
-                        A, b, true, new Array(0));
-                final Array residual = A.mul(x).sub(b);
-                double r2 = 0.0;
-                for (int i = 0; i < residual.size(); ++i) {
-                    r2 += residual.get(i) * residual.get(i);
-                }
-                final double err = Math.sqrt(r2);
-                if (err > tol) {
-                    fail("A*x does not match b (norm=" + err + ")");
+                final Array x = QRDecomposition.qrSolve(A, b, true, new Array(0));
+                if (A.columns() >= A.rows()) {
+                    assertEquals("norm of A*x - b, matrix " + m, 0.0, norm2(A.mul(x).sub(b)), tol);
+                } else {
+                    assertEquals("norm of the difference to the least square solution, matrix " + m, 0.0,
+                            norm2(leastSquares(A, b).sub(x)), tol);
                 }
             }
         }
+    }
+
+    /** The solution of the singular value decomposition. */
+    private static Array leastSquares(final Matrix A, final Array b) {
+        final int n = A.columns();
+        final SVD svd = new SVD(A.clone());
+        final Matrix V = svd.V();
+        final Matrix U = svd.U();
+        final Array w = svd.singularValues();
+        final Array x = new Array(n);
+        for (int i = 0; i < n; ++i) {
+            if (w.get(i) > n * Constants.QL_EPSILON) {
+                double u = 0.0;
+                for (int k = 0; k < b.size(); ++k) {
+                    u += U.get(k, i) * b.get(k);
+                }
+                u /= w.get(i);
+                for (int j = 0; j < n; ++j) {
+                    x.set(j, x.get(j) + u * V.get(j, i));
+                }
+            }
+        }
+        return x;
+    }
+
+    private static double norm2(final Array a) {
+        return Math.sqrt(a.dotProduct(a));
     }
 
     @Test
@@ -495,11 +522,11 @@ public class MatricesAdditionalTest {
         QL.info("Testing principal matrix pseudo sqrt...");
         // C++ matrices.cpp:863 — for synthetic test correlation matrices,
         // sqrtRho is symmetric and sqrtRho*sqrtRho ~ rho.
-        final int[] dims = { 1, 4, 10 };
+        final int[] dims = { 1, 4, 10, 40 };
         for (final int n : dims) {
             final Matrix rho = createTestCorrelationMatrix(n);
             final Matrix sqrtRho = PseudoSqrt.pseudoSqrt(rho,
-                    org.jquantlib.math.matrixutilities.PseudoSqrt.SalvagingAlgorithm.Principal);
+                    PseudoSqrt.SalvagingAlgorithm.Principal);
             // symmetry
             final double symTol = 1e3 * org.jquantlib.math.Constants.QL_EPSILON;
             for (int i = 0; i < n; ++i) {
@@ -624,7 +651,7 @@ public class MatricesAdditionalTest {
         // testCholeskySolverFor body (C++ matrices.cpp:880).
         QL.info("Testing CholeskySolverFor...");
         final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1234L);
-        final int[] dims = { 1, 4, 10 };
+        final int[] dims = { 1, 4, 10, 25, 50 };
         for (final int n : dims) {
             final double[] bArr = new double[n];
             for (int i = 0; i < n; ++i) bArr[i] = rng.next().value();
@@ -708,24 +735,53 @@ public class MatricesAdditionalTest {
 
     @Test
     public void testHouseholderReflection() {
-        QL.info("Testing Householder Reflection...");
-        // C++ matrices.cpp:951 — subset of the C++ test (basis vectors only,
-        // skipping the random reflection loop which exercises a numerical
-        // tail that is sensitive to LAPACK-style normalization).
-        final double tol = 1e4 * org.jquantlib.math.Constants.QL_EPSILON;
+        final double tol = 1e4 * Constants.QL_EPSILON;
 
+        final Array e5 = unitVector(5, 0);
         for (int i = 0; i < 5; ++i) {
-            final Array e5 = unitVector(5, 0);
-            final Array e5_i = unitVector(5, i);
+            final Array ei = unitVector(5, i);
+            final HouseholderReflection reflection = new HouseholderReflection(e5);
+            assertClose("e" + i, e5, reflection.apply(ei), tol);
+            assertClose("pi e" + i, e5.mul(Math.PI), reflection.apply(ei.mul(Math.PI)), tol);
+            assertClose("e" + i + " + e0", e5.mul(i == 0 ? 2.0 : Constants.M_SQRT2), reflection.apply(ei.add(e5)),
+                    tol);
+        }
 
-            // Reflection(e5).apply(e5_i) ~ e5 (since e5_i and e5 have same norm 1).
-            final Array got = new org.jquantlib.math.matrixutilities
-                    .HouseholderReflection(e5).apply(e5_i);
-            for (int j = 0; j < 5; ++j) {
-                if (Math.abs(got.get(j) - e5.get(j)) > tol) {
-                    fail("HouseholderReflection e5*e5_" + i + " failed at j=" + j);
-                }
-            }
+        // limits
+        final Array e3 = unitVector(3, 0);
+        for (double x = 10; x > 1e-50; x *= 0.1) {
+            assertClose("x = " + x, e3.mul(Math.sqrt(10.0 * 10.0 + x * x)),
+                    new HouseholderReflection(e3).apply(new Array(new double[] { 10.0, x, 0.0 })), tol);
+            assertClose("x = " + x + ", third 1e-3", e3.mul(Math.sqrt(10.0 * 10.0 + x * x + 1e-3 * 1e-3)),
+                    new HouseholderReflection(e3).apply(new Array(new double[] { 10.0, x, 1e-3 })), tol);
+        }
+
+        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1234L);
+        for (int i = 0; i < 100; ++i) {
+            final Array v = random(rng);
+            final Matrix u = new HouseholderTransformation(v.div(norm2(v))).getMatrix();
+            final Array unit = unitVector(3, i % 3);
+            final Array eu = u.mul(unit);
+            final Array a = random(rng);
+            final Matrix H =
+                    new HouseholderTransformation(new HouseholderReflection(eu).reflectionVector(a)).getMatrix();
+            assertClose("random vector " + i, unit.mul(norm2(a)), u.mul(H).mul(a), tol);
+        }
+    }
+
+    private static Array random(final MersenneTwisterUniformRng rng) {
+        final double[] values = new double[3];
+        for (int i = 0; i < 3; ++i) {
+            values[i] = rng.next().value() - 0.5;
+        }
+        return new Array(values);
+    }
+
+    private static void assertClose(final String what, final Array expected, final Array calculated,
+            final double tol) {
+        assertEquals(what + ", size", expected.size(), calculated.size());
+        for (int j = 0; j < expected.size(); ++j) {
+            assertEquals(what + ", element " + j, expected.get(j), calculated.get(j), tol);
         }
     }
 

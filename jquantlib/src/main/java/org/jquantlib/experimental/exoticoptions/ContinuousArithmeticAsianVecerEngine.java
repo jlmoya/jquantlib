@@ -79,6 +79,23 @@ public class ContinuousArithmeticAsianVecerEngine extends ContinuousAveragingAsi
     private final int assetSteps_;
 
     public ContinuousArithmeticAsianVecerEngine(final GeneralizedBlackScholesProcess process,
+            final Handle< ? extends Quote > currentAverage, final Date startDate, final int timeSteps) {
+        this(process, currentAverage, startDate, timeSteps, 100);
+    }
+
+    public ContinuousArithmeticAsianVecerEngine(final GeneralizedBlackScholesProcess process,
+            final Handle< ? extends Quote > currentAverage, final Date startDate, final int timeSteps,
+            final int assetSteps) {
+        this(process, currentAverage, startDate, timeSteps, assetSteps, -1.0);
+    }
+
+    public ContinuousArithmeticAsianVecerEngine(final GeneralizedBlackScholesProcess process,
+            final Handle< ? extends Quote > currentAverage, final Date startDate, final int timeSteps,
+            final int assetSteps, final double z_min) {
+        this(process, currentAverage, startDate, timeSteps, assetSteps, z_min, 1.0);
+    }
+
+    public ContinuousArithmeticAsianVecerEngine(final GeneralizedBlackScholesProcess process,
             final Handle< ? extends Quote > currentAverage, final Date startDate, final int timeSteps,
             final int assetSteps, final double z_min, final double z_max) {
         this.process_ = process;

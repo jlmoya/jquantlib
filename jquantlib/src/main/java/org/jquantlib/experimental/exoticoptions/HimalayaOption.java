@@ -37,7 +37,6 @@ import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Date;
@@ -76,7 +75,7 @@ public class HimalayaOption extends MultiAssetOption {
         super.setupArguments(args);
 
         QL.require(HimalayaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final HimalayaOption.ArgumentsImpl arguments = (HimalayaOption.ArgumentsImpl) args;
         arguments.fixingDates = new ArrayList<>(fixingDates_);
     }

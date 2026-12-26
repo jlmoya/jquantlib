@@ -64,27 +64,8 @@ import org.junit.After;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/observable.cpp (Phase 5a).
- *
- * <p>5 BOOST_AUTO_TEST_CASE methods. Java equivalents:
- * <ul>
- *   <li>{@code testObservableSettings}: Phase 5e.5b-CFC-d-54 port via
- *       new {@link ObservableSettings} singleton.</li>
- *   <li>{@code testAsyncGarbagCollector} +
- *       {@code testMultiThreadingGlobalSettings}: Phase 5e.5b-CFC-d-307
- *       port as Java-idiomatic equivalents — exercise the JVM's actual
- *       GC + concurrent-modification + ObservableSettings paths against
- *       the same shape the C++ thread-safe variant stresses.</li>
- *   <li>{@code testDeepUpdate}: Phase 5a.5 carry-forward — requires
- *       {@code StrippedOptionletAdapter} interplay; the surface
- *       ({@code Observer.deepUpdate()}) is now present but the test
- *       body needs the full optionlet wiring (deferred).</li>
- *   <li>{@code testEmptyObserverList}: portable.</li>
- *   <li>{@code testAddAndDeleteObserverDuringNotifyObservers}: portable.</li>
- *   <li>{@code testDeferredObserverLifetime}: requires
- *       {@code ZeroCouponInflationSwapHelper} + Settings interplay;
- *       lifetime semantics are GC-dependent in Java.</li>
- * </ul>
+ * Port of {@code test-suite/observable.cpp}. The tests for the thread-safe observers use the threads and the garbage
+ * collection of Java.
  */
 public class ObservableTest {
 
@@ -453,7 +434,7 @@ public class ObservableTest {
     public void testDeepUpdate() {
         QL.info("Testing deep update of observers...");
 
-        final Date refDate = new Settings().evaluationDate();
+        final Date refDate = new Settings().evaluationDate().clone();
 
         ObservableSettings.instance().disableUpdates(true);
         try {
@@ -503,11 +484,8 @@ public class ObservableTest {
             vol.deepUpdate();
             final double v4 = vol.volatility(queryDate, 0.01);
 
-            // QL_CHECK_CLOSE(v?, expected, 1E-10): boost relative-percent tolerance,
-            // so the absolute tolerance is 1E-10 * 0.01 = 1E-12. We use a slightly
-            // looser absolute tolerance — still tight tier — to absorb cubic
-            // smile-section interpolation slack.
-            final double tol = 1.0E-12;
+            // 1e-10 percent
+            final double tol = 1.0E-12 * 0.20;
             assertEquals("v1 (initial cached vol)", 0.20, v1, tol);
             assertEquals("v2 (deferred quote update; cache unchanged)", 0.20, v2, tol);
             assertEquals("v3 (adapter.update() does not cascade)", 0.20, v3, tol);
@@ -639,7 +617,7 @@ public class ObservableTest {
 
         final Settings settings = new Settings();
         final Date today = new Date(24, Month.December, 2025);
-        final Date savedEvalDate = settings.evaluationDate();
+        final Date savedEvalDate = settings.evaluationDate().clone();
         try {
             settings.setEvaluationDate(today);
             final Handle<Quote> quote =

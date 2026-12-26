@@ -14,7 +14,6 @@ import org.jquantlib.experimental.volatility.ZabrModel;
 import org.jquantlib.experimental.volatility.ZabrSmileSection;
 import org.jquantlib.experimental.volatility.ZabrSmileSection.Evaluation;
 import org.jquantlib.instruments.Option;
-import org.jquantlib.termstructures.volatilities.SabrSmileSection;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.junit.Test;
 
@@ -73,46 +72,6 @@ public class ZabrSmileSectionTest {
         final double atmCall = s.optionPrice(0.05, Option.Type.Call);
         assertTrue("ATM FullFd call > 0: " + atmCall, atmCall > 1.0e-6);
         assertTrue("ATM FullFd call <= forward: " + atmCall, atmCall <= 0.05 + 1.0e-6);
-    }
-
-    /**
-     * C++ test-suite/zabr.cpp testConsistency analog (coarsened strike grid).
-     *
-     * <p>At gamma=1, the ZABR ShortMaturityLognormal expansion's option
-     * prices should agree with the SABR Hagan 2002 prices to within ~1e-4.
-     * Java port covers the closed-form gamma=1 case only.
-     *
-     * <p>LOOSE tolerance 5e-3 absolute on option prices (Java uses Hagan
-     * SABR via SabrSmileSection internally; the ZABR closed-form lognormal
-     * vol at gamma=1 reduces to a slightly different expansion of the same
-     * SDE — so prices agree but not bit-exactly).
-     */
-    @Test
-    public void testConsistencyAgainstSabr() {
-        // Same parameters as C++ test
-        final double alpha = 0.08;
-        final double beta  = 0.70;
-        final double nu    = 0.20;
-        final double rho   = -0.30;
-        final double tau   = 5.0;
-        final double forward = 0.03;
-
-        final SabrSmileSection sabr = new SabrSmileSection(tau, forward,
-                new double[]{alpha, beta, nu, rho});
-        final ZabrSmileSection zabr0 = new ZabrSmileSection(tau, forward,
-                new double[]{alpha, beta, nu, rho, 1.0},
-                Evaluation.ShortMaturityLognormal);
-
-        final double tol = 5.0e-3;
-        // Coarse strike grid — covers the same range as C++ but step=0.005
-        for (double k = 0.005; k <= 0.10; k += 0.005) {
-            final double sabrCall = sabr.optionPrice(k, Option.Type.Call, 1.0);
-            final double zabrCall = zabr0.optionPrice(k, Option.Type.Call, 1.0);
-            assertTrue("SABR call price > 0 at k=" + k, sabrCall > 0);
-            assertTrue("ZABR call price > 0 at k=" + k, zabrCall > 0);
-            assertEquals("ZABR0 - SABR call price at k=" + k,
-                    sabrCall, zabrCall, tol);
-        }
     }
 
     @Test

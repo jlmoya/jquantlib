@@ -43,8 +43,7 @@ import org.junit.Test;
  * discounting engine, IR curve and spot FX sensitivity, additional-results
  * map, and settlement-day handling (with and without an explicit calendar).
  *
- * <p>Tolerance: {@code 1.0e-4} relative for absolute closeness /
- * {@code 1.0e-10} for contracted-rate echo, mirroring the C++ test verbatim.
+ * <p>The tolerances of {@code QL_CHECK_CLOSE} in C++ are percentages.
  *
  * <p>Source: {@code test-suite/fxforward.cpp} v1.42.1 @ {@code 099987f0ca}.
  */
@@ -123,7 +122,7 @@ public class FxForwardTest {
 
         assertEquals(nominal, fwd.sourceNominal(), 0.0);
         assertEquals(nominal * forwardRate, fwd.targetNominal(),
-                1.0e-4 * Math.abs(nominal * forwardRate));
+                1.0e-6 * Math.abs(nominal * forwardRate));
         assertTrue(fwd.sourceCurrency().equals(vars.usd));
         assertTrue(fwd.targetCurrency().equals(vars.sgd));
     }
@@ -142,7 +141,7 @@ public class FxForwardTest {
                 vars.maturityDate, true);
 
         assertEquals(expectedRate, fwd1.forwardRate(),
-                1.0e-10 * Math.abs(expectedRate));
+                1.0e-12 * Math.abs(expectedRate));
 
         final double inputRate = 1.36;
         final FxForward fwd2 = new FxForward(
@@ -150,7 +149,7 @@ public class FxForwardTest {
                 vars.maturityDate, true);
 
         assertEquals(inputRate, fwd2.forwardRate(),
-                1.0e-10 * Math.abs(inputRate));
+                1.0e-12 * Math.abs(inputRate));
 
         // Verify contracted rate differs from fair-forward rate after pricing.
         final DiscountingFxForwardEngine engine = new DiscountingFxForwardEngine(
@@ -232,7 +231,12 @@ public class FxForwardTest {
 
         final double calculatedFairRate = fwd.fairForwardRate();
         assertEquals(expectedFairRate, calculatedFairRate,
-                1.0e-4 * Math.abs(expectedFairRate));
+                1.0e-6 * Math.abs(expectedFairRate));
+
+        final FxForward atmFwd = new FxForward(usdNominal, vars.usd, vars.sgd, calculatedFairRate,
+                vars.maturityDate, true);
+        atmFwd.setPricingEngine(engine);
+        assertEquals(0.0, atmFwd.NPV(), 1.0e-4);
     }
 
 
@@ -294,7 +298,7 @@ public class FxForwardTest {
         final double npvLong = longUsd.NPV();
         final double npvShort = shortUsd.NPV();
 
-        assertEquals(npvLong, -npvShort, 1.0e-4 * Math.abs(npvShort));
+        assertEquals(npvLong, -npvShort, 1.0e-6 * Math.abs(npvShort));
     }
 
 
@@ -385,7 +389,7 @@ public class FxForwardTest {
         final double dfSource = ((Double) add.get("sourceCurrencyDiscountFactor")).doubleValue();
         final double dfTarget = ((Double) add.get("targetCurrencyDiscountFactor")).doubleValue();
 
-        assertEquals(1.35, spotFx, 1.0e-4 * 1.35);
+        assertEquals(1.35, spotFx, 1.0e-6 * 1.35);
         assertTrue("0 < dfSource < 1", dfSource > 0.0 && dfSource < 1.0);
         assertTrue("0 < dfTarget < 1", dfTarget > 0.0 && dfTarget < 1.0);
     }

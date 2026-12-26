@@ -74,6 +74,15 @@ public class ConstNotionalCrossCurrencyBasisSwapRateHelper extends CrossCurrency
                 paymentLag, null);
     }
 
+    public ConstNotionalCrossCurrencyBasisSwapRateHelper(final Handle< org.jquantlib.quotes.Quote > basis,
+            final Period tenor, final int fixingDays, final Calendar calendar, final BusinessDayConvention convention,
+            final boolean endOfMonth, final IborIndex baseCurrencyIndex, final IborIndex quoteCurrencyIndex,
+            final Handle< YieldTermStructure > collateralCurve, final boolean isFxBaseCurrencyCollateralCurrency,
+            final boolean isBasisOnFxBaseCurrencyLeg, final Frequency paymentFrequency) {
+        this(basis, tenor, fixingDays, calendar, convention, endOfMonth, baseCurrencyIndex, quoteCurrencyIndex,
+                collateralCurve, isFxBaseCurrencyCollateralCurrency, isBasisOnFxBaseCurrencyLeg, paymentFrequency, 0);
+    }
+
     /**
      * Full constructor including the quote-currency payment frequency (new in C++ v1.43).
      *

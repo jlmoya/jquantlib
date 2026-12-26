@@ -22,10 +22,13 @@
 
 package org.jquantlib.testsuite.math.distributions;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.distributions.BivariateCumulativeNormalDistributionWe04DP;
 import org.jquantlib.math.distributions.BivariateCumulativeStudentDistribution;
 import org.jquantlib.math.distributions.CumulativeNormalDistribution;
 import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
@@ -35,35 +38,8 @@ import org.jquantlib.math.distributions.StochasticCollocationInvCDF;
 import org.junit.Test;
 
 /**
- * Java port of the C++ tests in test-suite/distributions.cpp that have no
- * existing Java equivalent (Phase 5b).
- *
- * <p>The C++ file has nine test cases. Java already covers:
- * <ul>
- *   <li>{@code testNormal} -> {@code NormalDistributionTest}, {@code CumulativeNormalDistributionTest}.</li>
- *   <li>{@code testBivariate} -> {@code BivariateNormalDistributionTest}.</li>
- *   <li>{@code testPoisson} / {@code testCumulativePoisson} / {@code testInverseCumulativePoisson}
- *     -> {@code PoissonNormalTest}, {@code CumulativePoissonDistributionTest},
- *     {@code InverseCumulativePoissonTest}.</li>
- *   <li>{@code testBivariateCumulativeStudentVsBivariate} -> partial coverage in
- *     {@code BivariateNormalDistributionTest} for the t -> Normal limit.</li>
- * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-22: {@code testBivariateCumulativeStudent} and
- * {@code testSankaranApproximation} are now body-filled against the new
- * {@link BivariateCumulativeStudentDistribution} and
- * {@link NonCentralCumulativeChiSquareSankaranApprox} ports respectively.
- *
- * <p>Phase 5e.5b-CFC-d-193: {@code testInvCDFviaStochasticCollocation} is
- * body-filled against the new {@link StochasticCollocationInvCDF} port. The
- * underlying inverse non-central chi-squared distribution differs between
- * implementations — Boost (C++) uses a Cornish–Fisher / Sankaran initial
- * guess refined by Halley, while Java uses
- * {@link InverseNonCentralCumulativeChiSquareDistribution} (a Brent solver
- * against {@link NonCentralCumulativeChiSquareDistribution}). For this test
- * both the {@code invCDF} argument to {@code StochasticCollocationInvCDF}
- * and the expected value come from the same Java implementation, so only
- * the collocation-truncation error is exercised (matching C++ semantics).
+ * Port of the tests of {@code test-suite/distributions.cpp} on the bivariate Student distribution, the approximation of
+ * Sankaran and the stochastic collocation. The others are in the test classes of the distributions.
  */
 public class DistributionsAdditionalTest {
 
@@ -86,11 +62,33 @@ public class DistributionsAdditionalTest {
      * extracted from the published reference paper's tables, so this is a
      * cross-validation against a non-QuantLib reference (no probe required).
      */
-    /** C++-name alias for `distributions.cpp::testBivariateCumulativeStudentVsBivariate`
-     * — the v1.42.1 test asserts BivariateCumulativeStudent → Bivariate normal as
-     * dof → infinity, which {@link #testBivariateCumulativeStudent()} validates. */
     @Test
-    public void testBivariateCumulativeStudentVsBivariate() { testBivariateCumulativeStudent(); }
+    public void testBivariateCumulativeStudentVsBivariate() {
+        QL.info("Testing bivariate cumulative Student t distribution for large N...");
+
+        // for this value, the distribution should be close to a bivariate normal distribution
+        final int n = 10000;
+
+        for (double rho = -1.0; rho < 1.01; rho += 0.25) {
+            final BivariateCumulativeStudentDistribution student = new BivariateCumulativeStudentDistribution(n, rho);
+            final BivariateCumulativeNormalDistributionWe04DP normal =
+                    new BivariateCumulativeNormalDistributionWe04DP(rho);
+
+            double avgDiff = 0.0;
+            int m = 0;
+            for (double x = -10; x < 10.1; x += 0.5) {
+                for (double y = -10; y < 10.1; y += 0.5) {
+                    final double calculated = student.op(x, y);
+                    final double expected = normal.op(x, y);
+                    assertEquals("rho=" + rho + " x=" + x + " y=" + y, expected, calculated, 4.0e-5);
+                    avgDiff += Math.abs(calculated - expected);
+                    ++m;
+                }
+            }
+            avgDiff /= m;
+            assertTrue("average difference " + avgDiff + " for rho=" + rho, avgDiff <= 3.0e-6);
+        }
+    }
 
     @Test
     public void testBivariateCumulativeStudent() {

@@ -116,7 +116,7 @@ public class AsianOptionTest {
         // data from "Implementing Derivatives Model",
         // Clewlow, Strickland, p.118-123
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final DayCounter dc = new Actual360();
 
@@ -342,7 +342,7 @@ public class AsianOptionTest {
         final DayCounter dc = new Actual360();
         // data from "Option Pricing Formulas", Haug, pag.96-97
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         QL.info("Today: " + today);
 

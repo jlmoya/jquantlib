@@ -23,7 +23,6 @@ package org.jquantlib.experimental.math;
 import org.jquantlib.QL;
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Sampler;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 import org.jquantlib.math.transcendental.JQuantMath;
 
@@ -40,13 +39,13 @@ public final class SamplerVeryFastAnnealing implements Sampler {
 
     private final Array lower_;
     private final Array upper_;
-    private final MersenneTwisterUniformRng generator_;
+    private final StandardRandomEngine generator_;
 
     public SamplerVeryFastAnnealing(final Array lower, final Array upper, final long seed) {
         QL.require(lower.size() == upper.size(), "Incompatible input");
         this.lower_ = lower.clone();
         this.upper_ = upper.clone();
-        this.generator_ = new MersenneTwisterUniformRng(seed);
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public SamplerVeryFastAnnealing(final Array lower, final Array upper) {
@@ -61,7 +60,7 @@ public final class SamplerVeryFastAnnealing implements Sampler {
         for ( int i = 0; i < currentPoint.size(); ++i ) {
             double v = lower_.get(i) - 1.0;
             while ( v < lower_.get(i) || v > upper_.get(i) ) {
-                final double draw = generator_.next().value();
+                final double draw = generator_.uniform();
                 final double sign = (0.5 < draw ? 1.0 : 0.0) - (draw < 0.5 ? 1.0 : 0.0);
                 final double y = sign * temp.get(i)
                         * (JQuantMath.pow(1.0 + 1.0 / temp.get(i), Math.abs(2.0 * draw - 1.0))

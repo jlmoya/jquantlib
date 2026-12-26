@@ -209,7 +209,7 @@ public class MissingQuotesTest {
 
     @Test
     public void testForwardSwapQuote() {
-        final Date saved = new Settings().evaluationDate();
+        final Date saved = new Settings().evaluationDate().clone();
         try {
             final Date evalDate = new Date(15, Month.June, 2020);
             new Settings().setEvaluationDate(evalDate);
@@ -271,7 +271,7 @@ public class MissingQuotesTest {
      */
     @Test
     public void testForwardSwapQuoteRebuildsOnEvalDateChange() {
-        final Date saved = new Settings().evaluationDate();
+        final Date saved = new Settings().evaluationDate().clone();
         try {
             final Date evalDate = new Date(15, Month.June, 2020);
             new Settings().setEvaluationDate(evalDate);
@@ -327,7 +327,7 @@ public class MissingQuotesTest {
 
     @Test
     public void testLastFixingQuote() {
-        final Date saved = new Settings().evaluationDate();
+        final Date saved = new Settings().evaluationDate().clone();
         try {
             final DayCounter dc = new Actual360();
             final Handle<YieldTermStructure> curve = new Handle<YieldTermStructure>(

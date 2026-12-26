@@ -36,6 +36,49 @@ import org.jquantlib.time.*;
  */
 public class CallableFixedRateBond extends CallableBond {
 
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, BusinessDayConvention.Following);
+    }
+
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter,
+            final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, 100.0);
+    }
+
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                new Date());
+    }
+
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final CallabilitySchedule putCallSchedule,
+            final Period exCouponPeriod) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, putCallSchedule, exCouponPeriod, new Calendar());
+    }
+
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final CallabilitySchedule putCallSchedule,
+            final Period exCouponPeriod, final Calendar exCouponCalendar) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, putCallSchedule, exCouponPeriod, exCouponCalendar, BusinessDayConvention.Unadjusted);
+    }
+
+    public CallableFixedRateBond(final int settlementDays, final double faceAmount, final Schedule schedule,
+            final double[] coupons, final DayCounter accrualDayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate, final CallabilitySchedule putCallSchedule,
+            final Period exCouponPeriod, final Calendar exCouponCalendar,
+            final BusinessDayConvention exCouponConvention) {
+        this(settlementDays, faceAmount, schedule, coupons, accrualDayCounter, paymentConvention, redemption,
+                issueDate, putCallSchedule, exCouponPeriod, exCouponCalendar, exCouponConvention, false);
+    }
+
     /**
      * Full ctor — mirrors C++ v1.42.1
      * {@code CallableFixedRateBond(Natural settlementDays, Real faceAmount, const Schedule&, const std::vector<Rate>&,

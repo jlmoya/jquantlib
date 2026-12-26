@@ -35,8 +35,8 @@ import java.util.Map;
  * Java port of QuantLib v1.42.1 {@code energycommodity.{hpp,cpp}}.
  * <p>
  * Subclasses implement {@link #quantity()} and the standard {@code Instrument} hooks (NPV calculation via a pricing
- * engine). The {@code arguments}/{@code results}/{@code engine} nested classes from the C++ implementation are deferred
- * to a follow-up commit.
+ * engine). All subclasses calculate their own value, so the classes for the arguments and results of an engine, which C++
+ * declares here, do not exist.
  */
 public abstract class EnergyCommodity extends Commodity {
 
@@ -92,7 +92,7 @@ public abstract class EnergyCommodity extends Commodity {
 
     public abstract Quantity quantity();
 
-    public final CommodityType commodityType() {
+    public CommodityType commodityType() {
         return commodityType_;
     }
 

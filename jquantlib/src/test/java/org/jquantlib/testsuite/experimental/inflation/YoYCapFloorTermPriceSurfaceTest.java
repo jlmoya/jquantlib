@@ -11,13 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jquantlib.Settings;
-import org.jquantlib.currencies.Europe.EURCurrency;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.experimental.inflation.InterpolatedYoYCapFloorTermPriceSurface;
 import org.jquantlib.indexes.CPI;
-import org.jquantlib.indexes.EURegion;
 import org.jquantlib.indexes.YoYInflationIndex;
+import org.jquantlib.indexes.inflation.EUHICP;
 import org.jquantlib.math.interpolations.factories.BicubicSpline;
 import org.jquantlib.math.interpolations.factories.Cubic;
 import org.jquantlib.math.interpolations.factories.Linear;
@@ -75,14 +74,6 @@ public class YoYCapFloorTermPriceSurfaceTest {
                 Compounding.Continuous, Frequency.Annual);
         final var nominalEUR = new Handle<YieldTermStructure>(euriborTS);
 
-        // YoY index on EU HICP — built directly via YoYInflationIndex
-        // (Java has no YYEUHICP wrapper; mirrors C++ YoYInflationIndex(make_shared<EUHICP>())
-        // which builds a ratio-based YoY).
-        final YoYInflationIndex yoyIndexEU = new YoYInflationIndex(
-                "YY_EUHICP", new EURegion(), false,
-                Frequency.Monthly, new Period(3, TimeUnit.Months),
-                new EURCurrency());
-
         // YoY rates curve
         final double[] yoyEUrates = {
                 0.0237951,
@@ -97,7 +88,7 @@ public class YoYCapFloorTermPriceSurfaceTest {
         final List<Double> rList = new ArrayList<>();
         final Date baseDate = InflationTermStructure.inflationPeriod(
                 eval.sub(new Period(1, TimeUnit.Months)),
-                yoyIndexEU.frequency()).first();
+                Frequency.Monthly).first();
         dList.add(baseDate);
         rList.add(yoyEUrates[0]);
         final Target cal = new Target();
@@ -116,14 +107,8 @@ public class YoYCapFloorTermPriceSurfaceTest {
         final var pYTSEU = new InterpolatedYoYInflationCurve<Linear>(Linear.class, eval,
                         curveDates, curveRates, Frequency.Monthly,
                         new Actual365Fixed());
-        // Re-create yoyIndex with this curve (cannot relink Handle without
-        // RelinkableHandle, but we need to build the index linked to the
-        // curve before passing to the surface).
-        final var yoyEU = new Handle<YoYInflationTermStructure>(pYTSEU);
-        final YoYInflationIndex yoyIndexEUlinked = new YoYInflationIndex(
-                "YY_EUHICP", new EURegion(), false,
-                Frequency.Monthly, new Period(3, TimeUnit.Months),
-                new EURCurrency(), yoyEU);
+        final YoYInflationIndex yoyIndexEU = new YoYInflationIndex(new EUHICP(),
+                new Handle<YoYInflationTermStructure>(pYTSEU));
 
         // Cap/floor data
         final double[] cStrikes = {0.02, 0.025, 0.03, 0.035, 0.04, 0.05};
@@ -159,22 +144,12 @@ public class YoYCapFloorTermPriceSurfaceTest {
             for (int j = 0; j < cfMaturities.length; j++)
                 fPrice.set(i, j, fPriceArr[i][j]);
 
-        final InterpolatedYoYCapFloorTermPriceSurface<BicubicSpline, Cubic> surf;
-        try {
-            surf = new InterpolatedYoYCapFloorTermPriceSurface<>(
-                    BicubicSpline.class, Cubic.class,
-                    /* fixingDays */ 0, new Period(3, TimeUnit.Months),
-                    yoyIndexEUlinked, CPI.InterpolationType.Linear,
-                    nominalEUR, new Actual365Fixed(), cal, bdc,
-                    cStrikes, fStrikes, cfMaturities, cPrice, fPrice);
-        } catch (final Exception e) {
-            // The full bootstrap path requires PiecewiseYoYInflationCurve
-            // to converge from the parity rates; if it fails the test
-            // surfaces the issue rather than silently passing.
-            fail("Surface construction failed: " + e.getClass().getSimpleName()
-                    + " " + e.getMessage());
-            return;
-        }
+        final var surf = new InterpolatedYoYCapFloorTermPriceSurface<>(
+                BicubicSpline.class, Cubic.class,
+                /* fixingDays */ 0, new Period(3, TimeUnit.Months),
+                yoyIndexEU, CPI.InterpolationType.Linear,
+                nominalEUR, new Actual365Fixed(), cal, bdc,
+                cStrikes, fStrikes, cfMaturities, cPrice, fPrice);
 
         // Run cases
         final ReferenceReader ref = ReferenceReader.load(REF_GROUP);

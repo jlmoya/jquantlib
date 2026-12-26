@@ -22,7 +22,6 @@ package org.jquantlib.experimental.math;
 
 import org.jquantlib.experimental.math.HybridSimulatedAnnealing.Probability;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.jquantlib.math.randomnumbers.SeedGenerator;
 import org.jquantlib.math.transcendental.JQuantMath;
 
@@ -35,10 +34,10 @@ import org.jquantlib.math.transcendental.JQuantMath;
  */
 public final class ProbabilityBoltzmann implements Probability {
 
-    private final MersenneTwisterUniformRng generator_;
+    private final StandardRandomEngine generator_;
 
     public ProbabilityBoltzmann(final long seed) {
-        this.generator_ = new MersenneTwisterUniformRng(seed);
+        this.generator_ = new StandardRandomEngine(seed);
     }
 
     public ProbabilityBoltzmann() {
@@ -53,7 +52,7 @@ public final class ProbabilityBoltzmann implements Probability {
                 tMax = temp.get(i);
             }
         }
-        final double u = generator_.next().value();
+        final double u = generator_.uniform();
         return (1.0 / (1.0 + JQuantMath.exp((newValue - currentValue) / tMax))) > u;
     }
 }

@@ -11,6 +11,7 @@ import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
+import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.cashflow.FixedDividend;
 import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -29,9 +30,12 @@ import org.jquantlib.instruments.QuantoForwardVanillaOption;
 import org.jquantlib.instruments.QuantoVanillaOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
+import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
+import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.quanto.QuantoBarrierEngine;
 import org.jquantlib.pricingengines.quanto.QuantoDoubleBarrierEngine;
@@ -39,12 +43,18 @@ import org.jquantlib.pricingengines.quanto.QuantoForwardPerformanceVanillaEngine
 import org.jquantlib.pricingengines.quanto.QuantoForwardVanillaEngine;
 import org.jquantlib.pricingengines.quanto.QuantoVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
+import org.jquantlib.pricingengines.vanilla.FdHestonVanillaEngine;
 import org.jquantlib.processes.BlackScholesMertonProcess;
+import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.processes.HestonProcess;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.BlackVolTermStructure;
+import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.LocalConstantVol;
+import org.jquantlib.termstructures.yieldcurves.QuantoTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
 import org.jquantlib.model.equity.HestonModel;
@@ -858,8 +868,6 @@ public class QuantoOptionTest {
 
         final YieldTermStructure domesticTS = Utilities.flatRate(today, domesticR, dc);
         final YieldTermStructure foreignTS  = Utilities.flatRate(today, foreignR, dc);
-        final YieldTermStructure divTS = Utilities.flatRate(today, q, dc);
-        final BlackVolTermStructure volTS = Utilities.flatVol(today, vol, dc);
         final BlackVolTermStructure fxVolTS = Utilities.flatVol(today, fxVol, dc);
 
         final FdmQuantoHelper fdmQuantoHelper = new FdmQuantoHelper(
@@ -877,22 +885,28 @@ public class QuantoOptionTest {
                     + "\n    expected:   " + expectedQuantoAdj);
         }
 
-        final double s = 100.0;
+        final double s = 100;
         final BlackScholesMertonProcess bsmProcess = new BlackScholesMertonProcess(
-                new Handle<Quote>(new SimpleQuote(s)), new Handle<YieldTermStructure>(divTS),
-                new Handle<YieldTermStructure>(domesticTS), new Handle<BlackVolTermStructure>(volTS));
+                new Handle<Quote>(new SimpleQuote(s)),
+                new Handle<YieldTermStructure>(Utilities.flatRate(today, q, dc)),
+                new Handle<YieldTermStructure>(domesticTS),
+                new Handle<BlackVolTermStructure>(Utilities.flatVol(today, vol, dc)));
         final double maturityTime = dc.yearFraction(today, today.add(new Period(6, TimeUnit.Months)));
         final double eps = 0.0002;
         final double scalingFactor = 1.25;
-        final FdmBlackScholesMesher mesher = new FdmBlackScholesMesher(3, bsmProcess, maturityTime, s, Double.NaN,
-                Double.NaN, eps, scalingFactor, Double.NaN, Double.NaN, new DividendSchedule(), fdmQuantoHelper, 0.0);
 
-        final double normInvEps = new InverseCumulativeNormal().op(1.0 - eps);
+        final double[] loc = new FdmBlackScholesMesher(3, bsmProcess, maturityTime, s,
+                Double.NaN, Double.NaN, eps, scalingFactor,
+                Constants.NULL_REAL, Constants.NULL_REAL, new DividendSchedule(), fdmQuantoHelper, 0.0).locations();
+
+        final double normInvEps = new InverseCumulativeNormal().op(1 - eps);
         final double sigmaSqrtT = vol * Math.sqrt(maturityTime);
         final double expectedDriftRate = domesticR - (q + expectedQuantoAdj);
         final double logFwd = Math.log(s) + expectedDriftRate * maturityTime;
-        assertEquals(logFwd - sigmaSqrtT * normInvEps * scalingFactor, mesher.location(0), tol);
-        assertEquals(Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor, mesher.location(2), tol);
+
+        assertEquals("lower grid boundary", logFwd - sigmaSqrtT * normInvEps * scalingFactor, loc[0], tol);
+        assertEquals("upper grid boundary", Math.log(s) + sigmaSqrtT * normInvEps * scalingFactor,
+                loc[loc.length - 1], tol);
     }
 
     @Test
@@ -983,21 +997,7 @@ public class QuantoOptionTest {
         }
     }
 
-    /**
-     * Phase 5e.5b-CFC-d-227 body-fill of C++
-     * {@code test-suite/quantooption.cpp::testAmericanQuantoOption}
-     * (v1.42.1 lines 1125-1255).
-     *
-     * <p>Prices an American call (S=100, K=105, T=9M, r_dom=2.5%, q=3%,
-     * vol=30%, fxVol=15%, corr=-0.75, single discrete dividend of 8.0 at
-     * 6M) with {@link FdBlackScholesVanillaEngine} plus an
-     * {@link FdmQuantoHelper}, and asserts agreement with the C++
-     * reference NPV {@code 8.90611734} at tolerance {@code 1e-4}.
-     *
-     * <p>The Heston model with constant variance, with and without a local volatility, gives the same value.
-     *
-     * <p>Tolerance: LOOSE (1e-4) — matches C++ {@code tol = 1e-4}.
-     */
+    /** Black-Scholes, Heston and Heston local volatility engines with one dividend. */
     @Test
     public void testAmericanQuantoOption() {
         QL.info("Testing American quanto-option values with PDEs...");
@@ -1058,18 +1058,35 @@ public class QuantoOptionTest {
                     + "\n    expected:   " + expected);
         }
 
-        final double v0 = vol * vol;
-        final double sigma = 1.0e-4;
-        final HestonModel hestonModel =
-                new HestonModel(new HestonProcess(domesticTS, divTS, spot, v0, 1.0, v0, sigma, 0.0));
-        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel, dividends, quantoHelper, 100, 400, 3, 1));
-        assertEquals("Heston model", expected, option.NPV(), tol);
+        // C++ prices the option a second time with the same engine where its message speaks of local volatility
+        option.setPricingEngine(new FdBlackScholesVanillaEngine(
+                bsmProcess, dividends, quantoHelper, 100, 400, 1));
+        final double localVolCalculated = option.NPV();
+        assertEquals("local volatility", expected, localVolCalculated, tol);
+        assertEquals("local volatility and Black-Scholes", bsCalculated, localVolCalculated, 1.0e-6);
 
+        final VanillaOption divOption = new VanillaOption(
+                new PlainVanillaPayoff(Option.Type.Call, strike),
+                new AmericanExercise(today, maturity));
+
+        final double v0    = vol * vol;
+        final double kappa = 1.0;
+        final double theta = v0;
+        final double sigma = 1e-4;
+        final double rho   = 0.0;
+
+        final HestonModel hestonModel = new HestonModel(
+                new HestonProcess(domesticTS, divTS, spot, v0, kappa, theta, sigma, rho));
+        divOption.setPricingEngine(new FdHestonVanillaEngine(hestonModel, dividends, quantoHelper, 100, 400, 3, 1,
+                FdmSchemeDesc.Hundsdorfer(), null, 1.0));
+        assertEquals("Heston model", expected, divOption.NPV(), tol);
+
+        final LocalVolTermStructure localConstVol = new LocalConstantVol(today, 2.0, dc);
         final HestonModel hestonModel05 = new HestonModel(
-                new HestonProcess(domesticTS, divTS, spot, 0.25 * v0, 1.0, 0.25 * v0, sigma, 0.0));
-        option.setPricingEngine(new FdHestonVanillaEngine(hestonModel05, dividends, quantoHelper, 100, 400, 3, 1,
-                FdmSchemeDesc.Hundsdorfer(), new LocalConstantVol(today, 2.0, dc)));
-        assertEquals("Heston local volatility model", expected, option.NPV(), tol);
+                new HestonProcess(domesticTS, divTS, spot, 0.25 * v0, kappa, 0.25 * theta, sigma, rho));
+        divOption.setPricingEngine(new FdHestonVanillaEngine(hestonModel05, dividends, quantoHelper, 100, 400, 3, 1,
+                FdmSchemeDesc.Hundsdorfer(), localConstVol, 1.0));
+        assertEquals("Heston local volatility model", expected, divOption.NPV(), tol);
     }
 
     /** Single C++ {@code QuantoDoubleBarrierOptionData} row. */

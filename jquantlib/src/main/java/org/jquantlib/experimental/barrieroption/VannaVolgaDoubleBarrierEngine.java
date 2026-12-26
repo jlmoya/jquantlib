@@ -120,6 +120,13 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
 
         QL.require(!domesticTS.empty(), "domestic yield curve is not defined");
         QL.require(!foreignTS.empty(), "foreign yield curve is not defined");
+
+        atmVol_.addObserver(this);
+        vol25Put_.addObserver(this);
+        vol25Call_.addObserver(this);
+        spotFX_.addObserver(this);
+        domesticTS_.addObserver(this);
+        foreignTS_.addObserver(this);
     }
 
     @Override
@@ -176,14 +183,8 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
         final double vanillaOption = BlackFormula.blackFormula(payoff.optionType(), payoff.strike(), forward,
                 strikeVol * Math.sqrt(T_), domesticTS_.currentLink().discount(T_));
 
-        // Already-touched short-circuits
-        final boolean outside = x0Quote.value() > a.barrier_hi || x0Quote.value() < a.barrier_lo;
-        if ( outside && a.barrierType == DoubleBarrierType.KnockOut ) {
-            r.value = 0.0;
-            return;
-        }
-        if ( outside && a.barrierType == DoubleBarrierType.KnockIn ) {
-            r.value = adaptVanDelta_ ? bsPriceWithSmile_ : vanillaOption;
+        if ( x0Quote.value() > a.barrier_hi || x0Quote.value() < a.barrier_lo ) {
+            setTouched(r, a.barrierType == DoubleBarrierType.KnockOut, vanillaOption);
             return;
         }
 
@@ -338,6 +339,19 @@ public class VannaVolgaDoubleBarrierEngine extends DoubleBarrierOption.EngineImp
         } else {
             r.value = inPrice;
         }
+        r.additionalResults().put("VanillaPrice", vanillaOption);
+        r.additionalResults().put("BarrierInPrice", inPrice);
+        r.additionalResults().put("BarrierOutPrice", outPrice);
+        r.additionalResults().put("lambda", lambda);
+    }
+
+    /** The results of an option with a barrier that is touched already: only the vanilla option is left. */
+    private void setTouched(final OneAssetOption.ResultsImpl r, final boolean out, final double vanillaOption) {
+        final double vanilla = adaptVanDelta_ ? bsPriceWithSmile_ : vanillaOption;
+        r.value = out ? 0.0 : vanilla;
+        r.additionalResults().put("VanillaPrice", vanilla);
+        r.additionalResults().put("BarrierInPrice", vanilla);
+        r.additionalResults().put("BarrierOutPrice", 0.0);
     }
 
     /**

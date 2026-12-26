@@ -59,6 +59,61 @@ public class DigitalCmsSpreadCoupon extends DigitalCoupon {
                 Position.Long, false, Constants.NULL_REAL, null, false);
     }
 
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike) {
+        this(underlying, callStrike, Position.Long);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition) {
+        this(underlying, callStrike, callPosition, false);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, Constants.NULL_REAL);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, Constants.NULL_REAL);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,
+            final double putStrike) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, putStrike, Position.Long);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,
+            final double putStrike, final Position putPosition) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, putStrike, putPosition,
+                false);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,
+            final double putStrike, final Position putPosition, final boolean isPutATMIncluded) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, putStrike, putPosition,
+                isPutATMIncluded, Constants.NULL_REAL);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,
+            final double putStrike, final Position putPosition, final boolean isPutATMIncluded,
+            final double putDigitalPayoff) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, putStrike, putPosition,
+                isPutATMIncluded, putDigitalPayoff, null);
+    }
+
+    public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
+            final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,
+            final double putStrike, final Position putPosition, final boolean isPutATMIncluded,
+            final double putDigitalPayoff, final DigitalReplication replication) {
+        this(underlying, callStrike, callPosition, isCallATMIncluded, callDigitalPayoff, putStrike, putPosition,
+                isPutATMIncluded, putDigitalPayoff, replication, false);
+    }
+
     /** Full ctor (matches C++ DigitalCmsSpreadCoupon ctor). */
     public DigitalCmsSpreadCoupon(final CmsSpreadCoupon underlying, final double callStrike,
             final Position callPosition, final boolean isCallATMIncluded, final double callDigitalPayoff,

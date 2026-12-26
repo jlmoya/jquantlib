@@ -34,7 +34,6 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 
@@ -63,7 +62,7 @@ public class TwoAssetCorrelationOption extends MultiAssetOption {
     protected void setupArguments(final PricingEngine.Arguments args) {
         super.setupArguments(args);
         QL.require(TwoAssetCorrelationOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final TwoAssetCorrelationOption.ArgumentsImpl moreArgs = (TwoAssetCorrelationOption.ArgumentsImpl) args;
         moreArgs.X2 = X2;
     }

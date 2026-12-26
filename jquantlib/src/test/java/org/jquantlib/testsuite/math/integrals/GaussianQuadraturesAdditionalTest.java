@@ -22,8 +22,11 @@
 
 package org.jquantlib.testsuite.math.integrals;
 
+import static org.jquantlib.math.Constants.QL_EPSILON;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
+import java.util.Arrays;
 import java.util.function.Function;
 
 import org.jquantlib.QL;
@@ -44,41 +47,12 @@ import org.jquantlib.math.integrals.GaussianQuadrature;
 import org.jquantlib.math.integrals.MomentBasedGaussianPolynomial;
 import org.jquantlib.math.integrals.MultiDimGaussianIntegration;
 import org.jquantlib.math.integrals.TabulatedGaussLegendre;
+import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.matrixutilities.Matrix;
+import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
 import org.junit.Test;
 
-/**
- * Java port of the C++ tests in test-suite/gaussianquadratures.cpp that have
- * no existing Java equivalent (Phase 5b).
- *
- * <p>The C++ file has 10 test cases. Java already covers the foundational
- * Hermite/Laguerre/Tabulated path:
- * <ul>
- *   <li>{@code testHermite} -> {@code GaussHermiteIntegrationTest} (extended
- *       cross-validation). A faithful name-aliased port now also lives
- *       in this class — Round A8-E-quad.</li>
- *   <li>{@code testLaguerre} (basic) -> {@code GaussLaguerreIntegrationTest}.
- *       Same: name-aliased port added in Round A8-E-quad.</li>
- *   <li>{@code testTabulated} -> {@code TabulatedGaussLegendreTest::testPolynomials}.
- *       Same: name-aliased port added in Round A8-E-quad.</li>
- * </ul>
- *
- * <p>Phase 5e.5b-CFC-d-90: un-ignored {@code testJacobi},
- * {@code testHyperbolic} and {@code testMomentBasedGaussianPolynomial}
- * — they only need the already-ported
- * {@code Gauss{Jacobi,Hyperbolic,Laguerre}Polynomial} and
- * {@code MomentBasedGaussianPolynomial}, no new production classes required.
- *
- * <p>Phase 5e.5b-CFC-d-168: un-ignored
- * {@code testGaussLaguerreCosinePolynomial},
- * {@code testNonCentralChiSquared},
- * {@code testNonCentralChiSquaredSumOfNodes} and
- * {@code testMultiDimensionalGaussIntegration} after porting
- * {@link GaussLaguerreCosinePolynomial},
- * {@link GaussLaguerreSinePolynomial} and
- * {@link MultiDimGaussianIntegration}, and wiring the existing
- * {@link GaussNonCentralChiSquaredPolynomial} into the Gaussian quadrature
- * test harness.
- */
+/** Port of {@code test-suite/gaussianquadratures.cpp}. */
 public class GaussianQuadraturesAdditionalTest {
 
     public GaussianQuadraturesAdditionalTest() {
@@ -232,17 +206,9 @@ public class GaussianQuadraturesAdditionalTest {
     public void testMomentBasedGaussianPolynomial() {
         QL.info("Testing moment-based Gaussian polynomials...");
 
-        // C++ test-suite/gaussianquadratures.cpp:214 — verify that
-        // MomentBasedGaussLaguerrePolynomial reproduces the Laguerre
-        // alpha/beta coefficients. Java port uses double (not boost mp_float
-        // multiprecision); we therefore use a looser tolerance (1e-8) than
-        // the C++ 1e-12 to absorb the loss of precision in the moment-based
-        // Chebyshev recursion. Cross-validation tier: LOOSE per CLAUDE.md
-        // §7 — justified inline because the Java port intentionally uses
-        // double precision while the C++ template parameter is mp_float.
         final GaussLaguerrePolynomial g = new GaussLaguerrePolynomial();
         final MomentBasedGaussianPolynomial k = new MomentBasedGaussLaguerrePolynomial();
-        final double tol = 1e-8;
+        final double tol = 1e-12;
         for (int i = 0; i < 10; ++i) {
             final double diffAlpha = Math.abs(k.alpha(i) - g.alpha(i));
             final double diffBeta = Math.abs(k.beta(i) - g.beta(i));
@@ -351,19 +317,6 @@ public class GaussianQuadraturesAdditionalTest {
     public void testMultiDimensionalGaussIntegration() {
         QL.info("Testing multi-dimensional Gaussian quadrature...");
 
-        // C++ test-suite/gaussianquadratures.cpp:328 (first sub-test only).
-        //
-        // The C++ test has three sub-tests; the latter two require
-        // multi-precision matrix inverse/determinant on randomly-generated
-        // SPD matrices using MersenneTwisterUniformRng-seeded entries. Those
-        // sub-tests are intrinsically tied to QuantLib's RNG sequence and
-        // mp_float matrix algebra; porting them faithfully would require
-        // additional infrastructure outside the scope of this WI. The first
-        // sub-test exercises the full MultiDimGaussianIntegration path
-        // end-to-end and is what fails first if the tensor-product assembly
-        // is wrong.
-        //
-        //   ∫_{R^n} exp(-<x, x>) dx = pi^{n/2}
         final Function<double[], Double> normal = x -> {
             double s = 0.0;
             for (final double xi : x) {
@@ -391,6 +344,62 @@ public class GaussianQuadraturesAdditionalTest {
                         + "\n    diff:       " + diff);
             }
         }
+
+        // testing some Gaussian integrals, https://en.wikipedia.org/wiki/Gaussian_integral
+        final MersenneTwisterUniformRng rng = new MersenneTwisterUniformRng(1234);
+        final int[] orders = {20, 28, 16, 22};
+        final double[] tols = {1e-8, 1e-6, 1e-2, 5e-2};
+        for (int n = 1; n < 5; ++n) {
+            final Matrix a = randomMatrix(n, rng);
+            final Matrix A = a.mul(a.transpose());
+            final double expected = Math.sqrt(A.inverse().mul(2.0 * Math.PI).determinant());
+            final double calculated = new MultiDimGaussianIntegration(Arrays.copyOf(orders, n),
+                    GaussHermiteIntegration::new).op(x -> Math.exp(-0.5 * quadraticForm(A, x)));
+            assertEquals("Gaussian integral in " + n + " dimensions", expected, calculated, tols[n - 1]);
+        }
+
+        final Matrix a = randomMatrix(3, rng);
+        final Matrix A = a.mul(a.transpose());
+        final Matrix invA = A.inverse();
+        final double sqrtDet = Math.sqrt(invA.mul(2.0 * Math.PI).determinant());
+        final Matrix inva = a.transpose().inverse();
+        final double jacobian = inva.mul(Math.sqrt(2.0)).determinant();
+
+        final MultiDimGaussianIntegration quadHigh =
+                new MultiDimGaussianIntegration(new int[] {22, 18, 26}, GaussHermiteIntegration::new);
+        final MultiDimGaussianIntegration quad2 =
+                new MultiDimGaussianIntegration(new int[] {2, 2, 2}, GaussHermiteIntegration::new);
+
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                final int row = i;
+                final int column = j;
+                final double expected = sqrtDet * invA.get(i, j);
+                assertEquals("second moment " + i + ", " + j, expected,
+                        quadHigh.op(x -> x[row] * x[column] * Math.exp(-0.5 * quadraticForm(A, x))), 1e-4);
+
+                final double calculated = quad2.op(x -> {
+                    final Array f = inva.mul(new Array(x)).mul(Math.sqrt(2.0));
+                    return f.get(row) * f.get(column) * normal.apply(x);
+                }) * jacobian;
+                assertEquals("second moment with 2 points " + i + ", " + j, expected, calculated, 1.0e4 * QL_EPSILON);
+            }
+        }
+    }
+
+    private static Matrix randomMatrix(final int n, final MersenneTwisterUniformRng rng) {
+        final Matrix a = new Matrix(n, n);
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                a.set(i, j, i == j ? i + 1 : rng.next().value());
+            }
+        }
+        return a;
+    }
+
+    private static double quadraticForm(final Matrix A, final double[] x) {
+        final Array v = new Array(x);
+        return v.dotProduct(A.mul(v));
     }
 
     // ---- test-only helpers --------------------------------------------------------

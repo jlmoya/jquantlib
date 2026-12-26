@@ -44,9 +44,11 @@ import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
-import org.jquantlib.util.DataFormatters;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
+
+import static org.jquantlib.util.DataFormatters.number;
+import static org.jquantlib.util.DataFormatters.ordinal;
 
 /**
  * SABR volatility (smile) surface.
@@ -125,15 +127,15 @@ public class SabrVolSurface extends InterestRateVolSurface {
         QL.require(nStrikes > 1, "too few strikes (" + nStrikes + ")");
         for ( int i = 1; i < nStrikes; ++i ) {
             if ( !(atmRateSpreads_.get(i - 1) < atmRateSpreads_.get(i)) ) {
-                throw new LibraryException("non increasing strike spreads: " + DataFormatters.ordinal(i) + " is "
-                        + DataFormatters.number(atmRateSpreads_.get(i - 1)) + ", " + DataFormatters.ordinal(i + 1)
-                        + " is " + DataFormatters.number(atmRateSpreads_.get(i)));
+                throw new LibraryException("non increasing strike spreads: " + ordinal(i) + " is "
+                        + number(atmRateSpreads_.get(i - 1)) + ", " + ordinal(i + 1) + " is "
+                        + number(atmRateSpreads_.get(i)));
             }
         }
         for ( int i = 0; i < volSpreads_.size(); ++i ) {
             QL.require(atmRateSpreads_.size() == volSpreads_.get(i).size(),
                     "mismatch between number of strikes (" + atmRateSpreads_.size() + ") and number of columns ("
-                            + volSpreads_.get(i).size() + ") in the " + DataFormatters.ordinal(i + 1) + " row");
+                            + volSpreads_.get(i).size() + ") in the " + ordinal(i + 1) + " row");
         }
     }
 
@@ -269,7 +271,7 @@ public class SabrVolSurface extends InterestRateVolSurface {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< SabrVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< SabrVolSurface > v = (pv != null) ? pv.visitor(SabrVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

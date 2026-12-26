@@ -29,15 +29,7 @@ import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-/**
- * Cross-validated tests for {@link EquityIndex} ported from
- * {@code test-suite/equityindex.cpp} v1.42.1 ({@code 099987f0ca}).
- *
- * <p>Phase 5d.5-EQ — un-ignores the 12 skeleton cases now that the
- * {@link EquityIndex} production class exists.
- *
- * <p>Tier: TIGHT (1e-8 absolute, mirroring C++ test tolerance).
- */
+/** Port of {@code test-suite/equityindex.cpp}. */
 public class EquityIndexTest {
 
     private static final double TOL = 1.0e-8;

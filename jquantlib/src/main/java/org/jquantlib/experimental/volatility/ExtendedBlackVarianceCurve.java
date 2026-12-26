@@ -37,6 +37,7 @@ import org.jquantlib.time.Date;
 import org.jquantlib.util.PolymorphicVisitor;
 import org.jquantlib.util.Visitor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,8 +45,8 @@ import java.util.List;
  *
  * <p>Faithful port of QuantLib v1.42.1
  * {@code ql/experimental/volatility/extendedblackvariancecurve.{hpp,cpp}}. Similar to
- * {@link org.jquantlib.termstructures.volatilities.BlackVarianceCurve} but extends it to use quoted volatilities
- * ({@link Quote} instances) rather than raw doubles.
+ * {@link org.jquantlib.termstructures.volatilities.BlackVarianceCurve} but extends it to use handles of quoted
+ * volatilities rather than raw doubles.
  */
 public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
 
@@ -58,15 +59,15 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
     private final boolean forceMonotoneVariance_;
     private Interpolation varianceCurve_;
 
-    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates, final List< Handle< Quote > > volatilities,
-            final DayCounter dayCounter, final boolean forceMonotoneVariance) {
+    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates,
+            final List< Handle< Quote > > volatilities, final DayCounter dayCounter, final boolean forceMonotoneVariance) {
         super(referenceDate);
         QL.require(dates.length == volatilities.size(), "size mismatch between dates and volatilities");
         QL.require(dates[0].gt(referenceDate), "cannot have dates_[0] <= referenceDate");
 
         this.dayCounter_ = dayCounter;
         this.maxDate_ = dates[dates.length - 1];
-        this.volatilities_ = List.copyOf(volatilities);
+        this.volatilities_ = new ArrayList<>(volatilities);
         this.forceMonotoneVariance_ = forceMonotoneVariance;
 
         this.variances_ = new double[dates.length + 1];
@@ -86,8 +87,8 @@ public class ExtendedBlackVarianceCurve extends BlackVarianceTermStructure {
         }
     }
 
-    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates, final List< Handle< Quote > > volatilities,
-            final DayCounter dayCounter) {
+    public ExtendedBlackVarianceCurve(final Date referenceDate, final Date[] dates,
+            final List< Handle< Quote > > volatilities, final DayCounter dayCounter) {
         this(referenceDate, dates, volatilities, dayCounter, true);
     }
 

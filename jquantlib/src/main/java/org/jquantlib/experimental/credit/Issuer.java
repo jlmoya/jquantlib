@@ -59,12 +59,21 @@ public class Issuer {
         this(new ArrayList<>(), new TreeSet<>(EARLIER_THAN));
     }
 
+    public Issuer(final List< KeyCurvePair > probabilities) {
+        this(probabilities, new TreeSet<>());
+    }
+
     public Issuer(final List< KeyCurvePair > probabilities, final TreeSet< DefaultEvent > events) {
         this.probabilities = new ArrayList<>(probabilities);
         this.events = new TreeSet<>(EARLIER_THAN);
         if ( events != null ) {
             this.events.addAll(events);
         }
+    }
+
+    public Issuer(final List< List< DefaultType > > eventTypes, final List< Currency > currencies,
+            final List< Seniority > seniorities, final List< Handle< DefaultProbabilityTermStructure > > curves) {
+        this(eventTypes, currencies, seniorities, curves, new TreeSet<>());
     }
 
     public Issuer(final List< List< DefaultType > > eventTypes, final List< Currency > currencies,

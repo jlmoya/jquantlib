@@ -34,7 +34,6 @@ import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.time.Calendar;
@@ -114,7 +113,7 @@ public class PerpetualFutures extends Instrument {
     @Override
     public void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         QL.require(PerpetualFutures.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final PerpetualFutures.ArgumentsImpl a = (PerpetualFutures.ArgumentsImpl) args;
         a.payoffType = payoffType;
         a.fundingType = fundingType;

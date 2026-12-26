@@ -51,22 +51,32 @@ import org.jquantlib.Settings;
 import org.jquantlib.daycounters.ActualActual;
 import org.jquantlib.daycounters.ActualActual.Convention;
 import org.jquantlib.daycounters.DayCounter;
-import org.jquantlib.indexes.Euribor365_3M;
+import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.instruments.ForwardRateAgreement;
+import org.jquantlib.instruments.Position;
+import org.jquantlib.math.interpolations.factories.LogLinear;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.IterativeBootstrap;
 import org.jquantlib.termstructures.RateHelper;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.yieldcurves.Discount;
 import org.jquantlib.termstructures.yieldcurves.FraRateHelper;
+import org.jquantlib.termstructures.yieldcurves.PiecewiseYieldCurve;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.util.DataFormatters;
 
 public class FRA implements Runnable {
+
+    private static final int[] MONTHS_TO_START = { 1, 2, 3, 6, 9 };
 
     public static void main(final String[] args) {
         new FRA().run();
@@ -82,18 +92,18 @@ public class FRA implements Runnable {
          *********************/
 
         final RelinkableHandle<YieldTermStructure> euriborTermStructure = new RelinkableHandle<YieldTermStructure>();
-        final Handle<IborIndex> euribor3m = new Handle<IborIndex>(new Euribor365_3M(euriborTermStructure));
+        final IborIndex euribor3m = new Euribor3M(euriborTermStructure);
 
         final Date todaysDate = new Date(23, Month.May, 2006);
         new Settings().setEvaluationDate(todaysDate);
 
-        final Calendar calendar = euribor3m.currentLink().fixingCalendar();
-        final int fixingDays = euribor3m.currentLink().fixingDays();
-        final Date settlementDate = calendar.advance(todaysDate, fixingDays, TimeUnit.Months );
+        final Calendar calendar = euribor3m.fixingCalendar();
+        final int fixingDays = euribor3m.fixingDays();
+        final Date settlementDate = calendar.advance(todaysDate, fixingDays, TimeUnit.Days);
 
-        System.out.println("Today: "+ todaysDate.weekday() + "," + todaysDate);
+        System.out.println("Today: "+ todaysDate.weekday() + ", " + todaysDate);
 
-        System.out.println("Settlement date: " + settlementDate.weekday() + "," + settlementDate);
+        System.out.println("Settlement date: " + settlementDate.weekday() + ", " + settlementDate);
 
         // 3 month term FRA quotes (index refers to monthsToStart)
         final double threeMonthFraQuote [] = new double[10];
@@ -111,17 +121,17 @@ public class FRA implements Runnable {
         // other Quote subclasses could read the value from a database
         // or some kind of data feed.
 
-        final Handle<SimpleQuote> fra1x4Rate = new Handle<SimpleQuote>(new SimpleQuote(threeMonthFraQuote[1]));
-        final Handle<SimpleQuote> fra2x5Rate = new Handle<SimpleQuote>(new SimpleQuote(threeMonthFraQuote[2]));
-        final Handle<SimpleQuote> fra3x6Rate = new Handle<SimpleQuote>(new SimpleQuote(threeMonthFraQuote[3]));
-        final Handle<SimpleQuote> fra6x9Rate = new Handle<SimpleQuote>(new SimpleQuote(threeMonthFraQuote[6]));
-        final Handle<SimpleQuote> fra9x12Rate = new Handle<SimpleQuote>(new SimpleQuote(threeMonthFraQuote[9]));
+        final SimpleQuote fra1x4Rate = new SimpleQuote(threeMonthFraQuote[1]);
+        final SimpleQuote fra2x5Rate = new SimpleQuote(threeMonthFraQuote[2]);
+        final SimpleQuote fra3x6Rate = new SimpleQuote(threeMonthFraQuote[3]);
+        final SimpleQuote fra6x9Rate = new SimpleQuote(threeMonthFraQuote[6]);
+        final SimpleQuote fra9x12Rate = new SimpleQuote(threeMonthFraQuote[9]);
 
-        final RelinkableHandle<Quote> h1x4 = null ;       h1x4.linkTo(fra1x4Rate.currentLink());
-        final RelinkableHandle<Quote> h2x5 = null;        h2x5.linkTo(fra2x5Rate.currentLink());
-        final RelinkableHandle<Quote> h3x6 = null;        h3x6.linkTo(fra3x6Rate.currentLink());
-        final RelinkableHandle<Quote> h6x9 = null;        h6x9.linkTo(fra6x9Rate.currentLink());
-        final RelinkableHandle<Quote> h9x12 = null;       h9x12.linkTo(fra9x12Rate.currentLink());
+        final RelinkableHandle<Quote> h1x4 = new RelinkableHandle<Quote>(fra1x4Rate);
+        final RelinkableHandle<Quote> h2x5 = new RelinkableHandle<Quote>(fra2x5Rate);
+        final RelinkableHandle<Quote> h3x6 = new RelinkableHandle<Quote>(fra3x6Rate);
+        final RelinkableHandle<Quote> h6x9 = new RelinkableHandle<Quote>(fra6x9Rate);
+        final RelinkableHandle<Quote> h9x12 = new RelinkableHandle<Quote>(fra9x12Rate);
 
         /*********************
          ***  RATE HELPERS ***
@@ -132,9 +142,9 @@ public class FRA implements Runnable {
         // relinkable handles which could be relinked to some other
         // data source later.
 
-        final DayCounter fraDayCounter = euribor3m.currentLink().dayCounter();
-        final BusinessDayConvention convention = euribor3m.currentLink().businessDayConvention();
-        final boolean endOfMonth = euribor3m.currentLink().endOfMonth();
+        final DayCounter fraDayCounter = euribor3m.dayCounter();
+        final BusinessDayConvention convention = euribor3m.businessDayConvention();
+        final boolean endOfMonth = euribor3m.endOfMonth();
 
         final RateHelper fra1x4  = new FraRateHelper(h1x4,  1,  4, fixingDays, calendar, convention, endOfMonth, fraDayCounter);
         final RateHelper fra2x5  = new FraRateHelper(h2x5,  2,  5, fixingDays, calendar, convention, endOfMonth, fraDayCounter);
@@ -150,11 +160,60 @@ public class FRA implements Runnable {
         // ActualActual::ISDA ensures that 30 years is 30.0
         final DayCounter termStructureDayCounter = new ActualActual(Convention.ISDA);
 
-        final double tolerance = 1.0e-15;
+        // A FRA curve
+        final RateHelper[] fraInstruments = { fra1x4, fra2x5, fra3x6, fra6x9, fra9x12 };
+        final YieldTermStructure fraTermStructure = new PiecewiseYieldCurve<Discount, LogLinear, IterativeBootstrap>(
+                Discount.class, LogLinear.class, IterativeBootstrap.class,
+                settlementDate, fraInstruments, termStructureDayCounter);
 
-        //A FRA curve
+        /***********************
+         ***  construct FRA's ***
+         ***********************/
 
+        euriborTermStructure.linkTo(fraTermStructure);
 
+        System.out.println();
+        System.out.println("Test FRA construction, NPV calculation, and FRA purchase");
+        System.out.println();
+        price(euribor3m, settlementDate, threeMonthFraQuote, 0.0);
+
+        System.out.println();
+        System.out.println();
+        System.out.println("Now take a 100 basis-point upward shift in FRA quotes and examine NPV");
+        System.out.println();
+
+        final double bpsShift = 0.01;
+        for (final int months : MONTHS_TO_START) {
+            threeMonthFraQuote[months] += bpsShift;
+        }
+        fra1x4Rate.setValue(threeMonthFraQuote[1]);
+        fra2x5Rate.setValue(threeMonthFraQuote[2]);
+        fra3x6Rate.setValue(threeMonthFraQuote[3]);
+        fra6x9Rate.setValue(threeMonthFraQuote[6]);
+        fra9x12Rate.setValue(threeMonthFraQuote[9]);
+        price(euribor3m, settlementDate, threeMonthFraQuote, bpsShift);
+    }
+
+    /** Prices long FRAs whose strikes are the quotes before a shift of the market. */
+    private static void price(final IborIndex index, final Date settlementDate, final double[] quotes,
+            final double shift) {
+        final double notional = 100.0;
+        final String sign = shift == 0.0 ? "zero" : "positive";
+        for (final int months : MONTHS_TO_START) {
+            final Date valueDate = index.fixingCalendar().advance(settlementDate, new Period(months, TimeUnit.Months),
+                    index.businessDayConvention());
+            final double strike = quotes[months] - shift;
+            final ForwardRateAgreement fra =
+                    new ForwardRateAgreement(index, valueDate, Position.Long, strike, notional);
+
+            System.out.println("3m Term FRA, 100 notional, Months to Start: " + months);
+            System.out.println("strike FRA rate: " + DataFormatters.rate(strike));
+            System.out.println("FRA 3m forward rate: " + fra.forwardRate());
+            System.out.println("FRA market quote: " + DataFormatters.rate(quotes[months]));
+            System.out.println("FRA amount [should be " + sign + "]: " + DataFormatters.number(fra.amount()));
+            System.out.println("FRA NPV [should be " + sign + "]: " + DataFormatters.number(fra.NPV()));
+            System.out.println();
+        }
     }
 
 }

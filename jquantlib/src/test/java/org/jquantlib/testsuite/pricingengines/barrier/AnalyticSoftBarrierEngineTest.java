@@ -38,6 +38,7 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Date;
+import org.jquantlib.time.Month;
 import org.junit.Test;
 
 /**
@@ -62,13 +63,9 @@ public class AnalyticSoftBarrierEngineTest {
                         double U, double L, double q, double r,
                         double t, double v, double result, double tol) {}
 
-    /**
-     * Subset of Haug values from C++ test suite. We exclude U=L cases (which fall back to
-     * AnalyticBarrierEngine via standardBarrierEquivalent path) — those are tracked separately
-     * since the path differs from the soft-barrier closed form.
-     */
-    private static final Data[] VALUES = new Data[] {
-            // sigma=0.1, T=0.5
+    /** Haug, second edition, page 166, where b is r - q. */
+    private static final Data[] VALUES = {
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 0.5, 0.1, 3.8075, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 90, 0.05, 0.1, 0.5, 0.1, 4.0175, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 0.5, 0.1, 4.0529, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 0.5, 0.1, 4.0648, 1e-4),
@@ -79,7 +76,7 @@ public class AnalyticSoftBarrierEngineTest {
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 0.5, 0.1, 4.0798, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 0.5, 0.1, 4.0808, 1e-4),
 
-            // sigma=0.2, T=0.5
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 0.5, 0.2, 4.5263, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 90, 0.05, 0.1, 0.5, 0.2, 5.5615, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 0.5, 0.2, 6.0394, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 0.5, 0.2, 6.2594, 1e-4),
@@ -90,7 +87,7 @@ public class AnalyticSoftBarrierEngineTest {
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 0.5, 0.2, 6.5463, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 0.5, 0.2, 6.5654, 1e-4),
 
-            // sigma=0.3, T=0.5
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 0.5, 0.3, 4.7297, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 90, 0.05, 0.1, 0.5, 0.3, 6.2595, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 0.5, 0.3, 7.2496, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 0.5, 0.3, 7.8567, 1e-4),
@@ -101,7 +98,7 @@ public class AnalyticSoftBarrierEngineTest {
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 0.5, 0.3, 8.8099, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 0.5, 0.3, 8.8751, 1e-4),
 
-            // sigma=0.1, T=1.0
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 1.0, 0.1, 5.4187, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 90, 0.05, 0.1, 1.0, 0.1, 6.0758, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 1.0, 0.1, 6.2641, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 1.0, 0.1, 6.3336, 1e-4),
@@ -111,6 +108,27 @@ public class AnalyticSoftBarrierEngineTest {
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 60, 0.05, 0.1, 1.0, 0.1, 6.4133, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 1.0, 0.1, 6.4208, 1e-4),
             new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 1.0, 0.1, 6.4266, 1e-4),
+
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 1.0, 0.2, 5.3614, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 90, 0.05, 0.1, 1.0, 0.2, 6.9776, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 1.0, 0.2, 7.9662, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 1.0, 0.2, 8.5432, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 75, 0.05, 0.1, 1.0, 0.2, 8.8822, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 70, 0.05, 0.1, 1.0, 0.2, 9.0931, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 65, 0.05, 0.1, 1.0, 0.2, 9.2343, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 60, 0.05, 0.1, 1.0, 0.2, 9.3353, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 1.0, 0.2, 9.4110, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 1.0, 0.2, 9.4698, 1e-4),
+
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 95, 0.05, 0.1, 1.0, 0.3, 5.2300, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 85, 0.05, 0.1, 1.0, 0.3, 8.7092, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 80, 0.05, 0.1, 1.0, 0.3, 9.8118, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 75, 0.05, 0.1, 1.0, 0.3, 10.5964, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 70, 0.05, 0.1, 1.0, 0.3, 11.1476, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 65, 0.05, 0.1, 1.0, 0.3, 11.5384, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 60, 0.05, 0.1, 1.0, 0.3, 11.8228, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 55, 0.05, 0.1, 1.0, 0.3, 12.0369, 1e-4),
+            new Data(BarrierType.DownOut, Option.Type.Call, 100, 100, 95, 50, 0.05, 0.1, 1.0, 0.3, 12.2036, 1e-4),
     };
 
     @Test
@@ -118,7 +136,7 @@ public class AnalyticSoftBarrierEngineTest {
         QL.info("Testing soft barrier option pricing against textbook values...");
 
         final DayCounter dc = new Actual360();
-        final Date today = Date.todaysDate();
+        final Date today = new Date(8, Month.August, 2025);
         new Settings().setEvaluationDate(today);
 
         final SimpleQuote spot = new SimpleQuote(0.0);

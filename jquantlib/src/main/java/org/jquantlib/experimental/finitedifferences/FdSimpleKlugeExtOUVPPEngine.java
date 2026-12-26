@@ -140,6 +140,23 @@ public class FdSimpleKlugeExtOUVPPEngine
                 tGrid, xGrid, yGrid, gGrid, FdmSchemeDesc.Hundsdorfer());
     }
 
+    public FdSimpleKlugeExtOUVPPEngine(final KlugeExtOUProcess process, final YieldTermStructure rTS,
+            final Shape fuelShape, final Shape powerShape, final double fuelCostAddon, final int tGrid) {
+        this(process, rTS, fuelShape, powerShape, fuelCostAddon, tGrid, 50);
+    }
+
+    public FdSimpleKlugeExtOUVPPEngine(final KlugeExtOUProcess process, final YieldTermStructure rTS,
+            final Shape fuelShape, final Shape powerShape, final double fuelCostAddon, final int tGrid,
+            final int xGrid) {
+        this(process, rTS, fuelShape, powerShape, fuelCostAddon, tGrid, xGrid, 10);
+    }
+
+    public FdSimpleKlugeExtOUVPPEngine(final KlugeExtOUProcess process, final YieldTermStructure rTS,
+            final Shape fuelShape, final Shape powerShape, final double fuelCostAddon, final int tGrid,
+            final int xGrid, final int yGrid) {
+        this(process, rTS, fuelShape, powerShape, fuelCostAddon, tGrid, xGrid, yGrid, 20);
+    }
+
     /**
      * Full constructor mirroring C++ v1.42.1.
      *

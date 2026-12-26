@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.instruments;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -33,7 +34,6 @@ import org.jquantlib.cashflow.IborLeg;
 import org.jquantlib.cashflow.Leg;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.currencies.Europe.EURCurrency;
-import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.daycounters.SimpleDayCounter;
@@ -64,56 +64,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.junit.Test;
 
-/**
- * Java port of QuantLib v1.42.1 test-suite/swap.cpp (Phase 5e).
- *
- * <p>10 BOOST_AUTO_TEST_CASE methods exercising vanilla-swap pricing
- * via {@link org.jquantlib.instruments.VanillaSwap} and
- * {@link org.jquantlib.pricingengines.swap.DiscountingSwapEngine}.
- *
- * <h3>Phase 5e.5 carry-forward rationale</h3>
- *
- * <p>All methods are present as skeleton {@code @Test} stubs to mirror the
- * C++ test-suite topology. They are marked {@code @Ignore} pending the
- * following production-side prereqs:
- *
- * <ul>
- *   <li>{@code testFairRate}, {@code testFairSpread}, {@code testRateDependency},
- *       {@code testSpreadDependency}: existing JQuant {@link
- *       org.jquantlib.instruments.VanillaSwap} supports these, but the
- *       {@code makeSwap(length, fixedRate, spread, rule)} convenience that
- *       the C++ {@code CommonVars} fixture leans on differs from
- *       {@link org.jquantlib.instruments.MakeVanillaSwap}; need a
- *       {@code MakeVanillaSwap.withRule(DateGeneration.Rule)} overload to
- *       fully reproduce the C++ schedule generation. See WI-5e.5-SWAP-1.</li>
- *
- *   <li>{@code testInArrears}: requires
- *       {@code IborLeg.inArrears()} builder flag and
- *       {@code BlackIborCouponPricer} + {@code ConstantOptionletVolatility}
- *       to be wired to {@link org.jquantlib.cashflow.IborCoupon}. JQuant
- *       has the optionlet-vol scaffolding (Phase 2j) but the in-arrears
- *       path through {@code IborCouponPricer} setup is incomplete. See
- *       WI-5e.5-SWAP-2.</li>
- *
- *   <li>{@code testThirdWednesdayAdjustment},
- *       {@code testFixedTenorInferenceWithTerminationDate},
- *       {@code testSettlementDaysEffectiveDateConflict}: depend on
- *       {@link org.jquantlib.instruments.MakeVanillaSwap} convenience
- *       overloads that mirror the C++ {@code MakeVanillaSwap} fluent API
- *       (third-Wednesday end-of-month rule, fixed tenor inference, and
- *       conflicting settlement-days/effective-date error reporting). The
- *       Java {@code MakeVanillaSwap} stub exists but lacks these specific
- *       guard rails. See WI-5e.5-SWAP-4.</li>
- *
- *   <li>{@code testNotifications}: requires the {@link
- *       org.jquantlib.util.WeakReferenceObservable} batched-notification
- *       semantics (Phase 2x A.4) to fire after a curve relink. JQuant has
- *       the infrastructure but the swap-side observer plumbing for
- *       {@code DiscountingSwapEngine} needs to be confirmed against the
- *       C++ behavior (notification count after a single
- *       {@code RelinkableHandle} update). See WI-5e.5-SWAP-5.</li>
- * </ul>
- */
+/** Port of {@code test-suite/swap.cpp}. */
 public class SwapTest {
 
     public SwapTest() {
@@ -307,7 +258,7 @@ public class SwapTest {
      */
     @Test
     public void testInArrears() {
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Date maturity = today.add(new Period(5, TimeUnit.Years));
         final NullCalendar calendar = new NullCalendar();
         final Schedule schedule = new Schedule(today, maturity,
@@ -408,7 +359,7 @@ public class SwapTest {
                 org.jquantlib.cashflow.IborCoupon.Settings.getInstance()
                         .usingAtParCoupons();
         final Settings settings = new Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final CommonVars vars = new CommonVars();
             final Date today = new Date(17, Month.June, 2002);
@@ -482,30 +433,8 @@ public class SwapTest {
         final VanillaSwap swap = vars.makeSwap(1, 0.0, -0.001,
                 org.jquantlib.time.DateGeneration.Rule.ThirdWednesdayInclusive);
 
-        final org.jquantlib.time.Date start = swap.floatingSchedule().startDate();
-        final org.jquantlib.time.Date end = swap.floatingSchedule().endDate();
-
-        final org.jquantlib.time.Date expectedStart =
-                org.jquantlib.time.Date.nthWeekday(3,
-                        org.jquantlib.time.Weekday.Wednesday,
-                        start.month(), start.year());
-        final org.jquantlib.time.Date expectedEnd =
-                org.jquantlib.time.Date.nthWeekday(3,
-                        org.jquantlib.time.Weekday.Wednesday,
-                        end.month(), end.year());
-
-        if (start.ne(expectedStart)) {
-            fail("Wrong Start Date " + start
-                    + " (expected third Wednesday " + expectedStart + ")");
-        }
-        if (end.ne(expectedEnd)) {
-            fail("Wrong End Date " + end
-                    + " (expected third Wednesday " + expectedEnd + ")");
-        }
-        org.junit.Assert.assertEquals("start should be Wednesday",
-                org.jquantlib.time.Weekday.Wednesday, start.weekday());
-        org.junit.Assert.assertEquals("end should be Wednesday",
-                org.jquantlib.time.Weekday.Wednesday, end.weekday());
+        assertEquals(new Date(16, Month.September, 2015), swap.floatingSchedule().startDate());
+        assertEquals(new Date(21, Month.September, 2016), swap.floatingSchedule().endDate());
     }
 
     /**
@@ -588,7 +517,7 @@ public class SwapTest {
     public void testFixedTenorInferenceWithTerminationDate() {
         QL.info("Testing MakeVanillaSwap fixed-tenor inference with explicit termination date...");
 
-        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate();
+        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate().clone();
         try {
             final org.jquantlib.time.Date today =
                     new org.jquantlib.time.Date(15,
@@ -746,7 +675,7 @@ public class SwapTest {
     public void testSettlementDaysEffectiveDateConflict() {
         QL.info("Testing that MakeVanillaSwap rejects settlementDays and effectiveDate together...");
 
-        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate();
+        final org.jquantlib.time.Date savedDate = new Settings().evaluationDate().clone();
         try {
             final org.jquantlib.time.Date today =
                     new org.jquantlib.time.Date(15,

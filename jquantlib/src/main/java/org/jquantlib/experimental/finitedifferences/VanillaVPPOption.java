@@ -30,7 +30,7 @@ import org.jquantlib.instruments.AverageBasketPayoff;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.instruments.SwingExercise;
-import org.jquantlib.lang.reflect.ReflectConstants;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.PricingEngine;
 
 /**
@@ -71,6 +71,13 @@ public class VanillaVPPOption extends MultiAssetOption {
     public VanillaVPPOption(final double heatRate, final double pMin, final double pMax, final int tMinUp,
             final int tMinDown, final double startUpFuel, final double startUpFixCost, final SwingExercise exercise) {
         this(heatRate, pMin, pMax, tMinUp, tMinDown, startUpFuel, startUpFixCost, exercise, NULL_INT, NULL_INT);
+    }
+
+    public VanillaVPPOption(final double heatRate, final double pMin, final double pMax, final int tMinUp,
+            final int tMinDown, final double startUpFuel, final double startUpFixCost, final SwingExercise exercise,
+            final int nStarts) {
+        this(heatRate, pMin, pMax, tMinUp, tMinDown, startUpFuel, startUpFixCost, exercise, nStarts,
+                Constants.NULL_INTEGER);
     }
 
     /**
@@ -123,7 +130,7 @@ public class VanillaVPPOption extends MultiAssetOption {
     protected void setupArguments(final PricingEngine.Arguments args) /* @ReadOnly */ {
         super.setupArguments(args);
         QL.require(VanillaVPPOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final VanillaVPPOption.ArgumentsImpl a = (VanillaVPPOption.ArgumentsImpl) args;
         a.heatRate = heatRate_;
         a.pMin = pMin_;

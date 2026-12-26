@@ -47,6 +47,10 @@ public class OneFactorGaussianStudentCopula extends OneFactorCopula {
     private final int nz_;
     private final double scaleZ_;
 
+    public OneFactorGaussianStudentCopula(final Handle< Quote > correlation, final int nz, final double maximum) {
+        this(correlation, nz, maximum, 200);
+    }
+
     public OneFactorGaussianStudentCopula(final Handle< Quote > correlation, final int nz, final double maximum,
             final int integrationSteps) {
         super(correlation, maximum, integrationSteps);

@@ -237,7 +237,7 @@ public class GsrTest {
      */
     @Test
     public void testGsrProcess() {
-        final Date refDate = new Settings().evaluationDate();
+        final Date refDate = new Settings().evaluationDate().clone();
 
         final double tol = 1.0E-8;
         final double reversion = 0.01;
@@ -331,7 +331,7 @@ public class GsrTest {
      */
     @Test
     public void testGsrModel() {
-        final Date refDate = new Settings().evaluationDate();
+        final Date refDate = new Settings().evaluationDate().clone();
 
         final double modelvol = 0.01;
         final double reversion = 0.01;
@@ -501,7 +501,7 @@ public class GsrTest {
      */
     @Test
     public void testGsrModelQuoteUpdate() {
-        final Date refDate = new Settings().evaluationDate();
+        final Date refDate = new Settings().evaluationDate().clone();
         final double modelvol = 0.01;
         final double reversion = 0.01;
 

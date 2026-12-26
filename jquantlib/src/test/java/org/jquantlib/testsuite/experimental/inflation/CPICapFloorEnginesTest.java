@@ -183,7 +183,7 @@ public class CPICapFloorEnginesTest {
                 new InterpolatingCPICapFloorEngine(surfH);
 
         // Engine inputs
-        final Date startDate = new Settings().evaluationDate();
+        final Date startDate = new Settings().evaluationDate().clone();
         final Calendar fixCalendar = new UnitedKingdom();
         final Calendar payCalendar = new UnitedKingdom();
         final BusinessDayConvention fixConvention = BusinessDayConvention.Unadjusted;

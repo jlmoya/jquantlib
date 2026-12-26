@@ -45,6 +45,10 @@ public class MonteCarloCatBondEngine extends CatBond.EngineImpl {
         this(catRisk, discountCurve, null);
     }
 
+    public MonteCarloCatBondEngine(final CatRisk catRisk) {
+        this(catRisk, new Handle<YieldTermStructure>());
+    }
+
     public MonteCarloCatBondEngine(final CatRisk catRisk, final Handle< YieldTermStructure > discountCurve,
             final Boolean includeSettlementDateFlows) {
 

@@ -33,7 +33,6 @@ import org.jquantlib.QL;
 import org.jquantlib.exercise.EuropeanExercise;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.instruments.NullPayoff;
-import org.jquantlib.lang.reflect.ReflectConstants;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.GenericEngine;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -75,7 +74,7 @@ public class PagodaOption extends MultiAssetOption {
         super.setupArguments(args);
 
         QL.require(PagodaOption.ArgumentsImpl.class.isAssignableFrom(args.getClass()),
-                ReflectConstants.WRONG_ARGUMENT_TYPE);
+                "wrong argument type");
         final PagodaOption.ArgumentsImpl arguments = (PagodaOption.ArgumentsImpl) args;
         arguments.fixingDates = new ArrayList<>(fixingDates_);
         arguments.roof = roof_;

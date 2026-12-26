@@ -25,6 +25,7 @@ import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.solvers1D.Brent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -46,6 +47,14 @@ public class InverseCumulativeBehrensFisher {
 
     public InverseCumulativeBehrensFisher(final List< Integer > degreesFreedom, final List< Double > factors) {
         this(degreesFreedom, factors, 1.0e-6);
+    }
+
+    public InverseCumulativeBehrensFisher() {
+        this(new ArrayList<>());
+    }
+
+    public InverseCumulativeBehrensFisher(final List< Integer > degreesFreedom) {
+        this(degreesFreedom, new ArrayList<>());
     }
 
     public InverseCumulativeBehrensFisher(final List< Integer > degreesFreedom, final List< Double > factors,

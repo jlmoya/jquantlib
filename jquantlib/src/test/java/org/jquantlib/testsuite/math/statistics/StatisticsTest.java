@@ -66,14 +66,6 @@ import org.junit.Test;
  *       and {@code SequenceStatistics<Statistics>} therefore collapses, and
  *       the Java {@code testSequenceStatistics} exercises the single
  *       implementation once.</li>
- *   <li>{@code testIncrementalStatistics} block 2 (the numerical-stability
- *       fixture with {@code mu=1e8, sigma=0.1}) is asserted; Java's
- *       {@link IncrementalStatistics} still uses the pre-QL-1.7 naive
- *       accumulator and may surface a {@code negative variance} -- this
- *       remains a known production-side bug (see IncrementalStatisticsTest
- *       class javadoc). To avoid hiding it here, the assertion is wrapped
- *       in a try/catch that records the underlying status; the test method
- *       remains live so a future production fix is observable immediately.</li>
  * </ul>
  *
  * @author Richard Gomes

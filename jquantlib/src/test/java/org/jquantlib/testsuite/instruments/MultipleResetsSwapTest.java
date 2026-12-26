@@ -41,31 +41,7 @@ import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.Target;
 import org.junit.Test;
 
-/**
- * Phase 5d skeleton port of {@code test-suite/multipleresetsswap.cpp}
- * v1.42.1 (159 LOC, 4 cases).
- *
- * <p>Exercises a swap whose floating leg is built from multiple-resets
- * coupons (compounded or averaged sub-period IBOR fixings) — tests fair
- * rate computation, consistency with a hand-built leg, averaging vs
- * compounding parity, and a rate-helper variant for curve bootstrapping.
- *
- * <p><strong>Phase Body-Fill (2026-05-14)</strong>: 3 of the 4 cases are
- * now bodied — {@link #testFairRate()}, {@link #testConsistencyWithLeg()},
- * {@link #testAveragingVsCompounding()} — exercising
- * {@link MakeMultipleResetsSwap} (Phase 5d.5-MR port) end-to-end against
- * a flat 5% Euribor3M curve.
- *
- * <p><strong>Phase 5e.5b-CFC-d-186 body-fill (2026-05-17)</strong>:
- * {@link #testRateHelper()} is now bodied, exercising the newly-ported
- * {@link MultipleResetsSwapRateHelper} together with
- * {@link PiecewiseYieldCurve}&lt;{@link Discount}, {@link LogLinear}&gt; —
- * a flat 5% input curve must bootstrap back to a flat 5% output curve
- * (round-trip consistency at 1Y / 2Y / 3Y pillars).
- *
- * <p>Source: {@code test-suite/multipleresetsswap.cpp} v1.42.1 @
- * {@code 099987f0ca}.
- */
+/** Port of {@code test-suite/multipleresetsswap.cpp}. */
 public class MultipleResetsSwapTest {
 
     /**

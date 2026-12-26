@@ -29,6 +29,30 @@ import org.jquantlib.time.Frequency;
 public class CallableZeroCouponBond extends CallableBond {
 
     public CallableZeroCouponBond(final int settlementDays, final double faceAmount, final Calendar calendar,
+            final Date maturityDate, final DayCounter dayCounter) {
+        this(settlementDays, faceAmount, calendar, maturityDate, dayCounter, BusinessDayConvention.Following);
+    }
+
+    public CallableZeroCouponBond(final int settlementDays, final double faceAmount, final Calendar calendar,
+            final Date maturityDate, final DayCounter dayCounter, final BusinessDayConvention paymentConvention) {
+        this(settlementDays, faceAmount, calendar, maturityDate, dayCounter, paymentConvention, 100.0);
+    }
+
+    public CallableZeroCouponBond(final int settlementDays, final double faceAmount, final Calendar calendar,
+            final Date maturityDate, final DayCounter dayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption) {
+        this(settlementDays, faceAmount, calendar, maturityDate, dayCounter, paymentConvention, redemption,
+                new Date());
+    }
+
+    public CallableZeroCouponBond(final int settlementDays, final double faceAmount, final Calendar calendar,
+            final Date maturityDate, final DayCounter dayCounter, final BusinessDayConvention paymentConvention,
+            final double redemption, final Date issueDate) {
+        this(settlementDays, faceAmount, calendar, maturityDate, dayCounter, paymentConvention, redemption, issueDate,
+                new CallabilitySchedule());
+    }
+
+    public CallableZeroCouponBond(final int settlementDays, final double faceAmount, final Calendar calendar,
             final Date maturityDate, final DayCounter dayCounter, final BusinessDayConvention paymentConvention,
             final double redemption, final Date issueDate, final CallabilitySchedule putCallSchedule) {
         super(settlementDays, maturityDate, calendar, dayCounter, faceAmount, issueDate, putCallSchedule);

@@ -211,7 +211,7 @@ public class HestonModelTest {
      * Volatility: Applications of Fourier Transform, http://math.ut.ee/~spartak/papers/stochjumpvols.pdf
      */
     private static CalibrationMarketData getDAXCalibrationMarketData() {
-        final Date settlementDate = new Settings().evaluationDate();
+        final Date settlementDate = new Settings().evaluationDate().clone();
         final DayCounter dayCounter = new Actual365Fixed();
         final Calendar calendar = new Target();
 
@@ -337,7 +337,7 @@ public class HestonModelTest {
 
     @Test
     public void testAnalyticVsBlack() {
-        final Date settlementDate = new Settings().evaluationDate();
+        final Date settlementDate = new Settings().evaluationDate().clone();
         final DayCounter dayCounter = new ActualActual(ActualActual.Convention.ISDA);
         final Date exerciseDate = settlementDate.add(months(6));
 
@@ -420,7 +420,7 @@ public class HestonModelTest {
     @Test
     public void testFdBarrierVsCached() {
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final Exercise exercise = new EuropeanExercise(today.add(180));
         final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, 90.0);

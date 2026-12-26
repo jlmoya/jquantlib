@@ -31,6 +31,7 @@ import org.jquantlib.daycounters.Actual360;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Estr;
 import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
@@ -58,42 +59,8 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.jquantlib.time.calendars.WeekendsOnly;
 import org.junit.Test;
 
-/**
- * Port of C++ {@code test-suite/overnightindexedcoupon.cpp} v1.42.1
- * (1,130 LOC, 35 cases).
- *
- * <p>Phase 5e.5b-CFC-d-65 body-fill — all 26 previously-ignored cases now
- * carry the C++-verbatim test body. Cases that depend on production features
- * still gated by the {@code OvernightIndexedCoupon} MVP guards (lookback,
- * lockout, observation-shift, accrued-amount override) remain @Ignored with
- * the body present so a future production-port commit auto-unblocks them.
- *
- * <p>Source: {@code test-suite/overnightindexedcoupon.cpp} v1.42.1 @
- * {@code 099987f0ca}, with the seven expectations that C++ v1.43 re-baselined
- * updated in place (see the inline notes in
- * {@code testFutureCouponRateWithLookbackAndObservationShift} and the two Black
- * caplet/floorlet tests). The v1.43-only cases live in
- * {@link OvernightCouponV143Test}.
- */
+/** Port of {@code test-suite/overnightindexedcoupon.cpp}. More cases are in {@link OvernightCouponV143Test}. */
 public class OvernightIndexedCouponTest {
-
-    private static final String REASON_ACCRUED =
-            "Phase 5d.5 follow-up: Java OvernightIndexedCoupon inherits the generic "
-          + "FloatingRateCoupon.accruedAmount (rate() * yearFraction[start, min(d,end)]); "
-          + "C++ overrides it to averageRate(min(d,end)) * accruedPeriod(d) so the "
-          + "compounded rate is computed over the truncated [start, d] sub-period. "
-          + "Mismatch is intrinsic; production-port deferred (OvernightIndexedCoupon.java "
-          + "off-limits this session).";
-
-    private static final String REASON_LOOKBACK =
-            "Phase 5d.5 follow-up: Java OvernightIndexedCoupon ctor guards (line 137/145) "
-          + "reject lookbackDays != 0 / lockoutDays != 0 as MVP-unsupported. Body present; "
-          + "production-port of lookback / lockout / observation-shift machinery unblocks "
-          + "these tests automatically.";
-
-    private static final String REASON_TELESCOPIC =
-            "Phase 5d.5 follow-up: needs lookback + observation-shift + telescopic "
-          + "production. Body present; production-port unblocks automatically.";
 
     /**
      * Mirror of C++ {@code CommonVars} struct (overnightindexedcoupon.cpp:46-136).
@@ -629,8 +596,7 @@ public class OvernightIndexedCouponTest {
     }
 
     // ---------------------------------------------------------------------
-    //  ACCRUED-AMOUNT TESTS — body present, @Ignored pending production
-    //  override of OvernightIndexedCoupon.accruedAmount (REASON_ACCRUED).
+    //  ACCRUED-AMOUNT TESTS
     // ---------------------------------------------------------------------
 
     /** Mirror of C++ {@code testAccruedAmountInThePast} (cpp:432-442). */
@@ -725,8 +691,7 @@ public class OvernightIndexedCouponTest {
     }
 
     // ---------------------------------------------------------------------
-    //  LOOKBACK / OBSERVATION-SHIFT / LOCKOUT TESTS — body present, mostly
-    //  @Ignored pending production-port of lookback/lockout machinery.
+    //  LOOKBACK / OBSERVATION-SHIFT / LOCKOUT TESTS
     // ---------------------------------------------------------------------
 
     /** Mirror of C++ {@code testPastCouponRateWithLookback} (cpp:515-530). */
@@ -1402,11 +1367,11 @@ public class OvernightIndexedCouponTest {
                 fail("leg[" + i + "] is not an OvernightIndexedCoupon");
             }
             final OvernightIndexedCoupon ois = (OvernightIndexedCoupon) leg.get(i);
-            if (Math.abs(ois.gearing() - gearings.get(i)) > 1e-12) {
+            if (ois.gearing() != gearings.get(i)) {
                 fail("leg[" + i + "].gearing=" + ois.gearing()
                         + " expected " + gearings.get(i));
             }
-            if (Math.abs(ois.spread() - spreads.get(i)) > 1e-12) {
+            if (ois.spread() != spreads.get(i)) {
                 fail("leg[" + i + "].spread=" + ois.spread()
                         + " expected " + spreads.get(i));
             }
@@ -1482,10 +1447,10 @@ public class OvernightIndexedCouponTest {
             }
             final CappedFlooredOvernightIndexedCoupon cfc =
                     (CappedFlooredOvernightIndexedCoupon) cf;
-            if (Math.abs(cfc.cap() - caps.get(i)) > 1e-12) {
+            if (cfc.cap() != caps.get(i)) {
                 fail("leg[" + i + "].cap=" + cfc.cap() + " expected " + caps.get(i));
             }
-            if (Math.abs(cfc.floor() - floors.get(i)) > 1e-12) {
+            if (cfc.floor() != floors.get(i)) {
                 fail("leg[" + i + "].floor=" + cfc.floor() + " expected " + floors.get(i));
             }
             if (!cfc.isCapped()) {
@@ -1555,8 +1520,6 @@ public class OvernightIndexedCouponTest {
     /**
      * Mirror of C++ {@code testOvernightIndexedCouponPaymentBeforeAccrualEnd}
      * (cpp:1106-1126). Ctor must throw when paymentDate &lt; accrualEnd.
-     * <p>C++ uses Estr; Java port substitutes Sofr (Estr not yet ported) since
-     * the test only exercises the ctor's date-validation guard.
      */
     @Test
     public void testOvernightIndexedCouponPaymentBeforeAccrualEnd() {
@@ -1566,7 +1529,7 @@ public class OvernightIndexedCouponTest {
 
         final Handle<YieldTermStructure> h = new Handle<YieldTermStructure>(
                 Utilities.flatRate(accrualStart, 0.05, new Actual365Fixed()));
-        final OvernightIndex estr = new Sofr(h);
+        final OvernightIndex estr = new Estr(h);
 
         final Calendar cal = new WeekendsOnly();
         final Date accrualEnd = cal.advance(accrualStart, new Period(6, TimeUnit.Months));

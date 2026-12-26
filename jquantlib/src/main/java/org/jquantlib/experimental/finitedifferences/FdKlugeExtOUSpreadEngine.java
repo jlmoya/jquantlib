@@ -132,6 +132,32 @@ public class FdKlugeExtOUSpreadEngine extends BasketOption.Engine {
                 FdmSchemeDesc.Hundsdorfer());
     }
 
+    public FdKlugeExtOUSpreadEngine(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final int tGrid) {
+        this(klugeOUProcess, rTS, tGrid, 50);
+    }
+
+    public FdKlugeExtOUSpreadEngine(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid) {
+        this(klugeOUProcess, rTS, tGrid, xGrid, 10);
+    }
+
+    public FdKlugeExtOUSpreadEngine(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final int yGrid) {
+        this(klugeOUProcess, rTS, tGrid, xGrid, yGrid, 25);
+    }
+
+    public FdKlugeExtOUSpreadEngine(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final int yGrid, final int uGrid, final GasShape gasShape) {
+        this(klugeOUProcess, rTS, tGrid, xGrid, yGrid, uGrid, gasShape, null);
+    }
+
+    public FdKlugeExtOUSpreadEngine(final KlugeExtOUProcess klugeOUProcess, final YieldTermStructure rTS,
+            final int tGrid, final int xGrid, final int yGrid, final int uGrid, final GasShape gasShape,
+            final PowerShape powerShape) {
+        this(klugeOUProcess, rTS, tGrid, xGrid, yGrid, uGrid, gasShape, powerShape, FdmSchemeDesc.Hundsdorfer());
+    }
+
     /**
      * Full constructor mirroring C++ v1.42.1.
      *
@@ -204,7 +230,7 @@ public class FdKlugeExtOUSpreadEngine extends BasketOption.Engine {
 
         // 2. Calculator
         QL.require(BasketPayoff.class.isAssignableFrom(arguments_.payoff.getClass()),
-                "basket payoff expected");
+                " basket payoff expected");
         final BasketPayoff basketPayoff = (BasketPayoff) arguments_.payoff;
 
         final Payoff zeroStrikeCall = new PlainVanillaPayoff(Option.Type.Call, 0.0);

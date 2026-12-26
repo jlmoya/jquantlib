@@ -86,7 +86,7 @@ public class CashFlowsYieldTest {
 
     @Before
     public void saveSettings() {
-        savedDate = new Settings().evaluationDate();
+        savedDate = new Settings().evaluationDate().clone();
     }
 
     @After

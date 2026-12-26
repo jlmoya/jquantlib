@@ -69,37 +69,7 @@ import org.jquantlib.time.calendars.UnitedStates;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 {@code test-suite/creditdefaultswap.cpp}
- * {@code BOOST_AUTO_TEST_SUITE(CreditDefaultSwapTests)} (1,083 LOC).
- *
- * <p>Per binding rigor directive 2026-05-08: every {@code BOOST_AUTO_TEST_CASE}
- * is mapped to a faithful Java {@code @Test}. Test bodies that depend on a
- * pricing engine or factory not yet ported to Java carry an {@code @Ignore}
- * with a rationale documenting which Phase delivers the missing component.
- * The bodies remain present (annotated with their C++ → Java mapping) so the
- * test-case lineage is auditable and the {@code @Ignore} markers can be
- * removed when the dependency lands.
- *
- * <h3>Dependency map</h3>
- * <table>
- *   <tr><th>Test case</th><th>Required component</th><th>Delivers</th></tr>
- *   <tr><td>{@code testCachedValue}</td><td>MidPointCdsEngine + IntegralCdsEngine</td><td>Phase 3b Track B + Phase 3c</td></tr>
- *   <tr><td>{@code testCachedMarketValue}</td><td>MidPointCdsEngine</td><td>Phase 3b Track B</td></tr>
- *   <tr><td>{@code testImpliedHazardRate}</td><td>MidPointCdsEngine + impliedHazardRate</td><td>Phase 3b Track B</td></tr>
- *   <tr><td>{@code testFairSpread}</td><td>MidPointCdsEngine</td><td>Phase 3b Track B</td></tr>
- *   <tr><td>{@code testFairUpfront}</td><td>MidPointCdsEngine</td><td>Phase 3b Track B</td></tr>
- *   <tr><td>{@code testIsdaEngine}</td><td>IsdaCdsEngine + MakeCreditDefaultSwap + ISDA helpers</td><td>Phase 3c</td></tr>
- *   <tr><td>{@code testAccrualRebateAmounts}</td><td>MakeCreditDefaultSwap factory</td><td>Phase 3b Track B (or Phase 3c)</td></tr>
- *   <tr><td>{@code testIsdaCalculatorReconcileSingleQuote}</td><td>IsdaCdsEngine + MakeCreditDefaultSwap</td><td>Phase 3c</td></tr>
- *   <tr><td>{@code testIsdaCalculatorReconcileSingleWithIssueDateInThePast}</td><td>IsdaCdsEngine + MakeCreditDefaultSwap</td><td>Phase 3c</td></tr>
- *   <tr><td>{@code testDefaultConventions}</td><td>MakeCreditDefaultSwap + DateGeneration::CDS/CDS2015 + cdsMaturity</td><td>Phase 3c</td></tr>
- * </table>
- *
- * <p>None of the C++ test cases is engine-free, so until Phase 3b Track B
- * lands {@code MidPointCdsEngine} all tests are {@code @Ignore}'d. When
- * Track B lands, the controller will run {@code git pull --ff-only} from
- * this worktree and remove the {@code @Ignore} on every test that no
- * longer depends on a missing component.
+ * Port of {@code test-suite/creditdefaultswap.cpp}.
  */
 public class CreditDefaultSwapTest {
 
@@ -130,17 +100,12 @@ public class CreditDefaultSwapTest {
      *       on NPV (notional*1e-5*10) and fairSpread (1e-5).</li>
      *   <li>Re-price with IntegralCdsEngine(1*Weeks, ...): same tolerances.</li>
      * </ol>
-     *
-     * <p><b>Java status:</b> MidPointCdsEngine is delivered by Phase 3b
-     * Track B; IntegralCdsEngine is Phase 3c. When Track B lands the
-     * MidPoint sub-test can be activated; the two IntegralCdsEngine
-     * sub-cases must remain ignored until Phase 3c.
      */
     @Test
     public void testCachedValue() {
         // C++ creditdefaultswap.cpp:57-166.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         // Match C++ default `Settings::includeReferenceDateEvents()=false`
         // (cash flows on the eval date are treated as already occurred).
         // Java's `Settings.TODAYS_PAYMENTS` initial value is `true`, opposite
@@ -149,7 +114,7 @@ public class CreditDefaultSwapTest {
         // Java but not in C++.
         try {
             s.setEvaluationDate(new Date(9, Month.June, 2006));
-            final Date today = s.evaluationDate();
+            final Date today = s.evaluationDate().clone();
             final Calendar calendar = new Target();
 
             final Handle<Quote> hazardRate = new Handle<Quote>(new SimpleQuote(0.01234));
@@ -215,17 +180,15 @@ public class CreditDefaultSwapTest {
      * (Seller/100/2.24% spread/Actual360) and prices with MidPointCdsEngine
      * (recovery 0.25). Expected NPV = -1.364048777, fairRate = 0.0248429452,
      * tolerance 1e-9 (cached against Bloomberg).
-     *
-     * <p><b>Java status:</b> Requires MidPointCdsEngine (Phase 3b Track B).
      */
     @Test
     public void testCachedMarketValue() {
         // C++ creditdefaultswap.cpp:168-311.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(new Date(9, Month.June, 2006));
-            final Date evalDate = s.evaluationDate();
+            final Date evalDate = s.evaluationDate().clone();
             final Calendar calendar = new UnitedStates(UnitedStates.Market.GOVERNMENTBOND);
 
             final Date[] discountDates = {
@@ -362,15 +325,12 @@ public class CreditDefaultSwapTest {
      *   <li>NPV with the implied flat-hazard curve reproduces the original
      *       NPV (tolerance 1.0).</li>
      * </ul>
-     *
-     * <p><b>Java status:</b> Requires {@code impliedHazardRate} which
-     * internally builds a transient MidPointCdsEngine (Phase 3b Track B).
      */
     @Test
     public void testImpliedHazardRate() {
         // C++ creditdefaultswap.cpp:313-415.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -466,17 +426,12 @@ public class CreditDefaultSwapTest {
      * <p>Constructs a CDS with an arbitrary spread, computes the fair spread
      * via the MidPoint engine, then re-prices an otherwise-identical CDS
      * with the fair spread; asserts the resulting NPV is null (tol 1e-9).
-     *
-     * <p><b>Java status:</b> Requires MidPointCdsEngine (Phase 3b Track B)
-     * and {@code MakeSchedule.withRule(DateGeneration::TwentiethIMM)}; Java
-     * MakeSchedule already supports {@code withRule} and TwentiethIMM is
-     * present in {@link org.jquantlib.time.DateGeneration.Rule}.
      */
     @Test
     public void testFairSpread() {
         // C++ creditdefaultswap.cpp:417-478.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -541,14 +496,12 @@ public class CreditDefaultSwapTest {
      * re-prices with the fair upfront and asserts NPV ≈ 0. Repeats with
      * upfront = 0 to verify the fair-upfront calculation is independent of
      * the input upfront.
-     *
-     * <p><b>Java status:</b> Requires MidPointCdsEngine (Phase 3b Track B).
      */
     @Test
     public void testFairUpfront() {
         // C++ creditdefaultswap.cpp:480-565.
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             final Calendar calendar = new Target();
             final Date today = calendar.adjust(Date.todaysDate());
@@ -642,10 +595,6 @@ public class CreditDefaultSwapTest {
      * and {@code IsdaCdsEngine(probability, recovery, discount, Taylor,
      * HalfDayBias, Piecewise)} to compute the fair upfront and assert
      * agreement with the cached value.
-     *
-     * <p><b>Java status:</b> {@code IsdaCdsEngine} is a sophisticated
-     * engine deferred to Phase 3c; {@code MakeCreditDefaultSwap} factory
-     * is Phase 3b Track B / 3c.
      */
     @Test
     public void testIsdaEngine() {
@@ -654,7 +603,7 @@ public class CreditDefaultSwapTest {
                 org.jquantlib.cashflow.IborCoupon.Settings.getInstance().usingAtParCoupons();
 
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date tradeDate = new Date(21, Month.May, 2009);
             settings.setEvaluationDate(tradeDate);
@@ -756,9 +705,7 @@ public class CreditDefaultSwapTest {
                     4042340.999
             };
 
-            // Tolerance: 1e-6 with at-par coupons (default), 1e-3 with indexed.
-            // C++ uses relative tolerance via QL_CHECK_CLOSE; in Java, expressed
-            // as |actual-expected| < tolerance * |expected|.
+            // the prices are compared with it as a percentage, like QL_CHECK_CLOSE does
             final double tolerance = usingAtParCoupons ? 1.0e-6 : 1.0e-3;
 
             int l = 0;
@@ -797,7 +744,7 @@ public class CreditDefaultSwapTest {
                                 conventionalTrade.notional() * conventionalTrade.fairUpfront();
                         final double expected = markitValues[l];
                         assertEquals("iteration " + l + " (term " + termDate + ", spread " + spread + ", recovery " + recovery + ")",
-                                expected, calculatedUpfront, Math.abs(expected) * tolerance);
+                                expected, calculatedUpfront, Math.abs(expected) * tolerance / 100);
 
                         // Now testing that with the calculated fair-upfront, both Buyer and Seller sides
                         // price close to zero
@@ -842,10 +789,6 @@ public class CreditDefaultSwapTest {
      * model website, constructs {@code MakeCreditDefaultSwap(maturity,
      * spread).withNominal(notional)} and asserts the computed accrual-rebate
      * amount matches the expected value to 0.01.
-     *
-     * <p><b>Java status:</b> Requires {@code MakeCreditDefaultSwap} factory
-     * (Phase 3b Track B per the design's CDS-helpers scope; if the factory
-     * is itself out of scope for Track B then Phase 3c).
      */
     @Test
     public void testAccrualRebateAmounts() {
@@ -869,7 +812,7 @@ public class CreditDefaultSwapTest {
         };
 
         final org.jquantlib.Settings s = new org.jquantlib.Settings();
-        final org.jquantlib.time.Date prevEval = s.evaluationDate();
+        final org.jquantlib.time.Date prevEval = s.evaluationDate().clone();
         try {
             for (final Object[] kase : cases) {
                 final org.jquantlib.time.Date tradeDate = (org.jquantlib.time.Date) kase[0];
@@ -905,14 +848,12 @@ public class CreditDefaultSwapTest {
      * spread of 0.006713, then prices a CDS at coupon 0.01 and checks NPV,
      * fair upfront, derived accrual, and settlement date against Markit
      * values.
-     *
-     * <p><b>Java status:</b> Requires IsdaCdsEngine (Phase 3c).
      */
     @Test
     public void testIsdaCalculatorReconcileSingleQuote() {
         // C++ creditdefaultswap.cpp:759-861.
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date tradeDate = new Date(26, Month.July, 2021);
             settings.setEvaluationDate(tradeDate);
@@ -1020,18 +961,18 @@ public class CreditDefaultSwapTest {
             final double calculatedAccrual = conventionalTrade.accrualRebate().amount();
             final Date settlementDate = conventionalTrade.accrualRebate().date();
 
-            // QL_CHECK_CLOSE uses relative tolerance; replicate as |a-b| < |b|*tol.
+            // QL_CHECK_CLOSE takes the tolerance as a percentage
             assertEquals("npv vs Markit",
-                    markitValue, npv, Math.abs(markitValue) * tolerance);
+                    markitValue, npv, Math.abs(markitValue) * tolerance / 100);
             assertEquals("calculated upfront",
                     df * markitValue, calculatedUpfront,
-                    Math.abs(df * markitValue) * tolerance);
+                    Math.abs(df * markitValue) * tolerance / 100);
             assertEquals("derived accrual",
                     expectedAccrual, derivedAccrual,
-                    Math.abs(expectedAccrual) * tolerance);
+                    Math.abs(expectedAccrual) * tolerance / 100);
             assertEquals("calculated accrual",
                     expectedAccrual, calculatedAccrual,
-                    Math.abs(expectedAccrual) * tolerance);
+                    Math.abs(expectedAccrual) * tolerance / 100);
 
             final Date expectedSettlement = weekends.advance(tradeDate, 3, TimeUnit.Days);
             assertEquals("settlement date",
@@ -1051,14 +992,12 @@ public class CreditDefaultSwapTest {
      * Java port of {@code BOOST_AUTO_TEST_CASE(testIsdaCalculatorReconcileSingleWithIssueDateInThePast)}.
      *
      * <p>As above but with trade date in the past (no accrual rebate).
-     *
-     * <p><b>Java status:</b> Requires IsdaCdsEngine (Phase 3c).
      */
     @Test
     public void testIsdaCalculatorReconcileSingleWithIssueDateInThePast() {
         // C++ creditdefaultswap.cpp:863-960.
         final org.jquantlib.Settings settings = new org.jquantlib.Settings();
-        final Date prevEval = settings.evaluationDate();
+        final Date prevEval = settings.evaluationDate().clone();
         try {
             final Date valueDate = new Date(26, Month.July, 2021);
             settings.setEvaluationDate(valueDate);
@@ -1168,10 +1107,10 @@ public class CreditDefaultSwapTest {
                     npv - conventionalTrade.defaultLegNPV() - conventionalTrade.couponLegNPV();
 
             assertEquals("npv vs Markit",
-                    markitValue, npv, Math.abs(markitValue) * tolerance);
-            // For zero expected accrual, fall back to absolute tolerance (avoids 0*tol == 0 trap).
+                    markitValue, npv, Math.abs(markitValue) * tolerance / 100);
+            // a percentage of zero: exactly zero
             assertEquals("calculated accrual (no rebate when trade is in the past)",
-                    expectedAccrual, calculatedAccrual, tolerance);
+                    expectedAccrual, calculatedAccrual, 0.0);
         } finally {
             settings.setEvaluationDate(prevEval);
         }
@@ -1190,19 +1129,13 @@ public class CreditDefaultSwapTest {
      * cash-settlement days, protection start/end dates, coupon count, accrual
      * settings, day counter, last-period day counter, and {@code cdsMaturity}
      * helper.
-     *
-     * <p><b>Java status:</b> Requires {@code MakeCreditDefaultSwap}
-     * factory + {@code cdsMaturity} helper + {@code DateGeneration::CDS} and
-     * {@code CDS2015} rules. The Java {@link org.jquantlib.time.DateGeneration}
-     * enum does not yet expose CDS / CDS2015 (see Phase 3b L0 Javadoc on
-     * {@code CreditDefaultSwap}). Phase 3c work-item.
      */
     @Test
     public void testDefaultConventions() {
         // C++ creditdefaultswap.cpp:962-1078.
         final Date today = new Date(6, Month.March, 2026); // a Friday
         final Settings s = new Settings();
-        final Date prevEval = s.evaluationDate();
+        final Date prevEval = s.evaluationDate().clone();
         try {
             s.setEvaluationDate(today);
 

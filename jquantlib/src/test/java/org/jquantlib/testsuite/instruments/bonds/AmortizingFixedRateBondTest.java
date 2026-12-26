@@ -59,18 +59,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
- * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/amortizingbond.cpp}
- * (QuantLib v1.42.1). Phase 5d.5-Bonds — un-blocks the AmortizingBondTest skeleton
- * landed in Phase 5d.
- *
- * <p>Per the binding rigor directive (2026-05-08) every C++
- * {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test public void}
- * method with the same name. Tests that exercise constructors or production
- * paths the Java port does not yet provide are marked {@code @Ignore} with
- * a documented Phase 5d.5-Bonds-b follow-up reason.
- *
- * <p>Reference: {@code migration-harness/references/instruments/amortizing_fixed_rate_bond.json}
- * (probe {@code amortizing-bond/amortizing_fixed_rate_bond_probe.cpp}).
+ * {@link AmortizingFixedRateBond} compared with C++, and the case {@code testAmortizingFixedRateBond} of {@code
+ * test-suite/amortizingbond.cpp}.
  */
 public class AmortizingFixedRateBondTest {
 

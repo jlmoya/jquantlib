@@ -1297,17 +1297,14 @@ public class ArrayTest {
         final Array arrTimesScalar = a.mul(1.1);
         checkArrayClose(arrTimesScalar, new Array(new double[] { 1.1 * 1.1, 2.2 * 1.1, 3.3 * 1.1 }), tol, "array * scalar");
 
+        checkArrayClose(a.add(a), new Array(new double[] { 2.2, 4.4, 6.6 }), tol, "array + array");
+        checkArrayClose(a.sub(a), new Array(new double[] { 0.0, 0.0, 0.0 }), tol, "array - array");
+        checkArrayClose(a.mul(a), new Array(new double[] { 1.1 * 1.1, 2.2 * 2.2, 3.3 * 3.3 }), tol, "array * array");
+        checkArrayClose(a.div(a), new Array(new double[] { 1.0, 1.0, 1.0 }), tol, "array / array");
+
         // array / scalar.
         final Array arrDivScalar = a.div(1.1);
         checkArrayClose(arrDivScalar, new Array(new double[] { 1.0, 2.0, 3.0 }), tol, "array / scalar");
-
-        // scalar / array — Java has no direct path; pointwise compute matches.
-        final Array scalarDivArr = new Array(new double[] { 1.1 / 1.1, 1.1 / 2.2, 1.1 / 3.3 });
-        for (int i = 0; i < 3; i++) {
-            if (Math.abs(scalarDivArr.get(i) - (1.1 / a.get(i))) > tol) {
-                fail("scalar / array mismatch at i=" + i);
-            }
-        }
     }
 
     private static void checkArrayClose(final Array got, final Array want,

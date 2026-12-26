@@ -79,9 +79,15 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
     }
 
     public AnalyticContinuousGeometricAveragePriceAsianHestonEngine(final HestonProcess process,
+            final int summationCutoff) {
+        this(process, summationCutoff, 100.0);
+    }
+
+    public AnalyticContinuousGeometricAveragePriceAsianHestonEngine(final HestonProcess process,
             final int summationCutoff, final double xiRightLimit) {
         super();
         this.process_ = process;
+        this.process_.addObserver(this);
         this.summationCutoff_ = summationCutoff;
         this.xiRightLimit_ = xiRightLimit;
         this.integrator_ = new GaussLegendreIntegration(128);
@@ -170,6 +176,22 @@ public class AnalyticContinuousGeometricAveragePriceAsianHestonEngine
 
         final ContinuousAveragingAsianOption.ResultsImpl res = results_;
         res.value = value;
+
+        res.additionalResults().put("dcf", expiryDcf);
+        res.additionalResults().put("qf", dividendYield_.currentLink().discount(expiryTime));
+        res.additionalResults().put("s0", s0_.currentLink().value());
+        res.additionalResults().put("strike", strike);
+        res.additionalResults().put("expiryTime", expiryTime);
+        res.additionalResults().put("exercise", exerciseDate.clone());
+        res.additionalResults().put("term1", term1);
+        res.additionalResults().put("term2", term2);
+        res.additionalResults().put("xiRightLimit", xiRightLimit_);
+        res.additionalResults().put("summationCutoff", summationCutoff_);
+        res.additionalResults().put("a1", a1_);
+        res.additionalResults().put("a2", a2_);
+        res.additionalResults().put("a3", a3_);
+        res.additionalResults().put("a4", a4_);
+        res.additionalResults().put("a5", a5_);
     }
 
     // ----- Equations (13) -----

@@ -52,18 +52,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.fail;
 
-/**
- * Faithful port of {@code migration-harness/cpp/quantlib/test-suite/bondforward.cpp}
- * (QuantLib v1.42.1). Phase 5d.5-Bonds — un-blocks the BondForwardTest skeleton
- * landed in Phase 5d.
- *
- * <p>Per the binding rigor directive (2026-05-08) every C++
- * {@code BOOST_AUTO_TEST_CASE} is mirrored as a {@code @Test public void}
- * method with the same name. Tolerance 1e-2 (mirrors the C++ source).
- *
- * <p>Reference: {@code migration-harness/references/instruments/bond_forward.json}
- * (probe {@code bond-forward/bond_forward_probe.cpp}).
- */
+/** Port of {@code test-suite/bondforward.cpp}. */
 public class BondForwardTest {
 
     /** Mirrors the C++ {@code CommonVars} struct (bondforward.cpp:34). */

@@ -421,7 +421,7 @@ public class LowDiscrepancySequencesTest {
     }
 
     // ---------------------------------------------------------------
-    // tests (deferred)
+    // tests
     // ---------------------------------------------------------------
 
     /**
@@ -735,12 +735,6 @@ public class LowDiscrepancySequencesTest {
     // at migration-harness/references/math/randomnumbers/
     // halton_discrepancy.json).
     //
-    // Phase 5e.5b-CFC-d-165: enabled after empirically verifying that
-    // Java MT(123456) and C++ MT(123456) match bit-exactly (via standalone
-    // probe). The Phase 5e.5b-CFC-d-23 fix to MersenneTwisterUniformRng's
-    // setSeed(long) (route long-seed through init_genrand instead of
-    // init_by_array) had already aligned scalar-seed MT output across
-    // platforms — the @Ignore stubs predated that fix.
     // ---------------------------------------------------------------
 
     /** Random-start Halton discrepancy @ 1023 samples, dim {2,3,5,10,15,30,50,100}. */

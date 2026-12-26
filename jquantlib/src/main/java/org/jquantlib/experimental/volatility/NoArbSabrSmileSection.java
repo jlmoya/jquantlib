@@ -39,13 +39,8 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * No-arbitrage SABR smile section (Doust 2012).
  *
- * <p>Skeleton port of QuantLib v1.42.1
- * {@code ql/experimental/volatility/noarbsabrsmilesection.{hpp,cpp}}. The actual {@link NoArbSabrModel} pricing/density
- * methods are deferred to Phase 4f.5 (see {@link NoArbSabrModel} for the dependency list).
- *
- * <p>The {@link #volatilityImpl(double)} fall-back to Hagan SABR (the C++
- * fallback when {@code blackFormulaImpliedStdDev} fails) is fully ported and works today; pricing methods throw
- * {@link UnsupportedOperationException}.
+ * <p>Port of {@code ql/experimental/volatility/noarbsabrsmilesection.{hpp,cpp}}. Prices and densities are those of
+ * {@link NoArbSabrModel}.
  */
 public class NoArbSabrSmileSection extends SmileSection {
 
@@ -53,6 +48,11 @@ public class NoArbSabrSmileSection extends SmileSection {
     private final double forward_;
     private final double[] params_;
     private final double shift_;
+
+    public NoArbSabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters,
+            final double shift) {
+        this(timeToExpiry, forward, sabrParameters, shift, VolatilityType.ShiftedLognormal);
+    }
 
     /**
      * Time-to-expiry constructor (noarbsabrsmilesection.cpp lines 28-36).
@@ -72,6 +72,16 @@ public class NoArbSabrSmileSection extends SmileSection {
 
     public NoArbSabrSmileSection(final double timeToExpiry, final double forward, final double[] sabrParameters) {
         this(timeToExpiry, forward, sabrParameters, 0.0, VolatilityType.ShiftedLognormal);
+    }
+
+    public NoArbSabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final DayCounter dc) {
+        this(d, forward, sabrParameters, dc, 0.0);
+    }
+
+    public NoArbSabrSmileSection(final Date d, final double forward, final double[] sabrParameters,
+            final DayCounter dc, final double shift) {
+        this(d, forward, sabrParameters, dc, shift, VolatilityType.ShiftedLognormal);
     }
 
     /**
@@ -124,7 +134,7 @@ public class NoArbSabrSmileSection extends SmileSection {
     }
 
     /**
-     * Option price (deferred — wraps {@link NoArbSabrModel#optionPrice(double)} which throws until Phase 4f.5).
+     * Price of an option in the {@link NoArbSabrModel}.
      */
     @Override
     public double optionPrice(final double strike, final Option.Type type, final double discount) {
@@ -138,7 +148,7 @@ public class NoArbSabrSmileSection extends SmileSection {
     }
 
     /**
-     * Digital option price (deferred — wraps {@link NoArbSabrModel#digitalOptionPrice(double)}).
+     * Price of a digital option in the {@link NoArbSabrModel}; the gap is not used.
      */
     @Override
     public double digitalOptionPrice(final double strike, final Option.Type type, final double discount,
@@ -148,7 +158,7 @@ public class NoArbSabrSmileSection extends SmileSection {
     }
 
     /**
-     * Density (deferred — wraps {@link NoArbSabrModel#density(double)}).
+     * Density of the {@link NoArbSabrModel}; the gap is not used.
      */
     public double density(final double strike, final double discount, final double gap) {
         return discount * model_.density(strike);
@@ -161,9 +171,6 @@ public class NoArbSabrSmileSection extends SmileSection {
     /**
      * Implied vol via Black inversion of the model's option price; falls back to Hagan SABR closed form when inversion
      * fails.
-     *
-     * <p>For Phase 4f scaffold the model.optionPrice throws, so this falls
-     * straight through to the Hagan fallback (which is fully functional).
      */
     @Override
     protected double volatilityImpl(final double strike) {

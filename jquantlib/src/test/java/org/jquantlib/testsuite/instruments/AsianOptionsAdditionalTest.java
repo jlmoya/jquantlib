@@ -182,7 +182,7 @@ public class AsianOptionsAdditionalTest {
         final double tolerance = 1.0e-2;
 
         final DayCounter dc = new Actual365Fixed();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final Option.Type type = Option.Type.Call;
         final AverageType averageType = AverageType.Geometric;
 
@@ -419,7 +419,7 @@ public class AsianOptionsAdditionalTest {
     public void testAnalyticDiscreteGeometricAverageStrike() {
 
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         final SimpleQuote spotQ = new SimpleQuote(100.0);
         final SimpleQuote qRate = new SimpleQuote(0.03);
@@ -851,7 +851,7 @@ public class AsianOptionsAdditionalTest {
         };
 
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final double volSlope = 0.005;
 
         for (final TWCase l : cases) {
@@ -1027,7 +1027,7 @@ public class AsianOptionsAdditionalTest {
         };
 
         final DayCounter dc = new Actual360();
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
 
         for (final LevyCase l : cases) {
             final SimpleQuote spot = new SimpleQuote(l.spot);
@@ -1137,7 +1137,7 @@ public class AsianOptionsAdditionalTest {
             { 2.0, 0.05,   0.5,  2.0, 2, 0.350095, 2.0e-4 },
         };
 
-        final Date today = new Settings().evaluationDate();
+        final Date today = new Settings().evaluationDate().clone();
         final DayCounter dayCounter = new Actual360();
 
         final Option.Type type = Option.Type.Call;

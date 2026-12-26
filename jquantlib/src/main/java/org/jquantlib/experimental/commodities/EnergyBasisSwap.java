@@ -19,10 +19,12 @@
 
 package org.jquantlib.experimental.commodities;
 
+import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Currency;
 import org.jquantlib.currencies.Money;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Calendar;
@@ -64,6 +66,10 @@ public class EnergyBasisSwap extends EnergySwap {
         this.payLegTermStructure_ = payLegTermStructure;
         this.receiveLegTermStructure_ = receiveLegTermStructure;
         this.discountTermStructure_ = discountTermStructure;
+        QL.require(!pricingPeriods_.isEmpty(), "no payment dates");
+        spreadIndex_.addObserver(this);
+        payIndex_.addObserver(this);
+        receiveIndex_.addObserver(this);
     }
 
     public CommodityIndex spreadIndex() {
@@ -154,11 +160,11 @@ public class EnergyBasisSwap extends EnergySwap {
             final Date lastReceiveQuoteDate = receiveIndex_.lastQuoteDate();
             if ( lastPayQuoteDate.lt(evaluationDate.sub(1)) ) {
                 addPricingError(PricingError.Level.Warning,
-                        "index [" + payIndex_.name() + "] has stale quote date " + lastPayQuoteDate);
+                        "index [" + payIndex_.name() + "] has last quote date of " + lastPayQuoteDate.isoDate());
             }
             if ( lastReceiveQuoteDate.lt(evaluationDate.sub(1)) ) {
                 addPricingError(PricingError.Level.Warning,
-                        "index [" + receiveIndex_.name() + "] has stale quote date " + lastReceiveQuoteDate);
+                        "index [" + receiveIndex_.name() + "] has last quote date of " + lastReceiveQuoteDate.isoDate());
             }
             final Date lastQuoteDate = lastPayQuoteDate.le(lastReceiveQuoteDate)
                     ? lastPayQuoteDate
@@ -184,20 +190,20 @@ public class EnergyBasisSwap extends EnergySwap {
                     }
                     if ( payQuoteValue == 0.0 ) {
                         addPricingError(PricingError.Level.Warning,
-                                "pay quote value for curve [" + payIndex_.name() + "] is 0 for date " + stepDate);
+                                "pay quote value for curve [" + payIndex_.name() + "] is 0 for date " + stepDate.isoDate());
                     }
                     if ( receiveQuoteValue == 0.0 ) {
                         addPricingError(PricingError.Level.Warning,
                                 "receive quote value for curve [" + receiveIndex_.name() + "] is 0 for date "
-                                        + stepDate);
+                                        + stepDate.isoDate());
                     }
-                    if ( Double.isNaN(payQuoteValue) ) {
+                    if ( payQuoteValue == Constants.NULL_REAL ) {
                         throw new LibraryException(
-                                "curve [" + payIndex_.name() + "] missing value for pricing date " + stepDate);
+                                "curve [" + payIndex_.name() + "] missing value for pricing date: " + stepDate);
                     }
-                    if ( Double.isNaN(receiveQuoteValue) ) {
+                    if ( receiveQuoteValue == Constants.NULL_REAL ) {
                         throw new LibraryException(
-                                "curve [" + receiveIndex_.name() + "] missing value for pricing date " + stepDate);
+                                "curve [" + receiveIndex_.name() + "] missing value for pricing date: " + stepDate);
                     }
 
                     double payLegPriceValue = payQuoteValue * payIndexUomConversionFactor * payIndexFxConversionFactor;
@@ -221,9 +227,10 @@ public class EnergyBasisSwap extends EnergySwap {
 
                 double payLegValue = 0.0;
                 double receiveLegValue = 0.0;
-                for ( final Map.Entry< Date, EnergyDailyPosition > entry : dailyPositions_.subMap(periodStartDate, true,
-                        pricingPeriod.endDate(), true).entrySet() ) {
-                    final EnergyDailyPosition dp = entry.getValue();
+                for ( final EnergyDailyPosition dp : dailyPositions_.tailMap(periodStartDate, true).values() ) {
+                    if ( dp.date.gt(pricingPeriod.endDate()) ) {
+                        break;
+                    }
                     dp.quantityAmount = avgDailyQuantityAmount;
                     dp.riskDelta = (-dp.payLegPrice + dp.receiveLegPrice) * avgDailyQuantityAmount;
                     payLegValue += -dp.payLegPrice * avgDailyQuantityAmount;

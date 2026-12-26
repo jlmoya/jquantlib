@@ -63,13 +63,21 @@ public class CmsSpreadCoupon extends FloatingRateCoupon {
                 new DayCounter(), false);
     }
 
-    /** Full ctor (matches C++ CmsSpreadCoupon constructor signature). */
+    /** A coupon without ex-coupon date. */
     public CmsSpreadCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
             final int fixingDays, final SwapSpreadIndex index, final double gearing, final double spread,
             final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
             final boolean isInArrears) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
+                refPeriodEnd, dayCounter, isInArrears, new Date());
+    }
+
+    public CmsSpreadCoupon(final Date paymentDate, final double nominal, final Date startDate, final Date endDate,
+            final int fixingDays, final SwapSpreadIndex index, final double gearing, final double spread,
+            final Date refPeriodStart, final Date refPeriodEnd, final DayCounter dayCounter,
+            final boolean isInArrears, final Date exCouponDate) {
         super(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, refPeriodStart,
-                refPeriodEnd, dayCounter, isInArrears);
+                refPeriodEnd, dayCounter, isInArrears, exCouponDate);
         this.index_ = index;
     }
 

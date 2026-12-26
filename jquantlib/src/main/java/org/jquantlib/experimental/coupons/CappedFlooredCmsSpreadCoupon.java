@@ -57,13 +57,23 @@ public class CappedFlooredCmsSpreadCoupon extends CappedFlooredCoupon {
                 Constants.NULL_REAL, new Date(), new Date(), new DayCounter(), false);
     }
 
-    /** Full ctor (matches C++ CappedFlooredCmsSpreadCoupon constructor). */
+    /** A coupon without ex-coupon date. */
     public CappedFlooredCmsSpreadCoupon(final Date paymentDate, final double nominal, final Date startDate,
             final Date endDate, final int fixingDays, final SwapSpreadIndex index, final double gearing,
             final double spread, final double cap, final double floor, final Date refPeriodStart,
             final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears) {
+        this(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread, cap, floor,
+                refPeriodStart, refPeriodEnd, dayCounter, isInArrears, new Date());
+    }
+
+    public CappedFlooredCmsSpreadCoupon(final Date paymentDate, final double nominal, final Date startDate,
+            final Date endDate, final int fixingDays, final SwapSpreadIndex index, final double gearing,
+            final double spread, final double cap, final double floor, final Date refPeriodStart,
+            final Date refPeriodEnd, final DayCounter dayCounter, final boolean isInArrears,
+            final Date exCouponDate) {
         super(new CmsSpreadCoupon(paymentDate, nominal, startDate, endDate, fixingDays, index, gearing, spread,
-                refPeriodStart, refPeriodEnd, dayCounter, isInArrears), cap, floor);
+                refPeriodStart, refPeriodEnd, dayCounter, isInArrears, exCouponDate), cap, floor);
+        this.exCouponDate_ = underlying_.exCouponDate();
     }
 
     //
