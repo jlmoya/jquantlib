@@ -42,9 +42,9 @@ import org.jquantlib.time.TimeGrid;
  * Continuously-monitored double-barrier option pricing engine using Monte Carlo simulation.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/barrieroption/mcdoublebarrierengine.hpp} (Phase 5e.5b-CFC-d-278). Specialised for
+ * ql/experimental/barrieroption/mcdoublebarrierengine.hpp}. Specialised for
  * {@code MC = SingleVariate, RNG = PseudoRandom} (Mersenne-Twister + InverseCumulativeNormal) and
- * {@code S = Statistics}; lifting that specialisation is a follow-up.
+ * {@code S = Statistics}; C++ can also use low-discrepancy numbers.
  *
  * <p>Cross-validated against
  * {@link org.jquantlib.pricingengines.barrier.AnalyticDoubleBarrierEngine} (Ikeda/Kunitomo) on the C++

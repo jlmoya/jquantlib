@@ -407,9 +407,7 @@ public class LognormalCmsSpreadPricer extends CmsSpreadCouponPricer {
 
     @SuppressWarnings( "unused" )
     private double integrandNormal(final double x) {
-        // Currently unused — see Caspers (2015), eq. 3.20. Kept for API parity
-        // with C++ in case a follow-up refactor wants the integrand-form
-        // normal pricing instead of the closed-form Bachelier branch above.
+        // Caspers (2015), eq. 3.20. The normal case above has a closed form and does not need it.
         final double s = Constants.M_SQRT2 * x;
         final double beta =
                 phi_ * (gearing1_ * adjustedRate1_ + gearing2_ * adjustedRate2_ - k_ + Math.sqrt(fixingTime_) * (

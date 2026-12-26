@@ -51,9 +51,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>The conditional default probability is
  * {@code F_Z((F_Y^{-1}(p) - a m) / sqrt(1 - a^2))}; integration over the M-density is performed by simple Euler steps
  * over the cached grid.
- *
- * <p>Phase 4m.5 — base only; {@code OneFactorGaussianCopula} and
- * {@code OneFactorStudentCopula} are subclasses (Gaussian land in this phase; Student deferred to 4m.6).
  */
 public abstract class OneFactorCopula extends LazyObject {
 

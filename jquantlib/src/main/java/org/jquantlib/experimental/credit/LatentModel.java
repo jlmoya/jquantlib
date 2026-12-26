@@ -58,8 +58,7 @@ import java.util.function.Function;
  *
  * <p>Java vs C++ differences:
  * <ul>
- *   <li>The C++ {@code FactorSampler} nested template (Box-Muller / PolarT
- *       specialisations) is deferred to a follow-up phase.</li>
+ *   <li>The C++ {@code FactorSampler} nested template is the class {@link FactorSampler}.</li>
  *   <li>The C++ {@code Handle<Quote>} reactive single-factor constructor is
  *       supported via
  *       {@link #LatentModel(Handle, int, CopulaPolicy, Function)} which

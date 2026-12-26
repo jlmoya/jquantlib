@@ -36,9 +36,6 @@ import org.jquantlib.quotes.Quote;
  * <p>Specifies the densities of M and Z to Student-t distributions with
  * {@code nm} and {@code nz} degrees of freedom respectively. Variables are scaled by {@code sqrt((nu-2)/nu)} to ensure
  * unit variance.
- *
- * <p>Phase 4m.6 — Phase 4m.5 deferred this pending the
- * {@link org.jquantlib.math.distributions.StudentDistribution} prereq.
  */
 public class OneFactorStudentCopula extends OneFactorCopula {
 

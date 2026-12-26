@@ -55,12 +55,12 @@ import org.jquantlib.termstructures.YieldTermStructure;
  * expressed via {@link ModifiedBesselFunction#i(double, double)}.
  *
  * <p>Same {@code sigma > 0.1} restriction as C++: low vol-of-vol causes
- * numerical issues in the propagator; the Monte-Carlo
- * {@code MCForwardEuropeanHestonEngine} is the recommended fallback in
- * that regime (deferred to a follow-up Phase).
+ * numerical issues in the propagator; use the Monte-Carlo
+ * {@link org.jquantlib.pricingengines.forward.MCForwardEuropeanHestonEngine} in
+ * that case.
  *
- * <p>Depends on {@link AnalyticHestonEngine#chF(Complex, double)} (Phase
- * 4a.5 A.5.2) and {@link GaussLegendreIntegration} (Phase 4a.5 A.5.1).
+ * <p>Depends on {@link AnalyticHestonEngine#chF(Complex, double)} and
+ * {@link GaussLegendreIntegration}.
  */
 public class AnalyticHestonForwardEuropeanEngine extends ForwardVanillaOption.EngineImpl {
 
