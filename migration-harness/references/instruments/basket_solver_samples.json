@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "expected": 1608637542,
+      "inputs": {
+        "samples": 10000,
+        "seed": 42
+      },
+      "name": "Brent"
+    },
+    {
+      "expected": 1031061864,
+      "inputs": {
+        "samples": 10000,
+        "seed": 42
+      },
+      "name": "Newton"
+    },
+    {
+      "expected": 1876500394,
+      "inputs": {
+        "samples": 10000,
+        "seed": 42
+      },
+      "name": "Ridder"
+    },
+    {
+      "expected": 3548552501,
+      "inputs": {
+        "samples": 10000,
+        "seed": 42
+      },
+      "name": "Halley"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:37:23Z",
+  "generated_by": "basket_solver_samples_probe",
+  "test_group": "instruments/basket_solver_samples"
+}
