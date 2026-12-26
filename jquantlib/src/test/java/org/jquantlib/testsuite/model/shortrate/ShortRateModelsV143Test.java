@@ -67,10 +67,7 @@ public class ShortRateModelsV143Test {
     }
 
     /**
-     * The model observes its term structure, so relinking the handle must move the initial short rate with it. The
-     * Java port previously left {@code r0} at whatever the curve said when the model was constructed, and documented
-     * that as a caveat — meaning every quantity derived from {@code r0} silently used a stale rate after a relink.
-     * <p>
+     * Relinking the observed curve must update the model's initial short rate.
      * Mirrors C++ {@code testHullWhiteUpdatesR0WhenTermStructureRelinks}.
      */
     @Test

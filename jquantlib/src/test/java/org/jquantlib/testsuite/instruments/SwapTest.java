@@ -334,27 +334,9 @@ public class SwapTest {
     }
 
     /**
-     * Reference: swap.cpp.
-     * <p>10-year payer vanilla swap priced on 17-June-2002 with a flat 5%
-     * Actual/365Fixed discount curve; expected NPV {@code -5.872863313209}
-     * when {@code IborCoupon::Settings::usingAtParCoupons()} is true (the
-     * C++ build default and the Java default per ).
-     *
-     * <p>Cross-validated against
-     * {@code migration-harness/cpp/probes/instruments/swap_cached_value_probe.cpp},
-     * which produces {@code -5.8728633132086046} from the identical fixture
-     * (fixed leg NPV {@code -46.033144675278784}; floating leg NPV
-     * {@code 40.16028136207018}; reference JSON at
-     * {@code migration-harness/references/instruments/swap_cached_value.json}).
-     * Java reproduces {@code -5.872863313208612}, within the {@code 1e-11}
-     * tolerance specified by the C++ test.
-     *
-     * <p>The previously cached Java value ({@code -1.7764004820236075})
-     * came from a fixture that built the swap off {@code CommonVars}’ own
-     * {@code today} (= machine-current evaluationDate) rather than the
-     * pinned {@code 17-June-2002}.  The fix is to override the evaluation
-     * date, re-derive settlement/maturity/schedules, and rebuild the swap
-     * — no production code change required.
+     * The cached NPV in swap.cpp assumes 17 June 2002. Set the evaluation
+     * date before constructing the schedules and the flat 5% curve, as in
+     * {@code swap_cached_value_probe.cpp}.
      */
     @Test
     public void testCachedValue() {

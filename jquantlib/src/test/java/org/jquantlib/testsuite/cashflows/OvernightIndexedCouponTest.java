@@ -1030,10 +1030,7 @@ public class OvernightIndexedCouponTest {
         cappedCoupon.setPricer(pricer);
 
         rate = cappedCoupon.rate();
-        // All three expectations in this test were re-baselined by C++ v1.43
-        // (test-suite/overnightindexedcoupon.cpp:793-814, previously 0.036604717 /
-        // 0.042502070 / 0.039340869): the underlying swaplet rate moved when the
-        // compounding pricer changed its annualisation denominator.
+        // overnightindexedcoupon.cpp annualises the underlying swaplet rate over the accrual period.
         double expectedRate = 0.036862168;
         if (rate > cap + 1e-8) {
             fail("Capped Rate: rate=" + rate + " > cap=" + cap);
@@ -1112,8 +1109,6 @@ public class OvernightIndexedCouponTest {
         cappedCoupon.setPricer(pricer);
 
         rate = cappedCoupon.rate();
-        // Re-baselined by C++ v1.43 (test-suite/overnightindexedcoupon.cpp:841-862,
-        // previously 0.036488300 / 0.042362746 / 0.039281553).
         double expectedRate = 0.036745802;
         if (rate > cap + 1e-8) {
             fail("Capped Rate: rate=" + rate + " > cap=" + cap);

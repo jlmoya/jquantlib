@@ -54,7 +54,7 @@ public class CmsSpreadTest {
 
     /**
      * Delegates to
-     * {@link CmsSpreadCouponTest#testFixings()} ( port of C++
+     * {@link CmsSpreadCouponTest#testFixings()} (port of C++
      * {@code testFixings}). Drives the delegate's
      * {@code @Before}/{@code @After} lifecycle manually so the wrapper
      * has the same global-Settings hygiene as a standalone JUnit run.

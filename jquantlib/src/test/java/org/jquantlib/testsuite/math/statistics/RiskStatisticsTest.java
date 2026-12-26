@@ -60,33 +60,11 @@ import org.junit.Test;
  * {@code GenericRiskStatistics} (which itself extends {@code GaussianStatistics}),
  * so the {@code gaussian*} entry points are available on both stat objects.
  *
- * <p>All asserts that were previously commented out in the initial L6-A port
- * are now enabled following the 2026-05-23 {@code align(math.statistics)} fix
- * to {@link org.jquantlib.math.statistics.GenericRiskStatistics}, which
- * corrected three composition bugs:
- * <ol>
- * <li>{@code regret(target)} composed
- * {@code Expression([Square, Bind2nd(Minus, target)])} (Square FIRST),
- * evaluating {@code (x)^2 - target} instead of {@code (x - target)^2}.
- * Replaced with {@code ComposedFunction(Square, Bind2nd(Minus, target))}
- * = {@code (x - target)^2}, matching variance()/skewness()/kurtosis()
- * composition order in {@link
- * org.jquantlib.math.statistics.GeneralStatistics}. This also fixes
- * {@code downsideVariance()} (which is {@code regret(0.0)}) and
- * {@code semiVariance()} (which is {@code regret(mean())}).</li>
- * <li>{@code averageShortfall(target)} used
- * {@code Bind1stPredicate(target, LessThan)}, evaluating
- * {@code LessThan.op(target, xi) = (target < xi)} -- the UPPER half --
- * instead of {@code xi < target} (LOWER half). Replaced with
- * {@code Bind2ndPredicate(LessThan, target)}.</li>
- * <li>{@code shortfall(target)} used {@code Clipped(less, Constant(1.0))}
- * which returns {@code Double.NaN} when {@code x >= target}, poisoning
- * the sum to NaN. Replaced with a direct 1.0/0.0 indicator over the
- * full range.</li>
- * </ol>
+ * <p>Regret uses the square of the shortfall below the target. Shortfall
+ * probability counts those observations over the whole sample.
  *
  * <p>The C++ {@code GenericGaussianStatistics<StatsHolder>} sub-test
- * (riskstats.cpp lines 343-351) now runs against {@link
+ * (riskstats.cpp lines 343-351) runs against {@link
  * org.jquantlib.math.statistics.GaussianStatsHolder} -- a small concrete Java
  * class that mirrors the {@code gaussian*} risk measures on a fixed
  * {@code (mean, sigma)} pair, providing the same shape as the C++ template

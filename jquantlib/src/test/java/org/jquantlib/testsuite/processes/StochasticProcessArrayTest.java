@@ -97,9 +97,8 @@ public class StochasticProcessArrayTest {
 
     /**
      * Calling {@code diffusion()} twice with the same arguments must yield
-     * identical matrices. Previously the second call returned a matrix whose
-     * rows had been multiplied by {@code sigma} twice (the in-place mutation
-     * bug).
+     * identical matrices. Scaling the shared matrix in place would
+     * multiply its rows by {@code sigma} twice.
      */
     @Test
     public void testDiffusionDoesNotMutateSqrtCorrelation() {

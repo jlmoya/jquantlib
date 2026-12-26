@@ -514,7 +514,7 @@ public class InflationTest {
     @Test
     public void testZeroIndexFutureFixing() {
         // Faithful port of C++ inflation.cpp:845-889.
-        // EUHICP has 1-month availability lag (aligned in ).
+        // EUHICP has a one-month availability lag.
         // At eval date 10-Apr-2024, todayMinusLag = 10-Mar-2024.
         // inflationPeriod(10-Mar-2024, Monthly) = [1-Mar-2024, 31-Mar-2024].
         // todayMinusLag snaps to period-end+1 = 1-Apr-2024.
