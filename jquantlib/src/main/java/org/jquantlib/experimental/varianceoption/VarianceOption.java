@@ -52,7 +52,7 @@ import org.jquantlib.time.Dates;
 /**
  * Variance option.
  *
- * <p>Phase 4a A.2 port of {@code QuantLib::VarianceOption}
+ * <p>Port of {@code QuantLib::VarianceOption}
  * (v1.42.1 ql/experimental/varianceoption/varianceoption.{hpp,cpp}).
  *
  * <p>This class does not manage seasoned variance options.

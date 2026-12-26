@@ -40,7 +40,6 @@ import org.jquantlib.quotes.Quote;
  * distribution {@code phi(x) = exp(-x^2/2) / sqrt(2 pi)} and overrides the table-based cumulative-Y / inverse-Y of the
  * base class with direct CDF calls.
  *
- * <p>Phase 4m.5.
  */
 public class OneFactorGaussianCopula extends OneFactorCopula {
 

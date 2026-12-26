@@ -58,7 +58,6 @@ import org.jquantlib.time.Period;
  * branch is rejected (mirrors C++ {@code NoArbSabrInterpolation} ctor's
  * {@code QL_REQUIRE(shift == 0.0, ...)}).
  *
- * <p>Phase 1.1 D5 SKIP-D3.
  */
 public class NoArbSabrSwaptionVolatilityCube extends SabrSwaptionVolatilityCube {
 

@@ -37,7 +37,6 @@ import org.jquantlib.time.*;
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::AssetSwapHelper}
  * ({@code ql/experimental/credit/riskyassetswap.{hpp,cpp}}).
  *
- * <p>Phase 4m.6.
  */
 public class AssetSwapHelper extends DefaultProbabilityHelper {
 

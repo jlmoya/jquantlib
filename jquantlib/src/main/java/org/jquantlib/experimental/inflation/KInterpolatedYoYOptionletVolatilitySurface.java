@@ -57,7 +57,7 @@ import java.util.List;
  * Java uses the same {@code Class<I>}-factory pattern as {@link InterpolatedYoYOptionletVolatilityCurve}.
  *
  * @param <I> Interpolator type (e.g. {@code Linear})
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 @SuppressWarnings("deprecation")
 public class KInterpolatedYoYOptionletVolatilitySurface< I extends Interpolator >

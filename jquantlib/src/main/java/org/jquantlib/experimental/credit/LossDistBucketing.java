@@ -38,7 +38,6 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Reference: Hull-White, "Valuation of a CDO and nth to default CDS
  * without Monte Carlo simulation", Journal of Derivatives 12, 2, 2004.
  *
- * <p>Phase 4m.6.
  */
 public class LossDistBucketing extends LossDist {
 

@@ -73,7 +73,7 @@ import org.jquantlib.math.matrixutilities.Matrix;
  *
  * <p><b>Prerequisites:</b> x and y values must be sorted in ascending order.
  *
- * @author JQuantLib migration contributors (Phase 2s L0)
+ * @author JQuantLib migration contributors
  * @see org.jquantlib.experimental.inflation.Polynomial2DSpline.Polynomial interpolator factory
  */
 public class Polynomial2DSpline extends AbstractInterpolation2D {

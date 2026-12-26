@@ -40,7 +40,6 @@ import java.util.*;
  * (the seniority/currency under which this name enters the basket), and a scalar simulation time. Insertion preserves
  * order via a parallel name vector for stable iteration matching the C++ {@code names_} field.
  *
- * <p>Phase 4m foundation.
  */
 public class Pool {
 

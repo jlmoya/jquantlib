@@ -52,7 +52,7 @@ import org.jquantlib.time.Period;
  * <p>Bootstraps the volatility of a YoY-inflation optionlet by reproducing
  * the price of a quoted YoY cap or floor against a target market price.
  *
- * @author JQuantLib migration team (Phase 2s Track B)
+ * @author JQuantLib migration team
  */
 public class YoYOptionletHelper extends BootstrapHelper< YoYOptionletVolatilitySurface > {
 

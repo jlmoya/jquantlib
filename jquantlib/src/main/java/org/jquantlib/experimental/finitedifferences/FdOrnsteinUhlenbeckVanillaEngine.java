@@ -63,7 +63,6 @@ import org.jquantlib.time.Date;
  * that evaluates the payoff at the mesh location (no log-transform), and the
  * 1-D solver {@link Fdm1DimSolver}.</p>
  *
- * @author Phase 2 L5-B port
  */
 public class FdOrnsteinUhlenbeckVanillaEngine extends VanillaOption.EngineImpl {
 

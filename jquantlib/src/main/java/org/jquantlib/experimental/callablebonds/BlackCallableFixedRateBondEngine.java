@@ -173,7 +173,7 @@ public class BlackCallableFixedRateBondEngine extends CallableBondEngineImpl {
         final YieldTermStructure ts = discountCurve_.currentLink();
 
         // value of bond cash flows at option maturity (forward NPV).
-        // Phase 5e.5b-CFC-d-271 fix: C++ uses the 4-arg CashFlows::npv where
+        // C++ uses the 4-arg CashFlows::npv where
         // `npvDate` defaults to `settlementDate`; pass exerciseDate explicitly
         // as the npvDate so the result is the forward PV AT exerciseDate
         // (i.e. divided by ts.discount(exerciseDate)), not the raw sum of

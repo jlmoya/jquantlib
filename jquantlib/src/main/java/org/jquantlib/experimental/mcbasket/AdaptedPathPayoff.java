@@ -36,7 +36,7 @@ import java.util.List;
 /**
  * Path payoff that exposes an adapted-process valuation contract.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/mcbasket/adaptedpathpayoff.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *

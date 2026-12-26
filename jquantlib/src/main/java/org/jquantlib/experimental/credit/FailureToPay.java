@@ -38,7 +38,6 @@ import org.jquantlib.time.Period;
  * docs. Note the C++ comment that the contract is in dollars by default and not in the contract currency — this is
  * preserved as-is.
  *
- * <p>Phase 4m foundation.
  */
 public class FailureToPay extends DefaultType {
 

@@ -47,7 +47,7 @@ import org.jquantlib.time.Date;
 /**
  * FFT engine for vanilla options under a Variance Gamma process.
  *
- * <p>Phase 5e.5b-CFC-d-230 port of
+ * <p>Port of
  * {@code QuantLib::FFTVarianceGammaEngine} (v1.42.1 ql/experimental/variancegamma/fftvariancegammaengine.{hpp,cpp}).
  *
  * <p>Implements the Carr-Madan characteristic function of the Variance

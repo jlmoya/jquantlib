@@ -63,8 +63,7 @@ import org.jquantlib.time.Date;
  * inner-value calculators, and solves the backward PIDE associated with
  * the {@link KlugeExtOUProcess}.</p>
  *
- * <p><strong>Phase 5e.5b-CFC-d-287 update:</strong> the calculate() body
- * is now wired against the new {@link FdmKlugeExtOUSolver} ({@link
+ * <p>The calculation uses {@link FdmKlugeExtOUSolver} ({@link
  * FdmKlugeExtOUOp} + {@link
  * org.jquantlib.methods.finitedifferences.solvers.FdmNdimSolver}).
  *
@@ -72,7 +71,6 @@ import org.jquantlib.time.Date;
  * {@code FdmKlugeExtOUSolver&lt;N&gt;}. Java uses {@code N == 3} only,
  * which is also the C++ static-asserted minimum.</p>
  *
- * @author Phase 5e.5b-CFC-d-164 port; Phase 5e.5b-CFC-d-287 body-fill
  */
 public class FdKlugeExtOUSpreadEngine extends BasketOption.Engine {
 

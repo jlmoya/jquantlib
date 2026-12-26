@@ -38,7 +38,6 @@ import java.util.Map;
  * <p>Java port of QuantLib v1.42.1 {@code QuantLib::BankruptcyEvent}
  * ({@code ql/experimental/credit/defaultevent.{hpp,cpp}}).
  *
- * <p>Phase 4m foundation.
  */
 public class BankruptcyEvent extends DefaultEvent {
 

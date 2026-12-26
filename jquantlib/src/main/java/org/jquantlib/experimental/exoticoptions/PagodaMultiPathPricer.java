@@ -30,7 +30,7 @@ import org.jquantlib.methods.montecarlo.PathPricer;
  * Pagoda multi-path pricer.
  *
  * <p>Java port of {@code QuantLib v1.42.1
- * ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp}}::{@code PagodaMultiPathPricer} (Phase 4i.5 WI-5).
+ * ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp}}::{@code PagodaMultiPathPricer}.
  *
  * <p>The Pagoda payoff is {@code discount * fraction *
  * max(0, min(roof, averagePerformance))}, where the average performance is taken over each (asset, fixing) pair via

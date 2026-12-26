@@ -66,7 +66,6 @@ import java.util.List;
  * <p>The C++ {@code FdSimple3dExtOUJumpSolver} wrapper around the operator
  * is inlined here because the only other call site is the engine itself.
  *
- * @author Phase 5e.5b-CFC-d-211 port
  */
 public class FdSimpleExtOUJumpSwingEngine
         extends GenericEngine< VanillaSwingOption.Arguments, VanillaSwingOption.Results > {

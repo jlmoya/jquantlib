@@ -60,7 +60,6 @@ import org.jquantlib.time.Frequency;
  * composite operator advances {@code v} backward in time according to the
  * pricing PDE for an asset paying no dividends.</p>
  *
- * @author Phase 5e.5b-CFC-d-171 port
  */
 public class FdmExtendedOrnsteinUhlenbeckOp implements FdmLinearOpComposite {
 
@@ -173,7 +172,7 @@ public class FdmExtendedOrnsteinUhlenbeckOp implements FdmLinearOpComposite {
      * Delegates to {@link TripleBandLinearOp#toSparseMatrix()} which
      * exposes a native CSR view (3-band).
      *
-     * <p>Added in Phase 5e.5b-CFC-d-285 so {@link FdmKlugeExtOUOp} can
+     * <p>Used so {@link FdmKlugeExtOUOp} can
      * service the 50x20x20 = 20000-cell {@code testKlugeExtOUMatrixDecomposition}
      * test without the {@code O(n^2)} dense intermediate.
      */

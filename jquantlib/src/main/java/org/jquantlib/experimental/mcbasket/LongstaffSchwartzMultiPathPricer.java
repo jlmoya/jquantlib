@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * Longstaff-Schwartz multi-path pricer for early-exercise basket options.
  *
- * <p>Phase 4i port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.42.1
  * {@code ql/experimental/mcbasket/longstaffschwartzmultipathpricer.{hpp,cpp}}. Pinned commit
  * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
  *
@@ -52,7 +52,7 @@ import java.util.List;
  * Longstaff & Schwartz (2001), <i>Valuing American Options by Simulation: A Simple Least-Squares Approach</i>, Review
  * of Financial Studies 14(1), 113-147.
  *
- * <h3>Phase 4i.5 implementation (P3-B)</h3>
+ * <h3>Implementation</h3>
  *
  * <p>The pricer holds the full LSM state machine (calibration / pricing
  * phases, regression coefficients, lower-bound tracking). {@link #op(MultiPath)} and {@link #calibrate()} now mirror

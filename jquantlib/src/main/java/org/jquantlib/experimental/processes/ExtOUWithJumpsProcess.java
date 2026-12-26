@@ -43,7 +43,6 @@ import org.jquantlib.processes.StochasticProcess;
  * component with Poisson arrivals (intensity {@code jumpIntensity}) and exponentially- distributed jump sizes (rate
  * {@code eta}).
  *
- * @author Phase 4n WI port
  */
 public class ExtOUWithJumpsProcess extends StochasticProcess {
 

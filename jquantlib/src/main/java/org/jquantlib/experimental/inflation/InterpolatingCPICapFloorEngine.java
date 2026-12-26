@@ -49,7 +49,7 @@ import org.jquantlib.util.Pair;
  * <p>This engine only adds timing functionality (e.g. different lag) w.r.t. an
  * existing interpolated price surface.
  *
- * @author JQuantLib migration team (Phase 2s C.2)
+ * @author JQuantLib migration team
  */
 public class InterpolatingCPICapFloorEngine extends CPICapFloor.Engine {
 

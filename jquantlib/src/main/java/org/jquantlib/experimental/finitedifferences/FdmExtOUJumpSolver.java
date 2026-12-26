@@ -41,7 +41,6 @@ import org.jquantlib.util.LazyObject;
  * default Gauss–Laguerre integration order for the jump-density transform is 32 — both values are preserved in the Java
  * port.</p>
  *
- * @author Phase 5e.5b-CFC-d-171 port
  */
 public class FdmExtOUJumpSolver extends LazyObject {
 

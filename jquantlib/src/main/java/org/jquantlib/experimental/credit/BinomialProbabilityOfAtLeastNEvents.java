@@ -29,7 +29,6 @@ import java.util.List;
  * <p>Java port of QuantLib v1.42.1
  * {@code QuantLib::BinomialProbabilityOfAtLeastNEvents}.
  *
- * <p>Phase 4m.6.
  */
 public class BinomialProbabilityOfAtLeastNEvents {
     private final int n_;

@@ -33,7 +33,6 @@ package org.jquantlib.experimental.credit;
  * the enum; in Java we materialise the enclosing struct as a class with a nested {@code enum Type} so call sites read
  * identically: {@code AtomicDefault.Type.Bankruptcy}.
  *
- * <p>Phase 4m foundation.
  */
 public final class AtomicDefault {
 

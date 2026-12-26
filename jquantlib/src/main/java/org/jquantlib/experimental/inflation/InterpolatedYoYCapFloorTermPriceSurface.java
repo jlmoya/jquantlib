@@ -71,7 +71,7 @@ import static org.jquantlib.util.DataFormatters.number;
  *
  * @param <I2D> 2D interpolator factory class
  * @param <I1D> 1D interpolator factory class
- * @author JQuantLib migration team (Phase 2s C.1)
+ * @author JQuantLib migration team
  */
 public class InterpolatedYoYCapFloorTermPriceSurface< I2D extends Interpolation2D.Interpolator2D, I1D extends Interpolation.Interpolator >
         extends YoYCapFloorTermPriceSurface {

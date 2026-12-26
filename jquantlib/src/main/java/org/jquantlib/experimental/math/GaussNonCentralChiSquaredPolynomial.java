@@ -42,7 +42,6 @@ import org.jquantlib.math.integrals.MomentBasedGaussianPolynomial;
  *
  * <p>The weight function {@code w(x)} is the density of the distribution.
  *
- * @author Phase 4j port
  */
 public class GaussNonCentralChiSquaredPolynomial extends MomentBasedGaussianPolynomial {
 

@@ -44,7 +44,6 @@ import java.util.List;
  * time-independent in the local-vol formulation; {@link #setTime} is a no-op) so that backward solvers can be used
  * directly.
  *
- * @author Phase 4n WI port
  */
 public class FdmDupire1dOp implements FdmLinearOpComposite {
 

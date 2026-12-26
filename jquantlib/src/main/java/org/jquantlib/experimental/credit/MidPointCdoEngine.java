@@ -46,7 +46,6 @@ import org.jquantlib.time.Date;
  * and premium legs by computing the expected tranche loss at each schedule date and applying mid-period default
  * approximations.
  *
- * <p>Phase 4m.5 work-item 6 (CDO half).
  */
 public class MidPointCdoEngine extends GenericEngine< SyntheticCdo.ArgumentsImpl, SyntheticCdo.ResultsImpl > {
 
@@ -71,7 +70,7 @@ public class MidPointCdoEngine extends GenericEngine< SyntheticCdo.ArgumentsImpl
         results_.upfrontPremiumValue = 0.0;
         results_.error = 0;
         results_.expectedTrancheLoss.clear();
-        // todo: should be remaining when considering realized loses
+        // The attachment and detachment amounts do not subtract realized losses.
         results_.xMin = arguments_.basket.attachmentAmount();
         results_.xMax = arguments_.basket.detachmentAmount();
         results_.remainingNotional = results_.xMax - results_.xMin;
