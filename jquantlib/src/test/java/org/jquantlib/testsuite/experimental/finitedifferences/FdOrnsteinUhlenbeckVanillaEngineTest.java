@@ -58,9 +58,6 @@ import org.junit.Test;
  * {@code d = (mu - K)/sd}. The engine then multiplies by
  * {@code rTS.discount(T)}.
  *
- * <p>Tolerance: loose {@code 5e-3} absolute — sufficient for an
- * {@code xGrid=100, tGrid=50} smoke check; matches the typical FDM
- * convergence margin used for similar engine smoke tests in this suite.</p>
  */
 public class FdOrnsteinUhlenbeckVanillaEngineTest {
 
@@ -105,9 +102,9 @@ public class FdOrnsteinUhlenbeckVanillaEngineTest {
         final double expectedUndisc = (mu - strike) * cnd + sd * pdfD;
         final double expected = rTS.discount(T) * expectedUndisc;
 
-        // Loose tolerance — FDM smoke
-        final double tol = 5e-3;
-        assertEquals("FDM OU call NPV vs normal analytic", expected, fdmNpv, tol);
+        assertEquals("C++ Douglas grid", 0.027358446967295866, fdmNpv, 3.7e-14);
+        // The 50 by 100 grid differs from the normal expectation by 6.90868e-5 in C++.
+        assertEquals("FDM OU call NPV vs normal analytic", expected, fdmNpv, 6.91e-5);
 
         // Sanity: greeks populated and finite
         assertTrue("delta finite", Double.isFinite(opt.delta()));

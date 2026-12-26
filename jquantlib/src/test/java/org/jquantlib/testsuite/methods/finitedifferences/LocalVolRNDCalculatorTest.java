@@ -33,13 +33,9 @@ import static org.junit.Assert.assertEquals;
  *
  * <p>For constant local-vol the Fokker-Planck PDE has a closed-form
  * lognormal solution; the FD-derived density should match the analytical
- * lognormal PDF/CDF at non-trivial tolerance (LOOSE 1e-5 — the
- * discretisation error of a 101-point concentrating mesh + Douglas
- * scheme on this benchmark is well inside that band).
+ * lognormal distribution up to the discretization error of the grid.
  */
 public class LocalVolRNDCalculatorTest {
-
-    private static final double LOOSE = 1.0e-3;
 
     public LocalVolRNDCalculatorTest() {
         QL.info("::::: " + getClass().getSimpleName() + " :::::");
@@ -115,12 +111,16 @@ public class LocalVolRNDCalculatorTest {
         final double sd = sigma * Math.sqrt(t);
         final CumulativeNormalDistribution N = new CumulativeNormalDistribution();
 
-        // Sample CDF at log(K/S0) for K = 80, 100, 120.
-        for (final double k : new double[]{80.0, 100.0, 120.0}) {
+        final double[] strikes = {80.0, 100.0, 120.0};
+        final double[] cpp = {0.18726883682970236, 0.50199698458876107, 0.76872719334601958};
+        for (int i = 0; i < strikes.length; ++i) {
+            final double k = strikes[i];
             final double x = Math.log(k);
             final double expected = N.op((x - mu) / sd);
             final double actual = rnd.cdf(x, t);
-            assertEquals("CDF at K=" + k, expected, actual, LOOSE);
+            assertEquals("C++ CDF at K=" + k, cpp[i], actual, 1e-14 + 1e-12 * cpp[i]);
+            // C++ differs from the lognormal CDF by at most 0.000116081 on this grid.
+            assertEquals("CDF at K=" + k, expected, actual, 1.161e-4);
         }
     }
 

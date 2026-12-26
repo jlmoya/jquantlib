@@ -132,8 +132,6 @@ public class ShortRateModelsV143Test {
         final Vasicek model = new Vasicek(0.05, 0.1, 0.05, 0.01, 0.0);
         final double p = model.discountBond(0.0, 1.0, 0.05);
 
-        // A one-year zero on a 5% short rate sits just under exp(-0.05); the exact value is pinned by the existing
-        // Vasicek tests, so this only asserts the branch still produces a sane, non-degenerate number.
-        assertEquals("ordinary-branch zero bond should be near exp(-0.05)", Math.exp(-0.05), p, 1.0e-3);
+        assertEquals("Vasicek one-year zero", 0.95124414296525361, p, 1e-13);
     }
 }
