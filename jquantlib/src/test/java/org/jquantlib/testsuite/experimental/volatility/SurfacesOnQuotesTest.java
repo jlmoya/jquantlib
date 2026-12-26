@@ -148,7 +148,7 @@ public class SurfacesOnQuotesTest {
         check.value("min strike", cpp.get("min_strike"), surface::minStrike);
         check.value("max strike", cpp.get("max_strike"), surface::maxStrike);
         compare("first", cpp, surface);
-        ((SimpleQuote) vols.get(0).get(1).currentLink()).setValue(0.02);
+        ((SimpleQuote) vols.get(0).get(1).currentLink()).setValue(0.018);
         compare("quote", cpp, surface);
         check.error("beyond", cpp.get("beyond"), () -> surface.smileSection(TODAY.add(4004), true));
         new Settings().setEvaluationDate(TODAY.add(30));
@@ -178,7 +178,7 @@ public class SurfacesOnQuotesTest {
         check.value(step + ": atm level", expected.get("atm_level"), s::atmLevel);
         check.value(step + ": exercise time", expected.get("exercise_time"), s::exerciseTime);
         check.same(step + ": day counter", expected.get("day_counter"), () -> s.dayCounter().name());
-        // C++'s own fit moves by up to 1e-10 when its input changes by the last bit
+        // C++'s own fit moves by up to 1.4e-8 (relative) when its inputs change in the last bit
         check.values(step + ": volatility", expected.get("volatility"), 1.0e-8,
                 () -> new double[] {s.volatility(0.01), s.volatility(0.02), s.volatility(0.03)});
     }
