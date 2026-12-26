@@ -44,6 +44,7 @@ import org.jquantlib.QL;
 import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.time.Date;
@@ -197,52 +198,64 @@ public class DayCounter {
      * {@code dayCounter.yearFraction(referenceDate, D) == t} (or as close as
      * possible to it given day-resolution dates).
      *
-     * <p>Port of v1.42.1 {@code yearFractionToDate}
-     * ({@code ql/time/daycounters/yearfractiontodate.{hpp,cpp}}).
-     *
-     * <p>Uses a two-step Newton-style guess based on {@code t * 365.25 days},
-     * then narrows by scanning forward/backward in Years, Months, Days
-     * units, finally choosing the day that minimises {@code |yf - t|}.
+     * <p>The search starts from {@code t} times 365.25 days, goes on by years, months and days while the time of the date
+     * is before a time 500 epsilons further than {@code t}, and takes the nearer of the last two dates.
      */
+    // C++ parity: ql/time/daycounters/yearfractiontodate.cpp:38-99 (v1.44.1), without QL_HIGH_RESOLUTION_DATE
     public static Date yearFractionToDate(
-            final DayCounter dayCounter, final Date referenceDate, final double tInput) {
-        double t = tInput;
-        Date guessDate = referenceDate.add(new Period(
-                (int) Math.round(t * 365.25), TimeUnit.Days));
+            final DayCounter dayCounter, final Date referenceDate, final double t) {
+        Date guessDate = referenceDate.add(new Period(roundToInt(t * 365.25), TimeUnit.Days));
         double guessTime = dayCounter.yearFraction(referenceDate, guessDate);
 
-        guessDate = guessDate.add(new Period(
-                (int) Math.round((t - guessTime) * 365.25), TimeUnit.Days));
+        guessDate = guessDate.add(new Period(roundToInt((t - guessTime) * 365.25), TimeUnit.Days));
         guessTime = dayCounter.yearFraction(referenceDate, guessDate);
 
         if (Closeness.isCloseEnough(guessTime, t)) {
             return guessDate;
         }
 
-        final int searchDirection = (t >= guessTime) ? 1 : -1;
-        t += searchDirection * 100.0 * Constants.QL_EPSILON;
+        final int searchDirection = (int) Math.copySign(1.0, t - guessTime);
 
-        Date nextDate;
-        final TimeUnit[] units = { TimeUnit.Years, TimeUnit.Months, TimeUnit.Days };
-        for (final TimeUnit u : units) {
-            while (true) {
+        final double compT = t + searchDirection * 500 * Constants.QL_EPSILON;
+
+        for (final TimeUnit u : new TimeUnit[] { TimeUnit.Years, TimeUnit.Months, TimeUnit.Days }) {
+            Date nextDate = guessDate.add(new Period(searchDirection, u));
+            while (searchDirection * (dayCounter.yearFraction(referenceDate, nextDate) - compT) < 0.0) {
+                guessDate = nextDate;
                 nextDate = guessDate.add(new Period(searchDirection, u));
-                if (searchDirection * (dayCounter.yearFraction(referenceDate, nextDate) - t) < 0.0) {
-                    guessDate = nextDate;
-                } else {
-                    break;
-                }
             }
         }
 
         guessTime = dayCounter.yearFraction(referenceDate, guessDate);
-        final Date oneStep = guessDate.add(new Period(searchDirection, TimeUnit.Days));
-        if (Closeness.isCloseEnough(guessTime, t)
-                || Math.abs(dayCounter.yearFraction(referenceDate, oneStep) - t)
-                        > Math.abs(guessTime - t)) {
+        if (Closeness.isCloseEnough(guessTime, t)) {
             return guessDate;
         }
-        return oneStep;
+        final Date nextDay = guessDate.add(new Period(searchDirection, TimeUnit.Days));
+        return Math.abs(dayCounter.yearFraction(referenceDate, nextDay) - compT) > Math.abs(guessTime - compT)
+                ? guessDate : nextDay;
+    }
+
+    /** The midnight that is nearest to a date with a time of day; a date without one stays as it is. */
+    // C++ parity: ql/time/daycounters/yearfractiontodate.cpp:101-112 (v1.44.1)
+    public static Date roundToDayStart(final Date d) {
+        if (d.timeOfDayNanos() == 0L) {
+            return d;
+        }
+        final Date midnight = new Date(d.serialNumber());
+        return d.fractionOfDay() >= 0.5 ? midnight.add(1) : midnight;
+    }
+
+    /** As {@code boost::numeric_cast<Integer>(std::round(x))}: half away from zero. */
+    private static int roundToInt(final double x) {
+        final double size = Math.floor(Math.abs(x));
+        final double rounded = Math.copySign(Math.abs(x) - size >= 0.5 ? size + 1.0 : size, x);
+        if (rounded > Integer.MAX_VALUE) {
+            throw new LibraryException("bad numeric conversion: positive overflow");
+        }
+        if (rounded < Integer.MIN_VALUE) {
+            throw new LibraryException("bad numeric conversion: negative overflow");
+        }
+        return (int) rounded;
     }
 
     //

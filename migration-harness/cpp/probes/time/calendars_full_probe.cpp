@@ -105,6 +105,7 @@ int main() {
     add(out, "Italy.Settlement", Italy(Italy::Settlement));
     add(out, "Italy.Exchange", Italy(Italy::Exchange));
     add(out, "Japan", Japan());
+    add(out, "Malaysia.KLSE", Malaysia(Malaysia::KLSE));
     add(out, "Malta.MSE", Malta(Malta::MSE));
     add(out, "Mexico.BMV", Mexico(Mexico::BMV));
     add(out, "Montenegro.MNSE", Montenegro(Montenegro::MNSE));
@@ -113,6 +114,7 @@ int main() {
     add(out, "NorthMacedonia.MSE", NorthMacedonia(NorthMacedonia::MSE));
     add(out, "Norway", Norway());
     add(out, "NullCalendar", NullCalendar());
+    add(out, "Philippines.PSE", Philippines(Philippines::PSE));
     add(out, "Poland.Settlement", Poland(Poland::Settlement));
     add(out, "Poland.WSE", Poland(Poland::WSE));
     add(out, "Romania.Public", Romania(Romania::Public));

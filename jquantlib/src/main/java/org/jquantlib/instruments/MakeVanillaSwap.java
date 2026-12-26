@@ -183,16 +183,14 @@ public class MakeVanillaSwap {
         if ( !effectiveDate.isNull() ) {
             startDate = effectiveDate;
         } else {
-            Date refDate = new Settings().evaluationDate();
+            final Date refDate = new Settings().evaluationDate();
             final Date spotDate;
             if ( settlementDays == NULL_SETTLEMENT_DAYS ) {
                 // The spot date comes from the index, so pre-adjust on the index's fixing calendar — otherwise the
                 // adjustment and valueDate's own fixing-calendar advance can disagree.
-                refDate = iborIndex.fixingCalendar().adjust(refDate);
-                spotDate = iborIndex.valueDate(refDate);
+                spotDate = iborIndex.valueDate(iborIndex.fixingCalendar().adjust(refDate));
             } else {
-                // An explicit settlement-day count is advanced on the float/payment calendar, so pre-adjust there.
-                refDate = floatCalendar.adjust(refDate);
+                // counted from the evaluation date itself, also when it is not a business day
                 spotDate = floatCalendar.advance(refDate, settlementDays, TimeUnit.Days);
             }
             startDate = spotDate.add(forwardStart);

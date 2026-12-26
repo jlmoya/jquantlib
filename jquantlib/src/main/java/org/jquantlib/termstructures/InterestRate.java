@@ -131,21 +131,8 @@ public class InterestRate {
             rate = JQuantMath.log(c) / t;
             break;
         case SimpleThenCompounded:
-            if ( t <= (1 / f) ) {
-                // rate = (compound - 1)/time
-                rate = (c - 1) / t;
-            } else {
-                // rate = (compound^(1/(f*t))-1)*f
-                rate = (JQuantMath.pow(c, (1 / (f * t))) - 1) * f;
-            }
-            break;
         case CompoundedThenSimple:
-            if ( t > (1 / f) ) {
-                rate = (c - 1) / t;
-            } else {
-                rate = (JQuantMath.pow(c, (1 / (f * t))) - 1) * f;
-            }
-            break;
+            throw notSupported(comp);
         default:
             throw new LibraryException("unknown compounding convention");
         }
@@ -167,6 +154,11 @@ public class InterestRate {
         return impliedRate(compound, resultDC, comp, freq, t);
     }
 
+    /** The compounding style depends on the position of a cash flow, which is not known here. */
+    private static LibraryException notSupported(final Compounding comp) {
+        return new LibraryException(comp + " is not supported for direct calculations: use the CashFlow methods");
+    }
+
     private static void requireOrder(final Date d1, final Date d2) {
         QL.require(d2.ge(d1), "d1 (" + d1 + ") later than d2 (" + d2 + ")");
     }
@@ -174,7 +166,8 @@ public class InterestRate {
     // --- inspectors
 
     /**
-     * @return the compound (a.k.a capitalization) factor implied by the rate compounded at time t.
+     * @return the compound (a.k.a capitalization) factor implied by the rate compounded at time t. Throws for
+     *         SimpleThenCompounded and CompoundedThenSimple.
      * @note Time must be measured using InterestRate's own day counter.
      * @category inspectors
      */
@@ -196,16 +189,8 @@ public class InterestRate {
         } else if ( compound == Compounding.Continuous ) {
             // e^(r*t)
             return JQuantMath.exp((r * t));
-        } else if ( compound == Compounding.SimpleThenCompounded ) {
-            if ( t <= (1 / (double) freq) ) {
-                // 1+r*t
-                return 1.0 + r * t;
-            } else {
-                // (1+(r/f))^(f*t)
-                return JQuantMath.pow((1 + r / freq), (freq * t));
-            }
-        } else if ( compound == Compounding.CompoundedThenSimple ) {
-            return t > 1 / (double) freq ? 1.0 + r * t : JQuantMath.pow(1 + r / freq, freq * t);
+        } else if ( compound == Compounding.SimpleThenCompounded || compound == Compounding.CompoundedThenSimple ) {
+            throw notSupported(compound);
         } else {
             throw new LibraryException("unknown compounding convention");
         }
@@ -256,6 +241,49 @@ public class InterestRate {
         /* @DiscountFactor */
         final double factor = compoundFactor(t);
         return 1.0d / factor;
+    }
+
+    /**
+     * The first derivative of {@link #discountFactor(double)} with respect to the rate. The time must be measured with
+     * the day counter of this rate.
+     */
+    public final double discountFactorFirstDerivative(final/* @Time */double t) {
+        final double B = discountFactor(t);
+        switch ( compound ) {
+        case Simple:
+            return -t * B * B;
+        case Compounded:
+            return -t * B / (1.0 + rate / freq);
+        case Continuous:
+            return -t * B;
+        case SimpleThenCompounded:
+        case CompoundedThenSimple:
+            throw notSupported(compound);
+        default:
+            throw new LibraryException("unknown compounding convention");
+        }
+    }
+
+    /**
+     * The second derivative of {@link #discountFactor(double)} with respect to the rate. The time must be measured with
+     * the day counter of this rate.
+     */
+    public final double discountFactorSecondDerivative(final/* @Time */double t) {
+        final double B = discountFactor(t);
+        switch ( compound ) {
+        case Simple:
+            return 2.0 * t * t * B * B * B;
+        case Compounded:
+            final double c = 1.0 + rate / freq;
+            return B * t * (freq * t + 1.0) / (freq * c * c);
+        case Continuous:
+            return t * t * B;
+        case SimpleThenCompounded:
+        case CompoundedThenSimple:
+            throw notSupported(compound);
+        default:
+            throw new LibraryException("unknown compounding convention");
+        }
     }
 
     /**

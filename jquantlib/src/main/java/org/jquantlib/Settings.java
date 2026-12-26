@@ -198,6 +198,11 @@ public class Settings {
         setEvaluationDate(new Date());
     }
 
+    /** The date that was set, a null date if none was: C++ {@code evaluationDate().value()}. */
+    Date evaluationDateAsSet() {
+        return proxy().clone();
+    }
+
     private static DateProxy proxy() {
         return (DateProxy) attrs.get().get(EVALUATION_DATE);
     }

@@ -59,7 +59,7 @@ public class SaudiArabiaCalendarTest {
         check(2009, "09-20 09-21 09-22 09-23 11-29 11-30 12-01");
         check(2010, "09-12 09-13 09-14 11-15 11-16 11-17");
         check(2011, "08-29 08-30 08-31 11-06 11-07 11-08 11-09");
-        check(2012, "08-19 08-20 08-21 08-22 09-23 10-28 10-29 10-30");
+        check(2012, "08-19 08-20 08-21 08-22 09-23 10-28 10-29 10-30 10-31");
     }
 
     /** Thursday and Friday were the weekend until 28 June 2013, Friday and Saturday since. */

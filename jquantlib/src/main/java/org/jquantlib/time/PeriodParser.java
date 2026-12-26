@@ -43,11 +43,15 @@ public final class PeriodParser {
      */
     public static Period parse(final String str) {
         QL.require(str.length() > 1, "period string length must be at least 2");
+        QL.require(str.length() <= 50, "period string length can be at most 50");
         final List< String > parts = new ArrayList<>();
         String rest = str;
         int count = 0;
         while ( !rest.isEmpty() ) {
             final int end = indexOfUnit(rest) + 1;
+            if ( end == 0 ) {
+                throw new LibraryException("no units found while parsing" + rest);
+            }
             parts.add(rest.substring(0, end));
             rest = rest.substring(end);
             count++;

@@ -175,6 +175,186 @@
         {
           "error": "no units found while parsing3X",
           "text": "3X"
+        },
+        {
+          "error": "period string length must be at least 2",
+          "text": "M"
+        },
+        {
+          "error": "period string length must be at least 2",
+          "text": "5"
+        },
+        {
+          "error": "unknown 'DD' unit",
+          "text": "DD"
+        },
+        {
+          "error": "no units found while parsing12",
+          "text": "12"
+        },
+        {
+          "error": "no units found while parsing123",
+          "text": "123"
+        },
+        {
+          "error": "no units found while parsingx1",
+          "text": "x1"
+        },
+        {
+          "error": "no units found while parsing3",
+          "text": "1Y6M3"
+        },
+        {
+          "error": "no units found while parsingx",
+          "text": "1Mx"
+        },
+        {
+          "error": "no numbers of Months provided",
+          "text": "xM"
+        },
+        {
+          "error": "no numbers of Days provided",
+          "text": "xDM"
+        },
+        {
+          "error": "unable to parse the number of units of Months in '+M'. Error:stoi: no conversion",
+          "text": "+M"
+        },
+        {
+          "error": "unable to parse the number of units of Days in '-D'. Error:stoi: no conversion",
+          "text": "-D"
+        },
+        {
+          "length": 1,
+          "text": "1+M",
+          "units": "Months"
+        },
+        {
+          "error": "unable to parse the number of units of Months in '--1M'. Error:stoi: no conversion",
+          "text": "--1M"
+        },
+        {
+          "error": "unable to parse the number of units of Months in '+-1M'. Error:stoi: no conversion",
+          "text": "+-1M"
+        },
+        {
+          "error": "unknown 'YM' unit",
+          "text": "YM"
+        },
+        {
+          "error": "single period require a string of at least 2 characters",
+          "text": "1YM"
+        },
+        {
+          "error": "single period require a string of at least 2 characters",
+          "text": "1DD"
+        },
+        {
+          "length": 1,
+          "text": "1.5M",
+          "units": "Months"
+        },
+        {
+          "length": 1,
+          "text": "1 M",
+          "units": "Months"
+        },
+        {
+          "length": 1,
+          "text": " 1M",
+          "units": "Months"
+        },
+        {
+          "error": "no units found while parsing ",
+          "text": "1M "
+        },
+        {
+          "length": 12,
+          "text": "x12Y",
+          "units": "Years"
+        },
+        {
+          "length": 1,
+          "text": "1x2Y",
+          "units": "Years"
+        },
+        {
+          "length": 1,
+          "text": "1_0D",
+          "units": "Days"
+        },
+        {
+          "length": 3,
+          "text": "3-5W",
+          "units": "Weeks"
+        },
+        {
+          "length": 0,
+          "text": "0Y",
+          "units": "Years"
+        },
+        {
+          "length": 0,
+          "text": "0D0M",
+          "units": "Months"
+        },
+        {
+          "length": 7,
+          "text": "007D",
+          "units": "Days"
+        },
+        {
+          "error": "impossible addition between 1Y and 1D",
+          "text": "1Y1D"
+        },
+        {
+          "error": "impossible addition between 1M and 1W",
+          "text": "1M1W"
+        },
+        {
+          "length": 1,
+          "text": "0Y1W",
+          "units": "Weeks"
+        },
+        {
+          "length": 6,
+          "text": "1y-6m",
+          "units": "Months"
+        },
+        {
+          "length": 2147483647,
+          "text": "2147483647D",
+          "units": "Days"
+        },
+        {
+          "error": "unable to parse the number of units of Days in '2147483648D'. Error:stoi: out of range",
+          "text": "2147483648D"
+        },
+        {
+          "length": -2147483648,
+          "text": "-2147483648D",
+          "units": "Days"
+        },
+        {
+          "error": "unable to parse the number of units of Years in '99999999999999999999Y'. Error:stoi: out of range",
+          "text": "99999999999999999999Y"
+        },
+        {
+          "length": 25,
+          "text": "1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D",
+          "units": "Days"
+        },
+        {
+          "error": "period string length can be at most 50",
+          "text": "1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D1D10D"
+        },
+        {
+          "error": "no units found while parsing00000000000000000000000000000000000000000000000001",
+          "text": "00000000000000000000000000000000000000000000000001"
+        },
+        {
+          "error": "period string length can be at most 50",
+          "text": "000000000000000000000000000000000000000000000000001"
         }
       ],
       "inputs": {},
@@ -943,7 +1123,7 @@
   ],
   "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
   "cpp_version": "1.44.1",
-  "generated_at": "2026-12-26T02:47:49Z",
+  "generated_at": "2026-12-26T08:54:39Z",
   "generated_by": "time_messages_probe",
   "test_group": "time/time_messages"
 }
