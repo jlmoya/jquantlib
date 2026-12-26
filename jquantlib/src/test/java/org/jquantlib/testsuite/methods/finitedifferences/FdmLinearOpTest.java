@@ -12,6 +12,7 @@ import static org.junit.Assert.fail;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.BiCGStab;
@@ -31,6 +32,13 @@ import org.jquantlib.methods.finitedifferences.operators.SecondOrderMixedDerivat
 import org.jquantlib.methods.finitedifferences.operators.TripleBandLinearOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.solvers.FdmNdimSolver;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.yieldcurves.ZeroCurve;
+import org.jquantlib.testsuite.util.Utilities;
+import org.jquantlib.time.Date;
+import org.jquantlib.time.Period;
+import org.jquantlib.time.TimeUnit;
 import org.junit.Test;
 
 /**
@@ -977,37 +985,53 @@ public class FdmLinearOpTest {
      */
     @Test
     public void testFdmHestonHullWhiteOp() {
-        final org.jquantlib.time.Date today = new org.jquantlib.time.Date(
+        checkHestonHullWhiteOp(true);
+    }
+
+    @Test
+    public void testFdmHestonHullWhiteOpFlatForwards() {
+        checkHestonHullWhiteOp(false);
+    }
+
+    private static YieldTermStructure marketCurve(final Date today, final DayCounter dc, final double rate,
+                                                   final boolean interpolate) {
+        if (!interpolate) {
+            return Utilities.flatRate(rate, dc);
+        }
+        // v1.44.1 fdmlinearop.cpp:133-152 includes today and year 25.
+        final Date[] dates = new Date[26];
+        final double[] yields = new double[dates.length];
+        for (int i = 0; i < dates.length; ++i) {
+            dates[i] = today.add(new Period(i, TimeUnit.Years));
+            yields[i] = rate;
+        }
+        final ZeroCurve curve = new ZeroCurve(dates, yields, dc);
+        assertEquals(today.add(new Period(25, TimeUnit.Years)), curve.maxDate());
+        return curve;
+    }
+
+    private void checkHestonHullWhiteOp(final boolean interpolate) {
+        final Date today = new Date(
                 28, org.jquantlib.time.Month.March, 2004);
         new org.jquantlib.Settings().setEvaluationDate(today);
 
-        final org.jquantlib.time.Date exerciseDate = new org.jquantlib.time.Date(
+        final Date exerciseDate = new Date(
                 28, org.jquantlib.time.Month.March, 2012);
 
-        final org.jquantlib.daycounters.DayCounter dc =
+        final DayCounter dc =
                 new org.jquantlib.daycounters.Actual365Fixed();
         final double maturity = dc.yearFraction(today, exerciseDate);
 
         final int[] dim = { 51, 31, 31 };
 
-        // Market — flat 5% rates, 2% dividends (C++ uses ZeroCurve with 25
-        // equal-rate points; flat-forward is algebraically identical for the
-        // operator coefficients).
-        final org.jquantlib.quotes.Handle<org.jquantlib.quotes.Quote> s0 =
-                new org.jquantlib.quotes.Handle<org.jquantlib.quotes.Quote>(
+        final Handle<org.jquantlib.quotes.Quote> s0 =
+                new Handle<org.jquantlib.quotes.Quote>(
                         new org.jquantlib.quotes.SimpleQuote(100.0));
-        final org.jquantlib.quotes.Handle<org.jquantlib.termstructures.YieldTermStructure> rTS =
-                new org.jquantlib.quotes.Handle<org.jquantlib.termstructures.YieldTermStructure>(
-                        org.jquantlib.testsuite.util.Utilities.flatRate(0.05, dc));
-        final org.jquantlib.quotes.Handle<org.jquantlib.termstructures.YieldTermStructure> qTS =
-                new org.jquantlib.quotes.Handle<org.jquantlib.termstructures.YieldTermStructure>(
-                        org.jquantlib.testsuite.util.Utilities.flatRate(0.02, dc));
+        final Handle<YieldTermStructure> rTS =
+                new Handle<>(marketCurve(today, dc, 0.05, interpolate));
+        final Handle<YieldTermStructure> qTS =
+                new Handle<>(marketCurve(today, dc, 0.02, interpolate));
 
-        // Heston: v0=0.04, kappa=1.0, theta=0.03, sigma=0.4, rho=-0.7.
-        // NOTE: Java HestonModel uses PositiveConstraint on rho (pre-existing
-        // divergence from C++; see FdHestonHullWhiteVanillaEngineTest note),
-        // but the underlying HestonProcess accepts negative rho directly,
-        // which is all FdmHestonHullWhiteOp uses. Match the C++ rho=-0.7.
         final double v0 = 0.04;
         final org.jquantlib.processes.HestonProcess hestonProcess =
                 new org.jquantlib.processes.HestonProcess(

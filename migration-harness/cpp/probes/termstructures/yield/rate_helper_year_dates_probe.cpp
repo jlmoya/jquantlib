@@ -1,5 +1,5 @@
 // migration-harness/cpp/probes/termstructures/yield/rate_helper_year_dates_probe.cpp
-// The dates of deposit, FRA, BMA, overnight-indexed and multiple-resets swap rate helpers for every evaluation date in
+// The dates of deposit, FRA, BMA, vanilla, overnight-indexed and multiple-resets swap rate helpers for every evaluation date in
 // 2026, as serial numbers, and what these helpers and the overnight future helper refuse.
 
 #include <ql/version.hpp>
@@ -18,6 +18,7 @@
 #include <ql/termstructures/yield/overnightindexfutureratehelper.hpp>
 #include <ql/termstructures/yield/ratehelpers.hpp>
 #include <ql/time/calendars/jointcalendar.hpp>
+#include <ql/time/calendars/target.hpp>
 #include <ql/time/calendars/unitedstates.hpp>
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
@@ -67,6 +68,17 @@ int main() {
         {"fra/imm", [&] { return ext::make_shared<FraRateHelper>(quote, 1, 2, euribor3m); }},
         {"bma/joint", [&] { return bma(joint, usdLibor3m); }},
         {"bma/US", [&] { return bma(us, usdLibor3m); }},
+        {"swap/Euribor6M",
+         [&] {
+             return ext::make_shared<SwapRateHelper>(quote, 5 * Years, TARGET(), Annual, Unadjusted, Actual360(),
+                                                      ext::make_shared<Euribor6M>());
+         }},
+        {"swap/Euribor6M/2d",
+         [&] {
+             return ext::make_shared<SwapRateHelper>(quote, 5 * Years, TARGET(), Annual, Unadjusted, Actual360(),
+                                                      ext::make_shared<Euribor6M>(), Handle<Quote>(), 0 * Days,
+                                                      Handle<YieldTermStructure>(), 2);
+         }},
         {"ois/Estr", [&] { return ois(2, 1 * Years, ext::make_shared<Estr>(), 0); }},
         {"ois/Sofr", [&] { return ois(2, 2 * Years, ext::make_shared<Sofr>(), 2); }},
         {"ois/Sonia", [&] { return ois(Null<Natural>(), 6 * Months, ext::make_shared<Sonia>(), 0); }},

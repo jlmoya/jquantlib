@@ -362,28 +362,26 @@ public class IntegralsAdditionalTest {
     }
 
     @Test
+    public void testExponentialIntegralSubnormalLimits() {
+        final double largeValue = 0.75 * Math.log(0.1 * Constants.QL_MAX_REAL);
+        checkEiNearRealAxis(largeValue, Double.MIN_VALUE, 10 * Constants.QL_EPSILON);
+    }
+
+    private static void checkEiNearRealAxis(final double largeValue, final double min, final double tol) {
+        for (final double y : new double[] { min, -min }) {
+            final Complex value = ExponentialIntegral.Ei(new Complex(largeValue, y));
+            assertRelClose("Ei imag at y=" + y, value.imag(), Math.copySign(Math.PI, y), tol);
+            assertRelClose("Ei real at y=" + y, value.real(), Math.exp(largeValue) / largeValue, 1e1 / largeValue);
+        }
+    }
+
+    @Test
     public void testExponentialIntegralLimits() {
         final double largeValue = 0.75 * Math.log(0.1 * Constants.QL_MAX_REAL);
 
-        // C++: Ei(complex(largeValue, +min)) — imag ~ M_PI, real ~ exp/lv.
-        final Complex largeValuePosImag = ExponentialIntegral.Ei(
-                new Complex(largeValue, Double.MIN_VALUE));
-
-        // 1000 * QL_EPSILON percent
         final double tol = 10 * Constants.QL_EPSILON;
-
-        assertRelClose("Ei(largeValue,+min) imag", largeValuePosImag.imag(),
-                Math.PI, tol);
-        assertRelClose("Ei(largeValue,+min) real", largeValuePosImag.real(),
-                Math.exp(largeValue) / largeValue, 1e1 / largeValue);
-
-        // C++: Ei(complex(largeValue, -min))
-        final Complex largeValueNegImag = ExponentialIntegral.Ei(
-                new Complex(largeValue, -Double.MIN_VALUE));
-        assertRelClose("Ei(largeValue,-min) imag", largeValueNegImag.imag(),
-                -Math.PI, tol);
-        assertRelClose("Ei(largeValue,-min) real", largeValueNegImag.real(),
-                Math.exp(largeValue) / largeValue, 1e1 / largeValue);
+        // numeric_limits<Real>::min() is the smallest positive normal.
+        checkEiNearRealAxis(largeValue, Double.MIN_NORMAL, tol);
 
         // C++: Ei(complex(largeValue)) — pure real argument => imag exactly 0.
         final Complex largeValueZeroImag = ExponentialIntegral.Ei(
