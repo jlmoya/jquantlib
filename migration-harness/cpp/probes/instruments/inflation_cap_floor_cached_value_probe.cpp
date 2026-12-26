@@ -2,7 +2,6 @@
 // Diagnostic probe to capture per-coupon details (fixingDate, forward, stdDev,
 // optionlet values) for the cached-value scenario from
 // test-suite/inflationcapfloor.cpp::testCachedValue.
-// Phase 2x — diagnostic for the YoYInflationCoupon convention divergence.
 //
 // Reproduces the exact CommonVars setup of the testCachedValue C++ test and
 // dumps internal state so we can compare against Java.
@@ -99,7 +98,10 @@ int main() {
     nominalTS.linkTo(ext::make_shared<FlatForward>(evalDate, 0.05,
         ActualActual(ActualActual::ISDA)));
 
-    Period observationLag = Period(2, Months);
+    // CommonVars declares its two months in a local variable that hides the member, so that only the helpers of the
+    // curve have them. The legs and the volatilities of the test have no lag.
+    Period helperLag = Period(2, Months);
+    Period observationLag;
     std::vector<Datum> yyData = {
         {Date(13, August, 2008), 2.95},
         {Date(13, August, 2009), 2.95},
@@ -118,7 +120,7 @@ int main() {
         {Date(13, August, 2037), 3.145}
     };
 
-    auto helpers = makeHelpers(yyData, iir, CPI::Flat, observationLag,
+    auto helpers = makeHelpers(yyData, iir, CPI::Flat, helperLag,
                                calendar, convention, dc,
                                Handle<YieldTermStructure>(nominalTS));
     Date baseDate = rpi->lastFixingDate();

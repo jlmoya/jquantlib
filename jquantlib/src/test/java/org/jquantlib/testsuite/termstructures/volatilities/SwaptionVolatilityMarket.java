@@ -104,14 +104,23 @@ final class SwaptionVolatilityMarket {
     }
 
     static SwaptionVolatilityMatrix atmVolatilities(final VolatilityType type, final double shift) {
+        return atmVolatilities(type, 1.0, shift == 0.0 ? null : Collections.nCopies(ATM_OPTION_TENORS.size(),
+                Collections.nCopies(ATM_SWAP_TENORS.size(), shift)));
+    }
+
+    /** @param scale of the volatilities */
+    static SwaptionVolatilityMatrix atmVolatilities(final VolatilityType type, final double scale,
+            final List<List<Double>> shifts) {
         final List<List<Handle<? extends Quote>>> vols = new ArrayList<>();
-        for (final List<Handle<Quote>> row : quotes(ATM_VOLS)) {
-            vols.add(new ArrayList<Handle<? extends Quote>>(row));
+        for (final double[] row : ATM_VOLS) {
+            final List<Handle<? extends Quote>> handles = new ArrayList<>();
+            for (final double vol : row) {
+                handles.add(new Handle<Quote>(new SimpleQuote(scale * vol)));
+            }
+            vols.add(handles);
         }
-        final List<List<Double>> shifts = Collections.nCopies(ATM_OPTION_TENORS.size(),
-                Collections.nCopies(ATM_SWAP_TENORS.size(), shift));
         return new SwaptionVolatilityMatrix(CALENDAR, OPTION_BDC, ATM_OPTION_TENORS, ATM_SWAP_TENORS, vols,
-                DAY_COUNTER, false, type, shift == 0.0 ? null : shifts);
+                DAY_COUNTER, false, type, shifts);
     }
 
     static Handle<SwaptionVolatilityStructure> handle(final SwaptionVolatilityStructure volatilities) {

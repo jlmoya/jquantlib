@@ -41,6 +41,7 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.integrals.FourierIntegration;
 import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.equity.HestonModel;
 import org.jquantlib.pricingengines.BlackFormula;
@@ -86,7 +87,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
     private final Handle<HestonModel> hestonModel_;
     private final ComplexLogFormula cpxLogFormula_;
-    private final Integration integration_;
+    private final FourierIntegration integration_;
 
     /**
      * Surface with the default arguments of C++: {@link ComplexLogFormula#AngledContour} and a Gauss-Laguerre
@@ -104,7 +105,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
      * @param integration   Fourier-integration configurator passed to {@link AnalyticHestonEngine}.
      */
     public HestonBlackVolSurface(final HestonModel hestonModel, final ComplexLogFormula cpxLogFormula,
-            final Integration integration) {
+            final FourierIntegration integration) {
         this(new Handle<HestonModel>(hestonModel), cpxLogFormula, integration);
     }
 
@@ -118,7 +119,7 @@ public class HestonBlackVolSurface extends BlackVolTermStructure {
 
     /** Surface of a model that can be replaced. */
     public HestonBlackVolSurface(final Handle<HestonModel> hestonModel, final ComplexLogFormula cpxLogFormula,
-            final Integration integration) {
+            final FourierIntegration integration) {
         super(hestonModel.currentLink().process().riskFreeRate().currentLink().referenceDate(), new NullCalendar(),
                 BusinessDayConvention.Following,
                 hestonModel.currentLink().process().riskFreeRate().currentLink().dayCounter());

@@ -84,6 +84,7 @@ public class ExtendedCoxIngersollRoss extends CoxIngersollRoss implements TermSt
         super(x0, theta, k, sigma, withFellerConstraint);
         termstructureConsistentModel = new TermStructureConsistentModelClass(termStructure);
         generateArguments();
+        termStructure.addObserver(this);
     }
 
     @Override

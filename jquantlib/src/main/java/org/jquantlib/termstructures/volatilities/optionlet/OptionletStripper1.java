@@ -19,19 +19,19 @@
  */
 package org.jquantlib.termstructures.volatilities.optionlet;
 
+import org.jquantlib.QL;
 import org.jquantlib.cashflow.FloatingRateCoupon;
+import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
-import org.jquantlib.indexes.OvernightIndex;
 import org.jquantlib.instruments.CapFloor;
-import org.jquantlib.instruments.MakeCapFloor;
+import org.jquantlib.instruments.Option;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.pricingengines.PricingEngine;
-import org.jquantlib.pricingengines.capfloor.BachelierCapFloorEngine;
 import org.jquantlib.pricingengines.capfloor.BlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -40,7 +40,8 @@ import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.capfloor.CapFloorTermVolSurface;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
-import org.jquantlib.time.TimeUnit;
+
+import java.util.List;
 
 import static org.jquantlib.util.DataFormatters.number;
 import static org.jquantlib.util.DataFormatters.rate;
@@ -49,17 +50,8 @@ import static org.jquantlib.util.DataFormatters.rate;
  * Helper class to strip optionlet (i.e. caplet/floorlet) volatilities (a.k.a. forward-forward volatilities) from the
  * (cap/floor) term volatilities of a {@link CapFloorTermVolSurface}.
  *
- * <p>Port of C++ QuantLib v1.42.1
+ * <p>Port of C++ QuantLib v1.44.1
  * {@code ql/termstructures/volatility/optionlet/optionletstripper1.{hpp,cpp}}.
- *
- * <h3>Java port deviations from C++ v1.42.1</h3>
- * <ul>
- *  <li>{@code Null<Rate>()} → {@link Constants#NULL_REAL}.</li>
- *  <li>Normal-vol bootstrap path uses {@link BlackFormula#bachelierBlackFormulaImpliedVol}
- *      (Jäckel inverse-PhiTilde closed-form, ported in Phase 5g.5b) — both
- *      ShiftedLognormal (default) and Normal volatility types are now
- *      operational.</li>
- * </ul>
  */
 public class OptionletStripper1 extends OptionletStripper {
 
@@ -86,7 +78,22 @@ public class OptionletStripper1 extends OptionletStripper {
             final double switchStrike, final double accuracy, final int maxIter,
             final Handle< YieldTermStructure > discount, final VolatilityType type, final double displacement,
             final boolean dontThrow, final Period optionletFrequency) {
-        super(termVolSurface, index, discount, type, displacement, optionletFrequency);
+        this(termVolSurface, index, switchStrike, accuracy, maxIter, discount, type, displacement, dontThrow,
+                optionletFrequency, 0);
+    }
+
+    /**
+     * @param switchStrike       below it floors are stripped and above it caps; {@link Constants#NULL_REAL} for the
+     *                           average of the rates at the money
+     * @param dontThrow          an optionlet that no volatility explains gets a volatility of zero
+     * @param optionletFrequency null for the tenor of the index; an overnight index needs one
+     * @param paymentLag         business days between the end of an accrual period and its payment
+     */
+    public OptionletStripper1(final CapFloorTermVolSurface termVolSurface, final IborIndex index,
+            final double switchStrike, final double accuracy, final int maxIter,
+            final Handle< YieldTermStructure > discount, final VolatilityType type, final double displacement,
+            final boolean dontThrow, final Period optionletFrequency, final int paymentLag) {
+        super(termVolSurface, index, discount, type, displacement, optionletFrequency, paymentLag);
         this.floatingSwitchStrike_ = (switchStrike == Constants.NULL_REAL);
         this.switchStrike_ = switchStrike;
         this.accuracy_ = accuracy;
@@ -120,35 +127,21 @@ public class OptionletStripper1 extends OptionletStripper {
 
     @Override
     protected void performCalculations() {
-        // Update dates by re-creating a dummy cap on each tenor and reading
-        // the last floating-rate coupon's fixing/payment dates. Mirrors C++
-        // 1:1 (optionletstripper1.cpp lines 62-85).
         final Date referenceDate = termVolSurface_.referenceDate();
         final DayCounter dc = termVolSurface_.dayCounter();
-        // Discounting curve does not matter for this dummy engine — we only
-        // pull fixing/payment dates from the constructed cap.
-        final BlackCapFloorEngine dummy = new BlackCapFloorEngine(iborIndex_.termStructure(), 0.20, dc);
-        // Phase 5g.5f: when iborIndex is an OvernightIndex, the index's
-        // native tenor() is 1*Days; OvernightLeg.leg() needs a payment-period
-        // schedule (e.g., 3M) to build OvernightIndexedCoupons whose internal
-        // sub-schedule is non-degenerate. Use the configured
-        // optionletFrequency_ as the floating-leg tenor in that case.
-        // (For an IborIndex this stays at the default index.tenor().)
-        final boolean indexIsOvernight = iborIndex_ instanceof OvernightIndex;
+        final Leg fullOvernightLeg = isOvernightIndex()
+                ? makeCapFloorLeg(capFloorLengths_.get(capFloorLengths_.size() - 1))
+                : null;
+        // neither the strike nor the discount curve matter for the dates
+        final PricingEngine dummy = new BlackCapFloorEngine(iborIndex_.termStructure(), 0.20, dc);
         for ( int i = 0; i < nOptionletTenors_; ++i ) {
-            final MakeCapFloor mcf = new MakeCapFloor(CapFloor.Type.Cap, capFloorLengths_.get(i), iborIndex_,
-                    0.04, // dummy strike
-                    new Period(0, TimeUnit.Days)).withPricingEngine(dummy);
-            if ( indexIsOvernight ) {
-                mcf.withTenor(optionletFrequency_);
-            }
-            final CapFloor temp = mcf.value();
-            final FloatingRateCoupon lFRC = (FloatingRateCoupon) temp.floatingLeg().get(temp.floatingLeg().size() - 1);
+            final CapFloor temp = makeCapFloor(CapFloor.Type.Cap, i, 0.04, dummy, fullOvernightLeg);
+            final FloatingRateCoupon lFRC = temp.lastFloatingRateCoupon();
             optionletDates_.set(i, lFRC.fixingDate());
             optionletPaymentDates_.set(i, lFRC.date());
             optionletAccrualPeriods_.set(i, lFRC.accrualPeriod());
             optionletTimes_.set(i, dc.yearFraction(referenceDate, optionletDates_.get(i)));
-            atmOptionletRate_.set(i, lFRC.indexFixing());
+            atmOptionletRate_.set(i, isOvernightIndex() ? lFRC.adjustedFixing() : lFRC.indexFixing());
         }
 
         if ( floatingSwitchStrike_ ) {
@@ -166,35 +159,18 @@ public class OptionletStripper1 extends OptionletStripper {
         final double[] strikes = termVolSurface_.strikes();
 
         final SimpleQuote volQuote = new SimpleQuote(0.0);
-        final PricingEngine capFloorEngine;
-        if ( volatilityType_ == VolatilityType.ShiftedLognormal ) {
-            // Phase 5g.5f: forward displacement_ to inner Black engine so the
-            // shifted-lognormal stripping path handles negative-strike caps
-            // (matches C++ optionletstripper1.cpp lines 105-109).
-            capFloorEngine = new BlackCapFloorEngine(discountCurve, new Handle< Quote >(volQuote), dc, displacement_);
-        } else if ( volatilityType_ == VolatilityType.Normal ) {
-            capFloorEngine = new BachelierCapFloorEngine(discountCurve, new Handle< Quote >(volQuote), dc);
-        } else {
-            throw new LibraryException("unknown volatility type: " + volatilityType_);
-        }
+        final PricingEngine capFloorEngine = makeCapFloorQuoteEngine(discountCurve, new Handle< Quote >(volQuote));
 
         for ( int j = 0; j < nStrikes_; ++j ) {
             // using out-of-the-money options
             final CapFloor.Type capFloorType = strikes[j] < switchStrike_ ? CapFloor.Type.Floor : CapFloor.Type.Cap;
-            final org.jquantlib.instruments.Option.Type optionletType = strikes[j] < switchStrike_
-                    ? org.jquantlib.instruments.Option.Type.Put
-                    : org.jquantlib.instruments.Option.Type.Call;
+            final Option.Type optionletType = strikes[j] < switchStrike_ ? Option.Type.Put : Option.Type.Call;
 
             double previousCapFloorPrice = 0.0;
             for ( int i = 0; i < nOptionletTenors_; ++i ) {
                 capFloorVols_.set(i, j, termVolSurface_.volatility(capFloorLengths_.get(i), strikes[j], true));
                 volQuote.setValue(capFloorVols_.get(i, j));
-                final MakeCapFloor mcf = new MakeCapFloor(capFloorType, capFloorLengths_.get(i), iborIndex_, strikes[j],
-                        new Period(0, TimeUnit.Days)).withPricingEngine(capFloorEngine);
-                if ( indexIsOvernight ) {
-                    mcf.withTenor(optionletFrequency_);
-                }
-                final CapFloor capFloor = mcf.value();
+                final CapFloor capFloor = makeCapFloor(capFloorType, i, strikes[j], capFloorEngine, fullOvernightLeg);
                 final double price = capFloor.NPV();
                 capFloorPrices_.set(i, j, price);
                 optionletPrices_.set(i, j, price - previousCapFloorPrice);
@@ -208,9 +184,6 @@ public class OptionletStripper1 extends OptionletStripper {
                                 displacement_, optionletStDevs_.get(i, j), accuracy_, maxIter_);
                         optionletStDevs_.set(i, j, stdDev);
                     } else if ( volatilityType_ == VolatilityType.Normal ) {
-                        // Phase 5g.5b: bachelierBlackFormulaImpliedVol now ported.
-                        // Mirrors C++ optionletstripper1.cpp lines 149-155:
-                        //   stdDev = sqrt(tte) * bachelierBlackFormulaImpliedVol(...)
                         final double stdDev =
                                 Math.sqrt(optionletTimes_.get(i)) * BlackFormula.bachelierBlackFormulaImpliedVol(
                                         optionletType, strikes[j], atmOptionletRate_.get(i), optionletTimes_.get(i),
@@ -233,6 +206,22 @@ public class OptionletStripper1 extends OptionletStripper {
                 optionletVolatilities_.get(i).set(j, optionletStDevs_.get(i, j) / Math.sqrt(optionletTimes_.get(i)));
             }
         }
+    }
+
+    /** The caps of an overnight index share their coupons. */
+    private CapFloor makeCapFloor(final CapFloor.Type type, final int optionletIndex, final double strike,
+            final PricingEngine engine, final Leg fullOvernightLeg) {
+        final Leg leg;
+        if ( isOvernightIndex() ) {
+            QL.require(optionletIndex < fullOvernightLeg.size(), "optionlet index out of range");
+            leg = new Leg();
+            leg.addAll(fullOvernightLeg.subList(0, optionletIndex + 1));
+        } else {
+            leg = makeCapFloorLeg(capFloorLengths_.get(optionletIndex));
+        }
+        final CapFloor capFloor = new CapFloor(type, leg, List.of(strike));
+        capFloor.setPricingEngine(engine);
+        return capFloor;
     }
 
     //

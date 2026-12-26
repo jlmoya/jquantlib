@@ -52,8 +52,7 @@ import org.junit.Test;
  *       (beta/reversion transform direct/inverse).</li>
  * </ul>
  *
- * <p><b>Not cross-validated here:</b> the optimizer-driven {@code CmsMarketCalibration.compute()}/
- * {@code computeParametric()} and the full {@code CmsMarket.reprice()}/{@code weightedError()} pricing stack.
+ * <p>{@code CmsMarket} and the calibrations of {@code CmsMarketCalibration} are in {@code CmsMarketReferenceTest}.
  * Those depend on the CMS pricing stack (SwapIndex/IborIndex conventions, Hagan pricer) plus an optimizer path,
  * which cannot be reproduced bit-for-bit against C++. They are ported structurally/faithfully; only the
  * deterministic transform math shared by the calibration is locked against C++ reference values.

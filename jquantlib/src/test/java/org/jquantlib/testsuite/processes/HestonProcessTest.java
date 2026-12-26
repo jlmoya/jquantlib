@@ -16,6 +16,7 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
 import org.jquantlib.daycounters.Actual365Fixed;
+import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.ReferenceReader.Case;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -112,15 +113,8 @@ public class HestonProcessTest {
     public void bk_trapezoidal_highV0() { runBkCase("bk_trapezoidal_highV0", HestonProcess.Discretization.BroadieKayaExactSchemeTrapezoidal); }
 
     /**
-     * BroadieKaya schemes drive (a) an inverse non-central chi-squared
-     * variance draw and (b) a Brent root-find against a Fourier-inverted
-     * CDF that depends on Math.exp / Math.cos / Math.sin and the
-     * GammaFunction-driven modified Bessel I_nu series. Phase 2g WI-1
-     * Brent alignment let the variance leg (a) tighten to TIGHT (same
-     * surface as nccv_*); the asset leg (b) still compounds A13
-     * 1-ULP-per-call drift between Math.* and libc++ across the
-     * Fourier-CDF, so it stays at within(5e-3) per the per-test
-     * inline justification at the assertion site.
+     * The variance comes from the inverse non-central chi-squared distribution, the asset from a root of the Fourier-inverted
+     * distribution of the integrated variance.
      */
     private static void runBkCase(final String name,
                                   final HestonProcess.Discretization disc) {
@@ -168,29 +162,28 @@ public class HestonProcessTest {
 
         final JSONObject exp = (JSONObject) c.expectedRaw();
         final JSONArray evExp = exp.getJSONArray("evolved");
-        // BroadieKaya per-test tolerance compromise (Phase 2f WI-3 A14
-        // documentation, updated Phase 2g WI-1):
-        // - The variance leg evolved[1] now sits at TIGHT post Phase 2g WI-1
-        //   Brent.solveImpl alignment — same surface as nccv_*, which
-        //   tightened in this commit's tier-promotion batch.
-        // - The asset leg evolved[0] still depends on a Brent root-find
-        //   against a Fourier-inverted CDF that iterates Math.exp / Math.cos
-        //   / Math.sin / GammaFunction / ModifiedBesselFunction — every
-        //   Math.* call accumulates the A13 1-ULP-per-call drift between
-        //   Java and libc++. Empirical floor is ~2e-3 absolute on the
-        //   asset price (~2e-5 relative). Tolerance.within at 5e-3 abs/rel
-        //   absorbs that compound drift; structurally beyond LOOSE per A13.
-        if (!Tolerance.tight(evolved.get(1), evExp.getDouble(1))) {
-            fail(name + ".evolved[1]: exp=" + evExp.getDouble(1)
-                    + " got=" + evolved.get(1)
-                    + " Δ=" + Math.abs(evExp.getDouble(1) - evolved.get(1)));
+        final ReferenceCheck check = new ReferenceCheck();
+        check.value(name + ", variance", evExp.get(1), () -> evolved.get(1));
+        final JSONArray next = exp.getJSONArray("next_to_kappa");
+        check.value(name + ", asset", disc == HestonProcess.Discretization.BroadieKayaExactSchemeLobatto
+                ? nearest(evolved.get(0), evExp, next.getJSONArray(0), next.getJSONArray(1))
+                : evExp.get(0), () -> evolved.get(0));
+        check.assertNoDifference();
+    }
+
+    /**
+     * The Lobatto scheme of C++ jumps between two values, up to 5e-6 apart, when kappa moves by its last bit: its Cornish-Fisher
+     * bound divides fourth differences by 1e-8, and the sign of that noise picks the upper limit. The port has to hit one of
+     * the values of C++ exactly.
+     */
+    private static double nearest(final double asset, final JSONArray... evolved) {
+        double nearest = evolved[0].getDouble(0);
+        for (final JSONArray cpp : evolved) {
+            if (Math.abs(cpp.getDouble(0) - asset) < Math.abs(nearest - asset)) {
+                nearest = cpp.getDouble(0);
+            }
         }
-        if (!Tolerance.within(evolved.get(0), evExp.getDouble(0),
-                              5.0e-3, "BroadieKaya: A13 Math.exp drift compounded through Brent on Fourier-CDF")) {
-            fail(name + ".evolved[0]: exp=" + evExp.getDouble(0)
-                    + " got=" + evolved.get(0)
-                    + " Δ=" + Math.abs(evExp.getDouble(0) - evolved.get(0)));
-        }
+        return nearest;
     }
 
     private static void runCase(final String name) {

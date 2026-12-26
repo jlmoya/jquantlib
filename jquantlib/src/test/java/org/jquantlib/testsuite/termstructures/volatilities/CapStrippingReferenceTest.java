@@ -9,6 +9,7 @@ package org.jquantlib.testsuite.termstructures.volatilities;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleBinaryOperator;
 import java.util.function.IntFunction;
 
 import org.jquantlib.Settings;
@@ -17,6 +18,8 @@ import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.Euribor;
 import org.jquantlib.indexes.Euribor3M;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.indexes.OvernightIndex;
+import org.jquantlib.indexes.ibor.Sofr;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -35,6 +38,7 @@ import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
 import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
+import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -50,6 +54,7 @@ import org.junit.Test;
 /** Optionlets stripped from caps, and given ones, against C++. */
 public class CapStrippingReferenceTest {
 
+    private static final ReferenceReader STRIPPED = ReferenceReader.load("python/ts_capstripping");
     private static final BusinessDayConvention MODIFIED = BusinessDayConvention.ModifiedFollowing;
 
     private final Date savedDate = new Settings().evaluationDate().clone();
@@ -62,60 +67,180 @@ public class CapStrippingReferenceTest {
         new Settings().setEvaluationDate(savedDate);
     }
 
-    /** The curve is steep and starts below the lowest strike, so that the excluded first caplet would show. */
+    /** The curve is steep and starts below the lowest strike, so that a first caplet that is left out would show. */
+    private final class CapMarket {
+        private final double[] strikes = { 0.02, 0.035, 0.05 };
+        private final Matrix vols = matrix(4, (i, j) -> 0.24 - 0.012 * j);
+        private final Matrix normalVols = matrix(4, (i, j) -> 0.0085 + 0.0002 * i - 0.0003 * j);
+        private final List<Period> tenors = tenors(1, 2, 3, 5);
+        private final List<Period> atmTenors = tenors(1, 2, 3);
+        private final double[] atmVols = { 0.235, 0.225, 0.215 };
+        private final IborIndex index;
+        private final OvernightIndex overnight;
+
+        private CapMarket() {
+            final Date today = new Date(15, Month.January, 2024);
+            new Settings().setEvaluationDate(today);
+            final Date[] dates = { today, today.add(months(3)), today.add(months(6)), today.add(years(1)),
+                today.add(years(2)), today.add(years(3)), today.add(years(10)) };
+            final double[] zeros = { 0.01, 0.01, 0.015, 0.022, 0.03, 0.035, 0.04 };
+            final Handle<YieldTermStructure> curve = new Handle<YieldTermStructure>(
+                    new InterpolatedZeroCurve<Linear>(Linear.class, dates, zeros, dc));
+            index = new Euribor(months(3), curve);
+            overnight = new Sofr(curve);
+            // the first day is a holiday in New York
+            overnight.addFixing(new Date(12, Month.January, 2024), 0.0102, true);
+        }
+
+        private Matrix matrix(final int rows, final DoubleBinaryOperator value) {
+            final Matrix result = new Matrix(rows, 3);
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < 3; j++) {
+                    result.set(i, j, value.applyAsDouble(i, j));
+                }
+            }
+            return result;
+        }
+
+        private CapFloorTermVolSurface surface(final int days, final List<Period> t, final Matrix m) {
+            return new CapFloorTermVolSurface(days, calendar, MODIFIED, t, strikes, m, dc);
+        }
+
+        private Handle<CapFloorTermVolCurve> curve(final int days, final List<Period> t, final double... v) {
+            return new Handle<>(new CapFloorTermVolCurve(days, calendar, MODIFIED, t, v, dc));
+        }
+
+        private OptionletStripper1 stripper(final CapFloorTermVolSurface surface, final IborIndex i,
+                final VolatilityType type, final double shift, final Period frequency, final int lag,
+                final boolean dontThrow) {
+            return new OptionletStripper1(surface, i, Constants.NULL_REAL, 1.0e-6, 100,
+                    new Handle<YieldTermStructure>(), type, shift, dontThrow, frequency, lag);
+        }
+
+        /** The caps of the Ibor index, paid without lag. */
+        private OptionletStripper1 lognormal(final int days, final Matrix m) {
+            return new OptionletStripper1(surface(days, tenors, m), index);
+        }
+
+        private OptionletStripper1 overnightLognormal(final int days) {
+            return stripper(surface(days, tenors, vols), overnight, VolatilityType.ShiftedLognormal, 0.0, months(3),
+                    0, false);
+        }
+    }
+
+    private void stripped(final String what, final OptionletStripper1 first,
+            final Handle<CapFloorTermVolCurve> atmCurve) {
+        stripped(what, first, atmCurve, Tolerance.TIGHT_REL);
+    }
+
+    private void stripped(final String what, final OptionletStripper1 first,
+            final Handle<CapFloorTermVolCurve> atmCurve, final double volTolerance) {
+        final JSONObject cpp = (JSONObject) STRIPPED.getCase(what).expectedRaw();
+        check.same(what + " tenors", cpp.get("tenors").toString(),
+                () -> new JSONArray(first.optionletFixingTenors().stream().map(Period::toString).toList()).toString());
+        check.dates(what + " fixing dates", serials(cpp, "fixing_dates"), first::optionletFixingDates);
+        check.values(what + " fixing times", cpp.get("fixing_times"), () -> array(first.optionletFixingTimes()));
+        check.dates(what + " payment dates", serials(cpp, "payment_dates"), first::optionletPaymentDates);
+        check.values(what + " accrual periods", cpp.get("accrual_periods"),
+                () -> array(first.optionletAccrualPeriods()));
+        check.value(what + " switch strike", cpp.get("switch_strike"), first::switchStrike);
+        check.values(what + " atm rates", cpp.get("atm_optionlet_rates"), () -> array(first.atmOptionletRates()));
+        rows(what + " cap prices", cpp, "cap_floor_prices", i -> row(first.capFloorPrices(), i));
+        rows(what + " optionlet prices", cpp, "optionlet_prices", i -> row(first.optionletPrices(), i));
+        rows(what + " volatilities", cpp, "optionlet_volatilities", volTolerance,
+                i -> array(first.optionletVolatilities(i)));
+
+        final OptionletStripper2 second = new OptionletStripper2(first, atmCurve);
+        check.same(what + " payment lag 2", cpp.get("stripper2_payment_lag"), second::paymentLag);
+        check.values(what + " atm strikes", cpp.get("atm_cap_floor_strikes"),
+                () -> array(second.atmCapFloorStrikes()));
+        check.values(what + " atm prices", cpp.get("atm_cap_floor_prices"), () -> array(second.atmCapFloorPrices()));
+        check.values(what + " spreads", cpp.get("spreads_vol"), volTolerance, () -> array(second.spreadsVol()));
+        rows(what + " strikes 2", cpp, "stripper2_strikes", i -> array(second.optionletStrikes(i)));
+        rows(what + " volatilities 2", cpp, "stripper2_volatilities", volTolerance,
+                i -> array(second.optionletVolatilities(i)));
+    }
+
     @Test
     public void stripsTheCapsOfCpp() {
-        final ReferenceReader reference = ReferenceReader.load("python/ts_capstripping");
-        final Date today = new Date(15, Month.January, 2024);
-        new Settings().setEvaluationDate(today);
-        final Date[] dates = { today, today.add(months(3)), today.add(months(6)), today.add(years(1)),
-            today.add(years(2)), today.add(years(3)), today.add(years(10)) };
-        final double[] zeros = { 0.01, 0.01, 0.015, 0.022, 0.03, 0.035, 0.04 };
-        final IborIndex index = new Euribor(months(3), new Handle<YieldTermStructure>(
-                new InterpolatedZeroCurve<Linear>(Linear.class, dates, zeros, dc)));
-        final double[] strikes = { 0.02, 0.035, 0.05 };
-        final Matrix vols = new Matrix(4, 3);
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                vols.set(i, j, 0.24 - 0.012 * j);
-            }
-        }
-        final double[] atmVols = { 0.235, 0.225, 0.215 };
-
+        final CapMarket m = new CapMarket();
+        final VolatilityType black = VolatilityType.ShiftedLognormal;
+        final VolatilityType normal = VolatilityType.Normal;
         for (final int days : new int[] { 0, 2 }) {
-            for (final String kind : new String[] { "lognormal", "shifted" }) {
-                final String what = kind + "_" + days + " ";
-                final JSONObject cpp = (JSONObject) reference.getCase(what.trim()).expectedRaw();
-                final OptionletStripper1 first = new OptionletStripper1(surface(days, strikes, vols), index,
-                        Constants.NULL_REAL, 1.0e-6, 100, new Handle<YieldTermStructure>(),
-                        VolatilityType.ShiftedLognormal, kind.equals("shifted") ? 0.01 : 0.0, false, null);
-                check.value(what + "switch strike", cpp.get("switch_strike"), first::switchStrike);
-                check.values(what + "atm rates", cpp.get("atm_optionlet_rates"),
-                        () -> array(first.atmOptionletRates()));
-                rows(what + "cap prices", cpp, "cap_floor_prices", i -> row(first.capFloorPrices(), i));
-                rows(what + "optionlet prices", cpp, "optionlet_prices", i -> row(first.optionletPrices(), i));
-                rows(what + "volatilities", cpp, "optionlet_volatilities",
-                        i -> array(first.optionletVolatilities(i)));
-
-                final OptionletStripper2 second = new OptionletStripper2(first, atmCurve(days, atmVols));
-                check.values(what + "atm strikes", cpp.get("atm_cap_floor_strikes"),
-                        () -> array(second.atmCapFloorStrikes()));
-                check.values(what + "atm prices", cpp.get("atm_cap_floor_prices"),
-                        () -> array(second.atmCapFloorPrices()));
-                check.values(what + "spreads", cpp.get("spreads_vol"), () -> array(second.spreadsVol()));
-                rows(what + "strikes 2", cpp, "stripper2_strikes", i -> array(second.optionletStrikes(i)));
-                rows(what + "volatilities 2", cpp, "stripper2_volatilities",
-                        i -> array(second.optionletVolatilities(i)));
-            }
+            final CapFloorTermVolSurface vols = m.surface(days, m.tenors, m.vols);
+            final CapFloorTermVolSurface normalVols = m.surface(days, m.tenors, m.normalVols);
+            final Handle<CapFloorTermVolCurve> atm = m.curve(days, m.atmTenors, m.atmVols);
+            final Handle<CapFloorTermVolCurve> normalAtm = m.curve(days, m.atmTenors, 0.0080, 0.0083, 0.0091);
+            // The first overnight optionlet has no value at the two higher strikes, so that its volatility is zero
+            // there and the spread of 3Y has to be positive.
+            final Handle<CapFloorTermVolCurve> overnightAtm = m.curve(days, m.atmTenors, 0.235, 0.232, 0.229);
+            stripped("lognormal_" + days, m.lognormal(days, m.vols), atm);
+            stripped("shifted_" + days, m.stripper(vols, m.index, black, 0.01, null, 0, false), atm);
+            stripped("normal_" + days, m.stripper(normalVols, m.index, normal, 0.0, null, 0, false), normalAtm);
+            stripped("lognormal, paid 3 days later_" + days,
+                    m.stripper(vols, m.index, black, 0.0, null, 3, false), atm);
+            stripped("overnight lognormal_" + days, m.overnightLognormal(days), overnightAtm);
+            stripped("overnight shifted, paid 2 days later_" + days,
+                    m.stripper(vols, m.overnight, black, 0.01, months(6), 2, false), overnightAtm);
+            stripped("overnight normal, paid 2 days later_" + days,
+                    m.stripper(normalVols, m.overnight, normal, 0.0, months(3), 2, false), normalAtm);
+            // four months hold one Ibor coupon besides the first one, which fixes before the first optionlet
+            stripped("front stub_" + days, m.lognormal(days, m.vols),
+                    m.curve(days, List.of(months(4), years(1), months(18)), 0.22, 0.23, 0.225));
         }
-
-        final OptionletStripper1 normal = new OptionletStripper1(surface(0, strikes, new Matrix(4, 3).fill(0.008)),
-                index, Constants.NULL_REAL, 1.0e-6, 100, new Handle<YieldTermStructure>(), VolatilityType.Normal,
-                0.0, false, null);
-        check.error("second stripper on normal volatilities",
-                reference.getCase("stripper2_on_normal_volatilities").expectedRaw(),
-                () -> new OptionletStripper2(normal, atmCurve(0, atmVols)).atmCapFloorStrikes());
         check.assertNoDifference();
+    }
+
+    @Test
+    public void capsThatCannotBeStripped() {
+        final CapMarket m = new CapMarket();
+        final VolatilityType black = VolatilityType.ShiftedLognormal;
+        final Matrix two = m.matrix(2, (i, j) -> 0.2);
+        refused("no optionlet", m.lognormal(0, m.vols), m.curve(0, List.of(months(3), years(1)), 0.2, 0.2));
+        refused("one optionlet",
+                m.stripper(m.surface(0, List.of(months(6), months(8)), two), m.index, black, 0.0, null, 0, false),
+                m.curve(0, List.of(months(4), months(6)), 0.2, 0.2));
+        refused("overnight cap longer than the surface", m.overnightLognormal(0),
+                m.curve(0, tenors(1, 7), 0.2, 0.2));
+        refused("Ibor cap longer than the surface", m.lognormal(0, m.vols), m.curve(0, tenors(1, 7), 0.2, 0.2));
+        refused("too high", m.lognormal(0, m.vols), m.curve(0, tenors(1, 2), 0.24, 0.45));
+        refused("too low", m.lognormal(0, m.matrix(4, (i, j) -> 0.10 + 0.08 * i)),
+                m.curve(0, tenors(1, 3), 0.1, 0.01));
+        refused("zero volatility at the strike", m.overnightLognormal(0), m.curve(0, m.atmTenors, m.atmVols));
+        refused("negative",
+                m.stripper(m.surface(0, m.tenors, m.matrix(4, (i, j) -> 0.10 + 0.22 * j)), m.index, black, 0.0, null,
+                        0, true),
+                m.curve(0, List.of(months(4), years(1)), 0.1, 0.1));
+        refused("overnight, surface too short", () -> m.stripper(
+                m.surface(0, List.of(months(3), months(5)), two), m.overnight, black, 0.0, months(6), 0, false));
+        refused("overnight, one period", () -> m.stripper(m.surface(0, List.of(months(3), months(6)), two),
+                m.overnight, black, 0.0, months(6), 0, false).optionletFixingDates());
+        check.assertNoDifference();
+    }
+
+    private void refused(final String what, final OptionletStripper1 first,
+            final Handle<CapFloorTermVolCurve> atmCurve) {
+        refused(what, () -> new OptionletStripper2(first, atmCurve).spreadsVol());
+    }
+
+    /** The message is null where C++ has no error. */
+    private void refused(final String what, final Runnable f) {
+        final Object cpp = ((JSONObject) STRIPPED.getCase("messages").expectedRaw()).get(what);
+        if (cpp == JSONObject.NULL) {
+            check.same(what, "no error", () -> {
+                f.run();
+                return "no error";
+            });
+        } else {
+            check.error(what, cpp, f);
+        }
+    }
+
+    /** C++ writes the serial numbers as real numbers. */
+    private static JSONArray serials(final JSONObject cpp, final String key) {
+        final JSONArray result = new JSONArray();
+        cpp.getJSONArray(key).forEach(serial -> result.put(((Number) serial).longValue()));
+        return result;
     }
 
     @Test
@@ -207,10 +332,15 @@ public class CapStrippingReferenceTest {
     }
 
     private void rows(final String what, final JSONObject cpp, final String key, final IntFunction<double[]> row) {
+        rows(what, cpp, key, Tolerance.TIGHT_REL, row);
+    }
+
+    private void rows(final String what, final JSONObject cpp, final String key, final double tolerance,
+            final IntFunction<double[]> row) {
         final JSONArray expected = cpp.getJSONArray(key);
         for (int i = 0; i < expected.length(); i++) {
             final int n = i;
-            check.values(what + " " + i, expected.get(i), () -> row.apply(n));
+            check.values(what + " " + i, expected.get(i), tolerance, () -> row.apply(n));
         }
     }
 

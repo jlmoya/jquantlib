@@ -87,6 +87,9 @@ public class InverseCumulativePoisson implements Ops.DoubleOp, InverseCumulative
         if ( x == 1.0 ) {
             return Constants.QL_MAX_REAL;
         }
+        if ( x == 0.0 ) {
+            return 0.0;
+        }
 
         double sum = 0.0;
         int index = 0;

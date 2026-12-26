@@ -48,12 +48,17 @@ import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.pricingengines.inflation.YoYInflationUnitDisplacedBlackCapFloorEngine;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.YoYInflationTermStructure;
 import org.jquantlib.termstructures.inflation.InterpolatedYoYInflationCurve;
+import org.jquantlib.termstructures.volatilities.inflation.ConstantCPIVolatility;
+import org.jquantlib.termstructures.volatility.inflation.ConstantYoYOptionletVolatility;
 import org.jquantlib.termstructures.volatility.inflation.YoYOptionletVolatilitySurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.testsuite.util.Tolerance;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
@@ -65,6 +70,8 @@ import org.jquantlib.time.calendars.Target;
 import org.jquantlib.util.Pair;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /** Port of {@code test-suite/inflationvolatility.cpp}. */
@@ -415,6 +422,30 @@ public class InflationVolatilityTest {
             fail(mismatches.size() + " mismatch(es):\n"
                     + String.join("\n", mismatches));
         }
+    }
+
+    /** The constant volatilities of CPI and year-on-year inflation tell their observers when their quote moves. */
+    @Test
+    public void testConstantVolatilityQuoteIsObserved() {
+        final SimpleQuote quote = new SimpleQuote(0.01);
+        final Handle<Quote> handle = new Handle<>(quote);
+        final ConstantCPIVolatility cpi = new ConstantCPIVolatility(handle, 0, new Target(),
+                BusinessDayConvention.Following, new Actual365Fixed(), new Period(3, TimeUnit.Months),
+                Frequency.Monthly, false);
+        final ConstantYoYOptionletVolatility yoy = new ConstantYoYOptionletVolatility(handle, 0, new Target(),
+                BusinessDayConvention.Following, new Actual365Fixed(), new Period(3, TimeUnit.Months),
+                Frequency.Monthly, false);
+        final Flag cpiFlag = new Flag();
+        final Flag yoyFlag = new Flag();
+        cpi.addObserver(cpiFlag);
+        yoy.addObserver(yoyFlag);
+
+        quote.setValue(0.02);
+
+        assertTrue("ConstantCPIVolatility did not notify when its quote moved", cpiFlag.isUp());
+        assertTrue("ConstantYoYOptionletVolatility did not notify when its quote moved", yoyFlag.isUp());
+        assertEquals(0.02, cpi.volatility(1.0, 0.02), 0.0);
+        assertEquals(0.02, yoy.volatility(1.0, 0.02), 0.0);
     }
 
     // ------------------------------------------------------------------

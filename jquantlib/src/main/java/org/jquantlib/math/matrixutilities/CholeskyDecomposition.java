@@ -44,6 +44,8 @@ import org.jquantlib.lang.annotation.QualityAssurance;
 import org.jquantlib.lang.annotation.QualityAssurance.Quality;
 import org.jquantlib.lang.annotation.QualityAssurance.Version;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Closeness;
+import org.jquantlib.math.CppMath;
 
 /**
  * Cholesky Decomposition.
@@ -120,13 +122,12 @@ public class CholeskyDecomposition {
     //
 
     /**
-     * Free-function equivalent of QuantLib v1.42.1 {@code CholeskyDecomposition(const Matrix& S, bool flexible)} in
-     * {@code ql/math/matrixutilities/choleskydecomposition.cpp}. Returns the lower-triangular Cholesky factor {@code L}
-     * so that {@code L*L^T = S}.
+     * The lower-triangular Cholesky factor {@code L} with {@code L*L^T = S}. Port of
+     * {@code CholeskyDecomposition(const Matrix& S, bool flexible)} (v1.44.1
+     * ql/math/matrixutilities/choleskydecomposition.cpp:27-64).
      *
-     * <p>When {@code flexible == true}, semidefinite (sum &le; 0) diagonal
-     * entries collapse to zero rather than raising. C++ uses {@code close_enough} to detect the zero-pivot case; we
-     * mirror that with a tolerance check against {@link org.jquantlib.math.Constants#QL_EPSILON}.
+     * @param flexible if a pivot that is not positive is taken for zero instead of being refused; the numbers below a pivot
+     *                 that is close enough to zero are zero, too
      */
     public static Matrix CholeskyDecomposition(final Matrix S, final boolean flexible) {
         final int size = S.rows();
@@ -141,14 +142,10 @@ public class CholeskyDecomposition {
                 }
                 if ( i == j ) {
                     QL.require(flexible || sum > 0.0, "input matrix is not positive definite");
-                    result.set(i, i, Math.sqrt(Math.max(sum, 0.0)));
+                    result.set(i, i, Math.sqrt(CppMath.max(sum, 0.0)));
                 } else {
                     final double diag = result.get(i, i);
-                    if ( Math.abs(diag) <= org.jquantlib.math.Constants.QL_EPSILON ) {
-                        result.set(j, i, 0.0);
-                    } else {
-                        result.set(j, i, sum / diag);
-                    }
+                    result.set(j, i, Closeness.isCloseEnough(diag, 0.0) ? 0.0 : sum / diag);
                 }
             }
         }

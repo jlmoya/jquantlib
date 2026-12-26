@@ -28,7 +28,7 @@ import org.jquantlib.time.Period;
 /**
  * Constant CPI-volatility surface — no K or T dependence.
  *
- * <p>Java port of C++ QuantLib v1.42.1
+ * <p>Java port of C++ QuantLib v1.44.1
  * {@code ql/termstructures/volatility/inflation/constantcpivolatility.{hpp,cpp}} — class
  * {@code ConstantCPIVolatility}.
  */
@@ -46,6 +46,7 @@ public class ConstantCPIVolatility extends CPIVolatilitySurface {
             final Frequency frequency, final boolean indexIsInterpolated) {
         super(settlementDays, cal, bdc, dc, observationLag, frequency, indexIsInterpolated);
         this.volatility_ = vol;
+        this.volatility_.addObserver(this);
     }
 
     /** Constant volatility from a literal value. */

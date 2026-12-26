@@ -108,8 +108,9 @@ public class BinomialDistribution implements Ops.IntToDouble {
         double result = (z / (n + 1.0 / 3.0 + 0.1 / (n + 1.0)));
         result *= result;
         result = JQuantMath.exp(-result * (n + 1.0 / 6.0));
-        result = 0.5 + (z > 0 ? 1 : -1) * Math.sqrt((0.25 * (1.0 - result)));
-        return result;
+        /*@Real*/ final double root = Math.sqrt(1.0 - result);
+        // 0.5 * (1.0 - root) rewritten to keep its digits as root nears 1
+        return z > 0.0 ? 0.5 * (1.0 + root) : 0.5 * result / (1.0 + root);
     }
 
     /**
@@ -145,7 +146,7 @@ public class BinomialDistribution implements Ops.IntToDouble {
      * @param k Number of successful trials
      * @return Natural logarithm of the binomial coefficient
      */
-    private double binomialCoefficientLn(final int n, final int k) {
+    public static double binomialCoefficientLn(final int n, final int k) {
         QL.require(n >= 0, "n<0 not allowed");
         QL.require(k >= 0, "k<0 not allowed");
         QL.require(n >= k, "n<k not allowed");
@@ -159,7 +160,7 @@ public class BinomialDistribution implements Ops.IntToDouble {
      * @param k Number of successful trials
      * @return Math.floor(0.5 + Math.exp(binomialCoefficientLn(n, k)))
      */
-    private double binomialCoefficient(final int n, final int k) {
+    public static double binomialCoefficient(final int n, final int k) {
         return Math.floor(0.5 + JQuantMath.exp(binomialCoefficientLn(n, k)));
     }
 

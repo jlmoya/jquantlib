@@ -24,6 +24,7 @@ package org.jquantlib.testsuite.math.integrals;
 
 import static org.jquantlib.math.Constants.QL_EPSILON;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.Arrays;
@@ -37,6 +38,7 @@ import org.jquantlib.math.distributions.BoostNonCentralChiSquared;
 import org.jquantlib.math.distributions.NormalDistribution;
 import org.jquantlib.math.integrals.GaussHermiteIntegration;
 import org.jquantlib.math.integrals.GaussHyperbolicPolynomial;
+import org.jquantlib.math.integrals.GaussHyperbolicIntegration;
 import org.jquantlib.math.integrals.GaussJacobiPolynomial;
 import org.jquantlib.math.integrals.GaussLaguerreCosinePolynomial;
 import org.jquantlib.math.integrals.GaussLaguerrePolynomial;
@@ -123,6 +125,31 @@ public class GaussianQuadraturesAdditionalTest {
                    x -> x * Math.exp(-x), 1.0);
         testSingle(new GaussLaguerreIntegration(32, 0.9), "f(x) = x*exp(-x)",
                    x -> x * Math.exp(-x), 1.0);
+    }
+
+    /** The weight function underflows at the largest node beyond an order of about 200. */
+    @Test
+    public void testLaguerreLargeOrder() {
+        QL.info("Testing Gauss-Laguerre integration for large orders...");
+        for (int n = 184; n <= 400; n += 8) {
+            final GaussianQuadrature quad = new GaussLaguerreIntegration(n);
+            final double calculated = quad.op(x -> Math.exp(-x));
+            assertTrue("order " + n + ": " + calculated, Double.isFinite(calculated));
+            testSingle(quad, "f(x) = exp(-x)", x -> Math.exp(-x), 1.0);
+        }
+    }
+
+    @Test
+    public void testHighOrderWeightsStayFinite() {
+        QL.info("Testing quadrature weights at high orders...");
+        for (final int n : new int[] { 200, 300, 400, 500 }) {
+            assertEquals("Laguerre, order " + n, 1.0,
+                    new GaussLaguerreIntegration(n).op(x -> Math.exp(-x)), 1.0e-12);
+            assertEquals("Hermite, order " + n, Math.sqrt(Math.PI),
+                    new GaussHermiteIntegration(n).op(x -> Math.exp(-x * x)), 1.0e-12);
+            assertEquals("hyperbolic, order " + n, Math.PI,
+                    new GaussHyperbolicIntegration(n).op(x -> 1.0 / Math.cosh(x)), 1.0e-12);
+        }
     }
 
     @Test

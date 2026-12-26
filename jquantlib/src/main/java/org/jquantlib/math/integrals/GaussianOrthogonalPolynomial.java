@@ -17,12 +17,13 @@
  */
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.math.transcendental.JQuantMath;
+
 /**
  * Orthogonal polynomial for Gaussian quadratures (3-term recurrence).
  *
- * <p>Phase 2j.5 Track C.1 port of {@code QuantLib::GaussianOrthogonalPolynomial}
- * (v1.42.1 ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}). Pinned commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}.
+ * <p>Port of {@code QuantLib::GaussianOrthogonalPolynomial} (v1.44.1
+ * ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp}).
  *
  * <p>Polynomials defined by the three-term recurrence
  * <pre>
@@ -47,6 +48,14 @@ public abstract class GaussianOrthogonalPolynomial {
     public abstract double beta(int i);
 
     public abstract double w(double x);
+
+    /**
+     * log(w(x)), kept finite past the range where w(x) itself underflows to zero. The default takes the logarithm of w(x);
+     * override it where w can underflow while log(w) remains representable.
+     */
+    public double logW(final double x) {
+        return JQuantMath.log(w(x));
+    }
 
     /**
      * Recursive evaluation of the orthogonal polynomial of degree {@code n} at {@code x}, via the 3-term recurrence.

@@ -73,4 +73,9 @@ public final class GaussHermitePolynomial extends GaussianOrthogonalPolynomial {
         // |x|^{2 mu} * exp(-x^2)
         return JQuantMath.pow(Math.abs(x), 2.0 * mu_) * JQuantMath.exp(-x * x);
     }
+
+    @Override
+    public double logW(final double x) {
+        return 2.0 * mu_ * JQuantMath.log(Math.abs(x)) - x * x;
+    }
 }

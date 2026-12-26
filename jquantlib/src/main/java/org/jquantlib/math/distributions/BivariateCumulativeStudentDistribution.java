@@ -35,13 +35,17 @@
 
 package org.jquantlib.math.distributions;
 
+import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
+
+import static org.jquantlib.util.DataFormatters.number;
 
 /**
  * Bivariate cumulative Student t distribution.
  * <p>
- * Java port of {@code QuantLib::BivariateCumulativeStudentDistribution} (v1.42.1,
+ * Java port of {@code QuantLib::BivariateCumulativeStudentDistribution} (v1.44.1,
  * {@code ql/math/distributions/bivariatestudenttdistribution.{hpp,cpp}}). Implemented following the formulas from
  * Dunnett, C.W. and Sobel, M. (1954). "A bivariate generalization of Student t-distribution with tables for certain
  * special cases." Biometrika 41, 153-169.
@@ -62,6 +66,10 @@ public class BivariateCumulativeStudentDistribution implements Ops.BinaryDoubleO
      * @param rho correlation in {@code [-1, 1]}
      */
     public BivariateCumulativeStudentDistribution(final int n, final double rho) {
+        QL.require(n > 0, "degrees of freedom must be positive");
+        if ( !(rho >= -1.0 && rho <= 1.0) ) {
+            throw new LibraryException("rho must be in [-1, 1] (" + number(rho) + " not allowed)");
+        }
         this.n_ = n;
         this.rho_ = rho;
     }

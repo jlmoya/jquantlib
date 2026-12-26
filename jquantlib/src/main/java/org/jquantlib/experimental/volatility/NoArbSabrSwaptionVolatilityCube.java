@@ -43,7 +43,7 @@ import org.jquantlib.time.Period;
 /**
  * No-arbitrage SABR (Doust 2012) volatility cube for swaptions.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib v1.44.1
  * {@code ql/experimental/volatility/noarbsabrswaptionvolatilitycube.hpp},
  * which itself is a typedef
  * {@code XabrSwaptionVolatilityCube<SwaptionVolCubeNoArbSabrModel>}.
@@ -80,6 +80,21 @@ public class NoArbSabrSwaptionVolatilityCube extends SabrSwaptionVolatilityCube 
             final List< List< Handle< Quote > > > volSpreads, final SwapIndex swapIndexBase,
             final SwapIndex shortSwapIndexBase, final boolean vegaWeightedSmileFit,
             final List< List< Handle< Quote > > > parametersGuess, final boolean[] isParameterFixed,
+            final boolean isAtmCalibrated, final EndCriteria endCriteria, final double maxErrorTolerance,
+            final OptimizationMethod optMethod, final double errorAccept, final boolean useMaxError,
+            final int maxGuesses, final boolean backwardFlat, final double cutoffStrike,
+            final boolean singlePassCalibration) {
+        super(atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
+                vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated, endCriteria,
+                maxErrorTolerance, optMethod, errorAccept, useMaxError, maxGuesses, backwardFlat, cutoffStrike,
+                singlePassCalibration);
+    }
+
+    public NoArbSabrSwaptionVolatilityCube(final Handle< SwaptionVolatilityStructure > atmVolStructure,
+            final List< Period > optionTenors, final List< Period > swapTenors, final List< Double > strikeSpreads,
+            final List< List< Handle< Quote > > > volSpreads, final SwapIndex swapIndexBase,
+            final SwapIndex shortSwapIndexBase, final boolean vegaWeightedSmileFit,
+            final List< List< Handle< Quote > > > parametersGuess, final boolean[] isParameterFixed,
             final boolean isAtmCalibrated) {
         super(atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
                 vegaWeightedSmileFit, parametersGuess, isParameterFixed, isAtmCalibrated);
@@ -96,7 +111,7 @@ public class NoArbSabrSwaptionVolatilityCube extends SabrSwaptionVolatilityCube 
                 vegaWeightedSmileFit_, endCriteria(), optMethod(), errorAccept(), useMaxError(), maxGuesses(), shift);
         interp.xabrImpl().calculate();
         return new SmileCalibrationResult(interp.alpha(), interp.beta(), interp.nu(), interp.rho(), interp.rmsError(),
-                interp.maxError(), interp.endCriteria().ordinal());
+                interp.maxError(), interp.endCriteria().ordinal(), interp.interpolationWeights());
     }
 
     @Override

@@ -126,7 +126,8 @@ public class ErrorFunction implements Ops.DoubleOp {
     //  erfc(0) = 1, erfc(inf) = 0, erfc(-inf) = 2,
     //      erfc/erf(NaN) is NaN
 
-    private final static double tiny = Constants.QL_EPSILON;
+    // below half an ulp of 1, so that one - tiny is exactly 1: errorfunction.cpp:123-126
+    private final static double tiny = 1e-300;
     private final static double one = 1.00000000000000000000e+00; /* 0x3FF00000, 0x00000000 */
     /* c = (float)0.84506291151 */
     private final static double erx = 8.45062911510467529297e-01; /* 0x3FEB0AC1, 0x60000000 */

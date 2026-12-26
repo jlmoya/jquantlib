@@ -34,22 +34,19 @@ import org.jquantlib.termstructures.SwaptionVolatilityStructure;
 import org.jquantlib.time.Period;
 
 /**
- * Calibrates the mean-reversion / SABR-beta of a {@link SabrSwaptionVolatilityCube} to a {@link CmsMarket}.
- *
- * <p>Java port of C++ QuantLib v1.42.1
- * {@code ql/termstructures/volatility/swaption/cmsmarketcalibration.{hpp,cpp}} — class
- * {@code CmsMarketCalibration}.
- *
- * <p>The deterministic, cross-validated core is the four static transform functions
- * ({@link #betaTransformDirect}, {@link #betaTransformInverse}, {@link #reversionTransformDirect},
- * {@link #reversionTransformInverse}). The {@link #compute} / {@link #computeParametric} methods run a
- * Levenberg-Marquardt (or other) optimizer over a {@link CmsMarket} reprice loop and drive
- * {@link SabrSwaptionVolatilityCube#recalibration}; their numeric outputs are optimizer-path-dependent and
- * are <em>not</em> deterministically cross-validated against C++.
+ * Fits the betas of a {@link SabrSwaptionVolatilityCube} and the mean reversion of the pricers to a {@link CmsMarket}:
+ * C++ {@code ql/termstructures/volatility/swaption/cmsmarketcalibration.hpp} of QuantLib v1.44.1.
+ * <p>
+ * There is one beta for each swap tenor, or one for each swap tenor and length, or for each swap tenor a curve
+ * {@code betaInf + (beta0 - betaInf) exp(-decay t)}. The mean reversion follows behind the betas if it is free.
  */
 public class CmsMarketCalibration {
 
     public enum CalibrationType {OnSpread, OnPrice, OnForwardCmsPrice}
+
+    /** betaInf, beta0 and the decay of a curve of betas */
+    private static final int PARAMETRIC_PARAMETERS = 3;
+    private static final int DECAY = 2;
 
     public final Handle< SwaptionVolatilityStructure > volCube_;
     public final CmsMarket cmsMarket_;
@@ -77,9 +74,11 @@ public class CmsMarketCalibration {
         QL.require(weights.rows() == cmsMarket_.swapLengths().size(),
                 "weights number of rows (" + weights.rows() + ") must be equal to number of swap lengths ("
                         + cmsMarket_.swapLengths().size() + ")");
-        QL.require(weights.columns() == cmsMarket_.swapTenors().size(),
-                "weights number of columns (" + weights.columns() + ") must be equal to number of swap indexes ("
-                        + cmsMarket_.swapTenors().size() + ")");
+        if ( !(weights.columns() == cmsMarket_.swapTenors().size()) ) {
+            // C++ does not close the last parenthesis
+            throw new LibraryException("weights number of columns (" + weights.columns()
+                    + ") must be equal to number of swap indexes (" + cmsMarket_.swapTenors().size());
+        }
     }
 
     public double error() {
@@ -93,6 +92,15 @@ public class CmsMarketCalibration {
     //
     // static transform functions (deterministic — cross-validated TIGHT)
     //
+
+    /** The square root of the decay, or a beta transformed. */
+    private static double parameterTransformInverse(final int parameter, final double value) {
+        return parameter == DECAY ? Math.sqrt(value) : betaTransformInverse(value);
+    }
+
+    private static double parameterTransformDirect(final int parameter, final double y) {
+        return parameter == DECAY ? y * y : betaTransformDirect(y);
+    }
 
     public static double betaTransformInverse(final double beta) {
         return Math.sqrt(-JQuantMath.log(beta));
@@ -266,24 +274,22 @@ public class CmsMarketCalibration {
     public Matrix computeParametric(final EndCriteria endCriteria, final OptimizationMethod method, final Matrix guess,
             final boolean isMeanReversionFixed, final double meanReversionGuess) {
         final int nSwapTenors = cmsMarket_.swapTenors().size();
-        final int nSwapLengths = cmsMarket_.swapLengths().size();
         QL.require(isMeanReversionFixed || meanReversionGuess != Constants.NULL_REAL,
                 "if mean reversion is not fixed, a guess must be provided");
         QL.require(nSwapTenors == guess.columns(),
                 "number of swap tenors (" + nSwapTenors + ") must be equal to number of guess columns ("
                         + guess.columns() + ")");
-        QL.require(3 == guess.rows(),
-                "number of parameters (" + 3 + ") must be equal to number of guess rows (" + guess.rows() + ")");
+        QL.require(PARAMETRIC_PARAMETERS == guess.rows(),
+                "number of parameters (" + PARAMETRIC_PARAMETERS + ") must be equal to number of guess rows (" + guess.rows() + ")");
 
         Matrix result;
-        final int nParams = nSwapTenors * 3;
+        final int nParams = nSwapTenors * PARAMETRIC_PARAMETERS;
         if ( isMeanReversionFixed ) {
             final NoConstraint constraint = new NoConstraint();
             final Array betasGuess = new Array(nParams);
             for ( int i = 0; i < nSwapTenors; ++i ) {
-                for ( int j = 0; j < nParams; ++j ) {
-                    betasGuess.set(i * 3 + j, (j == 0 || j == 1) ? betaTransformInverse(guess.get(j, i))
-                            : Math.sqrt(guess.get(j, i)));
+                for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
+                    betasGuess.set(i * PARAMETRIC_PARAMETERS + j, parameterTransformInverse(j, guess.get(j, i)));
                 }
             }
             final ObjectiveFunction5 costFunction = new ObjectiveFunction5(this,
@@ -293,15 +299,15 @@ public class CmsMarketCalibration {
             endCriteria_ = method.minimize(problem, endCriteria);
             final Array tmp = problem.currentValue();
             error_ = costFunction.value(tmp);
-            result = new Matrix(3, nSwapTenors + (meanReversionGuess != Constants.NULL_REAL ? 1 : 0));
+            result = new Matrix(PARAMETRIC_PARAMETERS,
+                    nSwapTenors + (meanReversionGuess != Constants.NULL_REAL ? 1 : 0));
             for ( int i = 0; i < nSwapTenors; ++i ) {
-                for ( int j = 0; j < 3; ++j ) {
-                    result.set(j, i, (j == 0 || j == 1) ? betaTransformDirect(tmp.get(i * 3 + j))
-                            : tmp.get(i * 3 + j) * tmp.get(i * 3 + j));
+                for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
+                    result.set(j, i, parameterTransformDirect(j, tmp.get(i * PARAMETRIC_PARAMETERS + j)));
                 }
             }
             if ( meanReversionGuess != Constants.NULL_REAL ) {
-                for ( int j = 0; j < nSwapLengths; ++j ) {
+                for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
                     result.set(j, nSwapTenors, meanReversionGuess);
                 }
             }
@@ -309,9 +315,9 @@ public class CmsMarketCalibration {
             final NoConstraint constraint = new NoConstraint();
             final Array betasReversionGuess = new Array(nParams + 1);
             for ( int i = 0; i < nSwapTenors; ++i ) {
-                for ( int j = 0; j < nParams; ++j ) {
-                    betasReversionGuess.set(i * nSwapLengths + j, (j == 0 || j == 1) ? betaTransformInverse(
-                            guess.get(j, i)) : Math.sqrt(guess.get(j, i)));
+                for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
+                    betasReversionGuess.set(i * PARAMETRIC_PARAMETERS + j,
+                            parameterTransformInverse(j, guess.get(j, i)));
                 }
             }
             betasReversionGuess.set(nParams, reversionTransformInverse(meanReversionGuess));
@@ -320,14 +326,13 @@ public class CmsMarketCalibration {
             endCriteria_ = method.minimize(problem, endCriteria);
             final Array tmp = problem.currentValue();
             error_ = costFunction.value(tmp);
-            result = new Matrix(3, nSwapTenors + 1);
+            result = new Matrix(PARAMETRIC_PARAMETERS, nSwapTenors + 1);
             for ( int i = 0; i < nSwapTenors; ++i ) {
-                for ( int j = 0; j < 3; ++j ) {
-                    result.set(j, i, (j == 0 || j == 1) ? betaTransformDirect(tmp.get(i * nSwapLengths + j))
-                            : tmp.get(i * 3 + j) * tmp.get(i * 3 + j));
+                for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
+                    result.set(j, i, parameterTransformDirect(j, tmp.get(i * PARAMETRIC_PARAMETERS + j)));
                 }
             }
-            for ( int j = 0; j < nSwapLengths; ++j ) {
+            for ( int j = 0; j < PARAMETRIC_PARAMETERS; ++j ) {
                 result.set(j, nSwapTenors, reversionTransformDirect(tmp.get(nParams)));
             }
         }
@@ -364,6 +369,25 @@ public class CmsMarketCalibration {
         public double value(final Array x) {
             updateVolatilityCubeAndCmsMarket(x);
             return switchErrorFunctionOnCalibrationType();
+        }
+
+        /** One curve of betas for each swap tenor, from the start of {@code x}. */
+        protected final void recalibrateToCurves(final Array x) {
+            final SwaptionVolatilityStructure volCube = smileAndCms_.volCube_.currentLink();
+            final List< Period > swapTenors = cmsMarket_.swapTenors();
+            final List< Period > swapLengths = cmsMarket_.swapLengths();
+            for ( int i = 0; i < swapTenors.size(); ++i ) {
+                final double betaInf = betaTransformDirect(x.get(PARAMETRIC_PARAMETERS * i));
+                final double beta0 = betaTransformDirect(x.get(1 + PARAMETRIC_PARAMETERS * i));
+                final double decay = parameterTransformDirect(DECAY, x.get(DECAY + PARAMETRIC_PARAMETERS * i));
+                final double[] beta = new double[swapLengths.size()];
+                for ( int j = 0; j < beta.length; ++j ) {
+                    final double t = volCube.timeFromReference(volCube.optionDateFromTenor(swapLengths.get(j)));
+                    beta[j] = betaInf + (beta0 - betaInf) * JQuantMath.exp(-decay * t);
+                }
+                ((SabrSwaptionVolatilityCube) volCube_.currentLink()).recalibration(swapLengths, beta,
+                        swapTenors.get(i));
+            }
         }
 
         @Override
@@ -456,7 +480,7 @@ public class CmsMarketCalibration {
                 }
                 volCubeBySabr.recalibration(swapLengths, beta, swapTenors.get(i));
             }
-            final double meanReversion = reversionTransformDirect(x.get(nSwapLengths + nSwapTenors));
+            final double meanReversion = reversionTransformDirect(x.get(nSwapLengths * nSwapTenors));
             cmsMarket_.reprice(volCube_, meanReversion);
         }
     }
@@ -502,25 +526,10 @@ public class CmsMarketCalibration {
 
         @Override
         protected void updateVolatilityCubeAndCmsMarket(final Array x) {
-            final List< Period > swapTenors = cmsMarket_.swapTenors();
-            final List< Period > swapLengths = cmsMarket_.swapLengths();
-            final int nSwapTenors = swapTenors.size();
-            final int nSwapLengths = swapLengths.size();
-            QL.require((3 * nSwapTenors) == x.size(), "bad calibration guess (3*nSwapTenors) != x.size()");
-            final SabrSwaptionVolatilityCube volCubeBySabr = (SabrSwaptionVolatilityCube) volCube_.currentLink();
-            for ( int i = 0; i < nSwapTenors; ++i ) {
-                final double betaInf = betaTransformDirect(x.get(0 + 3 * i));
-                final double beta0 = betaTransformDirect(x.get(1 + 3 * i));
-                final double decay = x.get(2 + 3 * i) * x.get(2 + 3 * i);
-                final double[] beta = new double[nSwapLengths];
-                for ( int j = 0; j < beta.length; ++j ) {
-                    final double t = smileAndCms_.volCube_.currentLink()
-                            .timeFromReference(smileAndCms_.volCube_.currentLink().optionDateFromTenor(
-                                    swapLengths.get(j)));
-                    beta[j] = betaInf + (beta0 - betaInf) * JQuantMath.exp(-decay * t);
-                }
-                volCubeBySabr.recalibration(swapLengths, beta, swapTenors.get(i));
-            }
+            final int nSwapTenors = cmsMarket_.swapTenors().size();
+            QL.require(PARAMETRIC_PARAMETERS * nSwapTenors == x.size(),
+                    "bad calibration guess (nParametricParameters*nSwapTenors) != x.size()");
+            recalibrateToCurves(x);
             cmsMarket_.reprice(volCube_, fixedMeanReversion_ == Constants.NULL_REAL ? Constants.NULL_REAL
                     : reversionTransformDirect(fixedMeanReversion_));
         }
@@ -534,26 +543,11 @@ public class CmsMarketCalibration {
 
         @Override
         protected void updateVolatilityCubeAndCmsMarket(final Array x) {
-            final List< Period > swapTenors = cmsMarket_.swapTenors();
-            final List< Period > swapLengths = cmsMarket_.swapLengths();
-            final int nSwapTenors = swapTenors.size();
-            final int nSwapLengths = swapLengths.size();
-            QL.require((3 * nSwapTenors) == x.size(), "bad calibration guess (3*nSwapTenors) != x.size()");
-            final SabrSwaptionVolatilityCube volCubeBySabr = (SabrSwaptionVolatilityCube) volCube_.currentLink();
-            for ( int i = 0; i < nSwapTenors; ++i ) {
-                final double betaInf = betaTransformDirect(x.get(0 + 3 * i));
-                final double beta0 = betaTransformDirect(x.get(1 + 3 * i));
-                final double decay = x.get(2 + 3 * i) * x.get(2 + 3 * i);
-                final double[] beta = new double[nSwapLengths];
-                for ( int j = 0; j < beta.length; ++j ) {
-                    final double t = smileAndCms_.volCube_.currentLink()
-                            .timeFromReference(smileAndCms_.volCube_.currentLink().optionDateFromTenor(
-                                    swapLengths.get(j)));
-                    beta[j] = betaInf + (beta0 - betaInf) * JQuantMath.exp(-decay * t);
-                }
-                volCubeBySabr.recalibration(swapLengths, beta, swapTenors.get(i));
-            }
-            final double meanReversion = reversionTransformDirect(x.get(3 * nSwapTenors));
+            final int nSwapTenors = cmsMarket_.swapTenors().size();
+            QL.require(PARAMETRIC_PARAMETERS * nSwapTenors + 1 == x.size(),
+                    "bad calibration guess (nParametricParameters*nSwapTenors)+1 != x.size()");
+            recalibrateToCurves(x);
+            final double meanReversion = reversionTransformDirect(x.get(PARAMETRIC_PARAMETERS * nSwapTenors));
             cmsMarket_.reprice(volCube_, meanReversion);
         }
     }

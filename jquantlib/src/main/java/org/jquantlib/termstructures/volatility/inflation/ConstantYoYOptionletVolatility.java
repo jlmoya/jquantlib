@@ -38,7 +38,7 @@ import org.jquantlib.time.*;
 /**
  * Constant YoY-inflation optionlet volatility surface — no T or K dependence.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib v1.44.1
  * {@code ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}} — class
  * {@code ConstantYoYOptionletVolatility}.
  */

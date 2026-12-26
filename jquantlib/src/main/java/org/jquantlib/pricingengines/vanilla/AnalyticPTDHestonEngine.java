@@ -27,6 +27,7 @@ import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.Ops;
+import org.jquantlib.math.integrals.FourierIntegration;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.model.equity.PiecewiseTimeDependentHestonModel;
 import org.jquantlib.pricingengines.BlackCalculator;
@@ -76,7 +77,7 @@ public class AnalyticPTDHestonEngine extends
         GenericModelEngine< PiecewiseTimeDependentHestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
 
     private final ComplexLogFormula cpxLog_;
-    private final AnalyticHestonEngine.Integration integration_;
+    private final FourierIntegration integration_;
     private final double andersenPiterbargEpsilon_;
     private int evaluations_;
     /**
@@ -133,7 +134,7 @@ public class AnalyticPTDHestonEngine extends
      * @param andersenPiterbargEpsilon AP control-variate tolerance (default in C++: 1e-8); ignored by Gatheral
      */
     public AnalyticPTDHestonEngine(final PiecewiseTimeDependentHestonModel model, final ComplexLogFormula cpxLog,
-            final AnalyticHestonEngine.Integration integration, final double andersenPiterbargEpsilon) {
+            final FourierIntegration integration, final double andersenPiterbargEpsilon) {
         super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
         QL.require(integration != null, "AnalyticPTDHestonEngine: integration must not be null");
         this.cpxLog_ = cpxLog;
@@ -147,7 +148,7 @@ public class AnalyticPTDHestonEngine extends
      * signature.
      */
     public AnalyticPTDHestonEngine(final PiecewiseTimeDependentHestonModel model, final ComplexLogFormula cpxLog,
-            final AnalyticHestonEngine.Integration integration) {
+            final FourierIntegration integration) {
         this(model, cpxLog, integration, 1e-8);
     }
 

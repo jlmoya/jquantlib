@@ -38,7 +38,7 @@ import org.jquantlib.methods.montecarlo.Sample;
 /**
  * Ziggurat Gaussian random-number generator.
  *
- * <p>Java port of QuantLib v1.42.1 {@code ql/math/randomnumbers/zigguratgaussianrng.hpp}.
+ * <p>Java port of QuantLib v1.44.1 {@code ql/math/randomnumbers/zigguratgaussianrng.hpp}.
  *
  * <p>Returns standard normal variates (mean 0, variance 1) using the Ziggurat
  * method described by Jurgen A. Doornik, <i>An Improved Ziggurat Method to Generate Normal Random Samples</i> (<a
@@ -46,30 +46,9 @@ import org.jquantlib.methods.montecarlo.Sample;
  * in turn inspired by the rust-random crate.
  *
  * <p>The class is a thin transformer over an underlying uint64-producing
- * uniform generator; QuantLib v1.42.1 documents {@link Xoshiro256StarStarUniformRng} as the only such generator at the
+ * uniform generator; QuantLib documents {@link Xoshiro256StarStarUniformRng} as the only such generator at the
  * time. The required interface here is a {@link Xoshiro256StarStarUniformRng} instance (providing {@code nextInt64()}
  * and {@code nextReal()}).
- *
- * <p><b>Note on the rare-case acceptance branch.</b> The C++ code reads:
- * <pre>
- * normF(i+1) + (normF(i) - normF(i+1) * uint64Generator_.nextReal()) &lt; pdf(x)
- * </pre>
- * Due to C++ operator precedence, the multiplication binds tighter than the subtraction, so the expression is
- * {@code normF(i+1) + normF(i) - normF(i+1)*u < pdf(x)}, not the textbook Doornik form
- * {@code normF(i+1) + u*(normF(i) - normF(i+1)) < pdf(x)}.
- *
- * <p>This is a genuine upstream defect, now confirmed and quantified: measured over 2,000,000 draws that actually
- * reach the wedge test, the shipped form accepts <b>1.79%</b> where the correct form accepts <b>54.52%</b> — roughly
- * a 30x deficit, so the wedge regions between {@code normX(i+1)} and {@code normX(i)} are under-sampled at every
- * layer. It is <em>not</em> unreachable, as an earlier analysis of ours wrongly claimed.
- *
- * <p>Fixed upstream in <a href="https://github.com/lballabio/QuantLib/pull/2722">lballabio/QuantLib#2722</a>, merged
- * 2026-08-12 as {@code a6e82a92b}. That commit is <b>not in any released tag</b>; this port's oracle is pinned at
- * {@code v1.43}, which predates it. We therefore keep reproducing the shipped v1.43 semantics verbatim, and will
- * re-baseline when the migration moves to the first release containing {@code a6e82a92b}.
- *
- * <p>To check whether this note has expired: {@code git tag --contains a6e82a92b} in the C++ tree, and compare
- * against the pin in {@code migration-harness/cpp/quantlib}.
  */
 public final class ZigguratGaussianRng {
 
@@ -222,7 +201,7 @@ public final class ZigguratGaussianRng {
         return NORM_F[i];
     }
 
-    // == Tables (copied verbatim from C++ v1.42.1 zigguratgaussianrng.hpp) ==
+    // == Tables (copied verbatim from C++ zigguratgaussianrng.hpp) ==
 
     /** Sample with weight 1.0 wrapping a Gaussian variate. */
     public Sample< Double > next() {
@@ -247,8 +226,11 @@ public final class ZigguratGaussianRng {
             if ( i == 0 ) {
                 return zeroCase(u);
             }
-            // Verbatim C++ precedence — see class javadoc.
-            if ( normF(i + 1) + (normF(i) - normF(i + 1) * uint64Generator_.nextReal()) < pdf(x) ) {
+            // a height uniform between the densities at the two edges of the layer, zigguratgaussianrng.hpp:111-114
+            final double fi = normF(i);
+            final double fiPlus1 = normF(i + 1);
+            final double w = uint64Generator_.nextReal();
+            if ( fiPlus1 + (fi - fiPlus1) * w < pdf(x) ) {
                 return x;
             }
         }

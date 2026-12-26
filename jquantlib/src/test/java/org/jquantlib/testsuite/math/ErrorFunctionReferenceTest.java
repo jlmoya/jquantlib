@@ -27,8 +27,8 @@ public class ErrorFunctionReferenceTest {
     public void matchesCpp() {
         for (final Object o : REFERENCE.getCase("values").expectedArray()) {
             final double[] cpp = CppComparison.numbers((JSONArray) o);
-            comparison.relative("erf(" + cpp[0] + ")", erf.op(cpp[0]), cpp[1], 1.0e-12);
-            comparison.relative("erf(-" + cpp[0] + ")", erf.op(-cpp[0]), cpp[2], 1.0e-12);
+            comparison.exact("erf(" + cpp[0] + ")", erf.op(cpp[0]), cpp[1]);
+            comparison.exact("erf(-" + cpp[0] + ")", erf.op(-cpp[0]), cpp[2]);
         }
         comparison.verify();
     }

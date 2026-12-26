@@ -31,7 +31,7 @@ import static org.jquantlib.util.DataFormatters.number;
 /**
  * Farlie-Gumbel-Morgenstern copula random-number generator.
  *
- * <p>Java port of QuantLib v1.42.1
+ * <p>Java port of QuantLib v1.44.1
  * {@code ql/experimental/math/farliegumbelmorgensterncopularng.hpp}.
  */
 public final class FarlieGumbelMorgensternCopulaRng {
@@ -54,7 +54,7 @@ public final class FarlieGumbelMorgensternCopulaRng {
         final double u1 = v1.value();
         final double a = theta_ * (2.0 * u1 - 1.0);
         final double b = Math.pow(1.0 - theta_ * (2.0 * u1 - 1.0), 2.0) + 4.0 * theta_ * v2.value() * (2.0 * u1 - 1.0);
-        final double u2 = (2.0 * v2.value()) / (Math.sqrt(b) - a);
+        final double u2 = (2.0 * v2.value()) / (Math.sqrt(b) + 1.0 - a);
         return new Sample< double[] >(new double[] { u1, u2 }, v1.weight() * v2.weight());
     }
 }

@@ -49,11 +49,13 @@ import org.jquantlib.math.interpolations.BackwardflatLinearInterpolation;
 import org.jquantlib.math.interpolations.BilinearInterpolation;
 import org.jquantlib.math.interpolations.FlatExtrapolator2D;
 import org.jquantlib.math.interpolations.Interpolation2D;
+import org.jquantlib.math.interpolations.Interpolation;
 import org.jquantlib.math.interpolations.LinearInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.optimization.EndCriteria;
 import org.jquantlib.math.optimization.OptimizationMethod;
+import org.jquantlib.math.solvers1D.Brent;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
@@ -66,8 +68,12 @@ import org.jquantlib.util.Observer;
 /**
  * Swaption volatility cube with a smile model of the SABR family, fitted at every node of option and swap tenor. The
  * parameters of the fits, not their volatilities, are interpolated between the nodes. If the cube is calibrated at the
- * money, the nodes of the surface at the money get smiles too, from the spreads around them, and the model is fitted
- * again on all of them.
+ * money, the nodes of the surface at the money get smiles too, from the spreads of the fitted smiles around them, and
+ * the model is fitted again on all of them.
+ * <p>
+ * In a single pass the model is fitted only once, on the nodes of the surface at the money too, whose smiles get the
+ * quoted spreads around them. If such a cube is calibrated at the money, the first parameter of each fit is replaced by
+ * the one that gives back the volatility at the money.
  * <p>
  * C++ has a template with a class of traits for the model. Here a subclass says how many parameters its model has, how
  * it is fitted and which smile section it gives.
@@ -81,18 +87,24 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
 
     /** The fit at one node; {@code gamma} is used only by models with a fifth parameter. */
     public record SmileCalibrationResult(double alpha, double beta, double nu, double rho, double gamma,
-            double rmsError, double maxError, int endCriteriaOrdinal) {
+            double rmsError, double maxError, int endCriteriaOrdinal, Array weights) {
 
+        /** @param weights of the strikes in the errors */
         public SmileCalibrationResult(final double alpha, final double beta, final double nu, final double rho,
-                final double rmsError, final double maxError, final int endCriteriaOrdinal) {
-            this(alpha, beta, nu, rho, 0.0, rmsError, maxError, endCriteriaOrdinal);
+                final double rmsError, final double maxError, final int endCriteriaOrdinal, final Array weights) {
+            this(alpha, beta, nu, rho, 0.0, rmsError, maxError, endCriteriaOrdinal, weights);
         }
+    }
+
+    /** One node: {@code alpha} and the errors differ from those of the fit if they come from the level at the money. */
+    private record Node(double forward, SmileCalibrationResult fit, double alpha, double rmsError, double maxError) {
     }
 
     private final int nParams_;
     private final List< List< Handle< Quote > > > parametersGuessQuotes_;
     private final boolean[] isParameterFixed_;
     private final boolean isAtmCalibrated_;
+    private final boolean singlePassCalibration_;
     private final EndCriteria endCriteria_;
     private final double maxErrorTolerance_;
     private final OptimizationMethod optMethod_;
@@ -121,6 +133,7 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
      * @param optMethod         null for the default of the fit
      * @param errorAccept       NULL_REAL for one fifth of the tolerance
      * @param backwardFlat      the parameters are backward flat in the option time instead of linear
+     * @param singlePassCalibration one fit on all nodes, instead of a second one after that on the nodes of the cube
      */
     protected XabrSwaptionVolatilityCube(final int nParams, final Handle< SwaptionVolatilityStructure > atmVolStructure,
             final List< Period > optionTenors, final List< Period > swapTenors, final List< Double > strikeSpreads,
@@ -129,13 +142,15 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
             final List< List< Handle< Quote > > > parametersGuess, final boolean[] isParameterFixed,
             final boolean isAtmCalibrated, final EndCriteria endCriteria, final double maxErrorTolerance,
             final OptimizationMethod optMethod, final double errorAccept, final boolean useMaxError,
-            final int maxGuesses, final boolean backwardFlat, final double cutoffStrike) {
+            final int maxGuesses, final boolean backwardFlat, final double cutoffStrike,
+            final boolean singlePassCalibration) {
         super(atmVolStructure, optionTenors, swapTenors, strikeSpreads, volSpreads, swapIndexBase, shortSwapIndexBase,
                 vegaWeightedSmileFit);
         this.nParams_ = nParams;
         this.parametersGuessQuotes_ = parametersGuess;
         this.isParameterFixed_ = isParameterFixed.clone();
         this.isAtmCalibrated_ = isAtmCalibrated;
+        this.singlePassCalibration_ = singlePassCalibration;
         this.endCriteria_ = endCriteria;
         if ( maxErrorTolerance != Constants.NULL_REAL ) {
             this.maxErrorTolerance_ = maxErrorTolerance;
@@ -239,21 +254,27 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         }
         marketVolCube_.updateInterpolators();
 
-        sparseParameters_ = sabrCalibration(marketVolCube_);
         volCubeAtmCalibrated_ = new Cube(marketVolCube_);
-        if ( isAtmCalibrated_ ) {
-            fillVolatilityCube();
-            denseParameters_ = sabrCalibration(volCubeAtmCalibrated_);
+        if ( !singlePassCalibration_ ) {
+            sparseParameters_ = sabrCalibration(marketVolCube_);
         }
+        calibrateDenseParameters();
     }
 
     public void updateAfterRecalibration() {
         volCubeAtmCalibrated_ = new Cube(marketVolCube_);
-        if ( isAtmCalibrated_ ) {
+        calibrateDenseParameters();
+        notifyObservers();
+    }
+
+    private void calibrateDenseParameters() {
+        if ( singlePassCalibration_ || isAtmCalibrated_ ) {
             fillVolatilityCube();
             denseParameters_ = sabrCalibration(volCubeAtmCalibrated_);
         }
-        notifyObservers();
+        if ( singlePassCalibration_ ) {
+            sparseParameters_ = new Cube(denseParameters_);
+        }
     }
 
     private double atmVolatility(final Date optionDate, final Period swapTenor, final double strike) {
@@ -264,8 +285,8 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         return atmVol_.currentLink().shift(optionTime, swapLength);
     }
 
-    private SmileCalibrationResult calibrate(final Cube marketVolCube, final int j, final int k,
-            final double atmForward) {
+    private Node calibrate(final Cube marketVolCube, final int j, final int k) {
+        final double atmForward = atmStrike(marketVolCube.optionDates.get(j), marketVolCube.swapTenors.get(k));
         final double optionTime = marketVolCube.optionTimes[j];
         final double swapLength = marketVolCube.swapLengths[k];
         final double shift = atmShift(optionTime, swapLength);
@@ -279,24 +300,51 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
                 volatilities[n++] = marketVolCube.points[i].get(j, k);
             }
         }
-        return calibrateCell(new Array(Arrays.copyOf(strikes, n)), new Array(Arrays.copyOf(volatilities, n)),
-                optionTime, atmForward, parametersGuess_.values(optionTime, swapLength), shift);
+        final SmileCalibrationResult fit = calibrateCell(new Array(Arrays.copyOf(strikes, n)),
+                new Array(Arrays.copyOf(volatilities, n)), optionTime, atmForward,
+                parametersGuess_.values(optionTime, swapLength), shift);
+        if ( !singlePassCalibration_ || !isAtmCalibrated_ ) {
+            return new Node(atmForward, fit, fit.alpha(), fit.rmsError(), fit.maxError());
+        }
+
+        final double atmVol = atmVol_.currentLink().volatility(marketVolCube.optionDates.get(j),
+                marketVolCube.swapTenors.get(k), atmForward, true);
+        final double alpha = calibratedAtmAlpha(optionTime, atmForward, atmVol, fit, shift);
+        final SmileSection smile = buildSmileSection(optionTime, atmForward, parameters(fit, alpha), shift);
+        double squaredError = 0.0;
+        double maxError = Constants.QL_MIN_REAL;
+        for ( int i = 0; i < n; ++i ) {
+            final double error = smile.volatility(strikes[i]) - volatilities[i];
+            squaredError += error * error * fit.weights().get(i);
+            maxError = CppMath.max(maxError, Math.abs(error));
+        }
+        return new Node(atmForward, fit, alpha, Math.sqrt(n * squaredError / (n == 1 ? 1 : n - 1)), maxError);
+    }
+
+    /** The alpha with which the smile gives back the volatility at the money. */
+    private double calibratedAtmAlpha(final double optionTime, final double forward, final double atmVol,
+            final SmileCalibrationResult fit, final double shift) {
+        final Brent solver = new Brent();
+        solver.setLowerBound(Constants.QL_EPSILON);
+        return solver.solve(
+                alpha -> buildSmileSection(optionTime, forward, parameters(fit, alpha), shift).volatility(forward)
+                        - atmVol,
+                1.0e-12, fit.alpha(), CppMath.max(0.1 * fit.alpha(), 1.0e-6));
+    }
+
+    private double[] parameters(final SmileCalibrationResult fit, final double alpha) {
+        return nParams_ >= 5
+                ? new double[] { alpha, fit.beta(), fit.nu(), fit.rho(), fit.gamma() }
+                : new double[] { alpha, fit.beta(), fit.nu(), fit.rho() };
     }
 
     /** The parameters of the model, then the forward, both errors and how the fit ended. */
-    private double[] layers(final SmileCalibrationResult fit, final double atmForward) {
-        final double[] result = new double[nParams_ + 4];
-        result[0] = fit.alpha();
-        result[1] = fit.beta();
-        result[2] = fit.nu();
-        result[3] = fit.rho();
-        if ( nParams_ >= 5 ) {
-            result[4] = fit.gamma();
-        }
-        result[nParams_] = atmForward;
-        result[nParams_ + 1] = fit.rmsError();
-        result[nParams_ + 2] = fit.maxError();
-        result[nParams_ + 3] = fit.endCriteriaOrdinal();
+    private double[] layers(final Node node) {
+        final double[] result = Arrays.copyOf(parameters(node.fit(), node.alpha()), nParams_ + 4);
+        result[nParams_] = node.forward();
+        result[nParams_ + 1] = node.rmsError();
+        result[nParams_ + 2] = node.maxError();
+        result[nParams_ + 3] = node.fit().endCriteriaOrdinal();
         return result;
     }
 
@@ -311,18 +359,18 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
             for ( int k = 0; k < marketVolCube.swapLengths.length; ++k ) {
                 final Date optionDate = marketVolCube.optionDates.get(j);
                 final Period swapTenor = marketVolCube.swapTenors.get(k);
-                final double atmForward = atmStrike(optionDate, swapTenor);
-                final SmileCalibrationResult fit = calibrate(marketVolCube, j, k, atmForward);
+                final Node node = calibrate(marketVolCube, j, k);
+                final SmileCalibrationResult fit = node.fit();
                 if ( fit.endCriteriaOrdinal() == EndCriteria.Type.MaxIterations.ordinal() ) {
                     throw new LibraryException("global swaptions calibration failed: MaxIterations reached: \n"
-                            + describe(optionDate, swapTenor, fit));
+                            + describe(optionDate, swapTenor, node));
                 }
                 if ( !((useMaxError_ ? fit.maxError() : fit.rmsError()) < maxErrorTolerance_) ) {
                     throw new LibraryException("global swaptions calibration failed: error tolerance exceeded: \nusing "
                             + (useMaxError_ ? "maxError" : "rmsError") + " tolerance " + number(maxErrorTolerance_)
-                            + ", \n" + describe(optionDate, swapTenor, fit));
+                            + ", \n" + describe(optionDate, swapTenor, node));
                 }
-                final double[] layers = layers(fit, atmForward);
+                final double[] layers = layers(node);
                 for ( int i = 0; i < layers.length; ++i ) {
                     parameters.setElement(i, j, k, layers[i]);
                 }
@@ -332,10 +380,11 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         return parameters;
     }
 
-    private String describe(final Date optionDate, final Period swapTenor, final SmileCalibrationResult fit) {
+    private String describe(final Date optionDate, final Period swapTenor, final Node node) {
+        final SmileCalibrationResult fit = node.fit();
         return "option maturity = " + optionDate + ", \nswap tenor = " + swapTenor + ", \nrms error = "
                 + rate(fit.rmsError()) + ", \nmax error = " + rate(fit.maxError()) + ", \n   alpha = "
-                + number(fit.alpha()) + "\n   beta = " + number(fit.beta()) + "\n   nu = " + number(fit.nu())
+                + number(node.alpha()) + "\n   beta = " + number(fit.beta()) + "\n   nu = " + number(fit.nu())
                 + "\n   rho = " + number(fit.rho()) + gammaInfo("\n   gamma = ", fit) + "\n";
     }
 
@@ -345,10 +394,10 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         for ( int j = 0; j < marketVolCube.optionTimes.length; ++j ) {
             final Date optionDate = marketVolCube.optionDates.get(j);
             final Period tenor = marketVolCube.swapTenors.get(k);
-            final double atmForward = atmStrike(optionDate, tenor);
-            final SmileCalibrationResult fit = calibrate(marketVolCube, j, k, atmForward);
+            final Node node = calibrate(marketVolCube, j, k);
+            final SmileCalibrationResult fit = node.fit();
             final String failed = "section calibration failed: option tenor " + optionDate + ", swap tenor " + tenor;
-            final String fitted = ", alpha " + number(fit.alpha()) + ", beta " + number(fit.beta()) + ", nu "
+            final String fitted = ", alpha " + number(node.alpha()) + ", beta " + number(fit.beta()) + ", nu "
                     + number(fit.nu()) + ", rho " + number(fit.rho()) + gammaInfo(", gamma ", fit);
             final String rmsError = "error " + number(fit.rmsError());
             final String maxError = "max error " + number(fit.maxError());
@@ -362,7 +411,7 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
                         + (useMaxError_ ? rmsError : maxError));
             }
             parameters.setPoint(optionDate, tenor, marketVolCube.optionTimes[j], marketVolCube.swapLengths[k],
-                    layers(fit, atmForward));
+                    layers(node));
             parameters.updateInterpolators();
         }
     }
@@ -379,11 +428,12 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
 
     /** @param beta one for each option tenor */
     public void recalibration(final double[] beta, final Period swapTenor) {
+        calculate();
         if ( !(beta.length == nOptionTenors_) ) {
             throw new LibraryException("beta size (" + beta.length + ") must be equal to number of option tenors ("
                     + nOptionTenors_ + ")");
         }
-        final int k = marketVolCube_ == null ? -1 : marketVolCube_.swapTenors.indexOf(swapTenor);
+        final int k = marketVolCube_.swapTenors.indexOf(swapTenor);
         if ( !(k >= 0) ) {
             throw new LibraryException("swap tenor (" + swapTenor + ") not found");
         }
@@ -391,12 +441,16 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
             parametersGuess_.setElement(1, i, k, beta[i]);
         }
         parametersGuess_.updateInterpolators();
-        sabrCalibrationSection(marketVolCube_, sparseParameters_, swapTenor);
-
         volCubeAtmCalibrated_ = new Cube(marketVolCube_);
-        if ( isAtmCalibrated_ ) {
+        if ( !singlePassCalibration_ ) {
+            sabrCalibrationSection(marketVolCube_, sparseParameters_, swapTenor);
+        }
+        if ( singlePassCalibration_ || isAtmCalibrated_ ) {
             fillVolatilityCube();
             sabrCalibrationSection(volCubeAtmCalibrated_, denseParameters_, swapTenor);
+        }
+        if ( singlePassCalibration_ ) {
+            sparseParameters_ = new Cube(denseParameters_);
         }
         notifyObservers();
     }
@@ -435,7 +489,9 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
 
     private void fillVolatilityCube() {
         if ( !(atmVol_.currentLink() instanceof SwaptionVolatilityDiscrete atmVolStructure) ) {
-            return; // it has no nodes
+            throw new LibraryException("isAtmCalibrated requires an ATM volatility structure derived from "
+                    + "SwaptionVolatilityDiscrete (e.g. SwaptionVolatilityMatrix), but the provided atmVolStructure "
+                    + "is not");
         }
         final double[] optionTimes = volCubeAtmCalibrated_.optionTimes.clone();
         final double[] swapLengths = volCubeAtmCalibrated_.swapLengths.clone();
@@ -446,7 +502,9 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         final List< Period > atmSwapTenors =
                 merged(atmVolStructure.swapTenors(), volCubeAtmCalibrated_.swapTenors, Period::lt);
 
-        createSparseSmiles();
+        if ( !singlePassCalibration_ ) {
+            createSparseSmiles();
+        }
 
         for ( int j = 0; j < atmOptionTimes.length; ++j ) {
             for ( int k = 0; k < atmSwapLengths.length; ++k ) {
@@ -501,30 +559,50 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         }
     }
 
-    /** The spreads over the volatility at the money, for the moneyness of each strike at the four nodes around. */
+    /**
+     * The spreads over the volatility at the money for the moneyness of each strike at the four nodes around: from the
+     * smiles that were fitted there or, in a single pass, from the quotes. The moneyness is a ratio of strike and
+     * forward, and for normal volatilities a difference.
+     */
     private double[] spreadVolInterpolation(final Date atmOptionDate, final Period atmSwapTenor) {
         final double atmOptionTime = timeFromReference(atmOptionDate);
         final double atmTimeLength = swapLength(atmSwapTenor);
-        final int row = Math.max(lowerBound(sparseParameters_.optionTimes, atmOptionTime) - 1, 0);
-        final int column = Math.max(lowerBound(sparseParameters_.swapLengths, atmTimeLength) - 1, 0);
-        QL.require(row + 1 < sparseSmiles_.size(), "optionTimesPreviousIndex+1 >= sparseSmiles_.size()");
-        QL.require(column + 1 < sparseSmiles_.get(0).size(), "swapLengthsPreviousIndex+1 >= sparseSmiles_[0].size()");
+        final Cube source = singlePassCalibration_ ? marketVolCube_ : sparseParameters_;
+        final int row = Math.max(lowerBound(source.optionTimes, atmOptionTime) - 1, 0);
+        final int column = Math.max(lowerBound(source.swapLengths, atmTimeLength) - 1, 0);
+        if ( singlePassCalibration_ ) {
+            if ( !(row + 1 < source.optionTimes.length) ) {
+                throw new LibraryException(
+                        "cannot interpolate market spreads at option time " + number(atmOptionTime));
+            }
+            if ( !(column + 1 < source.swapLengths.length) ) {
+                throw new LibraryException(
+                        "cannot interpolate market spreads at swap length " + number(atmTimeLength));
+            }
+        } else {
+            QL.require(row + 1 < sparseSmiles_.size(), "optionTimesPreviousIndex+1 >= sparseSmiles_.size()");
+            QL.require(column + 1 < sparseSmiles_.get(0).size(),
+                    "swapLengthsPreviousIndex+1 >= sparseSmiles_[0].size()");
+        }
 
-        final double[] optionTimes = Arrays.copyOfRange(sparseParameters_.optionTimes, row, row + 2);
-        final double[] swapLengths = Arrays.copyOfRange(sparseParameters_.swapLengths, column, column + 2);
-        final List< Date > optionDates = sparseParameters_.optionDates.subList(row, row + 2);
-        final List< Period > swapTenors = sparseParameters_.swapTenors.subList(column, column + 2);
+        final double[] optionTimes = Arrays.copyOfRange(source.optionTimes, row, row + 2);
+        final double[] swapLengths = Arrays.copyOfRange(source.swapLengths, column, column + 2);
+        final List< Date > optionDates = source.optionDates.subList(row, row + 2);
+        final List< Period > swapTenors = source.swapTenors.subList(column, column + 2);
 
         final double atmForward = atmStrike(atmOptionDate, atmSwapTenor);
         final double shift = atmShift(atmOptionTime, atmTimeLength);
         final double[][] forwards = new double[2][2];
         final double[][] shifts = new double[2][2];
-        final double[][] volatilities = new double[2][2];
+        final SpreadAt[][] spreadAt = new SpreadAt[2][2];
         for ( int i = 0; i < 2; ++i ) {
             for ( int j = 0; j < 2; ++j ) {
                 forwards[i][j] = atmStrike(optionDates.get(i), swapTenors.get(j));
                 shifts[i][j] = atmShift(optionTimes[i], swapLengths[j]);
-                volatilities[i][j] = atmVolatility(optionDates.get(i), swapTenors.get(j), forwards[i][j]);
+                spreadAt[i][j] = singlePassCalibration_
+                        ? quotedSpreads((row + i) * nSwapTenors_ + column + j, forwards[i][j])
+                        : fittedSpreads(sparseSmiles_.get(row + i).get(column + j),
+                                atmVolatility(optionDates.get(i), swapTenors.get(j), forwards[i][j]));
             }
         }
 
@@ -535,15 +613,41 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
             final Cube spreads = new Cube(optionDates, swapTenors, optionTimes, swapLengths, 1, false);
             for ( int i = 0; i < 2; ++i ) {
                 for ( int j = 0; j < 2; ++j ) {
-                    final double x = (forwards[i][j] + shifts[i][j]) / moneyness - shifts[i][j];
-                    spreads.setElement(0, i, j,
-                            sparseSmiles_.get(row + i).get(column + j).volatility(x) - volatilities[i][j]);
+                    final double x = volatilityType_ == VolatilityType.Normal
+                            ? forwards[i][j] + strike - atmForward
+                            : (forwards[i][j] + shifts[i][j]) / moneyness - shifts[i][j];
+                    spreads.setElement(0, i, j, spreadAt[i][j].strike(x));
                 }
             }
             spreads.updateInterpolators();
             result[k] = spreads.values(atmOptionTime, atmTimeLength)[0];
         }
         return result;
+    }
+
+    private interface SpreadAt {
+        double strike(double strike);
+    }
+
+    private static SpreadAt fittedSpreads(final SmileSection smile, final double atmVol) {
+        return strike -> smile.volatility(strike) - atmVol;
+    }
+
+    /** Linear between the quotes of a node and beyond them. */
+    private SpreadAt quotedSpreads(final int section, final double forward) {
+        final double[] quotes = new double[nStrikes_];
+        final double[] strikeSpreads = new double[nStrikes_];
+        for ( int i = 0; i < nStrikes_; ++i ) {
+            quotes[i] = volSpreads_.get(section).get(i).currentLink().value();
+            strikeSpreads[i] = strikeSpreads_.get(i);
+        }
+        if ( nStrikes_ == 1 ) {
+            return strike -> quotes[0];
+        }
+        final Interpolation spreads = new LinearInterpolation(new Array(strikeSpreads), new Array(quotes));
+        spreads.update();
+        spreads.enableExtrapolation();
+        return strike -> spreads.op(strike - forward);
     }
 
     private static int lowerBound(final double[] sorted, final double x) {
@@ -564,7 +668,7 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
     @Override
     protected SmileSection smileSectionImpl(final double optionTime, final double swapLength) {
         calculate();
-        return smileSection(optionTime, swapLength, isAtmCalibrated_ ? denseParameters_ : sparseParameters_);
+        return smileSection(optionTime, swapLength, isAtmCalibrated_ || singlePassCalibration_ ? denseParameters_ : sparseParameters_);
     }
 
     @Override
@@ -592,11 +696,10 @@ public abstract class XabrSwaptionVolatilityCube extends SwaptionVolatilityCube 
         return sparseParameters_.browse();
     }
 
-    /** As {@link #sparseSabrParameters()}, with the nodes of the surface at the money. */
+    /** As {@link #sparseSabrParameters()}, with the nodes of the surface at the money; empty if they have no fits. */
     public Matrix denseSabrParameters() {
         calculate();
-        QL.require(denseParameters_ != null, "not calibrated at the money");
-        return denseParameters_.browse();
+        return denseParameters_ == null ? new Matrix() : denseParameters_.browse();
     }
 
     public Matrix marketVolCube() {

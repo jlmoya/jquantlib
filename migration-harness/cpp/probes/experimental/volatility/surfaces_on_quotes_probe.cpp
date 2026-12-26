@@ -1,9 +1,10 @@
 // migration-harness/cpp/probes/experimental/volatility/surfaces_on_quotes_probe.cpp
-// ExtendedBlackVarianceCurve and SabrVolSurface on quotes that change, with the number of notifications.
+// ExtendedBlackVarianceCurve, ExtendedBlackVarianceSurface and SabrVolSurface on quotes that change, with the number of notifications.
 
 #include <ql/version.hpp>
 #include <ql/experimental/volatility/abcdatmvolcurve.hpp>
 #include <ql/experimental/volatility/extendedblackvariancecurve.hpp>
+#include <ql/experimental/volatility/extendedblackvariancesurface.hpp>
 #include <ql/experimental/volatility/sabrvolsurface.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/quotes/simplequote.hpp>
@@ -66,6 +67,36 @@ int main() {
         expected["relinked"] = state();
         expected["decreasing"] = error([&] { q1->setValue(0.5); });
         out.addCase("extended variance curve", json::object(), expected);
+    }
+    for (const bool constant : {false, true}) {
+        using Surface = ExtendedBlackVarianceSurface;
+        std::vector<ext::shared_ptr<SimpleQuote> > quotes;
+        std::vector<Handle<Quote> > vols;
+        for (Real v : {0.20, 0.21, 0.23, 0.18, 0.19, 0.20, 0.22, 0.23, 0.235, 0.25, 0.26, 0.27}) {
+            quotes.push_back(ext::make_shared<SimpleQuote>(v));
+            vols.emplace_back(quotes.back());
+        }
+        const auto edge = constant ? Surface::ConstantExtrapolation : Surface::InterpolatorDefaultExtrapolation;
+        auto surface = ext::make_shared<Surface>(today, TARGET(), std::vector<Date>{today + 180, today + 365, today + 730},
+                                                 std::vector<Real>{80.0, 100.0, 110.0, 120.0}, vols, dc, edge, edge);
+        Counter counter;
+        counter.registerWith(surface);
+        const auto state = [&] {
+            const int n = counter.take();
+            std::vector<Real> variances;
+            for (Time t : {0.0, 0.1, 180 / 365.0, 0.7, 1.0, 1.5, 2.0, 3.0})
+                for (Real k : {60.0, 80.0, 95.0, 100.0, 107.0, 110.0, 120.0, 150.0})
+                    variances.push_back(surface->blackVariance(t, k, true));
+            return json{{"notified", n}, {"variance", variances}};
+        };
+        json expected = {{"min_strike", surface->minStrike()}, {"max_strike", surface->maxStrike()},
+                         {"max_date", surface->maxDate().serialNumber()}};
+        expected["first"] = state();
+        quotes[4]->setValue(0.195);
+        expected["quote"] = state();
+        expected["decreasing"] = error([&] { quotes[9]->setValue(0.5); });
+        out.addCase(constant ? "extended variance surface, constant" : "extended variance surface", json::object(),
+                    expected);
     }
     {
         const Handle<YieldTermStructure> yts(ext::make_shared<FlatForward>(today, 0.02, dc));

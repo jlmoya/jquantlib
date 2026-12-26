@@ -52,7 +52,7 @@ public class AnalyticHestonEngine
         extends GenericModelEngine< HestonModel, OneAssetOption.Arguments, OneAssetOption.Results > {
 
     private final ComplexLogFormula cpxLog_;
-    private final Integration integration_;
+    private final FourierIntegration integration_;
     private final double andersenPiterbargEpsilon_;
     private final double alpha_;
     private int evaluations_;
@@ -74,11 +74,11 @@ public class AnalyticHestonEngine
     }
 
     public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog,
-            final Integration integration) {
+            final FourierIntegration integration) {
         this(model, cpxLog, integration, 1e-25);
     }
 
-    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final Integration integration,
+    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final FourierIntegration integration,
             final double andersenPiterbargEpsilon) {
         this(model, cpxLog, integration, andersenPiterbargEpsilon, -0.5);
     }
@@ -91,7 +91,7 @@ public class AnalyticHestonEngine
      * @param andersenPiterbargEpsilon accuracy that decides where the integration of the Andersen-Piterbarg formulas ends
      * @param alpha                    shift of the integration contour in the Andersen-Piterbarg formulas
      */
-    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final Integration integration,
+    public AnalyticHestonEngine(final HestonModel model, final ComplexLogFormula cpxLog, final FourierIntegration integration,
             final double andersenPiterbargEpsilon, final double alpha) {
         super(model, new OneAssetOption.ArgumentsImpl(), new OneAssetOption.ResultsImpl());
         QL.require(cpxLog != ComplexLogFormula.BranchCorrection || !integration.isAdaptiveIntegration(),
@@ -285,7 +285,7 @@ public class AnalyticHestonEngine
 
             final double epsilon = andersenPiterbargEpsilon_ * Math.PI / (Math.sqrt(strike * fwd) * dr);
 
-            final DoubleSupplier uM = () -> Integration.andersenPiterbargIntegrationLimit(c_inf, epsilon, v0, maturity);
+            final DoubleSupplier uM = () -> FourierIntegration.andersenPiterbargIntegrationLimit(c_inf, epsilon, v0, maturity);
 
             final ComplexLogFormula finalLog = (cpxLog_ == ComplexLogFormula.OptimalCV) ? optimalControlVariate(
                     maturity, v0, kappa, theta, sigma, rho) : cpxLog_;
@@ -913,374 +913,117 @@ public class AnalyticHestonEngine
     }
 
     /**
-     * Fourier-integration configurator for {@link AnalyticHestonEngine}.
-     *
-     * <p>The {@link #calculate(double, Ops.DoubleOp)} entry point maps the
-     * algorithm to one of:
-     * <ul>
-     *   <li>For {@code GaussLaguerre}: integrates the raw integrand on
-     *       {@code [0, ∞)} via the {@code e^{-x}} weight. {@code c_inf}
-     *       unused.</li>
-     *   <li>For {@code GaussLegendre / GaussChebyshev / GaussChebyshev2nd}:
-     *       applies {@code integrand1(c_inf, f)} change-of-variable
-     *       mapping {@code [-1, 1]} → {@code [0, ∞)}.</li>
-     *   <li>For {@code GaussLobatto / GaussKronrod / Simpson / Trapezoid}:
-     *       applies {@code integrand2(c_inf, f)} mapping {@code [0, 1]}
-     *       → {@code [0, ∞)}.</li>
-     *   <li>For {@code DiscreteSimpson / DiscreteTrapezoid}: applies
-     *       {@code integrand3(c_inf, f)}.</li>
-     *   <li>For {@code ExpSinh}: integrates the scaled integrand on {@code [0, ∞)}.</li>
-     * </ul>
+     * The older name of {@link FourierIntegration}, which is a typedef in C++ (analytichestonengine.hpp:97). The factories
+     * return this type, so that code written for the older name still compiles; the engines take both.
      */
-    public static final class Integration {
+    public static final class Integration extends FourierIntegration {
 
-        private final Algorithm algo_;
-        private final GaussianQuadrature gaussianQuadrature_;
-        private final GaussLaguerreIntegration gaussLaguerre_;
-        private final Integrator integrator_;
-        private Integration(final Algorithm algo, final GaussianQuadrature gaussianQuadrature,
-                final GaussLaguerreIntegration gaussLaguerre, final Integrator integrator) {
-            this.algo_ = algo;
-            this.gaussianQuadrature_ = gaussianQuadrature;
-            this.gaussLaguerre_ = gaussLaguerre;
-            this.integrator_ = integrator;
+        private Integration(final FourierIntegration integration) {
+            super(integration);
         }
 
-        /** Gauss-Laguerre quadrature on {@code [0, ∞)} (default order 128). */
         public static Integration gaussLaguerre() {
-            return gaussLaguerre(128);
+            return new Integration(FourierIntegration.gaussLaguerre());
         }
 
-        // ---- non-adaptive Gaussian quadrature factories ----------------
-
-        /**
-         * Gauss-Laguerre quadrature on {@code [0, ∞)}.
-         *
-         * @param integrationOrder quadrature order, 1..192 (C++ guard).
-         */
         public static Integration gaussLaguerre(final int integrationOrder) {
-            QL.require(integrationOrder <= 192, "maximum integraton order (192) exceeded");
-            return new Integration(Algorithm.GaussLaguerre, null, new GaussLaguerreIntegration(integrationOrder), null);
+            return new Integration(FourierIntegration.gaussLaguerre(integrationOrder));
         }
 
-        /** Gauss-Legendre quadrature on {@code [-1, 1]} (default order 128). */
         public static Integration gaussLegendre() {
-            return gaussLegendre(128);
+            return new Integration(FourierIntegration.gaussLegendre());
         }
 
-        /** Gauss-Legendre quadrature on {@code [-1, 1]}. */
         public static Integration gaussLegendre(final int integrationOrder) {
-            return new Integration(Algorithm.GaussLegendre, new GaussLegendreIntegration(integrationOrder), null, null);
+            return new Integration(FourierIntegration.gaussLegendre(integrationOrder));
         }
 
-        /** Gauss-Chebyshev (1st kind) quadrature on {@code [-1, 1]} (default order 128). */
         public static Integration gaussChebyshev() {
-            return gaussChebyshev(128);
+            return new Integration(FourierIntegration.gaussChebyshev());
         }
 
-        /** Gauss-Chebyshev (1st kind) quadrature on {@code [-1, 1]}. */
         public static Integration gaussChebyshev(final int integrationOrder) {
-            return new Integration(Algorithm.GaussChebyshev,
-                    new GaussianQuadrature(integrationOrder, new GaussChebyshevPolynomial()), null, null);
+            return new Integration(FourierIntegration.gaussChebyshev(integrationOrder));
         }
 
-        /** Gauss-Chebyshev (2nd kind) quadrature on {@code [-1, 1]} (default order 128). */
         public static Integration gaussChebyshev2nd() {
-            return gaussChebyshev2nd(128);
+            return new Integration(FourierIntegration.gaussChebyshev2nd());
         }
 
-        /** Gauss-Chebyshev (2nd kind) quadrature on {@code [-1, 1]}. */
         public static Integration gaussChebyshev2nd(final int integrationOrder) {
-            return new Integration(Algorithm.GaussChebyshev2nd,
-                    new GaussianQuadrature(integrationOrder, new GaussChebyshev2ndPolynomial()), null, null);
+            return new Integration(FourierIntegration.gaussChebyshev2nd(integrationOrder));
         }
 
-        /**
-         * Adaptive Gauss-Lobatto quadrature on a finite interval. Default {@code maxEvaluations=1000},
-         * {@code useConvergenceEstimate=false}.
-         */
         public static Integration gaussLobatto(final double relTolerance, final double absTolerance) {
-            return gaussLobatto(relTolerance, absTolerance, 1000, false);
+            return new Integration(FourierIntegration.gaussLobatto(relTolerance, absTolerance));
         }
 
-        // ---- adaptive integrator factories -----------------------------
+        public static Integration gaussLobatto(final double relTolerance, final double absTolerance,
+                final int maxEvaluations) {
+            return new Integration(FourierIntegration.gaussLobatto(relTolerance, absTolerance, maxEvaluations));
+        }
 
-        /**
-         * Adaptive Gauss-Lobatto quadrature on a finite interval. Mirrors C++
-         * {@code Integration::gaussLobatto(relTol, absTol, maxEval, useConvergenceEstimate)}.
-         *
-         * @param relTolerance           relative-error tolerance, may be {@link Constants#NULL_REAL} to skip the
-         *                               relative-error gate (matching C++ {@code Null<Real>()}).
-         * @param absTolerance           absolute-error tolerance
-         * @param maxEvaluations         maximum integrand evaluations
-         * @param useConvergenceEstimate whether to refine the absolute tolerance via Gander/Gautschi's estimate
-         */
         public static Integration gaussLobatto(final double relTolerance, final double absTolerance,
                 final int maxEvaluations, final boolean useConvergenceEstimate) {
-            return new Integration(Algorithm.GaussLobatto, null, null,
-                    new GaussLobattoIntegral(maxEvaluations, absTolerance, relTolerance, useConvergenceEstimate));
+            return new Integration(FourierIntegration.gaussLobatto(relTolerance, absTolerance, maxEvaluations,
+                    useConvergenceEstimate));
         }
 
-    public static Integration gaussLobatto(final double relTolerance, final double absTolerance,
-            final int maxEvaluations) {
-        return gaussLobatto(relTolerance, absTolerance, maxEvaluations, false);
-    }
-
-        /** Adaptive Gauss-Kronrod integrator. Default {@code maxEvaluations=1000}. */
         public static Integration gaussKronrod(final double absTolerance) {
-            return gaussKronrod(absTolerance, 1000);
+            return new Integration(FourierIntegration.gaussKronrod(absTolerance));
         }
 
-        /** Adaptive Gauss-Kronrod integrator. */
         public static Integration gaussKronrod(final double absTolerance, final int maxEvaluations) {
-            return new Integration(Algorithm.GaussKronrod, null, null,
-                    new GaussKronrodAdaptive(absTolerance, maxEvaluations));
+            return new Integration(FourierIntegration.gaussKronrod(absTolerance, maxEvaluations));
         }
 
-        /** Adaptive Simpson's rule. Default {@code maxEvaluations=1000}. */
         public static Integration simpson(final double absTolerance) {
-            return simpson(absTolerance, 1000);
+            return new Integration(FourierIntegration.simpson(absTolerance));
         }
 
-        /** Adaptive Simpson's rule. */
         public static Integration simpson(final double absTolerance, final int maxEvaluations) {
-            return new Integration(Algorithm.Simpson, null, null, new SimpsonIntegral(absTolerance, maxEvaluations));
+            return new Integration(FourierIntegration.simpson(absTolerance, maxEvaluations));
         }
 
-        /** Adaptive trapezoid rule. Default {@code maxEvaluations=1000}. */
         public static Integration trapezoid(final double absTolerance) {
-            return trapezoid(absTolerance, 1000);
+            return new Integration(FourierIntegration.trapezoid(absTolerance));
         }
 
-        /** Adaptive trapezoid rule. */
         public static Integration trapezoid(final double absTolerance, final int maxEvaluations) {
-            return new Integration(Algorithm.Trapezoid, null, null,
-                    new TrapezoidIntegral< TrapezoidIntegral.Default >(TrapezoidIntegral.Default.class, absTolerance,
-                            maxEvaluations));
+            return new Integration(FourierIntegration.trapezoid(absTolerance, maxEvaluations));
         }
 
-        /** Simpson's rule on a regular grid with 1000 points. */
         public static Integration discreteSimpson() {
-            return discreteSimpson(1000);
+            return new Integration(FourierIntegration.discreteSimpson());
         }
 
-        /** Simpson's rule on a regular grid with the given number of points. */
         public static Integration discreteSimpson(final int evaluations) {
-            return new Integration(Algorithm.DiscreteSimpson, null, null, new DiscreteSimpsonIntegrator(evaluations));
+            return new Integration(FourierIntegration.discreteSimpson(evaluations));
         }
 
-        /** Trapezoid rule on a regular grid with 1000 points. */
         public static Integration discreteTrapezoid() {
-            return discreteTrapezoid(1000);
+            return new Integration(FourierIntegration.discreteTrapezoid());
         }
 
-        /** Trapezoid rule on a regular grid with the given number of points. */
         public static Integration discreteTrapezoid(final int evaluations) {
-            return new Integration(Algorithm.DiscreteTrapezoid, null, null,
-                    new DiscreteTrapezoidIntegrator(evaluations));
+            return new Integration(FourierIntegration.discreteTrapezoid(evaluations));
         }
 
-        /** Adaptive exp-sinh rule with a relative tolerance of {@code 1e-8}. */
         public static Integration expSinh() {
-            return expSinh(1e-8);
+            return new Integration(FourierIntegration.expSinh());
         }
 
-        /** Adaptive exp-sinh rule. */
         public static Integration expSinh(final double relTolerance) {
-            return new Integration(Algorithm.ExpSinh, null, null, new ExpSinhIntegral(relTolerance));
+            return new Integration(FourierIntegration.expSinh(relTolerance));
         }
 
-        /**
-         * Andersen-Piterbarg truncation upper bound. Mirrors C++
-         * {@code Integration::andersenPiterbargIntegrationLimit(c_inf, epsilon, v0, t)}
-         *.
-         *
-         * <p>Solves both {@code c_inf*u + log(u) + log(eps) = 0} and (when
-         * solvable) {@code 0.5*v0*t*u² + log(u) + log(eps) = 0} via Brent; returns the larger of the two roots, falling
-         * back to the first root if the second solve fails.
-         */
-        public static double andersenPiterbargIntegrationLimit(final double c_inf, final double epsilon,
-                final double v0, final double t) {
-            final double logEpsilon = JQuantMath.log(epsilon);
-
-            final double uMaxGuess = -logEpsilon / c_inf;
-            final double uMaxStep = 0.1 * uMaxGuess;
-
-            final Brent brent1 = new Brent();
-            final double uMax = brent1.solve(new Ops.DoubleOp() {
-                @Override
-                public double op(final double u) {
-                    return c_inf * u + JQuantMath.log(u) + logEpsilon;
-                }
-            }, Constants.QL_EPSILON * uMaxGuess, uMaxGuess, uMaxStep);
-
-            try {
-                final double v0T2 = 0.5 * v0 * t;
-                final double uHatMaxGuess = Math.sqrt(-logEpsilon / v0T2);
-                final Brent brent2 = new Brent();
-                final double uHatMax = brent2.solve(new Ops.DoubleOp() {
-                    @Override
-                    public double op(final double u) {
-                        return v0T2 * u * u + JQuantMath.log(u) + logEpsilon;
-                    }
-                }, Constants.QL_EPSILON * uHatMaxGuess, uHatMaxGuess, 0.001 * uHatMaxGuess);
-                return Math.max(uMax, uHatMax);
-            } catch ( final LibraryException e ) {
-                return uMax;
-            }
+        public static Integration tanhSinh() {
+            return new Integration(FourierIntegration.tanhSinh());
         }
 
-        // ---- query methods --------------------------------------------
-
-        /** Underlying algorithm choice. */
-        public Algorithm algorithm() {
-            return algo_;
+        public static Integration tanhSinh(final double relTolerance) {
+            return new Integration(FourierIntegration.tanhSinh(relTolerance));
         }
-
-        /**
-         * Number of function evaluations used by the most recent {@link #calculate(double, Ops.DoubleOp)} call. For
-         * Gaussian quadrature this equals the configured order.
-         */
-        public int numberOfEvaluations() {
-            if ( integrator_ != null ) {
-                return integrator_.numberOfEvaluations();
-            } else if ( gaussianQuadrature_ != null ) {
-                return gaussianQuadrature_.order();
-            } else if ( gaussLaguerre_ != null ) {
-                return gaussLaguerre_.order();
-            } else {
-                throw new LibraryException("neither Integrator nor GaussianQuadrature given");
-            }
-        }
-
-        /**
-         * {@code true} iff the algorithm is adaptive (chooses its own abscissae rather than a fixed table). Matches
-         * C++.
-         */
-        public boolean isAdaptiveIntegration() {
-            return algo_ == Algorithm.GaussLobatto || algo_ == Algorithm.GaussKronrod || algo_ == Algorithm.Simpson
-                    || algo_ == Algorithm.Trapezoid || algo_ == Algorithm.ExpSinh;
-        }
-
-        // ---- calculate(...) entry points -------------------------------
-
-        /** Integrates {@code f} from zero to infinity. */
-        public double calculate(final double c_inf, final Ops.DoubleOp f) {
-            return calculate(c_inf, f, null, 1.0);
-        }
-
-        /** Integrates {@code f} from zero to {@code maxBound}, or to infinity for {@link Constants#NULL_REAL}. */
-        public double calculate(final double c_inf, final Ops.DoubleOp f, final double maxBound) {
-            return calculate(c_inf, f, () -> maxBound, 1.0);
-        }
-
-        /** Same as {@link #calculate(double, Ops.DoubleOp, DoubleSupplier, double)} without scaling. */
-        public double calculate(final double c_inf, final Ops.DoubleOp f, final DoubleSupplier maxBound) {
-            return calculate(c_inf, f, maxBound, 1.0);
-        }
-
-        /**
-         * Integrates {@code f}.
-         *
-         * @param c_inf    exponential decay of the integrand, used to map the half line to a finite interval
-         * @param maxBound upper limit for the integrations on a finite interval; {@code null} or a value of
-         *                 {@link Constants#NULL_REAL} maps the half line instead
-         * @param scaling  factor on the argument of {@code f}, only used by {@link Algorithm#ExpSinh}
-         */
-        public double calculate(final double c_inf, final Ops.DoubleOp f, final DoubleSupplier maxBound,
-                final double scaling) {
-            switch ( algo_ ) {
-            case GaussLaguerre:
-                return gaussLaguerre_.op(f);
-            case GaussLegendre:
-            case GaussChebyshev:
-            case GaussChebyshev2nd:
-                return gaussianQuadrature_.op(new Integrand1(c_inf, f));
-            case ExpSinh:
-                return scaling * integrator_.op(x -> f.op(scaling * x), 0.0, Constants.QL_MAX_REAL);
-            case Simpson:
-            case Trapezoid:
-            case GaussLobatto:
-            case GaussKronrod:
-            case DiscreteSimpson:
-            case DiscreteTrapezoid: {
-                final double upper = maxBound != null ? maxBound.getAsDouble() : Constants.NULL_REAL;
-                if ( upper != Constants.NULL_REAL ) {
-                    return integrator_.op(f, 0.0, upper);
-                }
-                final boolean discrete = algo_ == Algorithm.DiscreteSimpson || algo_ == Algorithm.DiscreteTrapezoid;
-                return integrator_.op(discrete ? new Integrand3(c_inf, f) : new Integrand2(c_inf, f), 0.0, 1.0);
-            }
-            default:
-                throw new LibraryException("unknown integration algorithm: " + algo_);
-            }
-        }
-
-        /**
-         * Enumeration of the underlying numerical-integration algorithms. Mirrors C++
-         * {@code AnalyticHestonEngine::Integration::Algorithm} exactly.
-         */
-        public enum Algorithm {
-            GaussLobatto, GaussKronrod, Simpson, Trapezoid, DiscreteTrapezoid, DiscreteSimpson, GaussLaguerre,
-            GaussLegendre, GaussChebyshev, GaussChebyshev2nd, ExpSinh
-        }
-
-        // ---- change-of-variable integrand wrappers ---------------------
-
-        /** {@code integrand1(c_inf, f)(x) = f(-log(0.5-0.5*x)/c_inf) / ((1-x)*c_inf)} on {@code [-1, 1]}. */
-        private static final class Integrand1 implements Ops.DoubleOp {
-            private final double cInf_;
-            private final Ops.DoubleOp f_;
-
-            Integrand1(final double cInf, final Ops.DoubleOp f) {
-                this.cInf_ = cInf;
-                this.f_ = f;
-            }
-
-            @Override
-            public double op(final double x) {
-                if ( (1.0 - x) * cInf_ > Constants.QL_EPSILON ) {
-                    return f_.op(-JQuantMath.log(0.5 - 0.5 * x) / cInf_) / ((1.0 - x) * cInf_);
-                } else {
-                    return 0.0;
-                }
-            }
-        }
-
-        /** {@code integrand2(c_inf, f)(x) = f(-log(x)/c_inf) / (x*c_inf)} on {@code [0, 1]}. */
-        private static final class Integrand2 implements Ops.DoubleOp {
-            private final double cInf_;
-            private final Ops.DoubleOp f_;
-
-            Integrand2(final double cInf, final Ops.DoubleOp f) {
-                this.cInf_ = cInf;
-                this.f_ = f;
-            }
-
-            @Override
-            public double op(final double x) {
-                if ( x * cInf_ > Constants.QL_EPSILON ) {
-                    return f_.op(-JQuantMath.log(x) / cInf_) / (x * cInf_);
-                } else {
-                    return 0.0;
-                }
-            }
-        }
-
-        /** {@code integrand3(c_inf, f)(x) = integrand2(c_inf, f)(1-x)}. */
-        private static final class Integrand3 implements Ops.DoubleOp {
-            private final Integrand2 i2_;
-
-            Integrand3(final double cInf, final Ops.DoubleOp f) {
-                this.i2_ = new Integrand2(cInf, f);
-            }
-
-            @Override
-            public double op(final double x) {
-                return i2_.op(1.0 - x);
-            }
-        }
-
     }
 
     /**

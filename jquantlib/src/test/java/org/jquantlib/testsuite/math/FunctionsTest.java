@@ -22,25 +22,23 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.Expm1;
 import org.jquantlib.math.Factorial;
 import org.jquantlib.math.ModifiedBesselFunction;
+import org.jquantlib.math.distributions.CumulativeGammaDistribution;
 import org.jquantlib.math.distributions.GammaFunction;
 import org.junit.Test;
 
 /**
- * Java port of QuantLib v1.42.1 test-suite/functions.cpp.
- *
- * <p>Phase 5a covered {@link #testFactorial()}, {@link #testGammaFunction()},
- * {@link #testGammaValues()}. Phase 5e.5b-CFC-d-43 body-fills the four
- * remaining cases: real and complex modified Bessel I/K (weighted and
- * unweighted), complex {@link Expm1#expm1(Complex) expm1}, and complex
- * {@link Expm1#log1p(Complex) log1p}.
+ * Java port of QuantLib v1.44.1 test-suite/functions.cpp.
  */
 public class FunctionsTest {
 
@@ -125,6 +123,29 @@ public class FunctionsTest {
                         + "\n    rel. error: " + (Math.abs(calculated - expected) / expected));
             }
         }
+    }
+
+    @Test
+    public void testCumulativeGammaDistribution() {
+        QL.info("Testing cumulative gamma distribution...");
+
+        final CumulativeGammaDistribution exponential = new CumulativeGammaDistribution(1.0);
+        assertEquals(0.0, exponential.op(-1.0), 0.0);
+        assertEquals(0.0, exponential.op(0.0), 0.0);
+        // C++ has 1e-5 percent
+        assertEquals(1.0 - Math.exp(-0.5), exponential.op(0.5), 1.0e-7 * exponential.op(0.5));
+        assertEquals(1.0 - Math.exp(-2.0), exponential.op(2.0), 1.0e-7 * exponential.op(2.0));
+
+        final CumulativeGammaDistribution shapeTwo = new CumulativeGammaDistribution(2.0);
+        assertEquals(1.0 - 2.0 * Math.exp(-1.0), shapeTwo.op(1.0), 1.0e-7 * shapeTwo.op(1.0));
+        assertEquals(1.0 - 5.0 * Math.exp(-4.0), shapeTwo.op(4.0), 1.0e-7 * shapeTwo.op(4.0));
+
+        assertEquals("invalid parameter for gamma distribution",
+                assertThrows(LibraryException.class, () -> new CumulativeGammaDistribution(0.0)).getMessage());
+        assertEquals("invalid parameter for gamma distribution",
+                assertThrows(LibraryException.class, () -> new CumulativeGammaDistribution(-1.0)).getMessage());
+        assertEquals("positive argument required",
+                assertThrows(LibraryException.class, () -> new GammaFunction().logValue(0.0)).getMessage());
     }
 
     @Test
@@ -252,21 +273,39 @@ public class FunctionsTest {
     }
 
     @Test
+    public void testModifiedBesselFunctionsRegressionCases() {
+        QL.info("Testing modified Bessel functions at integer order and large argument...");
+
+        // order, argument, I and K of boost::math::cyl_bessel_i/k
+        final double[][] r = {
+            // the quotient of the difference is 0/0 at integer orders
+            { 0, 2, 2.279585302336067, 0.1138938727495334 },
+            { 1, 2, 1.590636854637329, 0.1398658818165224 },
+            { 2, 2, 0.6889484476987382, 0.2537597545660559 },
+            { 5, 2, 0.009825679323131702, 9.431049100596468 },
+            // for large arguments the difference is zero
+            { 0.5, 13, 48951.57328321644, 7.857058697340969e-07 },
+            { 0.5, 14, 128223.8446632749, 2.785307663176792e-07 },
+            { 2.3, 20, 38035457.61215977, 6.531642087006757e-10 },
+            { 1.2, 30, 762821352844.8658, 2.183426121339329e-14 }
+        };
+        for (final double[] i : r) {
+            final String at = "order " + i[0] + ", argument " + i[1];
+            assertEquals(at, i[2], ModifiedBesselFunction.i(i[0], i[1]), 5e4 * Constants.QL_EPSILON * i[2]);
+            assertEquals(at, i[3], ModifiedBesselFunction.k(i[0], i[1]), 5e4 * Constants.QL_EPSILON * i[3]);
+        }
+    }
+
+    @Test
     public void testWeightedModifiedBesselFunctions() {
         QL.info("Testing weighted modified Bessel functions...");
 
-        // Verify exp-weighted == unweighted * exp(-x) over a sweep of nu, x.
-        // Mirrors C++ test-suite/functions.cpp. NaN-vs-tol comparisons pass
-        // silently for integer nu (both expected and calculated are NaN
-        // because sin(pi*nu) = 0 in the K kernel).
         for (double nu = -5.0; nu <= 5.0; nu += 0.5) {
             for (double x = 0.1; x <= 15.0; x += 0.5) {
                 final double calculatedI = ModifiedBesselFunction.iExpWeighted(nu, x);
                 final double expectedI = ModifiedBesselFunction.i(nu, x) * Math.exp(-x);
                 final double calculatedK = ModifiedBesselFunction.kExpWeighted(nu, x);
-                final double expectedK = Math.PI / 2.0
-                        * (ModifiedBesselFunction.i(-nu, x) - ModifiedBesselFunction.i(nu, x))
-                        * Math.exp(-x) / Math.sin(Math.PI * nu);
+                final double expectedK = ModifiedBesselFunction.k(nu, x) * Math.exp(-x);
                 final double tolI = Math.max(Constants.QL_EPSILON,
                         1e3 * Constants.QL_EPSILON * Math.abs(expectedI)
                                 * Math.max(Math.exp(x), 1.0));
@@ -303,10 +342,7 @@ public class FunctionsTest {
                     final Complex calculatedI = ModifiedBesselFunction.iExpWeighted(nu, z);
                     final Complex expectedI = ModifiedBesselFunction.i(nu, z).mul(expZNeg);
                     final Complex calculatedK = ModifiedBesselFunction.kExpWeighted(nu, z);
-                    final Complex expectedK = ModifiedBesselFunction.i(-nu, z).mul(expZNeg)
-                            .sub(ModifiedBesselFunction.i(nu, z).mul(expZNeg))
-                            .mul(Math.PI / 2.0)
-                            .div(Math.sin(Math.PI * nu));
+                    final Complex expectedK = ModifiedBesselFunction.k(nu, z).mul(expZNeg);
                     final double tolI = Math.max(Constants.QL_EPSILON,
                             1e3 * Constants.QL_EPSILON * calculatedI.abs());
                     final double tolK = Math.max(Constants.QL_EPSILON,

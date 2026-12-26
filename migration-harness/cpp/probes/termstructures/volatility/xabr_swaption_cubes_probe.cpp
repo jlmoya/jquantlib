@@ -1,12 +1,14 @@
 // migration-harness/cpp/probes/termstructures/volatility/xabr_swaption_cubes_probe.cpp
-// The SABR and ZABR swaption cubes: what they interpolate, keep and refuse. Most cubes have fixed parameters, so that
-// no optimizer stands between the input and the result.
+// The SABR, no-arbitrage SABR and ZABR swaption cubes, calibrated in one pass and in two: what they interpolate, keep
+// and refuse. Most cubes have fixed parameters, so that no optimizer stands between the input and the result.
 
 #include <ql/version.hpp>
+#include <ql/experimental/volatility/noarbsabrswaptionvolatilitycube.hpp>
 #include <ql/indexes/swap/euriborswap.hpp>
 #include <ql/math/optimization/endcriteria.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
+#include <ql/termstructures/volatility/swaption/swaptionconstantvol.hpp>
 #include <ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.hpp>
 #include <ql/termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp>
 #include <ql/termstructures/volatility/swaption/swaptionvolmatrix.hpp>
@@ -57,7 +59,8 @@ namespace {
         ext::shared_ptr<SwapIndex> longIndex, shortIndex;
         Real tolerance = 1.0;
         std::vector<bool> fixed;
-        bool atmCalibrated = false, backwardFlat = false, maxError = false;
+        bool atmCalibrated = false, backwardFlat = false, maxError = false, singlePass = false;
+        Real cutoffStrike = 0.0001;
         ext::shared_ptr<EndCriteria> endCriteria;
 
         explicit Market(Size parameters, VolatilityType type = ShiftedLognormal, Real shift = 0.0)
@@ -92,7 +95,7 @@ namespace {
                                           handles(spreads), longIndex, shortIndex, vegaWeighted, handles(guess), fixed,
                                           atmCalibrated, endCriteria, tolerance,
                                           ext::shared_ptr<OptimizationMethod>(), Null<Real>(), maxError, 50,
-                                          backwardFlat);
+                                          backwardFlat, cutoffStrike, singlePass);
         }
     };
 
@@ -171,6 +174,100 @@ int main() {
         sabrNormal.atmCalibrated = true;
         e["sabr normal"] = described(sabrNormal.cube<SabrSwaptionVolatilityCube>(), true);
         out.addCase("other volatility types", json::object(), e);
+    }
+
+    // one calibration instead of two
+    {
+        const auto onePass = [&](const std::string& name, Market m, auto tag) {
+            typedef typename decltype(tag)::element_type Cube;
+            m.singlePass = true;
+            for (bool atmCalibrated : {false, true}) {
+                m.atmCalibrated = atmCalibrated;
+                out.addCase("single pass, " + name + (atmCalibrated ? ", atm calibrated" : ""), json::object(),
+                            described(m.cube<Cube>(), true));
+            }
+        };
+        const ext::shared_ptr<SabrSwaptionVolatilityCube> sabr;
+        const ext::shared_ptr<ZabrSwaptionVolatilityCube> zabr;
+        const ext::shared_ptr<NoArbSabrSwaptionVolatilityCube> noArb;
+        Market flat(4), cut(4, ShiftedLognormal, 0.01), one(4), free(4), small(4);
+        onePass("sabr", Market(4), sabr);
+        flat.backwardFlat = true;
+        onePass("sabr backward flat", flat, sabr);
+        cut.cutoffStrike = 0.03;
+        onePass("sabr shifted", cut, sabr);
+        onePass("sabr normal", Market(4, Normal), sabr);
+        one.strikes = {0.0};
+        for (auto& row : one.spreads)
+            row = {row[1]};
+        onePass("one strike", one, sabr);
+        free.fixed = {false, true, false, false};
+        onePass("sabr fitted", free, sabr);
+        onePass("zabr", Market(5), zabr);
+        onePass("zabr normal", Market(5, Normal), zabr);
+        small.strikes = {-0.01, 0.0, 0.005};
+        for (auto& row : small.spreads)
+            row = {row[1], row[2], row[3]};
+        onePass("no arbitrage", small, noArb);
+
+        json e;
+        Market m(4);
+        m.singlePass = true;
+        for (bool atmCalibrated : {false, true}) {
+            m.atmCalibrated = atmCalibrated;
+            const std::string suffix = atmCalibrated ? ", atm calibrated" : "";
+            const auto cube = m.cube<SabrSwaptionVolatilityCube>();
+            cube->recalibration({0.6, 0.65, 0.75}, 5 * Years);
+            e["recalibrated" + suffix] = rows(cube->sparseSabrParameters());
+            e["recalibrated, dense" + suffix] = rows(cube->denseSabrParameters());
+            e["recalibrated, market" + suffix] = rows(cube->volCubeAtmCalibrated());
+            m.spreads[4][1]->setValue(0.03);
+            cube->updateAfterRecalibration();
+            e["updated" + suffix] = rows(cube->sparseSabrParameters());
+            m.spreads[4][1]->setValue(0.02);
+        }
+        out.addCase("single pass, recalibration", json::object(), e);
+
+        json refusals;
+        const auto refused = [&](const std::string& what, Market x, auto tag) {
+            typedef typename decltype(tag)::element_type Cube;
+            x.singlePass = true;
+            refusals[what] = error([&] { x.cube<Cube>()->sparseSabrParameters(); });
+        };
+        Market tolerance(4), maxError(4), iterations(4), options(4), swaps(4);
+        tolerance.atmCalibrated = maxError.atmCalibrated = iterations.atmCalibrated = true;
+        tolerance.tolerance = maxError.tolerance = 0.001;
+        maxError.maxError = true;
+        iterations.fixed[0] = false;
+        iterations.endCriteria = ext::make_shared<EndCriteria>(3, 2, 1e-8, 1e-8, 1e-8);
+        options.optionTenors[2] = 5 * Years;
+        swaps.swapTenors[2] = 7 * Years;
+        refused("tolerance", tolerance, sabr);
+        refused("max error", maxError, sabr);
+        refused("max iterations", iterations, sabr);
+        refused("option times", options, sabr);
+        refused("swap lengths", swaps, sabr);
+        Market shifted(5, ShiftedLognormal, 0.01);
+        refused("zabr shifted", shifted, zabr);
+        shifted.atmCalibrated = true;
+        refused("zabr shifted, atm calibrated", shifted, zabr);
+        // no pillars at the money
+        const Handle<SwaptionVolatilityStructure> constant(ext::make_shared<ConstantSwaptionVolatility>(
+            0, TARGET(), Following, 0.2, Actual365Fixed()));
+        for (bool singlePass : {false, true})
+            refusals[singlePass ? "no pillars, single pass" : "no pillars"] = error([&] {
+                Market x(4);
+                SabrSwaptionVolatilityCube(constant, x.optionTenors, x.swapTenors, x.strikes, handles(x.spreads),
+                                           x.longIndex, x.shortIndex, false, handles(x.guess), x.fixed, !singlePass,
+                                           {}, 1.0, {}, Null<Real>(), false, 50, false, 0.0001, singlePass)
+                    .sparseSabrParameters();
+            });
+        Market section(4);
+        section.singlePass = section.atmCalibrated = true;
+        section.tolerance = 0.5;
+        const auto cube = section.cube<SabrSwaptionVolatilityCube>();
+        refusals["section tolerance"] = error([&] { cube->recalibration(0.01, 5 * Years); });
+        out.addCase("single pass, refused", json::object(), refusals);
     }
 
     // the parameters that a recalibration leaves

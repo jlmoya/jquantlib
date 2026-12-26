@@ -87,6 +87,8 @@ import org.jquantlib.termstructures.BlackVolTermStructure;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.equityfx.HestonBlackVolSurface;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedZeroCurve;
+import org.jquantlib.testsuite.util.ReferenceCheck;
+import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Utilities;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -96,6 +98,8 @@ import org.jquantlib.time.TimeGrid;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -534,6 +538,8 @@ public class HestonModelTest {
 
         final double tolerance = 0.2;
         final double expected = 4.95212;
+        final ReferenceCheck check = new ReferenceCheck();
+        final JSONObject cpp = (JSONObject) INTEGRATION_METHODS.getCase("Kahl-Jaeckel").expectedRaw();
 
         for (int i = 0; i < discretizations.length; ++i) {
             final HestonProcess process = new HestonProcess(riskFreeTS, dividendTS, s0, v0, kappa, theta, sigma, rho,
@@ -547,20 +553,39 @@ public class HestonModelTest {
             final double errorEstimate = option.errorEstimate();
             assertEquals(discretizations[i].toString(), expected, calculated, 2.34 * errorEstimate);
             assertTrue(discretizations[i] + " error estimate " + errorEstimate, errorEstimate <= tolerance);
+            check.values(discretizations[i].toString(), cpp.get(discretizations[i].toString()),
+                    () -> new double[] { calculated, errorEstimate });
         }
 
-        final HestonProcess exact = new HestonProcess(riskFreeTS, dividendTS, s0, v0, kappa, theta, sigma, rho,
-                Discretization.BroadieKayaExactSchemeLaguerre);
-        assertEquals("BroadieKayaExactSchemeLaguerre", expected,
-                npv(option, new MakeMCEuropeanHestonEngine(exact).withLowDiscrepancy().withSteps(1).withSamples(1023)
-                        .value()),
-                0.5 * tolerance);
+        for (final Discretization discretization : List.of(Discretization.BroadieKayaExactSchemeLaguerre,
+                Discretization.BroadieKayaExactSchemeTrapezoidal, Discretization.BroadieKayaExactSchemeLobatto)) {
+            final HestonProcess exact = new HestonProcess(riskFreeTS, dividendTS, s0, v0, kappa, theta, sigma, rho,
+                    discretization);
+            final double calculated = npv(option, new MakeMCEuropeanHestonEngine(exact).withLowDiscrepancy().withSteps(1)
+                    .withSamples(1023).value());
+            assertEquals(discretization.toString(), expected, calculated, 0.5 * tolerance);
+            // the upper limit of the Lobatto scheme comes from fourth differences: C++ itself moves by 1.6e-11 when kappa
+            // changes in its last bit
+            final double relative = discretization == Discretization.BroadieKayaExactSchemeLobatto
+                    ? cpp.getDouble("Lobatto, moved") / expected : 1.0e-12;
+            check.value(discretization.toString(), cpp.get(discretization.toString()), relative, () -> calculated);
+        }
 
         final HestonModel model = hestonModel(riskFreeTS, dividendTS, s0, v0, kappa, theta, sigma, rho);
-        assertEquals("finite differences", expected, npv(option, fdHestonEngine(model, 200, 401, 101)), 5.0e-2);
-        assertEquals("Gauss-Lobatto", expected, npv(option, new AnalyticHestonEngine(model, 1e-6, 1000)), 0.00002);
-        assertEquals("cosine", expected, npv(option, new COSHestonEngine(model, 16, 400)), 0.00002);
-        assertEquals("exponential fitting", expected, npv(option, new ExponentialFittingHestonEngine(model)), 0.00002);
+        final double finiteDifferences = npv(option, fdHestonEngine(model, 200, 401, 101));
+        final double analytic = npv(option, new AnalyticHestonEngine(model, 1e-6, 1000));
+        final double cosine = npv(option, new COSHestonEngine(model, 16, 400));
+        final double exponentialFitting = npv(option, new ExponentialFittingHestonEngine(model));
+        assertEquals("finite differences", expected, finiteDifferences, 5.0e-2);
+        assertEquals("Gauss-Lobatto", expected, analytic, 0.00002);
+        assertEquals("cosine", expected, cosine, 0.00002);
+        assertEquals("exponential fitting", expected, exponentialFitting, 0.00002);
+
+        check.value("finite differences", cpp.get("finite differences"), () -> finiteDifferences);
+        check.value("Gauss-Lobatto", cpp.get("analytic"), () -> analytic);
+        check.value("cosine", cpp.get("cosine"), () -> cosine);
+        check.value("exponential fitting", cpp.get("exponential fitting"), () -> exponentialFitting);
+        check.assertNoDifference();
     }
 
     @Test
@@ -821,16 +846,25 @@ public class HestonModelTest {
 
     private static final int NO_COUNT = -1;
 
-    private static void reportOnIntegrationMethodTest(final VanillaOption option, final HestonModel model,
+    /** cpp/probes/pricingengines/vanilla/heston_integration_methods_probe.cpp */
+    private static final ReferenceReader INTEGRATION_METHODS = ReferenceReader
+            .load("pricingengines/vanilla/heston_integration_methods");
+
+    /** Formula, value and number of evaluations of each integration, in the order of the calls. */
+    private final List<double[]> integrated = new ArrayList<>();
+
+    private void reportOnIntegrationMethodTest(final VanillaOption option, final HestonModel model,
             final Integration integration, final ComplexLogFormula formula, final boolean isAdaptive,
             final double expected, final double tol, final int valuations, final String method) {
         assertEquals(method + " is adaptive", isAdaptive, integration.isAdaptiveIntegration());
 
         final AnalyticHestonEngine engine = new AnalyticHestonEngine(model, formula, integration, 1e-9);
-        assertEquals(method, expected, npv(option, engine), tol);
+        final double calculated = npv(option, engine);
+        assertEquals(method, expected, calculated, tol);
         if (valuations != NO_COUNT) {
             assertEquals(method + ", number of function evaluations", valuations, engine.numberOfEvaluations());
         }
+        integrated.add(new double[] { formula.ordinal(), calculated, engine.numberOfEvaluations() });
     }
 
     @Test
@@ -916,6 +950,21 @@ public class HestonModelTest {
                 "Angled contour shift integral without control variate");
         reportOnIntegrationMethodTest(option, model, Integration.expSinh(), ComplexLogFormula.AngledContour, true,
                 expected, 1e-8, NO_COUNT, "exp-sinh integration with angled contour shift integral");
+        reportOnIntegrationMethodTest(option, model, Integration.tanhSinh(), ComplexLogFormula.AngledContour, true,
+                expected, 1e-8, NO_COUNT, "tanh-sinh integration with angled contour shift integral");
+
+        // the digits of C++ for the same calls
+        final ReferenceCheck check = new ReferenceCheck();
+        final JSONArray cpp = (JSONArray) INTEGRATION_METHODS.getCase("all integration methods").expectedRaw();
+        check.same("integrations", cpp.length(), integrated::size);
+        for (int i = 0; i < integrated.size(); ++i) {
+            final double[] row = integrated.get(i);
+            final String what = i + ": " + cpp.getJSONArray(i).getString(0);
+            check.same(what + ", formula", cpp.getJSONArray(i).get(1), () -> row[0]);
+            check.value(what, cpp.getJSONArray(i).get(2), () -> row[1]);
+            check.same(what + ", evaluations", cpp.getJSONArray(i).get(3), () -> row[2]);
+        }
+        check.assertNoDifference();
     }
 
     /** The n-th cumulant from the numerical derivative of the logarithm of the characteristic function. */

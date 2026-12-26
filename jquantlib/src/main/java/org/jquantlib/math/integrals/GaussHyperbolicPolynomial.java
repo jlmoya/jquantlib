@@ -17,6 +17,7 @@
  */
 package org.jquantlib.math.integrals;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 
 /**
@@ -63,5 +64,12 @@ public final class GaussHyperbolicPolynomial extends GaussianOrthogonalPolynomia
     @Override
     public double w(final double x) {
         return 1.0 / JQuantMath.cosh(x);
+    }
+
+    /** cosh overflows above about 710, so this is log(cosh x) = |x| - log 2 + log1p(exp(-2|x|)) with the sign changed. */
+    @Override
+    public double logW(final double x) {
+        final double ax = Math.abs(x);
+        return -(ax - Constants.M_LN2 + Math.log1p(JQuantMath.exp(-2.0 * ax)));
     }
 }
