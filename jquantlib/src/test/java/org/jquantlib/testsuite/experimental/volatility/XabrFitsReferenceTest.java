@@ -58,7 +58,7 @@ public class XabrFitsReferenceTest {
     private static final double[] SECTION_STRIKES = { 0.005, 0.01, 0.022, 0.03, 0.041, 0.08 };
 
     // C++ itself moves by up to 3e-9 when the forward changes by one ulp
-    private static final double FIT = 1.0e-8;
+    private static final double FIT = 3.1e-9;
 
     // What moves more than that in C++: the parameters of slices that do not determine them (by up to 6e5 relative),
     // the flat slice whose fit stops half way (7e-2), and fits stopped early (2e-6) or by the simplex (2e-7).
@@ -132,9 +132,11 @@ public class XabrFitsReferenceTest {
             return;
         final double[] cpp = c.cpp().get(key) instanceof JSONArray list ? CppComparison.numbers(list)
                 : new double[] { c.cpp().getDouble(key) };
+        // C++ simplex fits can move by 2e-7 relative. Keep the 1e-8 ceiling on that curve.
+        final double relative = c.name().equals("svi, simplex") && key.equals("curve") ? 1e-8 : FIT;
         for ( int i = 0; i < cpp.length; ++i )
-            if ( Math.abs(java[i] - cpp[i]) > absolute )
-                comparison.relative(c.name() + ": " + key + "[" + i + "]", java[i], cpp[i], FIT);
+            if ( !(Math.abs(java[i] - cpp[i]) <= absolute) )
+                comparison.relative(c.name() + ": " + key + "[" + i + "]", java[i], cpp[i], relative);
     }
 
     private record Fit(Interpolation curve, double[] params, double rmsError, double maxError,

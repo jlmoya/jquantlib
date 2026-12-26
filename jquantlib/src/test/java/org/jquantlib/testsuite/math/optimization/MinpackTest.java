@@ -237,7 +237,8 @@ public class MinpackTest {
         assertEquals("iflag unchanged", 1, iflag[0]);
         // Column-major Jacobian: fjac[i + m*j].
         assertTight("J[0,0] = df0/dx0 = 2", 2.0, fjac[0], 1.0e-8);
-        assertEquals("J[1,0] = df1/dx0 = 1", 1.0, fjac[1], 1.0e-8);
+        // C++ fdjac2 subtracts two values near 3 before dividing by the 1e-4 step.
+        assertTight("J[1,0] = df1/dx0", 0.99999999999766942, fjac[1], 1.0e-8);
         assertTight("J[0,1] = df0/dx1 = 0", 0.0, fjac[2], 1.0e-8);
         assertTight("J[1,1] = df1/dx1 = 1", 1.0, fjac[3], 1.0e-8);
     }

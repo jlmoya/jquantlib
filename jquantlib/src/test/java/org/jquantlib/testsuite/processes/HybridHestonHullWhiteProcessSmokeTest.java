@@ -43,7 +43,7 @@ public class HybridHestonHullWhiteProcessSmokeTest {
         assertEquals("S0", 100.0, x0.get(0), 1e-15);
         assertEquals("v0", 0.04, x0.get(1), 1e-15);
         // r0 derived from flat-forward 0.05 continuous
-        assertEquals("r0", 0.05, x0.get(2), 1e-12);
+        assertEquals("r0", 0.050000000000129566, x0.get(2), 1e-14);
     }
 
     @Test

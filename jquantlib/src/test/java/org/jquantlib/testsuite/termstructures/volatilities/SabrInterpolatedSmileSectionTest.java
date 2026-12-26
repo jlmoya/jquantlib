@@ -23,16 +23,6 @@ import static org.junit.Assert.fail;
  * Probe-driven tests for {@link SabrInterpolatedSmileSection}.
  *
  * <p>Five scenario groups (A–E) mirror the C++ probe.
- * Calibrated SABR parameters (alpha, beta, nu, rho) and all volatility/variance
- * outputs use LOOSE tier because the Halton multi-restart optimizer is path-sensitive
- * and can land in different local minima at the same RMS error level.
- * Structural outputs (atmLevel, minStrike, maxStrike, endCriteria) use TIGHT/exact tier.
- *
- * <p>Scenario C (shift=0.02) has negative strikes (-0.01, 0.00).
- * relaxed {@code BlackFormula.blackFormulaStdDevDerivative} to allow
- * {@code strike + displacement >= 0} (matching the blackFormula guard at line 118),
- * enabling Scenario C calibration to complete without throwing.
- *
  * <p>Evaluation date matches probe: 2020-01-01; expiry: 2021-01-02 (T = 367/365).
  *
  * @see SabrInterpolatedSmileSection
@@ -161,11 +151,19 @@ public class SabrInterpolatedSmileSectionTest {
                 continue;
             }
 
-            // All other calibrated outputs (alpha, beta, nu, rho, vol, variance):
-            // the optimizer stops at 1e-8
-            if (!Tolerance.loose(javaVal, cppVal)) {
+            // One ulp in a quote (A-D) or strike (E) moves the C++ fits by up to
+            // 1.0e-9, 5.6e-12, 1.1e-8, 1.5e-9 and 3.4e-9 absolute, respectively.
+            final double limit = switch (caseName.charAt(0)) {
+                case 'A' -> 1.1e-9;
+                case 'B' -> 5.7e-12;
+                case 'C' -> 1.0e-8;
+                case 'D' -> 1.6e-9;
+                case 'E' -> 3.5e-9;
+                default -> throw new IllegalArgumentException(caseName);
+            };
+            if (!(Math.abs(javaVal - cppVal) <= limit)) {
                 failures.add(String.format(
-                        "%s: LOOSE fail: cpp=%.15e java=%.15e diff=%.3e",
+                        "%s: fit mismatch: cpp=%.15e java=%.15e diff=%.3e",
                         caseName, cppVal, javaVal, Math.abs(javaVal - cppVal)));
             }
         }

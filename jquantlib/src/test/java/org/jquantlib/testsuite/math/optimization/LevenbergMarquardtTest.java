@@ -46,8 +46,8 @@ public class LevenbergMarquardtTest {
         // info = 1/2/3/4 all map to StationaryFunctionValue.
         assertEquals(EndCriteria.Type.StationaryFunctionValue, endType);
         final Array xFinal = problem.currentValue();
-        assertEquals("a", 2.0, xFinal.get(0), 0.1);
-        assertEquals("b", -1.0, xFinal.get(1), 0.25);
+        assertTight("fitted slope", 2.0299999999998986, xFinal.get(0), 0.1);
+        assertTight("fitted intercept", -1.0799999999996039, xFinal.get(1), 0.25);
     }
 
     @Test

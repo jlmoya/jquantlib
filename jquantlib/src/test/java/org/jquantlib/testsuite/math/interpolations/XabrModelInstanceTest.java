@@ -66,7 +66,7 @@ public class XabrModelInstanceTest {
                     in.getBoolean("vega"), in.getDouble("shift"));
             compare(comparison, name + ": constructed", f, x, cpp.getJSONObject("constructed"), 1.0e-12);
             // a fit of C++ moves by up to 2.2e-10 when the forward changes by one ulp
-            final double tolerance = name.matches("(zabr_normal|no_arb_sabr).*") ? 1.0e-12 : 1.0e-8;
+            final double tolerance = name.matches("(zabr_normal|no_arb_sabr).*") ? 1.0e-12 : 2.3e-10;
             f.update();
             compare(comparison, name + ": updated", f, x, cpp.getJSONObject("updated"), tolerance);
             // the interpolation reads the data of its caller

@@ -19,30 +19,14 @@ import static org.junit.Assert.assertTrue;
 /**
  * Cross-validation of {@link ZabrModel}  against C++ v1.44.1
  * references in {@code migration-harness/references/experimental/volatility/zabr_model.json}.
- *
- * <p>Tolerance tiers:
- * <ul>
- * <li>TIGHT (1e-9 abs / 1e-12 rel) — gamma == 1 closed-form
- * {@code lognormalVolatility} / {@code normalVolatility}.</li>
- * <li>LOOSE_RK (1e-6 abs / rel) — gamma != 1 paths that integrate the
- * {@code F(y, u)} ODE via {@link org.jquantlib.math.ode.AdaptiveRungeKutta}.
- * Integrator tolerance in C++ is set at {@code 1e-8}, so the actual
- * residual is well below {@code 1e-7}; we use a 1e-6 envelope to absorb
- * transcendental drift on JVM math.</li>
- * <li>LOOSE_FD (5e-3 abs) — Dupire FD price; the 500-point mesh + Douglas
- * scheme is identical to C++ but numerical roundoff in the
- * step-conditioned tridiagonal solves accumulates a few ULPs per
- * step.</li>
- * </ul>
  */
 public class ZabrModelCrossValidationTest {
 
     private static final String TEST_GROUP = "experimental/volatility/zabr_model";
     private static final ReferenceReader REF = ReferenceReader.load(TEST_GROUP);
 
-    private static final double TIGHT = 1.0e-9;
-    private static final double LOOSE_RK = 1.0e-12;
-    private static final double LOOSE_FD = 1.0e-8;
+    // The full two-dimensional C++ prices differ by 7.724e-12 across macOS and Linux.
+    private static final double FULL_GRID = 7.8e-12;
 
     public ZabrModelCrossValidationTest() {
         QL.info("::::: " + this.getClass().getSimpleName() + " :::::");
@@ -84,8 +68,10 @@ public class ZabrModelCrossValidationTest {
         }
         for (int i = 0; i < expected.length; ++i) {
             final double diff = Math.abs(actual[i] - expected[i]);
-            final double envelope = Math.max(tol, tol * Math.abs(expected[i]));
-            if (diff > envelope) {
+            final double tight = Math.min(1e-14 + 1e-12 * Math.abs(expected[i]),
+                    1e-12 * Math.max(1.0, Math.abs(expected[i])));
+            final double envelope = Math.max(tol, tight);
+            if (!(diff <= envelope)) {
                 failures.add(caseName + " " + label + "[" + i + "] expected="
                         + expected[i] + " actual=" + actual[i] + " diff=" + diff);
             }
@@ -106,7 +92,7 @@ public class ZabrModelCrossValidationTest {
             for (int i = 0; i < strikes.length; ++i) {
                 actual[i] = m.lognormalVolatility(strikes[i]);
             }
-            assertVectorClose(name, "lognormal_vol", expected, actual, TIGHT, failures);
+            assertVectorClose(name, "lognormal_vol", expected, actual, 0.0, failures);
         }
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
@@ -124,7 +110,7 @@ public class ZabrModelCrossValidationTest {
         for (int i = 0; i < strikes.length; ++i) {
             actual[i] = m.normalVolatility(strikes[i]);
         }
-        assertVectorClose("normal_gamma1", "normal_vol", expected, actual, TIGHT, failures);
+        assertVectorClose("normal_gamma1", "normal_vol", expected, actual, 0.0, failures);
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
 
@@ -143,7 +129,7 @@ public class ZabrModelCrossValidationTest {
             for (int i = 0; i < strikes.length; ++i) {
                 actual[i] = m.lognormalVolatility(strikes[i]);
             }
-            assertVectorClose(name, "lognormal_vol", expected, actual, LOOSE_RK, failures);
+            assertVectorClose(name, "lognormal_vol", expected, actual, 0.0, failures);
         }
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
@@ -162,7 +148,7 @@ public class ZabrModelCrossValidationTest {
             for (int i = 0; i < strikes.length; ++i) {
                 actual[i] = m.normalVolatility(strikes[i]);
             }
-            assertVectorClose(name, "normal_vol", expected, actual, LOOSE_RK, failures);
+            assertVectorClose(name, "normal_vol", expected, actual, 0.0, failures);
         }
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
@@ -181,7 +167,7 @@ public class ZabrModelCrossValidationTest {
             for (int i = 0; i < strikes.length; ++i) {
                 actual[i] = m.localVolatility(strikes[i]);
             }
-            assertVectorClose(name, "local_vol", expected, actual, LOOSE_RK, failures);
+            assertVectorClose(name, "local_vol", expected, actual, 0.0, failures);
         }
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
@@ -199,7 +185,7 @@ public class ZabrModelCrossValidationTest {
         for (int i = 0; i < strikes.length; ++i) {
             actual[i] = m.fdPrice(strikes[i]);
         }
-        assertVectorClose("fd_price_gamma1", "fd_price", expected, actual, LOOSE_FD, failures);
+        assertVectorClose("fd_price_gamma1", "fd_price", expected, actual, 0.0, failures);
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }
 
@@ -219,7 +205,7 @@ public class ZabrModelCrossValidationTest {
             for (int i = 0; i < strikes.length; ++i) {
                 actual[i] = m.fullFdPrice(strikes[i]);
             }
-            assertVectorClose(name, "full_fd_price", expected, actual, LOOSE_FD, failures);
+            assertVectorClose(name, "full_fd_price", expected, actual, FULL_GRID, failures);
         }
         assertTrue("Failures:\n" + String.join("\n", failures), failures.isEmpty());
     }

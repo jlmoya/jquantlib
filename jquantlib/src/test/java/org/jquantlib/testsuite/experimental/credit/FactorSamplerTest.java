@@ -89,6 +89,8 @@ public class FactorSamplerTest {
         }
         final double mean = sum / n;
         final double var = sumSq / n - mean * mean;
+        assertEquals("C++ Sobol mean", -0.00082449851137839363, mean, 1e-14);
+        assertEquals("C++ Sobol variance", 0.99897127097306182, var, 1e-13);
         assertTrue("mean ~ 0 (got " + mean + ")", Math.abs(mean) < 5e-2);
         assertTrue("variance ~ 1 (got " + var + ")", Math.abs(var - 1.0) < 5e-2);
 
