@@ -11,6 +11,7 @@ public class AllSamples {
 
     private static final List<Supplier<Runnable>> COMPLETE = List.of(
         AsianOptions::new,
+        BasketLosses::new,
         // a small tree, so that this takes seconds and not minutes
         () -> new BermudanSwaption(50),
         Bonds::new,
@@ -33,12 +34,8 @@ public class AllSamples {
         YieldCurveTermStructures::new
     );
 
-    /**
-     * The inhomogeneous pool of BasketLosses gives 25.5888 and not 26.111, because the bucket limits of Distribution are
-     * not summed up as in C++. SobolChartSample opens a window.
-     */
+    /** SobolChartSample opens a window. */
     private static final List<Supplier<Runnable>> PENDING = List.of(
-        BasketLosses::new,
         SobolChartSample::new
     );
 

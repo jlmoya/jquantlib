@@ -41,7 +41,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 
 /**
@@ -120,7 +119,6 @@ public class SampleOutputTest {
         sameLines("FRA", new FRA());
     }
 
-    @Ignore("line 9: Distribution multiplies its bucket limits, C++ sums them up; the attachment point is such a limit")
     @Test
     public void basketLosses() throws IOException {
         sameLines("BasketLosses", new BasketLosses());

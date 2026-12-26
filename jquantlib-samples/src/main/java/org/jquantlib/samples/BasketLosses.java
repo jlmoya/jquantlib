@@ -20,7 +20,6 @@ package org.jquantlib.samples;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
@@ -33,6 +32,7 @@ import org.jquantlib.experimental.credit.BilinearBaseCorrelationTermStructure;
 import org.jquantlib.experimental.credit.BinomialLossModel;
 import org.jquantlib.experimental.credit.ConstantLossLatentModel;
 import org.jquantlib.experimental.credit.DefaultLossModel;
+import org.jquantlib.experimental.credit.FactorSampler;
 import org.jquantlib.experimental.credit.GaussianLHPLossModel;
 import org.jquantlib.experimental.credit.InhomogeneousPoolLossModel;
 import org.jquantlib.experimental.credit.Issuer;
@@ -44,12 +44,8 @@ import org.jquantlib.experimental.credit.RandomLossLM;
 import org.jquantlib.experimental.credit.Seniority;
 import org.jquantlib.experimental.credit.SpotRecoveryLatentModel;
 import org.jquantlib.experimental.math.GaussianCopulaPolicy;
-import org.jquantlib.experimental.math.PolarStudentTRng;
 import org.jquantlib.experimental.math.TCopulaPolicy;
-import org.jquantlib.math.randomnumbers.BoxMullerGaussianRng;
 import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.UniformRandomSequenceGenerator;
-import org.jquantlib.methods.montecarlo.Sample;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -131,12 +127,12 @@ public class BasketLosses implements Runnable {
         // --- G Binomial model --------------------
         final ConstantLossLatentModel<GaussianCopulaPolicy> gaussian =
                 new ConstantLossLatentModel<GaussianCopulaPolicy>(factorWeights, recoveries,
-                        new DirectGaussian(factorWeights), IntegrationType.GaussianQuadrature);
+                        new GaussianCopulaPolicy(factorWeights), IntegrationType.GaussianQuadrature);
         print("Gaussian Binomial", basket, calcDate, new BinomialLossModel<GaussianCopulaPolicy>(gaussian));
 
         // --- T Binomial model --------------------
         final ConstantLossLatentModel<TCopulaPolicy> student = new ConstantLossLatentModel<TCopulaPolicy>(
-                factorWeights, recoveries, new DirectStudent(factorWeights, orders), IntegrationType.Trapezoid);
+                factorWeights, recoveries, new TCopulaPolicy(factorWeights, orders), IntegrationType.Trapezoid);
         print("T Binomial", basket, calcDate, new BinomialLossModel<TCopulaPolicy>(student));
 
         // --- G Inhomogeneous model ---------------
@@ -147,12 +143,12 @@ public class BasketLosses implements Runnable {
         // --- G Random model ---------------------
         // Gaussian random joint default model:
         print("Random G", basket, calcDate, new RandomDefaultLM<GaussianCopulaPolicy>(gaussian, recoveries,
-                SIMULATIONS, ACCURACY, SEED, BasketLosses::boxMuller));
+                SIMULATIONS, ACCURACY, SEED, FactorSampler.boxMuller(MersenneTwisterUniformRng::new)));
 
         // --- StudentT Random model ---------------------
         print("Random T", basket, calcDate, new RandomDefaultLM<TCopulaPolicy>(student, recoveries,
                 SIMULATIONS, ACCURACY, SEED,
-                (dimension, seed) -> polarStudent(student.copula().varianceFactors(), dimension, seed)));
+                FactorSampler.polarStudent(student.copula(), MersenneTwisterUniformRng::new)));
 
         // Spot Loss latent model:
         final List<List<Double>> factorWeightsRR = Collections.nCopies(2 * NAMES, List.of(factorWeight));
@@ -199,87 +195,5 @@ public class BasketLosses implements Runnable {
         basket.setLossModel(model);
         System.out.println(name + " Expected 5-Yr Losses: ");
         System.out.println(DataFormatters.number(basket.expectedTrancheLoss(date)));
-    }
-
-    /** A copula whose factors are sampled directly, not by inversion of uniform numbers. */
-    private static final class DirectGaussian extends GaussianCopulaPolicy {
-        DirectGaussian(final List<List<Double>> factorWeights) {
-            super(factorWeights);
-        }
-
-        @Override
-        public double[] allFactorCumulInverter(final double[] factors) {
-            return factors;
-        }
-    }
-
-    /** A copula whose factors are sampled directly, not by inversion of uniform numbers. */
-    private static final class DirectStudent extends TCopulaPolicy {
-        DirectStudent(final List<List<Double>> factorWeights, final TCopulaPolicy.InitTraits orders) {
-            super(factorWeights, orders);
-        }
-
-        @Override
-        public double[] allFactorCumulInverter(final double[] factors) {
-            return factors;
-        }
-    }
-
-    private static UniformRandomSequenceGenerator boxMuller(final int dimension, final long seed) {
-        final BoxMullerGaussianRng<MersenneTwisterUniformRng> rng =
-                new BoxMullerGaussianRng<MersenneTwisterUniformRng>(new MersenneTwisterUniformRng(seed));
-        return new FactorSequence(Collections.nCopies(dimension, rng::next));
-    }
-
-    /** One generator for each systemic factor and one for all idiosyncratic factors, each with its own numbers. */
-    private static UniformRandomSequenceGenerator polarStudent(final List<Double> varianceFactors, final int dimension,
-            final long seed) {
-        final List<Supplier<Sample<Double>>> generators = new ArrayList<Supplier<Sample<Double>>>();
-        for (final double factor : varianceFactors) {
-            generators.add(new PolarStudentTRng(2.0 / (1.0 - factor * factor),
-                    new MersenneTwisterUniformRng(seed))::next);
-        }
-        while (generators.size() < dimension) {
-            generators.add(generators.get(generators.size() - 1));
-        }
-        return new FactorSequence(generators);
-    }
-
-    /** Takes each factor of a sample from its own generator. */
-    private static final class FactorSequence implements UniformRandomSequenceGenerator {
-        private final List<Supplier<Sample<Double>>> generators;
-        private Sample<double[]> last;
-
-        FactorSequence(final List<Supplier<Sample<Double>>> generators) {
-            this.generators = generators;
-        }
-
-        @Override
-        public Sample<double[]> nextSequence() {
-            final double[] factors = new double[generators.size()];
-            double weight = 1.0;
-            for (int i = 0; i < factors.length; i++) {
-                final Sample<Double> sample = generators.get(i).get();
-                factors[i] = sample.value();
-                weight *= sample.weight();
-            }
-            last = new Sample<double[]>(factors, weight);
-            return last;
-        }
-
-        @Override
-        public Sample<double[]> lastSequence() {
-            return last;
-        }
-
-        @Override
-        public long[] nextInt32Sequence() {
-            throw new UnsupportedOperationException("factors are not integers");
-        }
-
-        @Override
-        public int dimension() {
-            return generators.size();
-        }
     }
 }
