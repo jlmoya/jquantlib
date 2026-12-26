@@ -33,26 +33,19 @@ package org.jquantlib.cashflow;
 import org.jquantlib.QL;
 import org.jquantlib.Settings;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
+import org.jquantlib.math.CppMath;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
+import org.jquantlib.termstructures.volatilities.inflation.CPIVolatilitySurface;
 import org.jquantlib.time.Date;
 
 /**
- * Base pricer for capped/floored CPI coupons.
+ * Base pricer for capped/floored CPI coupons, C++'s {@code QuantLib::CPICouponPricer} (cashflows/cpicouponpricer.hpp).
  *
- * <p>This pricer can already do swaplets; to obtain volatility-dependent
- * coupons (caps/floors with Black/DD/Bachelier semantics) you would need to implement a descendant that overrides
- * {@link #optionletPriceImp}. The CPI volatility surface ({@code QuantLib::CPIVolatilitySurface}) is part of Phase 2r
- * scope and is therefore not represented in this Java port — calls that would require it raise
- * {@link org.jquantlib.QL#error}.
- *
- * <p>Mirrors C++ {@code QuantLib::CPICouponPricer} at v1.42.1
- * (cashflows/cpicouponpricer.{hpp,cpp}). The {@code capletVol_} handle is intentionally omitted; if/when
- * {@code CPIVolatilitySurface} is ported, add the second-form constructor + {@code setCapletVolatility} accessor
- * without breaking the existing constructor or {@code initialize} signatures.
- *
- * @author JQuantLib migration team (Phase 2q C.1)
+ * <p>This pricer can already do swaplets. Coupons that depend on a volatility need a derived class with
+ * {@link #optionletPriceImp}.
  */
 public class CPICouponPricer extends InflationCouponPricer {
 
@@ -60,6 +53,7 @@ public class CPICouponPricer extends InflationCouponPricer {
     // protected fields
     //
 
+    protected Handle< CPIVolatilitySurface > capletVol_;
     protected Handle< YieldTermStructure > nominalTermStructure_;
     protected CPICoupon coupon_;
     protected double gearing_;
@@ -74,8 +68,14 @@ public class CPICouponPricer extends InflationCouponPricer {
     }
 
     public CPICouponPricer(final Handle< YieldTermStructure > nominalTermStructure) {
+        this(new Handle< CPIVolatilitySurface >(), nominalTermStructure);
+    }
+
+    public CPICouponPricer(final Handle< CPIVolatilitySurface > capletVol,
+            final Handle< YieldTermStructure > nominalTermStructure) {
+        this.capletVol_ = capletVol;
         this.nominalTermStructure_ = nominalTermStructure;
-        // C++ registerWith(nominalTermStructure_)
+        capletVol_.addObserver(this);
         if ( nominalTermStructure_ != null ) {
             nominalTermStructure_.addObserver(this);
         }
@@ -84,6 +84,16 @@ public class CPICouponPricer extends InflationCouponPricer {
     //
     // public methods
     //
+
+    public Handle< CPIVolatilitySurface > capletVolatility() {
+        return capletVol_;
+    }
+
+    public void setCapletVolatility(final Handle< CPIVolatilitySurface > capletVol) {
+        QL.require(!capletVol.empty(), "empty capletVol handle");
+        this.capletVol_ = capletVol;
+        capletVol_.addObserver(this);
+    }
 
     public Handle< YieldTermStructure > nominalTermStructure() {
         return nominalTermStructure_;
@@ -171,23 +181,20 @@ public class CPICouponPricer extends InflationCouponPricer {
                 a = effStrike;
                 b = coupon_.indexFixing();
             }
-            return Math.max(a - b, 0.0);
+            return CppMath.max(a - b, 0.0);
         }
-        // not yet determined — would need volatility surface
-        throw new org.jquantlib.lang.exceptions.LibraryException(
-                "missing optionlet volatility (CPIVolatilitySurface not yet ported; "
-                        + "Phase 2r — port required for vol-dependent CPI rates)");
+        // not yet determined, use Black/DD1/Bachelier/whatever from Impl
+        QL.require(!capletVolatility().empty(), "missing optionlet volatility");
+        final double stdDev = Math.sqrt(capletVolatility().currentLink().totalVariance(fixingDate, effStrike));
+        return optionletPriceImp(optionType, effStrike, coupon_.indexRatio(coupon_.accrualEndDate()), stdDev);
     }
 
     /**
-     * Hook for derived classes to provide a vol-dependent price. The base implementation always errors — derived
-     * classes must override.
-     *
-     * <p>Mirrors C++ {@code CPICouponPricer::optionletPriceImp}.
+     * Derived classes usually only need to implement this. In spite of its name it returns the rate of the optionlet,
+     * neither discounted nor accrued.
      */
     protected double optionletPriceImp(final Option.Type optionType, final double strike, final double forward,
             final double stdDev) {
-        throw new org.jquantlib.lang.exceptions.LibraryException(
-                "you must implement this to get a vol-dependent price");
+        throw new LibraryException("you must implement this to get a vol-dependent price");
     }
 }
