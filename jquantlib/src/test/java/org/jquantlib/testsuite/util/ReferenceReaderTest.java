@@ -1,10 +1,37 @@
 package org.jquantlib.testsuite.util;
 
-import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import org.json.JSONObject;
+import org.junit.Test;
+
 public class ReferenceReaderTest {
+
+    private static ReferenceReader.Case scalar(String token) {
+        final JSONObject row = new JSONObject("{\"expected\":" + token + "}");
+        return new ReferenceReader.Case("scalar", null, row.get("expected"));
+    }
+
+    @Test
+    public void readsExactLongs() {
+        assertEquals(Long.MAX_VALUE, scalar("9223372036854775807").expectedLong());
+        assertEquals(Long.MAX_VALUE - 1, scalar("9223372036854775806").expectedLong());
+        assertEquals(Long.MIN_VALUE, scalar("-9223372036854775808").expectedLong());
+        assertEquals(367L, scalar("367.00").expectedLong());
+    }
+
+    @Test
+    public void rejectsFractionalLongs() {
+        assertThrows(ArithmeticException.class, scalar("1.5")::expectedLong);
+    }
+
+    @Test
+    public void rejectsOutOfRangeLongs() {
+        assertThrows(ArithmeticException.class, scalar("9223372036854775808")::expectedLong);
+        assertThrows(ArithmeticException.class, scalar("-9223372036854775809")::expectedLong);
+    }
 
     @Test
     public void loadsSmokeTestReference() {
