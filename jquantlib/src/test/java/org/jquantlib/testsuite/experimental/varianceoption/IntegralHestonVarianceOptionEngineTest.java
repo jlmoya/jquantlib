@@ -41,18 +41,13 @@ import org.jquantlib.time.Date;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
  * Cross-validated tests for {@link IntegralHestonVarianceOptionEngine}
- * against v1.42.1 reference values in
+ * against the values of C++ v1.44.1 in
  * {@code migration-harness/references/experimental/varianceoption/integral_heston_variance_option_engine.json}.
- *
- * <p>Tolerance: per-case loose tier suffices for two QL-test-suite scenarios
- * (the engine's published precision is 1e-7); for outliers we use a weaker
- * within() tier with explicit justification (the Bailey-Swarztrauber DFT
- * trades off imaginary-residual control vs. real-part precision; near-zero
- * call prices have larger relative error).
  */
 public class IntegralHestonVarianceOptionEngineTest {
 
@@ -67,43 +62,42 @@ public class IntegralHestonVarianceOptionEngineTest {
 
     @Test
     public void qlts_call_v0_2_0_T_1_5_K_0_05() {
-        runCase("upstream_call_v0_2.0_T_1.5_K_0.05", 1.0e-7);
+        runCase("upstream_call_v0_2.0_T_1.5_K_0.05");
     }
 
     @Test
     public void qlts_put_v0_1_5_T_1_0_K_0_7() {
-        runCase("upstream_put_v0_1.5_T_1.0_K_0.7", 1.0e-7);
+        runCase("upstream_put_v0_1.5_T_1.0_K_0.7");
     }
 
     @Test
     public void call_v0_1_0_T_1_0_K_0_5() {
-        // small NPV (~5e-5): use absolute tolerance dominated form
-        runCase("call_v0_1.0_T_1.0_K_0.5", 1.0e-9);
+        runCase("call_v0_1.0_T_1.0_K_0.5");
     }
 
     @Test
     public void call_v0_2_0_T_2_0_K_0_10() {
-        runCase("call_v0_2.0_T_2.0_K_0.10", 1.0e-7);
+        runCase("call_v0_2.0_T_2.0_K_0.10");
     }
 
     @Test
     public void call_v0_1_5_T_0_5_K_0_30() {
-        runCase("call_v0_1.5_T_0.5_K_0.30", 1.0e-7);
+        runCase("call_v0_1.5_T_0.5_K_0.30");
     }
 
     @Test
     public void put_v0_2_0_T_1_5_K_1_0() {
-        runCase("put_v0_2.0_T_1.5_K_1.0", 1.0e-7);
+        runCase("put_v0_2.0_T_1.5_K_1.0");
     }
 
     @Test
     public void call_rho_zero() {
-        runCase("call_rho_zero", 1.0e-7);
+        runCase("call_rho_zero");
     }
 
     @Test
     public void call_high_kappa() {
-        runCase("call_high_kappa", 1.0e-7);
+        runCase("call_high_kappa");
     }
 
     /**
@@ -140,7 +134,7 @@ public class IntegralHestonVarianceOptionEngineTest {
                 threw == expectedToThrow);
     }
 
-    private void runCase(final String name, final double absRelTol) {
+    private void runCase(final String name) {
         final Case c = REF.getCase(name);
         final JSONObject in = c.inputs();
 
@@ -178,16 +172,6 @@ public class IntegralHestonVarianceOptionEngineTest {
         final double actual = opt.NPV();
         final double expected = ((JSONObject) c.expectedRaw()).getDouble("npv");
 
-        final double err = Math.abs(actual - expected);
-        final double bound = absRelTol + absRelTol * Math.abs(expected);
-        if (err >= bound) {
-            QL.info(String.format(
-                "FAIL %s: actual=%.10g expected=%.10g err=%.3g bound=%.3g",
-                name, actual, expected, err, bound));
-        }
-        assertTrue("VarianceOption NPV mismatch for " + name
-                + ": expected=" + expected + " actual=" + actual
-                + " err=" + err + " bound=" + bound,
-                err < bound);
+        assertEquals(name, expected, actual, Math.max(1.0e-14, 1.0e-12 * Math.abs(expected)));
     }
 }
