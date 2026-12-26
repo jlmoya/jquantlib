@@ -24,6 +24,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.instruments.TypePayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.Constants;
@@ -202,6 +203,57 @@ public class AnalyticHestonEngine
 
         final OneAssetOption.ResultsImpl res = (OneAssetOption.ResultsImpl) results_;
         res.value = priceVanillaPayoff(payoff, exerciseDate);
+    }
+
+    /** The two output arguments of the explicit-parameter calculation. */
+    public record Calculation(double value, int evaluations) {}
+
+    /**
+     * QuantLib v1.44.1, analytichestonengine.cpp:797-889. The payoff supplies only the option type.
+     * The engine supplies the characteristic function for control variates and optional jump terms.
+     *
+     * @deprecated Use {@link #priceVanillaPayoff(PlainVanillaPayoff, double)} for model-based pricing.
+     */
+    @Deprecated
+    public static Calculation doCalculation(final double riskFreeDiscount, final double dividendDiscount,
+            final double spot, final double strike, final double term, final double kappa, final double theta,
+            final double sigma, final double v0, final double rho, final TypePayoff payoff,
+            final FourierIntegration integration, final ComplexLogFormula formula, final AnalyticHestonEngine engine) {
+        final double ratio = riskFreeDiscount / dividendDiscount;
+        final double variance = v0 + kappa * theta * term;
+        switch ( formula ) {
+        case Gatheral:
+        case BranchCorrection: {
+            final double scale = CppMath.min(0.2, CppMath.max(0.0001, Math.sqrt(1.0 - rho * rho) / sigma)) * variance;
+            final double p1 = integration.calculate(scale, new Fj_Helper(kappa, theta, sigma, v0, spot, rho,
+                    engine, formula, term, strike, ratio, 1)) / Math.PI;
+            final int first = integration.numberOfEvaluations();
+            final double p2 = integration.calculate(scale, new Fj_Helper(kappa, theta, sigma, v0, spot, rho,
+                    engine, formula, term, strike, ratio, 2)) / Math.PI;
+            final double half = 0.5 * payoff.optionType().toInteger();
+            return new Calculation(spot * dividendDiscount * (p1 + half) - strike * riskFreeDiscount * (p2 + half),
+                    first + integration.numberOfEvaluations());
+        }
+        case AndersenPiterbarg:
+        case AndersenPiterbargOptCV:
+        case AsymptoticChF:
+        case OptimalCV: {
+            final double scale = Math.sqrt(1.0 - rho * rho) * variance / sigma;
+            final double forward = spot / ratio;
+            final double root = Math.sqrt(strike * forward);
+            final double epsilon = engine.andersenPiterbargEpsilon_ * Math.PI / (root * riskFreeDiscount);
+            final DoubleSupplier limit = () -> FourierIntegration.andersenPiterbargIntegrationLimit(
+                    scale, epsilon, v0, term);
+            // The legacy integral uses the default contour shift and a geometric-mean prefactor.
+            final AP_Helper helper = new AP_Helper(term, forward, strike, formula == ComplexLogFormula.OptimalCV
+                    ? optimalControlVariate(term, v0, kappa, theta, sigma, rho) : formula, engine);
+            final double call = helper.controlVariateValue() + integration.calculate(scale, helper, limit) * root / Math.PI;
+            final double value = payoff.optionType() == Option.Type.Call ? call : call - (forward - strike);
+            return new Calculation(value * riskFreeDiscount, integration.numberOfEvaluations());
+        }
+        default:
+            throw new LibraryException("unknown complex log formula");
+        }
     }
 
     /**

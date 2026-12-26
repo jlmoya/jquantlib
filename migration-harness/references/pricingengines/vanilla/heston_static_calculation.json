@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 6.497981337668326
+      },
+      "inputs": {},
+      "name": "AndersenPiterbargCall"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 11.21798133766833
+      },
+      "inputs": {},
+      "name": "AndersenPiterbargPut"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 6.502170510734769
+      },
+      "inputs": {},
+      "name": "AndersenPiterbargOptCVCall"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 11.222170510734772
+      },
+      "inputs": {},
+      "name": "AndersenPiterbargOptCVPut"
+    },
+    {
+      "expected": "unknown complex log formula",
+      "inputs": {},
+      "name": "AngledContourCall"
+    },
+    {
+      "expected": "unknown complex log formula",
+      "inputs": {},
+      "name": "AngledContourPut"
+    },
+    {
+      "expected": "unknown complex log formula",
+      "inputs": {},
+      "name": "AngledContourNoCVCall"
+    },
+    {
+      "expected": "unknown complex log formula",
+      "inputs": {},
+      "name": "AngledContourNoCVPut"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": -3.2145971181498316
+      },
+      "inputs": {},
+      "name": "AsymptoticChFCall"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 1.5054028818501728
+      },
+      "inputs": {},
+      "name": "AsymptoticChFPut"
+    },
+    {
+      "expected": {
+        "evaluations": 256,
+        "value": 6.517741307942835
+      },
+      "inputs": {},
+      "name": "BranchCorrectionCall"
+    },
+    {
+      "expected": {
+        "evaluations": 256,
+        "value": 11.237741307942834
+      },
+      "inputs": {},
+      "name": "BranchCorrectionPut"
+    },
+    {
+      "expected": {
+        "evaluations": 256,
+        "value": 6.517741307942849
+      },
+      "inputs": {},
+      "name": "GatheralCall"
+    },
+    {
+      "expected": {
+        "evaluations": 256,
+        "value": 11.23774130794284
+      },
+      "inputs": {},
+      "name": "GatheralPut"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 6.497981337668326
+      },
+      "inputs": {},
+      "name": "OptimalCVCall"
+    },
+    {
+      "expected": {
+        "evaluations": 128,
+        "value": 11.21798133766833
+      },
+      "inputs": {},
+      "name": "OptimalCVPut"
+    }
+  ],
+  "cpp_commit": "3d3fd3babb3c629e03b6f5dce71cc2907fbf723b",
+  "cpp_version": "1.44.1",
+  "generated_at": "2026-12-26T18:46:19Z",
+  "generated_by": "heston_static_calculation_probe",
+  "test_group": "pricingengines/vanilla/heston_static_calculation"
+}
