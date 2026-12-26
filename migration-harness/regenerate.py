@@ -13,6 +13,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,10 +23,23 @@ from fractions import Fraction
 from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent
+JSON_STRING = r'"[^"\\]*(?:\\.[^"\\]*)*"'
+JSON_TOKEN = re.compile(rf'"generated_at"\s*:\s*(?P<timestamp>{JSON_STRING})|{JSON_STRING}|[{{}}\[\]]')
 
 
 def strip_timestamp(text):
-    return "\n".join(line for line in text.splitlines() if '"generated_at"' not in line)
+    """Mask only ReferenceWriter's top-level timestamp, keeping the original spelling and line numbers."""
+    depth = 0
+    for token in JSON_TOKEN.finditer(text):
+        if token[0] in ("{", "["):
+            depth += 1
+        elif token[0] in ("}", "]"):
+            depth -= 1
+        elif depth == 1 and token["timestamp"] is not None:
+            start, end = token.span("timestamp")
+            text = text[:start] + '""' + text[end:]
+            break
+    return "\n".join(text.splitlines())
 
 
 def run_probe(binary, runs, timeout, root):
