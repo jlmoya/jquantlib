@@ -2,7 +2,7 @@
 
 State of 25 December 2026, late evening. The findings that stood here before were each checked against C++ v1.43 by the agents of the
 second round, and fixed or refuted; `git log` of both repositories tells which commit did what. What those agents met on the way is below.
-It is being worked on now: delete an entry in the commit that fixes it. Most entries were found by reading, so check them first.
+The Java lists are being worked on now. Most entries were found by reading, so check them first.
 
 ## Java, cash flows and instruments (branch `wip/v144-r3m1`)
 
@@ -15,10 +15,7 @@ The Python side of entry 1 is done: commit `cbae454c` of PQuantLib, with the pro
    - `deepUpdate` of the coupons that hold another one (strippedcapflooredcoupon.cpp:40), and of Swap (swap.cpp:162-169), Bond, CapFloor
      and the others that have it;
    - `CappedFlooredOvernightIndexedCoupon::alwaysForwardNotifications` and its call for a naked coupon (overnightindexedcoupon.cpp:300-311).
-   The Python lane has just done the same: `git -C the PQuantLib worktree log` (branch wip/v144-r3k1), with the probe
-   `migration-harness/cpp/probes/java/cashflows/lazy_cash_flows_probe.cpp`. Take the probe over unchanged into
-   `migration-harness/cpp/probes/cashflows/`, write the Java test, see it fail, then port. Do this first, in steps that each pass.
-2. FixedVsFloatingSwap.java:155 adds a leg that is never built (`.Leg()` missing). In C++ VanillaSwap, OvernightIndexedSwap and
+   2. FixedVsFloatingSwap.java:155 adds a leg that is never built (`.Leg()` missing). In C++ VanillaSwap, OvernightIndexedSwap and
    MultipleResetsSwap extend it (fixedvsfloatingswap.hpp): make them, without changing their results, and test the fixed leg.
    Leave the overnight caps in MakeVanillaSwap/OptionletStripper1 for v1.44.1.
 3. `recalculate()` where C++ calls `deepUpdate()`: ConstNotionalCrossCurrencySwapRateHelper:169 (crosscurrencyratehelpers.cpp:516),
@@ -83,76 +80,14 @@ The Python side of entry 1 is done: commit `cbae454c` of PQuantLib, with the pro
     - Duplicate classes experimental/math/MultidimIntegral and experimental/volatility/DumasParametricVolSurface (only C++'s test suite has the
       second): move the second to the tests; remove the first if the other class covers its test.
 
-## Python, cash flows and instruments (branch `wip/v144-r3k1`)
+## Python
 
-1. **Every cash flow is a LazyObject in C++** (cashflow.hpp:42), here none is. What that means and must be the same:
-   - results are kept: `performCalculations` of FixedRateCoupon, FloatingRateCoupon, InflationCoupon, IndexedCashFlow, CappedFlooredCoupon,
-     DigitalCoupon, CappedFlooredOvernightIndexedCoupon, StrippedCappedFlooredCoupon; `calculate()` where C++ calls it and only there
-     (cashflows/*.cpp, experimental/coupons/strippedcapflooredcoupon.cpp);
-   - `update()` passes on nothing until the cash flow was calculated, and then only the first change (lazyobject.hpp:190-220);
-   - `deepUpdate` of the coupons that hold another one, and of Swap (swap.cpp:162-169), Bond, CapFloor and the others that have it;
-   - `CappedFlooredOvernightIndexedCoupon::alwaysForwardNotifications` and its call for a naked coupon (overnightindexedcoupon.cpp:300-311).
-   Port first how C++ behaves, with a probe `java/cashflows/lazy_cash_flows_probe.cpp`: for each coupon class count what an observer sees
-   (never calculated, calculated, second change without a calculation, after a failed calculation, after deepUpdate, after setPricer, when
-   the index, curve, pricer or volatility changes), and the amounts after such changes. Add the number of notifications that an observer of the
-   swap sees after `deepUpdate` of a swaption, before and after its price is calculated:
-   `tests/patterns/test_lazy_forwarding_reference.py::test_deep_update_of_a_swaption_reaches_the_swap` fails now, because its count
-   was not taken from C++; replace it by the values of the probe.
-   Take care that nothing keeps an old amount: a change of the evaluation date, of a fixing, of the pricer must reach the coupon as in C++.
-2. termstructures/yield_/bond_helper.py: FixedRateBondHelper has no ex-coupon arguments; C++ has four (bondhelpers.hpp:87-90).
-3. cashflows: no full yoyInflationLeg builder (yoyinflationcoupon.hpp:104-117); only a plain one in instruments/make_yoy_inflation_cap_floor.py:60.
-4. cashflows/cash_flow_vectors.py:227: an EmptyCalendar for ex-coupon dates (cashflowvectors.hpp:128); FixedRateLeg and CPILeg compare the
-   ex-coupon period with `Period()`.
-5. fixingDays == Null<Natural> means the fixing days of the index (floatingratecoupon.cpp:49).
-6. instruments/make_vanilla_swap.py:95, 115: the messages print the currency, 'null currency' for an empty one.
-7. indexes/index.py:53 (past_fixing): raises for a missing fixing; C++ pastFixing returns Null, and the callers decide.
-8. pricingengines/conundrum_pricer.py: C++ registers the pricer with its mean reversion (conundrumpricer.cpp:83, hpp:209-211).
-9. instruments/cds_option.py:146: text 'wrong results type' (cdsoption.cpp:104).
-10. payoffs.py NullPayoff 'dummy payoff given' (payoffs.cpp:18); exercise.py AmericanExercise 'earliest > latest exercise date'
-    (exercise.cpp:20), and no order check in the form with one date. Possibly done already.
-11. Does `Instrument` register with the evaluation date where C++ does not, or the reverse? Compare `Instrument`, `Swap`, `Bond`, `CapFloor`,
-    `Swaption`, `CreditDefaultSwap` constructors with C++ and pin it with observers.
-12. `CompositeInstrument` sets `_error_estimate = 0.0`; instrument.py results that C++ leaves Null (instrument.hpp, compositeinstrument.cpp).
-13. Two-currency swaps: the in_ccy getters return Null in C++ where the port raises 'result not available'.
-14. Sums: Python's `sum` of floats is compensated, std::accumulate is not: instruments/composite_instrument.py:79,
-    pricingengines/asian/analytic_discrete_geometric_average_strike_engine.py:159, .../analytic_discrete_geometric_average_price_engine.py:116.
-    `pquantlib.math.array.total` adds like C++. Search for other `sum(` of floats in your packages.
+Both lists of this round are closed (branch `wip/v144-p5`). Known and left as it is:
 
-## Python, the rest (branch `wip/v144-r3k2`)
-
-1. termstructures/volatility/callable_bond_vol_structure.py:190-195, 263-267: end date `optionDate + bondTenor`, and the refusals
-   'negative bond tenor (..) given' and 'bond tenor (..) is past max tenor (..)' (experimental/callablebonds/callablebondvolstructure.cpp:48-71).
-2. pricingengines/vanilla/binomial_engine.py:260-270, pricingengines/barrier/binomial_barrier_engine.py:284-294: divisions for delta and gamma give
-   NaN in C++ when nodes coincide (zero volatility). Use `ieee.divide`.
-3. instruments/cat_risk.py:189-218: BetaRiskSimulation draws from numpy's generator without a seed; C++ (experimental/catbonds/catrisk.cpp)
-   uses std::mt19937 with its default seed and std::exponential_distribution / std::gamma_distribution. The algorithms of these two depend on the
-   C++ library (libc++ and libstdc++ differ), so compare the distribution in the way of C++'s own test and say in the docstring what is not pinned;
-   but the results must be the same from one run to the next, as in C++.
-4. time/time_series.py:74, 78: 'empty timeseries' (timeseries.hpp:201, 207).
-5. math/interpolations/linear.py: equal x values divide by zero; C++ goes on. After that InterpolatedSmileSection must accept equal strikes.
-6. experimental/credit/interpolated_affine_hazard_rate_curve.py:85-116: setupTimes (interpolatedaffinehazardratecurve.hpp:437); the helper in
-   termstructures/interpolated_curve.py.
-7. Strike limits of infinity in experimental/volatility: extended_black_variance_curve.py:133, 136, no_arb_sabr_smile_section.py:111,
-   sabr_vol_surface.py:135, 138, sabr_vol_term_structure.py:69, svi_smile_section.py:101. Read what C++ returns.
-8. math/optimization/end_criteria.py: the names of the types as C++ prints them (endcriteria.cpp).
-9. experimental/barrieroption/partial_time_barrier_option.py:68-87, 125 (partialtimebarrieroption.cpp:47); vanillaswingoption.cpp:91.
-10. experimental/barrieroption/mc_double_barrier_engine.py:254: either kind of random numbers (mcdoublebarrierengine.hpp:35, 89);
-    `make_pseudo_random_rsg` refuses seed 0, where C++ takes a seed from the clock. See how e989f45c did it for the other engines.
-11. experimental/finitedifferences/dyn_prog_vpp_intrinsic_value_engine.py:73 and FdSimpleKlugeExtOUVPPEngine: result type without greeks.
-12. methods/lattices/discretized_swap.py about line 91: two texts (discretizedswap.cpp:36, 39).
-13. models/shortrate/twofactor/g2.py:491: G2.swaption takes the swaption arguments (g2.cpp:218-246).
-14. models/shortrate/gaussian1d_model.py:171-176: enforcesTodaysHistoricFixings is always taken as false.
-15. models/swaption_helper.py, _make_swap: overnight indexes (swaptionhelper.cpp:201-216).
-16. processes/heston_process.py:336-348: an empty dividend curve; IntegralHestonVarianceOptionEngine requires one.
-17. time/date_generation.py: prints as in C++.
-18. time/schedule.py: a daily schedule over 30 years takes about 100 seconds. Find out why (profile) and make it fast with the same dates.
-19. experimental/commodities/commodity_curve.py:247, commodity_index.py:149: `__repr__` fails for an empty currency; and the printing operators of
-    commodity index, curve, position and cost tables (experimental/commodities/*.cpp).
-20. Vanna-volga engines: C++ multiplies by the inverse matrix, the port solves the system. Do it as C++ if the digits then agree better.
-21. Sums: Python's `sum` of floats is compensated, std::accumulate is not. Search for `sum(` of floats in your packages; `math.array.total` adds
-    like C++.
-22. Functions of numpy on arrays in kahale_smile_section.py, zabr*.py, andreasen_huge_volatility_*.py, black_vol_surface_delta.py,
-    piecewise_black_variance_surface.py, stripped_optionlet_adapter.py, cms_market.py, linear_tsr_pricer.py: only elementwise ones that are exact.
+- The market model evolvers, `legacy` and `processes` add products with numpy's `@`, which may group the terms in another way than
+  `std::inner_product`. The results agree to 1e-12.
+- `BetaRisk`: C++'s exponential and gamma distributions come from its standard library, which differs between macOS and Linux. The port
+  gives the same draws on each run, and the tests compare the distribution, as C++'s own test does.
 
 ## For v1.44.1 (phase 3)
 
@@ -193,7 +128,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `SmileSection()` leaves its volatility type and shift unset, so a class derived from it gives random results unless it sets them.
 - `CDO::lgd_` is never set (`cdo.hpp:173`). `mclongstaffschwartzengine.hpp:148` compares the calibration
   seed with `Null<Real>()`, its default is `Null<Size>()`, so the comment's "seed + 1768237423" never happens.
-- `ExtendedBlackVarianceSurface::setVariances` reads and writes beyond its vectors.
+- `ExtendedBlackVarianceSurface::setVariances` reads and writes beyond its vectors (corrected in v1.44).
 - `RangeAccrualLeg` starts with n null cash flows: `Leg leg(n)` followed by `push_back`.
 - `SquareRootCLVModel` uses `map.end()` before its check. `smartLookup` in `unitofmeasureconversionmanager.cpp` can recurse for ever.
 - `particleswarmoptimization.hpp`: `DecreasingInertia` never sets `M_`, and the last index of `ClubsTopology` is out of bounds.
@@ -202,3 +137,9 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - `EnergyVanillaSwap`, `EnergyBasisSwap` and `EnergyFuture` without quotes always fail with "empty timeseries";
   `IrregularSwaption::impliedVolatility` always fails.
 - `testAmericanQuantoOption` builds the Black-Scholes engine again where its message speaks of local volatility.
+- Cash flows keep their results: a pricer that several coupons share can give another value for a capped, digital or year-on-year coupon
+  whose underlying was already calculated. A capped year-on-year coupon made by `yoyInflationLeg` keeps its rate for ever, and a second
+  pricer for one that is already calculated is read through a null pointer.
+- `EquityCashFlow` with a pricer passes no change on; `LinearTsrPricer` does not observe the mean reversion given to its constructor; bonds
+  do not listen to their own cash flows.
+- The plain overnight pricers read the time series of the index, the Black ones call `pastFixing`.
