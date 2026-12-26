@@ -1,6 +1,7 @@
 package org.jquantlib.testsuite.indexes;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 
 import org.jquantlib.Settings;
 import org.jquantlib.currencies.Europe.EURCurrency;
@@ -82,6 +83,16 @@ public class SwapIndexPeriodTest {
         final var index = index();
         index.fixedLegTenor().addAssign(new Period(6, TimeUnit.Months));
         assertEquals(4, index.underlyingSwap(fixing).fixedLeg().size());
+        assertEquals(new Period(6, TimeUnit.Months), index.fixedLegTenor());
+    }
+
+    @Test
+    public void returnedScheduleCannotChangeTheNextSwap() {
+        final var index = index();
+        final var swap = index.underlyingSwap(fixing);
+        swap.fixedSchedule().tenor().addAssign(new Period(6, TimeUnit.Months));
+        assertSame(swap, index.underlyingSwap(fixing));
+        assertEquals(4, index.underlyingSwap(new Date(4, 6, 2024)).fixedLeg().size());
         assertEquals(new Period(6, TimeUnit.Months), index.fixedLegTenor());
     }
 }

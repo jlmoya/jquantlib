@@ -118,7 +118,7 @@ public class SwapIndex extends InterestRateIndex {
         if ( !lastFixingDate.eq(fixingDate) ) {
             final MakeVanillaSwap maker = new MakeVanillaSwap(tenor, iborIndex, 0.0)
                     .withEffectiveDate(valueDate(fixingDate)).withFixedLegCalendar(fixingCalendar())
-                    .withFixedLegDayCount(dayCounter).withFixedLegTenor(fixedLegTenor)
+                    .withFixedLegDayCount(dayCounter).withFixedLegTenor(fixedLegTenor())
                     .withFixedLegConvention(fixedLegConvention)
                     .withFixedLegTerminationDateConvention(fixedLegConvention);
             if ( exogenousDiscount ) {
