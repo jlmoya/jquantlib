@@ -115,7 +115,7 @@ public class ImpliedVolTermStructure extends BlackVarianceTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< ImpliedVolTermStructure > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< ImpliedVolTermStructure > v = (pv != null) ? pv.visitor(ImpliedVolTermStructure.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

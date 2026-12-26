@@ -35,6 +35,8 @@ import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.termstructures.BootstrapHelper;
 import org.jquantlib.termstructures.DefaultProbabilityTermStructure;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Bootstrap helper for default-probability term structures — Java port of the C++ v1.42.1 typedef
@@ -53,5 +55,20 @@ public abstract class DefaultProbabilityHelper extends BootstrapHelper< DefaultP
 
     public DefaultProbabilityHelper(final double quote) {
         super(quote);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    /** A visitor of {@link BootstrapHelper} is accepted too: in C++ this class is another name for that one. */
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< DefaultProbabilityHelper > v = (pv != null) ? pv.visitor(DefaultProbabilityHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

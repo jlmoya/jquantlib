@@ -234,7 +234,7 @@ public abstract class BootstrapHelper< TS extends TermStructure >
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BootstrapHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BootstrapHelper > v = (pv != null) ? pv.visitor(BootstrapHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

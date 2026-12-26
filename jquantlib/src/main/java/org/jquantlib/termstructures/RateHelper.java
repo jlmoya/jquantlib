@@ -24,6 +24,8 @@ package org.jquantlib.termstructures;
 
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Base helper class for yield-curve bootstrapping
@@ -45,5 +47,20 @@ public abstract class RateHelper extends BootstrapHelper< YieldTermStructure > {
 
     public RateHelper(final double quote) {
         super(quote);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    /** A visitor of {@link BootstrapHelper} is accepted too: in C++ this class is another name for that one. */
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< RateHelper > v = (pv != null) ? pv.visitor(RateHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

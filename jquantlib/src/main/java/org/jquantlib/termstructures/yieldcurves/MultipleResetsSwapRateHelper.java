@@ -186,7 +186,8 @@ public class MultipleResetsSwapRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< MultipleResetsSwapRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< MultipleResetsSwapRateHelper > v =
+                (pv != null) ? pv.visitor(MultipleResetsSwapRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

@@ -127,7 +127,7 @@ public class BlackConstantVol extends BlackVolatilityTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< BlackConstantVol > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< BlackConstantVol > v = (pv != null) ? pv.visitor(BlackConstantVol.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

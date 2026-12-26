@@ -32,6 +32,8 @@ import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
 import org.jquantlib.time.calendars.JointCalendar;
 import org.jquantlib.time.calendars.JointCalendar.JointCalendarRule;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Rate helper for bootstrapping over Fx Swap rates.
@@ -239,5 +241,19 @@ public class FxSwapRateHelper extends RelativeDateRateHelper {
         // mirror C++: collRelinkableHandle_.linkTo(*collHandle_, observer=false)
         collRelinkableHandle_.linkTo(collHandle_ == null ? null : collHandle_.currentLink(), false);
         super.setTermStructure(t);
+    }
+
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< FxSwapRateHelper > v = (pv != null) ? pv.visitor(FxSwapRateHelper.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
     }
 }

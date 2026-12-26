@@ -176,7 +176,8 @@ public class OvernightIndexFutureRateHelper extends RateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< OvernightIndexFutureRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< OvernightIndexFutureRateHelper > v =
+                (pv != null) ? pv.visitor(OvernightIndexFutureRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

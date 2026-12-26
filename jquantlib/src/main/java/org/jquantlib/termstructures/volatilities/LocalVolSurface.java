@@ -242,7 +242,7 @@ public class LocalVolSurface extends LocalVolTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< LocalVolSurface > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< LocalVolSurface > v = (pv != null) ? pv.visitor(LocalVolSurface.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

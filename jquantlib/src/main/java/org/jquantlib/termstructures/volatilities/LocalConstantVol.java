@@ -47,6 +47,8 @@ import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.LocalVolTermStructure;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.PolymorphicVisitor;
+import org.jquantlib.util.Visitor;
 
 /**
  * Local constant volatility, no time dependence, no asset dependence
@@ -117,4 +119,17 @@ public class LocalConstantVol extends LocalVolTermStructure {
         return this.volatility.currentLink().value();
     }
 
+    //
+    // implements PolymorphicVisitable
+    //
+
+    @Override
+    public void accept(final PolymorphicVisitor pv) {
+        final Visitor< LocalConstantVol > v = (pv != null) ? pv.visitor(LocalConstantVol.class) : null;
+        if ( v != null ) {
+            v.visit(this);
+        } else {
+            super.accept(pv);
+        }
+    }
 }

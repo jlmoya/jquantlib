@@ -124,7 +124,7 @@ public class LocalVolCurve extends LocalVolTermStructure {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< LocalVolCurve > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< LocalVolCurve > v = (pv != null) ? pv.visitor(LocalVolCurve.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {

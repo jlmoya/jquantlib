@@ -334,7 +334,7 @@ public class OISRateHelper extends RelativeDateRateHelper {
 
     @Override
     public void accept(final PolymorphicVisitor pv) {
-        final Visitor< OISRateHelper > v = (pv != null) ? pv.visitor(this.getClass()) : null;
+        final Visitor< OISRateHelper > v = (pv != null) ? pv.visitor(OISRateHelper.class) : null;
         if ( v != null ) {
             v.visit(this);
         } else {
