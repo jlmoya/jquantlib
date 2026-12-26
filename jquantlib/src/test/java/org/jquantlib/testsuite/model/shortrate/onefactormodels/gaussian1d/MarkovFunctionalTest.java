@@ -9,7 +9,6 @@ import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual360;
@@ -1042,27 +1041,17 @@ public class MarkovFunctionalTest {
         }
     }
 
-    /** One ulp in erf moves C++ call and put premiums by up to 6.4611e-12 and 7.6518e-14. */
     @Test
     public void testModelOutputs() {
-        checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2},
-                Map.of("modelCall", 6.47e-12, "modelPut", 7.66e-14));
+        checkModelOutputs("markov_functional_outputs", new double[]{0.8, 1.0, 1.2});
     }
 
-    /**
-     * Moving the flat rate and volatility to their adjacent doubles moves the C++ SABR fit's market
-     * premiums by 1.4384e-11 and vegas by 2.0767e-12. The one-ulp erf shifts in the calibration test
-     * move model calls, puts and zero rates by 7.4874e-9, 7.495e-9 and 9.3886e-9 respectively.
-     */
     @Test
     public void testModelOutputsWithSabrSmile() {
-        checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0},
-                Map.of("marketCall", 1.44e-11, "marketPut", 1.44e-11, "vega", 2.08e-12,
-                        "modelCall", 7.49e-9, "modelPut", 7.50e-9, "modelZerorate", 9.39e-9));
+        checkModelOutputs("markov_functional_sabr", new double[]{0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0});
     }
 
-    private static void checkModelOutputs(final String reference, final double[] checkpoints,
-                                          final Map<String, Double> limits) {
+    private static void checkModelOutputs(final String reference, final double[] checkpoints) {
         new Settings().setEvaluationDate(REFERENCE_DATE);
         final Target target = new Target();
         final List<Date> expiries = List.of(target.advance(REFERENCE_DATE, new Period(1, TimeUnit.Years)),
@@ -1090,18 +1079,18 @@ public class MarkovFunctionalTest {
             final int i = inputs.getInt("expiry");
             final JSONObject expected = (JSONObject) ref.getCase(name).expectedRaw();
             assertEquals(name, expected.getInt("count"), outputs.expiries_.size());
-            check(failures, name, "atm", List.of(outputs.atm_.get(i)), expected, limits);
-            check(failures, name, "annuity", List.of(outputs.annuity_.get(i)), expected, limits);
-            check(failures, name, "marketZerorate", List.of(outputs.marketZerorate_.get(i)), expected, limits);
-            check(failures, name, "modelZerorate", List.of(outputs.modelZerorate_.get(i)), expected, limits);
-            check(failures, name, "strikes", outputs.smileStrikes_.get(i), expected, limits);
-            check(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected, limits);
-            check(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected, limits);
-            check(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected, limits);
-            check(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected, limits);
-            check(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected, limits);
-            check(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected, limits);
-            check(failures, name, "vega", outputs.marketVega_.get(i), expected, limits);
+            check(failures, name, "atm", List.of(outputs.atm_.get(i)), expected, inputs);
+            check(failures, name, "annuity", List.of(outputs.annuity_.get(i)), expected, inputs);
+            check(failures, name, "marketZerorate", List.of(outputs.marketZerorate_.get(i)), expected, inputs);
+            check(failures, name, "modelZerorate", List.of(outputs.modelZerorate_.get(i)), expected, inputs);
+            check(failures, name, "strikes", outputs.smileStrikes_.get(i), expected, inputs);
+            check(failures, name, "marketRawCall", outputs.marketRawCallPremium_.get(i), expected, inputs);
+            check(failures, name, "marketRawPut", outputs.marketRawPutPremium_.get(i), expected, inputs);
+            check(failures, name, "marketCall", outputs.marketCallPremium_.get(i), expected, inputs);
+            check(failures, name, "marketPut", outputs.marketPutPremium_.get(i), expected, inputs);
+            check(failures, name, "modelCall", outputs.modelCallPremium_.get(i), expected, inputs);
+            check(failures, name, "modelPut", outputs.modelPutPremium_.get(i), expected, inputs);
+            check(failures, name, "vega", outputs.marketVega_.get(i), expected, inputs);
         }
         if (!failures.isEmpty()) {
             fail(failures.size() + " differences\n" + String.join("\n", failures));
@@ -1109,13 +1098,57 @@ public class MarkovFunctionalTest {
     }
 
     private static void check(final List<String> failures, final String name, final String what,
-                              final List<Double> java, final JSONObject expected, final Map<String, Double> limits) {
+                              final List<Double> java, final JSONObject expected, final JSONObject inputs) {
         final JSONArray cpp = expected.optJSONArray(what, new JSONArray().put(expected.get(what)));
         assertEquals(name + " " + what, cpp.length(), java.size());
         for (int j = 0; j < java.size(); j++) {
             assertClose(failures, name + " " + what + " " + j, java.get(j), cpp.getDouble(j),
-                    1e-12, limits.getOrDefault(what, 1e-14));
+                    1e-12, outputMovement(inputs, what, j));
         }
+    }
+
+    private static double outputMovement(final JSONObject inputs, final String what, final int j) {
+        final int adjustment = inputs.getInt("adjustments");
+        final boolean caplet = inputs.getBoolean("caplet");
+        final int expiry = inputs.getInt("expiry");
+        // Both unshifted grids start at strike zero, where puts and vegas vanish.
+        if (j == 0 && ("strikes".equals(what) || what.endsWith("Put") || "vega".equals(what))) {
+            return 0.0;
+        }
+        if ((adjustment & MarkovFunctional.SABR_SMILE) != 0) {
+            // In C++ v1.44.1, adjacent flat rates and vols move SABR premiums by 1.4384e-11
+            // and vegas by 2.0767e-12. One-ulp erf shifts move model calls, puts and zero rates
+            // by 7.4874e-9, 7.495e-9 and 9.3886e-9 absolute. Index 4 is the ATM checkpoint.
+            return switch (what) {
+                case "marketCall", "marketPut" -> j < 2 ? 1e-14 : 1.44e-11;
+                case "vega" -> j < 2 || j == 4 || (caplet && expiry == 0 && j < 4) ? 1e-14 : 2.08e-12;
+                case "modelCall" -> 7.49e-9;
+                case "modelPut" -> j == 1 && (caplet || expiry < 2) ? 0.0 : 7.50e-9;
+                case "modelZerorate" -> 9.39e-9;
+                default -> 1e-14;
+            };
+        }
+        // C++ Linux and macOS differ by up to 1.558e-14 for final Kahale swaption puts and
+        // 1.6175e-14 for the middle expiry with flat payoff extrapolation.
+        if ("modelPut".equals(what) && !caplet && expiry == 2 && (adjustment & MarkovFunctional.KAHALE_SMILE) != 0) {
+            return 1.56e-14;
+        }
+        if ("modelCall".equals(what)) {
+            if (adjustment == MarkovFunctional.EXTRAPOLATE_PAYOFF_FLAT && !caplet && expiry == 1 && j >= 2) {
+                return 1.62e-14;
+            }
+            // At the checkpoints below, one-ulp erf shifts in C++ move caplet and swaption calls
+            // by up to 1.689e-12 and 6.4612e-12 respectively.
+            if (adjustment == MarkovFunctional.NO_PAYOFF_EXTRAPOLATION) {
+                if (caplet && (expiry == 0 && (j == 0 || j == 2) || expiry == 1 && j <= 2)) {
+                    return 1.69e-12;
+                }
+                if (!caplet && (expiry == 0 && j == 2 || expiry == 1 && j >= 1)) {
+                    return 6.47e-12;
+                }
+            }
+        }
+        return 1e-14;
     }
 
     private static void assertClose(final List<String> failures, final String name,
