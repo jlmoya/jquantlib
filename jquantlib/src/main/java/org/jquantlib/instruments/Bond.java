@@ -218,10 +218,6 @@ public class Bond extends Instrument {
         return calendar_;
     }
 
-    public /*Real*/ double faceAmount() {
-        return notionals_.get(0);
-    }
-
     public List< Double > notionals() {
         return notionals_;
     }
