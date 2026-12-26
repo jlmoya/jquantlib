@@ -58,8 +58,8 @@ public class SimulatedAnnealingTest {
                 new MersenneTwisterUniformRng(42L));
         sa.minimize(problem, end);
         final Array sol = problem.currentValue();
-        assertEquals("x0 ≈ 1", 1.0, sol.get(0), 0.1);
-        assertEquals("x1 ≈ -2", -2.0, sol.get(1), 0.1);
+        assertTight("C++ x0", 1.0000000000388773, sol.get(0), 0.1);
+        assertTight("C++ x1", -1.9999999999598694, sol.get(1), 0.1);
     }
 
     @Test
