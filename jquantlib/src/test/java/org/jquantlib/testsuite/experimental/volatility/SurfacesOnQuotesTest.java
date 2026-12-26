@@ -33,6 +33,7 @@ import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Period;
 import org.jquantlib.time.TimeUnit;
+import org.jquantlib.time.calendars.NullCalendar;
 import org.jquantlib.time.calendars.Target;
 import org.jquantlib.util.Observable;
 import org.jquantlib.util.Observer;
@@ -113,22 +114,69 @@ public class SurfacesOnQuotesTest {
                 curve.blackVariance(1.7, 0.03), curve.blackVariance(3.0, 0.03, true)});
     }
 
-    /** C++ reads the quotes of this surface beyond their end, so the expected values are those of a new surface. */
     @Test
     public void extendedVarianceSurface() {
-        final List<Handle<Quote>> vols = quotes(0.20, 0.22, 0.24, 0.25);
-        final ExtendedBlackVarianceSurface surface = surface(vols);
-        observe(surface);
-        ((SimpleQuote) vols.get(1).currentLink()).setValue(0.23);
-        notifications("quote", 1);
-        check.value("variance", surface(vols).blackVariance(1.7, 0.03), () -> surface.blackVariance(1.7, 0.03));
-        check.value("variance of the quote", 2.0 * 0.23 * 0.23, () -> surface.blackVariance(2.0, 0.02));
+        extendedVarianceSurface("extended variance surface",
+                ExtendedBlackVarianceSurface.Extrapolation.InterpolatorDefaultExtrapolation);
+        extendedVarianceSurface("extended variance surface, constant",
+                ExtendedBlackVarianceSurface.Extrapolation.ConstantExtrapolation);
         check.assertNoDifference();
     }
 
-    private ExtendedBlackVarianceSurface surface(final List<Handle<Quote>> vols) {
-        return new ExtendedBlackVarianceSurface(TODAY.clone(), new Target(),
-                new Date[] {TODAY.add(365), TODAY.add(730)}, new double[] {0.02, 0.04}, vols, dc);
+    private void extendedVarianceSurface(final String name, final ExtendedBlackVarianceSurface.Extrapolation edge) {
+        final JSONObject cpp = (JSONObject) REFERENCE.getCase(name).expectedRaw();
+        final List<Handle<Quote>> vols =
+                quotes(0.20, 0.21, 0.23, 0.18, 0.19, 0.20, 0.22, 0.23, 0.235, 0.25, 0.26, 0.27);
+        final ExtendedBlackVarianceSurface surface = new ExtendedBlackVarianceSurface(TODAY.clone(), new Target(),
+                new Date[] {TODAY.add(180), TODAY.add(365), TODAY.add(730)},
+                new double[] {80.0, 100.0, 110.0, 120.0}, vols, dc, edge, edge);
+        observe(surface);
+        check.value(name + ": min strike", cpp.get("min_strike"), surface::minStrike);
+        check.value(name + ": max strike", cpp.get("max_strike"), surface::maxStrike);
+        check.date(name + ": max date", cpp.get("max_date"), surface::maxDate);
+        compare(name, "first", cpp, surface);
+        ((SimpleQuote) vols.get(4).currentLink()).setValue(0.195);
+        compare(name, "quote", cpp, surface);
+        check.error(name + ": decreasing", cpp.get("decreasing"),
+                () -> ((SimpleQuote) vols.get(9).currentLink()).setValue(0.5));
+        notified = 0;
+    }
+
+    private void compare(final String name, final String step, final JSONObject cpp,
+            final ExtendedBlackVarianceSurface surface) {
+        final JSONObject expected = cpp.getJSONObject(step);
+        notifications(name + ", " + step, expected.get("notified"));
+        final double[] times = {0.0, 0.1, 180 / 365.0, 0.7, 1.0, 1.5, 2.0, 3.0};
+        final double[] strikes = {60.0, 80.0, 95.0, 100.0, 107.0, 110.0, 120.0, 150.0};
+        check.values(name + ", " + step, expected.get("variance"), () -> DoubleStream.of(times)
+                .flatMap(t -> DoubleStream.of(strikes).map(k -> surface.blackVariance(t, k, true))).toArray());
+    }
+
+    /** {@code testVariancesAtNodes} of extendedblackvariancesurface.cpp, with a tighter tolerance than C++ (1e-10). */
+    @Test
+    public void testVariancesAtNodes() {
+        final Date today = new Date(15, 9, 2026);
+        new Settings().setEvaluationDate(today.clone());
+        final Date[] dates = {today.add(new Period(1, TimeUnit.Years)), today.add(new Period(2, TimeUnit.Years))};
+        final double[] strikes = {90.0, 100.0, 110.0};
+        final List<Handle<Quote>> volatilities = new ArrayList<>();
+        for (int i = 0; i < strikes.length; ++i) {
+            for (int j = 0; j < dates.length; ++j) {
+                volatilities.add(new Handle<>(new SimpleQuote(0.10 + 0.10 * i + 0.01 * j)));
+            }
+        }
+        final ExtendedBlackVarianceSurface surface = new ExtendedBlackVarianceSurface(today, new NullCalendar(), dates,
+                strikes, volatilities, dc);
+        for (int i = 0; i < strikes.length; ++i) {
+            for (int j = 0; j < dates.length; ++j) {
+                final double sigma = 0.10 + 0.10 * i + 0.01 * j;
+                final double strike = strikes[i];
+                final Date date = dates[j];
+                check.value("variance at " + date + ", " + strike, dc.yearFraction(today, date) * sigma * sigma,
+                        () -> surface.blackVariance(date, strike));
+            }
+        }
+        check.assertNoDifference();
     }
 
     @Test

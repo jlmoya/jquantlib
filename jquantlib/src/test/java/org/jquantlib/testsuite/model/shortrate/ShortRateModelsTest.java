@@ -7,6 +7,7 @@
 package org.jquantlib.testsuite.model.shortrate;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -35,10 +36,12 @@ import org.jquantlib.pricingengines.swap.TreeVanillaSwapEngine;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
+import org.jquantlib.quotes.RelinkableHandle;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.termstructures.yieldcurves.InterpolatedDiscountCurve;
+import org.jquantlib.testsuite.util.Flag;
 import org.jquantlib.time.BusinessDayConvention;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
@@ -97,6 +100,22 @@ public class ShortRateModelsTest {
             new CalibrationData(4, 2, 0.1021),
             new CalibrationData(5, 1, 0.1000)
     };
+
+    /** The extended CIR model tells its observers when its curve is relinked. */
+    @Test
+    public void testExtendedCoxIngersollRossUpdatesWhenTermStructureRelinks() {
+        final Date today = new Date(19, Month.May, 2026);
+        new Settings().setEvaluationDate(today);
+        final RelinkableHandle<YieldTermStructure> termStructure = new RelinkableHandle<>();
+        termStructure.linkTo(new FlatForward(today, 0.02, new Actual365Fixed()));
+        final ExtendedCoxIngersollRoss model = new ExtendedCoxIngersollRoss(termStructure, 0.02, 1.0, 1e-4, 0.02);
+        final Flag flag = new Flag();
+        model.addObserver(flag);
+
+        termStructure.linkTo(new FlatForward(today, 0.05, new Actual365Fixed()));
+
+        assertTrue("extended CIR model was not notified of the curve relink", flag.isUp());
+    }
 
     /**
      * Hull-White calibration against cached values using swaptions with

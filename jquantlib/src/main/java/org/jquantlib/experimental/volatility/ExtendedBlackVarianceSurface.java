@@ -43,7 +43,7 @@ import java.util.List;
 /**
  * Black volatility surface modelled as variance surface, with quoted vol inputs.
  *
- * <p>Faithful port of QuantLib v1.42.1
+ * <p>Faithful port of QuantLib v1.44.1
  * {@code ql/experimental/volatility/extendedblackvariancesurface.{hpp,cpp}}.
  * Similar to {@link org.jquantlib.termstructures.volatilities.BlackVarianceSurface} but uses {@link Quote} instances
  * instead of raw doubles for the input volatilities.
@@ -125,13 +125,10 @@ public class ExtendedBlackVarianceSurface extends BlackVarianceTermStructure {
     }
 
     private void setVariances() {
-        // C++ variances_[0][i] = 0.0 for all i — pad t=0 column.
         for ( int i = 0; i < strikes_.size(); ++i ) {
             variances_.set(i, 0, 0.0);
         }
-        // C++ runs over times_.size() instead of the number of dates, which is one less, also as the stride in
-        // volatilities_, and so reads behind the end of its data. This is what its constructor asks for: the
-        // volatilities of all dates for the first strike, then those for the second...
+        // times_ starts with 0.0, so there is one date (and one volatility for each strike) less than there are times
         final int nDates = times_.size() - 1;
         for ( int j = 1; j <= nDates; ++j ) {
             for ( int i = 0; i < strikes_.size(); ++i ) {
