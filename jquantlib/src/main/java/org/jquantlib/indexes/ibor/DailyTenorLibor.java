@@ -65,6 +65,8 @@ public class DailyTenorLibor extends IborIndex {
 
     public DailyTenorLibor(final String familyName, final int settlementDays, final Currency currency,
             final Calendar financialCenterCalendar, final DayCounter dayCounter, final Handle< YieldTermStructure > h) {
+        QL.require(!currency.eq(new EURCurrency()), "for EUR Libor dedicated EurLibor constructor must be used");
+
         // align(indexes.ibor): match C++ libor.cpp DailyTenorLibor —
         // fixingCalendar must be JointCalendar(UK::Exchange,
         // financialCenterCalendar, JoinHolidays). Both centers must be open.
@@ -77,8 +79,5 @@ public class DailyTenorLibor extends IborIndex {
                 new JointCalendar(new UnitedKingdom(Market.Exchange), financialCenterCalendar,
                         JointCalendarRule.JoinHolidays), liborConvention(new Period(1, TimeUnit.Days)),
                 liborEOM(new Period(1, TimeUnit.Days)), dayCounter, h);
-
-        QL.require(!currency.eq(new EURCurrency()), "for EUR Libor dedicated EurLibor constructor must be used");
-
     }
 }
