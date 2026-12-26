@@ -187,28 +187,36 @@ public class MarkovFunctionalTest {
             final JSONObject exp = (JSONObject) c.expectedRaw();
             try {
                 if (name.equals("swaption_numeraire_time")) {
-                    assertTight(failures, name, swMF.numeraireTime(), exp.getDouble("value"));
+                    assertClose(failures, name, swMF.numeraireTime(), exp.getDouble("value"), 0.0, 0.0);
                 } else if (name.equals("swaption_sigma_size")) {
                     assertExactLong(failures, name, swMF.volatility().size(), exp.getLong("value"));
                 } else if (name.startsWith("swaption_sigma_")) {
                     final int idx = parseIndexSuffix(name);
-                    assertTight(failures, name, swMF.volatility().get(idx), exp.getDouble("value"));
+                    assertClose(failures, name, swMF.volatility().get(idx), exp.getDouble("value"), 0.0, 0.0);
                 } else if (name.startsWith("swaption_num_")) {
                     final JSONObject in = c.inputs();
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
                     // QuantLib v1.44.1 (markovfunctional.cpp:771-797) uses the curve directly at t = 0.
-                    // Moving the flat rate, market vol, reversion or sigma separately by one ulp either way
-                    // moves swaption numeraires by up to 7.727e-12 and bonds by 5.879e-12 absolute.
+                    // Across Linux and macOS and one-ulp shifts of rate, vol, reversion or sigma
+                    // in C++, the largest moves at y = -2, 1 and 2 are 2.180e-12, 1.438e-12 and 7.727e-12.
+                    final double movement = y == -2.0 && t >= 2.0 ? 2.18e-12
+                            : y == 1.0 && t >= 3.0 ? 1.44e-12
+                            : y == 2.0 && t > 0.0 ? 7.73e-12 : 1e-14;
                     assertClose(failures, name, swMF.numeraire(t, y), exp.getDouble("value"),
-                            1e-12, t == 0.0 ? 1e-14 : 7.73e-12);
+                            1e-12, movement);
                 } else if (name.startsWith("swaption_zb_")) {
                     final JSONObject in = c.inputs();
                     final double T = in.getDouble("T");
                     final double t = in.getDouble("t");
                     final double y = in.getDouble("y");
+                    // The same C++ trials move 2y, 5y and 10y bonds by up to
+                    // 1.236e-12, 2.718e-12 and 5.879e-12 absolute, respectively.
+                    final double movement = T == 2.0 && t == 1.0 && y == 1.0 ? 1.24e-12
+                            : T == 5.0 && (t == 0.5 || (t == 1.0 && y <= 0.0)) ? 2.72e-12
+                            : T == 10.0 && t > 0.0 && y >= 0.0 ? 5.88e-12 : 1e-14;
                     assertClose(failures, name, swMF.zerobond(T, t, y), exp.getDouble("value"),
-                            1e-12, t == 0.0 ? 1e-14 : 5.88e-12);
+                            1e-12, movement);
                 } else if (name.startsWith("swaption_mkt_zr_") || name.startsWith("swaption_mdl_zr_")) {
                     final int idx = parseIndexSuffix(name);
                     final MarkovFunctional.ModelOutputs mo = swMF.modelOutputs();
@@ -218,14 +226,14 @@ public class MarkovFunctionalTest {
                     // The same shifts move model zero rates by up to 2.006e-12 absolute.
                     // Market rates come directly from the curve (markovfunctional.cpp:623-630).
                     assertClose(failures, name, javaVal, exp.getDouble("value"),
-                            1e-12, name.contains("mkt_zr") ? 1e-14 : 2.01e-12);
+                            1e-12, name.contains("mkt_zr") || idx == 7 ? 1e-14 : 2.01e-12);
                 } else if (name.equals("caplet_numeraire_time")) {
-                    assertTight(failures, name, cpMF.numeraireTime(), exp.getDouble("value"));
+                    assertClose(failures, name, cpMF.numeraireTime(), exp.getDouble("value"), 0.0, 0.0);
                 } else if (name.equals("caplet_sigma_size")) {
                     assertExactLong(failures, name, cpMF.volatility().size(), exp.getLong("value"));
                 } else if (name.startsWith("caplet_sigma_")) {
                     final int idx = parseIndexSuffix(name);
-                    assertTight(failures, name, cpMF.volatility().get(idx), exp.getDouble("value"));
+                    assertClose(failures, name, cpMF.volatility().get(idx), exp.getDouble("value"), 0.0, 0.0);
                 } else if (name.startsWith("caplet_num_")) {
                     final JSONObject in = c.inputs();
                     final double t = in.getDouble("t");
