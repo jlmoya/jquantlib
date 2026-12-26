@@ -39,6 +39,7 @@ import org.jquantlib.indexes.ibor.USDLibor;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.quotes.Handle;
+import org.jquantlib.termstructures.Compounding;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.termstructures.volatilities.optionlet.OptionletVolatilityStructure;
 import org.jquantlib.termstructures.yieldcurves.FlatForward;
@@ -77,6 +78,8 @@ public class CatBondTest {
 
     private static final double FACE_AMOUNT = 1_000_000.0;
     private static final double TOLERANCE   = 1.0e-6;
+    /** Relative, tighter than the 1e-8 (1e-6 percent) of C++. */
+    private static final double CLOSE       = 1.0e-12;
 
     // -----------------------------------------------------------------------
     // Helper: build a flat yield term structure wrapped in a Handle
@@ -233,16 +236,16 @@ public class CatBondTest {
 
         // Trigger pricing to populate risk metrics
         final double price = catBond.cleanPrice();
-        assertEquals("doom scenario price should be 0", 0.0, price, TOLERANCE);
+        assertEquals("doom scenario price should be 0", 0.0, price, 0.0);
 
         final double lossProbability       = catBond.lossProbability();
         final double exhaustionProbability = catBond.exhaustionProbability();
         final double expectedLoss          = catBond.expectedLoss();
         // After cleanPrice(), the risk metrics are available
 
-        assertEquals("doom lossProbability",       1.0, lossProbability,       TOLERANCE);
-        assertEquals("doom exhaustionProbability", 1.0, exhaustionProbability, TOLERANCE);
-        assertEquals("doom expectedLoss",          1.0, expectedLoss,          TOLERANCE);
+        assertEquals("doom lossProbability",       1.0, lossProbability,       CLOSE);
+        assertEquals("doom exhaustionProbability", 1.0, exhaustionProbability, CLOSE);
+        assertEquals("doom expectedLoss",          1.0, expectedLoss,          CLOSE);
     }
 
     // -----------------------------------------------------------------------
@@ -308,36 +311,36 @@ public class CatBondTest {
 
         // Trigger pricing: loss metrics are populated as a side effect of NPV calculation
         final double catPrice = catBond.cleanPrice();
+        final double catYield = yieldOf(catBond);
 
-        assertEquals("10% loss probability",       0.1, catBond.lossProbability(),       TOLERANCE);
-        assertEquals("10% exhaustion probability", 0.1, catBond.exhaustionProbability(), TOLERANCE);
-        assertEquals("10% expected loss",          0.1, catBond.expectedLoss(),          TOLERANCE);
+        assertEquals("10% loss probability",       0.1, catBond.lossProbability(),       0.1 * CLOSE);
+        assertEquals("10% exhaustion probability", 0.1, catBond.exhaustionProbability(), 0.1 * CLOSE);
+        assertEquals("10% expected loss",          0.1, catBond.expectedLoss(),          0.1 * CLOSE);
 
         // Risk-free run (no events) → 0% loss metrics
         catBond.setPricingEngine(new MonteCarloCatBondEngine(noCatRisk, discountCurve));
         final double riskFreePrice = catBond.cleanPrice();
-        assertEquals("rf loss probability",       0.0, catBond.lossProbability(),       TOLERANCE);
-        assertEquals("rf exhaustion probability", 0.0, catBond.exhaustionProbability(), TOLERANCE);
+        final double riskFreeYield = yieldOf(catBond);
+        assertEquals("rf loss probability",       0.0, catBond.lossProbability(),       0.0);
+        assertEquals("rf exhaustion probability", 0.0, catBond.exhaustionProbability(), 0.0);
         assertTrue("rf expected loss near 0", Math.abs(catBond.expectedLoss()) < TOLERANCE);
 
         // Price relationship: catPrice = 90% of riskFreePrice (10% of paths default)
         assertEquals("cat price = 90% of rf price",
-                riskFreePrice * 0.9, catPrice, TOLERANCE);
+                riskFreePrice * 0.9, catPrice, riskFreePrice * 0.9 * CLOSE);
+        assertTrue("yields " + riskFreeYield + " and " + catYield, riskFreeYield < catYield);
     }
 
-    // -----------------------------------------------------------------------
-    // testCatBondWithProportionalNotional
-    //   Faithful port of test-suite/catbonds.cpp:509 (v1.42.1)
-    //   testCatBondWithDoomOnceInTenYearsProportional.  Renamed locally to
-    //   align with the existing test naming pattern in this file
-    //   (`testCatBondWith*`) but exercises the same scenario:
-    //   ProportionalNotionalRisk: attachment=500, exhaustion=1500.
-    //   Event loss = 1000 → 50% notional remains → expectedLoss = 0.05 per path
-    //   that has event (10% probability) → mean expectedLoss = 0.05.
-    //   Phase1-cert-D5-C-R4 audit confirms EXISTING_EQUIVALENT.
-    // -----------------------------------------------------------------------
+    private static double yieldOf(final FloatingCatBond bond) {
+        return bond.yield(new ActualActual(ActualActual.Convention.ISMA), Compounding.Simple, Frequency.Annual);
+    }
+
+    /**
+     * {@code testCatBondWithDoomOnceInTenYearsProportional} of C++ v1.44.1: a loss of 1000 between attachment 500 and
+     * exhaustion 1500 takes half of the notional, with a probability of 10% over the life of the bond.
+     */
     @Test
-    public void testCatBondWithProportionalNotional() {
+    public void testCatBondWithDoomOnceInTenYearsProportional() {
         final Date today = new Date(22, Month.November, 2004);
         new Settings().setEvaluationDate(today);
 
@@ -392,31 +395,20 @@ public class CatBondTest {
 
         // Trigger pricing
         final double catPrice = catBond.cleanPrice();
+        final double catYield = yieldOf(catBond);
 
-        assertEquals("proportional: lossProbability",       0.1,  catBond.lossProbability(),       TOLERANCE);
-        assertEquals("proportional: exhaustionProbability", 0.0,  catBond.exhaustionProbability(), TOLERANCE);
-        assertEquals("proportional: expectedLoss",          0.05, catBond.expectedLoss(),          TOLERANCE);
+        assertEquals("proportional: lossProbability",       0.1,  catBond.lossProbability(),       0.1 * CLOSE);
+        assertEquals("proportional: exhaustionProbability", 0.0,  catBond.exhaustionProbability(), 0.0);
+        assertEquals("proportional: expectedLoss",          0.05, catBond.expectedLoss(),          0.05 * CLOSE);
 
         // Risk-free
         catBond.setPricingEngine(new MonteCarloCatBondEngine(noCatRisk, discountCurve));
         final double riskFreePrice = catBond.cleanPrice();
-        assertEquals("rf lossProbability",  0.0, catBond.lossProbability(),  TOLERANCE);
+        final double riskFreeYield = yieldOf(catBond);
+        assertEquals("rf lossProbability",  0.0, catBond.lossProbability(),  0.0);
         assertTrue("rf expectedLoss near 0", Math.abs(catBond.expectedLoss()) < TOLERANCE);
 
-        assertEquals("cat price = 95% of rf price", riskFreePrice * 0.95, catPrice, TOLERANCE);
-    }
-
-    /**
-     * Name-alias for {@link #testCatBondWithProportionalNotional()} so the
-     * audit script's @Test-name match against
-     * {@code test-suite/catbonds.cpp testCatBondWithDoomOnceInTenYearsProportional}
-     * passes (Round A8-E). Semantic equivalence is documented in the
-     * surrounding comment block: same proportional-notional doom-once
-     * contract, same loss-event arrival semantics, same notional
-     * reduction. Phase1-cert-D5-C-R4 audit confirmed EXISTING_EQUIVALENT.
-     */
-    @Test
-    public void testCatBondWithDoomOnceInTenYearsProportional() {
-        testCatBondWithProportionalNotional();
+        assertEquals("cat price = 95% of rf price", riskFreePrice * 0.95, catPrice, riskFreePrice * 0.95 * CLOSE);
+        assertTrue("yields " + riskFreeYield + " and " + catYield, riskFreeYield < catYield);
     }
 }
