@@ -35,8 +35,6 @@ import org.jquantlib.processes.BatesProcess;
  * <p>Mirrors C++ v1.42.1 {@code ql/models/equity/batesmodel.{hpp,cpp}}
  * BatesModel. The C++ ctor calls {@code arguments_.resize(8)} after {@code HestonModel(process)} sets 5 slots; the Java
  * port appends three NullParameter slots to extend the inherited size-5 list before assigning nu/delta/lambda.
- * (Pre-Phase 5h.5 the Java code attempted {@code arguments_.set(5,...)} which would have thrown IOOBE — fixed in the
- * align commit prior to BatesEngine port.)
  */
 public class BatesModel extends HestonModel {
 

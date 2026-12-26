@@ -69,17 +69,17 @@ import static org.jquantlib.util.DataFormatters.number;
  * One-factor Markov Functional model.
  * <p>
  * Java port of QuantLib v1.42.1 {@code ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp}} (commit
- * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}). Phase 2j.5 Track C.3.
+ * {@code 099987f0ca2c11c505dc4348cdb9ce01a598e1e5}).
  * <p>
- * <b>A20 discipline.</b> Calibration uses Brent root-finding inside an outer
+ * <b>Calibration order.</b> Calibration uses Brent root-finding inside an outer
  * iteration over y-grid nodes; iteration order matters for floating-point reproducibility. {@code calibrationPoints_}
  * therefore uses a {@link TreeMap} (= C++ {@code std::map<Date, CalibrationPoint>} sorted-by-key order, NOT insertion
  * order). We do not reorder loops, fold computations, or early-exit the inner Brent loop — every step matches the C++
  * control flow.
  * <p>
- * <b>Limitations vs C++ v1.42.1.</b>
+ * <b>Smile adjustments and diagnostics (C++ v1.42.1).</b>
  * <ul>
- *   <li>{@code SabrSmile} adjustment is now supported via
+ *   <li>{@code SabrSmile} adjustment uses
  *       {@link SabrInterpolatedSmileSection}. The SABR fit is superimposed with
  *       a {@link KahaleSmileSection} to guarantee arbitrage-freeness, matching
  *       C++ behaviour. Note: {@code SabrSmile} with Normal-type input volatilities
@@ -87,13 +87,10 @@ import static org.jquantlib.util.DataFormatters.number;
  *       for all raw strikes to satisfy Java {@code blackFormulaStdDevDerivative}
  *       constraints (surfaces with negative raw strikes should use
  *       {@code KahaleSmile} instead).</li>
- *   <li>{@code CustomSmile} adjustment is now supported via the
- *       {@link CustomSmileFactory} / {@link CustomSmileSection} inner classes
- *       (Phase 2k Track C.2). Callers must supply a {@code CustomSmileFactory}
+ *   <li>{@code CustomSmile} uses the {@link CustomSmileFactory} and {@link CustomSmileSection} inner classes.
+ *       Supply a {@code CustomSmileFactory}
  *       via {@link ModelSettings#withCustomSmileFactory}.</li>
- *   <li>{@code modelOutputs().marketVega_} is populated with {@code 0.0}
- *       (Java {@code SmileSection} does not yet expose
- *       {@code blackFormulaVolDerivative}).</li>
+ *   <li>{@code marketVega_} uses the smile section vega at each strike, scaled by the annuity.</li>
  * </ul>
  *
  * @author Peter Caspers (C++ original)
@@ -136,11 +133,7 @@ public class MarkovFunctional extends Gaussian1dModel {
     // ──────────────────────────────────────────────────────────────────────
     //   ModelOutputs — diagnostics
     // ──────────────────────────────────────────────────────────────────────
-    // Note: arguments_ is now owned by the CalibratedModel composition delegate
-    // on the base {@link Gaussian1dModel}; subclasses register via {@link
-    // Gaussian1dModel#addArgument} / {@link Gaussian1dModel#setArgument} (Phase 1
-    // closure A8-B). The previous local {@code List<Parameter> arguments_}
-    // shadow was removed when {@code calibrate(...)} was hoisted to Gaussian1dModel.
+    // The calibration delegate in Gaussian1dModel owns the parameters.
 
     // ──────────────────────────────────────────────────────────────────────
     //   Fields (mirror C++ private members)
@@ -477,7 +470,7 @@ public class MarkovFunctional extends Gaussian1dModel {
         modelOutputs_.settings_ = modelSettings_;
 
         final GaussHermiteIntegration gh = new GaussHermiteIntegration(modelSettings_.gaussHermitePoints_);
-        // GaussianQuadrature exposes x(i) and weight(i) — Phase 2j.5 C.1 API.
+        // GaussianQuadrature exposes x(i) and weight(i).
         final int ghN = gh.order();
         normalIntegralX_ = new double[ghN];
         normalIntegralW_ = new double[ghN];

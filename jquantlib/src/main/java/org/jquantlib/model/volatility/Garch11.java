@@ -56,7 +56,7 @@ import java.util.List;
  * {@code omega()} inspector returns the derived value.
  *
  * @author Rajiv Chauhan
- * @author JQuantLib migration contributors (Phase 5e.5b-CFC-d-109)
+ * @author JQuantLib migration contributors
  */
 public class Garch11 implements VolatilityCompositor {
 

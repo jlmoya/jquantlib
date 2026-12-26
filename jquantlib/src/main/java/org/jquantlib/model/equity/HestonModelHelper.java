@@ -43,7 +43,7 @@ import org.jquantlib.time.Period;
  * auto-selects the option type so the chosen leg is in-the-money under the discounted-forward comparison
  * ({@code strike * P_r >= S0 * P_q ? Call : Put}). The Java port mirrors this exactly.
  *
- * <p>Phase 4n.5d port (Phase 5h.5-Bates-c carry-forward) — required by
+ * <p>Required by
  * {@link BatesModel#calibrate} via {@link org.jquantlib.testsuite.model.equity.BatesModelTest#testDAXCalibration}.
  */
 public class HestonModelHelper extends BlackCalibrationHelper {

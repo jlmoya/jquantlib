@@ -35,7 +35,7 @@ import java.util.List;
  * <p>Java port of {@code ql/models/marketmodels/models/capletcoterminalswaptioncalibration.{hpp,cpp}}
  * (QuantLib v1.42.1).
  *
- * <p>Phase 3j B.4 (Track B). Naming note: C++ class is
+ * <p>Naming note: C++ class is
  * {@code CTSMMCapletOriginalCalibration} but file name is {@code capletcoterminalswaptioncalibration.cpp}.
  */
 public final class CTSMMCapletOriginalCalibration extends CTSMMCapletCalibration {

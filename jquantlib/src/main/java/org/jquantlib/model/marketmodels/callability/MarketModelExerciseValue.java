@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.1.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
@@ -38,7 +38,7 @@ import org.jquantlib.model.marketmodels.MarketModelMultiProduct;
  *
  * <p>Encapsulates the exercise value of a callable instrument at each
  * evolution time. Used by {@link LongstaffSchwartzExerciseStrategy} as the rebate component, and by
- * {@code ExerciseAdapter} (Track A) to bridge to {@link MarketModelMultiProduct}.
+ * {@code ExerciseAdapter} to bridge to {@link MarketModelMultiProduct}.
  *
  * <p>P3K-2: C++ {@code std::valarray<bool>} maps to Java {@code boolean[]}.
  *

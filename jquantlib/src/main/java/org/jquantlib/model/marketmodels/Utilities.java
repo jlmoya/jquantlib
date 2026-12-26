@@ -43,7 +43,7 @@ import static org.jquantlib.util.DataFormatters.number;
  * <p>Java port of {@code ql/models/marketmodels/utilities.{hpp,cpp}}
  * (QuantLib v1.42.1).
  *
- * <p>Design notes (Phase 3h P3H-4): C++ {@code std::valarray<bool>} maps to
+ * <p>Design notes: C++ {@code std::valarray<bool>} maps to
  * Java {@code boolean[]}. The {@link #mergeTimes(List)} method returns its results as a {@link MergeResult} record
  * rather than C++-style out-parameters.
  */

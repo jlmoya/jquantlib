@@ -47,8 +47,8 @@ import static org.jquantlib.util.DataFormatters.sequence;
  * calibrated pseudo-roots through a {@link PseudoRootFacade} and {@link CotSwapToFwdAdapter}, then rescales
  * {@code usedCapletVols_} by the ratio of market-to-model caplet vol.
  *
- * <p>Phase 3j B.3 (Track B). Uses {@link PseudoRootFacade} (Phase 3j Track A)
- * and {@link CotSwapToFwdAdapter} (Phase 3j Track A).
+ * <p>Uses {@link PseudoRootFacade}
+ * and {@link CotSwapToFwdAdapter}.
  */
 public abstract class CTSMMCapletCalibration {
 
@@ -159,7 +159,7 @@ public abstract class CTSMMCapletCalibration {
             failures_ = calibrationImpl(numberOfFactors, innerSolvingMaxIterations, innerSolvingTolerance);
 
             // Build model swap-pseudo-roots facade and convert to forward via adapter.
-            // Use direct PseudoRootFacade + CotSwapToFwdAdapter (Track A classes).
+            // Use direct PseudoRootFacade + CotSwapToFwdAdapter.
             final MarketModel ctsmm = new PseudoRootFacade(swapCovariancePseudoRoots_, rateTimes,
                     cs_.coterminalSwapRates(), displacements);
             final Matrix swaptionTotCovariance = ctsmm.totalCovariance(numberOfRates_ - 1);

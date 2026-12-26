@@ -36,11 +36,11 @@ package org.jquantlib.model.marketmodels;
  * {@link #nextPath()} starts a new path and returns the path's total weight (typically 1.0; non-trivial only for
  * low-discrepancy sequences).
  *
- * @author Ueli Hofstetter (original stub)
- * @author Jose Moya (Phase 3h B.7-align: signature fix to match C++ out-param)
+ * @author Ueli Hofstetter
+ * @author Jose Moya
  * @see "ql/models/marketmodels/browniangenerator.hpp" v1.42.1
  */
-// Phase 3h decision P3H-1: nextStep() → nextStep(double[]) to match C++
+// nextStep() → nextStep(double[]) to match C++
 //   virtual Real nextStep(std::vector<Real>&) = 0
 public abstract class BrownianGenerator {
 

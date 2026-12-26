@@ -78,7 +78,7 @@ import java.util.Map;
  * a field, exposing {@link #termStructure()} to mirror the {@code TermStructureConsistentModel} accessor. (See decision
  * in {@code docs/migration/phase2j-design.md}.)
  * <p>
- * <strong>CalibratedModel surface (Phase 1 closure A8-B):</strong> C++ {@code MarkovFunctional}
+ * <strong>CalibratedModel surface:</strong> C++ {@code MarkovFunctional}
  * inherits from BOTH {@code Gaussian1dModel} and {@code CalibratedModel} via multiple inheritance and thereby exposes
  * {@code CalibratedModel::calibrate(helpers, method, endCriteria, ...)} on every {@code Gaussian1dModel} concrete
  * subclass. Java has no multiple class inheritance, so this port embeds a private {@link CalibratedModel} delegate and
@@ -121,7 +121,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     protected boolean enforcesTodaysHistoricFixings_;
 
     /**
-     * {@link CalibratedModel} composition delegate (Phase 1 closure A8-B).
+     * {@link CalibratedModel} composition delegate.
      * <p>
      * C++ exposes {@code CalibratedModel::calibrate} on every Gaussian1dModel subclass via the
      * {@code MarkovFunctional : public Gaussian1dModel, public CalibratedModel} multiple-inheritance edge.
@@ -498,13 +498,6 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
      * {@code yStdDevs = 7.0}, {@code yGridPoints = 64},
      * {@code extrapolatePayoff = true}, {@code flatPayoffExtrapolation = false}.
      *
-     * <p><strong>Phase 2j WI-3.1 note:</strong> The WI-1.1 stub comment said this
-     * method depended on missing {@code CubicInterpolation} coefficient accessors.
-     * That was incorrect: {@link CubicInterpolation#aCoefficients()},
-     * {@link CubicInterpolation#bCoefficients()}, and
-     * {@link CubicInterpolation#cCoefficients()} already exist in the Java codebase.
-     * This implementation is the full port (not a stub).
-     *
      * @param type                    {@code Call} = receiver bond option, {@code Put} = payer
      * @param expiry                  option expiry date
      * @param valueDate               bond value date (start of discount bond)
@@ -670,19 +663,12 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
     /**
      * Returns the {@link VanillaSwap} for the given index/expiry/tenor combo, caching by (index name, fixing serial,
      * tenor units, tenor length).
-     * <p>
-     * <b>Note:</b> The C++ implementation calls {@code index->clone(tenor)}
-     * to retemplate the SwapIndex with the requested tenor before building the underlying swap. The current Java
-     * {@link SwapIndex} API does not yet expose {@code clone(Period)}, so this base implementation ignores the
-     * {@code tenor} argument and uses the SwapIndex as-is. Concrete Phase 2j subclasses (Gsr, MarkovFunctional) and
-     * engines that pass non-template indices already configured for the desired tenor are unaffected; callers using
-     * arbitrary tenors will need {@code SwapIndex.clone(Period)} added in a follow-up (A15).
+     * <p>Clone the index with the requested tenor before building the underlying swap.
      */
     protected VanillaSwap underlyingSwap(final SwapIndex index, final Date expiry, final Period tenor) {
         final CachedSwapKey key = new CachedSwapKey(index, expiry, tenor);
         VanillaSwap cached = swapCache_.get(key);
         if ( cached == null ) {
-            // SwapIndex.clone(Period) landed in Phase 2j.5 Track C.3 alignment.
             cached = index.clone(tenor).underlyingSwap(expiry);
             swapCache_.put(key, cached);
         }
@@ -691,7 +677,7 @@ public abstract class Gaussian1dModel extends LazyObject implements TermStructur
 
     //
     // ──────────────────────────────────────────────────────────────────────
-    //   CalibratedModel surface (composition delegate — Phase 1 closure A8-B)
+    //   CalibratedModel surface (composition delegate)
     // ──────────────────────────────────────────────────────────────────────
     //
 

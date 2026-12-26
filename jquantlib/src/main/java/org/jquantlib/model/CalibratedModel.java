@@ -49,7 +49,7 @@ public abstract class CalibratedModel implements Observer, Observable {
     //
     // protected fields
     //
-    // Phase 2x A.4: WeakReferenceObservable to break cumulative
+    // WeakReferenceObservable to break cumulative
     // observer-list bleed across tests.
     private final DefaultObservable delegatedObservable = new org.jquantlib.util.WeakReferenceObservable(this);
     protected List< Parameter > arguments_;
@@ -66,7 +66,7 @@ public abstract class CalibratedModel implements Observer, Observable {
         this.arguments_ = new ArrayList<>(nArguments);
         // Pre-fill the slots with NullParameter so subclasses can use
         // arguments_.set(i, ...) per the C++ Parameter& reference-binding
-        // pattern. Phase 2b WI-3 indirection: without pre-fill, set(i, ...)
+        // pattern. Without pre-fill, set(i, ...)
         // throws IndexOutOfBoundsException because new ArrayList(capacity)
         // sets capacity but leaves size 0.
         for ( int i = 0; i < nArguments; i++ ) {

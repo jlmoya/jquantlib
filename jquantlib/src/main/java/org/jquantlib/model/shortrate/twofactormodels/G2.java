@@ -72,12 +72,11 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
 
     private static final String g2_model_needs_two_factors = "g2 model needs two factors to compute discount bond";
 
-    // Phase 2e WI-1: TermStructureConsistentModel is implemented by composition
+    // TermStructureConsistentModel is implemented by composition
     // (Java single-inheritance limit — TwoFactorModel extends ShortRateModel).
     private final TermStructureConsistentModelClass termStructureConsistentModelClass;
 
-    // Phase 2e WI-1: arguments_-indirection (Phase 2b precedent — see Vasicek
-    // §3.3 of phase2b-design.md). The C++ G2 ctor uses Parameter& reference
+    // The C++ G2 constructor uses Parameter& reference
     // binding to arguments_[i]; Java replicates that by writing the
     // ConstantParameters directly into arguments_ and reading them back via
     // arguments_.get(i) in the *() accessors. arguments_[0..4] = a, sigma,
@@ -114,7 +113,7 @@ public class G2 extends TwoFactorModel implements AffineModel, TermStructureCons
         super(5);
 
         termStructureConsistentModelClass = new TermStructureConsistentModelClass(termStructure);
-        // Phase 2e WI-1: write Parameters directly into arguments_ so the
+        // write Parameters directly into arguments_ so the
         // calibratable vector and the read accessors share one source of
         // truth (replaces C++'s Parameter& reference-binding pattern).
         arguments_.set(0, new ConstantParameter(a, new PositiveConstraint()));

@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2026 Jose Moya. JQuantLib migration Phase 3k B.8.
+ Copyright (C) 2026 Jose Moya.
 
  This source code is release under the BSD License.
 
