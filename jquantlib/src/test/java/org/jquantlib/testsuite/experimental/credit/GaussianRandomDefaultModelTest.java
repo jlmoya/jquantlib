@@ -2,7 +2,7 @@
  Copyright (C) 2026 JQuantLib migration contributors.
 
  Cross-validation of RandomDefaultModel / GaussianRandomDefaultModel against
- C++ QuantLib v1.42.1 reference values produced by random_default_model_probe.
+ C++ QuantLib v1.44.1 reference values produced by random_default_model_probe.
 
  This file is part of JQuantLib, a free-software/open-source library
  for financial quantitative analysts and developers - http://jquantlib.org/
@@ -56,7 +56,7 @@ import org.junit.Test;
 
 /**
  * Cross-validation of {@link GaussianRandomDefaultModel} (and its
- * {@code RandomDefaultModel} base) against C++ v1.42.1 references in
+ * {@code RandomDefaultModel} base) against C++ v1.44.1 references in
  * {@code migration-harness/references/credit/random_default_model.json}.
  *
  * <p><b>Cross-validation strategy.</b> {@code nextSequence()} is Monte-Carlo
@@ -99,7 +99,8 @@ public class GaussianRandomDefaultModelTest {
         final double y = a * m + Math.sqrt(1.0 - a * a) * z;
         final double actual = PHI.op(y);
         final double expected = REF.getCase("condprob_" + name).expectedDouble();
-        if (Math.abs(actual - expected) > Math.max(1.0e-14, TIGHT * Math.abs(expected))) {
+        if (!Double.isFinite(actual) || !Double.isFinite(expected)
+                || Math.abs(actual - expected) > Math.max(1.0e-14, TIGHT * Math.abs(expected))) {
             failures.add("condprob_" + name + " expected=" + expected + " actual=" + actual);
         }
     }
@@ -141,7 +142,7 @@ public class GaussianRandomDefaultModelTest {
             final Ops.DoubleOp root = t -> dts.defaultProbability(t, true) - p;
             final double t = brent.solve(root, accuracy, tmax / 2.0, 1.0);
             final double expected = REF.getCase("invtime_" + tg[0]).expectedDouble();
-            if (Math.abs(t - expected) > 1.0e-14) {
+            if (!Double.isFinite(t) || Math.abs(t - expected) > 1.0e-14) {
                 f.add("invtime_" + tg[0] + " expected=" + expected + " actual=" + t);
             }
         }
