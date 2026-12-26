@@ -23,6 +23,7 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.experimental.processes.HestonStochasticLocalVolProcess;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
 import org.jquantlib.math.randomnumbers.LowDiscrepancy;
@@ -42,13 +43,15 @@ public class MCEuropeanHestonEngineLowDiscrepancy extends MCEuropeanHestonEngine
     public MCEuropeanHestonEngineLowDiscrepancy(final HestonProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean antitheticVariate, final int requiredSamples,
             final int maxSamples, final long seed) {
-        super(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples, Double.NaN, maxSamples, seed);
+        super(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples, Constants.NULL_REAL,
+                maxSamples, seed);
     }
 
     public MCEuropeanHestonEngineLowDiscrepancy(final HestonStochasticLocalVolProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean antitheticVariate, final int requiredSamples,
             final int maxSamples, final long seed) {
-        super(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples, Double.NaN, maxSamples, seed);
+        super(process, timeSteps, timeStepsPerYear, antitheticVariate, requiredSamples, Constants.NULL_REAL,
+                maxSamples, seed);
     }
 
     @Override

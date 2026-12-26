@@ -67,7 +67,7 @@ public class SABRInterpolationConstructionTest {
 
         // The four guesses are stored as the string "Null<Real>" in the
         // reference file, mirroring how the C++ probe records the sentinel.
-        // Java's equivalent is Constants.NULL_REAL (= Double.MAX_VALUE).
+        // Java's equivalent is Constants.NULL_REAL.
         final SABRInterpolation sabr = new SABRInterpolation(
                 new Array(strikes), new Array(volatilities),
                 expiry, forward,

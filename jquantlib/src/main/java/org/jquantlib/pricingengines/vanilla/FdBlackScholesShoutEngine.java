@@ -26,6 +26,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
@@ -185,8 +186,9 @@ public class FdBlackScholesShoutEngine extends OneAssetOption.EngineImpl {
         //    discrete dividend events are handled via spotAdjustment (divAdj) and the
         //    zeroDividendSchedule stopping-time hook below.
         final DividendSchedule emptyDividendSchedule = new DividendSchedule();
-        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), Double.NaN,
-                Double.NaN, 0.0001, 1.5, payoff.strike(), 0.1, emptyDividendSchedule, null, divAdj);
+        final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(),
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, payoff.strike(), 0.1, emptyDividendSchedule,
+                        null, divAdj);
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 
         // 2. Inner-value calculator — shout-specific

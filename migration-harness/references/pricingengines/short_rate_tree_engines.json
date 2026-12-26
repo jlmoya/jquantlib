@@ -1,0 +1,284 @@
+{
+  "cases": [
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "european swaption/empty handle"
+    },
+    {
+      "expected": 11310.066807505074,
+      "inputs": {},
+      "name": "european swaption/first model"
+    },
+    {
+      "expected": 15031.033361840608,
+      "inputs": {},
+      "name": "european swaption/second model"
+    },
+    {
+      "expected": 15648.113149410845,
+      "inputs": {},
+      "name": "european swaption/other parameters"
+    },
+    {
+      "expected": 7290.101912371927,
+      "inputs": {},
+      "name": "european swaption/black-karasinski"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "european swaption/cir without a curve"
+    },
+    {
+      "expected": 24921.123626739824,
+      "inputs": {},
+      "name": "european swaption/cir"
+    },
+    {
+      "expected": 11309.817769861931,
+      "inputs": {},
+      "name": "european swaption/grid"
+    },
+    {
+      "expected": 15647.994853680211,
+      "inputs": {},
+      "name": "european swaption/grid, other parameters"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "bermudan swaption/empty handle"
+    },
+    {
+      "expected": 16800.464853802776,
+      "inputs": {},
+      "name": "bermudan swaption/first model"
+    },
+    {
+      "expected": 22750.917773327565,
+      "inputs": {},
+      "name": "bermudan swaption/second model"
+    },
+    {
+      "expected": 23001.243084528887,
+      "inputs": {},
+      "name": "bermudan swaption/other parameters"
+    },
+    {
+      "expected": 10979.753479755056,
+      "inputs": {},
+      "name": "bermudan swaption/black-karasinski"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "bermudan swaption/cir without a curve"
+    },
+    {
+      "expected": 27876.994319730777,
+      "inputs": {},
+      "name": "bermudan swaption/cir"
+    },
+    {
+      "expected": 16800.416148151042,
+      "inputs": {},
+      "name": "bermudan swaption/grid"
+    },
+    {
+      "expected": 23001.3664733546,
+      "inputs": {},
+      "name": "bermudan swaption/grid, other parameters"
+    },
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "swaption/no steps"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "swaption/grid without a model"
+    },
+    {
+      "expected": 18481.57457326154,
+      "inputs": {},
+      "name": "cap/model"
+    },
+    {
+      "expected": 25668.47416946435,
+      "inputs": {},
+      "name": "cap/other parameters"
+    },
+    {
+      "expected": 36714.57061131248,
+      "inputs": {},
+      "name": "cap/other curve"
+    },
+    {
+      "expected": 25668.47416946435,
+      "inputs": {},
+      "name": "cap/first curve again"
+    },
+    {
+      "expected": 18472.901890343703,
+      "inputs": {},
+      "name": "cap/grid, model"
+    },
+    {
+      "expected": 25657.710699883104,
+      "inputs": {},
+      "name": "cap/grid, other parameters"
+    },
+    {
+      "expected": 36703.91513973388,
+      "inputs": {},
+      "name": "cap/grid, other curve"
+    },
+    {
+      "expected": 25657.710699883104,
+      "inputs": {},
+      "name": "cap/grid, first curve again"
+    },
+    {
+      "expected": 26857.51088948361,
+      "inputs": {},
+      "name": "cap/cir"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/cir without a curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "cap/without a model"
+    },
+    {
+      "expected": 19227.11270776353,
+      "inputs": {},
+      "name": "floor/model"
+    },
+    {
+      "expected": 26521.3813919796,
+      "inputs": {},
+      "name": "floor/other parameters"
+    },
+    {
+      "expected": 16832.077282704395,
+      "inputs": {},
+      "name": "floor/other curve"
+    },
+    {
+      "expected": 26521.3813919796,
+      "inputs": {},
+      "name": "floor/first curve again"
+    },
+    {
+      "expected": 19218.452133883533,
+      "inputs": {},
+      "name": "floor/grid, model"
+    },
+    {
+      "expected": 26510.655863851967,
+      "inputs": {},
+      "name": "floor/grid, other parameters"
+    },
+    {
+      "expected": 16854.0890188689,
+      "inputs": {},
+      "name": "floor/grid, other curve"
+    },
+    {
+      "expected": 26510.655863851967,
+      "inputs": {},
+      "name": "floor/grid, first curve again"
+    },
+    {
+      "expected": 5411.531920842704,
+      "inputs": {},
+      "name": "floor/cir"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "floor/cir without a curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "floor/without a model"
+    },
+    {
+      "expected": -450.91541359404033,
+      "inputs": {},
+      "name": "collar/model"
+    },
+    {
+      "expected": -460.265013565355,
+      "inputs": {},
+      "name": "collar/other parameters"
+    },
+    {
+      "expected": 15801.846887186803,
+      "inputs": {},
+      "name": "collar/other curve"
+    },
+    {
+      "expected": -460.265013565355,
+      "inputs": {},
+      "name": "collar/first curve again"
+    },
+    {
+      "expected": -438.07217639884914,
+      "inputs": {},
+      "name": "collar/grid, model"
+    },
+    {
+      "expected": -460.22496806994366,
+      "inputs": {},
+      "name": "collar/grid, other parameters"
+    },
+    {
+      "expected": 15833.598288848727,
+      "inputs": {},
+      "name": "collar/grid, other curve"
+    },
+    {
+      "expected": -460.22496806994366,
+      "inputs": {},
+      "name": "collar/grid, first curve again"
+    },
+    {
+      "expected": 16097.213232157847,
+      "inputs": {},
+      "name": "collar/cir"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "collar/cir without a curve"
+    },
+    {
+      "expected": "no model specified",
+      "inputs": {},
+      "name": "collar/without a model"
+    },
+    {
+      "expected": "timeSteps must be positive, 0 not allowed",
+      "inputs": {},
+      "name": "cap/no steps"
+    },
+    {
+      "expected": "empty Handle cannot be dereferenced",
+      "inputs": {},
+      "name": "cap/grid without a model"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T05:00:27Z",
+  "generated_by": "short_rate_tree_engines_probe",
+  "test_group": "pricingengines/short_rate_tree_engines"
+}

@@ -92,9 +92,6 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
     private final CumulativeNormalDistribution cumNormalDist = new CumulativeNormalDistribution();
     private final ErrorFunction erf = new ErrorFunction();
 
-    /** Last computed exercise type — equivalent to C++ additionalResults["exerciseType"]. */
-    private String exerciseType = "Unknown";
-
     public BjerksundStenslandApproximationEngine(final GeneralizedBlackScholesProcess process) {
         this.a = (OneAssetOption.ArgumentsImpl) arguments_;
         this.r = (OneAssetOption.ResultsImpl) results_;
@@ -102,14 +99,6 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         this.moreGreeks = r.moreGreeks();
         this.process = process;
         this.process.addObserver(this);
-    }
-
-    /**
-     * Exercise type for the last computation: {@code "American"}, {@code "European"} or {@code "Immediate"}.
-     * Mirrors C++ {@code additionalResults["exerciseType"]}.
-     */
-    public String exerciseType() {
-        return exerciseType;
     }
 
     // -----------------------------------------------------------------------
@@ -698,6 +687,7 @@ public class BjerksundStenslandApproximationEngine extends VanillaOption.EngineI
         moreGreeks.thetaPerDay = computed.thetaPerDay;
         moreGreeks.strikeSensitivity = computed.strikeSensitivity;
 
-        this.exerciseType = computed.exerciseType;
+        r.additionalResults().put("strikeGamma", computed.strikeGamma);
+        r.additionalResults().put("exerciseType", computed.exerciseType);
     }
 }

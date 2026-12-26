@@ -145,6 +145,7 @@ int main() {
         swaption.NPV();
     });
     refused("lognormal for bachelier", [&] { Bachelier(discount, surface(ShiftedLognormal)); });
+    refused("normal for black", [&] { Black(discount, surface(Normal)); });
     refused("cash without method", [&] {
         Swaption swaption(swap(false, Swap::Payer, 0.031, 0.0), european, Settlement::Cash);
         swaption.setPricingEngine(black);

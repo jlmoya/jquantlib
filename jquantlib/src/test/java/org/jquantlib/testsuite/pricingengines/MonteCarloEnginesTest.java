@@ -190,6 +190,10 @@ public class MonteCarloEnginesTest {
                                 .withControlVariate(control).withSamples(500).withCalibrationSamples(300)
                                 .withSeed(42).value());
             }
+            compareEarly("american digital control" + suffix(a),
+                    new VanillaOption(new CashOrNothingPayoff(Option.Type.Put, 95.0, 15.0), american),
+                    new MakeMCAmericanEngine(bs).withSteps(8).withAntitheticVariate(a).withControlVariate(true)
+                            .withSamples(500).withCalibrationSamples(300).withSeed(42).value());
             compareEarly("bermudan" + suffix(a), new VanillaOption(put, bermudan), new MakeMCAmericanEngine(bs)
                     .withStepsPerYear(7).withAntitheticVariate(a).withAntitheticVariateCalibration(!a)
                     .withSeedCalibration(7).withPolynomialOrder(3)

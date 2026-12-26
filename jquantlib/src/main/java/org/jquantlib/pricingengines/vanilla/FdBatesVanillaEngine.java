@@ -103,13 +103,13 @@ public class FdBatesVanillaEngine
     public void calculate() {
         final OneAssetOption.ArgumentsImpl args = (OneAssetOption.ArgumentsImpl) arguments_;
 
-        final FdHestonVanillaEngine helperEngine = new FdHestonVanillaEngine(model, dividends, tGrid, xGrid, vGrid,
+        final FdHestonVanillaEngine helperEngine = new FdHestonVanillaEngine(model(), dividends, tGrid, xGrid, vGrid,
                 dampingSteps, schemeDesc);
         final OneAssetOption.ArgumentsImpl helperArgs = (OneAssetOption.ArgumentsImpl) helperEngine.getArguments();
         helperArgs.payoff = args.payoff;
         helperArgs.exercise = args.exercise;
 
-        final BatesProcess process = (BatesProcess) model.process();
+        final BatesProcess process = (BatesProcess) model().process();
         final FdmBatesSolver solver = new FdmBatesSolver(process, helperEngine.getSolverDesc(2.0), schemeDesc);
 
         final double v0 = process.v0();

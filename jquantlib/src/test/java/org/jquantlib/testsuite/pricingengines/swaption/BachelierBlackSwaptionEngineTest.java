@@ -19,7 +19,7 @@ import org.jquantlib.instruments.Swaption;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
-import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -46,13 +46,11 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Phase 2f WI-2 fingerprint test for the Bachelier branch of the unified
- * Java {@link BlackSwaptionEngine}.
+ * Fingerprint test for {@link BachelierSwaptionEngine}.
  *
  * <p>Cross-validates {@code Swaption.NPV()} for the same 5Y x 5Y ATM payer
  * fixture as the Black76 test, but priced via a {@link VolatilityType#Normal}
- * {@link ConstantSwaptionVolatility} (normal vol = 1%) so that the engine
- * dispatches to {@link org.jquantlib.pricingengines.BlackFormula#bachelierBlackFormula}.
+ * {@link ConstantSwaptionVolatility} (normal vol = 1%).
  *
  * <p><strong>Tolerance tier</strong> — tight (abs 1e-14 + rel 1e-12). Pure
  * closed-form Bachelier on top of {@code DiscountingSwapEngine}; no iterative
@@ -122,8 +120,6 @@ public class BachelierBlackSwaptionEngineTest {
                 VanillaSwap.Type.Payer, nominal, fixedSchedule, atmRate, fixedDc,
                 floatSchedule, idx, 0.0, dc);
 
-        // Build a Normal-type ConstantSwaptionVolatility so the engine
-        // dispatches to the Bachelier branch.
         final ConstantSwaptionVolatility normalSurface = new ConstantSwaptionVolatility(
                 0, new NullCalendar(), BusinessDayConvention.Following,
                 new Handle<Quote>(new SimpleQuote(normalVol)), new Actual365Fixed(),
@@ -132,7 +128,7 @@ public class BachelierBlackSwaptionEngineTest {
                 new Handle<SwaptionVolatilityStructure>(normalSurface);
 
         final Swaption swaption = new Swaption(swap, exercise);
-        swaption.setPricingEngine(new BlackSwaptionEngine(ts, volH));
+        swaption.setPricingEngine(new BachelierSwaptionEngine(ts, volH));
         final double npv = swaption.NPV();
 
         // ---- Cross-validate ----

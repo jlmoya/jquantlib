@@ -42,7 +42,8 @@ public class Settings {
 
 
     /**
-     * Define this if extra safety checks should be performed. This can degrade performance.
+     * Set this if extra safety checks should be performed. This can degrade performance. It is off unless set, as in
+     * the usual build of C++, which does not define QL_EXTRA_SAFETY_CHECKS.
      */
     private static final String EXTRA_SAFETY_CHECKS = "EXTRA_SAFETY_CHECKS";
 
@@ -216,7 +217,7 @@ public class Settings {
         public Map< String, Object > initialValue() {
             final Map< String, Object > map = new TreeMap<>();
             map.put(ENFORCES_TODAYS_HISTORIC_FIXINGS, false);
-            map.put(EXTRA_SAFETY_CHECKS, true);
+            map.put(EXTRA_SAFETY_CHECKS, false);
             map.put(USE_INDEXED_COUPON, false);
             map.put(REFINE_TO_FULL_MACHINE_PRECISION_USING_HALLEYS_METHOD, false);
             map.put(EVALUATION_DATE, new DateProxy());

@@ -15,6 +15,7 @@ import java.util.List;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.BlackFormula;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.testsuite.util.Tolerance;
@@ -63,7 +64,7 @@ public class BlackImpliedStdDevLiRSReferenceTest {
     }
 
     private static double guess(final JSONObject in) {
-        return in.isNull("guess") ? Double.NaN : in.getDouble("guess");
+        return in.isNull("guess") ? Constants.NULL_REAL : in.getDouble("guess");
     }
 
     @Test

@@ -20,6 +20,7 @@ import org.jquantlib.instruments.BasketPayoff;
 import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.CovarianceDecomposition;
@@ -257,7 +258,7 @@ public class FdndimBlackScholesVanillaEngine extends BasketOption.Engine {
             this.qTS = qTS;
             this.rTS = rTS;
             this.Q = Q;
-            this.cachedT = Double.NaN;
+            this.cachedT = Constants.NULL_REAL;
             this.qf = new double[n];
         }
 

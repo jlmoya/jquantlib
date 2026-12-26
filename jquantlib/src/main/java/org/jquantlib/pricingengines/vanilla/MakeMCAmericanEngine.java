@@ -18,6 +18,7 @@
 package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
 import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
@@ -35,6 +36,9 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
  */
 public class MakeMCAmericanEngine {
 
+    private static final String NO_ERROR_ESTIMATE =
+            "chosen random generator policy does not allow an error estimate";
+
     private final GeneralizedBlackScholesProcess process_;
     private boolean antithetic_ = false;
     private boolean controlVariate_ = false;
@@ -45,6 +49,8 @@ public class MakeMCAmericanEngine {
     private int calibrationSamples_ = 2048;
     private double tolerance_ = McSimulation.NULL_TOLERANCE;
     private long seed_ = 0L;
+    private boolean lowDiscrepancy_ = false;
+    private Boolean lowDiscrepancyCalibration_ = null;
     private int polynomialOrder_ = 2;
     private LsmBasisSystem.PolynomialType polynomialType_ = LsmBasisSystem.PolynomialType.Monomial;
     private Boolean antitheticCalibration_ = null;
@@ -84,13 +90,14 @@ public class MakeMCAmericanEngine {
     }
 
     public MakeMCAmericanEngine withSamples(final int samples) {
-        QL.require(Double.isNaN(tolerance_), "tolerance already set");
+        QL.require(tolerance_ == Constants.NULL_REAL, "tolerance already set");
         this.samples_ = samples;
         return this;
     }
 
     public MakeMCAmericanEngine withAbsoluteTolerance(final double tolerance) {
         QL.require(samples_ == McSimulation.NULL_SAMPLES, "number of samples already set");
+        QL.require(!lowDiscrepancy_, NO_ERROR_ESTIMATE);
         this.tolerance_ = tolerance;
         return this;
     }
@@ -102,6 +109,16 @@ public class MakeMCAmericanEngine {
 
     public MakeMCAmericanEngine withSeed(final long seed) {
         this.seed_ = seed;
+        return this;
+    }
+
+    /**
+     * Uses a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random numbers; for the calibration too,
+     * unless {@link #withLowDiscrepancyCalibration(boolean)} is called.
+     */
+    public MakeMCAmericanEngine withLowDiscrepancy() {
+        QL.require(tolerance_ == Constants.NULL_REAL, NO_ERROR_ESTIMATE);
+        this.lowDiscrepancy_ = true;
         return this;
     }
 
@@ -134,13 +151,23 @@ public class MakeMCAmericanEngine {
         return this;
     }
 
+    /**
+     * Whether the calibration uses a Sobol sequence, C++'s {@code RNG_Calibration}. As in C++, it uses the same kind of
+     * numbers as the pricing if this is not called.
+     */
+    public MakeMCAmericanEngine withLowDiscrepancyCalibration(final boolean b) {
+        this.lowDiscrepancyCalibration_ = b;
+        return this;
+    }
+
     public PricingEngine value() {
         QL.require(steps_ != McSimulation.NULL_SAMPLES || stepsPerYear_ != McSimulation.NULL_SAMPLES,
                 "number of steps not given");
         QL.require(steps_ == McSimulation.NULL_SAMPLES || stepsPerYear_ == McSimulation.NULL_SAMPLES,
                 "number of steps overspecified");
-        return new MCAmericanEngine(process_, steps_, stepsPerYear_, antithetic_, controlVariate_, samples_,
-                tolerance_, maxSamples_, seed_, polynomialOrder_, polynomialType_, calibrationSamples_,
-                antitheticCalibration_, seedCalibration_);
+        return new MCAmericanEngine(process_, steps_, stepsPerYear_, antithetic_, controlVariate_, samples_, tolerance_,
+                maxSamples_, seed_, polynomialOrder_, polynomialType_, calibrationSamples_, antitheticCalibration_,
+                seedCalibration_, lowDiscrepancy_,
+                lowDiscrepancyCalibration_ != null ? lowDiscrepancyCalibration_ : lowDiscrepancy_);
     }
 }

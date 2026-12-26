@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.function.ToDoubleFunction;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.util.Observer;
 
 /**
@@ -50,7 +51,7 @@ public class MultiCompositeQuote extends Quote implements Observer {
 
     private final List<Handle<? extends Quote>> elements_;
     private final ToDoubleFunction<double[]> f_;
-    private double value_ = Double.NaN; // serves as Null<Real> sentinel: NaN means "not computed yet"
+    private double value_ = Constants.NULL_REAL; // not calculated yet
 
     public MultiCompositeQuote(final List<Handle<? extends Quote>> elements,
                                final ToDoubleFunction<double[]> f) {
@@ -68,7 +69,7 @@ public class MultiCompositeQuote extends Quote implements Observer {
 
     @Override
     public double value() {
-        if (Double.isNaN(value_)) {
+        if (value_ == Constants.NULL_REAL) {
             QL.ensure(isValid(), "invalid MultiCompositeQuote");
             final double[] args = new double[elements_.size()];
             for (int i = 0; i < args.length; ++i) {
@@ -91,7 +92,7 @@ public class MultiCompositeQuote extends Quote implements Observer {
 
     @Override
     public void update() {
-        value_ = Double.NaN;
+        value_ = Constants.NULL_REAL;
         notifyObservers();
     }
 }

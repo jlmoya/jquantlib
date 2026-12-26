@@ -32,6 +32,7 @@ import org.jquantlib.QL;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
+import org.jquantlib.math.Constants;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.termstructures.InflationTermStructure;
 import org.jquantlib.termstructures.volatilities.VolatilityTermStructure;
@@ -74,7 +75,7 @@ public abstract class YoYOptionletVolatilitySurface extends VolatilityTermStruct
     /** Displacement for shifted-lognormal vols. C++ enforces 0 or 1. */
     protected final double displacement_;
     /** Surface base-level volatility (acts as zero-time bootstrap value). NaN until set. */
-    protected double baseLevel_ = Double.NaN;
+    protected double baseLevel_ = Constants.NULL_REAL;
 
     //
     // public constructors
@@ -155,7 +156,7 @@ public abstract class YoYOptionletVolatilitySurface extends VolatilityTermStruct
      * Base-level volatility — bootstrapping zero-time value. Throws if not set (mirrors C++ {@code QL_REQUIRE}).
      */
     public double baseLevel() {
-        QL.require(!Double.isNaN(baseLevel_), "Base volatility, for baseDate(), not set.");
+        QL.require(baseLevel_ != Constants.NULL_REAL, "Base volatility, for baseDate(), not set.");
         return baseLevel_;
     }
 

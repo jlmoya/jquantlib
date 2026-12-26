@@ -287,7 +287,7 @@ public class AbstractInterpolation2D implements Interpolation2D {
         private boolean extraSafetyChecksX() {
             if ( new Settings().isExtraSafetyChecks() ) {
                 for ( int i = 0; i < vx.size() - 1; i++ ) {
-                    if ( vx.get(i) > vx.get(i + 1) )
+                    if ( !(vx.get(i + 1) > vx.get(i)) )
                         return false;
                 }
             }
@@ -297,7 +297,7 @@ public class AbstractInterpolation2D implements Interpolation2D {
         private boolean extraSafetyChecksY() {
             if ( new Settings().isExtraSafetyChecks() ) {
                 for ( int i = 0; i < vy.size() - 1; i++ ) {
-                    if ( vy.get(i) > vy.get(i + 1) )
+                    if ( !(vy.get(i + 1) > vy.get(i)) )
                         return false;
                 }
             }

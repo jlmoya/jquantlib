@@ -24,6 +24,7 @@
  */
 package org.jquantlib.experimental.processes;
 
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.StochasticProcess1D;
 import org.jquantlib.quotes.Handle;
@@ -114,8 +115,8 @@ public class ExtendedBlackScholesMertonProcess extends GeneralizedBlackScholesPr
             final double diffusionterm = 0.5 * (sigma1 + sigma0);
             return apply(x0, driftterm * dt + diffusionterm * Math.sqrt(dt) * dw);
         }
-        default:
-            throw new IllegalStateException("unknown discretization scheme");
+        case null:
+            throw new LibraryException("unknown discretization scheme");
         }
     }
 

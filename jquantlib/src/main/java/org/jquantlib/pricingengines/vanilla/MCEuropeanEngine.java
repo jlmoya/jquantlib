@@ -39,10 +39,8 @@ import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 /**
  * European option pricing engine using Monte Carlo simulation.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/vanilla/mceuropeanengine.hpp} (Phase 5h.5-MC-INFRA WI-8). Specialised for
- * {@code RNG = PseudoRandom} (Mersenne-Twister +InverseCumulativeNormal) — quasi-random / low-discrepancy variants are
- * deferred to Phase 5h.5-MC-INFRA-b.
+ * <p>Java port of {@code ql/pricingengines/vanilla/mceuropeanengine.hpp}. The template argument {@code RNG} is an
+ * argument of the constructor.
  *
  * <p>Cross-validates against {@code AnalyticEuropeanEngine} —
  * convergence to the closed-form Black-Scholes price as N→∞.
@@ -54,8 +52,20 @@ public class MCEuropeanEngine extends MCVanillaEngine {
     public MCEuropeanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCEuropeanEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate,
-                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed);
+                /* controlVariate=*/ false, requiredSamples, requiredTolerance, maxSamples, seed, lowDiscrepancy);
     }
 
     @Override

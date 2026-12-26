@@ -40,6 +40,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.exercise.RebatedExercise;
 import org.jquantlib.instruments.*;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -261,8 +262,7 @@ public class Gaussian1dNonstandardSwaptionEngine extends NonstandardSwaption.Eng
         final double[][] npvp0 = new double[withProbabilities ? idx - minIdxAlive + 2 : 0][gridSize];
         final double[][] npvp1 = new double[npvp0.length][gridSize];
 
-        // Sentinel: NaN ≡ C++ Null<Real>() meaning "no expiry1Time yet"
-        double expiry1Time = Double.NaN;
+        double expiry1Time = Constants.NULL_REAL;
         Date expiry0;
         double expiry0Time;
 
@@ -292,7 +292,7 @@ public class Gaussian1dNonstandardSwaptionEngine extends NonstandardSwaption.Eng
                 final double zk = grid.state(k);
                 double price = 0.0;
 
-                if ( !Double.isNaN(expiry1Time) ) {
+                if ( expiry1Time != Constants.NULL_REAL ) {
                     final double zSpreadDf = oas_.empty()
                             ? 1.0
                             : JQuantMath.exp(-oas_.currentLink().value() * (expiry1Time - expiry0Time));

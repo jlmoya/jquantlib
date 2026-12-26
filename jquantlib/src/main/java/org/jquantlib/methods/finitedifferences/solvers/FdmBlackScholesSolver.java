@@ -21,6 +21,7 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.operators.FdmBlackScholesOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
@@ -58,12 +59,12 @@ public class FdmBlackScholesSolver extends LazyObject {
      */
     public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
             final FdmSolverDesc solverDesc) {
-        this(process, strike, solverDesc, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, strike, solverDesc, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
             final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc) {
-        this(process, strike, solverDesc, schemeDesc, false, Double.NaN);
+        this(process, strike, solverDesc, schemeDesc, false, -Constants.NULL_REAL);
     }
 
     /**
@@ -96,7 +97,7 @@ public class FdmBlackScholesSolver extends LazyObject {
 
     public FdmBlackScholesSolver(final GeneralizedBlackScholesProcess process, final double strike,
             final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc, final boolean localVol) {
-        this(process, strike, solverDesc, schemeDesc, localVol, Double.NaN, null);
+        this(process, strike, solverDesc, schemeDesc, localVol, -Constants.NULL_REAL, null);
     }
 
     @Override

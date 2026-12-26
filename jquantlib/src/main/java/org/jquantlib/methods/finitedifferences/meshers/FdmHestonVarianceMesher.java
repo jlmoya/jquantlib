@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.math.distributions.InverseNonCentralCumulativeChiSquareDistribution;
@@ -157,8 +158,8 @@ public class FdmHestonVarianceMesher extends Fdm1dMesher {
             dplus[i]      = vGrid[i + 1] - vGrid[i];
             dminus[i + 1] = dplus[i];
         }
-        dplus[size - 1] = Double.NaN;
-        dminus[0]       = Double.NaN;
+        dplus[size - 1] = Constants.NULL_REAL;
+        dminus[0]       = Constants.NULL_REAL;
     }
 
     public FdmHestonVarianceMesher(final int size, final HestonProcess process, final double maturity,

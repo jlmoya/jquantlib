@@ -43,6 +43,7 @@ import org.jquantlib.indexes.IborIndex;
 import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.*;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.CubicInterpolation;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -301,8 +302,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
 
         Date expiry0;
         double event0Time;
-        // Sentinel: NaN ≡ C++ Null<Real>() meaning "no event1Time yet"
-        double event1Time = Double.NaN;
+        double event1Time = Constants.NULL_REAL;
 
         // do { ... } while (--idx >= -1)
         do {
@@ -337,7 +337,7 @@ public class Gaussian1dFloatFloatSwaptionEngine extends FloatFloatSwaption.Engin
                 double price = 0.0;
                 double pricea = 0.0;
 
-                if ( !Double.isNaN(event1Time) ) {
+                if ( event1Time != Constants.NULL_REAL ) {
                     final double zSpreadDf = oas_.empty()
                             ? 1.0
                             : JQuantMath.exp(-oas_.currentLink().value() * (event1Time - event0Time));

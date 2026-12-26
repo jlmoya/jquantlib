@@ -31,6 +31,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
@@ -173,8 +174,8 @@ public class FdHestonRebateEngine extends BarrierOption.EngineImpl {
         final double bound = JQuantMath.log(args.barrier);
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid,
                 FdmBlackScholesMesher.processHelper(process.s0(), process.dividendYield(), process.riskFreeRate(),
-                        vMesher.volaEstimate()), maturity, payoff.strike(), down ? bound : Double.NaN,
-                down ? Double.NaN : bound, 0.0001, 1.5, Double.NaN, Double.NaN, dividends);
+                        vMesher.volaEstimate()), maturity, payoff.strike(), down ? bound : Constants.NULL_REAL,
+                down ? Constants.NULL_REAL : bound, 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, dividends);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher, vMesher);
 

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.Collection;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.Ops;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.distributions.StochasticCollocationInvCDF;
@@ -47,7 +48,7 @@ public class StochasticCollocationInvCDFTest {
                 : u -> -Math.log(1.0 - u);
         final String tail = in.getString("tail");
         final StochasticCollocationInvCDF f = new StochasticCollocationInvCDF(target, in.getInt("order"),
-                "max".equals(tail) ? 0.99999 : Double.NaN, "min".equals(tail) ? 0.0001 : Double.NaN);
+                "max".equals(tail) ? 0.99999 : Constants.NULL_REAL, "min".equals(tail) ? 0.0001 : Constants.NULL_REAL);
 
         final JSONObject expected = (JSONObject) REFERENCE.getCase(name).expectedRaw();
         check("by_probability", f, in.getJSONArray("u"), expected);

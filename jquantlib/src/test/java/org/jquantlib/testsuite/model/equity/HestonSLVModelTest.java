@@ -513,12 +513,12 @@ public class HestonSLVModelTest {
         final FdmLinearOpComposite uniformBSFwdOp = new FdmBlackScholesFwdOp(uniformMesher, process, s0, false);
 
         final FdmMesher concentratedMesher = new FdmMesherComposite(new FdmBlackScholesMesher(xGrid, process, maturity,
-                s0, Double.NaN, Double.NaN, 0.0001, 1.5, s0, 0.1, null));
+                s0, Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, s0, 0.1, null));
         final FdmLinearOpComposite concentratedBSFwdOp = new FdmBlackScholesFwdOp(concentratedMesher, process, s0,
                 false);
 
         final FdmMesher shiftedMesher = new FdmMesherComposite(new FdmBlackScholesMesher(xGrid, process, maturity, s0,
-                Double.NaN, Double.NaN, 0.0001, 1.5, s0 * 1.1, 0.2, null));
+                Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, s0 * 1.1, 0.2, null));
         final FdmLinearOpComposite shiftedBSFwdOp = new FdmBlackScholesFwdOp(shiftedMesher, process, s0, false);
 
         final double tol = 0.02;
@@ -911,9 +911,9 @@ public class HestonSLVModelTest {
                 final FdmMesher uniformMesher = new FdmMesherComposite(
                         new FdmBlackScholesMesher(xGrid, process, maturity, s0));
                 final FdmMesher concentratedMesher = new FdmMesherComposite(new FdmBlackScholesMesher(xGrid, process,
-                        maturity, s0, Double.NaN, Double.NaN, 0.0001, 1.5, s0, 0.1, null));
+                        maturity, s0, Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, s0, 0.1, null));
                 final FdmMesher shiftedMesher = new FdmMesherComposite(new FdmBlackScholesMesher(xGrid, process,
-                        maturity, s0, Double.NaN, Double.NaN, 0.0001, 1.5, s0 * 1.1, 0.2, null));
+                        maturity, s0, Constants.NULL_REAL, Constants.NULL_REAL, 0.0001, 1.5, s0 * 1.1, 0.2, null));
 
                 final StrikedTypePayoff payoff = new PlainVanillaPayoff(Option.Type.Call, strikes[j]);
                 final double expected = npv(new VanillaOption(payoff, new EuropeanExercise(maturityDate)), engine);
@@ -1030,7 +1030,7 @@ public class HestonSLVModelTest {
                 assertEquals("Heston, strike " + strike + ", " + maturity, analyticNPV, npv(option, hestonEngine), tol);
                 assertEquals("local volatility, strike " + strike + ", " + maturity, analyticNPV,
                         npv(option, new FdBlackScholesVanillaEngine(bsProcess, 201, 801, 0, FdmSchemeDesc.Douglas(),
-                                true, Double.NaN)),
+                                true, -Constants.NULL_REAL)),
                         tol);
             }
         }

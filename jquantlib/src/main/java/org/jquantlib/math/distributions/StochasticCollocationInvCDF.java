@@ -58,7 +58,7 @@ public class StochasticCollocationInvCDF implements Ops.DoubleOp {
      * Construct using the default sigma = 1.0 (no rescaling).
      */
     public StochasticCollocationInvCDF(final Ops.DoubleOp invCDF, final int lagrangeOrder) {
-        this(invCDF, lagrangeOrder, Double.NaN, Double.NaN);
+        this(invCDF, lagrangeOrder, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 
     /**
@@ -66,14 +66,14 @@ public class StochasticCollocationInvCDF implements Ops.DoubleOp {
      *
      * @param invCDF        target inverse CDF, taken as a black box
      * @param lagrangeOrder Gauss–Hermite order (number of nodes)
-     * @param pMax          upper-tail probability (use {@code Double.NaN} for the default)
+     * @param pMax          upper-tail probability (use {@code Constants.NULL_REAL} for the default)
      */
     public StochasticCollocationInvCDF(final Ops.DoubleOp invCDF, final int lagrangeOrder, final double pMax) {
-        this(invCDF, lagrangeOrder, pMax, Double.NaN);
+        this(invCDF, lagrangeOrder, pMax, Constants.NULL_REAL);
     }
 
     /**
-     * Construct rescaled by {@code pMax} (if not NaN), else by {@code pMin} (if not NaN), else sigma = 1.0.
+     * Construct rescaled by {@code pMax} (if given), else by {@code pMin} (if given), else sigma = 1.0.
      *
      * <p>Faithful transcription of the C++ constructor:
      * <pre>
@@ -99,9 +99,9 @@ public class StochasticCollocationInvCDF implements Ops.DoubleOp {
         // C++ Array<.> nodes are stored in ascending order after the
         // tridiagonal QR; x_.back() = x_[n-1], x_.front() = x_[0].
         final InverseCumulativeNormal invNormal = new InverseCumulativeNormal();
-        if ( !Double.isNaN(pMax) ) {
+        if ( pMax != Constants.NULL_REAL ) {
             this.sigma_ = x_[n - 1] / invNormal.op(pMax);
-        } else if ( !Double.isNaN(pMin) ) {
+        } else if ( pMin != Constants.NULL_REAL ) {
             this.sigma_ = x_[0] / invNormal.op(pMin);
         } else {
             this.sigma_ = 1.0;

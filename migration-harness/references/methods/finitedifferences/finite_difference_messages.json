@@ -146,6 +146,16 @@
       "name": "CIR, solve"
     },
     {
+      "expected": "time (1.5) is past max curve time (1)",
+      "inputs": {},
+      "name": "Ornstein-Uhlenbeck, after the end of the curve"
+    },
+    {
+      "expected": "time (1.5) is past max curve time (1)",
+      "inputs": {},
+      "name": "extended Ornstein-Uhlenbeck, after the end of the curve"
+    },
+    {
       "expected": "not implemented",
       "inputs": {},
       "name": "Bates, matrix"
@@ -248,7 +258,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T19:23:58Z",
+  "generated_at": "2026-12-26T02:50:08Z",
   "generated_by": "finite_difference_messages_probe",
   "test_group": "methods/finitedifferences/finite_difference_messages"
 }

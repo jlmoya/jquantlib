@@ -25,6 +25,7 @@
 package org.jquantlib.experimental.credit;
 
 import org.jquantlib.QL;
+import org.jquantlib.Settings;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.lang.annotation.Time;
 import org.jquantlib.model.shortrate.onefactormodels.OneFactorAffineModel;
@@ -138,7 +139,9 @@ public class OneFactorAffineSurvivalStructure extends HazardRateStructure {
 
     public double conditionalSurvivalProbability(final @Time double tFwd, final @Time double tgt, final double yVal,
             final boolean extrapolate) {
-        QL.require(tgt >= tFwd, "Incorrect dates ordering.");
+        if ( new Settings().isExtraSafetyChecks() ) {
+            QL.require(tgt >= tFwd, "Incorrect dates ordering.");
+        }
         checkRange(tFwd, extrapolate);
         checkRange(tgt, extrapolate);
         return conditionalSurvivalProbabilityImpl(tFwd, tgt, yVal);

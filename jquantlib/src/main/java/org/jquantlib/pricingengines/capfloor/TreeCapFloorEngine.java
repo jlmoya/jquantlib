@@ -20,6 +20,7 @@ import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.methods.lattices.Lattice;
 import org.jquantlib.model.shortrate.ShortRateModel;
 import org.jquantlib.model.shortrate.onefactormodels.TermStructureConsistentModel;
+import org.jquantlib.pricingengines.LatticeShortRateModelEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.termstructures.YieldTermStructure;
 import org.jquantlib.time.Date;
@@ -28,79 +29,46 @@ import org.jquantlib.time.TimeGrid;
 import java.util.List;
 
 /**
- * Numerical lattice engine for cap/floors.
+ * Numerical lattice engine for cap/floors. Mirrors {@code ql/pricingengines/capfloor/treecapfloorengine.{hpp,cpp}}.
  *
- * <p>Java port of {@code QuantLib v1.42.1
- * ql/pricingengines/capfloor/treecapfloorengine.{hpp,cpp}} (Phase 2 L3-D). Mirrors the same pattern as
- * {@link org.jquantlib.pricingengines.swaption.TreeSwaptionEngine}: build a {@link DiscretizedCapFloor}, lay it on the
- * model's tree (built either from explicit time grid or a step count + mandatory times), roll back to the cap's first
- * start date, and read off the present value.
- *
- * <p>C++ inherits from {@code LatticeShortRateModelEngine}; Java has no
- * such generic engine, so this class extends {@link CapFloor.Engine} directly and carries the model + step config as
- * private fields.
+ * <p>The term structure is only needed when the short-rate model cannot provide one itself.
  */
-public class TreeCapFloorEngine extends CapFloor.Engine {
+public class TreeCapFloorEngine extends LatticeShortRateModelEngine< CapFloor.Arguments, CapFloor.Results > {
 
-    private final ShortRateModel model_;
-    private final TimeGrid timeGrid_;
-    private final int timeSteps_;
-    private final Lattice lattice_;
     private final Handle< YieldTermStructure > termStructure_;
 
-    /** Build with a step count; the grid is constructed lazily from the cap's mandatory times in {@link #calculate()}. */
-    public TreeCapFloorEngine(final ShortRateModel model, final int timeSteps,
-            final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeSteps_ = timeSteps;
-        this.timeGrid_ = null;
-        this.lattice_ = null;
-        this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
-    }
-
-    /** Step-count overload without a term structure (model must be {@link TermStructureConsistentModel}). */
     public TreeCapFloorEngine(final ShortRateModel model, final int timeSteps) {
         this(model, timeSteps, new Handle< YieldTermStructure >());
     }
 
-    /** Build with an explicit time grid; the model's tree is built on this grid up-front. */
-    public TreeCapFloorEngine(final ShortRateModel model, final TimeGrid grid,
+    public TreeCapFloorEngine(final ShortRateModel model, final int timeSteps,
             final Handle< YieldTermStructure > termStructure) {
-        super();
-        this.model_ = model;
-        this.timeGrid_ = grid;
-        this.timeSteps_ = 0;
-        this.lattice_ = (model != null) ? model.tree(grid) : null;
+        super(model, timeSteps, new CapFloor.ArgumentsImpl(), new CapFloor.ResultsImpl());
         this.termStructure_ = termStructure;
-        if ( this.model_ != null ) {
-            this.model_.addObserver(this);
-        }
-        if ( this.termStructure_ != null ) {
-            this.termStructure_.addObserver(this);
-        }
+        this.termStructure_.addObserver(this);
     }
 
     public TreeCapFloorEngine(final ShortRateModel model, final TimeGrid grid) {
         this(model, grid, new Handle< YieldTermStructure >());
     }
 
+    public TreeCapFloorEngine(final ShortRateModel model, final TimeGrid grid,
+            final Handle< YieldTermStructure > termStructure) {
+        super(model, grid, new CapFloor.ArgumentsImpl(), new CapFloor.ResultsImpl());
+        this.termStructure_ = termStructure;
+        this.termStructure_.addObserver(this);
+    }
+
     @Override
     public void calculate() /* @ReadOnly */ {
-        QL.require(model_ != null, "no model specified");
+        QL.require(!model_.empty(), "no model specified");
 
         final CapFloor.ArgumentsImpl args = (CapFloor.ArgumentsImpl) arguments_;
         final CapFloor.ResultsImpl results = (CapFloor.ResultsImpl) results_;
 
         final Date referenceDate;
         final DayCounter dayCounter;
-        if ( model_ instanceof TermStructureConsistentModel tsm ) {
+        if ( model() instanceof TermStructureConsistentModel tsm ) {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
@@ -116,7 +84,7 @@ public class TreeCapFloorEngine extends CapFloor.Engine {
         } else {
             final List< Double > mandatory = capfloor.mandatoryTimes();
             final TimeGrid grid = new TimeGrid(mandatory, timeSteps_);
-            lattice = model_.tree(grid);
+            lattice = model().tree(grid);
         }
 
         final double firstTime = dayCounter.yearFraction(referenceDate, args.startDates[0]);

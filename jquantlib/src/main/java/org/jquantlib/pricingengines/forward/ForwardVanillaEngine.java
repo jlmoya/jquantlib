@@ -58,7 +58,7 @@ public class ForwardVanillaEngine extends ForwardVanillaOption.EngineImpl {
     }
 
     protected static boolean isNull(final double x) {
-        return x == Constants.NULL_REAL || Double.isNaN(x);
+        return x == Constants.NULL_REAL;
     }
 
     /** Build inner engine and set up its arguments from {@link #arguments_}. */

@@ -27,6 +27,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMultiStrikeMesher;
@@ -187,7 +188,7 @@ public class FdHestonHullWhiteVanillaEngine
         }
 
         // 2. Mesher
-        final HestonProcess process = model.process();
+        final HestonProcess process = model().process();
         final double maturity = process.time(args.exercise.lastDate());
 
         // 2.1 The variance mesher
@@ -202,8 +203,8 @@ public class FdHestonHullWhiteVanillaEngine
 
         final Fdm1dMesher equityMesher;
         if ( strikes.length == 0 ) {
-            equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, payoff.strike(), Double.NaN, Double.NaN,
-                    0.0001, 1.5, payoff.strike(), 0.1, dividends);
+            equityMesher = new FdmBlackScholesMesher(xGrid, bsProcess, maturity, payoff.strike(), Constants.NULL_REAL,
+                    Constants.NULL_REAL, 0.0001, 1.5, payoff.strike(), 0.1, dividends);
         } else {
             QL.require(dividends.isEmpty(), "multiple strikes engine does not work with discrete dividends");
             equityMesher = new FdmBlackScholesMultiStrikeMesher(xGrid, bsProcess, maturity, strikes, 0.0001, 1.5,
@@ -246,8 +247,8 @@ public class FdHestonHullWhiteVanillaEngine
         }
 
         if ( controlVariate ) {
-            final AnalyticHestonEngine analyticEngine = new AnalyticHestonEngine(model, 164);
-            final FdHestonVanillaEngine fdEngine = new FdHestonVanillaEngine(model, tGrid, xGrid, vGrid, dampingSteps,
+            final AnalyticHestonEngine analyticEngine = new AnalyticHestonEngine(model(), 164);
+            final FdHestonVanillaEngine fdEngine = new FdHestonVanillaEngine(model(), tGrid, xGrid, vGrid, dampingSteps,
                     schemeDesc);
             fdEngine.enableMultipleStrikesCaching(strikes);
             final Exercise exercise = new EuropeanExercise(args.exercise.lastDate());

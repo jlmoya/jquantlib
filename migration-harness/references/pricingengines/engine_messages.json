@@ -61,6 +61,36 @@
       "name": "implied/negative guess"
     },
     {
+      "expected": "stdDev guess (nan) must be non-negative",
+      "inputs": {},
+      "name": "implied/guess is not a number"
+    },
+    {
+      "expected": 0.2499995140154987,
+      "inputs": {},
+      "name": "implied/type, displaced"
+    },
+    {
+      "expected": 0.2499997615814209,
+      "inputs": {},
+      "name": "implied/type, guess"
+    },
+    {
+      "expected": 0.249755859375,
+      "inputs": {},
+      "name": "implied/type, accuracy"
+    },
+    {
+      "expected": "maximum number of function evaluations (2) exceeded",
+      "inputs": {},
+      "name": "implied/type, iterations"
+    },
+    {
+      "expected": 0.2493963448850802,
+      "inputs": {},
+      "name": "implied/type, no guess"
+    },
+    {
       "expected": "blackPrice (-0.5) must be non-negative",
       "inputs": {},
       "name": "approximation/price"
@@ -79,6 +109,11 @@
       "expected": "strike + displacement (-0.04 + 0.01) must be non-negative",
       "inputs": {},
       "name": "rs/strike"
+    },
+    {
+      "expected": "stdDev guess (nan) must be non-negative",
+      "inputs": {},
+      "name": "lirs/guess is not a number"
     },
     {
       "expected": "option price (-0.5) must be non-negative",
@@ -214,6 +249,81 @@
       "expected": " no choosing date given",
       "inputs": {},
       "name": "chooser/no date"
+    },
+    {
+      "expected": "Risk-free rate and dividend yield musthave the same day counter",
+      "inputs": {},
+      "name": "chooser/day counter of the dividend"
+    },
+    {
+      "expected": "Risk-free rate and volatility musthave the same day counter",
+      "inputs": {},
+      "name": "chooser/day counter of the volatility"
+    },
+    {
+      "expected": "Only Linear and Inverse payoffs are supported in DiscountingPerpetualFuturesEngine",
+      "inputs": {},
+      "name": "perpetual/quanto"
+    },
+    {
+      "expected": "domestic discounting term structure handle is empty",
+      "inputs": {},
+      "name": "perpetual/no domestic curve"
+    },
+    {
+      "expected": "foreign discounting term structure handle is empty",
+      "inputs": {},
+      "name": "perpetual/no foreign curve"
+    },
+    {
+      "expected": "asset spot handle is empty",
+      "inputs": {},
+      "name": "perpetual/no asset"
+    },
+    {
+      "expected": "fundingRate at max time is negative. Because the last funding rate is flatly extrapolated, integral diverges.",
+      "inputs": {},
+      "name": "perpetual/negative funding rate"
+    },
+    {
+      "expected": "Unknown interpolation type",
+      "inputs": {},
+      "name": "perpetual/no interpolation"
+    },
+    {
+      "expected": "unknown payoff type",
+      "inputs": {},
+      "name": "perpetual/no payoff type"
+    },
+    {
+      "expected": "unknown funding type",
+      "inputs": {},
+      "name": "perpetual/no funding type"
+    },
+    {
+      "expected": "fundingTimes is empty",
+      "inputs": {},
+      "name": "perpetual/no times"
+    },
+    {
+      "expected": "fundingRates is empty",
+      "inputs": {},
+      "name": "perpetual/no rates"
+    },
+    {
+      "expected": "interestRateDiffs is empty",
+      "inputs": {},
+      "name": "perpetual/no differences"
+    },
+    {
+      "expected": "fundingTimes and fundingRates must have the same size.",
+      "inputs": {},
+      "name": "perpetual/more rates"
+    },
+    {
+      "expected": "fundingTimes and interestRateDiffs must have the same size.",
+      "inputs": {},
+      "name": "perpetual/more differences"
     },
     {
       "expected": " no choosing date given",
@@ -548,7 +658,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T21:28:56Z",
+  "generated_at": "2026-12-26T03:41:14Z",
   "generated_by": "engine_messages_probe",
   "test_group": "pricingengines/engine_messages"
 }

@@ -290,7 +290,7 @@ public abstract class AbstractInterpolation implements Interpolation {
         private boolean extraSafetyChecks() {
             if ( new Settings().isExtraSafetyChecks() ) {
                 for ( int i = 0; i < vx.size() - 1; i++ ) {
-                    if ( vx.get(i) > vx.get(i + 1) )
+                    if ( !(vx.get(i + 1) > vx.get(i)) )
                         return false;
                 }
             }

@@ -39,6 +39,8 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 
 /**
  * SVI-interpolated smile section.
@@ -47,9 +49,7 @@ import org.jquantlib.time.Date;
  * {@code ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp}}. Calibrates an {@link SviInterpolation} to a
  * set of market strike/volatility pairs and exposes the calibrated surface as a {@link SmileSection}.
  *
- * <p>Java single-inheritance precludes the C++ double-inheritance from
- * {@code SmileSection} and {@code LazyObject}; same dirty-flag pattern as
- * {@link org.jquantlib.termstructures.volatilities.SabrInterpolatedSmileSection}.
+ * <p>A Java class has one base class, so the section holds the lazy object that C++ derives it from.
  *
  * <p>Phase 4f WI-1.
  */
@@ -77,8 +77,9 @@ public class SviInterpolatedSmileSection extends SmileSection {
     private final EndCriteria endCriteria_;
     private final OptimizationMethod method_;
 
-    /** Dirty flag: true until {@link #performCalculations()} has run. */
-    private boolean dirty_ = true;
+    private final Calculation calculation_ = new Calculation();
+    /** A field, as the observers are held weakly. */
+    private final Observer forwarder_ = this::notifyObservers;
 
     /** The calibrated SVI interpolation (recreated each calculate()). */
     private SviInterpolation sviInterpolation_;
@@ -155,6 +156,7 @@ public class SviInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
+        calculation_.addObserver(forwarder_);
         forward_.addObserver(this);
         atmVolatility_.addObserver(this);
         for ( final Handle< Quote > vol : volHandles_ )
@@ -220,11 +222,47 @@ public class SviInterpolatedSmileSection extends SmileSection {
         return quotes;
     }
 
-    private void ensureCalculated() {
-        if ( dirty_ ) {
-            performCalculations();
-            dirty_ = false;
+    /** C++ derives the section from LazyObject too. */
+    private final class Calculation extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            SviInterpolatedSmileSection.this.performCalculations();
         }
+
+        void run() {
+            calculate();
+        }
+    }
+
+    @Override
+    public void update() {
+        calculation_.update();
+        super.update();
+    }
+
+    public boolean isCalculated() {
+        return calculation_.isCalculated();
+    }
+
+    public void recalculate() {
+        calculation_.recalculate();
+    }
+
+    public void freeze() {
+        calculation_.freeze();
+    }
+
+    public void unfreeze() {
+        calculation_.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        calculation_.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation_.forwardFirstNotificationOnly();
     }
 
     private void performCalculations() {
@@ -256,79 +294,72 @@ public class SviInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double minStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[0];
     }
 
     @Override
     public double maxStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[actualStrikes_.length - 1];
     }
 
     @Override
     public double atmLevel() {
-        ensureCalculated();
+        calculation_.run();
         return forwardValue_;
     }
 
     @Override
     protected double volatilityImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.op(strike, true);
     }
 
     @Override
     protected double varianceImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         final double v = sviInterpolation_.op(strike, true);
         return v * v * exerciseTime();
     }
 
     public double a() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.a();
     }
 
     public double b() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.b();
     }
 
     public double sigma() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.sigma();
     }
 
     public double rho() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.rho();
     }
 
     public double m() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.m();
     }
 
     public double rmsError() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.rmsError();
     }
 
     public double maxError() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.maxError();
     }
 
     public EndCriteria.Type endCriteria() {
-        ensureCalculated();
+        calculation_.run();
         return sviInterpolation_.endCriteria();
-    }
-
-    @Override
-    public void update() {
-        dirty_ = true;
-        notifyObservers();
-        super.update();
     }
 }

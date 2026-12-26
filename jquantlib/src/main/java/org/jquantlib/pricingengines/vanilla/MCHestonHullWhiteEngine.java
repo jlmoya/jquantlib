@@ -27,12 +27,12 @@ import org.jquantlib.instruments.EuropeanOption;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Payoff;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.CppMath;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.matrixutilities.Array;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.MultiPath;
 import org.jquantlib.methods.montecarlo.MultiPathGenerator;
@@ -65,8 +65,7 @@ import org.jquantlib.time.TimeGrid;
  * process with the analytic Heston / Hull-White semi-closed-form pricer ({@link AnalyticHestonHullWhiteEngine}) as the
  * CV value. Negative deep-OTM CV values are clipped to zero just like in the C++ {@code calculate()} hook.
  *
- * <p>Specialised for {@code RNG = PseudoRandom} (Mersenne-Twister +
- * {@code InverseCumulativeNormal}) — quasi-random / low-discrepancy variants are deferred.
+ * <p>The template argument {@code RNG} is an argument of the constructor.
  *
  * @author JQuantLib
  * @see HybridHestonHullWhiteProcess
@@ -89,6 +88,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
     protected final boolean antitheticVariate_;
     protected final boolean controlVariate_;
     protected final long seed_;
+    protected final boolean lowDiscrepancy_;
 
     /** Lazily-built delegate that owns the {@link MonteCarloModel}. */
     protected McSimulation< MultiPath > simulation_;
@@ -103,11 +103,23 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
      * requiredSamples, requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} ({@code Integer.MAX_VALUE})
-     * or {@link McSimulation#NULL_TOLERANCE} ({@code NaN}) for "not specified".
+     * or {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     public MCHestonHullWhiteEngine(final HybridHestonHullWhiteProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, antitheticVariate, controlVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCHestonHullWhiteEngine(final HybridHestonHullWhiteProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean antitheticVariate, final boolean controlVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         QL.require(process != null, "null hybrid Heston / Hull-White process");
         QL.require(timeSteps != McSimulation.NULL_SAMPLES || timeStepsPerYear != McSimulation.NULL_SAMPLES,
@@ -126,6 +138,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -151,7 +164,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
     /**
      * Builds a Gaussian-driven {@link MultiPathGenerator} for the underlying {@link HybridHestonHullWhiteProcess}.
      * Mirrors C++ {@code MCVanillaEngine::pathGenerator()} specialised to
-     * {@code MC = MultiVariate, RNG = PseudoRandom}.
+     * {@code MC = MultiVariate}.
      */
     protected MonteCarloModel.PathGeneratorAdapter< MultiPath > pathGenerator() {
         return makeGenerator(process_);
@@ -170,12 +183,11 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
     private MonteCarloModel.PathGeneratorAdapter< MultiPath > makeGenerator(final HybridHestonHullWhiteProcess proc) {
         final TimeGrid grid = timeGrid();
         final int dimensions = proc.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed_);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new MultiPathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                proc, grid, gsg, /* brownianBridge */ false);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy_
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed_)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed_);
+        final MultiPathGenerator< RandomSequenceGeneratorIntf > gen = new MultiPathGenerator<>(proc, grid, generator,
+                /* brownianBridge */ false);
         return new MonteCarloModel.MultiPathGeneratorAdapterImpl(gen);
     }
 
@@ -241,7 +253,7 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
             cvOption.setPricingEngine(controlPricingEngine());
             cvValue = cvOption.NPV();
         } else {
-            cvValue = Double.NaN;
+            cvValue = Constants.NULL_REAL;
         }
 
         final double cvValueFinal = cvValue;
@@ -284,7 +296,9 @@ public class MCHestonHullWhiteEngine extends OneAssetOption.EngineImpl {
             value = CppMath.max(0.0, value);
         }
         r.value = value;
-        r.errorEstimate = this.simulation_.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            r.errorEstimate = this.simulation_.errorEstimate();
+        }
     }
 
     //

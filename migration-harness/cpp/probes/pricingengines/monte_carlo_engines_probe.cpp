@@ -84,6 +84,9 @@ int main() {
             addEarly(std::string("american") + (control ? " control" : "") + suffix, early,
                 MakeMCAmericanEngine<PseudoRandom>(bs).withSteps(8).withAntitheticVariate(a)
                     .withControlVariate(control).withSamples(500).withCalibrationSamples(300).withSeed(42));
+        addEarly("american digital control" + suffix, digital,
+                 MakeMCAmericanEngine<PseudoRandom>(bs).withSteps(8).withAntitheticVariate(a).withControlVariate()
+                     .withSamples(500).withCalibrationSamples(300).withSeed(42));
         addEarly("bermudan" + suffix, some, MakeMCAmericanEngine<PseudoRandom>(bs).withStepsPerYear(7)
                                                 .withAntitheticVariate(a).withAntitheticVariateCalibration(!a)
                                                 .withSeedCalibration(7).withPolynomialOrder(3)

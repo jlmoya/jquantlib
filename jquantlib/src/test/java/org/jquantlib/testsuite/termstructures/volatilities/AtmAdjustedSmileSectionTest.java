@@ -155,7 +155,7 @@ public class AtmAdjustedSmileSectionTest {
     public void testNullSentinelHandling() {
         final FlatSmileSection src = sourceA();
         // NaN sentinel
-        final AtmAdjustedSmileSection s1 = new AtmAdjustedSmileSection(src, Double.NaN, false);
+        final AtmAdjustedSmileSection s1 = new AtmAdjustedSmileSection(src, Constants.NULL_REAL, false);
         assertEquals(src.atmLevel(), s1.atmLevel(), TOL_EXACT);
 
         // NULL_REAL sentinel

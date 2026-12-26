@@ -65,7 +65,6 @@ public class EurodollarFuturesImpliedStdDevQuote extends LazyObject {
     private double impliedStdev_;
     private final double strike_;
     private final double accuracy_;
-    @SuppressWarnings("unused")
     private final int maxIter_;
     private final Handle<? extends Quote> forward_;
     private final Handle<? extends Quote> callPrice_;
@@ -136,21 +135,14 @@ public class EurodollarFuturesImpliedStdDevQuote extends LazyObject {
     @Override
     protected void performCalculations() {
         final double forwardValue = 100.0 - forward_.currentLink().value();
-        // Note: JQuantLib's BlackFormula.blackFormulaImpliedStdDev hard-codes
-        // maxIterations to 100 internally (BlackFormula.java:359) and does not
-        // expose the maxIter parameter. v1.42.1 C++ default is also 100; only a
-        // caller passing a non-default maxIter would observe a divergence.
-        // The Java signature order is (optionType, strike, forward, blackPrice,
-        // discount, guess, accuracy, displacement) — note displacement is last,
-        // after accuracy, unlike the C++ argument order.
         if (strike_ > forwardValue) {
             impliedStdev_ = BlackFormula.blackFormulaImpliedStdDev(
                     Option.Type.Call, strike_, forwardValue, putPrice_.currentLink().value(),
-                    DISCOUNT, impliedStdev_, accuracy_, DISPLACEMENT);
+                    DISCOUNT, DISPLACEMENT, impliedStdev_, accuracy_, maxIter_);
         } else {
             impliedStdev_ = BlackFormula.blackFormulaImpliedStdDev(
                     Option.Type.Put, strike_, forwardValue, callPrice_.currentLink().value(),
-                    DISCOUNT, impliedStdev_, accuracy_, DISPLACEMENT);
+                    DISCOUNT, DISPLACEMENT, impliedStdev_, accuracy_, maxIter_);
         }
     }
 }

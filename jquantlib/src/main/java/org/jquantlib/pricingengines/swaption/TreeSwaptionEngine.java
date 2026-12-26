@@ -54,6 +54,17 @@ public class TreeSwaptionEngine extends LatticeShortRateModelEngine< Swaption.Ar
         this.termStructure_.addObserver(this);
     }
 
+    public TreeSwaptionEngine(final Handle< ShortRateModel > model, final int timeSteps) {
+        this(model, timeSteps, new Handle< YieldTermStructure >());
+    }
+
+    public TreeSwaptionEngine(final Handle< ShortRateModel > model, final int timeSteps,
+            final Handle< YieldTermStructure > termStructure) {
+        super(model, timeSteps, new Swaption.ArgumentsImpl(), new Swaption.ResultsImpl());
+        this.termStructure_ = termStructure;
+        this.termStructure_.addObserver(this);
+    }
+
     public TreeSwaptionEngine(final ShortRateModel model, final TimeGrid timeGrid) {
         this(model, timeGrid, new Handle< YieldTermStructure >());
     }
@@ -72,11 +83,11 @@ public class TreeSwaptionEngine extends LatticeShortRateModelEngine< Swaption.Ar
 
         QL.require(args.settlementMethod != Settlement.Method.ParYieldCurve,
                 "cash settled (ParYieldCurve) swaptions not priced with TreeSwaptionEngine");
-        QL.require(model != null, "no model specified");
+        QL.require(!model_.empty(), "no model specified");
 
         final Date referenceDate;
         final DayCounter dayCounter;
-        if (model instanceof TermStructureConsistentModel tsm) {
+        if (model() instanceof TermStructureConsistentModel tsm) {
             referenceDate = tsm.termStructure().currentLink().referenceDate();
             dayCounter = tsm.termStructure().currentLink().dayCounter();
         } else {
@@ -92,7 +103,7 @@ public class TreeSwaptionEngine extends LatticeShortRateModelEngine< Swaption.Ar
         } else {
             final List< Double > mandatory = swaption.mandatoryTimes();
             final TimeGrid grid = new TimeGrid(mandatory, timeSteps_);
-            lattice = model.tree(grid);
+            lattice = model().tree(grid);
         }
 
         final List< Double > stoppingTimes = new ArrayList<>(args.exercise.dates().size());

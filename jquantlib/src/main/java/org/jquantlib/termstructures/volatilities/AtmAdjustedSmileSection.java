@@ -95,7 +95,7 @@ public class AtmAdjustedSmileSection extends SmileSection {
      *
      * @param source        underlying smile section; non-null
      * @param atm           ATM override; {@link Constants#NULL_REAL} or
-     *                      {@link Double#NaN} ⇒ inherit {@code source.atmLevel()}
+     *                      {@link Constants#NULL_REAL} ⇒ inherit {@code source.atmLevel()}
      * @param recenterSmile when true, translate strikes so that
      *                      {@code source.atmLevel()} maps to {@code atm}
      */
@@ -105,22 +105,15 @@ public class AtmAdjustedSmileSection extends SmileSection {
         super(source.exerciseTime(), source.dayCounter(), source.volatilityType(), source.shift());
 
         this.source_ = source;
-        final boolean atmNull = isNull(atm);
-        final double effF = atmNull ? source_.atmLevel() : atm;
+        final double effF = atm == Constants.NULL_REAL ? source_.atmLevel() : atm;
         this.f_ = effF;
 
         final double srcAtm = source_.atmLevel();
-        if (recenterSmile && !isNull(effF) && !isNull(srcAtm)) {
+        if (recenterSmile && effF != Constants.NULL_REAL && srcAtm != Constants.NULL_REAL) {
             this.adjustment_ = srcAtm - effF;
         } else {
             this.adjustment_ = 0.0;
         }
-    }
-
-    private static boolean isNull(final double x) {
-        // QuantLib uses Null<Real>() == max double; tolerate NaN too for
-        // Java idiom (Double.NaN is sometimes used as null sentinel).
-        return Double.isNaN(x) || x == Constants.NULL_REAL;
     }
 
     private double adjustedStrike(final double strike) {

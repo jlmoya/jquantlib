@@ -48,13 +48,6 @@ import java.util.List;
  */
 public class Concentrating1dMesher extends Fdm1dMesher {
 
-    /** No critical point, or no density. {@link Constants#NULL_REAL} says the same. */
-    public static final double NULL_REAL = Double.NaN;
-
-    private static boolean given(final double x) {
-        return !Double.isNaN(x) && x != Constants.NULL_REAL;
-    }
-
     /**
      * Build a concentrating 1D mesh from {@code start} to {@code end} with {@code size} nodes around a single critical
      * point.
@@ -62,9 +55,9 @@ public class Concentrating1dMesher extends Fdm1dMesher {
      * @param start         left boundary
      * @param end           right boundary
      * @param size          number of grid nodes
-     * @param cPoint        critical point to concentrate around (or {@link #NULL_REAL} for uniform)
+     * @param cPoint        critical point to concentrate around (or {@link Constants#NULL_REAL} for uniform)
      * @param density       concentration density at {@code cPoint}; the actual bandwidth used is
-     *                      {@code density * (end - start)}, or {@link #NULL_REAL} without a critical point
+     *                      {@code density * (end - start)}, or {@link Constants#NULL_REAL} without a critical point
      * @param requireCPoint if {@code true}, ensure {@code cPoint} is an exact grid node via piecewise-linear remap
      */
     public Concentrating1dMesher(final double start, final double end, final int size, final double cPoint,
@@ -73,12 +66,12 @@ public class Concentrating1dMesher extends Fdm1dMesher {
 
         QL.require(end > start, "end must be larger than start");
 
-        final boolean hasCPoint = given(cPoint);
-        final double scaledDensity = given(density) ? density * (end - start) : Double.NaN;
+        final boolean hasCPoint = cPoint != Constants.NULL_REAL;
+        final double scaledDensity = density != Constants.NULL_REAL ? density * (end - start) : Constants.NULL_REAL;
 
         QL.require(!hasCPoint || (cPoint >= start && cPoint <= end), "cPoint must be between start and end");
-        QL.require(!given(density) || scaledDensity > 0.0, "density > 0 required");
-        QL.require(!hasCPoint || given(density), "density must be given if cPoint is given");
+        QL.require(density == Constants.NULL_REAL || scaledDensity > 0.0, "density > 0 required");
+        QL.require(!hasCPoint || density != Constants.NULL_REAL, "density must be given if cPoint is given");
         QL.require(!requireCPoint || hasCPoint, "cPoint is required in grid but not given");
 
         final double dx = 1.0 / (size - 1);
@@ -120,15 +113,15 @@ public class Concentrating1dMesher extends Fdm1dMesher {
             dplus[i] = locations[i + 1] - locations[i];
             dminus[i + 1] = dplus[i];
         }
-        dplus[size - 1] = Double.NaN;
-        dminus[0] = Double.NaN;
+        dplus[size - 1] = Constants.NULL_REAL;
+        dminus[0] = Constants.NULL_REAL;
     }
 
     /**
      * Convenience: uniform mesh (no critical point).
      */
     public Concentrating1dMesher(final double start, final double end, final int size) {
-        this(start, end, size, NULL_REAL, NULL_REAL, false);
+        this(start, end, size, Constants.NULL_REAL, Constants.NULL_REAL, false);
     }
 
     /**
@@ -271,8 +264,8 @@ public class Concentrating1dMesher extends Fdm1dMesher {
         for ( int i = 0; i < size - 1; ++i ) {
             dplus[i] = dminus[i + 1] = locations[i + 1] - locations[i];
         }
-        dplus[size - 1] = Double.NaN;
-        dminus[0] = Double.NaN;
+        dplus[size - 1] = Constants.NULL_REAL;
+        dminus[0] = Constants.NULL_REAL;
     }
 
     /** Inverse hyperbolic sine, precise for large negative arguments too. */

@@ -29,6 +29,7 @@
 package org.jquantlib.pricingengines;
 
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.PathPricer;
@@ -58,7 +59,7 @@ public abstract class McSimulation< PathType > {
     // sentinel values matching C++'s Null<Real>() / Null<Size>()
     //
 
-    public static final double NULL_TOLERANCE = Double.NaN;
+    public static final double NULL_TOLERANCE = Constants.NULL_REAL;
     public static final int NULL_SAMPLES = Integer.MAX_VALUE;
 
     //
@@ -104,7 +105,7 @@ public abstract class McSimulation< PathType > {
 
     /** Override in subclasses that supply a control-variate value. */
     protected double controlVariateValue() {
-        return Double.NaN;
+        return Constants.NULL_REAL;
     }
 
     //
@@ -174,17 +175,17 @@ public abstract class McSimulation< PathType > {
      * Basic calculate method provided to inherited pricing engines. Mirrors C++
      * {@code McSimulation::calculate(requiredTolerance, requiredSamples, maxSamples)}.
      *
-     * <p>Pass {@link #NULL_TOLERANCE} (NaN) or {@link #NULL_SAMPLES}
+     * <p>Pass {@link #NULL_TOLERANCE} or {@link #NULL_SAMPLES}
      * to indicate "not specified".
      */
     public void calculate(final double requiredTolerance, final int requiredSamples, final int maxSamples) {
-        if ( Double.isNaN(requiredTolerance) && requiredSamples == NULL_SAMPLES ) {
+        if ( requiredTolerance == Constants.NULL_REAL && requiredSamples == NULL_SAMPLES ) {
             throw new LibraryException("neither tolerance nor number of samples set");
         }
 
         if ( controlVariate_ ) {
             final double cvValue = controlVariateValue();
-            if ( Double.isNaN(cvValue) ) {
+            if ( cvValue == Constants.NULL_REAL ) {
                 throw new LibraryException("engine does not provide control-variation price");
             }
             final PathPricer< PathType > controlPP = controlPathPricer();
@@ -199,7 +200,7 @@ public abstract class McSimulation< PathType > {
                     antitheticVariate_);
         }
 
-        if ( !Double.isNaN(requiredTolerance) ) {
+        if ( requiredTolerance != Constants.NULL_REAL ) {
             if ( maxSamples != NULL_SAMPLES ) {
                 value(requiredTolerance, maxSamples);
             } else {

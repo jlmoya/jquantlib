@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "conditional": [
+          1.0,
+          0.974725310831353,
+          0.9439159131786273,
+          0.725061631097762,
+          "Probability time in the past.",
+          0.9753151705819151,
+          0.9324573061949889,
+          0.6956553425656568,
+          "Probability time in the past.",
+          1.0,
+          0.9560136673437255,
+          0.7130169690271277,
+          "Probability time in the past.",
+          "Probability time in the past.",
+          1.0,
+          0.7454742289068734,
+          "Probability time in the past.",
+          "Probability time in the past.",
+          "Probability time in the past.",
+          0.8695562720722925,
+          "Probability time in the past.",
+          "Probability time in the past.",
+          "Probability time in the past.",
+          0.9324286747795224,
+          "Probability time in the past.",
+          "Probability time in the past.",
+          "Probability time in the past.",
+          "Probability time in the past."
+        ],
+        "density": [
+          0.01,
+          0.019977589461139707,
+          0.019922795043447298,
+          0.029467148046486195,
+          0.03650740247452452,
+          0.03518391316432378,
+          0.03195752269111793
+        ],
+        "hazard": [
+          0.01,
+          0.02,
+          0.02,
+          0.03,
+          0.04,
+          0.04,
+          0.04
+        ],
+        "survival": [
+          1.0,
+          0.9884811155645197,
+          0.974725310831353,
+          0.9439159131786273,
+          0.8265157955729068,
+          0.7747149028213887,
+          0.6553363557713617
+        ]
+      },
+      "inputs": {},
+      "name": "curve"
+    },
+    {
+      "expected": true,
+      "inputs": {},
+      "name": "calendar is empty"
+    },
+    {
+      "expected": "Probability time in the past.",
+      "inputs": {},
+      "name": "dates in the wrong order"
+    },
+    {
+      "expected": "time (5.5) is past max curve time (5)",
+      "inputs": {},
+      "name": "after the last date"
+    },
+    {
+      "expected": "dates/data count mismatch",
+      "inputs": {},
+      "name": "more rates than dates"
+    },
+    {
+      "expected": "dates not sorted: July 12th, 2016 passed after September 15th, 2016",
+      "inputs": {},
+      "name": "nodes in the wrong order"
+    },
+    {
+      "expected": "not enough input dates given",
+      "inputs": {},
+      "name": "one date for a linear curve"
+    },
+    {
+      "expected": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30/360 (Bond Basis))",
+      "inputs": {},
+      "name": "nodes with the same time"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T03:35:05Z",
+  "generated_by": "affine_hazard_rate_curve_probe",
+  "test_group": "experimental/credit/affine_hazard_rate_curve"
+}

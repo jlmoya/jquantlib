@@ -33,7 +33,7 @@ import org.jquantlib.math.Ops;
  * <p>Implementation notes:
  * <ul>
  *   <li>{@code maxIterations} maps to {@link Integrator#maxEvaluations()}.
- *       {@link Constants#NULL_REAL} sentinel (i.e. {@code Double.MAX_VALUE})
+ *       {@link Constants#NULL_REAL} sentinel
  *       maps to {@code Integer.MAX_VALUE} for the parent constructor —
  *       the original {@code Null<Size>()} idiom in C++.</li>
  *   <li>{@code relAccuracy} sentinel uses {@link Constants#NULL_REAL}

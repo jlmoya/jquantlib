@@ -52,7 +52,7 @@ public class XabrSectionsOnQuotesTest {
     private static final double[] STRIKES = { 0.015, 0.031, 0.05 };
 
     private final CppComparison comparison = new CppComparison();
-    private boolean notified;
+    private int notified;
 
     /** Invalid on demand. */
     private static final class Vol extends SimpleQuote {
@@ -100,10 +100,14 @@ public class XabrSectionsOnQuotesTest {
                     : new NoArbSabrInterpolatedSmileSection(expiry, new Handle<>(forward), strikes, floating,
                             new Handle<>(atm), vols, 0.028, 0.55, 0.30, -0.10, true, true, true, true, true, null, null,
                             null);
-            final Observer flag = () -> notified = true;
-            s.addObserver(flag);
-            notified = false;
+            final Observer counter = () -> ++notified;
+            s.addObserver(counter);
+            notified = 0;
+            forward.setValue(0.0305);
+            comparison.same(name + ": before the first", notified, cpp.getInt("before_the_first"));
+            forward.setValue(0.03);
             compare(name + ": first", s, cpp.getJSONObject("first"));
+            forward.setValue(0.032);
             forward.setValue(0.031);
             compare(name + ": forward", s, cpp.getJSONObject("forward"));
             atm.setValue(0.19);
@@ -112,16 +116,46 @@ public class XabrSectionsOnQuotesTest {
             compare(name + ": volatility", s, cpp.getJSONObject("volatility"));
             quotes.get(0).invalidate();
             compare(name + ": without first", s, cpp.getJSONObject("without_first"));
+            final Lazy lazy = lazy(s);
+            lazy.freeze.run();
+            forward.setValue(0.029);
+            compare(name + ": frozen", s, cpp.getJSONObject("frozen"));
+            lazy.unfreeze.run();
+            compare(name + ": unfrozen", s, cpp.getJSONObject("unfrozen"));
             new Settings().setEvaluationDate(today.add(new Period(3, TimeUnit.Months)));
             compare(name + ": later", s, cpp.getJSONObject("later"));
+            lazy.recalculate.run();
+            compare(name + ": recalculated", s, cpp.getJSONObject("recalculated"));
+            lazy.always.run();
+            forward.setValue(0.0302);
+            forward.setValue(0.0301);
+            compare(name + ": always", s, cpp.getJSONObject("always"));
+            lazy.firstOnly.run();
+            forward.setValue(0.0302);
+            forward.setValue(0.0301);
+            compare(name + ": first only", s, cpp.getJSONObject("first_only"));
         }
         comparison.verify();
+    }
+
+    /** The two classes have no common base with these methods. */
+    private record Lazy(Runnable freeze, Runnable unfreeze, Runnable recalculate, Runnable always,
+            Runnable firstOnly) {
+    }
+
+    private static Lazy lazy(final SmileSection section) {
+        if ( section instanceof SviInterpolatedSmileSection s )
+            return new Lazy(s::freeze, s::unfreeze, s::recalculate, s::alwaysForwardNotifications,
+                    s::forwardFirstNotificationOnly);
+        final NoArbSabrInterpolatedSmileSection s = (NoArbSabrInterpolatedSmileSection) section;
+        return new Lazy(s::freeze, s::unfreeze, s::recalculate, s::alwaysForwardNotifications,
+                s::forwardFirstNotificationOnly);
     }
 
     private void compare(final String name, final SmileSection s, final JSONObject cpp) {
         final CppCase c = new CppCase(name, cpp, comparison);
         c.same("notified", notified);
-        notified = false;
+        notified = 0;
         // a fit of C++ moves by up to 1e-10 when the forward changes by one ulp; the other model has nothing to fit
         final double tolerance = s instanceof SviInterpolatedSmileSection ? 1.0e-8 : 1.0e-12;
         c.tight("exercise_time", s::exerciseTime);

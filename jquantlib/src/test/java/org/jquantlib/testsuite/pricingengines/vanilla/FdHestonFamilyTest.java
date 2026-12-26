@@ -22,6 +22,7 @@ import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
@@ -204,7 +205,8 @@ public class FdHestonFamilyTest {
         case "black_scholes":
             option = put(true);
             engine = new FdBlackScholesVanillaEngine(blackScholes(), dividends(in), quanto(in), 30, 50, 2, FdmSchemeDesc.Douglas(),
-                    in.getBoolean("local_vol"), Double.NaN, FdBlackScholesVanillaEngine.CashDividendModel.Spot);
+                    in.getBoolean("local_vol"), -Constants.NULL_REAL,
+                            FdBlackScholesVanillaEngine.CashDividendModel.Spot);
             break;
         case "cir":
             option = put(true);

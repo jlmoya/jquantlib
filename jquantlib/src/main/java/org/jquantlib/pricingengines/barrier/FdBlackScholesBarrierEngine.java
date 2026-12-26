@@ -29,6 +29,7 @@ import org.jquantlib.instruments.DividendSchedule;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMesher;
@@ -81,7 +82,7 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
     private final Option.GreeksImpl greeks;
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process) {
-        this(process, null, 100, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, null, 100, 100, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     /**
@@ -93,7 +94,7 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(process, null, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN);
+        this(process, null, tGrid, xGrid, dampingSteps, schemeDesc, false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
@@ -103,27 +104,27 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid) {
-        this(process, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid,
             final int xGrid) {
-        this(process, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps) {
-        this(process, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final int tGrid, final int xGrid,
             final int dampingSteps, final FdmSchemeDesc schemeDesc, final boolean localVol) {
-        this(process, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
+        this(process, tGrid, xGrid, dampingSteps, schemeDesc, localVol, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc) {
-        this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, false, Double.NaN);
+        this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
@@ -147,23 +148,23 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid) {
-        this(process, dividends, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, dividends, tGrid, 100, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid) {
-        this(process, dividends, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, dividends, tGrid, xGrid, 0, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps) {
-        this(process, dividends, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, Double.NaN);
+        this(process, dividends, tGrid, xGrid, dampingSteps, FdmSchemeDesc.Douglas(), false, -Constants.NULL_REAL);
     }
 
     public FdBlackScholesBarrierEngine(final GeneralizedBlackScholesProcess process, final DividendSchedule dividends,
             final int tGrid, final int xGrid, final int dampingSteps, final FdmSchemeDesc schemeDesc,
             final boolean localVol) {
-        this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, localVol, Double.NaN);
+        this(process, dividends, tGrid, xGrid, dampingSteps, schemeDesc, localVol, -Constants.NULL_REAL);
     }
 
     @Override
@@ -182,8 +183,8 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
 
         final double maturity = process.time(a.exercise.lastDate());
 
-        double xMin = Double.NaN;
-        double xMax = Double.NaN;
+        double xMin = Constants.NULL_REAL;
+        double xMax = Constants.NULL_REAL;
         if ( a.barrierType == BarrierType.DownIn || a.barrierType == BarrierType.DownOut ) {
             xMin = JQuantMath.log(a.barrier);
         }
@@ -192,7 +193,7 @@ public class FdBlackScholesBarrierEngine extends BarrierOption.EngineImpl {
         }
 
         final Fdm1dMesher equityMesher = new FdmBlackScholesMesher(xGrid, process, maturity, payoff.strike(), xMin, xMax,
-                0.0001, 1.5, Double.NaN, Double.NaN, dividends);
+                0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL, dividends);
 
         final FdmMesher mesher = new FdmMesherComposite(equityMesher);
 

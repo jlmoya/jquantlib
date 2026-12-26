@@ -15,6 +15,7 @@ import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.Concentrating1dMesher.CPointSpec;
 import org.jquantlib.testsuite.util.ReferenceReader;
@@ -44,8 +45,8 @@ public class Concentrating1dMesherTest {
             assertEquals(name + ", dplus " + i, dx, mesher.dplus(i), 0.0);
             assertEquals(name + ", dminus " + (i + 1), dx, mesher.dminus(i + 1), 0.0);
         }
-        assertTrue(Double.isNaN(mesher.dplus(size - 1)));
-        assertTrue(Double.isNaN(mesher.dminus(0)));
+        assertTrue(mesher.dplus(size - 1) == Constants.NULL_REAL);
+        assertTrue(mesher.dminus(0) == Constants.NULL_REAL);
     }
 
     private static void checkSingle(final String name) {

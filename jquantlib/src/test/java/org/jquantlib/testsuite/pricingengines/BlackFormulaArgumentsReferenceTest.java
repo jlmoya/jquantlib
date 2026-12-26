@@ -162,7 +162,7 @@ public class BlackFormulaArgumentsReferenceTest {
                                 check("approximationRS" + at, expected.getJSONArray("approximationRS").get(i),
                                         () -> BlackFormula.blackFormulaImpliedStdDevApproximationRS(t, k, f, p, df, d));
                                 check("solved" + at, expected.getJSONArray("solved").get(i),
-                                        () -> BlackFormula.blackFormulaImpliedStdDev(t, k, f, p, df, 0.3, 1.0e-10, d,
+                                        () -> BlackFormula.blackFormulaImpliedStdDev(t, k, f, p, df, d, 0.3, 1.0e-10,
                                                 100));
                                 i++;
                             }

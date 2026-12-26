@@ -9,6 +9,7 @@ package org.jquantlib.testsuite.methods.finitedifferences;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 
 import org.jquantlib.Settings;
 import org.jquantlib.daycounters.Actual365Fixed;
@@ -45,6 +46,8 @@ import org.jquantlib.testsuite.util.ReferenceCheck;
 import org.jquantlib.testsuite.util.ReferenceReader;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
+import org.jquantlib.time.calendars.NullCalendar;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -208,6 +211,52 @@ public class FiniteDifferenceValuesTest {
         check.values("inverse distribution", REFERENCE.getCase("inverse distribution").expectedRaw(),
                 () -> Arrays.stream(new double[] {0.01, 0.1, 0.5, 0.75, 0.99}).map(q -> calculator.invcdf(q, 1.0))
                         .toArray());
+        check.assertNoDifference();
+    }
+
+    private void compare(final String what, final JSONArray expected, final double[] arguments,
+            final DoubleUnaryOperator function) {
+        for (int i = 0; i < arguments.length; ++i) {
+            final double x = arguments[i];
+            final Object value = expected.remove(0);
+            if (value instanceof String) {
+                check.error(what + " at " + x, value, () -> function.applyAsDouble(x));
+            } else {
+                check.value(what + " at " + x, value, () -> function.applyAsDouble(x));
+            }
+        }
+    }
+
+    @Test
+    public void distributionsInsideAndOutsideOfTheSurface() {
+        final double[] strikes = {40.0, 80.0, 100.0, 120.0, 200.0};
+        final Date[] dates = {TODAY.add(182), TODAY.add(365), TODAY.add(1095)};
+        final Matrix vols = new Matrix(strikes.length, dates.length);
+        for (int i = 0; i < strikes.length; ++i) {
+            for (int j = 0; j < dates.length; ++j) {
+                vols.set(i, j, 0.25 - 0.0006 * (strikes[i] - 100.0) + 0.01 * j);
+            }
+        }
+        for (final boolean extrapolate : new boolean[] {true, false}) {
+            final BlackVarianceSurface surface = new BlackVarianceSurface(TODAY.clone(), new NullCalendar(), dates,
+                    new Array(strikes), vols, new Actual365Fixed(),
+                    BlackVarianceSurface.Extrapolation.ConstantExtrapolation,
+                    BlackVarianceSurface.Extrapolation.ConstantExtrapolation);
+            if (extrapolate) {
+                surface.enableExtrapolation();
+            }
+            final GBSMRNDCalculator calculator = new GBSMRNDCalculator(new GeneralizedBlackScholesProcess(spot(),
+                    flat(0.02), flat(0.05), new Handle<BlackVolTermStructure>(surface)));
+            final String name = extrapolate ? "extrapolated" : "not extrapolated";
+            final JSONObject expected = (JSONObject) REFERENCE.getCase("distribution, " + name).expectedRaw();
+            for (final double t : new double[] {0.0, 0.25, 1.0, 2.7, 4.0}) {
+                final double[] k = {40.02, 90.0, 100.0, 130.0, 199.9, 230.0};
+                compare(name + ", pdf, " + t, expected.getJSONArray("pdf"), k, x -> calculator.pdf(x, t));
+                compare(name + ", cdf, " + t, expected.getJSONArray("cdf"), k, x -> calculator.cdf(x, t));
+                compare(name + ", invcdf, " + t, expected.getJSONArray("invcdf"),
+                        new double[] {0.0, 0.05, 0.3, 0.5, 0.8, 0.97, 1.0}, q -> calculator.invcdf(q, t));
+            }
+        }
         check.assertNoDifference();
     }
 

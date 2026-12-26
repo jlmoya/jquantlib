@@ -48,6 +48,7 @@ import org.jquantlib.indexes.InterestRateIndex;
 import org.jquantlib.indexes.SwapIndex;
 import org.jquantlib.instruments.VanillaSwap;
 import org.jquantlib.lang.exceptions.LibraryException;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.*;
 import org.jquantlib.math.transcendental.JQuantMath;
@@ -193,7 +194,7 @@ public abstract class BasketGeneratingEngine {
                 final SmileSection sec = swaptionVolatility.smileSection(expiry, tenorPeriod, true);
                 final double atmStrike = sec.atmLevel();
                 final double atmVol;
-                if ( Double.isNaN(atmStrike) || atmStrike == org.jquantlib.math.Constants.NULL_REAL ) {
+                if ( atmStrike == Constants.NULL_REAL ) {
                     atmVol = sec.volatility(0.03);
                 } else {
                     atmVol = sec.volatility(atmStrike);

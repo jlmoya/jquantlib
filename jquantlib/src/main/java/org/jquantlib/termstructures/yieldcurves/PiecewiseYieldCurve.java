@@ -188,7 +188,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.moving = false;
         this.instruments = instruments;
 
-        this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
+        this.accuracy = accuracy;
         this.traits = constructTraits(classT);
 
         if ( jumps != null ) {
@@ -279,7 +279,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.moving = false;
         this.instruments = instruments;
 
-        this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
+        this.accuracy = accuracy;
         this.traits = constructTraits(classT);
 
         this.bootstrap.setup(this);
@@ -369,7 +369,7 @@ public class PiecewiseYieldCurve< T extends Traits, I extends Interpolator, B ex
         this.moving = true;
         this.instruments = instruments;
 
-        this.accuracy = Double.isNaN(accuracy) ? 1.0e-12 : accuracy;
+        this.accuracy = accuracy;
         this.traits = constructTraits(classT);
 
         if ( jumps != null ) {

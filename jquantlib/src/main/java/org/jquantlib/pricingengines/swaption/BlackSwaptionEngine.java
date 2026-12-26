@@ -31,6 +31,7 @@
  */
 package org.jquantlib.pricingengines.swaption;
 
+import org.jquantlib.QL;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.model.VolatilityType;
@@ -89,19 +90,14 @@ public class BlackSwaptionEngine extends BlackStyleSwaptionEngine {
 
     public BlackSwaptionEngine(final Handle< YieldTermStructure > discountCurve,
             final Handle< SwaptionVolatilityStructure > vol, final CashAnnuityModel model) {
-        super(specFor(vol), discountCurve, vol, model);
+        super(BlackStyleSwaptionSpec.BLACK76, discountCurve, vol, model);
+        QL.require(vol.currentLink().volatilityType() == VolatilityType.ShiftedLognormal,
+                "BlackSwaptionEngine requires (shifted) lognormal input volatility");
     }
 
     /** With a quote as volatility. Not a constructor, because Java cannot tell the two kinds of handles apart. */
     public static BlackSwaptionEngine fromVolQuote(final Handle< YieldTermStructure > discountCurve,
             final Handle< Quote > vol) {
         return new BlackSwaptionEngine(discountCurve, vol, new Actual365Fixed(), 0.0, CashAnnuityModel.DiscountCurve);
-    }
-
-    /** C++ refuses normal volatilities here, but {@code SwaptionHelper.blackPrice} still passes them. */
-    private static BlackStyleSwaptionSpec specFor(final Handle< SwaptionVolatilityStructure > vol) {
-        return vol.currentLink().volatilityType() == VolatilityType.Normal
-                ? BlackStyleSwaptionSpec.BACHELIER
-                : BlackStyleSwaptionSpec.BLACK76;
     }
 }

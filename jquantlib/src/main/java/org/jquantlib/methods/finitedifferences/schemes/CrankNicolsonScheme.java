@@ -20,6 +20,7 @@
 package org.jquantlib.methods.finitedifferences.schemes;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
@@ -42,7 +43,7 @@ public class CrankNicolsonScheme {
     protected final double theta;
     protected final ExplicitEulerScheme explicit_;
     protected final ImplicitEulerScheme implicit_;
-    /** Time step (NaN until {@link #setStep} is called). */
+    /** Time step ({@link Constants#NULL_REAL} until {@link #setStep} is called). */
     protected double dt;
 
     /** Constructor with empty boundary-condition set (mirrors C++ default arg). */
@@ -63,7 +64,7 @@ public class CrankNicolsonScheme {
     public CrankNicolsonScheme(final double theta, final FdmLinearOpComposite map,
             final FdmBoundaryConditionSet bcSet, final double relTol,
             final ImplicitEulerScheme.SolverType solverType) {
-        this.dt = Double.NaN;
+        this.dt = Constants.NULL_REAL;
         this.theta = theta;
         this.explicit_ = new ExplicitEulerScheme(map, bcSet);
         this.implicit_ = new ImplicitEulerScheme(map, bcSet, relTol, solverType);

@@ -39,14 +39,14 @@ import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
 import org.jquantlib.termstructures.volatilities.SmileSection;
 import org.jquantlib.time.Date;
+import org.jquantlib.util.LazyObject;
+import org.jquantlib.util.Observer;
 
 /**
  * No-arbitrage SABR interpolated smile section.
  *
- * <p>Faithful port of QuantLib v1.42.1
- * {@code ql/experimental/volatility/noarbsabrinterpolatedsmilesection.{hpp,cpp}}. Java single-inheritance precludes the
- * C++ {@code public SmileSection, public LazyObject} double-inheritance; the {@code dirty_} flag pattern (cf.
- * {@link org.jquantlib.termstructures.volatilities.SabrInterpolatedSmileSection}) substitutes.
+ * <p>{@code ql/experimental/volatility/noarbsabrinterpolatedsmilesection.{hpp,cpp}}. A Java class has one base class, so
+ * the section holds the lazy object that C++ derives it from.
  */
 public class NoArbSabrInterpolatedSmileSection extends SmileSection {
 
@@ -70,7 +70,9 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
     private final EndCriteria endCriteria_;
     private final OptimizationMethod method_;
 
-    private boolean dirty_ = true;
+    private final Calculation calculation_ = new Calculation();
+    /** A field, as the observers are held weakly. */
+    private final Observer forwarder_ = this::notifyObservers;
     private NoArbSabrInterpolation interpolation_;
 
     public NoArbSabrInterpolatedSmileSection(final Date optionDate, final Handle< Quote > forward,
@@ -173,6 +175,7 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
         this.endCriteria_ = endCriteria;
         this.method_ = method;
 
+        calculation_.addObserver(forwarder_);
         forward_.addObserver(this);
         atmVolatility_.addObserver(this);
         for ( final Handle< Quote > vol : volHandles_ )
@@ -266,11 +269,47 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
         return quotes;
     }
 
-    private void ensureCalculated() {
-        if ( dirty_ ) {
-            performCalculations();
-            dirty_ = false;
+    /** C++ derives the section from LazyObject too. */
+    private final class Calculation extends LazyObject {
+
+        @Override
+        protected void performCalculations() {
+            NoArbSabrInterpolatedSmileSection.this.performCalculations();
         }
+
+        void run() {
+            calculate();
+        }
+    }
+
+    @Override
+    public void update() {
+        calculation_.update();
+        super.update();
+    }
+
+    public boolean isCalculated() {
+        return calculation_.isCalculated();
+    }
+
+    public void recalculate() {
+        calculation_.recalculate();
+    }
+
+    public void freeze() {
+        calculation_.freeze();
+    }
+
+    public void unfreeze() {
+        calculation_.unfreeze();
+    }
+
+    public void alwaysForwardNotifications() {
+        calculation_.alwaysForwardNotifications();
+    }
+
+    public void forwardFirstNotificationOnly() {
+        calculation_.forwardFirstNotificationOnly();
     }
 
     private void performCalculations() {
@@ -302,74 +341,67 @@ public class NoArbSabrInterpolatedSmileSection extends SmileSection {
 
     @Override
     public double minStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[0];
     }
 
     @Override
     public double maxStrike() {
-        ensureCalculated();
+        calculation_.run();
         return actualStrikes_[actualStrikes_.length - 1];
     }
 
     @Override
     public double atmLevel() {
-        ensureCalculated();
+        calculation_.run();
         return forwardValue_;
     }
 
     @Override
     protected double volatilityImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.op(strike, true);
     }
 
     @Override
     protected double varianceImpl(final double strike) {
-        ensureCalculated();
+        calculation_.run();
         final double v = interpolation_.op(strike, true);
         return v * v * exerciseTime();
     }
 
     public double alpha() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.alpha();
     }
 
     public double beta() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.beta();
     }
 
     public double nu() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.nu();
     }
 
     public double rho() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.rho();
     }
 
     public double rmsError() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.rmsError();
     }
 
     public double maxError() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.maxError();
     }
 
     public EndCriteria.Type endCriteria() {
-        ensureCalculated();
+        calculation_.run();
         return interpolation_.endCriteria();
-    }
-
-    @Override
-    public void update() {
-        dirty_ = true;
-        notifyObservers();
-        super.update();
     }
 }

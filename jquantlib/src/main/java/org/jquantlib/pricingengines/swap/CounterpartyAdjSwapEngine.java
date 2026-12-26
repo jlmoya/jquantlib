@@ -144,7 +144,7 @@ public class CounterpartyAdjSwapEngine extends VanillaSwap.EngineImpl {
 
         final VanillaSwap.ArgumentsImpl args = (VanillaSwap.ArgumentsImpl) arguments_;
         final VanillaSwap.ResultsImpl results = (VanillaSwap.ResultsImpl) results_;
-        QL.require(!Double.isNaN(args.nominal) && args.nominal != Constants.NULL_REAL,
+        QL.require(args.nominal != Constants.NULL_REAL,
                 "non-constant nominals are not supported yet");
 
         final Date priceDate = defaultTS_.currentLink().referenceDate();

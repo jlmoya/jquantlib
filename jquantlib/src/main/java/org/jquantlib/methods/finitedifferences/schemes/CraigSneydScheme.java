@@ -22,6 +22,7 @@
 package org.jquantlib.methods.finitedifferences.schemes;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.methods.finitedifferences.operators.FdmLinearOpComposite;
 import org.jquantlib.methods.finitedifferences.utilities.FdmBoundaryConditionSet;
@@ -42,7 +43,7 @@ public class CraigSneydScheme {
     protected final double mu;
     protected final FdmLinearOpComposite map;
     protected final BoundaryConditionSchemeHelper bcSet;
-    /** Time step (NaN until {@link #setStep} is called). */
+    /** Time step ({@link Constants#NULL_REAL} until {@link #setStep} is called). */
     protected double dt;
 
     /** Constructor with empty boundary-condition set (mirrors C++ default arg). */
@@ -52,7 +53,7 @@ public class CraigSneydScheme {
 
     public CraigSneydScheme(final double theta, final double mu, final FdmLinearOpComposite map,
             final FdmBoundaryConditionSet bcSet) {
-        this.dt = Double.NaN;
+        this.dt = Constants.NULL_REAL;
         this.theta = theta;
         this.mu = mu;
         this.map = map;

@@ -1013,7 +1013,7 @@ public class BasketOptionTest {
         }
         final PricingEngine copulaEngine = new GaussianCopulaSpreadEngine(p[0], p[1], 0.5);
         final PricingEngine pdeEngine = new Fd2dBlackScholesVanillaEngine(p[0], p[1], 0.5, 100, 100, 50, 0,
-                FdmSchemeDesc.Hundsdorfer(), true, Double.NaN);
+                FdmSchemeDesc.Hundsdorfer(), true, -Constants.NULL_REAL);
         for (final double strike : new double[] { -2.0, 0.0, 4.0, 8.0 }) {
             final BasketOption option =
                     new BasketOption(payoff(Basket.Spread, Call, strike), new EuropeanExercise(maturity));

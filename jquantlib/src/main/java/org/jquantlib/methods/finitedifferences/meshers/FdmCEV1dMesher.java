@@ -47,7 +47,7 @@ public class FdmCEV1dMesher extends Fdm1dMesher {
      * @param maturity      maturity in years
      * @param eps           tail probability cutoff (default 1e-4)
      * @param scaleFactor   scale factor for the upper bound (default 1.5)
-     * @param cPointF       critical point to concentrate around (or {@link Double#NaN} for no critical point)
+     * @param cPointF       critical point to concentrate around (or {@link Constants#NULL_REAL} for no critical point)
      * @param cPointDensity concentration density at the critical point
      */
     public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta, final double maturity,
@@ -69,7 +69,7 @@ public class FdmCEV1dMesher extends Fdm1dMesher {
 
         // Build helper 1D mesher
         final Fdm1dMesher helper;
-        final boolean hasCPoint = !Double.isNaN(cPointF) && cPointF >= lowerBound && cPointF <= upperBound;
+        final boolean hasCPoint = cPointF != Constants.NULL_REAL && cPointF >= lowerBound && cPointF <= upperBound;
 
         if ( hasCPoint ) {
             helper = new Concentrating1dMesher(lowerBound, upperBound, size, cPointF, cPointDensity, false);
@@ -85,12 +85,12 @@ public class FdmCEV1dMesher extends Fdm1dMesher {
 
     public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta, final double maturity,
             final double eps) {
-        this(size, f0, alpha, beta, maturity, eps, 1.5, Double.NaN, Double.NaN);
+        this(size, f0, alpha, beta, maturity, eps, 1.5, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 
     public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta, final double maturity,
             final double eps, final double scaleFactor) {
-        this(size, f0, alpha, beta, maturity, eps, scaleFactor, Double.NaN, Double.NaN);
+        this(size, f0, alpha, beta, maturity, eps, scaleFactor, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 
     /**
@@ -98,6 +98,6 @@ public class FdmCEV1dMesher extends Fdm1dMesher {
      */
     public FdmCEV1dMesher(final int size, final double f0, final double alpha, final double beta,
             final double maturity) {
-        this(size, f0, alpha, beta, maturity, 1e-4, 1.5, Double.NaN, Double.NaN);
+        this(size, f0, alpha, beta, maturity, 1e-4, 1.5, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 }

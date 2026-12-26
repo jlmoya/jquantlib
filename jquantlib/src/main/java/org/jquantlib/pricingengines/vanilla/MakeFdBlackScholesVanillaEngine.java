@@ -17,6 +17,7 @@ package org.jquantlib.pricingengines.vanilla;
 import org.jquantlib.QL;
 import org.jquantlib.cashflow.Dividend;
 import org.jquantlib.instruments.DividendSchedule;
+import org.jquantlib.math.Constants;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
 import org.jquantlib.methods.finitedifferences.utilities.FdmQuantoHelper;
 import org.jquantlib.pricingengines.PricingEngine;
@@ -47,7 +48,7 @@ public class MakeFdBlackScholesVanillaEngine {
     private int dampingSteps_ = 0;
     private FdmSchemeDesc schemeDesc_ = FdmSchemeDesc.Douglas();
     private boolean localVol_ = false;
-    private double illegalLocalVolOverwrite_ = Double.NaN;
+    private double illegalLocalVolOverwrite_ = -Constants.NULL_REAL;
     private FdmQuantoHelper quantoHelper_ = null;
     private CashDividendModel cashDividendModel_ = CashDividendModel.Spot;
 

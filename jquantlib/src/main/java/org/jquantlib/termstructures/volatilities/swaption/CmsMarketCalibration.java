@@ -19,6 +19,7 @@ package org.jquantlib.termstructures.volatilities.swaption;
 import java.util.List;
 
 import org.jquantlib.QL;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
@@ -391,8 +392,8 @@ public class CmsMarketCalibration {
                     return cmsMarket_.weightedSpotNpvError(weights_);
                 case OnForwardCmsPrice:
                     return cmsMarket_.weightedFwdNpvError(weights_);
-                default:
-                    throw new IllegalArgumentException("unknown/illegal calibration type");
+                case null:
+                    throw new LibraryException("unknown/illegal calibration type");
             }
         }
 
@@ -404,8 +405,8 @@ public class CmsMarketCalibration {
                     return cmsMarket_.weightedSpotNpvErrors(weights_);
                 case OnForwardCmsPrice:
                     return cmsMarket_.weightedFwdNpvErrors(weights_);
-                default:
-                    throw new IllegalArgumentException("unknown/illegal calibration type");
+                case null:
+                    throw new LibraryException("unknown/illegal calibration type");
             }
         }
     }

@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "value": 2.512067086039888,
+        "vega": 11.457839419963525
+      },
+      "inputs": null,
+      "name": "option"
+    },
+    {
+      "expected": {
+        "formula": 0.4431676191475781,
+        "kurtosis": 1.0051068122623894,
+        "mean": 0.0009759840570792728,
+        "skewness": -0.2745209641650336,
+        "standard deviation": 0.436710519495639
+      },
+      "inputs": {
+        "samples": 1000,
+        "seed": 42,
+        "trades": 21
+      },
+      "name": "21 trades"
+    },
+    {
+      "expected": {
+        "formula": 0.22158380957378904,
+        "kurtosis": 1.2500011973707315,
+        "mean": 0.006386724599532134,
+        "skewness": -0.10996602831479417,
+        "standard deviation": 0.21877992020265244
+      },
+      "inputs": {
+        "samples": 1000,
+        "seed": 42,
+        "trades": 84
+      },
+      "name": "84 trades"
+    },
+    {
+      "expected": {
+        "maturity": "maturity must be positive",
+        "rate": "risk free rate (r) must be positive or zero",
+        "strike": "strike must be positive",
+        "volatility": "volatility (sigma) must be positive or zero"
+      },
+      "inputs": null,
+      "name": "refused"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-26T04:12:56Z",
+  "generated_by": "discrete_hedging_probe",
+  "test_group": "samples/discrete_hedging"
+}

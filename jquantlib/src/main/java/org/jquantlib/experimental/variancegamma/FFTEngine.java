@@ -45,6 +45,7 @@ import org.jquantlib.instruments.Instrument;
 import org.jquantlib.instruments.OneAssetOption;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Complex;
 import org.jquantlib.math.FastFourierTransform;
 import org.jquantlib.math.interpolations.LinearInterpolation;
@@ -265,7 +266,7 @@ public abstract class FFTEngine extends VanillaOption.EngineImpl {
                 final double price = switch (p.optionType()) {
                     case Call -> callPrice;
                     case Put -> callPrice - process_.x0() * div + p.strike() * df;
-                    default -> throw new IllegalStateException("Invalid option type");
+                    case null -> throw new LibraryException("Invalid option type");
                 };
                 bucket.put(p, Double.valueOf(price));
             }

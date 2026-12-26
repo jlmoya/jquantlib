@@ -26,10 +26,9 @@ package org.jquantlib.pricingengines.lookback;
 import org.jquantlib.QL;
 import org.jquantlib.exercise.Exercise;
 import org.jquantlib.lang.exceptions.LibraryException;
-import org.jquantlib.math.distributions.InverseCumulativeNormal;
-import org.jquantlib.math.randomnumbers.InverseCumulativeRsg;
-import org.jquantlib.math.randomnumbers.MersenneTwisterUniformRng;
-import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
+import org.jquantlib.math.randomnumbers.LowDiscrepancy;
+import org.jquantlib.math.randomnumbers.PseudoRandom;
+import org.jquantlib.math.randomnumbers.RandomSequenceGeneratorIntf;
 import org.jquantlib.methods.montecarlo.MonteCarloModel;
 import org.jquantlib.methods.montecarlo.Path;
 import org.jquantlib.methods.montecarlo.PathGenerator;
@@ -41,8 +40,7 @@ import org.jquantlib.time.TimeGrid;
  * Shared Monte-Carlo plumbing used by the four {@code MCLookback*Engine} variants. Mirrors the bits of C++
  * {@code MCLookbackEngine} that are independent of the instrument-specific arguments / path-pricer choice.
  *
- * <p>Specialised to {@code MC = SingleVariate, RNG = PseudoRandom}
- * (Mersenne-Twister + InverseCumulativeNormal). Lifting that restriction is a follow-up.
+ * <p>The template argument {@code RNG} is an argument of the method that makes the paths.
  */
 final class MCLookbackHelper {
 
@@ -66,18 +64,19 @@ final class MCLookbackHelper {
     }
 
     /**
-     * Builds the PseudoRandom path generator adapter for the given grid. Mirrors C++
-     * {@code MCLookbackEngine::pathGenerator()} specialised to {@code RNG = PseudoRandom}.
+     * Builds the path generator adapter for the given grid. Mirrors C++ {@code MCLookbackEngine::pathGenerator()}.
+     *
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers
      */
     static MonteCarloModel.PathGeneratorAdapter< Path > pathGenerator(final GeneralizedBlackScholesProcess process,
-            final TimeGrid grid, final boolean brownianBridge, final long seed) {
+            final TimeGrid grid, final boolean brownianBridge, final long seed, final boolean lowDiscrepancy) {
         final int dimensions = process.factors() * (grid.size() - 1);
-        final RandomSequenceGenerator< MersenneTwisterUniformRng > uniformRsg = new RandomSequenceGenerator< MersenneTwisterUniformRng >(
-                MersenneTwisterUniformRng.class, dimensions, seed);
-        final InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > gsg = new InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal >(
-                uniformRsg, new InverseCumulativeNormal());
-        final PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > > gen = new PathGenerator< InverseCumulativeRsg< RandomSequenceGenerator< MersenneTwisterUniformRng >, InverseCumulativeNormal > >(
-                process, grid, gsg, brownianBridge);
+        final RandomSequenceGeneratorIntf generator = lowDiscrepancy
+                ? LowDiscrepancy.makeSequenceGenerator(dimensions, seed)
+                : PseudoRandom.makeSequenceGenerator(dimensions, seed);
+        final PathGenerator< RandomSequenceGeneratorIntf > gen = new PathGenerator<>(process, grid, generator,
+                brownianBridge);
         return new MonteCarloModel.PathGeneratorAdapterImpl(gen);
     }
 

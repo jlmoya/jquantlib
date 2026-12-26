@@ -20,6 +20,7 @@
 package org.jquantlib.methods.finitedifferences.meshers;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.distributions.InverseCumulativeNormal;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -59,8 +60,8 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
      * @param strikes       vector of strikes whose densities must be covered
      * @param eps           tail percentile (e.g. {@code 0.0001})
      * @param scaleFactor   boundary scaling factor (e.g. {@code 1.5})
-     * @param cPointValue   optional concentration point (NaN = no concentration)
-     * @param cPointDensity concentration density (NaN if no concentration)
+     * @param cPointValue   optional concentration point ({@link Constants#NULL_REAL} = no concentration)
+     * @param cPointDensity concentration density ({@link Constants#NULL_REAL} if no concentration)
      */
     public FdmBlackScholesMultiStrikeMesher(final int size, final GeneralizedBlackScholesProcess process,
             final double maturity, final double[] strikes, final double eps, final double scaleFactor,
@@ -107,9 +108,9 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
 
         // Helper mesher (concentrating or uniform).
         final Fdm1dMesher helper;
-        final double logCPoint = Double.isNaN(cPointValue) ? Double.NaN : JQuantMath.log(cPointValue);
+        final double logCPoint = JQuantMath.log(cPointValue);
 
-        if ( !Double.isNaN(logCPoint) && logCPoint >= xMin && logCPoint <= xMax ) {
+        if ( cPointValue != Constants.NULL_REAL && logCPoint >= xMin && logCPoint <= xMax ) {
             helper = new Concentrating1dMesher(xMin, xMax, size, logCPoint, cPointDensity);
         } else {
             helper = new Uniform1dMesher(xMin, xMax, size);
@@ -122,7 +123,7 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
 
     public FdmBlackScholesMultiStrikeMesher(final int size, final GeneralizedBlackScholesProcess process,
             final double maturity, final double[] strikes, final double eps) {
-        this(size, process, maturity, strikes, eps, 1.5, Double.NaN, Double.NaN);
+        this(size, process, maturity, strikes, eps, 1.5, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 
     /**
@@ -130,7 +131,7 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
      */
     public FdmBlackScholesMultiStrikeMesher(final int size, final GeneralizedBlackScholesProcess process,
             final double maturity, final double[] strikes, final double eps, final double scaleFactor) {
-        this(size, process, maturity, strikes, eps, scaleFactor, Double.NaN, Double.NaN);
+        this(size, process, maturity, strikes, eps, scaleFactor, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 
     /**
@@ -138,6 +139,6 @@ public class FdmBlackScholesMultiStrikeMesher extends Fdm1dMesher {
      */
     public FdmBlackScholesMultiStrikeMesher(final int size, final GeneralizedBlackScholesProcess process,
             final double maturity, final double[] strikes) {
-        this(size, process, maturity, strikes, 0.0001, 1.5, Double.NaN, Double.NaN);
+        this(size, process, maturity, strikes, 0.0001, 1.5, Constants.NULL_REAL, Constants.NULL_REAL);
     }
 }

@@ -119,7 +119,7 @@ public class SmileSectionRNDCalculator implements RiskNeutralDensityCalculator {
         }
 
         final double forward = smile.atmLevel();
-        QL.require(forward != Constants.NULL_REAL && !Double.isNaN(forward),
+        QL.require(forward != Constants.NULL_REAL,
                 "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); "
                         + "wrap with AtmSmileSection to supply one");
 

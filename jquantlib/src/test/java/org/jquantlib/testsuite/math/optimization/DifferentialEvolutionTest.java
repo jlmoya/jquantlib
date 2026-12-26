@@ -25,6 +25,7 @@ package org.jquantlib.testsuite.math.optimization;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.optimization.BoundaryConstraint;
 import org.jquantlib.math.optimization.CostFunction;
@@ -234,11 +235,11 @@ public class DifferentialEvolutionTest {
         };
 
         final EndCriteria[] endCriteria = {
-                new EndCriteria(100, 10, 1e-10, 1e-8, Double.NaN),
-                new EndCriteria(100, 10, 1e-10, 1e-8, Double.NaN),
-                new EndCriteria(100, 10, 1e-10, 1e-8, Double.NaN),
-                new EndCriteria(500, 100, 1e-10, 1e-8, Double.NaN),
-                new EndCriteria(1000, 800, 1e-12, 1e-10, Double.NaN)
+                new EndCriteria(100, 10, 1e-10, 1e-8, Constants.NULL_REAL),
+                new EndCriteria(100, 10, 1e-10, 1e-8, Constants.NULL_REAL),
+                new EndCriteria(100, 10, 1e-10, 1e-8, Constants.NULL_REAL),
+                new EndCriteria(500, 100, 1e-10, 1e-8, Constants.NULL_REAL),
+                new EndCriteria(1000, 800, 1e-12, 1e-10, Constants.NULL_REAL)
         };
 
         final double[] minima = {0.0, 0.0, 0.0, 10.9639796558, 0.0};

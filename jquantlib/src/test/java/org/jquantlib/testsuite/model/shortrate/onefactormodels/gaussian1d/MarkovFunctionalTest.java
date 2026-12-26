@@ -649,7 +649,7 @@ public class MarkovFunctionalTest {
         for (int i = 0; i < prices.length; i++) {
             result[i] = BlackFormula.blackFormulaImpliedStdDev(
                     Option.Type.Call, strikes[i], atm, prices[i],
-                    1.0, 0.2, 1E-8, 0.0, 1000);
+                    1.0, 0.0, 0.2, 1E-8, 1000);
         }
         return result;
     }

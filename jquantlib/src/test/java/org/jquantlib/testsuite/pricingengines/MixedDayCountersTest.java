@@ -52,6 +52,7 @@ import org.jquantlib.experimental.exoticoptions.*;
 import org.jquantlib.experimental.variancegamma.FFTVanillaEngine;
 import org.jquantlib.indexes.EquityIndex;
 import org.jquantlib.instruments.*;
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.factories.Linear;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.methods.finitedifferences.meshers.FdmBlackScholesMultiStrikeMesher;
@@ -327,7 +328,7 @@ public class MixedDayCountersTest {
                     () -> new AnalyticBinaryBarrierEngine(p1));
         }
         price("fd_rebate", new BarrierOption(BarrierType.DownOut, 80.0, 3.0, put, eu),
-                () -> new FdBlackScholesRebateEngine(p1, 50, 100, 0, DOUGLAS, false, Double.NaN));
+                () -> new FdBlackScholesRebateEngine(p1, 50, 100, 0, DOUGLAS, false, -Constants.NULL_REAL));
         price("soft_barrier_out", new SoftBarrierOption(BarrierType.DownOut, 75.0, 85.0, call, eu),
                 () -> new AnalyticSoftBarrierEngine(p1));
         price("soft_barrier_in", new SoftBarrierOption(BarrierType.DownIn, 75.0, 85.0, call, eu),

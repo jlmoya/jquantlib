@@ -27,6 +27,7 @@ import org.jquantlib.cashflow.Leg;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.indexes.IborIndex;
+import org.jquantlib.instruments.Cap;
 import org.jquantlib.instruments.CapFloor;
 import org.jquantlib.instruments.Swap;
 import org.jquantlib.math.matrixutilities.Array;
@@ -131,10 +132,6 @@ public class CapHelper extends BlackCalibrationHelper {
         swap.setPricingEngine(new DiscountingSwapEngine(termStructure_, false));
         final double fairRate = fixedRate - swap.NPV() / (swap.legBPS(1) / 1.0e-4);
 
-        // Java CapFloor takes (Type, Leg, List<Double> strikes, Handle<YTS>, engine).
-        // Mirrors C++ Cap(floatingLeg, vector<Rate>(1, fairRate)) — the
-        // termStructure parameter is Java-specific carryover and is not
-        // used by the Cap constructor in C++ v1.42.1.
         cap_ = new HelperCap(floatingLeg, fairRate);
 
         super.performCalculations(); // sets marketValue_ from blackPrice
@@ -158,18 +155,7 @@ public class CapHelper extends BlackCalibrationHelper {
     @Override
     public double blackPrice(final double sigma) {
         calculate();
-        // Mirror C++ caphelper.cpp lines 69-89: build a transient
-        // BlackCapFloorEngine with vol = SimpleQuote(sigma), price the
-        // cap, then restore engine_. Phase 2e WI-2 unstub.
         final Handle< Quote > vol = new Handle< Quote >(new SimpleQuote(sigma));
-        // ShiftedLognormal arm: Java BlackCapFloorEngine doesn't yet take a
-        // displacement ctor argument; ConstantOptionletVolatility doesn't yet
-        // carry VolatilityType / displacement either. shift_ is therefore
-        // unused in Java today (it is captured on the helper for forward
-        // compatibility). All current call-sites pass shift_ = 0.0 so this
-        // preserves correctness.
-        // Normal arm: Phase 2f WI-1 — BachelierCapFloorEngine is now real;
-        // mirror C++ caphelper.cpp lines 78-86.
         final PricingEngine engine = switch (volatilityType_) {
             case ShiftedLognormal -> new BlackCapFloorEngine(termStructure_, vol, new Actual365Fixed(), shift_);
             case Normal -> new BachelierCapFloorEngine(termStructure_, vol, new Actual365Fixed());
@@ -181,10 +167,10 @@ public class CapHelper extends BlackCalibrationHelper {
     }
 
     /** A cap that gives its arguments to the helper. */
-    private static final class HelperCap extends CapFloor {
+    private static final class HelperCap extends Cap {
 
         private HelperCap(final Leg floatingLeg, final double rate) {
-            super(CapFloor.Type.Cap, floatingLeg, List.of(rate));
+            super(floatingLeg, List.of(rate));
         }
 
         private CapFloor.ArgumentsImpl arguments() {

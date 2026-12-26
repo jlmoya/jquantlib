@@ -181,7 +181,7 @@ public class AnalyticHestonEngine
 
     /** The process of the model, with the model's current parameters. */
     public HestonProcess process() {
-        return model.process();
+        return model().process();
     }
 
     /** The formula for the complex logarithm or the control variate. */
@@ -237,11 +237,11 @@ public class AnalyticHestonEngine
         final double df = spot / fwd;
         final double dd = dr / df;
 
-        final double kappa = model.kappa();
-        final double sigma = model.sigma();
-        final double theta = model.theta();
-        final double rho = model.rho();
-        final double v0 = model.v0();
+        final double kappa = model().kappa();
+        final double sigma = model().sigma();
+        final double theta = model().theta();
+        final double rho = model().rho();
+        final double v0 = model().v0();
 
         evaluations_ = 0;
 
@@ -329,15 +329,15 @@ public class AnalyticHestonEngine
      * cancellation.
      */
     public Complex chF(final Complex z, final double t) {
-        if ( model.sigma() > 1e-6 || model.kappa() < 1e-8 ) {
+        if ( model().sigma() > 1e-6 || model().kappa() < 1e-8 ) {
             return lnChF(z, t).exp();
         }
         // Small-sigma Taylor series — matches C++ verbatim.
-        final double kappa = model.kappa();
-        final double sigma = model.sigma();
-        final double theta = model.theta();
-        final double rho = model.rho();
-        final double v0 = model.v0();
+        final double kappa = model().kappa();
+        final double sigma = model().sigma();
+        final double theta = model().theta();
+        final double rho = model().rho();
+        final double v0 = model().v0();
 
         final double sigma2 = sigma * sigma;
 
@@ -388,11 +388,11 @@ public class AnalyticHestonEngine
      * {@code AnalyticHestonEngine::lnChF(z, t)}.
      */
     public Complex lnChF(final Complex z, final double t) {
-        final double kappa = model.kappa();
-        final double sigma = model.sigma();
-        final double theta = model.theta();
-        final double rho = model.rho();
-        final double v0 = model.v0();
+        final double kappa = model().kappa();
+        final double sigma = model().sigma();
+        final double theta = model().theta();
+        final double rho = model().rho();
+        final double v0 = model().v0();
 
         final double sigma2 = sigma * sigma;
 
@@ -496,11 +496,11 @@ public class AnalyticHestonEngine
             this.alpha_ = alpha;
             this.s_alpha_ = JQuantMath.exp(alpha * freq_);
 
-            final double v0 = engine.model.v0();
-            final double kappa = engine.model.kappa();
-            final double theta = engine.model.theta();
-            final double sigma = engine.model.sigma();
-            final double rho = engine.model.rho();
+            final double v0 = engine.model().v0();
+            final double kappa = engine.model().kappa();
+            final double theta = engine.model().theta();
+            final double sigma = engine.model().sigma();
+            final double rho = engine.model().rho();
 
             switch ( cpxLog ) {
             case AndersenPiterbarg:
@@ -676,10 +676,10 @@ public class AnalyticHestonEngine
             this.enginePtr_ = enginePtr;
             this.fwd_ = enginePtr.process().s0().currentLink().value() * enginePtr.process().dividendYield().currentLink()
                     .discount(t) / enginePtr.process().riskFreeRate().currentLink().discount(t);
-            this.kappa_ = enginePtr.model.kappa();
-            this.theta_ = enginePtr.model.theta();
-            this.sigma_ = enginePtr.model.sigma();
-            this.rho_ = enginePtr.model.rho();
+            this.kappa_ = enginePtr.model().kappa();
+            this.theta_ = enginePtr.model().theta();
+            this.sigma_ = enginePtr.model().sigma();
+            this.rho_ = enginePtr.model().rho();
             // C++: std::pow(2, -int(0.5*std::numeric_limits<Real>::digits))
             // = 2^-(0.5*53) = 2^-26 ≈ 1.49e-8.
             this.eps_ = JQuantMath.pow(2.0, -26);

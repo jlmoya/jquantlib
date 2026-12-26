@@ -31,6 +31,7 @@ package org.jquantlib.quotes;
 import java.util.function.DoubleUnaryOperator;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 import org.jquantlib.util.Observer;
 
 /**
@@ -53,7 +54,7 @@ public class DerivedQuote extends Quote implements Observer {
 
     private final Handle<? extends Quote> element_;
     private final DoubleUnaryOperator f_;
-    private double value_ = Double.NaN; // serves as Null<Real> sentinel: NaN means "not computed yet"
+    private double value_ = Constants.NULL_REAL; // not calculated yet
 
     public DerivedQuote(final Handle<? extends Quote> element, final DoubleUnaryOperator f) {
         this.element_ = element;
@@ -64,7 +65,7 @@ public class DerivedQuote extends Quote implements Observer {
 
     @Override
     public double value() {
-        if (Double.isNaN(value_)) {
+        if (value_ == Constants.NULL_REAL) {
             QL.ensure(isValid(), "invalid DerivedQuote");
             value_ = f_.applyAsDouble(element_.currentLink().value());
         }
@@ -78,7 +79,7 @@ public class DerivedQuote extends Quote implements Observer {
 
     @Override
     public void update() {
-        value_ = Double.NaN;
+        value_ = Constants.NULL_REAL;
         notifyObservers();
     }
 }

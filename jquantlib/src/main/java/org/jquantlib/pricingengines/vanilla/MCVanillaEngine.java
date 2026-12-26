@@ -53,9 +53,8 @@ import org.jquantlib.time.TimeGrid;
  * {@link OneAssetOption.EngineImpl} (so the Observable / arguments_ / results_ wiring is intact) and embeds a delegate
  * {@link McSimulation McSimulation&lt;Path&gt;} via composition.
  *
- * <p>This class is deliberately specialised to the common case
- * {@code MC = SingleVariate}, {@code RNG = PseudoRandom (MT + InverseCumulativeNormal)}; lifting that restriction is a
- * Phase 5h.5-MC-INFRA-b carry-forward.
+ * <p>This class is specialised to {@code MC = SingleVariate}. The template argument {@code RNG} is an argument of the
+ * constructor.
  *
  * @author JQuantLib
  */
@@ -90,7 +89,7 @@ public abstract class MCVanillaEngine extends OneAssetOption.EngineImpl {
      * requiredSamples, requiredTolerance, maxSamples, seed)}.
      *
      * <p>Pass {@link McSimulation#NULL_SAMPLES} (Integer.MAX_VALUE) /
-     * {@link McSimulation#NULL_TOLERANCE} (NaN) for "not specified".
+     * {@link McSimulation#NULL_TOLERANCE} for "not specified".
      */
     protected MCVanillaEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,

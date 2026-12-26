@@ -22,6 +22,7 @@ import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Closeness;
 import org.jquantlib.math.Constants;
 import org.jquantlib.math.interpolations.BackwardFlatInterpolation;
@@ -241,8 +242,8 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         case CallPut:
             prices = toDoubleArray(getPriceSlice(t, Option.Type.Call));
             break;
-        default:
-            throw new IllegalStateException("unknown calibration type");
+        case null:
+            throw new LibraryException("unknown calibration type");
         }
 
         final double fwdVal =
@@ -285,8 +286,8 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
         case Call:
             lv = toDoubleArray(getLocalVolSlice(t, Option.Type.Call));
             break;
-        default:
-            throw new IllegalStateException("unknown calibration type");
+        case null:
+            throw new LibraryException("unknown calibration type");
         }
 
         final double fwdVal =
@@ -389,8 +390,8 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
             case Call:
                 vegaDiffs = callCostFct.vegaCalibrationError(sig).abs();
                 break;
-            default:
-                throw new IllegalStateException("unknown calibration type");
+            case null:
+                throw new LibraryException("unknown calibration type");
             }
 
             for ( int j = 0; j < vegaDiffs.size(); ++j ) {
@@ -708,6 +709,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
                     x.set(n - 1, lnMarketStrikes.last());
                     yield new BackwardFlatInterpolation(x, sig);
                 }
+                case null -> throw new LibraryException("unknown interpolation type");
             };
         }
 
@@ -747,7 +749,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
             } else if ( callCostFct != null ) {
                 return callCostFct.values(sig);
             } else {
-                throw new IllegalStateException("cost function not set");
+                throw new LibraryException("internal error: cost function not set");
             }
         }
 
@@ -764,7 +766,7 @@ public class AndreasenHugeVolatilityInterpl extends LazyObject {
             } else if ( callCostFct != null ) {
                 return callCostFct.initialValues();
             } else {
-                throw new IllegalStateException("cost function not set");
+                throw new LibraryException("internal error: cost function not set");
             }
         }
     }

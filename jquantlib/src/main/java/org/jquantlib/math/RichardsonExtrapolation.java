@@ -56,14 +56,14 @@ public final class RichardsonExtrapolation {
 
     /**
      * Richardson Extrapolation with known order of convergence omitted (use
-     * {@link #RichardsonExtrapolation(Ops.DoubleOp, double, double)} with {@code n = Double.NaN} to defer to the
-     * unknown-order overload).
+     * {@link #RichardsonExtrapolation(Ops.DoubleOp, double, double)} with {@code n = Constants.NULL_REAL} to defer to
+     * the unknown-order overload).
      *
      * @param f       function to be extrapolated to {@code delta_h -> 0}
      * @param delta_h step size
      */
     public RichardsonExtrapolation(final Ops.DoubleOp f, final double delta_h) {
-        this(f, delta_h, Double.NaN);
+        this(f, delta_h, Constants.NULL_REAL);
     }
 
     /**
@@ -71,8 +71,8 @@ public final class RichardsonExtrapolation {
      *
      * @param f       function to be extrapolated to {@code delta_h -> 0}
      * @param delta_h step size
-     * @param n       if known, the order of convergence; pass {@code Double.NaN} for the QuantLib {@code Null<Real>()}
-     *                sentinel (forces use of the two-argument {@link #valueAt(double, double)} overload).
+     * @param n       if known, the order of convergence; pass {@code Constants.NULL_REAL} for the QuantLib {@code
+     *                Null<Real>()} sentinel (forces use of the two-argument {@link #valueAt(double, double)} overload).
      */
     public RichardsonExtrapolation(final Ops.DoubleOp f, final double delta_h, final double n) {
         this.delta_h_ = delta_h;
@@ -89,7 +89,7 @@ public final class RichardsonExtrapolation {
      */
     public double valueAt(final double t) {
         QL.require(t > 1, "scaling factor must be greater than 1");
-        QL.require(!Double.isNaN(n_), "order of convergence must be known");
+        QL.require(n_ != Constants.NULL_REAL, "order of convergence must be known");
 
         final double tk = JQuantMath.pow(t, n_);
         return (tk * f_.op(delta_h_ / t) - fdelta_h_) / (tk - 1.0);

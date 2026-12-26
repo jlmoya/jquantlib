@@ -31,6 +31,22 @@
       "name": "linear, range"
     },
     {
+      "expected": [
+        1.5,
+        1.375,
+        1.75,
+        1.25,
+        1.875
+      ],
+      "inputs": {},
+      "name": "linear, x twice and x downwards"
+    },
+    {
+      "expected": "interpolation range is [3, 1]: extrapolation at 1.5 not allowed",
+      "inputs": {},
+      "name": "linear, x downwards, range"
+    },
+    {
       "expected": "XABR primitive not implemented",
       "inputs": {},
       "name": "sabr primitive"
@@ -161,7 +177,7 @@
   ],
   "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
   "cpp_version": "1.43",
-  "generated_at": "2026-12-25T18:15:24Z",
+  "generated_at": "2026-12-26T02:03:08Z",
   "generated_by": "interpolation_messages_probe",
   "test_group": "math/interpolations/interpolation_messages"
 }

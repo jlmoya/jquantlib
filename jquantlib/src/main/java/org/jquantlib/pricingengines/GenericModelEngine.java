@@ -41,11 +41,12 @@ package org.jquantlib.pricingengines;
 
 import org.jquantlib.instruments.Instrument;
 import org.jquantlib.model.CalibratedModel;
+import org.jquantlib.quotes.Handle;
 
 /**
  * Base class for some pricing engine on a particular model.
  * <p>
- * Derived engines only need to implement the <code>{@link calculate()}</code> method.
+ * Derived engines only need to implement the {@code calculate()} method.
  *
  * @author Richard Gomes
  */
@@ -56,30 +57,33 @@ public abstract class GenericModelEngine< M extends CalibratedModel, A extends I
     // protected fields
     //
 
-    protected M model;
+    protected final Handle< M > model_;
 
     //
-    // public methods
+    // public constructors
     //
 
     public GenericModelEngine(final A arguments, final R results) {
+        this(new Handle< M >(), arguments, results);
+    }
+
+    public GenericModelEngine(final Handle< M > model, final A arguments, final R results) {
         super(arguments, results);
+        this.model_ = model;
+        this.model_.addObserver(this);
     }
 
     public GenericModelEngine(final M model, final A arguments, final R results) {
-        super(arguments, results);
-        this.model = model;
-        if ( model != null )
-            model.addObserver(this);
+        this(new Handle< M >(model), arguments, results);
     }
 
-    public void setModel(final M model) {
-        if ( this.model != null )
-            this.model.deleteObserver(this);
-        this.model = model;
-        if ( this.model != null )
-            this.model.addObserver(this);
-        update();
+    //
+    // protected methods
+    //
+
+    /** The model of the handle; an exception if there is none. */
+    protected final M model() /* @ReadOnly */ {
+        return model_.currentLink();
     }
 
 }

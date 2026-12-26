@@ -38,8 +38,8 @@ import org.jquantlib.time.TimeGrid;
  *
  * <p>Java port of {@code QuantLib v1.42.1
  * ql/pricingengines/lookback/mclookbackengine.hpp} instantiated with
- * {@code I = ContinuousPartialFloatingLookbackOption} (Phase 5e.5b-CFC-d-183). Specialised for
- * {@code RNG = PseudoRandom}.
+ * {@code I = ContinuousPartialFloatingLookbackOption}. The template
+ * argument {@code RNG} is an argument of the constructor.
  *
  * <p>Cross-validated against
  * {@link AnalyticContinuousPartialFloatingLookbackEngine}.
@@ -56,10 +56,23 @@ public final class MCContinuousPartialFloatingLookbackEngine
     private final int maxSamples_;
     private final double requiredTolerance_;
     private final long seed_;
+    private final boolean lowDiscrepancy_;
 
     public MCContinuousPartialFloatingLookbackEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
             final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed) {
+        this(process, timeSteps, timeStepsPerYear, brownianBridge, antitheticVariate, requiredSamples,
+                requiredTolerance, maxSamples, seed, false);
+    }
+
+    /**
+     * @param lowDiscrepancy whether to use a Sobol sequence, C++'s {@code LowDiscrepancy}, instead of pseudo-random
+     *            numbers; there is no error estimate then
+     */
+    public MCContinuousPartialFloatingLookbackEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
+            final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
+            final int requiredSamples, final double requiredTolerance, final int maxSamples, final long seed,
+            final boolean lowDiscrepancy) {
         super();
         MCLookbackHelper.validateTimeStepArgs(timeSteps, timeStepsPerYear);
         this.process_ = process;
@@ -71,6 +84,7 @@ public final class MCContinuousPartialFloatingLookbackEngine
         this.maxSamples_ = maxSamples;
         this.requiredTolerance_ = requiredTolerance;
         this.seed_ = seed;
+        this.lowDiscrepancy_ = lowDiscrepancy;
         this.process_.addObserver(this);
     }
 
@@ -87,7 +101,7 @@ public final class MCContinuousPartialFloatingLookbackEngine
         final PathPricer< Path > pp = new LookbackPathPricers.PartialFloating(lookbackEnd, payoff.optionType(),
                 discount);
         final MonteCarloModel.PathGeneratorAdapter< Path > pg = MCLookbackHelper.pathGenerator(process_, grid,
-                brownianBridge_, seed_);
+                brownianBridge_, seed_, lowDiscrepancy_);
 
         final McSimulation< Path > simulation = new McSimulation< Path >(antitheticVariate_, false) {
             @Override
@@ -107,6 +121,8 @@ public final class MCContinuousPartialFloatingLookbackEngine
         };
         simulation.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         results_.value = simulation.sampleAccumulator().mean();
-        results_.errorEstimate = simulation.errorEstimate();
+        if ( !lowDiscrepancy_ ) {
+            results_.errorEstimate = simulation.errorEstimate();
+        }
     }
 }

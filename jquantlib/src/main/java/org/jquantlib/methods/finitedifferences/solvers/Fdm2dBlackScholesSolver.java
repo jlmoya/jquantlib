@@ -6,6 +6,7 @@
  */
 package org.jquantlib.methods.finitedifferences.solvers;
 
+import org.jquantlib.math.Constants;
 import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.operators.Fdm2dBlackScholesOp;
 import org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc;
@@ -44,7 +45,7 @@ public class Fdm2dBlackScholesSolver extends LazyObject {
 
     public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
             final double correlation, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc) {
-        this(p1, p2, correlation, solverDesc, schemeDesc, false, Double.NaN);
+        this(p1, p2, correlation, solverDesc, schemeDesc, false, -Constants.NULL_REAL);
     }
 
     public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
@@ -64,13 +65,13 @@ public class Fdm2dBlackScholesSolver extends LazyObject {
 
     public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
             final double correlation, final FdmSolverDesc solverDesc) {
-        this(p1, p2, correlation, solverDesc, FdmSchemeDesc.Hundsdorfer(), false, Double.NaN);
+        this(p1, p2, correlation, solverDesc, FdmSchemeDesc.Hundsdorfer(), false, -Constants.NULL_REAL);
     }
 
     public Fdm2dBlackScholesSolver(final GeneralizedBlackScholesProcess p1, final GeneralizedBlackScholesProcess p2,
             final double correlation, final FdmSolverDesc solverDesc, final FdmSchemeDesc schemeDesc,
             final boolean localVol) {
-        this(p1, p2, correlation, solverDesc, schemeDesc, localVol, Double.NaN);
+        this(p1, p2, correlation, solverDesc, schemeDesc, localVol, -Constants.NULL_REAL);
     }
 
     @Override

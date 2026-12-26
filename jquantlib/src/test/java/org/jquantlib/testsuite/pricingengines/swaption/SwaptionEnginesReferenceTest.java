@@ -30,15 +30,18 @@ import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.model.VolatilityType;
 import org.jquantlib.model.shortrate.onefactormodels.HullWhite;
 import org.jquantlib.model.shortrate.onefactormodels.gaussian1d.Gsr;
+import org.jquantlib.model.shortrate.twofactormodels.G2;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.swap.DiscountingSwapEngine;
 import org.jquantlib.pricingengines.swap.DiscretizedSwap;
 import org.jquantlib.pricingengines.swaption.BachelierSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.BlackSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.BlackStyleSwaptionEngine.CashAnnuityModel;
+import org.jquantlib.pricingengines.swaption.G2SwaptionEngine;
 import org.jquantlib.pricingengines.swaption.JamshidianSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.TreeSwaptionEngine;
 import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dJamshidianSwaptionEngine;
+import org.jquantlib.pricingengines.swaption.gaussian1d.Gaussian1dSwaptionEngine;
 import org.jquantlib.quotes.Handle;
 import org.jquantlib.quotes.Quote;
 import org.jquantlib.quotes.SimpleQuote;
@@ -202,6 +205,7 @@ public class SwaptionEnginesReferenceTest {
                 },
                 "lognormal for bachelier",
                 () -> new BachelierSwaptionEngine(discount, surface(VolatilityType.ShiftedLognormal)),
+                "normal for black", () -> new BlackSwaptionEngine(discount, surface(VolatilityType.Normal)),
                 "cash without method", () -> price(new Swaption(swap, european, Settlement.Type.Cash), black),
                 "physical with par yield", () -> price(new Swaption(swap, european, Settlement.Type.Physical,
                         Settlement.Method.ParYieldCurve), black));
@@ -286,6 +290,7 @@ public class SwaptionEnginesReferenceTest {
         final Eonia index = new Eonia(curve);
         final HullWhite hullWhite = new HullWhite(curve, 0.05, 0.008);
         final Gsr gsr = new Gsr(curve, List.of(), new double[] { 0.008 }, 0.05);
+        final G2 g2 = new G2(curve, 0.05, 0.008, 0.1, 0.006, -0.5);
         final Exercise bermudan = new BermudanExercise(new Date[] { expiry, annual.date(1).sub(3),
                 annual.date(2).sub(2), annual.date(3).add(2) });
         final double[] constant = { 1.0e6 };
@@ -293,8 +298,7 @@ public class SwaptionEnginesReferenceTest {
         final double[] amortizing = { 1.0e6, 9.0e5, 8.0e5 };
         for (final String name : reference.caseNames()) {
             final Object expected = reference.getCase(name).expectedRaw();
-            // the integral of the G2 model reads the vanilla swap
-            if (!name.contains("/") || name.contains("/g2")) {
+            if (!name.contains("/")) {
                 continue;
             }
             final VanillaSwap.Type type =
@@ -302,13 +306,17 @@ public class SwaptionEnginesReferenceTest {
             final double[] nominals = name.endsWith("amortizing") ? amortizing
                     : name.endsWith("same nominals") ? sameForAll : constant;
             final double spread = name.endsWith("spread") || name.endsWith("tree european")
-                    || name.endsWith("tree bermudan") ? 0.002 : 0.0;
+                    || name.endsWith("tree bermudan") || name.endsWith("gaussian integral") || name.endsWith("/g2")
+                    ? 0.002 : 0.0;
             final boolean tree = name.contains("tree");
+            final boolean integral = name.contains("integral");
             final Swaption swaption = new Swaption(new OvernightIndexedSwap(type, nominals, annual, 0.031, THIRTY360,
                     nominals, semiannual, index, spread, 2, BusinessDayConvention.Following, null, false,
                     RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false),
-                    tree && !name.endsWith("european") ? bermudan : european);
+                    integral || tree && !name.endsWith("european") ? bermudan : european);
             swaption.setPricingEngine(tree ? new TreeSwaptionEngine(hullWhite, 40)
+                    : integral ? new Gaussian1dSwaptionEngine(gsr, 32, 5.0)
+                    : name.contains("/g2") ? new G2SwaptionEngine(g2, 6.0, 64)
                     : name.contains("gaussian") ? new Gaussian1dJamshidianSwaptionEngine(gsr)
                             : new JamshidianSwaptionEngine(hullWhite));
             if (expected instanceof String) {
@@ -317,6 +325,17 @@ public class SwaptionEnginesReferenceTest {
                 check.value(name, expected, swaption::NPV);
             }
         }
+        final Swaption swaption = new Swaption(new OvernightIndexedSwap(VanillaSwap.Type.Payer, constant, annual,
+                0.031, THIRTY360, constant, semiannual, index, 0.0, 2, BusinessDayConvention.Following, null, false,
+                RateAveraging.Type.Compound, Constants.NULL_NATURAL, 0, false), european);
+        check.error("g2 without model", reference.getCase("g2 without model").expectedRaw(),
+                () -> price(swaption, new G2SwaptionEngine(null, 6.0, 64)));
+        check.value("g2 with a negative range", reference.getCase("g2 with a negative range").expectedRaw(), () -> {
+            swaption.setPricingEngine(new G2SwaptionEngine(g2, -6.0, 64));
+            return swaption.NPV();
+        });
+        check.error("g2 without intervals", reference.getCase("g2 without intervals").expectedRaw(),
+                () -> price(swaption, new G2SwaptionEngine(g2, 6.0, 0)));
         check.error("discretized swap without nominal",
                 reference.getCase("discretized swap without nominal").expectedRaw(), () -> {
                     final VanillaSwap.ArgumentsImpl arguments = new VanillaSwap.ArgumentsImpl();

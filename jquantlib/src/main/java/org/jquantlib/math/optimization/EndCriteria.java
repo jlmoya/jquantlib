@@ -21,6 +21,7 @@
 package org.jquantlib.math.optimization;
 
 import org.jquantlib.QL;
+import org.jquantlib.math.Constants;
 
 /**
  * Criteria to end optimization process.
@@ -57,8 +58,8 @@ public class EndCriteria {
      *                                     derives {@code min(maxIterations/2, 100)}.
      * @param rootEpsilon                  stationary-x tolerance.
      * @param functionEpsilon              stationary-f tolerance.
-     * @param gradientNormEpsilon          zero-gradient tolerance; pass {@code Double.NaN} as a sentinel meaning "not
-     *                                     provided" (C++ uses {@code Null<Real>()}); falls back to
+     * @param gradientNormEpsilon          zero-gradient tolerance; pass {@code Constants.NULL_REAL} as a sentinel
+     *                                     meaning "not provided" (C++ uses {@code Null<Real>()}); falls back to
      *                                     {@code functionEpsilon}.
      */
     public EndCriteria(final int maxIterations, final int maxStationaryStateIterations, final double rootEpsilon,
@@ -69,7 +70,7 @@ public class EndCriteria {
         this.maxStationaryStateIterations_ = (maxStationaryStateIterations != 0)
                 ? maxStationaryStateIterations
                 : Math.min(maxIterations / 2, 100);
-        this.gradientNormEpsilon_ = Double.isNaN(gradientNormEpsilon) ? functionEpsilon_ : gradientNormEpsilon;
+        this.gradientNormEpsilon_ = gradientNormEpsilon == Constants.NULL_REAL ? functionEpsilon_ : gradientNormEpsilon;
 
         QL.require(this.maxStationaryStateIterations_ > 1,
                 "maxStationaryStateIterations_ (" + this.maxStationaryStateIterations_ + ") must be greater than one");
