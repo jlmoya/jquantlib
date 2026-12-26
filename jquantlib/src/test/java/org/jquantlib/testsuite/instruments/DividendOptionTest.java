@@ -40,6 +40,7 @@
 package org.jquantlib.testsuite.instruments;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -59,10 +60,12 @@ import org.jquantlib.instruments.Option;
 import org.jquantlib.instruments.PlainVanillaPayoff;
 import org.jquantlib.instruments.StrikedTypePayoff;
 import org.jquantlib.instruments.VanillaOption;
+import org.jquantlib.lang.exceptions.LibraryException;
 import org.jquantlib.math.Constants;
 import org.jquantlib.pricingengines.AnalyticEuropeanEngine;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.pricingengines.vanilla.AnalyticDividendEuropeanEngine;
+import org.jquantlib.pricingengines.vanilla.CashDividendEuropeanEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine.CashDividendModel;
 import org.jquantlib.pricingengines.vanilla.MakeFdBlackScholesVanillaEngine;
@@ -146,6 +149,59 @@ public class DividendOptionTest {
         final VanillaOption option = new VanillaOption(payoff, exercise);
         option.setPricingEngine(engine);
         return option;
+    }
+
+    // QuantLib v1.44.1 cashdividendeuropeanengine.cpp:81-111.
+    private static void checkEuropeanPair(final PricingEngine engine, final Date maturity,
+            final double strike, final double call, final double put) {
+        final EuropeanExercise exercise = new EuropeanExercise(maturity);
+        assertEquals("call K=" + strike, call,
+                option(new PlainVanillaPayoff(Option.Type.Call, strike), exercise, engine).NPV(),
+                Math.max(1e-14, 1e-12 * Math.abs(call)));
+        assertEquals("put K=" + strike, put,
+                option(new PlainVanillaPayoff(Option.Type.Put, strike), exercise, engine).NPV(),
+                Math.max(1e-14, 1e-12 * Math.abs(put)));
+    }
+
+    @Test
+    public void testZeroStrikeSpotDividends() {
+        final Date today = new Date(2, Month.January, 2026);
+        new Settings().setEvaluationDate(today);
+        final Market market = new Market(new Actual365Fixed());
+        market.set(100.0, 0.0, 0.0, 0.2);
+        final Date maturity = today.add(365);
+        final Date middle = today.add(180);
+        final DividendSchedule end = dividends(List.of(maturity), List.of(90.0));
+        final CashDividendEuropeanEngine spot = new CashDividendEuropeanEngine(market.process, end);
+        checkEuropeanPair(spot, maturity, 1.0, 12.93402658847095, 3.9340265884709495);
+        checkEuropeanPair(new CashDividendEuropeanEngine(market.process, end,
+                CashDividendEuropeanEngine.CashDividendModel.Escrowed), maturity, 0.0, 10.0, 0.0);
+        checkEuropeanPair(spot, maturity, 0.0, 13.589108116054803, 3.5891081160548062);
+        checkEuropeanPair(new CashDividendEuropeanEngine(market.process,
+                dividends(List.of(middle), List.of(90.0))), maturity, 0.0, 11.744701896725442, 1.7447018967254415);
+        checkEuropeanPair(new CashDividendEuropeanEngine(market.process,
+                dividends(List.of(middle, maturity), List.of(10.0, 80.0))),
+                maturity, 0.0, 13.240429828240014, 3.2404298282400141);
+    }
+
+    @Test
+    public void testZeroStrikeDividendAboveSpotAtMaturity() {
+        final Date today = new Date(2, Month.January, 2026);
+        new Settings().setEvaluationDate(today);
+        final Market market = new Market(new Actual365Fixed());
+        market.set(100.0, 0.0, 0.0, 0.2);
+        final Date maturity = today.add(365);
+        final DividendSchedule end = dividends(List.of(maturity), List.of(110.0));
+        final CashDividendEuropeanEngine escrowed = new CashDividendEuropeanEngine(market.process, end,
+                CashDividendEuropeanEngine.CashDividendModel.Escrowed);
+        for (final Option.Type type : TYPES) {
+            final VanillaOption option = option(new PlainVanillaPayoff(type, 0.0),
+                    new EuropeanExercise(maturity), escrowed);
+            assertEquals("negative or null underlying after subtracting dividends",
+                    assertThrows(LibraryException.class, option::NPV).getMessage());
+        }
+        checkEuropeanPair(new CashDividendEuropeanEngine(market.process, end),
+                maturity, 0.0, 4.2920109414098846, 14.292010941409899);
     }
 
     @Test

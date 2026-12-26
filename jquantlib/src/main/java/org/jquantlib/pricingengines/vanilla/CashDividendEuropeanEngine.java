@@ -145,13 +145,9 @@ public class CashDividendEuropeanEngine extends VanillaOption.EngineImpl {
             }
         });
 
-        // Branch 1 — Escrowed model OR single dividend on the settlement date itself OR strike==0
-        // (degenerate Choi-basket case) defers to AnalyticDividendEuropeanEngine.
-        // For strike==0 a Spot call collapses to the closed-form S0*Dq - sum(div_i*Dr_i/Dq_i)*Dq,
-        // which AnalyticDividendEuropeanEngine reproduces exactly via its spot-adjustment formula.
+        // Spot folds a maturity dividend into the strike even when the strike is zero.
         if ( cashDividendModel_ == CashDividendModel.Escrowed
-                || (dividends.size() == 1 && dividends.get(dividends.size() - 1).date().eq(settlementDate))
-                || strike == 0.0 ) {
+                || (dividends.size() == 1 && dividends.get(0).date().eq(settlementDate)) ) {
             // Build a DividendVanillaOption mirroring the **filtered** dividends list (C++ passes
             // dividends_ unfiltered but its AnalyticDividendEuropeanEngine ignores out-of-range entries;
             // the Java DividendVanillaOption.ArgumentsImpl.validate() rejects them, so we filter here).
