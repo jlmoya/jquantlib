@@ -15,6 +15,7 @@ import java.util.List;
 import org.jquantlib.daycounters.Actual365Fixed;
 import org.jquantlib.daycounters.DayCounter;
 import org.jquantlib.math.matrixutilities.Array;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.jquantlib.methods.finitedifferences.meshers.Fdm1dMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesher;
 import org.jquantlib.methods.finitedifferences.meshers.FdmMesherComposite;
@@ -152,7 +153,7 @@ public class FdmHestonGreensFctTest {
         final Array p = new FdmHestonGreensFct(mesher, process, TransformationType.Log)
                 .get(5.0, Algorithm.SemiAnalytical);
         for (final FdmLinearOpIterator iter : mesher.layout()) {
-            final double v = Math.exp(mesher.location(iter, 1));
+            final double v = JQuantMath.exp(mesher.location(iter, 1));
             assertEquals(process.pdf(mesher.location(iter, 0), v, 5.0, 1.0e-4) * v, p.get(iter.index()), 0.0);
         }
     }

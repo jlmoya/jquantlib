@@ -41,6 +41,7 @@ import org.jquantlib.math.functions.Square;
 import org.jquantlib.math.matrixutilities.Array;
 import org.jquantlib.math.matrixutilities.Matrix;
 import org.jquantlib.math.matrixutilities.internal.Address;
+import org.jquantlib.math.transcendental.JQuantMath;
 import org.junit.Test;
 
 
@@ -925,7 +926,7 @@ public class ArrayTest {
 
     private void exp(final Set<Address.Flags> flagsA, final Set<Address.Flags> flagsB) {
         final Array aA = new Array(new double[] { 1.0, 2.0, 3.0, 4.0 }, flagsA);
-        final Array aB = new Array(new double[] { Math.exp(1), Math.exp(2), Math.exp(3), Math.exp(4) }, flagsB);
+        final Array aB = new Array(new double[] { JQuantMath.exp(1), JQuantMath.exp(2), JQuantMath.exp(3), JQuantMath.exp(4) }, flagsB);
         exp(aA, aB);
         exp(range(augmented(aA)), range(augmented(aB)));
         exp(range(augmented(range(augmented(aA)))), range(augmented(range(augmented(aB)))));
@@ -1045,7 +1046,7 @@ public class ArrayTest {
     }
 
     private void log(final Set<Address.Flags> flagsA, final Set<Address.Flags> flagsB) {
-        final Array aA = new Array(new double[] { Math.exp(1), Math.exp(2), Math.exp(3), Math.exp(4) }, flagsA);
+        final Array aA = new Array(new double[] { JQuantMath.exp(1), JQuantMath.exp(2), JQuantMath.exp(3), JQuantMath.exp(4) }, flagsA);
         final Array aB = new Array(new double[] { 1.0,  2.0,   3.0,    4.0 }, flagsB);
         log(aA, aB);
         log(range(augmented(aA)), range(augmented(aB)));
