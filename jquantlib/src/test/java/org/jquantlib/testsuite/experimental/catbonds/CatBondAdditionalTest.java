@@ -13,6 +13,7 @@ import java.util.ArrayList;
 
 import org.jquantlib.Settings;
 import org.jquantlib.cashflow.BlackIborCouponPricer;
+import org.jquantlib.cashflow.IborCoupon;
 import org.jquantlib.cashflow.IborCouponPricer;
 import org.jquantlib.cashflow.PricerSetter;
 import org.jquantlib.daycounters.Actual360;
@@ -182,12 +183,7 @@ public class CatBondAdditionalTest {
     // catastrophe paths ever cross the digital threshold and the
     // notional is never written down.
     //
-    // The C++ test asserts both (a) FRN price matches a cached value
-    // and (b) CatBond price matches the FRN price.  We drop (a) because
-    // the Java FRN cached-price assertion already lives in
-    // {@code BondTest.testCachedFloating}, and assert only (b) — the
-    // *new* claim under test here is the CatBond/FRN equivalence on
-    // the no-event path.
+    // The prices are those of C++, with coupons at par and with indexed ones.
     //
     // C++ tolerance is 1e-6 absolute; we keep the same.  This is not
     // an MC tolerance — the no-event path is deterministic
@@ -196,6 +192,24 @@ public class CatBondAdditionalTest {
     // ------------------------------------------------------------------
     @Test
     public void testRiskFreeAgainstFloatingRateBond() {
+        final IborCoupon.Settings settings = IborCoupon.Settings.getInstance();
+        final boolean usingAtParCoupons = settings.usingAtParCoupons();
+        try {
+            settings.createAtParCoupons();
+            riskFreeAgainstFloatingRateBond(99.874646, 97.955904, 98.495459);
+            settings.createIndexedCoupons();
+            riskFreeAgainstFloatingRateBond(99.874645, 97.955904, 98.495458);
+        } finally {
+            if (usingAtParCoupons) {
+                settings.createAtParCoupons();
+            } else {
+                settings.createIndexedCoupons();
+            }
+        }
+    }
+
+    private void riskFreeAgainstFloatingRateBond(final double cachedPrice1, final double cachedPrice2,
+            final double cachedPrice3) {
         final Date today = new Date(22, Month.November, 2004);
         new Settings().setEvaluationDate(today);
 
@@ -264,6 +278,7 @@ public class CatBondAdditionalTest {
 
         final double price1    = bond1.cleanPrice();
         final double catPrice1 = catBond1.cleanPrice();
+        assertEquals("plain", cachedPrice1, price1, tolerance);
         assertEquals("plain: catBond clean price must match FRN clean price",
                 price1, catPrice1, tolerance);
 
@@ -297,6 +312,7 @@ public class CatBondAdditionalTest {
 
         final double price2    = bond2.cleanPrice();
         final double catPrice2 = catBond2.cleanPrice();
+        assertEquals("different-curve", cachedPrice2, price2, tolerance);
         assertEquals("different-curve: catBond clean price must match FRN clean price",
                 price2, catPrice2, tolerance);
 
@@ -329,6 +345,7 @@ public class CatBondAdditionalTest {
 
         final double price3    = bond3.cleanPrice();
         final double catPrice3 = catBond3.cleanPrice();
+        assertEquals("spread", cachedPrice3, price3, tolerance);
         assertEquals("spread: catBond clean price must match FRN clean price",
                 price3, catPrice3, tolerance);
     }
