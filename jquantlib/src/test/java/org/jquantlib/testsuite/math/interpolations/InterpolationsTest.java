@@ -634,6 +634,24 @@ public class InterpolationsTest {
                              expected, calc, tolerance);
             }
         }
+
+        // test updating mechanism by changing initial variables
+        final double[] x2 = { 60.0, 95.0, 105.0, 135.0 };
+        final double[] y2 = { 12.5, 13.7, 15.0, 19.0, 26.5, 27.5, 29.2, 36.5 };
+        for (int i = 0; i < x2.length; ++i) {
+            xVec1.set(i, x2[i]);
+        }
+        for (int j = 0; j < y2.length; ++j) {
+            yVec1.set(j, y2[j]);
+        }
+        kernel2DEp.update();
+
+        for (int i = 0; i < M1.rows(); ++i) {
+            for (int j = 0; j < M1.columns(); ++j) {
+                assertEquals("2D Epanechnikov Kernel updated interpolation at x=" + x2[i] + ", y=" + y2[j],
+                             M1.get(i, j), kernel2DEp.op(x2[i], y2[j]), tolerance);
+            }
+        }
     }
 
     /** Epanechnikov kernel, mirrors C++ test-suite/interpolations.cpp lines 198-205. */

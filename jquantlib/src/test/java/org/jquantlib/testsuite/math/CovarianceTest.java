@@ -22,6 +22,7 @@
 
 package org.jquantlib.testsuite.math;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import org.jquantlib.QL;
@@ -246,8 +247,11 @@ public class CovarianceTest {
             }
         }
 
-        // C++ also tests getCovariance(std.begin(), std.end(), expCor) — Java
-        // has no free-function getCovariance helper. Lower-level inverse of
-        // CovarianceDecomposition is exercised above via reconstructed std/cor.
+        final Matrix fromStdDevs = CovarianceDecomposition.getCovariance(stdDev, expCor);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                assertEquals("getCovariance cov[" + i + "][" + j + "]", expCov.get(i, j), fromStdDevs.get(i, j), 1.0e-10);
+            }
+        }
     }
 }
