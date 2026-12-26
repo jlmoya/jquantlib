@@ -19,6 +19,7 @@ package org.jquantlib.pricingengines.vanilla;
 
 import org.jquantlib.QL;
 import org.jquantlib.methods.montecarlo.LsmBasisSystem;
+import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.PricingEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
@@ -47,7 +48,7 @@ public class MakeMCAmericanEngine {
     private int polynomialOrder_ = 2;
     private LsmBasisSystem.PolynomialType polynomialType_ = LsmBasisSystem.PolynomialType.Monomial;
     private Boolean antitheticCalibration_ = null;
-    private long seedCalibration_ = 0L;
+    private long seedCalibration_ = MCLongstaffSchwartzEngine.SEED_CALIBRATION_NOT_GIVEN;
 
     public MakeMCAmericanEngine(final GeneralizedBlackScholesProcess process) {
         QL.require(process != null, "null GBS process");

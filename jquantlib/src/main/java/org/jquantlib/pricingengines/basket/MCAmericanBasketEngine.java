@@ -30,7 +30,6 @@ package org.jquantlib.pricingengines.basket;
 
 import org.jquantlib.QL;
 import org.jquantlib.exercise.EarlyExercise;
-import org.jquantlib.exercise.Exercise;
 import org.jquantlib.instruments.BasketOption;
 import org.jquantlib.instruments.MultiAssetOption;
 import org.jquantlib.lang.exceptions.LibraryException;
@@ -41,6 +40,7 @@ import org.jquantlib.math.randomnumbers.RandomSequenceGenerator;
 import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.model.shortrate.StochasticProcessArray;
+import org.jquantlib.pricingengines.MCLongstaffSchwartzEngine;
 import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
 import org.jquantlib.processes.StochasticProcess1D;
@@ -174,22 +174,10 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
     //
 
     /**
-     * Mirrors C++ {@code TimeGrid timeGrid()} for an American basket option.
+     * Mirrors C++ {@code TimeGrid timeGrid()}.
      */
     protected TimeGrid timeGrid() {
-        final MultiAssetOption.ArgumentsImpl a = arguments_;
-        final Exercise exercise = a.exercise;
-        QL.require(exercise instanceof EarlyExercise, "wrong exercise given");
-        QL.require(!((EarlyExercise) exercise).payoffAtExpiry(), "payoff at expiry not handled");
-        final double residualTime = processes_.time(exercise.lastDate());
-        if ( timeSteps_ != McSimulation.NULL_SAMPLES ) {
-            return new TimeGrid(residualTime, timeSteps_);
-        } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
-            final int steps = (int) (timeStepsPerYear_ * residualTime);
-            return new TimeGrid(residualTime, Math.max(steps, 1));
-        } else {
-            throw new LibraryException("time steps not specified");
-        }
+        return MCLongstaffSchwartzEngine.timeGrid(processes_, arguments_.exercise, timeSteps_, timeStepsPerYear_);
     }
 
     /** Build a Gaussian-driven {@link MultiPathGenerator} for the underlying processes. */
@@ -217,6 +205,8 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
             throw new LibraryException("generalized Black-Scholes process required");
         }
         final MultiAssetOption.ArgumentsImpl a = arguments_;
+        QL.require(a.exercise instanceof EarlyExercise, "wrong exercise given");
+        QL.require(!((EarlyExercise) a.exercise).payoffAtExpiry(), "payoff at expiry not handled");
         final AmericanBasketPathPricer earlyPricer = new AmericanBasketPathPricer(processes_.size(), a.payoff,
                 polynomialOrder_, polynomialType_);
 
@@ -238,11 +228,8 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         // 1) calibration phase: build a pricer in calibration mode and
         //    drive it with N samples via a dedicated MC model.
         this.pathPricer_ = lsmPathPricer();
-        // C++ derives the calibration seed by adding an offset to the seed
-        // (see McLongstaffSchwartzEngine.hpp); MCAmericanMaxEngine uses the
-        // same offset 1768237423L. Reproduce here for parity.
-        final long seedCal = (seed_ == 0) ? 0 : seed_ + 1768237423L;
-        final MonteCarloModel< MultiPath > mcModelCalibration = new MonteCarloModel< MultiPath >(pathGenerator(seedCal),
+        final MonteCarloModel< MultiPath > mcModelCalibration = new MonteCarloModel< MultiPath >(
+                pathGenerator(MCLongstaffSchwartzEngine.SEED_CALIBRATION_NOT_GIVEN),
                 this.pathPricer_, new Statistics(), antitheticVariate_);
         mcModelCalibration.addSamples(nCalibrationSamples_);
         this.pathPricer_.calibrate();
@@ -269,6 +256,7 @@ public class MCAmericanBasketEngine extends BasketOption.Engine {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
+        r.additionalResults().put("exerciseProbability", pricer.exerciseProbability());
         r.errorEstimate = this.simulation_.errorEstimate();
     }
 }

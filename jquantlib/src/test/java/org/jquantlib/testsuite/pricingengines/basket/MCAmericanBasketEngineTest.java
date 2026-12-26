@@ -63,9 +63,8 @@ import org.junit.Test;
  *       for an ITM American max call.</li>
  * </ul>
  *
- * <p>Tier: LOOSE 1e-3 (MC convergence). C++ uses tol=1% relative; we use the
- * same. Glasserman test uses 5σ + 0.5 absolute (matches existing
- * MCAmericanMax test pattern).
+ * <p>Tolerances: those of the C++ tests, 2.34 error estimates for Glasserman's values and 1% of the spot price for
+ * Tavella's.
  */
 public class MCAmericanBasketEngineTest {
 
@@ -149,8 +148,7 @@ public class MCAmericanBasketEngineTest {
             final double calculated = americanMaxOption.NPV();
             final double errorEstimate = americanMaxOption.errorEstimate();
 
-            // 5σ + 0.5 (matches existing MCAmericanMaxEngine test envelope).
-            final double tol = 5.0 * errorEstimate + 0.5;
+            final double tol = 2.34 * errorEstimate;
             assertTrue("S0=" + underlying + ": MC error estimate must be > 0; was "
                     + errorEstimate, errorEstimate > 0.0);
             assertEquals(
@@ -238,10 +236,8 @@ public class MCAmericanBasketEngineTest {
         final double errorEstimate = basketOption.errorEstimate();
         final double expected = 18.082; // Tavella 2002
 
-        // C++ uses 1% relative tolerance; we use 5σ + 0.5 (slightly looser
-        // since our seed differs and our calibration sample budget is smaller).
-        final double tol = Math.max(5.0 * errorEstimate + 0.5,
-                                     0.02 * expected);
+        // C++ takes the error relative to the spot price and allows 1%
+        final double tol = 0.01 * 100.0;
         assertTrue("MC error estimate must be > 0; was " + errorEstimate,
                 errorEstimate > 0.0);
         assertEquals("Tavella 2002 3-asset American max call",

@@ -24,6 +24,7 @@ import org.jquantlib.pricingengines.McSimulation;
 import org.jquantlib.pricingengines.vanilla.FdBlackScholesVanillaEngine;
 import org.jquantlib.pricingengines.vanilla.MCAmericanEngine;
 import org.jquantlib.pricingengines.vanilla.MCAmericanMaxEngine;
+import org.jquantlib.pricingengines.vanilla.MakeMCAmericanEngine;
 import org.jquantlib.processes.StochasticProcess1D;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,13 +67,10 @@ import org.junit.Test;
  *   <li>{@link LsmBasisSystem.PolynomialType} basis families.</li>
  * </ul>
  *
- * <p>{@code testAmericanOption} (single-asset American put) is body-filled
- * and active.
- *
  * <p>{@code testAmericanMaxOption} (multi-asset American max-of-N call) is
  * body-filled and active as of Phase MC-extras WI-6 — drives
  * {@link MCAmericanMaxEngine} to reproduce the Glasserman 2004 reference
- * values [8.08, 13.90, 21.34] within a 5σ + 0.5 tolerance band.
+ * values [8.08, 13.90, 21.34] within 2.34 error estimates.
  */
 public class MCLongstaffSchwartzEngineTest {
 
@@ -83,9 +81,6 @@ public class MCLongstaffSchwartzEngineTest {
     @Test
     public void testAmericanOption() {
         // Mirrors test-suite/mclongstaffschwartzengine.cpp::testAmericanOption.
-        // C++ sweeps i in 0..1, j in 0..2 (6 strike/vol combinations); we run
-        // a representative subset to keep the test fast (~5s vs ~30s for the
-        // full sweep).
         final Option.Type type = Option.Type.Put;
         final double underlying = 36.0;
         final double dividendYield = 0.0;
@@ -107,79 +102,38 @@ public class MCLongstaffSchwartzEngineTest {
         final Handle<YieldTermStructure> flatDividendTS =
                 new Handle<YieldTermStructure>(new FlatForward(settlementDate, dividendYield, dayCounter));
 
-        final LsmBasisSystem.PolynomialType[] polyTypes = {
-            LsmBasisSystem.PolynomialType.Monomial,
-            LsmBasisSystem.PolynomialType.Hermite,
-            LsmBasisSystem.PolynomialType.Hyperbolic
-        };
+        // expected results for exercise probability, evaluated with third-party
+        // product (using Cox-Rubinstein binomial tree)
+        final double[][] expectedExProb = {
+            { 0.48013, 0.51678, 0.54598 },
+            { 0.75549, 0.67569, 0.65562 } };
 
-        // Run i=0,j=0 (vol=0.20, K=36) and i=1,j=1 (vol=0.30, K=40) — two
-        // contrasting points in the original sweep.
-        final int[][] cases = {
-                { 0, 0 }, // vol=0.20, K=36 (ATM)
-                { 1, 1 }  // vol=0.30, K=40 (ITM)
-        };
+        for (int i = 0; i < 2; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                final Handle<BlackVolTermStructure> flatVolTS = new Handle<BlackVolTermStructure>(
+                        new BlackConstantVol(settlementDate, cal, volatility + 0.1 * j, dayCounter));
+                final GeneralizedBlackScholesProcess process = new GeneralizedBlackScholesProcess(
+                        new Handle<Quote>(new SimpleQuote(underlying)), flatDividendTS, flatTermStructure, flatVolTS);
+                final VanillaOption option =
+                        new VanillaOption(new PlainVanillaPayoff(type, underlying + 4 * i), americanExercise);
 
-        for (int idx = 0; idx < cases.length; ++idx) {
-            final int i = cases[idx][0];
-            final int j = cases[idx][1];
-            final double vol = volatility + 0.1 * j;
-            final double strike = underlying + 4 * i;
+                option.setPricingEngine(new MakeMCAmericanEngine(process)
+                        .withSteps(75)
+                        .withAntitheticVariate()
+                        .withAbsoluteTolerance(0.02)
+                        .withSeed(42)
+                        .withPolynomialOrder(3)
+                        .withBasisSystem(LsmBasisSystem.PolynomialType.Monomial)
+                        .value());
+                final double calculated = option.NPV();
+                final double errorEstimate = option.errorEstimate();
+                final double exerciseProbability = (Double) option.additionalResults().get("exerciseProbability");
 
-            final Handle<BlackVolTermStructure> flatVolTS =
-                    new Handle<BlackVolTermStructure>(
-                            new BlackConstantVol(settlementDate, cal, vol, dayCounter));
-            final Handle<? extends Quote> spot = new Handle<Quote>(new SimpleQuote(underlying));
-            final GeneralizedBlackScholesProcess process =
-                    new GeneralizedBlackScholesProcess(spot, flatDividendTS,
-                            flatTermStructure, flatVolTS);
-
-            final PlainVanillaPayoff payoff = new PlainVanillaPayoff(type, strike);
-
-            // MC American (Longstaff-Schwartz, polynomial order 3, basis
-            // chosen from the C++ rotation).
-            final MCAmericanEngine mc = new MCAmericanEngine(
-                    process,
-                    /* timeSteps */ 75,
-                    /* timeStepsPerYear */ McSimulation.NULL_SAMPLES,
-                    /* antithetic */ true,
-                    /* controlVariate */ false,
-                    /* requiredSamples */ 8000,
-                    /* requiredTolerance */ McSimulation.NULL_TOLERANCE,
-                    /* maxSamples */ McSimulation.NULL_SAMPLES,
-                    /* seed */ 42L,
-                    /* polyOrder */ 3,
-                    polyTypes[idx % polyTypes.length],
-                    /* nCalibrationSamples */ 2048,
-                    /* antitheticCalibration */ null,
-                    /* seedCalibration */ McSimulation.NULL_SAMPLES);
-
-            final VanillaOption mcOpt = new VanillaOption(payoff, americanExercise);
-            mcOpt.setPricingEngine(mc);
-            final double calculated = mcOpt.NPV();
-            final double errorEstimate = mcOpt.errorEstimate();
-
-            assertTrue("MC error estimate must be > 0; was " + errorEstimate,
-                    errorEstimate > 0.0);
-            assertTrue("MC NPV must be > 0 for ITM American put; was " + calculated,
-                    calculated > 0.0);
-
-            // FD reference (high resolution: 401 time x 200 spatial)
-            final FdBlackScholesVanillaEngine fd = new FdBlackScholesVanillaEngine(
-                    process, 401, 200, 0,
-                    org.jquantlib.methods.finitedifferences.schemes.FdmSchemeDesc.Douglas());
-            final VanillaOption fdOpt = new VanillaOption(payoff, americanExercise);
-            fdOpt.setPricingEngine(fd);
-            final double expected = fdOpt.NPV();
-
-            // C++ uses tolerance = 2.34 * errorEstimate (~3σ). Loosen
-            // to 5σ for our smaller sample budget (8000 vs ~400000 in C++).
-            final double tol = 5.0 * errorEstimate + 0.05;
-            assertEquals(
-                    "Case i=" + i + ",j=" + j
-                    + ", vol=" + vol + ", strike=" + strike
-                    + ": MC vs FD American put",
-                    expected, calculated, tol);
+                option.setPricingEngine(new FdBlackScholesVanillaEngine(process, 401, 200));
+                final String what = "i=" + i + ", j=" + j;
+                assertEquals("price, " + what, option.NPV(), calculated, 2.34 * errorEstimate);
+                assertEquals("exercise probability, " + what, expectedExProb[i][j], exerciseProbability, 0.015);
+            }
         }
     }
 
@@ -256,10 +210,7 @@ public class MCLongstaffSchwartzEngineTest {
             final double calculated = americanMaxOption.NPV();
             final double errorEstimate = americanMaxOption.errorEstimate();
 
-            // C++ tolerance: 2.34 * errorEstimate (~3σ). Loosen to 5σ + 0.5 for our
-            // smaller pricing budget (4096 vs C++ default which is the same actually,
-            // but our antithetic + smaller calibration samples increase variance).
-            final double tol = 5.0 * errorEstimate + 0.5;
+            final double tol = 2.34 * errorEstimate;
             assertTrue("S0=" + underlying + ": MC error estimate must be > 0; was "
                     + errorEstimate, errorEstimate > 0.0);
             assertEquals(

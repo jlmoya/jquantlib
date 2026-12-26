@@ -41,6 +41,7 @@ import org.jquantlib.math.statistics.Statistics;
 import org.jquantlib.methods.montecarlo.*;
 import org.jquantlib.pricingengines.vanilla.MCVanillaEngine;
 import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.processes.StochasticProcess;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.TimeGrid;
 
@@ -75,6 +76,12 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
     // protected fields (mirror C++ exactly)
     //
 
+    /**
+     * The seed of the calibration when none is given: C++ compares the argument, {@code Null<Size>()} by default, with
+     * {@code Null<Real>()}, so that {@code Null<Size>()} is itself taken as the seed whatever the seed of the pricing is.
+     */
+    public static final long SEED_CALIBRATION_NOT_GIVEN = McSimulation.NULL_SAMPLES;
+
     protected final int nCalibrationSamples_;
     protected final boolean brownianBridgeCalibration_;
     protected final boolean antitheticVariateCalibration_;
@@ -96,8 +103,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
      * brownianBridgeCalibration, antitheticVariateCalibration, seedCalibration)}.
      *
      * <p>{@code nCalibrationSamples == NULL_SAMPLES} → use the C++ default 2048.
-     * {@code seedCalibration == NULL_SAMPLES} → derive from {@code seed} (0 if {@code seed == 0} else
-     * {@code seed + 1768237423L} per C++).
+     * A {@code seedCalibration} that is not given is {@link #SEED_CALIBRATION_NOT_GIVEN}.
      */
     protected MCLongstaffSchwartzEngine(final GeneralizedBlackScholesProcess process, final int timeSteps,
             final int timeStepsPerYear, final boolean brownianBridge, final boolean antitheticVariate,
@@ -115,9 +121,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
         this.antitheticVariateCalibration_ = (antitheticVariateCalibration != null)
                 ? antitheticVariateCalibration.booleanValue()
                 : antitheticVariate;
-        this.seedCalibration_ = (seedCalibration != McSimulation.NULL_SAMPLES)
-                ? seedCalibration
-                : (seed == 0 ? 0 : seed + 1768237423L);
+        this.seedCalibration_ = seedCalibration;
     }
 
     //
@@ -140,25 +144,27 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
      */
     @Override
     protected TimeGrid timeGrid() {
-        final OneAssetOption.ArgumentsImpl a = (OneAssetOption.ArgumentsImpl) arguments_;
-        final Exercise exercise = a.exercise;
+        return timeGrid(process_, ((OneAssetOption.ArgumentsImpl) arguments_).exercise, timeSteps_, timeStepsPerYear_);
+    }
+
+    /** The time grid of C++ {@code MCLongstaffSchwartzEngine::timeGrid} for any process. */
+    public static TimeGrid timeGrid(final StochasticProcess process, final Exercise exercise, final int timeSteps,
+            final int timeStepsPerYear) {
         final List< Double > requiredTimes = new ArrayList<>();
         if ( exercise.type() == Exercise.Type.American ) {
-            final Date last = exercise.lastDate();
-            requiredTimes.add(process_.time(last));
+            requiredTimes.add(process.time(exercise.lastDate()));
         } else {
             for ( int i = 0; i < exercise.dates().size(); ++i ) {
-                final double t = process_.time(exercise.date(i));
+                final double t = process.time(exercise.date(i));
                 if ( t > 0.0 ) {
                     requiredTimes.add(t);
                 }
             }
         }
-        if ( timeSteps_ != McSimulation.NULL_SAMPLES ) {
-            return buildTimeGrid(requiredTimes, timeSteps_);
-        } else if ( timeStepsPerYear_ != McSimulation.NULL_SAMPLES ) {
-            final double back = requiredTimes.get(requiredTimes.size() - 1);
-            final int steps = (int) (timeStepsPerYear_ * back);
+        if ( timeSteps != McSimulation.NULL_SAMPLES ) {
+            return buildTimeGrid(requiredTimes, timeSteps);
+        } else if ( timeStepsPerYear != McSimulation.NULL_SAMPLES ) {
+            final int steps = (int) (timeStepsPerYear * requiredTimes.get(requiredTimes.size() - 1));
             return buildTimeGrid(requiredTimes, Math.max(steps, 1));
         } else {
             throw new LibraryException("time steps not specified");
@@ -169,7 +175,7 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
      * Builds a TimeGrid from required-times + steps. The TimeGrid in the code-base supports two patterns: a single
      * end-time/steps and a mandatory-times-list constructor. Use the second form to honour Bermudan exercise dates.
      */
-    private TimeGrid buildTimeGrid(final List< Double > requiredTimes, final int steps) {
+    private static TimeGrid buildTimeGrid(final List< Double > requiredTimes, final int steps) {
         if ( requiredTimes.size() == 1 ) {
             return new TimeGrid(requiredTimes.get(0), steps);
         }
@@ -260,10 +266,8 @@ public abstract class MCLongstaffSchwartzEngine extends MCVanillaEngine {
         };
         this.simulation_.calculate(requiredTolerance_, requiredSamples_, maxSamples_);
         r.value = this.simulation_.sampleAccumulator().mean();
+        r.additionalResults().put("exerciseProbability", this.pathPricer_.exerciseProbability());
         r.errorEstimate = this.simulation_.errorEstimate();
-
-        // exerciseProbability is captured in the LSM pricer
-        // (additionalResults map in C++; kept for diagnostics here).
     }
 
     /** Override in subclasses that supply a control-variate pricer. */
