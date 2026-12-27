@@ -127,7 +127,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
 - On quarterly CDS roll dates the C++ test computes maturity from the evaluation date while the helper uses protection
   start. In a sweep of the 19th, 20th and 21st across eight quarters, 116 of 384 spreads missed the input by more
   than 1e-6, all on the 20th. The largest difference fell from 3.671764364838199e-4 to 1.4901274658640773e-13 when
-  both schedules used protection start. The Java test checks both schedules against all 768 C++ results.
+  both schedules used protection start. Both ports check both schedules against all 768 C++ results.
 - In C++ the caplet calibration constructor leaves `calibrated_` unset until the first calibration. The test fixture
   initializes it to false before verifying the error from calling `swapPseudoRoot` early.
 - On recalculation the default and loss latent models append horizon probabilities while continuing to index the
@@ -176,3 +176,7 @@ Matched in both ports. Nothing is sent upstream without Jose's explicit yes.
   0.97 and 0.99, kappa 1.5, theta and initial variance 0.04, correlation -0.7). Both ports
   use exactly 256 evaluations. Rounding in the complex square root and logarithm accounts
   for the observed differences. The measurements keep the two formula branches separate.
+- In v1.44.1 the digital Ibor, CMS and CMS spread leg constructors leave `nakedOption_`
+  uninitialized. A Linux run omitted the underlying coupon in eight Ibor payments.
+  Explicitly requesting the option alone reproduced all eight amounts. The probes now
+  specify the flag even for rejected legs. Both ports include the underlying by default.

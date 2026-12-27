@@ -257,6 +257,9 @@ int main() {
                  {"zero in arrears", error([&] { (void)Leg(leg().inArrears().withZeroPayments()); })},
                  {"cap below floor", error([&] { (void)Leg(leg().withCaps(0.01).withFloors(0.025)); })}});
     const auto refusedDigitals = [&](auto digitalLeg, auto empty) {
+        // v1.44.1 leaves nakedOption_ uninitialized even on the rejection paths.
+        digitalLeg.withNakedOption(false);
+        empty.withNakedOption(false);
         const auto with = [&] { return digitalLeg.withNotionals(1.0); };
         return json{{"no notionals", error([&] { (void)Leg(empty); })},
                     {"nominals", error([&] { (void)Leg(with().withNotionals(many)); })},
