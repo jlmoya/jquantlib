@@ -68,6 +68,20 @@ It prints `NPV=10.4506  delta=0.6368  vega=37.5240`.
 Each class in [jquantlib-samples](jquantlib-samples/src/main/java/org/jquantlib/samples) has a `main` method.
 Run `org.jquantlib.samples.AllSamples` for the console examples.
 
+### Try the new 1.44.1 features
+
+Run any of these classes in your IDE or open **Sample Programs** in the [showcase](jquantlib-showcase/README.md).
+Each uses fixed dates and illustrative rates. The [tests](jquantlib-samples/src/test/java/org/jquantlib/samples/TestReleaseExamples.java)
+compare the results with C++ QuantLib 1.44.1.
+
+| Program | What to look for |
+|---|---|
+| [JointSettlement](jquantlib-samples/src/main/java/org/jquantlib/samples/JointSettlement.java) | Count two business days when both exchanges are open. The Philippine holiday moves the June settlement to 15 June. Malaysia Day moves the September settlement to 17 September. |
+| [StepwiseYields](jquantlib-samples/src/main/java/org/jquantlib/samples/StepwiseYields.java) | The same 4.50% yield gives a value of 100.563969 with simple interest on the first interval and 100.618314 on the last. Compare modified duration and convexity too. |
+| [StubCoupons](jquantlib-samples/src/main/java/org/jquantlib/samples/StubCoupons.java) | The 82-day coupon ends between two Euribor maturities. Choosing the nearest tenor pays EUR 0.698433 per 100. Interpolating the two fixings by maturity date pays EUR 0.645820. |
+
+### Other samples
+
 The executable examples keep the QuantLib workloads. In the output tests, GlobalOptimizer runs
 dimensions 3 and 10 with a fixed firefly seed. MarketModels uses 512 training paths, 512 pricing
 paths for the floater or 128 for the Bermudan, 128 vega paths and 8 outer by 15 inner paths.

@@ -28,6 +28,7 @@ public class AllSamples {
         FittedBondCurve::new,
         Gaussian1dModels::new,
         () -> new GlobalOptimizer(new int[] { 3, 10 }, 127),
+        JointSettlement::new,
         LatentModels::new,
         () -> new MarketModels(new MarketModels.Paths(512, 512, 128, 8, 15)),
         MulticurveBootstrapping::new,
@@ -35,6 +36,8 @@ public class AllSamples {
         Processes::new,
         Replication::new,
         Repo::new,
+        StepwiseYields::new,
+        StubCoupons::new,
         Swap::new,
         VolatilityTermStructures::new,
         YieldCurveTermStructures::new

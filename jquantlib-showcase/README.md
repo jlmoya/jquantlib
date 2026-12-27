@@ -55,7 +55,7 @@ Open **<http://localhost:8080>**.
 | **Fixed-Rate Bonds** | `FixedRateBond`, `Schedule`, `DiscountingBondEngine`; clean/dirty price, accrued, yield, cash flows; price-vs-yield curve. |
 | **Yield Curve** | `InterpolatedZeroCurve<Linear>`; discount factors, zero and forward rates across 30 years. |
 | **Calendars & Schedules** | `Target` / `UnitedStates` / `UnitedKingdom` / `Japan` calendars; holidays, business-day counts, conventions, `Schedule` generation. |
-| **Sample Programs** | Runs the `jquantlib-samples` programs live — Equity Options, Bonds, **Interest-Rate Swap**, FRA, Repo, Convertible Bonds, **Discrete Hedging**, **Bermudan Swaption**, term structures, processes, calendars, dates. |
+| **Sample Programs** | Runs the `jquantlib-samples` programs live — Joint Settlement, Stepwise Yields, Euribor Stub Coupons, Equity Options, Bonds, **Interest-Rate Swap**, FRA, Repo, Convertible Bonds, **Discrete Hedging**, **Bermudan Swaption**, term structures, processes, calendars, dates. |
 
 ---
 

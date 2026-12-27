@@ -32,6 +32,12 @@ public class SamplesService {
      * excluded — they don't render meaningfully as captured text.
      */
     private static final List<SampleInfo> CATALOG = List.of(
+            new SampleInfo("joint-settlement", "org.jquantlib.samples.JointSettlement", "Joint Settlement",
+                    "Count T+2 business days in Kuala Lumpur, Manila and both markets together."),
+            new SampleInfo("stepwise-yields", "org.jquantlib.samples.StepwiseYields", "Stepwise Yields",
+                    "Compare price, duration and convexity with simple interest on the first or last interval."),
+            new SampleInfo("stub-coupons", "org.jquantlib.samples.StubCoupons", "Euribor Stub Coupons",
+                    "Compare the nearest tenor with interpolation for an 82-day floating-rate coupon."),
             new SampleInfo("equity-options", "org.jquantlib.samples.EquityOptions", "Equity Options",
                     "Prices European, Bermudan and American options across Black-Scholes, six binomial trees "
                             + "(Jarrow-Rudd, Cox-Ross-Rubinstein, Tian, Trigeorgis, Leisen-Reimer, Joshi), the "
