@@ -25,8 +25,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>25</java.version>
-        <mavencompiler.version>3.13.0</mavencompiler.version>
-        <slf4j.version>2.0.18</slf4j.version>
+        <mavencompiler.version>3.16.0</mavencompiler.version>
+        <slf4j.version>2.0.20</slf4j.version>
         <junit.version>4.13.2</junit.version>
         <jfreechart.version>1.5.6</jfreechart.version>
         <jcommon.version>1.0.24</jcommon.version>
@@ -40,15 +40,15 @@
           jquantlib-contrib/-helpers/-samples consume it via this property.
         -->
         <jquantlib.version>1.44.1</jquantlib.version>
-        <maven.versions.plugin>2.8.1</maven.versions.plugin>
-        <maven.enforcer.plugin>3.0.0-M3</maven.enforcer.plugin>
+        <maven.versions.plugin>2.26.0</maven.versions.plugin>
+        <maven.enforcer.plugin>3.8.0</maven.enforcer.plugin>
         <maven.clean.plugin>2.1</maven.clean.plugin>
-        <maven.surefire.plugin>3.5.2</maven.surefire.plugin>
-        <maven.failsafe.plugin>3.5.2</maven.failsafe.plugin>
+        <maven.surefire.plugin>3.7.0</maven.surefire.plugin>
+        <maven.failsafe.plugin>3.7.0</maven.failsafe.plugin>
         <maven.checkstyle.plugin.version>2.1</maven.checkstyle.plugin.version>
         <maven-deploy-plugin.version>2.8.2</maven-deploy-plugin.version>
-        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
-        <nexus-staging-maven-plugin.version>1.6.8</nexus-staging-maven-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <nexus-staging-maven-plugin.version>1.7.0</nexus-staging-maven-plugin.version>
         <nexus.base.url>http://localhost:7910/repository</nexus.base.url>
     </properties>
 
