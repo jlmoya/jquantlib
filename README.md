@@ -11,6 +11,8 @@ It follows **C++ QuantLib v1.44.1** and requires Java 25 or later.
 [Try the new examples](#try-the-new-1441-features) for joint settlement, stepwise yields and Euribor stub coupons.
 The [upgrade guide](docs/migration/v1.44-release-notes.md) covers API changes, pricing corrections and differences that can affect existing calculations.
 
+[User guide](https://github.com/jlmoya/jquantlib/wiki) · [Pricing tutorial](https://github.com/jlmoya/jquantlib/wiki/First-option) · [API index](https://github.com/jlmoya/jquantlib/wiki/API-index) · [Sample catalog](https://github.com/jlmoya/jquantlib/wiki/Sample-catalog)
+
 ## Install
 
 For Maven, add this dependency to your POM.

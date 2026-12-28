@@ -1,25 +1,25 @@
 # JQuantLib Showcase
 
 An interactive **Spring Boot** web application that demonstrates the
-[JQuantLib](http://www.jquantlib.org) quantitative-finance library — the pure-Java port of
+[JQuantLib](https://github.com/jlmoya/jquantlib/wiki/Showcase) quantitative-finance library — the pure-Java port of
 [QuantLib](https://www.quantlib.org) v1.44.1 — in the browser.
 
 Every number rendered by this app is computed **live** by JQuantLib: option prices and Greeks,
 Monte Carlo simulations, bond analytics, yield curves and market calendars. It also runs the
 bundled `jquantlib-samples` example programs on demand and streams their output to the page.
 
-> Java 25 · Spring Boot 4.0.6 · Thymeleaf · Chart.js (vendored, no CDN)
+> Java 25 · Spring Boot 4.2.1 · Thymeleaf · Chart.js (vendored, no CDN)
 
 ---
 
 ## Running it
 
-The app depends on the `org.jquantlib:jquantlib` and `org.jquantlib:jquantlib-samples` artifacts.
-If they aren't already in your local Maven repository, install them once from the repo root:
+The app uses `jquantlib`, `jquantlib-helpers` and `jquantlib-samples` under the
+`cc.sosonline.jquantlib` group. Install them from the repository root.
 
 ```bash
 # from the repository root (…/jquantlib)
-mvn -pl jquantlib,jquantlib-helpers,jquantlib-samples -am install -DskipTests
+mvn -pl jquantlib,jquantlib-helpers,jquantlib-samples -am install
 ```
 
 Then start the showcase:
@@ -29,11 +29,11 @@ cd jquantlib-showcase
 mvn spring-boot:run
 ```
 
-…or build a self-contained jar and run it:
+To run a self-contained JAR instead, start from the repository root.
 
 ```bash
 cd jquantlib-showcase
-mvn -DskipTests package
+mvn package
 java -jar target/jquantlib-showcase-1.0.0.jar
 ```
 
@@ -63,7 +63,7 @@ Open **<http://localhost:8080>**.
 
 ```
 jquantlib-showcase/
-├── pom.xml                         ← parent = spring-boot-starter-parent 4.0.6; deps: jquantlib + jquantlib-samples + jquantlib-helpers
+├── pom.xml                         ← parent = spring-boot-starter-parent 4.2.1 with jquantlib + jquantlib-samples + jquantlib-helpers
 └── src/main/
     ├── java/org/jquantlib/showcase/
     │   ├── JQuantLibShowcaseApplication.java

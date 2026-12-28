@@ -31,33 +31,40 @@ property. Bump all three together.
 
 ---
 
-## Status — what's already wired (commit `f6521e0f`)
+## Documentation for each version
 
-Items 1–4 of the release-readiness audit are done:
+Review the root and module READMEs, the [wiki](https://github.com/jlmoya/jquantlib/wiki), installation commands,
+sample programs, showcase instructions, package description, migration guide and release notes.
+Update affected references together. Preserve the versions in historical release records.
+
+Run the examples with the candidate package. Compare the displayed values and charts with the
+results. Check the rendered pages and links, including the wiki in its separate Git repository,
+before publishing.
+
+## Release profile
 
 - **`-Prelease` profile** (in `jquantlib/pom.xml`) produces the full Central bundle:
-  - `maven-source-plugin` 3.3.1 → `jquantlib-<ver>-sources.jar`
+  - `maven-source-plugin` 3.5.0 → `jquantlib-<ver>-sources.jar`
   - `maven-javadoc-plugin` 3.12.0 (`doclint=none`, `failOnError=false`) → `jquantlib-<ver>-javadoc.jar`
     *(doclint is disabled because the ported codebase carries hundreds of legacy
     javadoc violations; Central accepts a javadoc jar with warnings, it just has to build)*
-  - `maven-gpg-plugin` 3.2.7 → `.asc` signature for every artifact
+  - `maven-gpg-plugin` 3.2.8 → `.asc` signature for every artifact
 - **POM metadata** (Central-required): `name`, `description`, `url`, `inceptionYear`,
   `licenses` (BSD-3-Clause), `developers`, `scm`.
 - **Root `LICENSE`** file (BSD-3-Clause).
 - **The version is a release** — no `-SNAPSHOT` (Central rejects snapshots).
 
-Verified locally:
+Build the library, sources and Javadoc locally and run the tests before signing.
 
 ```bash
-mvn -pl jquantlib -Prelease -DskipTests clean package
-# → BUILD SUCCESS; produces main + -sources + -javadoc jars
+mvn -pl jquantlib -Prelease clean package
 ```
 
 ---
 
-## What's left — requires your decisions / secrets
+## Release prerequisites
 
-### 1. groupId namespace — DONE ✅
+### 1. Group ID and namespace
 
 The reactor groupId is **`cc.sosonline.jquantlib`** — a sub-namespace of **`cc.sosonline`**,
 verified on the Central Portal via the **`sosonline.cc`** domain. All six POMs were updated
@@ -91,21 +98,20 @@ gpg --list-secret-keys --keyid-format=long          # note the long KEYID
 gpg --keyserver keyserver.ubuntu.com --send-keys <KEYID>   # publish the PUBLIC key
 ```
 
-Provide the passphrase to the build via `gpg-agent`, or `-Dgpg.passphrase=…`, or a
-`<server>` entry. If you hold multiple keys, set `-Dgpg.keyname=<KEYID>`. On modern GPG in a
-non-interactive shell you may also need `-Dgpg.gpgArguments=--pinentry-mode,loopback` (or the
-equivalent `<gpgArguments>` in the plugin config).
+Use `gpg-agent` and enter the passphrase only in the GPG pinentry prompt.
+If you hold multiple keys, select the signing key with `-Dgpg.keyname=<KEYID>`.
+Keep credentials out of shell commands, logs and project files.
 
-### 4. Central publishing plugin — DONE ✅
+### 4. Central publishing plugin
 
-The `central-publishing-maven-plugin` (0.11.0) is wired into the `release` profile in
+The `central-publishing-maven-plugin` (0.12.0) is wired into the `release` profile in
 `jquantlib/pom.xml`:
 
 ```xml
 <plugin>
   <groupId>org.sonatype.central</groupId>
   <artifactId>central-publishing-maven-plugin</artifactId>
-  <version>0.11.0</version>
+  <version>0.12.0</version>
   <extensions>true</extensions>
   <configuration>
     <publishingServerId>central</publishingServerId>
@@ -117,8 +123,7 @@ The `central-publishing-maven-plugin` (0.11.0) is wired into the `release` profi
 Under `-Prelease` the internal-Nexus deploy is also disabled — the same profile sets
 `<skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>` on `nexus-staging` — so a
 release publishes to Central **only**. A plain `mvn deploy` (no `-Prelease`) still targets the
-internal Nexus as before. Verified: `mvn -pl jquantlib -Prelease validate` resolves and loads
-the plugin (BUILD SUCCESS); the actual upload just needs the `central` token + GPG key (below).
+internal Nexus as before. Use `mvn -pl jquantlib -Prelease validate` to check plugin resolution before signing.
 
 ---
 
@@ -132,9 +137,8 @@ earlier releases and does not certify this version.
 Run from a real terminal (GPG needs a TTY for the passphrase prompt):
 
 ```bash
-cd /Users/josemoya/Projects/IdeaProjects/jquantlib
+# Start in the repository root.
 export GPG_TTY=$(tty)          # REQUIRED — without it gpg dies with "Inappropriate ioctl for device"
-rm -rf jquantlib/target        # instead of `clean` (the parent's ancient clean-plugin 2.1 is flaky)
 
 # Dry run — build, sign, inspect the bundle locally (no upload):
 mvn -pl jquantlib -Prelease verify
@@ -176,6 +180,7 @@ artifacts appear on Central within minutes and sync to `search.maven.org` after 
 
 ## Release history
 
+- **[1.44.1](https://central.sonatype.com/artifact/cc.sosonline.jquantlib/jquantlib/1.44.1)** was published on 27 December 2026. The library, sources, Javadoc and POM matched their signed files on Maven Central.
 - **`1.42.1`** — first release. Deployment `7f39706e-491e-4112-be75-87d706e41bac`,
   VALIDATED → Published 2026-07-03. Known issue: `Date.isoDate()` returns the wrong
   civil day on UTC-and-east hosts (fixed in 1.42.1.1).
