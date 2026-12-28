@@ -5,9 +5,15 @@
 [![JDK](https://img.shields.io/badge/JDK-25-orange)](https://openjdk.org/projects/jdk/25/)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-green)](LICENSE)
 
-A pure-Java port of [QuantLib](https://www.quantlib.org/), the open-source C++ library for quantitative finance. This version follows
-**C++ QuantLib v1.44.1**. See the [upgrade notes](docs/migration/v1.44-release-notes.md) for API changes,
-pricing corrections and differences that can affect existing calculations.
+[JQuantLib 1.44.1](https://central.sonatype.com/artifact/cc.sosonline.jquantlib/jquantlib/1.44.1) is a pure-Java port of [QuantLib](https://www.quantlib.org/) for pricing instruments, building yield curves and measuring risk.
+It follows **C++ QuantLib v1.44.1** and requires Java 25 or later.
+
+[Try the new examples](#try-the-new-1441-features) for joint settlement, stepwise yields and Euribor stub coupons.
+The [upgrade guide](docs/migration/v1.44-release-notes.md) covers API changes, pricing corrections and differences that can affect existing calculations.
+
+## Install
+
+For Maven, add this dependency to your POM.
 
 ```xml
 <dependency>
@@ -17,8 +23,8 @@ pricing corrections and differences that can affect existing calculations.
 </dependency>
 ```
 
-Gradle: `implementation("cc.sosonline.jquantlib:jquantlib:1.44.1")`. It needs Java 25 or later. The first three numbers of the version are the
-QuantLib release it follows; a fourth one counts corrections of the port in between.
+For Gradle, add `implementation("cc.sosonline.jquantlib:jquantlib:1.44.1")`.
+The first three version numbers identify the QuantLib release. A fourth number identifies a Java-specific revision.
 
 ## Example
 
