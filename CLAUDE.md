@@ -6,7 +6,7 @@ JQuantLib is a Java port of the C++ [QuantLib](https://github.com/lballabio/Quan
 
 ## Read this first, every session
 
-**`docs/migration/v1.44-plan.md`** is the current plan: goal, phases, open decisions and a status section. The per-area findings behind it are in `docs/migration/v1.44-analysis/`.
+**`docs/migration/v1.44-plan.md`** is the plan of the finished migration to v1.44.1: goal, phases, decisions and a status section. The per-area findings behind it are in `docs/migration/v1.44-analysis/`.
 
 `docs/migration/phase1-design.md` still defines how work is executed (sections 4 workflow, 6 git, 7 quality gates). Its goals and phase list are finished history. Everything named `phase1-*` to `phase3*` and `v1.43-*` is history too.
 
@@ -18,10 +18,9 @@ Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The
 
 ## Current state
 
-- **Work:** finishing v1.44.1, together with the Python port at `/Users/josemoya/Projects/PycharmProjects/pquantlib`.
-- **Branch:** `migration/v1.44` in both repos.
-- **Published:** `cc.sosonline.jquantlib:jquantlib:1.42.1.1`. v1.43 was never released.
-- **Goal:** release 1.44.1 to Maven Central and PyPI, only when everything in the plan's "What green means" holds.
+- **Published:** `cc.sosonline.jquantlib:jquantlib:1.44.1` on Maven Central (2026-12-27), built from `7a8df1ae`. The Python port at `/Users/josemoya/Projects/PycharmProjects/pquantlib` is on PyPI as `pquantlib 1.44.1`. v1.43 was never released.
+- **Branch:** `main`, the only branch in both repos besides those of Dependabot.
+- **Work:** maintenance. The next migration starts with the next C++ release. When a version changes, bring every README, the wiki, the guides, the examples and the package description up to date.
 - **Coverage gate:** `migration-harness/check_coverage.py` compares class names only: 0 unflagged does not mean every method is implemented. `migration-harness/check_test_cases.py` compares the test cases of C++'s test suite with the tests here.
 
 ## Operational rules (binding)
@@ -42,7 +41,7 @@ Default: autonomous work. Pause only for these triggers (full list in design §7
 |---------|-----------|
 | A2 | Tolerance looser than `1e-8` needed |
 | A3 | Cross-validation suggests C++ v1.44.1 itself is wrong |
-| Release | Publishing to Maven Central or PyPI: Jose confirms once, at phase 6 |
+| Release | Publishing to Maven Central or PyPI: Jose confirms each release |
 | Upstream | Anything sent to `lballabio/QuantLib` needs Jose's explicit yes first |
 
 ## Environment gotchas
@@ -56,7 +55,7 @@ Default: autonomous work. Pause only for these triggers (full list in design §7
 
 ## Quick resume checklist for a fresh session
 
-1. `git status`, `git branch --show-current` — confirm on `migration/v1.44`.
-2. Read `docs/migration/v1.44-plan.md`: the status section says what is next.
+1. `git status`, `git branch --show-current` — confirm on `main`.
+2. Read `docs/migration/v1.44-plan.md`: the status section says how the last migration ended.
 3. Read the matching file in `docs/migration/v1.44-analysis/` before touching an area.
 4. `mvn -pl jquantlib test` — confirm a known-green baseline before changing anything.
