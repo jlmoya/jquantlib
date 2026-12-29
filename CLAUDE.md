@@ -21,6 +21,9 @@ Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The
 - **Published:** `cc.sosonline.jquantlib:jquantlib:1.44.1` on Maven Central (2026-12-27), built from `7a8df1ae`. The Python port at `/Users/josemoya/Projects/PycharmProjects/pquantlib` is on PyPI as `pquantlib 1.44.1`. v1.43 was never released.
 - **Branch:** `main`, the only branch in both repos besides those of Dependabot.
 - **Work:** maintenance. The next migration starts with the next C++ release. When a version changes, bring every README, the wiki, the guides, the examples and the package description up to date.
+- **Postponed to the next QuantLib release** (Jose, 2026-12-29), together with the same item in PQuantLib:
+  - Build plugins: clean 2.1 → 3.5.0, deploy 2.8.2 → 3.2.0, checkstyle 2.1 → 3.6.0, flatten 1.10.1 → 1.10.2. The other libraries and plugins with a version in the POMs were current on that day.
+  - JUnit 4.13.2 → 6 (6.1.3 on that day), about 1,100 test files. Assertion messages move from first to last place, so use a script that knows the types. By hand: `GlobalStateListener` and its test, `IndexedCouponsTest`, `CppEvaluationDate`, `HybridHestonHullWhiteProcessTest` (`ErrorCollector`). Test methods stay `public void` (`check_test_cases.py` looks for that), and the number of tests must not change.
 - **Coverage gate:** `migration-harness/check_coverage.py` compares class names only: 0 unflagged does not mean every method is implemented. `migration-harness/check_test_cases.py` compares the test cases of C++'s test suite with the tests here.
 
 ## Operational rules (binding)
